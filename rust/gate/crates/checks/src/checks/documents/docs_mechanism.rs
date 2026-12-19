@@ -10,8 +10,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::splitlines;
+use l7r_base::py_text::strip;
+use l7r_records::speckit::splitlines;
 
 use super::{files_in, files_under, re, read, rel, root};
 

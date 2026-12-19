@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::py_text::{split, strip};
-use l7r_shared::pyjson::py_str;
+use l7r_base::plan_text::task_sections;
+use l7r_base::py_text::{split, strip};
+use l7r_base::pyjson::py_str;
 use serde_json::Value;
 
 use super::text::{boxes_refusal, re};
@@ -21,9 +21,9 @@ static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Waits on\*\*:\s*(
 static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\blanded\b"));
 
 // What lands beside every run and moves on its own (append-only rows), so it is never compared with main: the review ledger's
-// month files (484 T04, `l7r_shared::ledger::folder`).
+// month files (484 T04, `l7r_records::ledger::folder`).
 fn rider(f: &str) -> bool {
-    l7r_shared::ledger::folder::is_ledger(f)
+    l7r_records::ledger::folder::is_ledger(f)
 }
 
 // One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once
@@ -119,7 +119,7 @@ pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 // The feature directory's state, by `make speckit-todo`'s one rule, in process (the Python ran `speckit-todo --each-state`, which
 // raised on a nonzero exit).
 pub(crate) fn state(d: &Path) -> Result<String, String> {
-    l7r_shared::speckit::state(d).map_err(|why| format!("speckit-todo: {}: {why}", d.display()))
+    l7r_records::speckit::state(d).map_err(|why| format!("speckit-todo: {}: {why}", d.display()))
 }
 
 // Why `make tick` may not tick in `d`, or "": its spec waits on a feature still open (`**Waits on**: NNN`, feature 375 D18).
@@ -159,7 +159,7 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
 
 // THE EJECTED TASK IS NOT TICKED (461 T136, plan D21 step 3's rule (i)): why `task` of the feature at `d` may not be ticked, or "" -
 // its newest hand-in (the pool's log, `builder-pool.log` of `root`'s git common directory) the lane's log reads ejected
-// (`l7r_shared::lane_log::ejected_task`). Under the staged setting the revert keeps the change's record, so its plan section and box
+// (`l7r_lane::lane_log::ejected_task`). Under the staged setting the revert keeps the change's record, so its plan section and box
 // reach `develop` and main while its code does not; a later hand-in of the task (its repair's) answers it. A tick with no lane or
 // pool log refuses nothing; a git that could not name the clone's common directory refuses, saying so (463 T96): its logs unread,
 // the ejection cannot be ruled out.
@@ -176,19 +176,19 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str, repair_of_hand_in: Option<
             return format!("{task}'s hand-in cannot be read against the lane's log, so whether the lane ejected it is unknown - run this again: {why}")
         }
     };
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
-    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
+    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
+    let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
     if pool.is_empty() || lane.is_empty() {
         return String::new();
     }
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let key: String = name.chars().take_while(char::is_ascii_digit).collect();
-    let all = l7r_shared::lane_log::hand_ins(&pool);
-    let Some((h, repair)) = l7r_shared::lane_log::ejected_task(&all, &lane, &key, task) else {
+    let all = l7r_lane::lane_log::hand_ins(&pool);
+    let Some((h, repair)) = l7r_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();
     };
     // 464 T97: its repair answered moot by `make repair-moot` - its change already on origin/main - owes no hand-in
-    if l7r_shared::lane_log::mooted(&pool, &repair).is_some() {
+    if l7r_lane::lane_log::mooted(&pool, &repair).is_some() {
         return String::new();
     }
     // 477 T653: the hand-in is the repair's own, its tree briefed for it
@@ -203,7 +203,7 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str, repair_of_hand_in: Option<
         )
         .0 == Some(0)
     };
-    if l7r_shared::lane_log::answered_on_main(&pool, &repair, on_main) {
+    if l7r_lane::lane_log::answered_on_main(&pool, &repair, on_main) {
         return String::new();
     }
     let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -213,7 +213,7 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str, repair_of_hand_in: Option<
             "{said} its repair's hand-in landing: make builder-next names the repair to hand out"
         );
     }
-    let kind = l7r_shared::builder_queue::repairs::open(&common)
+    let kind = l7r_queue::builder_queue::repairs::open(&common)
         .into_iter()
         .find(|r| r.id == repair)
         .map_or_else(|| "fix".to_owned(), |r| r.kind);
@@ -285,8 +285,8 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
         }
     };
     if common.is_empty()
-        || l7r_shared::tiers::hand_in_base(Path::new(&common))
-            != Ok(l7r_shared::builder_pool::Base::Staged)
+        || l7r_lane::tiers::hand_in_base(Path::new(&common))
+            != Ok(l7r_base::builder_pool::Base::Staged)
     {
         return None;
     }
@@ -315,7 +315,7 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     // its done ref's commit and each task branch's naming it (463 T152, by T148's reader); an unreadable read keeps none, as a
     // failed rev-parse did
     let name = format!("{key}-{task}");
-    let done: Vec<String> = l7r_shared::task_refs::read(root)
+    let done: Vec<String> = l7r_lane::task_refs::read(root)
         .unwrap_or_default()
         .into_iter()
         .filter(|r| r.name == name)
@@ -360,7 +360,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     let log = (!gd.is_empty()).then(|| PathBuf::from(&gd).join("land-tooling.jsonl"));
     let mut every: Vec<Value> = Vec::new();
     if let Some(log) = log.filter(|l| l.is_file()) {
-        for line in l7r_shared::speckit::splitlines(&read_strict(&log)?) {
+        for line in l7r_records::speckit::splitlines(&read_strict(&log)?) {
             if let Ok(v) = serde_json::from_str::<Value>(line) {
                 every.push(v);
             }
@@ -454,8 +454,8 @@ fn inside_refusal(
     }
     let line = super::text::task_line("[xX]", h);
     let ticked = tasks.lines().any(|l| line.is_match(l).unwrap_or(false))
-        || l7r_shared::speckit::tasks::archived(
-            &l7r_shared::speckit::tasks::done_text(ask.dir)?,
+        || l7r_records::speckit::tasks::archived(
+            &l7r_records::speckit::tasks::done_text(ask.dir)?,
             h,
         );
     if !ticked && !ask.landing.iter().any(|t| t == h) {
@@ -533,7 +533,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // the whole plan, its rolled-over parts too (477 T238): a section in a part is the task's section
     let plan_text = if plan.is_file() {
         read_strict(&plan)?;
-        l7r_shared::speckit::archive::plan_parts::full(dir)
+        l7r_records::speckit::archive::plan_parts::full(dir)
     } else {
         String::new()
     };
@@ -554,7 +554,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             &text,
             task,
             boxes,
-            l7r_shared::switches::research(root).deferred(),
+            l7r_lane::switches::research(root).deferred(),
         ),
         waits(root, dir)?,
         ejected_refusal(root, dir, task, ask.repair.as_deref()),

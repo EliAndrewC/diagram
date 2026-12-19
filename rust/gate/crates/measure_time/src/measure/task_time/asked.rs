@@ -13,7 +13,7 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout::common_git_dir;
+use l7r_base::layout::common_git_dir;
 use serde_json::{json, Value};
 
 // The marker's file for the tree `root` (a worktree's is its clone's).

@@ -3,7 +3,7 @@
 // not loaded into a session's context; a directory `CLAUDE.md` is, automatically, whenever work happens in that directory, so anything a README
 // holds is invisible to the next session unless it happens to look. `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
-// Judged (451 T67): the file a file tool names, and a Bash command's WRITE targets as `shared::tree`'s walk finds them - a README written
+// Judged (451 T67): the file a file tool names, and a Bash command's WRITE targets as `l7r_records::tree`'s walk finds them - a README written
 // in the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it; a name the
 // command merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) and a README outside the tree (a
 // `/tmp` scratch file or a scratch repository of its own, by either route) are not. T58's builder's
@@ -17,13 +17,13 @@ use fancy_regex::Regex;
 
 use crate::guards::make_only_hooks::interp;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::layout;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::{shlex, triple_quoted_spans};
-use crate::shared::state::field;
-use crate::shared::tree::{classify, normpath, walk_judged, Target};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::{shlex, triple_quoted_spans};
+use l7r_base::state::field;
+use l7r_records::tree::{classify, normpath, walk_judged, Target};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -34,7 +34,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
@@ -96,7 +96,7 @@ const WORKTREE_VALUED: [&str; 3] = ["-b", "-B", "--reason"];
 const MADE: &str = ".l7r-readme-made.";
 const PLACE: &str = ".l7r-readme-place.";
 static PROBE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.l7r-readme-(made|place)\.(\d+)$"));
-// What the walk keeps of a segment (`shared::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
+// What the walk keeps of a segment (`l7r_records::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
 // its number.
 const SEGMENT_KEPT: usize = 120;
 // A quoted string held in a string's text (`'(tmp / "README.md").write_text(1)'`): the string is a program's text, not a path.
@@ -544,7 +544,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => {}
     }
-    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
     let Some(found) = hit(event, &session.main().to_string_lossy(), &home) else {
         return Vec::new();
     };

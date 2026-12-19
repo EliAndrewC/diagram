@@ -6,7 +6,7 @@
 // `integrate` entry with no `eject` line; and an older batch's `built-on-refused` line answered at its tree's hand-in.
 
 use super::*;
-use l7r_shared::builder_pool::{self, Started, Tree};
+use l7r_base::builder_pool::{self, Started, Tree};
 
 // The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names.
 pub(super) const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; exit 1; fi; done; fi\n";
@@ -151,7 +151,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert!(tree_holds(&w, &staging, "c.txt"));
     assert!(ancestor(&w, &staging_only, &staging));
     // built on refused: an older batch's line at an ejection (none is written since 477 T644), answered at that tree's hand-in
-    let pool = || log::lines_of(&w.common.join(l7r_shared::names::POOL_LOG));
+    let pool = || log::lines_of(&w.common.join(l7r_base::names::POOL_LOG));
     let refused = |at: &str| -> Vec<Value> {
         pool()
             .into_iter()
@@ -163,7 +163,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
                      "detail": "461 T09", "base": two, "change": two, "batch": "lane-0"});
     let done = json!({"utc": "2026-11-29T01:00:00Z", "event": "done", "handed_in": true, "base": "start", "tree": other,
                       "detail": "461 T09", "commit": one});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{old}\n{done}\n")).unwrap();
     step(&l).unwrap();
@@ -463,7 +463,7 @@ fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
     let main = main.trim();
     // the tier's taking filed its conflict: the entry and its take-main line, as take_main's `filed` writes them
-    let e = l7r_shared::lane_log::write::Entry {
+    let e = l7r_lane::lane_log::write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
         kind: "integrate".to_owned(),
@@ -474,9 +474,9 @@ fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
         attempt: "git merge of origin/main into staging, aborted".to_owned(),
     };
     let now = "2026-12-04T06:36:15Z";
-    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let r = l7r_lane::lane_log::write::file(&w.common, now, &e).unwrap();
     let took = json!({"main": main, "conflict": ["a.txt"], "repair": r});
-    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    l7r_lane::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
     let l = lane_of(&w);
     let lines = w.lane().len();
     assert_eq!(step(&l), Ok(false));
@@ -514,7 +514,7 @@ fn a_snapshot_files_no_integrate_repair_while_a_taking_of_an_earlier_main_is_ope
     git(&w.clone, &["fetch", "-q", "origin"]);
     let earlier = git(&w.clone, &["rev-parse", "origin/main"]);
     let earlier = earlier.trim();
-    let e = l7r_shared::lane_log::write::Entry {
+    let e = l7r_lane::lane_log::write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
         kind: "integrate".to_owned(),
@@ -525,9 +525,9 @@ fn a_snapshot_files_no_integrate_repair_while_a_taking_of_an_earlier_main_is_ope
         attempt: "git merge of origin/main into staging, aborted".to_owned(),
     };
     let now = "2026-12-07T18:26:05Z";
-    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let r = l7r_lane::lane_log::write::file(&w.common, now, &e).unwrap();
     let took = json!({"main": earlier, "conflict": ["a.txt"], "repair": r});
-    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    l7r_lane::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
     // main moves on, still in conflict, before the tier takes it again
     put(&w.clone, "b.txt", "b\n");
     git(&w.clone, &["add", "-A"]);

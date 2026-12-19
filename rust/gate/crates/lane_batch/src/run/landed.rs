@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use super::{done_refs, git, named, Lane};
 use crate::lines::landed_line;
 use crate::log::{self, HandIn};
-use l7r_shared::lane_wake::INFO;
+use l7r_lane::lane_wake::INFO;
 
 // The batch's end: each landed change's done ref deleted, the `landed` line (carrying a hold's `hold`, 461 T123) and its one `owed`
 // line (`said`, an `integrate` repair's, else the landed line's, ending with the suites the batch filed flaky, 461 T127; none for a
@@ -25,7 +25,7 @@ pub(super) fn ended_batch(
 ) -> Result<(), String> {
     // an ejected change's ref stays for its repair to supersede (461 T136, plan D21's table): `landed` asked less the ejected
     let lane = log::read(l.common);
-    let gone = l7r_shared::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
+    let gone = l7r_lane::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
     for (name, sha) in done_refs(l.common) {
         if gone.contains(&sha) {
             let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
@@ -72,7 +72,7 @@ pub(super) fn ended_batch(
         fields[INFO] = json!(true);
     }
     if moved {
-        fields[l7r_shared::lane_wake::agent::MOVED] = json!(true);
+        fields[l7r_lane::lane_wake::agent::MOVED] = json!(true);
     }
     l.append("owed", &fields)
 }

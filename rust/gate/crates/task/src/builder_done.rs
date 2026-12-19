@@ -37,7 +37,7 @@
 //
 // THE GUARD-FILE RULE IS ASKED HERE, IN PROCESS: the guards are hooks on a tool call, and a `git commit` this command runs is none,
 // so nothing else would hold the commit to its `GUARD_EDIT_OK:` line. [`guard_file`] asks the guard's own list by name,
-// `l7r_shared::guard_files::named`, which `guard_file_hooks` reads too (467 T23: the copy held here until then had drifted from it).
+// `l7r_base::guard_files::named`, which `guard_file_hooks` reads too (467 T23: the copy held here until then had drifted from it).
 //
 // THE NEXT DISPATCH IS THE QUEUE'S (451 T313, T395): step 1 is `specs/<feature>/queue.txt`'s next READY entry (performance work first, FR-013) that overlaps no task
 // holding a tree, with its exact `make builder-brief` command ([`crate::builder_queue::dispatch`]); with none to hand out, or no
@@ -63,7 +63,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
-use l7r_shared::guards::conflict_marker_hooks::has_conflict;
+use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
 
 use crate::builder_tree::{self, refused, text, Env, Pool};
@@ -77,7 +77,7 @@ pub(crate) fn trailer() -> String {
 }
 // Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end (the land crate's
 // `carry.rs`, `spent`).
-pub const REFS: &str = l7r_shared::names::DONE_REFS;
+pub const REFS: &str = l7r_base::names::DONE_REFS;
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "builder-done-message";
 // The pool log's event for a done commit a handout applied onto its tree uncommitted (461 T09).
@@ -114,9 +114,9 @@ fn answered(done: std::io::Result<std::process::Output>) -> (bool, String, Strin
     )
 }
 
-// A guard file by its path in the tree: the guard's own list, `l7r_shared::guard_files::named` (467 T23), asked of `/<rel>`.
+// A guard file by its path in the tree: the guard's own list, `l7r_base::guard_files::named` (467 T23), asked of `/<rel>`.
 pub(crate) fn guard_file(rel: &str) -> bool {
-    l7r_shared::guard_files::named(&format!("/{rel}"))
+    l7r_base::guard_files::named(&format!("/{rel}"))
 }
 
 // `s` as one word of a shell command.
@@ -153,14 +153,14 @@ fn dones(clone: &Path) -> Result<Vec<Done>, String> {
                 "for-each-ref",
                 format,
                 REFS,
-                l7r_shared::task_refs::TASK_BRANCHES,
+                l7r_lane::task_refs::TASK_BRANCHES,
             ],
         ),
         clone,
     )
 }
 
-// [`dones`]' answer from its `git for-each-ref` run in `clone`: a git that did not start (its tries spent, `l7r_shared::spawn`) is
+// [`dones`]' answer from its `git for-each-ref` run in `clone`: a git that did not start (its tries spent, `l7r_base::spawn`) is
 // said, never read as no done commit - 462 T650: it read as none, so a handout went ahead without a waiting commit's work.
 fn dones_of(
     read: std::io::Result<std::process::Output>,
@@ -169,7 +169,7 @@ fn dones_of(
     let o = read.map_err(|e| {
         format!(
             "the done commits ({REFS}, {}) could not be read in {}: git did not start ({e}) - run it again",
-            l7r_shared::task_refs::TASK_BRANCHES,
+            l7r_lane::task_refs::TASK_BRANCHES,
             clone.display()
         )
     })?;
@@ -178,10 +178,10 @@ fn dones_of(
         .filter_map(|l| {
             let mut parts = l.splitn(4, '\t');
             let (refname, sha, at) = (parts.next()?, parts.next()?, parts.next()?);
-            (!l7r_shared::task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
+            (!l7r_lane::task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
         })
         .flat_map(|(refname, sha, key)| {
-            l7r_shared::task_refs::names(refname)
+            l7r_lane::task_refs::names(refname)
                 .into_iter()
                 .map(|name| Done {
                     name,
@@ -209,14 +209,14 @@ fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a Done>
     // EJECTED BEFORE LANDED (461 T136, plan D21's table): a done commit reverted on a shared branch is held by its history and
     // still waits - `lane_log::held_and_not_ejected` over the lane's log of the clone's git common directory, the layout
     // resolver's (463 T064: from the files, in either shape; no repository above is no lane log, never a path relative to the cwd)
-    let lane = l7r_shared::layout::common_dir(clone)
-        .map(|c| l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&c)))
+    let lane = l7r_base::layout::common_dir(clone)
+        .map(|c| l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&c)))
         .unwrap_or_default();
     dones
         .iter()
         .filter(|d| {
             let on = held.contains(d.key.as_str());
-            !l7r_shared::lane_log::held_and_not_ejected(&d.sha, on, &lane)
+            !l7r_lane::lane_log::held_and_not_ejected(&d.sha, on, &lane)
         })
         .collect()
 }
@@ -331,7 +331,7 @@ impl Ask<'_> {
     // The task's done ref after [`REFS`]: `<feature>-<task>`, another feature's task (`464:T82`, a repair spanning features) under
     // its own feature (464 T129: `462-464:T82` is no valid ref name, so git kept none).
     fn ref_of(&self, task: &str) -> String {
-        l7r_shared::lane_log::ref_name(self.feature, task)
+        l7r_lane::lane_log::ref_name(self.feature, task)
     }
 }
 
@@ -685,11 +685,11 @@ impl Found {
         // 463 T158: at `hand-in-ref` `branch` the held tasks' commit is kept on their handout's task branch in place of their done
         // refs; an `ALSO=` task, which no handout named, keeps its done ref (every reader reads both)
         let mut tasks: Vec<&String> = a.tasks.iter().collect();
-        if l7r_shared::tiers::hand_in_branch(&p.common) {
+        if l7r_lane::tiers::hand_in_branch(&p.common) {
             let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
             let name = format!(
                 "refs/heads/{}",
-                l7r_shared::task_refs::branch_of(a.feature, &names)
+                l7r_base::names::branch_of(a.feature, &names)
             );
             git(&p.clone, &["update-ref", &name, sha]);
             kept.push(name);
@@ -733,7 +733,7 @@ impl Found {
             builder_tree::release(p, a.tasks, a.feature, env)
         });
         // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
-        let ended = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        let ended = || l7r_records::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
         if self.timed("marks", ended) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
@@ -774,7 +774,7 @@ impl Found {
     // (468 T200), and its running builder hands in each task as its own commit, each done line answering its task of the entry.
     fn stays(&self, sha: &str, kept: &[String], handed_in: Option<&str>) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
-        let ended = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        let ended = || l7r_records::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
         self.timed("marks", ended);
         let rest = self.rest.join(",");
         let lane = handed_in.map_or(String::new(), |_| {

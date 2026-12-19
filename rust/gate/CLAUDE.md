@@ -57,7 +57,7 @@ a new crate gets its row below and its own file.
 | [`semantic`](crates/semantic/CLAUDE.md) | `record semantic build|find`, `record search` | core, research, archive |
 | [`record`](crates/record/CLAUDE.md) | `record <verb>`'s dispatch | core, downloads, bundle, owed, trials, pages, research, registry, archive, uncited, semantic |
 
-`src/lib.rs` (the binary's `cli`, `content-ids`) is the one place that names every crate. `src/layout.rs` is `l7r-gate layout <name>` (feature 463 T076): the guard's layout resolver (`l7r_shared::layout`) asked by the shell scripts, one path for the tree the working directory stands in - its names and exit codes in that file's header.
+`src/lib.rs` (the binary's `cli`, `content-ids`) is the one place that names every crate. `src/layout.rs` is `l7r-gate layout <name>` (feature 463 T076): the guard's layout resolver (`l7r_base::layout`) asked by the shell scripts, one path for the tree the working directory stands in - its names and exit codes in that file's header.
 
 **The browser and the embedder are not gate crates** (T146, `ask:449-phase4-slices` Q4): `rust/browser/` (`l7r_browser`, its binary `l7r-browser`) drives headless Chromium over the DevTools pipe for the archive's fetch and the depiction bundle's crop, and at S7 `page_lit`; `scripts/gates/l7r-gate.sh browser ...` builds and runs it, and no gate or guard crate depends on it, so their builds never compile it. Its Chromium is the one `scripts/container/chromium.pin` pins, installed by `scripts/container/install-chromium.sh`; its tests run on a fake Chromium (`src/testkit.rs`) but one, which drives the real one on a local page.
 

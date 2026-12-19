@@ -299,7 +299,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     let lock = common_of(&root).join("l7r-lane/lane.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "4242\n").unwrap();
-    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let live = asked(&e);
     assert!(
         live.code == 2
@@ -308,11 +308,11 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     // a copy of the runner's descriptor outlives it, as one in a child another thread forked does until its `exec`
     let copy = held.try_clone().unwrap();
     // so the runner's end is the lock let go (`flock -u`, the lane's `runner::release`), never the close alone (462 T567)
-    assert!(l7r_shared::tool::flock(&held, "-u"));
+    assert!(l7r_base::tool::flock(&held, "-u"));
     std::mem::drop(held);
     // 486 T23: the runner's lock free but its supervisor's held - a restart within its grace, refused as a runner living
     let sup = common_of(&root).join("l7r-lane/supervise-lane.lock");
-    let sup = l7r_shared::tool::flock_within(&sup, 1.0).unwrap().unwrap();
+    let sup = l7r_base::tool::flock_within(&sup, 1.0).unwrap().unwrap();
     let restarting = asked(&e);
     assert!(
         restarting.code == 2
@@ -320,7 +320,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
         "{}",
         restarting.stderr
     );
-    assert!(l7r_shared::tool::flock(&sup, "-u"));
+    assert!(l7r_base::tool::flock(&sup, "-u"));
     std::mem::drop(sup);
     // a batch open, the runner's own stop (no batch named) and a torn line closing nothing; another batch stopped
     lane_log(

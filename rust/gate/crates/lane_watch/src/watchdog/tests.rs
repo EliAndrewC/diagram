@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{cli, lines, report_cli, stop, watch, Finding, Watch, RESTART};
@@ -19,7 +19,7 @@ fn finding(kind: &'static str) -> Finding {
 }
 
 fn lane(common: &Path) {
-    std::fs::create_dir_all(l7r_shared::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(l7r_base::names::lane_dir(common)).unwrap();
 }
 
 // Checks 1 and 2 find nothing, check 3 finds a pick with the session at work (written 10 s ago), check 4 finds it with the session
@@ -153,20 +153,20 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let bad_orphan = |n: &str| (n == super::orphan::ORPHAN_KNOB).then(|| "late".to_owned());
     assert_eq!(cli(&common, &bad_orphan).code, 2);
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
-    std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{row}\n")).unwrap();
+    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0".to_owned()),
         "HOME" => Some(t.path().display().to_string()),
         _ => None,
     };
-    let lock = l7r_shared::names::lane_dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
-    let held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = l7r_base::names::lane_dir(&common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = cli(&common, &env);
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
     // let go by `flock -u`, not the drop alone: a child another test's thread forked before its exec keeps a copy of the descriptor,
     // so the zero-wait take below read it held (lane-428's cover run, 461 T14's reason)
-    assert!(l7r_shared::tool::flock(&held, "-u"));
+    assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
@@ -188,7 +188,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     );
     // the lane's directory a file: no lock can be made
     let t2 = TempDir::new("lane-watchdog-cli-nolock");
-    std::fs::write(t2.path().join(l7r_shared::names::LANE_DIR), "").unwrap();
+    std::fs::write(t2.path().join(l7r_base::names::LANE_DIR), "").unwrap();
     assert_eq!(cli(t2.path(), &|_| None).code, 1);
 }
 
@@ -262,15 +262,11 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         json!({"event": "stop", "reason": "nothing owed"}),
     ];
     let text: String = log.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(l7r_shared::names::lane_dir(common).join(super::LOG), text).unwrap();
+    std::fs::write(l7r_base::names::lane_dir(common).join(super::LOG), text).unwrap();
     let owed = json!({"note": "x", "state": "done", "done": "2026-12-12T00:05:00Z"});
-    std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{owed}\n")).unwrap();
+    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{owed}\n")).unwrap();
     let brief = json!({"utc": "2026-12-12T01:03:00Z", "event": "brief", "detail": "477 T5"});
-    std::fs::write(
-        common.join(l7r_shared::names::POOL_LOG),
-        format!("{brief}\n"),
-    )
-    .unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{brief}\n")).unwrap();
     let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/l7r-lane/reviews/9.md"});
     std::fs::write(events.join("477.jsonl"), format!("{launch}\n")).unwrap();
     // a filing 2 min after the 4th hour's wake; a tick 2 min after the 5th's
@@ -306,12 +302,12 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
     let common = t.path();
     lane(common);
     let at = |s: &str| {
-        let t = l7r_shared::iso::parse(s).unwrap();
+        let t = l7r_base::iso::parse(s).unwrap();
         json!({"utc": s, "t": t, "event": "start"})
     };
     let write = |file: &str, lines: &[Value]| {
         let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-        std::fs::write(l7r_shared::names::lane_dir(common).join(file), text).unwrap();
+        std::fs::write(l7r_base::names::lane_dir(common).join(file), text).unwrap();
     };
     let restart = |utc: &str, sup: &str, died: u32, why: &str| json!({"utc": utc, "event": "restart", "supervisor": sup, "died": died, "why": why, "n": 1, "outcome": "restarted"});
     let log = [
@@ -326,10 +322,10 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
         json!({"utc": "2026-12-17T10:06:30Z", "event": "restart", "tier": "check", "killed": 77, "outcome": "held"}),
         json!({"utc": "2026-12-17T10:07:00Z", "event": "gave-up", "tier": "check", "supervisor": "check", "died": 78, "why": "it stopped on error: x, with work waiting (2 change(s))"}),
     ];
-    write(l7r_shared::names::LANE_LOG, &log);
+    write(l7r_base::names::LANE_LOG, &log);
     let said = |now| super::judge::report(common, common, 600.0, now);
     // no start recorded: no line
-    let now = l7r_shared::iso::parse("2026-12-17T11:00:00Z").unwrap();
+    let now = l7r_base::iso::parse("2026-12-17T11:00:00Z").unwrap();
     let none = said(now);
     assert!(!none.iter().any(|l| l.contains("restart")), "{none:?}");
     write(
@@ -434,16 +430,16 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
 fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
     let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-stall");
     let common = t.path().join(".git");
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the watchdog's stall case",
         who: "test",
         utc: "2026-12-12T12:00:00Z",
     };
-    l7r_shared::tiers::set(t.path(), l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let names = [("477 T1".to_owned(), None)];
-    l7r_shared::pool_hold::run::set(&common, &names, ("the GM's run", "u"), (false, 2, 10))
-        .unwrap();
-    let owed = json!({"why": l7r_shared::lane_wake::heartbeat::WHY, "line": "lane: the heartbeat stalled"});
+    l7r_lane::pool_hold::run::set(&common, &names, ("the GM's run", "u"), (false, 2, 10)).unwrap();
+    let owed =
+        json!({"why": l7r_lane::lane_wake::heartbeat::WHY, "line": "lane: the heartbeat stalled"});
     crate::log::append(&common, "2026-11-28T03:00:00Z", "owed", &owed).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0".to_owned()),
@@ -517,7 +513,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
 #[test]
 fn the_release_is_builder_tree_release_s_own_call() {
     let t = TempDir::new("lane-watchdog-release");
-    let held = l7r_shared::builder_pool::Tree {
+    let held = l7r_base::builder_pool::Tree {
         tree: t.path().join("b1"),
         feature: "477".to_owned(),
         tasks: vec!["T531".to_owned()],
@@ -549,7 +545,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
     crate::log::append(&common, at, "batch", &batch).unwrap();
     // an owed item due: the old watchdog's one finding here, so a watch that never takes the wait's step still ends
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
-    std::fs::write(common.join(l7r_shared::owed_due::FILE), format!("{row}\n")).unwrap();
+    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" | "LANE_WAIT_POLL_S" | "LANE_DEAD_GRACE_S" => Some("0".to_owned()),
         "HOME" => Some(t.path().display().to_string()),
@@ -640,7 +636,7 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
 }
 
 // RED FIRST (485 T163): the wait's step sums the lines owing nothing into one `lane: meanwhile, owing nothing: ` line ahead of a
-// line that owes (`l7r_shared::lane_wake::wake_lines`); where [`super::unsaid`] drops that owing line as a restatement a wake
+// line that owes (`l7r_lane::lane_wake::wake_lines`); where [`super::unsaid`] drops that owing line as a restatement a wake
 // already said, the summary was left alone and woke the session over nothing it owed (the coordinator's complaint, 2026-12-16).
 // A step left with only such lines wakes no one: they are held and said ahead of the next line that owes.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -650,8 +646,7 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
     let t = TempDir::new("lane-watchdog-info");
     let common = t.path();
     lane(common);
-    let info =
-        |what: &str| l7r_shared::lane_wake::wake_lines(vec![(format!("lane: {what}"), true)]);
+    let info = |what: &str| l7r_lane::lane_wake::wake_lines(vec![(format!("lane: {what}"), true)]);
     assert!(info("x")[0].starts_with(super::INFO_HEAD));
     let owed = "lane: batch lane-9 red, the runner stopped";
     super::record(

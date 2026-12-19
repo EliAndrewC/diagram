@@ -6,16 +6,16 @@
 // own (`lane_tier`'s `tiers::switch`), the correctness tier's step and the lane's step and resume the runners' own,
 // and at the end every hand-in is on main, its box as its hand-in left it (the landing ticks nothing), and no done ref stands.
 //
-// The hand-in is a stand-in that reads the record and the tree's registry start as the real one does (`l7r_shared::tiers::hand_in_base`,
-// `l7r_shared::builder_pool::started`; the land crate's `followed`): its work picked onto
+// The hand-in is a stand-in that reads the record and the tree's registry start as the real one does (`l7r_lane::tiers::hand_in_base`,
+// `l7r_base::builder_pool::started`; the land crate's `followed`): its work picked onto
 // `origin/main` after a fetch, or onto `staging`'s tip with `staging` moved by the swap, and its `done` line naming that base. The
 // real apply, its conflicts and its first pass are the land crate's (`land/hand_in/tests.rs`, `tests/staged.rs`).
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Base, Started, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::builder_pool::{self, Base, Started, Tree};
-use l7r_shared::tiers::{self, Start};
+use l7r_lane::tiers::{self, Start};
 
 use super::*;
 use crate::snapshot::{self as check, Seen, Tier};
@@ -110,17 +110,14 @@ pub(super) fn handed_in(w: &World, tree: &Path, task: &str) -> String {
         git(&w.clone, &["update-ref", "refs/heads/staging", &sha, &base]);
     }
     let kept = if tiers::hand_in_branch(&w.common) {
-        format!(
-            "refs/heads/{}",
-            l7r_shared::task_refs::branch_of("461", &[task])
-        )
+        format!("refs/heads/{}", l7r_base::names::branch_of("461", &[task]))
     } else {
         format!("refs/l7r/done/461-{task}")
     };
     git(&w.clone, &["update-ref", &kept, &sha]);
     let base_word = if staged { "staged" } else { "origin" };
     let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": base_word, "detail": format!("461 {task}"), "commit": sha});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

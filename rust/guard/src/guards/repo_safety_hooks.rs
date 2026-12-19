@@ -10,12 +10,12 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::strip_heredocs;
-use crate::shared::spelled::{before, names, WRAPPER_WORDS};
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::strip_heredocs;
+use l7r_base::spelled::{before, names, WRAPPER_WORDS};
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -33,7 +33,7 @@ const HOST: &str = "/host-l7r-repo";
 const WRITES: &str = r"\b(?:commit|push|add|rm|mv|reset|revert|checkout|switch|restore|merge|rebase|cherry-pick|clean|stash|tag|am|apply)\b";
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn at_pos(tail: &str) -> Regex {

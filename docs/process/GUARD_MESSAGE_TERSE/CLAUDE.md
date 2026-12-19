@@ -10,6 +10,6 @@ A guard message keeps its kind's length budget and is reviewed once a wording; a
 - `list_capped`: a list growing with its input, in a hook's message or a gate report it quotes, shows `SHOWN` items (2, a
   GUESS; 1 in ledger-owed's and blocked-fetch's notices), then `and N more:` with the command printing all, or the `cat` of a
   file under `<git common dir>/l7r-lists/`; each item whole; whole where the cap saves nothing, the file cannot be written,
-  or it is its fix command's argument. A guard caps by calling `shared::listed`; no check finds an uncapped list, only a
+  or it is its fix command's argument. A guard caps by calling `l7r_base::listed`; no check finds an uncapped list, only a
   budget. A command run by hand prints every item. No escape.
 - `worst_case_held`: each message of `worst.rs`'s set is rendered at `MANY` items (40, a GUESS) and held to `budget_by_kind`.

@@ -106,7 +106,7 @@ fn ledger() -> String {
 
 // A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
 // glyph-check's pass of 470 T5 that a later task line marks a regression.
-fn clone(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
+fn clone(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger = ledger();
     // a repeat of one finding, as two trees' writers left it, is read once
@@ -262,7 +262,7 @@ fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
 }
 
 // A ledger of 20"reviewer | runs | pass rate | findings | wording-only fixes | capped rounds: accept / continue / fault | overturned of those that say | regressions passed | reading\n"each for modal-depiction and modal-form, every one a finding fixed.
-fn ledger_of(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
+fn ledger_of(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger: String = ["modal-depiction", "modal-form"]
         .iter()

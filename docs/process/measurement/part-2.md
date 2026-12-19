@@ -6,7 +6,7 @@ Part 2 of [measurement.md](../measurement.md), which lists every part; split by 
 
 Nothing is remembered; four sources are written as the work happens, and every report reads them after the fact.
 
-**The hook event log.** The guard's `event-log-hooks` (`rust/guard/shared/src/guards/event_log_hooks.rs`) writes ONE JSON line a
+**The hook event log.** The guard's `event-log-hooks` (`rust/guard/shared/queue/src/guards/event_log_hooks.rs`) writes ONE JSON line a
 hook event (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit`, `Stop`; `ev`
 is the payload's own event name) to
 `<git common dir>/l7r-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature). It never refuses and never prints: a hook on

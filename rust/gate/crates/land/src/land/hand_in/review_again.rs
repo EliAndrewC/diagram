@@ -1,7 +1,7 @@
 // THE REPAIR'S HAND-IN OWES ITS REVIEW AGAIN (feature 461 T136, plan D21 step 3's rule (iv)): a change ejected by a revert keeps its
 // record - its plan section stands on the branch (D21 step 3) - so its repair's builder could hand in the reverted code's section
 // and its verdict unchanged. The first pass refuses a hand-in of a task whose newest EARLIER hand-in the lane's log reads ejected
-// (`l7r_shared::lane_log::ejected_task`, asked of the pool's log without this hand-in, which is not yet on it) while the task's plan
+// (`l7r_lane::lane_log::ejected_task`, asked of the pool's log without this hand-in, which is not yet on it) while the task's plan
 // section in the applied tree is that ejected commit's, unchanged; a changed section's verdict is void by its text (the review
 // record's own rule), so no verdict given to the reverted code passes the repair's.
 //
@@ -15,9 +15,9 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_log;
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::speckit::archive::plan_parts;
+use l7r_base::plan_text::task_sections;
+use l7r_lane::lane_log;
+use l7r_records::speckit::archive::plan_parts;
 
 use super::Asked;
 
@@ -55,14 +55,14 @@ pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<Strin
     if lane.is_empty() {
         return None;
     }
-    let pool = lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
+    let pool = lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
     let all = lane_log::hand_ins(&pool);
     let name = d.file_name()?.to_string_lossy().into_owned();
     let key: String = name.chars().take_while(char::is_ascii_digit).collect();
     asked.tasks.iter().find_map(|task| {
         // a task of another feature (`464:T82` of a repair filed under 462, 464 T129 f71) is asked of its own feature's ejection,
         // and its section read from that feature's plan
-        let (feature, task) = lane_log::own(&key, task);
+        let (feature, task) = l7r_base::names::own(&key, task);
         let d = if feature == key {
             d.to_path_buf()
         } else {

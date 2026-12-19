@@ -41,11 +41,11 @@ const MAIN: &str = "main";
 
 // The entries of the git common directory over `root` (its `.git` where none is found), by id; none where no file is.
 pub(super) fn entries(root: &Path) -> HashMap<String, Entry> {
-    let common = l7r_shared::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let common = l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let file = common
-        .join(l7r_shared::names::LANE_DIR)
-        .join(l7r_shared::builder_queue::repairs::FILE);
-    l7r_shared::lane_log::lines_of(&file)
+        .join(l7r_base::names::LANE_DIR)
+        .join(l7r_queue::builder_queue::repairs::FILE);
+    l7r_lane::lane_log::lines_of(&file)
         .into_iter()
         .map(|e| {
             let field = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("").to_owned();

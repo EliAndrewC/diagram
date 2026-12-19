@@ -134,7 +134,7 @@ pub(super) fn warm_env(world: &World, manifest: &Path) -> BTreeMap<String, Strin
 // cargo calls, 286.7 s of compile a five-family step at the median since 470 T76 against 31.5 s of slot wait, `l7r_shared` compiled
 // instrumented in each of the five and four gate crates in both gate's and `mode_a`'s. The families named here share ONE cover
 // directory (`cover-joined`), so `covered_each` groups their owed crates into one cargo call, one slot take; T25's guess is about
-// 80 s a step saved. THE GUARD STAYS APART: its dev-dependency names `l7r_shared` with `test-env`, which resolver 2 would unify onto
+// 80 s a step saved. THE GUARD STAYS APART: its dev-dependencies name the shared crates with `test-env`, which resolver 2 would unify onto
 // every joined crate's tests. Empty gives every family its own directory again (the build before T37). The trial's falsifier (the
 // task line): the joined build's compile not under the four builds' summed median, a crate's coverage verdict or missed lines moving
 // against separate builds of the same head, or a memory sample past 7.70 GiB with it live.

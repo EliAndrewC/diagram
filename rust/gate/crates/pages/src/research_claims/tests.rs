@@ -22,7 +22,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 // reads its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two
 // features closed (one in the checkout, one in the tree) and one open, and feature 303's move record naming an old page's section
 // (the question's path built from parts: no research pointer in a fixture). 476 T43: it was a session clone `<mirror>/.clones/me`.
-fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
     let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");
     std::fs::create_dir_all(&mirror).unwrap();
@@ -30,13 +30,13 @@ fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     git(&["init", "-q"]);
     l7r_gate_core::record::testkit::commit(&mirror, "the checkout");
     git(&["worktree", "add", "-q", "--detach", ".worktrees/me"]);
-    let coordinator = l7r_shared::builder_pool::Tree {
+    let coordinator = l7r_base::builder_pool::Tree {
         tree: mirror.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
+    l7r_base::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
     let top = mirror.join(".worktrees/me");
     put(&mirror, "specs/376-done/tasks.md", "- [x] T1\n");
     put(&top, "specs/377-open/tasks.md", "- [ ] T1\n");

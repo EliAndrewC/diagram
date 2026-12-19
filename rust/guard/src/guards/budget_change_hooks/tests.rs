@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::{decide, verdict};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 fn said() -> Vec<String> {
     vec!["raise the web budget to 40 per lane, that one is fine.".to_owned()]
@@ -44,7 +44,7 @@ fn the_words_must_be_the_gms_and_long_enough() {
 }
 
 fn run(cmd: &str, transcript: &str) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"transcript_path": transcript, "tool_input": {"command": cmd}}),

@@ -37,7 +37,7 @@ fn handed_in_bare(w: &World, task: &str, file: &str) -> String {
     git(&w.root, &["update-ref", STAGING, &sha]);
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": format!("77 {task}"),
         "commit": sha, "handed_in": true});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let all = format!(
         "{}{line}\n",
         std::fs::read_to_string(&log).unwrap_or_default()
@@ -75,9 +75,9 @@ fn a_picked_hand_in_whose_box_main_lacks_is_ticked_nowhere_by_the_route() {
     assert_eq!(owed_lines(&w), Vec::<Value>::new());
     // develop stays at the move: no tick commit carried there
     assert_eq!(w.tip(DEVELOP), s);
-    let text = l7r_shared::speckit::tasks::all_text_at(&w.root, &s, "77");
+    let text = l7r_records::speckit::tasks::all_text_at(&w.root, &s, "77");
     assert!(
-        !l7r_shared::speckit::tasks::archived(&text, "T01"),
+        !l7r_records::speckit::tasks::archived(&text, "T01"),
         "{text}"
     );
 }

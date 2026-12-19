@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::lane_wake::take_unread_split;
-use l7r_shared::tiers::{set, RUN_DISPATCH};
+use l7r_lane::lane_wake::take_unread_split;
+use l7r_lane::tiers::{set, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::{sweep, DISPATCHED, ENDED, RESUMES};
@@ -23,7 +23,7 @@ const RUN: &str = "2026-12-14T08:00:00Z";
 // The clone of a run whose 477 T16 was dispatched into b3, which it still holds: its scratch dir, common dir, tree, report and
 // the brief command its dispatch line keeps.
 struct Held {
-    t: l7r_shared::tempdir::TempDir,
+    t: l7r_base::tempdir::TempDir,
     common: PathBuf,
     tree: PathBuf,
     report: PathBuf,
@@ -70,11 +70,7 @@ fn held_as(tag: &str, state: &str, name: &'static str, first: &str) -> Held {
 // The pool's one tree `tree`, held by 477's `tasks` (free where none).
 fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
     let pool = json!({"trees": [{"tree": tree, "feature": if tasks.is_empty() { "" } else { "477" }, "tasks": tasks, "since": RUN}]});
-    std::fs::write(
-        common.join(l7r_shared::builder_pool::FILE),
-        pool.to_string(),
-    )
-    .unwrap();
+    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
 }
 
 // A dispatch line of `h`'s name under the run, its builder long gone (a pid no fake `/proc` holds).

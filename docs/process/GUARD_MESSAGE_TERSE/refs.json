@@ -30,24 +30,24 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->"
     },
     {
-      "file": "rust/guard/shared/src/checks/arbiter.rs",
+      "file": "rust/guard/shared/base/src/listed.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/shared/src/checks/handle.rs",
+      "file": "rust/guard/shared/base/src/listed.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/shared/src/listed.rs",
-      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/guard/shared/src/listed.rs",
-      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/guard/shared/src/protocol.rs",
+      "file": "rust/guard/shared/hooks/src/protocol.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/shared/records/src/checks/handle.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
       "file": "rust/guard/src/guards/blocked_fetch_hooks.rs",
@@ -145,13 +145,13 @@
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
     "rust/guard/guide/04-writing-a-guard.md",
-    "rust/guard/shared/src/checks/arbiter.rs",
-    "rust/guard/shared/src/checks/arbiter/tests.rs",
-    "rust/guard/shared/src/checks/handle.rs",
-    "rust/guard/shared/src/listed.rs",
-    "rust/guard/shared/src/listed/tests.rs",
-    "rust/guard/shared/src/protocol.rs",
-    "rust/guard/shared/src/protocol/tests.rs",
+    "rust/guard/shared/base/src/listed.rs",
+    "rust/guard/shared/base/src/listed/tests.rs",
+    "rust/guard/shared/hooks/src/protocol.rs",
+    "rust/guard/shared/hooks/src/protocol/tests.rs",
+    "rust/guard/shared/records/src/checks/arbiter.rs",
+    "rust/guard/shared/records/src/checks/arbiter/tests.rs",
+    "rust/guard/shared/records/src/checks/handle.rs",
     "rust/guard/src/guards/blocked_fetch_hooks.rs",
     "rust/guard/src/guards/blocked_fetch_hooks/tests.rs",
     "rust/guard/src/guards/discard_hooks.rs",
@@ -256,19 +256,19 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/guard/shared/src/checks/arbiter/tests.rs"
+      "name": "rust/guard/shared/base/src/listed.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/guard/shared/src/checks/handle/tests.rs"
+      "name": "rust/guard/shared/hooks/src/protocol/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/guard/shared/src/listed.rs"
+      "name": "rust/guard/shared/records/src/checks/arbiter/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "rust/guard/shared/src/protocol/tests.rs"
+      "name": "rust/guard/shared/records/src/checks/handle/tests.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -356,19 +356,19 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/checks/arbiter.rs"
+      "name": "rust/guard/shared/base/src/listed.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/checks/handle.rs"
+      "name": "rust/guard/shared/hooks/src/protocol.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/listed.rs"
+      "name": "rust/guard/shared/records/src/checks/arbiter.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/protocol.rs"
+      "name": "rust/guard/shared/records/src/checks/handle.rs"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
@@ -529,36 +529,36 @@
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/shared/src/checks/arbiter.rs",
+      "file": "rust/guard/shared/base/src/listed.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/shared/src/checks/arbiter/tests.rs",
+      "file": "rust/guard/shared/base/src/listed/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
-      "file": "rust/guard/shared/src/checks/handle.rs",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/guard/shared/src/listed.rs",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/guard/shared/src/listed/tests.rs",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "rust/guard/shared/src/protocol.rs",
+      "file": "rust/guard/shared/hooks/src/protocol.rs",
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
-      "file": "rust/guard/shared/src/protocol/tests.rs",
+      "file": "rust/guard/shared/hooks/src/protocol/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
-      "file": "rust/guard/shared/src/protocol/tests.rs",
+      "file": "rust/guard/shared/hooks/src/protocol/tests.rs",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "rust/guard/shared/records/src/checks/arbiter.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/shared/records/src/checks/arbiter/tests.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/shared/records/src/checks/handle.rs",
+      "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
     {
       "file": "rust/guard/src/guards/blocked_fetch_hooks.rs",

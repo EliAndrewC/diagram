@@ -159,7 +159,7 @@ fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_
         &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
     );
     for at in [tree.as_path(), root, coordinator.as_path()] {
-        let (got, at) = (l7r_shared::tiers::builders_at(at), at.display());
+        let (got, at) = (l7r_lane::tiers::builders_at(at), at.display());
         assert_eq!(got, Some(5), "{at}");
     }
 }

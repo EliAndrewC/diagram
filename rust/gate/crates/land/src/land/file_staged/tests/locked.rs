@@ -21,7 +21,7 @@ fn lock_of(tree: &Path) -> PathBuf {
 
 // Whether another writer could take the tree's commit lock now.
 fn free(tree: &Path) -> bool {
-    l7r_shared::tool::flock_within(&lock_of(tree), 0.0)
+    l7r_base::tool::flock_within(&lock_of(tree), 0.0)
         .unwrap()
         .is_some()
 }

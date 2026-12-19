@@ -5,7 +5,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs::{self, staged, Repair};
+use l7r_queue::builder_queue::repairs::{self, staged, Repair};
 
 // A staged integrate repair's line (464 T03): where the tree stands and what stands in it, or none where `r` is no such entry.
 fn staged_line(r: &Repair) -> Option<String> {

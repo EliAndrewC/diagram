@@ -16,9 +16,9 @@ use serde_json::Value;
 use super::common_of;
 use super::{launched, re, reason};
 use crate::guards::stall_watchdog_hooks::pass;
-use crate::shared::escape::enough;
-use crate::shared::lane_wake;
-use crate::shared::state::field;
+use l7r_base::escape::enough;
+use l7r_base::state::field;
+use l7r_lane::lane_wake;
 
 // The lane rule's escape, which starts its line as [`ESCAPE`] does.
 static LANE_ESCAPE: LazyLock<Regex> =
@@ -43,7 +43,7 @@ pub(crate) enum Lane {
     Owed(String),
     // GUARD_EDIT_OK: feature 464 T160 - origin/main unmoved past the heartbeat's ceiling while the lane has work holds the Stop
     // GUARD_EDIT_OK: feature 477 T744 - the stall is the lane's work kept from develop; origin/main unmoved holds nothing
-    // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`shared::lane_wake::heartbeat`, 477 T744) and no
+    // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`l7r_lane::lane_wake::heartbeat`, 477 T744) and no
     // `make lane-wait` of the clone runs, or a `LANE_WAIT_OK` claims the runners will wake the session - the stall's line, the clone.
     Stalled { line: String, clone: PathBuf },
     // GUARD_EDIT_OK: feature 477 T385 - adding an operation: open owed items with nothing to wake the session hold the Stop
@@ -71,7 +71,7 @@ fn excuses(why: &str) -> bool {
 }
 
 // The verdict of the lane rule on one stop of the session whose clone is `clone`, `/proc` at `proc`: held where the clone's lane holds
-// an open batch or a waiting hand-in (`shared::lane_wake::holds`) and no `make lane-wait` of the clone runs - its `make` (from its
+// an open batch or a waiting hand-in (`l7r_lane::lane_wake::holds`) and no `make lane-wait` of the clone runs - its `make` (from its
 // start, while `l7r-gate.sh` may still build the binary) or `l7r-gate lane wait` itself, its working directory in the clone. Any
 // process of the clone counts, not only the session's own: one session a clone (the plan's Scale; several, feature 459).
 #[cfg(test)]
@@ -102,7 +102,7 @@ pub(super) fn judge_lane_in(
     // GUARD_EDIT_OK: feature 464 T66 - the owed dispatch read first: a lane-wait running does not pass it, the escape only on its ground
     let transcript = Path::new(field(input, "transcript_path"));
     // GUARD_EDIT_OK: feature 464 T85 - the dispatch also read from the clone's event logs, any session's or agent's
-    let events = crate::shared::layout::log_path(clone, "");
+    let events = l7r_base::layout::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
     // GUARD_EDIT_OK: feature 463 T021 - the common directory from the layout resolver: a tree of the new layout has a `.git` FILE
     let owed = lane_wake::owed::dispatch_owed_in(read).filter(|o| {
@@ -115,7 +115,7 @@ pub(super) fn judge_lane_in(
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // the block shows the line: that ceiling said, so the wait it asks for sleeps to the next (lane-45's f78); a log that cannot
         // be written costs only the wake the wait then gives
-        let _ = s.record_shown_in(read, crate::shared::iso::now());
+        let _ = s.record_shown_in(read, l7r_base::iso::now());
         Lane::Stalled {
             line: s.line(),
             clone: clone.to_path_buf(),
@@ -127,11 +127,7 @@ pub(super) fn judge_lane_in(
         if held {
             return None;
         }
-        lane_wake::heartbeat::stall_in(
-            read,
-            crate::shared::iso::now(),
-            lane_wake::heartbeat::bound(),
-        )
+        lane_wake::heartbeat::stall_in(read, l7r_base::iso::now(), lane_wake::heartbeat::bound())
     };
     // GUARD_EDIT_OK: feature 470 T33 - a lane-wait the transcript says still runs counts: `/proc` read after it exited, its notice on its way
     // (477 T543: only while its output was written lately - a dead wait's record counts no more)
@@ -207,11 +203,11 @@ fn unwoken(
     waiting: &dyn Fn() -> bool,
     watched: &dyn Fn() -> bool,
 ) -> Lane {
-    let ids = crate::shared::owed_due::open_ids(read.common());
+    let ids = l7r_lane::owed_due::open_ids(read.common());
     let own = || {
         let path = Some(transcript).filter(|t| !t.as_os_str().is_empty());
         path.is_some_and(|t| {
-            crate::shared::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
+            l7r_queue::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
         })
     };
     // GUARD_EDIT_OK: feature 477 T398 - a running make watchdog of the clone (its lock held) is a wake source

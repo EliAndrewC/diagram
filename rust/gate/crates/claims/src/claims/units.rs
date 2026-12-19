@@ -6,9 +6,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::py_text::{collapse, strip};
+use l7r_base::sha256;
 use l7r_gate_core::comment_form;
-use l7r_shared::py_text::{collapse, strip};
-use l7r_shared::sha256;
 #[cfg(test)]
 use serde_json::Value;
 

@@ -33,11 +33,11 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::checks;
-use crate::shared::escape::enough;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::enough;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_records::checks;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -90,7 +90,7 @@ const MARKER: &str = "SESSION_MODEL";
 
 // The prompt's `SESSION_MODEL: <reason>` line: a line of its own, so a sentence that mentions the token is not the decision.
 static MARKED: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"(?m)^[ \t]*SESSION_MODEL:[ \t]*(.*)$")
+    l7r_base::regex::build(r"(?m)^[ \t]*SESSION_MODEL:[ \t]*(.*)$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

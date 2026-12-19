@@ -44,7 +44,7 @@ const COLUMNS: [&str; 11] = [
 ];
 
 fn compiled(p: &str) -> Regex {
-    l7r_shared::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WALL: LazyLock<Regex> = LazyLock::new(|| compiled(r"(\d+(?:\.\d+)?)\s*s\b"));
@@ -218,12 +218,12 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     };
     let since = flag("--since").unwrap_or("2026-09-26");
     let ledger = flag("--ledger").map_or_else(
-        || root.join(l7r_shared::ledger::folder::DIR),
+        || root.join(l7r_records::ledger::folder::DIR),
         std::path::PathBuf::from,
     );
     // a file as it is, the folder's month files joined (484 T04)
     let rs = rows(
-        &l7r_shared::ledger::folder::read(&ledger).unwrap_or_default(),
+        &l7r_records::ledger::folder::read(&ledger).unwrap_or_default(),
         since,
     );
     let t = table(&rs);

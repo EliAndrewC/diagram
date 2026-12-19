@@ -23,8 +23,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::py_text::{collapse, strip};
-use l7r_shared::pyjson::py_float;
+use l7r_base::py_text::{collapse, strip};
+use l7r_base::pyjson::py_float;
 
 use super::units::{items, walked};
 use crate::record::repo::{git_out, read_text, Fail};

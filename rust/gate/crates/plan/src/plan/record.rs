@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_shared::guards::house_style_hooks::americanize_json;
+use l7r_hooks::guards::house_style_hooks::americanize_json;
 use serde_json::{json, Map, Value};
 
 use super::approach::{checklist, owe};
@@ -167,7 +167,7 @@ pub(super) fn record_task(
         .unwrap_or_default()
         .trim_start_matches('#')
         .trim();
-    let shared: Vec<&str> = l7r_shared::plan_text::leading_tasks(title)
+    let shared: Vec<&str> = l7r_base::plan_text::leading_tasks(title)
         .into_iter()
         .filter(|t| *t != task && sections.get(*t) == Some(&section))
         .collect();
@@ -568,7 +568,7 @@ static ANY_CASE_ID: std::sync::LazyLock<fancy_regex::Regex> =
 // The offsets of `task`'s section in `plan`, as `task_sections` joins it: each heading whose title opens with the id, to the next heading
 // at its level or above; or, with none, the first heading that names it.
 fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
-    let heads: Vec<(usize, usize, String)> = l7r_shared::plan_text::HEAD
+    let heads: Vec<(usize, usize, String)> = l7r_base::plan_text::HEAD
         .captures_iter(plan)
         .map_while(Result::ok)
         .map(|c| {
@@ -607,7 +607,7 @@ fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
 // Is `task` one of the feature's own tasks: a box line of its tasks.md or tasks-done.md (feature 451 T179)?
 #[must_use]
 pub fn feature_task(spec_dir: &Path, task: &str) -> bool {
-    let all = l7r_shared::speckit::tasks::all_text(spec_dir).unwrap_or_default();
+    let all = l7r_records::speckit::tasks::all_text(spec_dir).unwrap_or_default();
     all.lines().any(|l| {
         TASK_BOX
             .captures(l)
@@ -625,7 +625,7 @@ static TASK_BOX: std::sync::LazyLock<fancy_regex::Regex> =
 // log, named T377 - in neither 451's plan nor its plan-done - and was read as the whole plan's, recording 18 of 451's owed blocks CLEAR
 // (observed 2026-11-23); the whole-plan reading of a task with no section stays for the feature's own tasks (T92's plan-stage review).
 fn accept_scope(spec_dir: &Path, trigger: &str, text: &str) -> Option<(Vec<String>, bool)> {
-    let done = l7r_shared::speckit::archive::plan_done(spec_dir);
+    let done = l7r_records::speckit::archive::plan_done(spec_dir);
     let named = named_tasks(trigger);
     let sections = task_sections(text);
     let tasks: Vec<String> = named

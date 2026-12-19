@@ -6,7 +6,7 @@
 // ~17:55Z (after 468 T199's hand-in) and another at ~18:05Z (after briefing T200) while the first still waited, and the GM saw two in
 // his task list; the Stop rule (`judge_lane`) already read the running wait and passed, so the second one only doubled the wake.
 //
-// THE ESCAPE: `LANE_WAIT_OK="<why, two words or more>"` in the command (`shared::escape`), recorded - the Stop rule's token, used
+// THE ESCAPE: `LANE_WAIT_OK="<why, two words or more>"` in the command (`l7r_base::escape`), recorded - the Stop rule's token, used
 // where a command's escape goes. A subagent's call is judged too: a second wait wakes twice whoever starts it.
 //
 // ONE WAKE-UP A SESSION (477 T548): a lane-wait is refused too while the clone's watchdog runs (its lock held) - the watchdog steps
@@ -18,11 +18,11 @@ use std::path::Path;
 
 use super::{launched, waiter, LANE_TOKEN};
 use crate::protocol::{Answer, Event};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::lane_wake;
-use crate::shared::log::fire;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::lane_wake;
 
 // The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it starts a second lane-wait.
 pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
@@ -36,7 +36,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     else {
         return Vec::new();
     };
-    let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let proc = l7r_base::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     let watched = || {
         let common = super::common_of(clone);
         lane_wake::lock_held(&common, lane_wake::WATCHDOG_LOCK).then(|| WATCHDOG.to_owned())

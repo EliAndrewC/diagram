@@ -1,17 +1,17 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 // THE POOL'S PAUSE AT THE COORDINATOR'S STOP (468 T140; moved out of `pool_idle_hooks.rs` by 477 T401, which grew it): the pause
 // standing under the coordinator's clone, its pass recorded (`pool-paused`) - and, first, a soft cap's pause whose cap in force has
-// passed the figure it was made at (`shared::soft_cap`) taken out of the file, said once: at the end of the Stop's block
+// passed the figure it was made at (`l7r_base::soft_cap`) taken out of the file, said once: at the end of the Stop's block
 // where a rule holds the Stop, else printed, and recorded (`soft-cap-lifted`). A subagent's Stop reads no pause and lifts none.
 // GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifted at the coordinator's Stop once its cap passes its usage
 
 use std::path::Path;
 
 use crate::protocol::Event;
-use crate::shared::log::fire;
-use crate::shared::pool_hold;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log::fire;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::pool_hold;
 
 use super::common_of;
 
@@ -26,7 +26,7 @@ pub(super) fn read(
     let Some(common) = clone.filter(|_| coordinator).map(common_of) else {
         return (None, None);
     };
-    let caps = crate::shared::soft_cap::cap_dir(&crate::shared::env::opt);
+    let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
     // a write that fails leaves the pause standing, lifted for every reader all the same (`pool_hold::paused`): said next Stop
     let lifted = pool_hold::lift_raised(&common, caps.as_deref())
         .ok()

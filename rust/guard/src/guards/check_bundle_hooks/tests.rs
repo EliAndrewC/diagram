@@ -4,10 +4,10 @@ use serde_json::{json, Value};
 
 use super::{judge, GUARD};
 use crate::protocol::{Answer, Event};
-use crate::shared::checks::testkit::{dir, new_layout};
-use crate::shared::session::Session;
-use crate::shared::tempdir::Held;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tempdir::Held;
+use l7r_base::testkit::{dir, new_layout};
+use l7r_base::tool::ask;
 
 fn gate(tree: &Path, script: &str) {
     std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
@@ -64,7 +64,7 @@ pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
 
 #[test]
 fn a_dispatch_into_the_repository_is_refused_with_its_command() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let d = dir("bundle");
     gate(&d, "exit 0");
     let at = Some(d.path());
@@ -146,7 +146,7 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
 
 #[test]
 fn a_bundle_is_held_to_what_it_owes() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let d = dir("owed");
     gate(&d, "exit 0");
     let at = Some(d.path());
@@ -201,7 +201,7 @@ fn a_bundle_is_held_to_what_it_owes() {
 
 #[test]
 fn decide_first_and_the_dispatch_counter_run_first() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let root = coordinator_at("decide");
     gate(
         &root,
@@ -277,7 +277,7 @@ fn decide_first_and_the_dispatch_counter_run_first() {
 // its task, and its form with none (the mark's) names T2, as the real gate's did for each of T197 G1's checks.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let root = coordinator_at("decide-own");
     gate(
         &root,

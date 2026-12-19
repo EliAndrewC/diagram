@@ -224,9 +224,9 @@ pub fn call(argv: &[String], timeout: Duration) -> Result<String, String> {
     Ok(text)
 }
 
-// The process group `pgid` sent `KILL`: the call's `ssh` and its proxy alike - through `l7r_shared::signal`, never group 0 or 1 (468 T190).
+// The process group `pgid` sent `KILL`: the call's `ssh` and its proxy alike - through `l7r_base::signal`, never group 0 or 1 (468 T190).
 fn kill_group(pgid: u32) {
-    use l7r_shared::signal::{send, Target, SIGKILL};
+    use l7r_base::signal::{send, Target, SIGKILL};
     send(Target::Group(pgid), SIGKILL);
 }
 

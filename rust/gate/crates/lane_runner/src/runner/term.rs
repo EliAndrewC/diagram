@@ -5,11 +5,11 @@
 // stops its own gates and cohort on TERM, `l7r_gate_land`'s `stop.rs`) and every other child - then exits as the TERM would (143).
 // A runner that leads no group (one run by hand from a shell) signals nothing more: its group is the shell's.
 //
-// The catch is the guard's one INT and TERM handler (`l7r_shared::tempdir::before_exit`), as the landing's is, so a `TempDir` the
+// The catch is the guard's one INT and TERM handler (`l7r_base::tempdir::before_exit`), as the landing's is, so a `TempDir` the
 // runner makes later does not replace it. A KILL is caught by nothing: a `kill -9` of the runner still leaves its gate, which is
 // why `kill` of a runner is refused by the Bash guard naming `make lane-stop NOW=1`.
 //
-// The group is sent TERM by its id through `l7r_shared::signal` (468 T190), never kill(0): a runner that is pid 1 or leads group 1
+// The group is sent TERM by its id through `l7r_base::signal` (468 T190), never kill(0): a runner that is pid 1 or leads group 1
 // sends nothing.
 //
 // The module's one use of `unsafe`: `signal(2)` and `getpgrp(2)` from the C library std already links, there being no
@@ -26,7 +26,7 @@ extern "C" {
 
 // TERM caught for the rest of the runner's process: on it, the runner's whole group ended ([`stopped`]).
 pub(super) fn catch() {
-    l7r_shared::tempdir::before_exit(stopped);
+    l7r_base::tempdir::before_exit(stopped);
 }
 
 // Is a `signum` to the process `pid` of the group `pgrp` passed on to the whole group? Only a TERM, and only where the process
@@ -47,10 +47,7 @@ fn stopped(signum: i32) {
     unsafe {
         signal(SIGTERM, IGNORE);
     }
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(std::process::id()),
-        SIGTERM,
-    );
+    l7r_base::signal::send(l7r_base::signal::Target::Group(std::process::id()), SIGTERM);
 }
 
 #[cfg(test)]

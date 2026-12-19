@@ -15,9 +15,9 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::tool::flock;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::tool::flock;
 
 pub(crate) mod pass;
 
@@ -60,9 +60,9 @@ impl Config {
         }
     }
 
-    // The configuration from the environment, through `shared::env` (a test's own, feature 451 T32).
+    // The configuration from the environment, through `l7r_base::env` (a test's own, feature 451 T32).
     fn read() -> Self {
-        Self::from_env(&crate::shared::env::opt)
+        Self::from_env(&l7r_base::env::opt)
     }
 
     fn wrapper(&self) -> String {
@@ -155,10 +155,7 @@ pub(crate) fn with(args: &[String], c: &Config) -> Reply {
             code: run(c),
         },
         Some("once") => {
-            let lines = pass::run_pass(
-                &pass::Paths::from_env(&crate::shared::env::opt),
-                pass::now(),
-            );
+            let lines = pass::run_pass(&pass::Paths::from_env(&l7r_base::env::opt), pass::now());
             Reply {
                 code: 0,
                 stdout: lines.join("\n") + if lines.is_empty() { "" } else { "\n" },

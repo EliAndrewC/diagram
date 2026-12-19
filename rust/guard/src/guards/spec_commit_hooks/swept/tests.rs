@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::{add_specs, held, located, refusal, repo_of, taken, Held};
 use crate::guards::spec_commit_hooks::{Commit, GUARD};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
 
 fn git(dir: &str, args: &[&str]) {
     let all: Vec<&str> = [
@@ -27,9 +27,9 @@ fn git(dir: &str, args: &[&str]) {
     assert!(ask(Path::new("/"), "git", &all, "").ok(), "git {args:?}");
 }
 
-fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
+fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
     for dir in ["specs/477-a", "specs/479-b"] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }
@@ -194,7 +194,7 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
     let r = repo("outside");
     let at = r.as_str();
     agent_edits("spec-amend", "Write", at, ".git/x");
-    let out = crate::shared::tempdir::TempDir::new("guard-swept-norepo");
+    let out = l7r_base::tempdir::TempDir::new("guard-swept-norepo");
     let got = call(
         json!({"tool_name": "Edit", "tool_input": {"file_path": out.join("f").to_string_lossy()},
         "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
@@ -253,7 +253,7 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     assert_eq!(top, Path::new(&linked));
     assert_eq!(common.canonicalize().unwrap(), Path::new(at).join(".git"));
     // a git file naming no gitdir, and one whose gitdir holds no commondir (a submodule's), as git reads them
-    let odd = crate::shared::tempdir::TempDir::new("guard-swept-odd");
+    let odd = l7r_base::tempdir::TempDir::new("guard-swept-odd");
     std::fs::write(odd.join(".git"), "nonsense\n").unwrap();
     assert!(located(&odd).is_none());
     std::fs::write(odd.join(".git"), "gitdir: modules/x\n").unwrap();

@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
-use l7r_shared::pool_hold;
+use l7r_lane::pool_hold;
 
 use super::super::{run, Words};
 use crate::builder_tree::tests::{common_of, layout_world};

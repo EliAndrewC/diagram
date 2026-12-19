@@ -19,7 +19,7 @@ use std::path::Path;
 
 use fancy_regex::Regex;
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::{json, Value};
 
 use super::reply;
@@ -220,8 +220,8 @@ pub fn cli(args: &[String]) -> Reply {
         return usage("--from and --to take ISO UTC stamps, --from the earlier");
     }
     let (note, hold) = match (
-        l7r_shared::regex::build(p.text("--note", NOTE)),
-        l7r_shared::regex::build(p.text("--hold", HOLD)),
+        l7r_base::regex::build(p.text("--note", NOTE)),
+        l7r_base::regex::build(p.text("--hold", HOLD)),
     ) {
         (Ok(n), Ok(h)) => (n, h),
         (Err(e), _) | (_, Err(e)) => return usage(&format!("a pattern that is no regex: {e}")),

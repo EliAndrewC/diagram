@@ -10,7 +10,7 @@ use super::phases::phases;
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::World;
-use l7r_shared::tempdir::Held;
+use l7r_base::tempdir::Held;
 
 // A fake cargo whose clippy call waits (2 s at the most) for a second clippy call to be running beside it, and notes `overlap` or
 // `alone` in `seen` and its target directory, slot mark and jobserver (`pool` where it has one) in `dirs`.
@@ -45,7 +45,7 @@ fn lines(path: &Path) -> Vec<String> {
 // `world` with the knob `L7R_LINT_WIDE` set to `width` (the default is none since 468 T256).
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
-        root: l7r_shared::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
+        root: l7r_base::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
         ..w
     })
 }

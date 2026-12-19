@@ -21,7 +21,7 @@ fn edit(root: &Path, from: &str, to: &str) {
 
 // The tree: `Thing.m`'s code changed by another task's staged batch (its claim owed), `reach`'s by the work; the tree's root and the
 // hand-in base.
-fn staged_below(tag: &str) -> (l7r_shared::tempdir::TempDir, String) {
+fn staged_below(tag: &str) -> (l7r_base::tempdir::TempDir, String) {
     let root = fixture(tag);
     record_all(&root);
     commit_as_origin(&root, "recorded");

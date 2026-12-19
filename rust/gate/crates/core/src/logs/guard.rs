@@ -1,7 +1,7 @@
 // The shell's door to the guard log (feature 449 T143, `ask:449-phase4-slices` Q12): `l7r-gate log guard <guard> <event> <detail> <sid>
 // [rule] [context]`, the hook input on stdin, is `scripts/hooks/lib/guardlog.sh`'s `guard_log` - its inline Python and the
-// `clone-resolve.sh resolve` it ran for the session's name, both deleted - over the guard's one writer (`shared::log::write_entry`) and
-// its one resolver (`shared::session`), since the shell cannot reach the guard's functions but by a command.
+// `clone-resolve.sh resolve` it ran for the session's name, both deleted - over the guard's one writer (`l7r_base::log::write_entry`) and
+// its one resolver (`l7r_base::session`), since the shell cannot reach the guard's functions but by a command.
 //
 // WHY THE GATE'S BINARY, NOT THE GUARD'S: every caller but one is a gate, `sync-with-main.sh` or `make`'s `LOGESCAPE`, which has just run
 // `l7r-gate.sh escape reason-ok`, so the binary is there and current; and the suites' fixture trees stand `l7r-gate.sh` in as a link to
@@ -14,9 +14,9 @@ use std::os::unix::ffi::OsStrExt as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_shared::log::{surrogate_escaped, write_entry, Entry};
-use l7r_shared::pyjson::{loads, plain};
-use l7r_shared::session::Session;
+use l7r_base::log::{surrogate_escaped, write_entry, Entry};
+use l7r_base::pyjson::{loads, plain};
+use l7r_base::session::Session;
 use serde_json::{json, Value};
 
 use crate::Reply;

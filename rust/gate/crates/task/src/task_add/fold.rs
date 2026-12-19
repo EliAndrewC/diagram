@@ -12,9 +12,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_queue::policy::held::{named_in, Crates};
-use l7r_shared::builder_queue::{overlap, parse, Entry};
-use l7r_shared::names::QUEUE_FILE;
+use l7r_base::names::QUEUE_FILE;
+use l7r_queue::builder_queue::policy::held::{named_in, Crates};
+use l7r_queue::builder_queue::{overlap, parse, Entry};
 
 use crate::tick::Env;
 use crate::Reply;
@@ -72,7 +72,7 @@ fn sharing(
     crates: &Crates,
 ) -> Vec<(String, &'static str, String)> {
     // the whole open tasks, a rolled-over part's too (477 T330)
-    let tasks = l7r_shared::speckit::tasks::open_text(d).unwrap_or_default();
+    let tasks = l7r_records::speckit::tasks::open_text(d).unwrap_or_default();
     let queue = std::fs::read_to_string(d.join(QUEUE_FILE))
         .ok()
         .and_then(|q| parse(&q).ok())

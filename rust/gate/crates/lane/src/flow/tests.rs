@@ -8,10 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
-use l7r_shared::tempdir::TempDir;
 
 use crate::snapshot::{self, Tier};
 
@@ -100,13 +100,13 @@ impl World {
         }
         let common = root.join(".git");
         let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(&root);
-        let by = l7r_shared::tiers::By {
+        let by = l7r_lane::tiers::By {
             why: "the flow test hands in onto staging",
             who: "t",
             utc: "2026-12-13T00:00:00Z",
         };
-        let clone = l7r_shared::tiers::clone_of(&common);
-        l7r_shared::tiers::set(&clone, l7r_shared::tiers::HAND_IN_BASE, "staged", by).unwrap();
+        let clone = l7r_lane::tiers::clone_of(&common);
+        l7r_lane::tiers::set(&clone, l7r_lane::tiers::HAND_IN_BASE, "staged", by).unwrap();
         let tree = dir.join("t01");
         let at = tree.to_string_lossy().into_owned();
         git(&root, &["worktree", "add", "-q", "--detach", &at, STAGING]);
@@ -192,7 +192,7 @@ impl World {
 
     // Feature 900's tasks, open and archived, as `rev` holds them.
     pub fn tasks_at(&self, rev: &str) -> String {
-        l7r_shared::speckit::tasks::all_text_at(&self.root, rev, FEATURE)
+        l7r_records::speckit::tasks::all_text_at(&self.root, rev, FEATURE)
     }
 
     // Whether `rev` holds `task` ticked and archived, no open line of it left in tasks.md.
@@ -200,8 +200,8 @@ impl World {
         let open = git(&self.root, &["show", &format!("{rev}:{SPEC}/tasks.md")]);
         let still = open
             .lines()
-            .any(|l| l7r_shared::speckit::tasks::line_id(l) == Some(task));
-        !still && l7r_shared::speckit::tasks::archived(&self.tasks_at(rev), task)
+            .any(|l| l7r_records::speckit::tasks::line_id(l) == Some(task));
+        !still && l7r_records::speckit::tasks::archived(&self.tasks_at(rev), task)
     }
 
     // The paths commit `rev` changes against its first parent.
@@ -215,7 +215,7 @@ impl World {
 
     // The review ledger's month files as `rev` holds them, one after another.
     pub fn ledger_at(&self, rev: &str) -> String {
-        let dir = l7r_shared::ledger::folder::DIR;
+        let dir = l7r_records::ledger::folder::DIR;
         let names = git(
             &self.root,
             &["ls-tree", "--name-only", rev, &format!("{dir}/")],
@@ -257,7 +257,7 @@ impl World {
         let path = format!("{SPEC}/tasks.md");
         let text = std::fs::read_to_string(filing.join(&path)).unwrap();
         put(&filing, &path, &edit(&text));
-        l7r_shared::speckit::archive::tasks_parts::write(&filing.join(SPEC)).unwrap();
+        l7r_records::speckit::archive::tasks_parts::write(&filing.join(SPEC)).unwrap();
         git(&filing, &["add", "-A"]);
         git(
             &filing,
@@ -269,15 +269,15 @@ impl World {
     }
 
     // Each task id `rev` holds on more than one line of feature 900's tasks, open or archived (spec-lint's check 7, the shared
-    // `l7r_shared::speckit::tasks::taken`, which the correctness tier's taken-ids check reads).
+    // `l7r_records::speckit::tasks::taken`, which the correctness tier's taken-ids check reads).
     pub fn taken_at(&self, rev: &str) -> Vec<String> {
-        l7r_shared::speckit::tasks::taken(&self.tasks_at(rev))
+        l7r_records::speckit::tasks::taken(&self.tasks_at(rev))
     }
 
     // The lane's tree, `.worktrees/land` beside the coordinator's, named the lane's in the registry: made at `origin/main` the first
     // time it is asked, as `make builder-tree-adopt` leaves it.
     pub fn lane(&self) -> PathBuf {
-        let lane = self.root.join(l7r_shared::layout::WORKTREES).join("land");
+        let lane = self.root.join(l7r_base::layout::WORKTREES).join("land");
         if !lane.exists() {
             let at = lane.to_string_lossy().into_owned();
             git(
@@ -335,7 +335,7 @@ impl World {
     // fails the world where a row the hand-in should have carried is missing, and finds the tree clean; then the push of HEAD to main.
     fn push(lane: &Path) {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
-        let ledger = lane.join(l7r_shared::ledger::folder::DIR);
+        let ledger = lane.join(l7r_records::ledger::folder::DIR);
         let ledger = ledger.to_string_lossy().into_owned();
         let mut env = Env::of_process();
         if std::env::var_os("L7R_GATE_TREE").is_none() {

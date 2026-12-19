@@ -183,7 +183,7 @@ fn required<'a>(p: &'a Pass, key: &str) -> Result<&'a str, String> {
 
 // `re.sub(r"\s+", " ", cell).strip()`.
 fn norm(cell: &str) -> String {
-    l7r_shared::py_text::collapse(cell)
+    l7r_base::py_text::collapse(cell)
 }
 
 // A ledger row of these cells: each normalized, its pipes turned to slashes.
@@ -202,7 +202,7 @@ fn usage(why: &str) -> Reply {
 
 // The ledger write recorded in the gate tree's usage log as an automatic step (`_usage`), by the one writer (feature 449 T129).
 fn record_usage(env: &Env, outcome: &str) {
-    l7r_shared::usage::record(&env.tree, USAGE_LOG_TOOL, "step", outcome);
+    l7r_base::usage::record(&env.tree, USAGE_LOG_TOOL, "step", outcome);
 }
 
 // The ledger opened to append, created as `open(..., "a")` creates it.
@@ -214,7 +214,7 @@ fn open_append(ledger: &Path) -> Result<std::fs::File, String> {
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
-// One row appended: to the last file of its month where the ledger is the folder (484 T04, `l7r_shared::ledger::folder`), else to
+// One row appended: to the last file of its month where the ledger is the folder (484 T04, `l7r_records::ledger::folder`), else to
 // the file named (a `.md`, as tests and a copy give it). Returns the file written.
 fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
     use std::io::Write as _;
@@ -224,7 +224,7 @@ fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
             .map_err(|e| e.to_string())?;
         return Ok(ledger.to_path_buf());
     }
-    l7r_shared::ledger::folder::append(ledger, row, &l7r_shared::attempts::today())
+    l7r_records::ledger::folder::append(ledger, row, &l7r_records::attempts::today())
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
@@ -254,7 +254,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     let default_root = env.default_root();
     let opts = Opts {
         log: p.text("--log", ""),
-        ledger: p.text("--ledger", l7r_shared::ledger::folder::DIR),
+        ledger: p.text("--ledger", l7r_records::ledger::folder::DIR),
         refuse: p.on("--refuse"),
         transcripts: p.text("--transcripts", &default_root),
         write: p.text("--write", ""),
@@ -359,7 +359,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         kept_file.as_deref(),
     )?);
     let text = if ledger.exists() {
-        l7r_shared::ledger::folder::read(&ledger)
+        l7r_records::ledger::folder::read(&ledger)
             .map_err(|e| format!("{}: {e}", ledger.display()))?
     } else {
         String::new()

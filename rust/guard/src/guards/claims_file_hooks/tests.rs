@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::{decide, hit};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const F: &str = "research/RESEARCH-CLAIMS.md";
 
@@ -65,7 +65,7 @@ fn a_bash_command_that_touches_the_file_is_a_hit_and_a_mention_is_not() {
 
 #[test]
 fn the_refusal_names_the_tools_and_nothing_else_is_read() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let e = event("Read", &json!({"file_path": F}));
     let got = decide(&e, &Session::from_input(&e.input));
     assert!(
@@ -87,7 +87,7 @@ fn git_is_read_however_it_is_spelled() {
     assert_eq!(bash(&format!("legit mv {F} x.md")).as_deref(), Some("Bash"));
 }
 
-// 467 T03: `make lines` or `make append` touches the sheet only as a call (`shared::make::invoked`); a script quoting the Makefile's
+// 467 T03: `make lines` or `make append` touches the sheet only as a call (`l7r_base::make::invoked`); a script quoting the Makefile's
 // old example (463 T92's builder, 2026-11-30, the one such command of the sessions' transcripts to 2026-12-01) was refused as one.
 #[test]
 fn a_quoted_make_lines_is_no_touch() {

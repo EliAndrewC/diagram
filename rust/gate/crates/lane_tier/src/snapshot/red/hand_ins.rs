@@ -25,7 +25,7 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::short;
-use l7r_shared::lane_log::write;
+use l7r_lane::lane_log::write;
 use serde_json::{json, Value};
 
 use super::{changes, hand_in, Snap, Tier, RED};
@@ -35,7 +35,7 @@ use crate::place::Place;
 use crate::tier::line;
 
 // The `why` of the hand-ins' repair entry (the queue's copy, which this crate builds on).
-pub const WHY: &str = l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS;
+pub const WHY: &str = l7r_queue::builder_queue::repairs::staged::WHY_HAND_INS;
 
 // The red merge `merge`, the first red prefix of length `k` (the module's doc): main's own red filed as before, unless its repair
 // was handed in, and the hand-ins' red filed or joined.
@@ -186,7 +186,7 @@ fn owe(t: &Tier, snap: &Snap, units: &[String], head: &str, d: &str) -> Result<(
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: snap.id.to_owned(),
             why: WHY.to_owned(),

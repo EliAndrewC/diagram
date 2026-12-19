@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use super::super::GUARD;
 use super::{feature_of, prompt_of, running, WINDOW_S};
 use crate::protocol::{run, Event, Reply};
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn agent(dir: &Path, id: &str, meta: &Value, first: &Value) {
     std::fs::create_dir_all(dir).unwrap();
@@ -42,7 +42,7 @@ fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply
 // and is refused bare; another feature, another type, a subagent's own dispatch and a finished agent pass.
 #[test]
 fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let dir = TempDir::new("guard-pool-idle-amending");
     let transcript = dir.join("sess.jsonl");
     let subs = dir.join("sess/subagents");
@@ -240,7 +240,7 @@ fn send(transcript: &Path, to: &str, message: &str) -> Reply {
 // alone, a non-drafter, an unknown or unreadable target, a target with no feature and a call with no tool input pass.
 #[test]
 fn a_resume_of_a_drafter_beside_another_running_on_its_feature_is_refused() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let dir = TempDir::new("guard-pool-idle-amending-resume");
     let transcript = dir.join("sess.jsonl");
     let subs = dir.join("sess/subagents");

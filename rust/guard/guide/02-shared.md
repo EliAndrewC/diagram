@@ -1,6 +1,6 @@
-# `rust/guard/` - the `l7r_shared` crate
+# `rust/guard/` - the shared crates
 
-These are the rows of the guard crate's file table for the `l7r_shared` crate (`shared/`), split out of
+These are the rows of the guard crate's file table for the five crates under `shared/`, split out of
 `rust/guard/CLAUDE.md` (481 T04) so that the whole table is not attached to every agent that reads a file under `rust/guard/`.
 The index, [`../CLAUDE.md`](../CLAUDE.md), is attached with this part. It lists every part and holds
 the crate's preamble, the one-entry-a-line rule and how the suites run.
@@ -8,9 +8,9 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 
 | file | look here when |
 |---|---|
-| `shared/src/protocol.rs` | the hook protocol: the event, the answers, the merge (`run`; a Stop's block wins over a printed line and carries it, 461 T152); its tests in `shared/src/protocol/tests.rs` |
-| | `shared/src/protocol/timing.rs` (477 T258): each guard that decides a Stop or SubagentStop leaves a row of `stop-timing.tsv` in the guard log's directory (UTC, event, guard, seconds, session, cwd), rolled to `stop-timing.1.tsv` past 4 MiB; a guard of any other event (a PreToolUse, a prompt) leaves its row there only at or past `SLOW_SECS`, 1 s (477 T284); a suite's run (`L7R_MESSAGE_CORPUS`) leaves none |
-| `shared/` | the `l7r_shared` crate (451 T58), which the gate's crates, `mode_a`, `browser` and `embed` build on instead of the guard, so a hook edit rebuilds the guard alone; the guard re-exports it as `crate::shared` and its `protocol` as `crate::protocol`, its tests' environment map the `test-env` feature the guard's dev-dependency turns on. What every guard reads (T003), in `shared/src/`: `checks` (T86) - the record checks' state and the round arbiter's triggers, the one implementation writing `checks-open.json` and `arbiter-owed.json`, |
+| `shared/hooks/src/protocol.rs` | the hook protocol: the event, the answers, the merge (`run`; a Stop's block wins over a printed line and carries it, 461 T152); its tests in `shared/hooks/src/protocol/tests.rs` |
+| | `shared/hooks/src/protocol/timing.rs` (477 T258): each guard that decides a Stop or SubagentStop leaves a row of `stop-timing.tsv` in the guard log's directory (UTC, event, guard, seconds, session, cwd), rolled to `stop-timing.1.tsv` past 4 MiB; a guard of any other event (a PreToolUse, a prompt) leaves its row there only at or past `SLOW_SECS`, 1 s (477 T284); a suite's run (`L7R_MESSAGE_CORPUS`) leaves none |
+| `shared/` | `l7r_shared` (451 T58) as five crates (494 T40): `l7r_base`, `l7r_records` on it, `l7r_hooks` and `l7r_lane` on both, `l7r_queue` on all. A crate outside names the pieces it uses, never the guard, so a hook edit rebuilds the guard alone; the tests' environment map is their `test-env` feature. What every guard reads (T003), in `shared/<piece>/src/`: `checks` (T86) - the record checks' state and the round arbiter's triggers, the one implementation writing `checks-open.json` and `arbiter-owed.json`, |
 |  | `checks::arbiter::ended` (477 T312): an ended builder's reversal rows, which its own hand-in never swept, swept at any builder's `make builder-done` once neither the row nor its author's transcript was written for `ENDED_S` (6 h), |
 |  | `pyjson` (Python's `json.dumps`, and `str()` of a value, T119), |
 |  | `ledger` (the review ledger's lint and a review's cost, which the gate's `reviews ledger-*` and `review-cost` build on, T83), |
@@ -70,5 +70,5 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `builder_queue::staging_start` (468 T49, moved here by 468 T186): why a handout at start-base `develop` starts at `staging`'s tip - a `[blocking]` line, or one naming a commit or a task's done commit `staging` holds and `develop` lacks, or a queue entry naming a crate a same-feature sibling's staging-only hand-in changed (477 T17) - which the task crate's `make builder-tree` and the ranking both ask |
 |  | `builder_queue::policy::completes` (477 T27): what a hand-in's message completes - its `Completes:` and `Leaves open:` lines (461 T247, moved from `land`'s `hand_in/completes.rs`, which re-exports it) - the one reading `policy::on_main`'s owed list, the landing's tick and the lane's ticks share |
 |  | `builder_queue::policy::unpromoted` (468 T186): at start-base `develop` the work one of whose task lines `develop` lacks, its tree not starting at `staging`'s tip, passed over with its wait named (`wait`: on staging, filed or by a hand-in's commit), which `make builder-brief` refuses in the same words |
-| `shared/src/spelled.rs` | how a command names its program - by a path, a `\`, quotes, past `VAR=` words and wrappers (451 T295); a guard that asks "is this git" asks it here |
-| `shared/src/signal.rs` | a signal sent: kill(2) to a process or a group above pid 1 - never 0, 1 or past `i32`, never a `kill` program - a refusal said once on stderr (468 T190); every sender in the guard and the gate's crates goes through it |
+| `shared/base/src/spelled.rs` | how a command names its program - by a path, a `\`, quotes, past `VAR=` words and wrappers (451 T295); a guard that asks "is this git" asks it here |
+| `shared/base/src/signal.rs` | a signal sent: kill(2) to a process or a group above pid 1 - never 0, 1 or past `i32`, never a `kill` program - a refusal said once on stderr (468 T190); every sender in the guard and the gate's crates goes through it |

@@ -42,7 +42,7 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/guard/shared/src/builder_pool.rs",
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
@@ -90,7 +90,7 @@
     "rust/gate/crates/task/src/builder_tree/tests.rs",
     "rust/gate/crates/task/src/builder_tree/tests/check.rs",
     "rust/gate/crates/task/src/builder_tree/tests/lane.rs",
-    "rust/guard/shared/src/builder_pool.rs",
+    "rust/guard/shared/base/src/builder_pool.rs",
     "rust/guard/src/guards/builder_pool_hooks.rs",
     "rust/guard/src/guards/builder_pool_hooks/tests.rs",
     "scripts/container/builder-brief.md",
@@ -378,7 +378,7 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/guard/shared/src/builder_pool.rs"
+      "name": "rust/guard/shared/base/src/builder_pool.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -390,7 +390,7 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",
-      "name": "rust/guard/shared/src/spelled.rs"
+      "name": "rust/guard/shared/base/src/spelled.rs"
     }
   ],
   "rules": [
@@ -459,7 +459,7 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/guard/shared/src/builder_pool.rs",
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {

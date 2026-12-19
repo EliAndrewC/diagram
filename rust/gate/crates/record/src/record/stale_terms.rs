@@ -31,7 +31,7 @@ const SKIP_DIR: &str = "measure";
 const COMMON: &str = "the and for that this with from are was were has have had not but its their they them then than into onto over each when where which while will would should could may must can one two all any more most some such only also both here there what how why who does did done being been same other after before under between against about";
 
 fn compiled(p: &str) -> Regex {
-    l7r_shared::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static TOKEN: LazyLock<Regex> =
@@ -400,7 +400,7 @@ pub fn render(found: &[Candidate], rest: &str) -> String {
     let listed = if rest.is_empty() {
         blocks.join("\n")
     } else {
-        l7r_shared::listed::capped(&blocks, "  ", rest)
+        l7r_base::listed::capped(&blocks, "  ", rest)
     };
     format!("stale-terms: {} candidate(s) - each names a subject whose value CHANGED and still carries the old value:\n{listed}", found.len())
 }
@@ -513,7 +513,7 @@ pub fn cli(args: &[String]) -> Reply {
         .to_string_lossy()
         .into_owned();
     // the review-round guard's snapshot is its clone's: read from the COMMON git dir, so `--clone` may name a linked worktree (451 T442)
-    let snap = l7r_shared::layout::common_git_dir(&clone)
+    let snap = l7r_base::layout::common_git_dir(&clone)
         .join("review-round")
         .join(&name)
         .join("snapshot");

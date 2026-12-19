@@ -5,8 +5,8 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::{json, Value};
 
 use super::{dead, unserved, wait, wait_cli, Wait, DEAD, FIXUP_STALL_S, SETTLE_S, STALL_S};
@@ -256,7 +256,7 @@ fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took
                 &json!({"pid": 8, "why": "error: lane: batch 461-1: refused"}),
             );
             // the prompt hook shows the owed line first
-            let _ = l7r_shared::lane_wake::take_unread(c);
+            let _ = l7r_lane::lane_wake::take_unread(c);
         }
     });
     let got = got.unwrap();
@@ -608,7 +608,7 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
 
 // 461 T63: a later hand-in of the task supersedes an earlier one though it has left the lane - its done ref is deleted only when it
 // is carried or landed, or overwritten by a later hand-in still - so the earlier one, kept on the lane by a stopped batch's line,
-// waits for nothing: the Stop rule's reading (`l7r_shared::lane_wake`), which this crate's did not share.
+// waits for nothing: the Stop rule's reading (`l7r_lane::lane_wake`), which this crate's did not share.
 #[test]
 fn a_later_hand_in_off_the_lane_still_supersedes_an_earlier_one_on_it() {
     let t = TempDir::new("lane-wake-superseded-off-lane");

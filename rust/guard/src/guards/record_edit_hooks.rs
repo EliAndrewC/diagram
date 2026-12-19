@@ -8,11 +8,11 @@ use serde_json::{json, Value};
 
 use super::record_edit_gate::mode_for;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::checks::handle;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::ask_gate;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::ask_gate;
+use l7r_records::checks::handle;
 
 // The guard.
 pub const GUARD: Guard = Guard {

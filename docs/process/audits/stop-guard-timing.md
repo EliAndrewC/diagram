@@ -1,11 +1,11 @@
 ---
 kind: adopted
 title: each Stop guard's seconds, and any other event's guard past SLOW_SECS, kept as a row of the guard log's stop-timing.tsv, rolled past ROLL_BYTES
-for: a Stop guard grown slow shows in the rows without a hand measurement - T249 found pool-idle-hooks at 22-60 s a Stop against 1.2 s for the other six only by timing each guard by hand (477 T258; rust/guard/shared/src/protocol/timing.rs, called from protocol::run); a PreToolUse or prompt guard past SLOW_SECS too - a commit's 9-14 s were two PreToolUse guards no row named, found by hand (477 T284)
+for: a Stop guard grown slow shows in the rows without a hand measurement - T249 found pool-idle-hooks at 22-60 s a Stop against 1.2 s for the other six only by timing each guard by hand (477 T258; rust/guard/shared/hooks/src/protocol/timing.rs, called from protocol::run); a PreToolUse or prompt guard past SLOW_SECS too - a commit's 9-14 s were two PreToolUse guards no row named, found by hand (477 T284)
 measured: unmeasured
 first-audit: the rows' file size and roll rate over a week of sessions (ls -l ~/.claude/guard-log/stop-timing*.tsv), and the write's share of a Stop's wall (one append of about 700 bytes)
 measurement: none yet; ROLL_BYTES = 4 MiB is about 7 rows of 100 bytes a Stop, some 5,000 Stops a file (GUESS)
-command: make rust-test CRATE=rust/guard/shared ONLY="protocol::"; sort -t$'\t' -k4,4nr ~/.claude/guard-log/stop-timing.tsv | head
+command: make rust-test CRATE=rust/guard/shared/hooks ONLY="protocol::"; sort -t$'\t' -k4,4nr ~/.claude/guard-log/stop-timing.tsv | head
 falsifier: the file rolls in under a day (the previous file no longer covers the regression it was kept to show), or the append is a measurable share of a Stop
 threshold: a roll in under 24 h; the append over 5 ms of a Stop (GUESS)
 cost: in every Stop's hook, one file append, booked nowhere (no task of its own)

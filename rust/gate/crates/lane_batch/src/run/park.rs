@@ -1,5 +1,5 @@
 // THE WIND-DOWN'S PARK (feature 477 T751): a hold that winds the lane down - `make lane-hold WIND_DOWN=1`, or any hold standing under
-// the pool's pause (`l7r_shared::lane_hold::winding`) - parks the batch in flight at its next SAFE POINT rather than finishing it:
+// the pool's pause (`l7r_lane::lane_hold::winding`) - parks the batch in flight at its next SAFE POINT rather than finishing it:
 // before each gate the runner starts (every gate names its attempt file first, `attempt.rs`'s `attempt_named`: the landing, a
 // bisection's prefix or base, the gate alone, a reviewed batch's attempt and the gate beside a review) one `park` line of the lane's
 // log names the batch and what it parked before, and the step ends with [`PARKED`]'s error, which the runner's loop
@@ -34,7 +34,7 @@ pub fn parked(e: &str) -> bool {
 //
 // The park, or a line that could not be written.
 pub(super) fn before(l: &Lane, what: &str) -> Result<(), String> {
-    let Some(why) = l7r_shared::lane_hold::winding(l.common) else {
+    let Some(why) = l7r_lane::lane_hold::winding(l.common) else {
         return Ok(());
     };
     let open = log::batches(&log::read(l.common)).pop().filter(Batch::open);

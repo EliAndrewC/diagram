@@ -10,8 +10,8 @@ use super::{verdict, Ctx};
 // The prompt a later round is rewritten to, its feature's request changed since the first round; `frozen` is appended to both
 // rounds' prompts.
 fn later_prompt(tag: &str, frozen: &str) -> String {
-    crate::shared::log::quiet();
-    let held = crate::shared::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));
+    l7r_base::log::quiet();
+    let held = l7r_base::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));
     let dir = held.canonicalize().unwrap();
     let feat = dir.join("specs/301-x");
     std::fs::create_dir_all(feat.join("request")).unwrap();

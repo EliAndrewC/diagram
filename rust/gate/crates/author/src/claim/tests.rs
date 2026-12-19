@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
-use l7r_shared::checks::resolved;
+use l7r_records::checks::resolved;
 use serde_json::json;
 
 use super::{cli, kind, py_int, Reply};
@@ -17,7 +17,7 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
 
 // A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
 // the develop branch layout (476 T26): the coordinator's tree `a` under its `.worktrees/` (its `.git` a FILE), named in the registry.
-fn mirror(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
+fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
     git(&m, &["init", "-q", "-b", "main"]);
@@ -39,13 +39,13 @@ fn mirror(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     put(&m, ".specify/feature-numbers.jsonl", ledger);
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/a"]);
     let a = m.join(".worktrees/a");
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: a.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     (dir, m, a)
 }
 

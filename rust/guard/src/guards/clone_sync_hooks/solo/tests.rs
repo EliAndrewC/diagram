@@ -23,8 +23,8 @@ fn tree() -> Procs {
     .collect()
 }
 
-fn dir(tag: &str) -> crate::shared::tempdir::TempDir {
-    let path = crate::shared::tempdir::TempDir::new(&format!("guard-solo-{tag}"));
+fn dir(tag: &str) -> l7r_base::tempdir::TempDir {
+    let path = l7r_base::tempdir::TempDir::new(&format!("guard-solo-{tag}"));
     path
 }
 

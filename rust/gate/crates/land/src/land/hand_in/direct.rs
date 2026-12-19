@@ -1,6 +1,6 @@
 // A [blocking] TOOLING HAND-IN LANDS ON MAIN AT ONCE (feature 468 T46; the GM 2026-12-02, port-talk's forty-seventh entry: "Why did
 // you not fix it directly through the bypass overide the frist time you realized what was happening?"): a hand-in that moved
-// `staging` ([`super::staged::onto`]), one of whose tasks is tagged `[blocking]` (`l7r_shared::builder_queue::policy::blocking`, as
+// `staging` ([`super::staged::onto`]), one of whose tasks is tagged `[blocking]` (`l7r_queue::builder_queue::policy::blocking`, as
 // the tasks stand in its commit) and whose files are ALL under `tests/` or `scripts/`, is landed on main by land-tooling's route at
 // its hand-in - `scripts/land-tooling.sh <files>` run in the coordinator's tree with `LAND_TOOLING_COMMIT=<the commit>`, so the
 // commit's own change lands on the latest main, every check that route runs (the guard suites in its worktree, the owed ledger rows,
@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_task::builder_done::Found;
-use l7r_shared::builder_queue::policy;
+use l7r_queue::builder_queue::policy;
 
 use super::must;
 
@@ -41,7 +41,7 @@ fn tooling(paths: &[String]) -> bool {
 // The title of task `id` in a feature's tasks text: what follows `- [ ] <id> ` on its line, "" where none is.
 fn title<'a>(text: &'a str, id: &str) -> &'a str {
     text.lines()
-        .find(|l| l7r_shared::speckit::tasks::line_id(l) == Some(id))
+        .find(|l| l7r_records::speckit::tasks::line_id(l) == Some(id))
         .and_then(|l| l.get(6..))
         .and_then(|rest| rest.split_once(' '))
         .map_or("", |(_, after)| after)
@@ -49,7 +49,7 @@ fn title<'a>(text: &'a str, id: &str) -> &'a str {
 
 // Whether any task of the hand-in is tagged `[blocking]`, its title as `sha` holds it.
 fn blocking(tree: &Path, sha: &str, f: &Found) -> bool {
-    let text = l7r_shared::speckit::tasks::all_text_at(tree, sha, f.feature());
+    let text = l7r_records::speckit::tasks::all_text_at(tree, sha, f.feature());
     f.tasks().iter().any(|t| policy::blocking(title(&text, t)))
 }
 
@@ -106,7 +106,7 @@ pub(super) fn landed(
     if !tooling(&files) || !blocking(tree, sha, f) {
         return Ok(None);
     }
-    let coordinator: PathBuf = l7r_shared::layout::Layout::from_common(f.common()).coordinator();
+    let coordinator: PathBuf = l7r_base::layout::Layout::from_common(f.common()).coordinator();
     let short = sha.get(..10).unwrap_or(sha);
     Ok(Some(match run(&coordinator, &files, sha) {
         Ok(last) => format!("hand-in: [blocking] and tooling only - landed on main at once by land-tooling's route ({short}; {last})\n"),

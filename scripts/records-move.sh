@@ -2,7 +2,7 @@
 # records-move.sh - `make records-move`: THE ONE-TIME MOVE of the run records into the shared store (feature 462 T595; the GM
 # 2026-11-29: "changing the paths in the code without symlinks is probably actually best ... we can use the existing diagram tooling
 # state repo"). The bypass, run, perf and cohort records were tracked under dev/<log>/ until T595 removed those directories from the
-# tree (git history keeps them); every reader and writer now uses <git common dir>/l7r-records/<log>/ (rust/guard/shared/src/records.rs).
+# tree (git history keeps them); every reader and writer now uses <git common dir>/l7r-records/<log>/ (rust/guard/shared/records/src/records.rs).
 # Feature 484 T12 added the Rust stage gate's records (rust-gate) and the idle runs' verdicts (idle-log) the same way.
 #
 # WHAT. For each log, every record git holds at the last commit that still tracked the directory (HEAD, or the parent of the commit

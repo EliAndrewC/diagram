@@ -248,13 +248,15 @@ detached_build() {
   # real linker fault, or a rebuild that a cut re-broke, costs one heal, never the ceiling on every call. The lock is waited on within
   # the ceiling and the time left taken after it (detached, a gate build holding the profile is waited out, 451 T452).
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -q -e 'undefined hidden symbol' -e 'linking with' "$LOG"; then
-    local tool="$TARGET/tool"
+    local tool="$TARGET/tool" stale=() c
+    for c in l7r_guard l7r_base l7r_records l7r_hooks l7r_lane l7r_queue; do
+      stale+=("$tool"/deps/*"$c"* "$tool"/.fingerprint/"$c"-* "$tool"/incremental/"$c"-*)
+    done
     if [ -e "$HEALED" ] && ! newer "$HEALED"; then
       echo "l7r-guard: the link failed again, and its heal was tried since the sources last changed: stamped failed (feature 451 T449)" >&2
-    elif mkdir -p "$tool" && flock -w "$(left)" "$tool/.cargo-lock" rm -rf "$tool"/deps/*l7r_guard* "$tool"/deps/*l7r_shared* \
-      "$tool"/.fingerprint/l7r_guard-* "$tool"/.fingerprint/l7r_shared-* "$tool"/incremental/l7r_guard-* "$tool"/incremental/l7r_shared-* 9>&-; then
+    elif mkdir -p "$tool" && flock -w "$(left)" "$tool/.cargo-lock" rm -rf "${stale[@]}" 9>&-; then
       touch -r "$started" "$HEALED"
-      echo "l7r-guard: the link failed (rust-lld: undefined hidden symbol, or the link line); dropped tool/deps, tool/.fingerprint and tool/incremental of l7r_guard and l7r_shared, rebuilding once (feature 451 T449)" >&2
+      echo "l7r-guard: the link failed (rust-lld: undefined hidden symbol, or the link line); dropped tool/deps, tool/.fingerprint and tool/incremental of l7r_guard and the shared crates, rebuilding once (feature 451 T449)" >&2
       left=$(left); rc=124
       if [ "$left" != 0 ]; then
         CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-

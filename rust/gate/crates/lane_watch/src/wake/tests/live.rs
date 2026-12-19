@@ -62,7 +62,7 @@ fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
     let attempts = c.join(log::DIR).join("attempts");
     std::fs::create_dir_all(&attempts).unwrap();
     std::fs::write(attempts.join("461-4-1.log"), "gate\n").unwrap();
-    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
     let sentinel = |n: usize| {
         if n == 3 {
             owed(c, "lane: sentinel");
@@ -99,7 +99,7 @@ fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
         json!({"utc": "2026-11-28T00:00:00Z", "event": "batch", "batch": "461-6", "changes": ["7072da6aee"]}),
         json!({"utc": "2026-11-28T03:00:00Z", "event": "start", "pid": 9, "why": "resume 461-6"}),
     ];
-    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
     // the batch's own line is three hours old, the runner started a minute ago: no stall
     assert_eq!(super::super::stalled(&lane, at + 60.0, STALL_S), None);
     // the resume silent past the bound is one, the stall said before its start not this one's
@@ -132,7 +132,7 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
         ),
         ev("2026-11-28T02:50:00Z", "run", json!({"n": 1, "code": 2})),
     ];
-    let at = l7r_shared::iso::parse(asked).unwrap();
+    let at = l7r_base::iso::parse(asked).unwrap();
     // no fix-up asked: nothing awaited
     assert_eq!(super::super::awaiting(&lane, at + 1e6, FIXUP_STALL_S), None);
     lane.push(ev(asked, "fixup", json!({"n": 1, "repair": "r3"})));
@@ -214,7 +214,7 @@ fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_
         (got.unwrap(), sleeps),
         (vec!["lane: sentinel".to_owned()], 8)
     );
-    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
     let got = run_live_at(c, at + FIXUP_STALL_S, &sentinel).unwrap();
     assert_eq!(got.len(), 1);
     assert!(got[0].starts_with(
@@ -235,13 +235,13 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     let c = t.path();
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let waiting = || vec![one.clone()];
-    let hold = l7r_shared::lane_hold::Hold {
+    let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-11-28T03:30:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_shared::lane_hold::write(c, &hold).unwrap();
+    l7r_lane::lane_hold::write(c, &hold).unwrap();
     // hand-ins wait and no runner serves them, far past the grace: quiet, ended only by a line
     let (got, _) = run_on(c, false, Some(&waiting), &|n| {
         if n == 20 {
@@ -265,7 +265,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     // released at the tenth sleep with no runner started: the death said one grace later, six polls on
     let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
         if n == 10 {
-            assert_eq!(l7r_shared::lane_hold::remove(c), Ok(true));
+            assert_eq!(l7r_lane::lane_hold::remove(c), Ok(true));
         }
     });
     assert!(got.unwrap()[0].starts_with("lane: the runner is not running and batch 461-1 is open"));
@@ -273,10 +273,10 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     // the same with no batch formed: the hand-ins queued under the hold are said unserved one grace after its release
     let t = TempDir::new("lane-wake-held-queued");
     let c = t.path();
-    l7r_shared::lane_hold::write(c, &hold).unwrap();
+    l7r_lane::lane_hold::write(c, &hold).unwrap();
     let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
         if n == 10 {
-            assert_eq!(l7r_shared::lane_hold::remove(c), Ok(true));
+            assert_eq!(l7r_lane::lane_hold::remove(c), Ok(true));
         }
     });
     assert!(got.unwrap()[0]
@@ -294,13 +294,13 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let ins = RefCell::new(Vec::new());
     let waiting = || ins.borrow().clone();
-    let old = l7r_shared::lane_hold::Hold {
+    let old = l7r_lane::lane_hold::Hold {
         utc: "1970-01-01T00:00:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_shared::lane_hold::write(c, &old).unwrap();
+    l7r_lane::lane_hold::write(c, &old).unwrap();
     // stale from the tenth sleep, nothing waiting under it: quiet, ended only by a line
     let (got, _) = run_on(c, false, Some(&waiting), &|n| {
         if n == 20 {
@@ -334,7 +334,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     });
     assert_eq!(got.unwrap(), ["lane: next"]);
     // another hold is another saying: phase 1 (no hand-ins asked), its time unread and so stale at once, the open batch under it
-    std::fs::write(l7r_shared::lane_hold::path(c), "{").unwrap();
+    std::fs::write(l7r_lane::lane_hold::path(c), "{").unwrap();
     let (got, sleeps) = run(c, false, &nothing);
     assert_eq!(
         got.unwrap(),
@@ -343,7 +343,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     assert_eq!(sleeps, 0);
     // both at once, as the function says them; a hold a second short of the bound says nothing
     let lane = log::read(c).to_vec();
-    let young = l7r_shared::lane_hold::Hold {
+    let young = l7r_lane::lane_hold::Hold {
         utc: "1970-01-01T00:10:00Z".to_owned(),
         ..old
     };
@@ -366,18 +366,14 @@ fn validation_off_reads_a_parked_batch_as_no_stall() {
     let switch = |to: &str| {
         std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
         let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-11-28T03:00:00Z"}});
-        std::fs::write(
-            t.path().join(l7r_shared::switches::FILE),
-            record.to_string(),
-        )
-        .unwrap();
+        std::fs::write(t.path().join(l7r_lane::switches::FILE), record.to_string()).unwrap();
     };
     let sentinel = |n: usize| {
         if n == 3 {
             owed(c, "lane: sentinel");
         }
     };
-    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
         c,

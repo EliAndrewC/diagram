@@ -3,8 +3,8 @@
 
 use std::cell::Cell;
 
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, owed, tick, HOLD_S};
@@ -262,13 +262,13 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         .parse()
         .unwrap();
     let common = t.path().join(".git");
-    let hold = l7r_shared::lane_hold::Hold {
+    let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-01-01T00:00:00Z".to_owned(),
         reason: "the GM's wind-down".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    l7r_lane::lane_hold::write(&common, &hold).unwrap();
     let now = || at + 2.0 * HEARTBEAT_S + 10.0;
     let alive = || false;
     let w = Wait {
@@ -298,5 +298,5 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         .cloned()
         .collect();
     assert_eq!(beats.len(), 1, "{beats:?}");
-    assert_eq!(beats[0][l7r_shared::lane_wake::INFO], true);
+    assert_eq!(beats[0][l7r_lane::lane_wake::INFO], true);
 }

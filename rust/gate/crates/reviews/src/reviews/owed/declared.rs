@@ -47,7 +47,7 @@ fn read_strict(path: &Path) -> String {
 
 // [`read_strict`] of feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place (477 T330).
 fn boxes_strict(dir: &Path) -> String {
-    let text = l7r_shared::speckit::archive::tasks_parts::full(dir);
+    let text = l7r_records::speckit::archive::tasks_parts::full(dir);
     crate::record::repo::universal(&text)
 }
 
@@ -55,7 +55,7 @@ fn boxes_strict(dir: &Path) -> String {
 fn boxes_at(shown: &mut Shown, spec: &str) -> String {
     let cell = std::cell::RefCell::new(shown);
     let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
-    l7r_shared::speckit::archive::tasks_parts::full_with(&at)
+    l7r_records::speckit::archive::tasks_parts::full_with(&at)
 }
 
 // The bundle `make verify` judges (451 T166): its feature's directory under `specs/` and the task it starts, carried in by
@@ -603,7 +603,7 @@ fn started_answers(
         let task = match started {
             Some(s) if *f == s.dir => s.task.clone(),
             Some(_) => continue,
-            None => l7r_shared::speckit::active_task(&root.join(f)).unwrap_or_default(),
+            None => l7r_records::speckit::active_task(&root.join(f)).unwrap_or_default(),
         };
         if task.is_empty() {
             continue;
@@ -616,7 +616,7 @@ fn started_answers(
         let done = {
             let cell = std::cell::RefCell::new(&mut *shown);
             let at = |rel: &str| cell.borrow_mut().get(&format!("{f}/{rel}"));
-            l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE)
+            l7r_records::speckit::archive::text(&at, l7r_records::speckit::archive::TASKS_DONE)
         };
         if found(&ticked, &boxes_at(shown, f)) || found(&ticked, &done) {
             return (

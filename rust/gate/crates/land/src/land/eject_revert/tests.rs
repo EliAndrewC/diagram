@@ -6,9 +6,9 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::lane_log::write;
-use l7r_shared::tempdir::TempDir;
+use l7r_lane::lane_log::write;
 use serde_json::Value;
 
 use super::super::branches::STAGING;
@@ -82,7 +82,7 @@ impl World {
     }
 
     fn log(&self) -> Vec<Value> {
-        l7r_shared::lane_log::lines_of(&write::path(&self.common()))
+        l7r_lane::lane_log::lines_of(&write::path(&self.common()))
     }
 
     fn repairs(&self) -> Vec<Value> {

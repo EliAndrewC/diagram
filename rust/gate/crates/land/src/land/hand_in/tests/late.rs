@@ -17,8 +17,8 @@ fn kept_open(root: &std::path::Path, slip: &str, gone: &str) {
         "{open}"
     );
     assert!(!open.contains(gone), "{open}");
-    let all = l7r_shared::speckit::tasks::all_text_at(root, DONE, "9001");
-    assert!(l7r_shared::speckit::tasks::archived(&all, "T01"), "{all}");
+    let all = l7r_records::speckit::tasks::all_text_at(root, DONE, "9001");
+    assert!(l7r_records::speckit::tasks::archived(&all, "T01"), "{all}");
 }
 
 #[test]

@@ -62,7 +62,7 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
 // on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
 // (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
 fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
-    let common = &l7r_shared::checks::common_dir(root);
+    let common = &l7r_records::checks::common_dir(root);
     if let Some(reply) = serde_json::from_str::<Value>(text)
         .ok()
         .filter(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
@@ -188,7 +188,7 @@ pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String,
 }
 
 // Whether the round arbiter's `reply` is recorded on `ident`'s format trigger (485 T79): a row of some feature's `arbiter.jsonl`
-// under `root` (the home tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`) with its ruling and `why`, whose
+// under `root` (the home tree's with the tree's own, `l7r_records::checks::arbiter::rulings_at`) with its ruling and `why`, whose
 // trigger is an ask whose id says `format` and names the ident as a whole word in its id or its `asked` (`make arbiter-ask
 // SUBJECT=<IDENT>-format`, or an earlier ask such as ask:gpf-format-run3 whose `asked` names its ident).
 fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
@@ -198,7 +198,7 @@ fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
         .flatten()
         .flatten()
         .map(|e| e.path());
-    dirs.flat_map(|d| l7r_shared::checks::arbiter::rulings_at(root, &d))
+    dirs.flat_map(|d| l7r_records::checks::arbiter::rulings_at(root, &d))
         .any(|(trigger, row)| {
             let on = trigger
                 .strip_prefix("ask:")
@@ -385,7 +385,7 @@ fn names_task(text: &str, number: &str, task: &str) -> bool {
 }
 
 // The waiver `trigger` rules for task `<number> <task>`, read from the feature directory `dir`'s rulings (`arbiter.jsonl`, the home
-// tree's with the tree's own, `l7r_shared::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
+// tree's with the tree's own, `l7r_records::checks::arbiter::rulings_at`): a ruling of `accept` whose `asked`, `why` or `what`
 // names the task ([`names_task`]); the refusal otherwise.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
@@ -395,7 +395,7 @@ fn waiver(
     number: &str,
     task: &str,
 ) -> Result<Waiver, String> {
-    let rulings = l7r_shared::checks::arbiter::rulings_at(root, dir);
+    let rulings = l7r_records::checks::arbiter::rulings_at(root, dir);
     let Some(row) = rulings.get(trigger) else {
         return Err(format!("RULED={trigger} names no ruling in {}'s arbiter.jsonl - give the trigger of the round arbiter's accept of this close-out", dir.display()));
     };
@@ -410,15 +410,12 @@ fn waiver(
     {
         return Err(format!("RULED={trigger} names no {number} {task} in its asked, why or what ({task}, {number} {task} or F={number} T={task}) - the waiver is the ruled task's alone"));
     }
-    let layout = l7r_shared::layout::Layout::of(root);
+    let layout = l7r_base::layout::Layout::of(root);
     let main = layout.as_ref().map_or_else(
         || root.to_path_buf(),
-        l7r_shared::layout::Layout::main_checkout,
+        l7r_base::layout::Layout::main_checkout,
     );
-    let trees = layout.map_or_else(
-        || root.join(l7r_shared::layout::WORKTREES),
-        |l| l.trees_dir(),
-    );
+    let trees = layout.map_or_else(|| root.join(l7r_base::layout::WORKTREES), |l| l.trees_dir());
     Ok(Waiver {
         trigger: trigger.to_owned(),
         what: text("what"),
@@ -462,9 +459,9 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
         return (2, format!("procedure-close: refused - {task}'s line tags no procedure that replaces the plan review; its plan review is make decide's\n"));
     };
     // its line open or archived (485 T174): a close-out lost from the record is written again after the tick archived the line
-    let tasks = l7r_shared::speckit::tasks::joined(
-        &l7r_shared::speckit::tasks::open_text(&dir).unwrap_or_default(),
-        &l7r_shared::speckit::tasks::done_text(&dir).unwrap_or_default(),
+    let tasks = l7r_records::speckit::tasks::joined(
+        &l7r_records::speckit::tasks::open_text(&dir).unwrap_or_default(),
+        &l7r_records::speckit::tasks::done_text(&dir).unwrap_or_default(),
     );
     let line = tasks
         .lines()

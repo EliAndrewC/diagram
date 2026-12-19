@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::speckit::splitlines;
+use l7r_records::speckit::splitlines;
 use serde_json::Value;
 
 use crate::tick::text::re;
@@ -43,7 +43,7 @@ pub(crate) fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
         return Ok(last);
     }
     // a start and its `make task-unstart` read as no start (451 T359)
-    for line in splitlines(&l7r_shared::speckit::marks::live_starts(&read_strict(
+    for line in splitlines(&l7r_records::speckit::marks::live_starts(&read_strict(
         &log,
     )?)) {
         let Ok(row) = serde_json::from_str::<Value>(line) else {
@@ -89,7 +89,7 @@ fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
         ],
     );
     let revs = text_of(&revs);
-    changed_beyond_wording(root, &l7r_shared::py_text::split(&revs), free)
+    changed_beyond_wording(root, &l7r_base::py_text::split(&revs), free)
 }
 
 // THE TASK'S OWN HAND-INS (483 T54): the commit of each hand-in `done` line of the pool's log (`builder-pool.log` of `common`)
@@ -98,9 +98,9 @@ fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
 // so in a lane batch a started wording-only task was refused for any other task's hand-in committed after its start.
 fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
     let pool =
-        l7r_shared::lane_log::lines_with(&common.join(l7r_shared::names::POOL_LOG), &["\"done\""]);
+        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"done\""]);
     let me = (key.to_owned(), task.to_owned());
-    l7r_shared::lane_log::hand_ins(&pool)
+    l7r_lane::lane_log::hand_ins(&pool)
         .into_iter()
         .filter(|h| h.owned().contains(&me))
         .map(|h| h.commit)
@@ -220,7 +220,7 @@ fn asked(
     let key: String = name.chars().take_while(char::is_ascii_digit).collect();
     let own = own_hand_ins(Path::new(&common_text(root)?), &key, task);
     let files = if own.is_empty() {
-        changed_in_what_runs(root, &l7r_shared::pyjson::py_str(&since), free)
+        changed_in_what_runs(root, &l7r_base::pyjson::py_str(&since), free)
     } else {
         changed_beyond_wording(root, &own, free)
     };

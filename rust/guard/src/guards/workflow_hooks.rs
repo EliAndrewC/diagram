@@ -17,12 +17,14 @@ use crate::guards::agent_model_hooks::{decided, inheriting, session_type, INHERI
 use crate::guards::builder_brief_hooks::{self, Said};
 use crate::guards::finished_run_hooks::runs::realpath;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::sha256;
-use crate::shared::state::field;
-use crate::shared::tool::ask;
-use crate::shared::{builder_brief, builder_pool, layout};
+use l7r_base::builder_pool;
+use l7r_base::layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::sha256;
+use l7r_base::state::field;
+use l7r_base::tool::ask;
+use l7r_lane::builder_brief;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -80,7 +82,7 @@ const CLOSE_OUT_TYPES: [&str; 9] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static GP_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"GP_OK\s*[=:]\s*["']?\S+\s+\S+"#));
@@ -521,7 +523,7 @@ fn launches(args: &Value, kind: &str) -> Result<Vec<Launch>, String> {
 
 // A refused run launches nothing: its dispatches the check tracking recorded go. `hm_checks` by path until T048 ports it, on a refused wave alone.
 fn drop_run(event: &Event, prefix: &str, _ctx: &Ctx) {
-    crate::shared::checks::rounds::drop_run(field(&event.input, "cwd"), prefix);
+    l7r_records::checks::rounds::drop_run(field(&event.input, "cwd"), prefix);
 }
 
 // Why a `check-wave` run is refused, or "": its args' form, then each unit through the Agent hooks.

@@ -8,12 +8,12 @@
 // builder with a few mechanical commands left; the band lets those through and still sends code to a fresh builder.
 //
 // WHAT IS LET THROUGH (each recorded, rule `wrap-up`, so the turns a builder spends here are counted): a Read or Grep; a Bash
-// command every one of whose simple commands (`shared::tree::commands`, so a quoted `make decide` or a heredoc's line is none) is
+// command every one of whose simple commands (`l7r_records::tree::commands`, so a quoted `make decide` or a heredoc's line is none) is
 // `cd`, `pushd` or `export` (every brief's own `cd <tree> && export ...` prefix), `make` of the stop point's targets only ([`MAKE`]), `git
 // status` or `git diff` (`git -C <path>` read past, `--output` refused: it writes), or `head`, `tail` or `grep` (a read, as the
 // Read and Grep tools are, and the pipe that keeps a long output out of the context), its every redirect landing under `/tmp` (the
 // session's scratchpad is `/tmp/claude-<uid>/...`) or in the handoff the cap's exit allows (451 T427: `tail -n 0 x > rust/a.rs`
-// wrote a source file the band refuses as a Write; where it lands is the shared walk's, `shared::tree::walk`, a redirect it
+// wrote a source file the band refuses as a Write; where it lands is the shared walk's, `l7r_records::tree::walk`, a redirect it
 // cannot place refused; a `>& FILE` and a `cd`'s redirect are placed as any other, 451 T460); the one plan review - an Agent call of
 // `spec-fidelity` whose prompt opens `MODE 4: PLAN REVIEW`, as `make decide` and `make plan-delta` print it (a later round is
 // another such dispatch: `review_round_hooks` passes a MODE 4 plan review untouched). The handoff's own Write is the cap's
@@ -23,10 +23,10 @@
 
 use serde_json::Value;
 
-use crate::shared::make::invoked;
-use crate::shared::spelled::{command_at, name_of};
-use crate::shared::state::field;
-use crate::shared::tree::{command_head, commands, shown, walk};
+use l7r_base::make::invoked;
+use l7r_base::spelled::{command_at, name_of};
+use l7r_base::state::field;
+use l7r_records::tree::{command_head, commands, shown, walk};
 
 // The hard ceiling of the band, in tokens: past it every call but the handoff's is refused, as below the band's start it is not.
 // A GUESS knob (451 T417: "a GUESS knob, say 340k"): 40k over the cap is about ten mechanical turns of a builder near 300k; what

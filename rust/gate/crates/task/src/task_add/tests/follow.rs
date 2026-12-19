@@ -6,7 +6,8 @@ use super::*;
 // from no held tree it is held as it is filed.
 #[test]
 fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
-    use l7r_shared::{builder_pool, pool_hold};
+    use l7r_base::builder_pool;
+    use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-follow");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
     landed(&root);
@@ -70,7 +71,7 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
 // one with no tag records none.
 #[test]
 fn a_filing_s_kind_is_recorded_on_the_run() {
-    use l7r_shared::pool_hold;
+    use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-follow-kind");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
     landed(&root);
@@ -98,7 +99,7 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
 // output saying why and how it joins; under the pause every filing stays held.
 #[test]
 fn a_session_s_tooling_or_bug_filing_joins_a_run() {
-    use l7r_shared::pool_hold;
+    use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-session-run");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
     landed(&root);

@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use l7r_gate_core::write_executable;
-use l7r_shared::tempdir::TempDir;
 
 use super::inproc::Inproc;
 use super::{Group, Land};
@@ -261,7 +261,7 @@ const TOOLS: [&str; 8] = [
 pub(super) fn quiet_census() -> PathBuf {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_shared::tempdir::beside_binary("land-census");
+        let dir = l7r_base::tempdir::beside_binary("land-census");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     })
@@ -277,7 +277,7 @@ fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
         quiet_census();
-        let dir = l7r_shared::tempdir::beside_binary("land-template");
+        let dir = l7r_base::tempdir::beside_binary("land-template");
         let root = dir.join("repo");
         std::fs::create_dir_all(&root).unwrap();
         // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its config -
@@ -382,7 +382,7 @@ pub(super) fn fx(tag: &str) -> Fx {
     let scripts = dir.join("tree/scripts");
     let bin = dir.join("bin");
     let answers = Rc::new(Answers::default());
-    let mut land = Land::new_in(&l7r_shared::env::Rooted::with(root.clone(), &[]), &scripts);
+    let mut land = Land::new_in(&l7r_base::env::Rooted::with(root.clone(), &[]), &scripts);
     land.make = bin.join("make").to_string_lossy().into_owned();
     land.said = Some(RefCell::default());
     // a clock that moves only when the wait sleeps (feature 449 T160's, every landing's since T167): a wait that runs out does so after
@@ -767,7 +767,7 @@ fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::name_of(Path::new("/")), "");
     assert!(super::decode(&[0xff]).is_err());
     assert!(super::spawn_error("p", &std::io::Error::other("x")).contains("'p'"));
-    let blank = l7r_shared::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);
+    let blank = l7r_base::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);
     assert!(!super::set(&blank, "LAND_BOXES"));
     let dir = scratch("land-read");
     put(&dir, "a.txt", "a\r\nb\rc");
@@ -789,7 +789,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[])
+            &l7r_base::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -800,7 +800,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[])
+            &l7r_base::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -811,7 +811,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             "  ",
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[])
+            &l7r_base::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -822,7 +822,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[])
+            &l7r_base::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -835,7 +835,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
         NOTE,
         &scripts,
         &nothing,
-        &l7r_shared::env::Rooted::with(".", &[])
+        &l7r_base::env::Rooted::with(".", &[])
     )
     .is_err());
 }
@@ -868,7 +868,7 @@ pub(super) fn nothing() {}
 fn a_landing_with_nothing_captured_prints_its_lines() {
     let fx = fx("land-print");
     let mut land = Land::new_in(
-        &l7r_shared::env::Rooted::with(fx.root.clone(), &[]),
+        &l7r_base::env::Rooted::with(fx.root.clone(), &[]),
         &fx.dir.join("tree/scripts"),
     );
     land.said = None;
@@ -934,22 +934,22 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let refused = pass(&fx);
     has(&refused, "plan decisions have no current CLEAR review");
     // read before this test names the census itself: the fixture's own build set it, or the check wrote the live log
-    let logged = l7r_shared::log::dir();
+    let logged = l7r_base::log::dir();
     let census = quiet_census();
     assert_eq!(logged, census);
     let why = "a test's own escape, 451 T94 pin";
-    fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
+    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
     let passed = pass(&fx);
     assert!(!passed.contains("no current CLEAR review"), "{passed}");
     let escaped = census_holding(why);
     assert_eq!(escaped, 1);
     let named = [("LAND_BOXES", "1"), ("ARBITER_OK", "a test's own")];
     let own = Land::new_in(
-        &l7r_shared::env::Rooted::with(fx.root.clone(), &named),
+        &l7r_base::env::Rooted::with(fx.root.clone(), &named),
         Path::new("/s"),
     );
     let none = Land::new_in(
-        &l7r_shared::env::Rooted::with(fx.root.clone(), &[]),
+        &l7r_base::env::Rooted::with(fx.root.clone(), &[]),
         Path::new("/s"),
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);

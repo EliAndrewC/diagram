@@ -131,7 +131,7 @@ fn base(path: &str) -> &str {
 fn open_tasks_file(file: &str) -> bool {
     (file.split('/').count() == 3 && glob("specs/*/tasks.md", file))
         || (file.split('/').count() == 4
-            && l7r_shared::speckit::archive::tasks_parts::is_part(file))
+            && l7r_records::speckit::archive::tasks_parts::is_part(file))
 }
 
 // A pathspec `:!<exclude>`'s reach: the path itself or anything under it.

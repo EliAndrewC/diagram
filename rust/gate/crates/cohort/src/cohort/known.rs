@@ -17,11 +17,11 @@ use super::{int, newest_first, records, seeds_of, text, truthy, Repo, ENGINE_PAT
 
 const AUDIT: &str = "specs/328-match-the-research/audit";
 static SEEDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"(?i)\bseeds?\s+((?:\d+(?:\s*,\s*|\s+and\s+|\s*,\s*and\s+)?)+)")
+    l7r_base::regex::build(r"(?i)\bseeds?\s+((?:\d+(?:\s*,\s*|\s+and\s+|\s*,\s*and\s+)?)+)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static NUMBER: LazyLock<Regex> =
-    LazyLock::new(|| l7r_shared::regex::build(r"\d+").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| l7r_base::regex::build(r"\d+").unwrap_or_else(|e| unreachable!("{e}")));
 
 // Every seed number a row's words list after "seed" or "seeds".
 pub(super) fn seeds_named(words: &str) -> BTreeSet<i64> {
@@ -261,7 +261,7 @@ fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
 
 // Mark the newest record rolled over an uncommitted engine diff with that tree's engine key, so it is never read as its commit's baseline.
 fn stamp(repo: &Repo<'_>) -> String {
-    let log = l7r_shared::records::log_dir(repo.root, l7r_shared::records::COHORT);
+    let log = l7r_records::records::log_dir(repo.root, l7r_records::records::COHORT);
     let mut names: Vec<_> = std::fs::read_dir(&log)
         .into_iter()
         .flatten()

@@ -11,8 +11,8 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_pool::Base;
-use l7r_shared::layout::{common_dir, Layout};
+use l7r_base::builder_pool::Base;
+use l7r_base::layout::{common_dir, Layout};
 
 // Whether `root` is the coordinator's tree (the layout's, by the pool's registry) or a paperwork dispatch's marked one at `hand-in-base` `staged`.
 #[must_use]
@@ -23,6 +23,6 @@ pub fn at_staged(root: &Path) -> bool {
         let coordinator = canon(&Layout::from_common(&common).coordinator());
         (canon(root).is_some_and(|r| coordinator == Some(r))
             || crate::paperwork_tree::of(root).is_some())
-            && l7r_shared::tiers::hand_in_base(&common) == Ok(Base::Staged)
+            && l7r_lane::tiers::hand_in_base(&common) == Ok(Base::Staged)
     })
 }

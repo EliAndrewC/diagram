@@ -39,8 +39,8 @@ pub mod template;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::log::{civil, write as log_write, Entry};
-use l7r_shared::{escape, sha256};
+use l7r_base::log::{civil, write as log_write, Entry};
+use l7r_base::{escape, sha256};
 use serde_json::{json, Value};
 
 use history::History;
@@ -113,7 +113,7 @@ fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
     json!({"feature": feature, "rule": rule, "blocks": blocks})
 }
 
-// The reason is kept in the run records' store (`l7r_shared::records`, the clone's `l7r-records/bypass-log/`, 462 T595), which
+// The reason is kept in the run records' store (`l7r_records::records`, the clone's `l7r-records/bypass-log/`, 462 T595), which
 // `make audit` lists and `scripts/state-sync.sh` carries; a tree with no git directory records nothing. `held` is what the plan gate
 // listed where `PLAN_REVIEW_OK` was honored ([`held_row`]). WHY (feature 451 T262, measured 2026-11-26 by 451 T261's builder,
 // replaying 12 escape records at their commits): the reason is the session's wording, a standing one carried from push to push,
@@ -121,11 +121,11 @@ fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
 // `task` is the task a tick asked for (none at a push, which asks no one task): WHY (474 T12, from 451 T270) the place names only
 // the feature, so `make audit` could not count a tick's escapes by the task that owned what was held.
 fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>, task: Option<&str>) {
-    if !l7r_shared::checks::common_dir(root).is_dir() {
+    if !l7r_records::checks::common_dir(root).is_dir() {
         return;
     }
     let (y, mo, d, h, mi, s) = clock();
-    let dir = l7r_shared::records::log_dir(root, l7r_shared::records::BYPASS)
+    let dir = l7r_records::records::log_dir(root, l7r_records::records::BYPASS)
         .join(format!("{y:04}-{mo:02}"));
     let _ = std::fs::create_dir_all(&dir);
     let commit = git_line(root, &["rev-parse", "--short", "HEAD"]);
@@ -290,7 +290,7 @@ fn decide(
         let named = missing.unwrap_or_else(|| words[2].clone());
         // AT A REVIEW TIER PAST THE BUILDER'S (461 T173) a builder's task owes no plan section and no `make decide`: its commit's
         // Decisions list is what the tier's batched review reads (`tier_review_owed`)
-        let tier = l7r_shared::tiers::review_tier_at(root);
+        let tier = l7r_lane::tiers::review_tier_at(root);
         if verb == "decide" && !tier.at_builder() {
             return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
         }
@@ -396,7 +396,7 @@ fn bundle_refusal(
     }
     let heading = section.lines().next().unwrap_or_default();
     let title = heading.trim_start_matches('#').trim();
-    let listed = l7r_shared::plan_text::leading_tasks(title);
+    let listed = l7r_base::plan_text::leading_tasks(title);
     let same =
         listed.len() == members.len() && listed.iter().all(|t| members.iter().any(|m| m == t));
     if !same {
@@ -637,7 +637,7 @@ pub use sections::wording_only as section_wording_only;
 // `builder` an honored `PLAN_REVIEW_OK` was recorded against holds the gate never applied, and `make audit` listed the wrong ones.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
-    let tier = l7r_shared::tiers::review_tier_at(root);
+    let tier = l7r_lane::tiers::review_tier_at(root);
     if tier.at_builder() {
         return task::push_held(root, range, "HEAD")
             .iter()
@@ -780,14 +780,14 @@ fn answer(
                     let name = dir.file_name().unwrap_or_default().to_string_lossy();
                     // ...AND THE TICKED TASKS (feature 449 T142): `make plan-archive` is the one-time archive of a feature's tasks
                     // ticked before the tick moved them, the tick's own step run by hand
-                    let moved = match l7r_shared::speckit::tasks::archive(&dir) {
+                    let moved = match l7r_records::speckit::tasks::archive(&dir) {
                         Ok(moved) => moved,
                         Err(why) => return fail(format!("plan-archive: {why}\n"), 1),
                     };
                     // folded into parts as the tick folds (451 T537)
                     // ...and staged, as the tick stages them (464 T81)
-                    if let Err(why) = l7r_shared::speckit::archive::fold(&dir, false)
-                        .and_then(|_| l7r_shared::speckit::archive::stage(&dir))
+                    if let Err(why) = l7r_records::speckit::archive::fold(&dir, false)
+                        .and_then(|_| l7r_records::speckit::archive::stage(&dir))
                     {
                         return fail(format!("plan-archive: {why}\n"), 1);
                     }
@@ -854,7 +854,7 @@ pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
 pub fn tier_review_owed(
     root: &Path,
     _range: &str,
-    tier: l7r_shared::tiers::ReviewTier,
+    tier: l7r_lane::tiers::ReviewTier,
 ) -> Vec<(String, &'static str, String)> {
     tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
 }
@@ -870,24 +870,24 @@ pub fn tier_review_owed(
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
-    tier: l7r_shared::tiers::ReviewTier,
+    tier: l7r_lane::tiers::ReviewTier,
     batch: Option<&str>,
 ) -> Vec<(String, &'static str, String)> {
     use l7r_gate_reviews::reviews::tier_review::{self, State};
-    if tier == l7r_shared::tiers::ReviewTier::Builder {
+    if tier == l7r_lane::tiers::ReviewTier::Builder {
         return Vec::new();
     }
-    let (Some(batch), Some(common)) = (batch, l7r_shared::tiers::common_of(root)) else {
+    let (Some(batch), Some(common)) = (batch, l7r_lane::tiers::common_of(root)) else {
         return Vec::new();
     };
     if !matches!(
-        l7r_shared::tiers::hand_in_base(&common),
-        Ok(l7r_shared::builder_pool::Base::Staged)
+        l7r_lane::tiers::hand_in_base(&common),
+        Ok(l7r_base::builder_pool::Base::Staged)
     ) {
         return Vec::new();
     }
-    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
-    let batches = l7r_shared::lane_log::batches(&lane);
+    let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
+    let batches = l7r_lane::lane_log::batches(&lane);
     let Some(first) = batches
         .iter()
         .find(|b| b.id == batch)
@@ -897,7 +897,7 @@ pub fn tier_review_owed_for(
         return Vec::new();
     };
     let row = format!("lane batch {batch}");
-    if tier == l7r_shared::tiers::ReviewTier::StagedToDevelop {
+    if tier == l7r_lane::tiers::ReviewTier::StagedToDevelop {
         return staged_review_owed(&common, &lane, &first["snapshot"], row);
     }
     match tier_review::standing(&common, batch) {

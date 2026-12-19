@@ -13,9 +13,9 @@ use super::{
 };
 use crate::guards::guard_file_hooks::cli;
 use crate::protocol::{run, Answer, Event};
-use crate::shared::checks::testkit::worktree;
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
+use l7r_base::testkit::worktree;
 
 const PINNED: &str = include_str!("payloads.json");
 const AID: &str = "af3dc58915037d8d6";
@@ -56,13 +56,13 @@ impl Fixture {
             checkout.join(".worktrees/coordinator"),
         );
         worktree(&common, &tree, "coordinator");
-        let entry = crate::shared::builder_pool::Tree {
+        let entry = l7r_base::builder_pool::Tree {
             tree: tree.clone(),
             feature: String::new(),
-            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+        l7r_base::builder_pool::write(&common, &[entry]).unwrap();
         std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
         std::fs::write(tree.join(".claude/agents/review-x.md"), "---\n").unwrap();
         if let Some(t) = task {
@@ -102,7 +102,7 @@ impl Fixture {
     // The coordinator's tree made one git reads (a permit's store is found by `git rev-parse --absolute-git-dir`): the checkout's
     // repository initialized and the tree's own git directory given its `HEAD` and `gitdir`, as `git worktree add` writes them.
     fn git(&self) {
-        let said = crate::shared::tool::ask(
+        let said = l7r_base::tool::ask(
             Path::new("/"),
             "git",
             &["init", "-q", &self.checkout().to_string_lossy()],
@@ -479,7 +479,7 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
 // still allowed and the handoff (451 T417).
 #[test]
 fn the_bands_answers_and_records() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = Fixture::new("band-answer", &[call(320_000)], None);
     let ask = |input: Value| {
         let e = Event {
@@ -585,7 +585,7 @@ fn the_handoff_path_compares_by_its_real_directory() {
 // The hook's own entry, the process's environment and directory read: the main session passes, a builder past the cap is refused.
 #[test]
 fn the_hook_entry_passes_the_main_session() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = Fixture::new("entry", &[call(900_000)], None);
     let mut e = Event {
         name: "PreToolUse".to_owned(),
@@ -602,7 +602,7 @@ fn the_hook_entry_passes_the_main_session() {
 // The answers, each firing written to the guard log: the refusal's text names the file, the next step and the escape.
 #[test]
 fn the_answers_and_their_records() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = Fixture::new("answer", &[call(350_000)], None);
     let ask = |input: Value| {
         let e = Event {
@@ -791,7 +791,7 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(
         super::common_of(&bare),
-        crate::shared::layout::common_git_dir(&bare)
+        l7r_base::layout::common_git_dir(&bare)
     );
 }
 

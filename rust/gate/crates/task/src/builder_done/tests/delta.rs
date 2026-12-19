@@ -19,7 +19,7 @@ fn held_on(
     tag: &str,
     path: &str,
     text: &str,
-) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
+) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     commit(&root, path, text);

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_queue::builder_queue::repairs::{self, Repair};
 
 use super::Ask;
 use crate::builder_tree::Env;
@@ -53,7 +53,7 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
         return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({holder}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, tree.display()));
     }
     if let Some((tree, holder, true)) = held {
-        if l7r_shared::escape::enough(&env.repair_hand) {
+        if l7r_base::escape::enough(&env.repair_hand) {
             return Ok(format!(
                 "builder-brief: REPAIR={} is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: {}\n",
                 r.id, env.repair_hand
@@ -65,7 +65,7 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
     let Some((_, why)) = owned.iter().find(|(o, _)| *o == r.id) else {
         return Ok(String::new());
     };
-    if l7r_shared::escape::enough(&env.repair_hand) {
+    if l7r_base::escape::enough(&env.repair_hand) {
         return Ok(format!(
             "builder-brief: REPAIR={} is the lane's runner's; briefed by hand on REPAIR_HAND_OK: {}\n",
             r.id, env.repair_hand
@@ -77,11 +77,11 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
 // The pool tree held for repair `r` under `common` - its path, its holder and whether the last brief of `r` in the pool's log
 // was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
 fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
-    let pool = l7r_shared::builder_pool::read(common);
+    let pool = l7r_base::builder_pool::read(common);
     let t = pool
         .iter()
         .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
-    let log = std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
     let runner = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

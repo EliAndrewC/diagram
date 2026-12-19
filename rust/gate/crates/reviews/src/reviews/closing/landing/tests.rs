@@ -21,7 +21,7 @@ fn mine(t: &[&str]) -> Vec<Ticked> {
 
 // A clone with open fixes `t1` and `t2` in 200-a, its log's last line unterminated, and feature 477-z's tasks: T175 open, T187
 // ticked and archived.
-fn clone(tag: &str) -> l7r_shared::tempdir::Held<PathBuf> {
+fn clone(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let root = dir(tag);
     std::fs::create_dir_all(root.join(".git")).unwrap();
     put(
@@ -170,7 +170,7 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     put(&root, "specs/489-next/tasks.md", "");
     put(
         &root,
-        l7r_shared::speckit::moved::MAP,
+        l7r_records::speckit::moved::MAP,
         "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n",
     );
     let at = |task: &str| task_of(&json!({"task": task}), &root);

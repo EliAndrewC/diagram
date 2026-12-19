@@ -7,9 +7,9 @@ use serde_json::{json, Value};
 
 use super::{decide, refusal, verdict, Said};
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_brief::Marker;
-use crate::shared::builder_pool::{write, Tree};
-use crate::shared::session::Session;
+use l7r_base::builder_pool::{write, Tree};
+use l7r_base::session::Session;
+use l7r_lane::builder_brief::Marker;
 
 const T271: &str = "/m/.worktrees/b1";
 
@@ -292,11 +292,7 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
         since: String::new(),
     };
-    let coordinating = entry(
-        &coordinator,
-        "",
-        &[crate::shared::builder_pool::COORDINATOR],
-    );
+    let coordinating = entry(&coordinator, "", &[l7r_base::builder_pool::COORDINATOR]);
     write(&common, &[coordinating, entry(&tree, "451", &["T334"])]).unwrap();
     (main, coordinator, tree)
 }
@@ -307,8 +303,8 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
 // escape passes, a marker the registry bears out passes and one for a tree it holds not is refused, the log written.
 #[test]
 fn the_new_layout_s_pool_trees_are_read_and_held() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-layout");
+    l7r_base::log::quiet();
+    let dir = l7r_base::tempdir::TempDir::new("builder-brief-layout");
     let (main, coordinator, tree) = layout_world(&dir);
     let run = |prompt: &str| {
         let input = call("builder", prompt);
@@ -470,20 +466,20 @@ fn an_integrate_repair_s_own_line_passes() {
 #[test]
 fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     use std::os::unix::process::CommandExt as _;
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-runner");
+    let dir = l7r_base::tempdir::TempDir::new("builder-brief-runner");
     let common = dir.path().join(".git");
     let tree = dir.path().join(".worktrees/b1");
     std::fs::create_dir_all(&tree).unwrap();
     let mark = "run-451-T334";
     let mut child = std::process::Command::new("sleep")
         .arg("300")
-        .env(crate::shared::lane_wake::agent::ENV, mark)
+        .env(l7r_lane::lane_wake::agent::ENV, mark)
         .stdin(std::process::Stdio::null())
         .process_group(0)
         .spawn()
         .unwrap();
     let pid = child.id();
-    let record = crate::shared::lane_wake::launched::path(&common);
+    let record = l7r_lane::lane_wake::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     std::fs::write(&record, format!("{{\"utc\": \"2026-12-16T08:44:47Z\", \"tree\": \"{}\", \"pid\": {pid}, \"marker\": \"{mark}\", \"agent_log\": \"/l/run.log\"}}\n", tree.display())).unwrap();
     let pool = vec![Tree {
@@ -502,11 +498,11 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     let prompt = format!("{}\nWork in {} only.\n", m.line(), tree.display());
     // up to 5 s for the child's environment to read as the marker's
     let ms = std::time::Duration::from_millis;
-    let _ = crate::shared::poll::until(ms(5_000), ms(5), || {
-        crate::shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+    let _ = l7r_base::poll::until(ms(5_000), ms(5), || {
+        l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
     });
     let got = verdict(&call("builder", &prompt), &pool);
-    let ran = |l: &crate::shared::lane_wake::launched::Launch| {
+    let ran = |l: &l7r_lane::lane_wake::launched::Launch| {
         (l.pid, l.marker.as_str()) == (u64::from(pid), mark)
     };
     assert!(matches!(&got, Said::Runner(_, l) if ran(l)), "{got:?}");
@@ -514,9 +510,9 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     assert_eq!(rule, "runner-works-tree");
     assert!(text.starts_with(&format!("BLOCKED (builder-brief): builder {mark} (pid {pid}, launched 2026-12-16T08:44:47Z) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: /l/run.log\n", tree.display())), "{text}");
     // the test's own child's group, its pid above 1
-    crate::shared::signal::send(
-        crate::shared::signal::Target::Group(pid),
-        crate::shared::signal::SIGKILL,
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Group(pid),
+        l7r_base::signal::SIGKILL,
     );
     let _ = child.wait();
     assert_eq!(verdict(&call("builder", &prompt), &pool), Said::Pass);

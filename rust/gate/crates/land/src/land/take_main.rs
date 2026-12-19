@@ -26,14 +26,14 @@
 //
 // A MERGE THE RULES CANNOT FINISH is aborted - the tree back at `staging`'s tip, `staging` unmoved - and filed as ONE `integrate`
 // repair entry, `why` `main`: its `batch` is `main-<origin/main's sha>` and its `ejected` empty, so the writer's filed-once rule
-// (`l7r_shared::lane_log::write::file`) keeps one entry a tip of main however many handouts and tier loops meet the conflict, and
+// (`l7r_lane::lane_log::write::file`) keeps one entry a tip of main however many handouts and tier loops meet the conflict, and
 // the `take-main` line that names it (`main`, `conflict`, `repair`) is written with the entry, once. Its `units` are the files
 // with why each stops, its `attempt` one line saying what was merged into what.
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_shared::lane_log::write;
+use l7r_lane::lane_log::write;
 use serde_json::json;
 
 // The stops no rule can flip, read by the lane's wait over a moved pair (470 T121).
@@ -105,7 +105,7 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
             .strip_suffix(carry::RECORD)
             .filter(|dir| tree.join(format!("{dir}plan.md")).is_file())
             // the whole plan, its rolled-over parts too (477 T329)
-            .map(|dir| l7r_shared::speckit::archive::plan_parts::full(&tree.join(dir)));
+            .map(|dir| l7r_records::speckit::archive::plan_parts::full(&tree.join(dir)));
         if l7r_gate_plan::plan::merge_files(&files[0], &files[1], &files[2], plan.as_deref()).code
             != 0
         {
@@ -350,7 +350,7 @@ fn filed(
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch,
             why: "main".to_owned(),

@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{put, scratch};
-use l7r_shared::tempdir::TempDir;
 
 use super::{cli, cli_with, get, git_dir, truthy};
 use crate::tests::{env_of, repo, root_of};
@@ -361,7 +361,7 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
     );
     // ...as the task's own mark (451 T254), which a set-down of its feature in this tree clears again
     let own =
-        l7r_shared::speckit::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap();
+        l7r_records::speckit::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap();
     assert!(std::fs::read_to_string(&own)
         .unwrap()
         .starts_with("{\"feature\": \"9001-x\", \"task\": \"T01\", \"tree\": "));
@@ -441,13 +441,13 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_
     .status;
     assert!(added.success());
     assert!(coordinator.join(".git").is_file());
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    l7r_base::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
     let common = std::fs::canonicalize(root.join(".git")).unwrap();
     assert_eq!(git_dir(&coordinator), Some(common.clone()));
     std::fs::write(

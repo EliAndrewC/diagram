@@ -140,12 +140,12 @@ fn pool() -> String {
 }
 
 // The fixture's clone, event log, pool log and transcripts under a scratch directory `name`, returned.
-fn fixture(name: &str) -> l7r_shared::tempdir::TempDir {
+fn fixture(name: &str) -> l7r_base::tempdir::TempDir {
     fixture_with(name, &[])
 }
 
 // [`fixture`] with `extra` lines added to its event log.
-fn fixture_with(name: &str, extra: &[Value]) -> l7r_shared::tempdir::TempDir {
+fn fixture_with(name: &str, extra: &[Value]) -> l7r_base::tempdir::TempDir {
     let d = crate::checks::scratch(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();

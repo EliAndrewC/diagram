@@ -11,10 +11,10 @@
 
 use std::path::Path;
 
+use l7r_base::escape::enough;
 use l7r_gate_plan::plan::checklist::{as_filed, carries};
-use l7r_shared::builder_queue::policy::measurement;
-use l7r_shared::escape::enough;
-use l7r_shared::procedure::{find, of as procedure, Replaces};
+use l7r_queue::builder_queue::policy::measurement;
+use l7r_records::procedure::{find, of as procedure, Replaces};
 
 use super::{one_line, record, strip};
 use crate::tick::Env;
@@ -58,7 +58,7 @@ pub(super) fn asked(
         return Ok(String::new());
     }
     if answers.iter().all(String::is_empty) {
-        let builder = l7r_shared::tiers::review_tier_at(d).at_builder();
+        let builder = l7r_lane::tiers::review_tier_at(d).at_builder();
         if !(need && builder && owes(title, root)) {
             return Ok(String::new());
         }

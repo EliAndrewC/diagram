@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::speckit::{py_name, py_parent};
+use l7r_records::speckit::{py_name, py_parent};
 
 // PROCESS: GUESS
 // The md-size bar (`checks`' `md_size::CAP`), which the handoff is held within.

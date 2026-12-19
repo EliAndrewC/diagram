@@ -2,9 +2,9 @@
 // tree the tasks already hold, or why none is handed out yet - the clone's own commits unpushed from phase 2's base (plan D13), or
 // the task's own done commit not yet carried.
 
+use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::Tree;
-use l7r_shared::coordinator;
+use l7r_lane::coordinator;
 
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
@@ -73,14 +73,14 @@ pub(super) fn settled(
 }
 
 // EVERY TAKE'S REFUSAL RECORDED (477 T133): [`unpushed`]'s answer `why` is the clone's, not the pick's - every take meets it until
-// `staging` or `origin/main` moves - so it is recorded against those tips (`l7r_shared::clone_refused`), where the pool-idle Stop
+// `staging` or `origin/main` moves - so it is recorded against those tips (`l7r_lane::clone_refused`), where the pool-idle Stop
 // reads it and names it once in place of a pick no handout serves; a take that passes the check clears it. Off phase 2's base
 // (`env.origin` unset) nothing is checked and nothing recorded. A record that cannot be written costs only the Stop's one block.
 fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     if env.origin {
         let _ = match &why {
-            Some(w) => l7r_shared::clone_refused::record(&p.common, w),
-            None => l7r_shared::clone_refused::clear(&p.common),
+            Some(w) => l7r_lane::clone_refused::record(&p.common, w),
+            None => l7r_lane::clone_refused::clear(&p.common),
         };
     }
     why
@@ -173,7 +173,7 @@ impl Own {
 }
 
 // Whether a path an own commit changes is one the handout files for the coordinator (468 T10, file-staged's path set, 462
-// T626/T628/T630): the coordinator's kept files ([`l7r_shared::coordinator::kept_path`]) and anything under `specs/` - a
+// T626/T628/T630): the coordinator's kept files ([`l7r_lane::coordinator::kept_path`]) and anything under `specs/` - a
 // spec-cycle's spec.md, plan.md and checklists, a feature's report. Engine code, tooling and every other path stay the session's
 // to file by hand.
 fn fileable(rel: &str) -> bool {

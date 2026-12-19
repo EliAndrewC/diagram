@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::env::Rooted;
+use l7r_base::escape::enough;
+use l7r_base::html_text::unescape;
+use l7r_base::layout;
+use l7r_base::pyjson;
 use l7r_gate_core::build;
-use l7r_shared::checks;
-use l7r_shared::env::Rooted;
-use l7r_shared::escape::enough;
-use l7r_shared::html_text::unescape;
-use l7r_shared::layout;
-use l7r_shared::pyjson;
+use l7r_records::checks;
 use serde_json::{json, Map, Value};
 
 use super::{listing, units_in, zfill4, FAMILIES};
@@ -379,7 +379,7 @@ pub fn settle(store_dir: &Path, slug: &str, before: &str, after: &str) -> Result
 pub fn reply_checks(reply: &str) -> Vec<String> {
     let first = reply
         .lines()
-        .map(l7r_shared::py_text::strip)
+        .map(l7r_base::py_text::strip)
         .find(|l| !l.is_empty())
         .unwrap_or("");
     let found = REPLY_FIRST
@@ -408,7 +408,7 @@ pub fn answered(store_dir: &Path, slug: &str, fp: &str, reading: &str) -> bool {
 fn runs_of(text: &str) -> Vec<String> {
     let squeeze = |t: &str| {
         t.chars()
-            .filter(|c| !l7r_shared::py_text::is_space(*c))
+            .filter(|c| !l7r_base::py_text::is_space(*c))
             .collect::<String>()
     };
     let found: Vec<String> = RUN
@@ -646,14 +646,14 @@ fn token_hex() -> String {
     })
 }
 
-// A stated reason, written where `make audit` reads every escape: the run records' store (`l7r_shared::records`, 462 T595).
+// A stated reason, written where `make audit` reads every escape: the run records' store (`l7r_records::records`, 462 T595).
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn bypass_log(root: &Path, target: &str, why: &str) -> Result<(), Fail> {
     let now = utc_now();
-    let bl = l7r_shared::records::log_dir(root, l7r_shared::records::BYPASS).join(&now[..7]);
+    let bl = l7r_records::records::log_dir(root, l7r_records::records::BYPASS).join(&now[..7]);
     std::fs::create_dir_all(&bl).map_err(fail)?;
     let head = git(root, &["rev-parse", "--short", "HEAD"]);
     let rec = json!({"utc": now, "target": target, "commit": head.trim(), "why": why});

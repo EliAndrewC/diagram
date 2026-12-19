@@ -17,7 +17,7 @@ use crate::builder_tree::{self, Env};
 
 // The fixture's coordinator's tree in the new layout, `*.profraw` ignored as the project ignores it, its environment, and the tree
 // `tasks` took (under `.worktrees/` beside it).
-fn held(tag: &str, tasks: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
+fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     let mut e = env(&dir);
@@ -287,6 +287,8 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
         "rust/guard/shared/src/lib.rs",
         "rust/guard/Cargo.toml",
         "rust/guard/shared/Cargo.toml",
+        "rust/guard/shared/queue/src/handout.rs",
+        "rust/guard/shared/queue/Cargo.toml",
         "scripts/hooks/l7r-guard.sh",
         "scripts/hooks/l7r-hook",
     ] {
@@ -305,7 +307,7 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
     }
 }
 
-// 467 T23: `guard_file` is the guard's own list, read from `l7r_shared`, not a copy of it. The copy's test-file rule (`/tests/`
+// 467 T23: `guard_file` is the guard's own list, read from `l7r_base`, not a copy of it. The copy's test-file rule (`/tests/`
 // anywhere) freed a guard source the guard holds (its rule: `/tests/` then no space to the end), so make builder-done committed it
 // with no `GUARD_EDIT_OK:` line while an Edit of it was refused.
 #[test]
@@ -320,7 +322,7 @@ fn guard_file_is_the_guard_s_own_list() {
     ] {
         let (got, want) = (
             guard_file(rel),
-            l7r_shared::guard_files::named(&format!("/{rel}")),
+            l7r_base::guard_files::named(&format!("/{rel}")),
         );
         assert_eq!(got, want, "{rel}");
     }
@@ -684,7 +686,7 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     ));
     let eject = json!({"batch": "check-1", "change": head, "repair": "r1", "why": "red"});
-    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     assert_eq!(
         super::to_carry(&root, "specs/9001-x", &tasks).unwrap(),
         vec![(head, vec!["refs/l7r/done/9001-T04".to_owned()])]
@@ -694,7 +696,7 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
 // lane-72's fix-up r112: a tree whose git directory git cannot name refuses the commit, nothing done, and says to run it again.
 #[test]
 fn a_tree_git_cannot_name_refuses_its_commit_with_nothing_done() {
-    let d = l7r_shared::tempdir::TempDir::new("builder-done-unfit-lone");
+    let d = l7r_base::tempdir::TempDir::new("builder-done-unfit-lone");
     let lone = d.path().join("lone");
     std::fs::create_dir_all(&lone).unwrap();
     let tasks = vec!["T1".to_owned()];

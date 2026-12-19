@@ -19,9 +19,9 @@ use fancy_regex::Regex;
 
 use super::{blank, gate, matches_any, re, short, Gate, Hit, Turn, CODE, FENCE, QUOTED};
 use crate::protocol::Event;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // A range of hours: `6 to 12 hours`, `6-12h`, `1.5 - 3 hrs`, `between 6 and 12 hours`.
 static RANGE: LazyLock<Regex> = LazyLock::new(|| {

@@ -146,7 +146,7 @@ fn a_taking_whose_commit_fails_an_origin_batch_or_a_tree_off_the_batch_s_ref_tak
     assert_eq!(took(&l, "lane-9", &w.clone, &rows), Ok(false));
     let line =
         json!({"utc": "2026-12-01T00:00:00Z", "event": "batch", "batch": "lane-8", "changes": []});
-    let log = l7r_shared::lane_log::write::path(&w.common);
+    let log = l7r_lane::lane_log::write::path(&w.common);
     let mut text = std::fs::read_to_string(&log).unwrap();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();
@@ -173,7 +173,7 @@ fn a_taking_needs_a_staging_holding_the_frozen_tip_and_takes_a_changed_tasks_md_
     w.filing(TASKS, "- [ ] T01 one\n- [ ] T01 one\n");
     let d = w.on_develop("T01", "a.txt", "a\n");
     let line = json!({"utc": "2026-12-01T00:00:00Z", "event": "batch", "batch": "lane-7", "mode": MODE, "snapshot": d, "changes": []});
-    let log = l7r_shared::lane_log::write::path(&w.common);
+    let log = l7r_lane::lane_log::write::path(&w.common);
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");

@@ -159,7 +159,7 @@ fn both(
     ours: &[(&str, &[&str])],
     theirs: &[(&str, &[&str])],
 ) -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     std::path::PathBuf,
     String,
     serde_json::Value,

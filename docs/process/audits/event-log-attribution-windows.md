@@ -19,4 +19,4 @@ covers: BESIDE_S
 covers: LAUNCH_S
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/guard/shared/src/guards/event_log_hooks/{fields,dispatches,filed}.rs, rust/gate/crates/measure/src/measure/{events.rs,event_log/refile.rs,event_log/refile/by_tools.rs}, rust/gate/crates/trials/src/measure/subagent_cache.rs; LAUNCH_S in rust/gate/crates/measure_lane/src/measure/fixup_builders/transcript.rs (lane-226 fix-up r277).
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/guard/shared/queue/src/guards/event_log_hooks/{fields,dispatches,filed}.rs, rust/gate/crates/measure/src/measure/{events.rs,event_log/refile.rs,event_log/refile/by_tools.rs}, rust/gate/crates/trials/src/measure/subagent_cache.rs; LAUNCH_S in rust/gate/crates/measure_lane/src/measure/fixup_builders/transcript.rs (lane-226 fix-up r277).

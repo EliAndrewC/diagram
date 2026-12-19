@@ -45,8 +45,8 @@ fn rule(dir: &Path, what: &str) {
 // A feature with a round dispatched (answered CHANGES REQUIRED by its reviewer where `reviewed`), then a next dispatch ending in
 // `last`: its rewritten prompt ("" for `last` given) and the pass the guard then holds.
 fn sent_after(g: &Given, last: &str) -> (String, String) {
-    crate::shared::log::quiet();
-    let held = crate::shared::tempdir::TempDir::new("guard-round-closed");
+    l7r_base::log::quiet();
+    let held = l7r_base::tempdir::TempDir::new("guard-round-closed");
     let dir = held.canonicalize().unwrap();
     let feat = dir.join("specs/301-x");
     let sub = dir.join("sess/subagents");

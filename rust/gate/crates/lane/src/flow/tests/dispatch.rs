@@ -2,8 +2,8 @@
 // pool tree its brief takes, and the run list's sweep, its pick read before that, starts no second one and frees no tree: the
 // tree stays held by the builder at work in it. On 2026-12-18 r621's two dispatches met in b2 and the second freed it.
 
-use l7r_shared::builder_pool;
-use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+use l7r_base::builder_pool;
+use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{World, FEATURE};
@@ -20,11 +20,11 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
         who: "test",
         utc: "2026-12-18T08:54:32Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
+    let clone = l7r_lane::tiers::clone_of(&w.common);
     set(&clone, LANE_DISPATCH, "runner", by).unwrap();
     let names = [("900 T02".to_owned(), None)];
     let run = ("the run", "2026-12-18T08:54:32Z");
-    l7r_shared::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     // the brief's stand-in holds the tree for the repair's task, its release frees it, as `make builder-tree-release` does
     let registry = w.common.join(builder_pool::FILE);
     let (held, freed) = (w.root.join("held.json"), w.root.join("freed.json"));
@@ -71,8 +71,8 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
     let holds = builder_pool::read(&w.common)
         .iter()
         .any(|t| t.tree == w.tree && t.tasks == ["T01"]);
-    let group = l7r_shared::signal::Target::Group(built.sent.pid);
-    l7r_shared::signal::send(group, l7r_shared::signal::SIGKILL);
+    let group = l7r_base::signal::Target::Group(built.sent.pid);
+    l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
     assert!(holds, "{made:?}");
     assert!(made.is_empty(), "{made:?}");
 }

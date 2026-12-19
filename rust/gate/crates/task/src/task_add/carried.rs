@@ -14,8 +14,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::escape::enough;
 use l7r_gate_reviews::reviews::tier_review;
-use l7r_shared::escape::enough;
 
 use crate::tick::text::re;
 use crate::tick::Env;
@@ -87,7 +87,7 @@ fn named(common: &Path, title: &str) -> Option<(String, String)> {
 // `make task-add`'s refusal, nothing written, of a `title` naming a finding [`line`] finds already carried; `DUPLICATE_OK=
 // "<reason>"` files it anyway, recorded (`make guard-log GUARD=task-add`).
 pub(super) fn refusal(root: &Path, title: &str, env: Env) -> Option<Reply> {
-    let common = l7r_shared::layout::common_dir(root)?;
+    let common = l7r_base::layout::common_dir(root)?;
     let (batch, finding) = named(&common, title)?;
     let task = line(Some(&common), root, &batch, &finding)?;
     let escape = env("DUPLICATE_OK")

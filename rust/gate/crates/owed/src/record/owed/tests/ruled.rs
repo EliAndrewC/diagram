@@ -15,7 +15,7 @@ const FUTURE: &str = "2099-01-01T00:00:00Z";
 fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     let (mut own, mut noted) = (String::new(), String::new());
     for (trigger, kind, ruling, asked, t) in rows {
-        let unit = l7r_shared::checks::arbiter::unit_of(trigger);
+        let unit = l7r_records::checks::arbiter::unit_of(trigger);
         let row = serde_json::json!({"trigger": trigger, "kind": kind, "unit": unit, "ruling": ruling, "asked": asked, "utc": FUTURE});
         own.push_str(&row.to_string());
         own.push('\n');
@@ -130,7 +130,7 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     assert!(out
         .stdout
         .contains("ruled: ask:487-cap answered quote-check:0094#k"));
-    let logged = std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"));
+    let logged = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"));
     assert!(logged.unwrap().next().is_some());
 }
 

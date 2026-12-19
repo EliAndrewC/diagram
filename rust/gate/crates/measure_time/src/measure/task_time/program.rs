@@ -81,7 +81,7 @@ mod tests {
             ("git -C /c log -3", "git", "git"),
             ("for i in 1 2; do pdftotext -f $i x.pdf -; done", "fetching and extracting sources", "pdftotext"),
             ("grep -n x y | head", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
-            // a target MENTIONED is no run of it (`shared::make::invoked`): prose in a commit message, a pattern in a grep
+            // a target MENTIONED is no run of it (`l7r_base::make::invoked`): prose in a commit message, a pattern in a grep
             ("git -C /c commit -m \"so we make the plan land\"", "git", "git"),
             ("grep -n 'run make rust-test' Makefile", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
             // a command holding a pattern's literal and no more is not of its class (462 T559's literal asked first)

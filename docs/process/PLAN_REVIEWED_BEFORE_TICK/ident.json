@@ -51,7 +51,7 @@
     {"tests": "rust/gate/crates/plan/src/plan/tests/parse.rs", "why": "a speed bound: the plan's sections parsed once"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/parts.rs", "why": "a plan rolled over into parts and read whole; plumbing under the plan's readers"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/show.rs", "why": "make plan-section's printing of sections; a reader, no rule of this card"},
-    {"tests": "rust/guard/shared/src/procedure/tests.rs", "why": "a procedure file's parts and a task line's tag read; a parser beneath the close-out hold"},
+    {"tests": "rust/guard/shared/records/src/procedure/tests.rs", "why": "a procedure file's parts and a task line's tag read; a parser beneath the close-out hold"},
     {"tests": "rust/gate/crates/land/src/land/hand_in/tests.rs::a_hand_in_applies_the_work_onto_the_clone_s_head_and_lands_one_commit_there", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
     {"tests": "rust/gate/crates/land/src/land/hand_in/tests.rs::a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resumes_after_resolution", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
     {"tests": "rust/gate/crates/land/src/land/hand_in/tests.rs::a_first_pass_refusal_commits_nothing_and_the_resume_reads_the_rules_resolved_list", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},

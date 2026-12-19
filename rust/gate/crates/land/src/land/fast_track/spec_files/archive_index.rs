@@ -4,7 +4,7 @@
 // 2026-12-10 check-2238 (477 T246) and check-2244 (477 T353) stopped there, `archive/INDEX.md (no rule merges it)`, each ticked by
 // hand with `make tick`.
 //
-// The rule is the one `make land --merge-archive` resolves a stopped merge by (`l7r_shared`'s `archive::merge`, 464 T133), on a
+// The rule is the one `make land --merge-archive` resolves a stopped merge by (`l7r_records`'s `archive::merge`, 464 T133), on a
 // tree in place of a working tree: the commit taken in (stage 3) keeps its parts' names, each part `staging` (stage 2) added is
 // renumbered after every part either side holds, its header line with it, the index is the two merged, and the note is written
 // again from the merged index and the merged tree's parts. A conflicted note with the index merged clean is written again too.
@@ -17,7 +17,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_shared::speckit::archive::{merge, note_with, DIR, INDEX, NOTE};
+use l7r_records::speckit::archive::{merge, note_with, DIR, INDEX, NOTE};
 use serde_json::Value;
 
 use super::super::super::unfinished::git;

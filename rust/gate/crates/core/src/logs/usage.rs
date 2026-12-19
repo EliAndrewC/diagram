@@ -1,12 +1,14 @@
 // The shell's and Python's door to the tool-usage log and the escape reason floor (feature 449 T129, from `usage_log.py`'s and
 // `hm_escape.py`'s command lines): `l7r-gate log usage`, `l7r-gate log goals` and `l7r-gate escape reason-ok`, each over the guard's one
-// implementation (`shared::usage`, `shared::escape`), since the guard crate cannot build on the gate and the shell cannot reach the
+// implementation (`l7r_base::usage`, `l7r_base::escape`), since the guard crate cannot build on the gate and the shell cannot reach the
 // guard's functions but by a command.
 
 use std::io::Read;
 use std::path::Path;
 
-use l7r_shared::{escape, py_text, usage};
+use l7r_base::escape;
+use l7r_base::py_text;
+use l7r_base::usage;
 
 use crate::Reply;
 

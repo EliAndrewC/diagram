@@ -27,8 +27,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use crate::shared::log::civil;
-use crate::shared::tool::{ask_within, Said};
+use l7r_base::log::civil;
+use l7r_base::tool::{ask_within, Said};
 
 pub(crate) mod leaked;
 
@@ -36,7 +36,7 @@ pub(crate) mod leaked;
 const RETRY_SLACK: f64 = 300.0;
 
 static RETRY: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
+    l7r_base::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -404,7 +404,7 @@ pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     };
     // the clone's git common directory, the layout resolver's word (463 T024, FR-008): `<clone>/.git` today; in the develop branch
     // layout the coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
-    let common = crate::shared::layout::common_dir(Path::new(clone))
+    let common = l7r_base::layout::common_dir(Path::new(clone))
         .unwrap_or_else(|| Path::new(clone).join(".git"));
     cmdlines(p).iter().any(|argv| runs_lane(argv, &common))
         && listed(&p.proc).iter().any(|d| {

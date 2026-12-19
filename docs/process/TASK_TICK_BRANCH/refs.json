@@ -86,23 +86,23 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "rust/guard/shared/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/facts.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/facts.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/on_main.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     }
   ],
@@ -168,20 +168,20 @@
     "rust/gate/crates/task/src/tick/tests.rs",
     "rust/gate/crates/task/src/tick/tests/at_filing.rs",
     "rust/gate/crates/task/src/tick/tests/owed.rs",
-    "rust/guard/shared/src/builder_brief.rs",
-    "rust/guard/shared/src/builder_queue.rs",
-    "rust/guard/shared/src/builder_queue/facts.rs",
-    "rust/guard/shared/src/builder_queue/policy.rs",
-    "rust/guard/shared/src/builder_queue/policy/on_main.rs",
-    "rust/guard/shared/src/builder_queue/policy/tests/left_rest.rs",
-    "rust/guard/shared/src/builder_queue/policy/tests/on_main.rs",
-    "rust/guard/shared/src/builder_queue/policy/tests/parts.rs",
-    "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
-    "rust/guard/shared/src/builder_queue/policy/tests/tick_only.rs",
-    "rust/guard/shared/src/builder_queue/policy/tests/unpromoted.rs",
-    "rust/guard/shared/src/builder_queue/tests/elsewhere.rs",
-    "rust/guard/shared/src/builder_queue/tests/reads.rs",
-    "rust/guard/shared/src/builder_queue/tests/unlanded.rs",
+    "rust/guard/shared/lane/src/builder_brief.rs",
+    "rust/guard/shared/queue/src/builder_queue.rs",
+    "rust/guard/shared/queue/src/builder_queue/facts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
+    "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
+    "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
+    "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/358-T480-T481.md",
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
@@ -746,107 +746,107 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_brief.rs"
+      "name": "rust/guard/shared/lane/src/builder_brief.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/facts.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/facts.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/facts/tests.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/facts/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/benefit.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/bugfix_rank.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/bugfix_rank.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/closed.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/detection.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/first.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/held.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/layout.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/layout.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/measurement.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/queued.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/run.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/single.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/single.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/sized.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/unqueued.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/unqueued.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/gm.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/gm.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/halves.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/halves.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/kept.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/kept.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/lane.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/lane.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/lapse.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/lapse.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/lined.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/lined.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/reads.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/reads.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/tests/scale.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/tests/scale.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -898,15 +898,15 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/builder_queue/facts.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/facts.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/builder_queue/policy.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/builder_queue/policy/on_main.rs"
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/questions.md",
@@ -1311,59 +1311,59 @@
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_brief.rs",
+      "file": "rust/guard/shared/lane/src/builder_brief.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/facts.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/facts.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/on_main.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/tests/left_rest.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/tests/on_main.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/tests/parts.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/tests/tick_only.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/tests/unpromoted.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/tests/elsewhere.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/tests/reads.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/tests/unlanded.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {

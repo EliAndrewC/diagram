@@ -8,8 +8,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::end;
@@ -40,7 +40,7 @@ fn lane13(tag: &str, fixing: bool) -> Shape {
     git(dir.path(), &["update-ref", "refs/l7r/done/464-T02", &b]);
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("464 {task}"), "commit": sha, "base": "staged", "utc": "2026-11-29T08:00:00Z"});
     std::fs::write(
-        common.join(l7r_shared::names::POOL_LOG),
+        common.join(l7r_base::names::POOL_LOG),
         format!("{}\n{}\n", done(&a, "T01"), done(&b, "T02")),
     )
     .unwrap();
@@ -97,7 +97,7 @@ impl Shape {
 
     // Each hand-in's state as `make lane` computes it, `origin/main` holding neither.
     fn states(&self) -> Vec<HandInState> {
-        let pool = log::lines_of(&self.common.join(l7r_shared::names::POOL_LOG));
+        let pool = log::lines_of(&self.common.join(l7r_base::names::POOL_LOG));
         let all = log::hand_ins(&pool);
         let lane = self.lane();
         let refs: BTreeSet<String> = [self.a.clone(), self.b.clone()].into();
@@ -156,7 +156,7 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
     let b = log::batches(&lane).pop().unwrap();
     assert_eq!(b.state, BatchState::Landed);
     assert!(!b.open());
-    // l7r_shared::lane_log::state_of
+    // l7r_lane::lane_log::state_of
     assert_eq!(log::state_of(&b.lines), BatchState::Landed);
     assert_eq!(s.states(), vec![HandInState::Waiting, HandInState::Waiting]);
     assert!(!s.has_ref(REF), "the candidate's ref is deleted");
@@ -175,7 +175,7 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
 fn a_batch_awaiting_its_fix_up_ended_closes_the_fix_up_s_entry() {
     let s = lane13("lane-end-fixing", true);
     let open = |c: &Path| -> Vec<String> {
-        l7r_shared::builder_queue::repairs::open(c)
+        l7r_queue::builder_queue::repairs::open(c)
             .into_iter()
             .map(|r| r.id)
             .collect()
@@ -255,7 +255,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
 fn a_live_runner_refuses_the_end_naming_make_lane_stop() {
     let s = lane13("lane-end-live", false);
     // the lock held by this process's own open of it: end's open is another, refused it at once
-    let lock = l7r_shared::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
+    let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
         .unwrap()
         .unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));
@@ -369,7 +369,7 @@ fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     if staged {
         put(
             &s.coordinator,
-            l7r_shared::switches::FILE,
+            l7r_lane::switches::FILE,
             &json!({"hand-in-base": {"state": "staged"}}).to_string(),
         );
     }
@@ -493,14 +493,14 @@ fn a_fix_up_filed_as_an_integrate_repair_is_answered_moot_by_the_filing() {
     let p = s.dir.path();
     let done_ref = "refs/l7r/done/464-T09";
     git(p, &["update-ref", done_ref, &fix]);
-    let pool = s.common.join(l7r_shared::names::POOL_LOG);
+    let pool = s.common.join(l7r_base::names::POOL_LOG);
     let done = json!({"event": "done", "handed_in": true, "detail": "464 T09", "commit": fix, "repair_of": "r34", "base": "staged", "utc": "2026-11-29T09:40:00Z"});
     let text = std::fs::read_to_string(&pool).unwrap() + &done.to_string() + "\n";
     std::fs::write(&pool, text).unwrap();
     s.end(Some("lane-13"), Some(REASON));
     let moot: Vec<Value> = log::lines_of(&pool)
         .into_iter()
-        .filter(|l| l["event"] == l7r_shared::lane_log::MOOT)
+        .filter(|l| l["event"] == l7r_lane::lane_log::MOOT)
         .collect();
     assert_eq!(moot.len(), 1, "{moot:?}");
     assert_eq!(
@@ -562,17 +562,17 @@ fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
         ],
     );
     std::fs::write(b1.join("rust/fix.rs"), "half done\n").unwrap();
-    let mut trees = l7r_shared::builder_pool::read_all(&s.common);
-    trees.push(l7r_shared::builder_pool::Tree {
+    let mut trees = l7r_base::builder_pool::read_all(&s.common);
+    trees.push(l7r_base::builder_pool::Tree {
         tree: b1.clone(),
         feature: "464".to_owned(),
         tasks: vec!["T01".to_owned(), "T02".to_owned()],
         since: "2026-11-29T09:12:30Z".to_owned(),
     });
-    l7r_shared::builder_pool::write(&s.common, &trees).unwrap();
+    l7r_base::builder_pool::write(&s.common, &trees).unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));
     assert_eq!(said.code, 0, "{said:?}");
-    let now = l7r_shared::builder_pool::read(&s.common);
+    let now = l7r_base::builder_pool::read(&s.common);
     assert!(now.iter().find(|x| x.tree == b1).unwrap().tasks.is_empty());
     let kept = "refs/l7r/fixup-ended/lane-13";
     assert_eq!(

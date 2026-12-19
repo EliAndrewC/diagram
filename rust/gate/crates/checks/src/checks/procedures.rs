@@ -1,6 +1,6 @@
 // Every task procedure file is whole (feature 485 T02, plan D2): each `docs/process/procedures/<name>.md` holds its three parts
 // in order, its `replaces:` line under the first, a step in each, and a `replaces: plan review` close-out naming its recorder
-// (`l7r_shared::procedure::check`, the one reader `make task-add`, `make queue-add` and `make builder-brief` share). `make quick`
+// (`l7r_records::procedure::check`, the one reader `make task-add`, `make queue-add` and `make builder-brief` share). `make quick`
 // runs it, so a broken file is refused before a task's brief can carry it. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::fmt::Write as _;
@@ -17,7 +17,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         return Outcome::usage(USAGE);
     }
     let root = Path::new(args.first().map_or(".", String::as_str));
-    match l7r_shared::procedure::check(root) {
+    match l7r_records::procedure::check(root) {
         Ok(names) => Outcome::out(format!(
             "check-procedures: {} procedure file(s) whole{}\n",
             names.len(),

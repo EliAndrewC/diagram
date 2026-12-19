@@ -3,9 +3,9 @@
 
 use std::time::SystemTime;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::Base;
-use l7r_shared::guards::conflict_marker_hooks::has_conflict;
+use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::super::unfinished::lines;
 use super::{

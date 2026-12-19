@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::freed;
@@ -29,7 +29,7 @@ fn fixup() -> Vec<Value> {
 }
 
 // A repository whose lane holds r9's entry (tasks T01, T02), and the pool holding `trees`.
-fn world(tag: &str, trees: &[Tree]) -> l7r_shared::tempdir::TempDir {
+fn world(tag: &str, trees: &[Tree]) -> l7r_base::tempdir::TempDir {
     let dir = repo(tag);
     commit(dir.path(), "a.rs", "a\n");
     let other = json!({"repair": "r10", "tasks": ["T09"]});

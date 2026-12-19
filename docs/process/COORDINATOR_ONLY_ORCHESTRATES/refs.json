@@ -22,23 +22,23 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
-      "file": "rust/guard/shared/src/coordinator.rs",
+      "file": "rust/guard/shared/lane/src/coordinator.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
-      "file": "rust/guard/shared/src/coordinator.rs",
+      "file": "rust/guard/shared/lane/src/coordinator.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
-      "file": "rust/guard/shared/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },
     {
-      "file": "rust/guard/shared/src/tree/written.rs",
+      "file": "rust/guard/shared/records/src/tree/written.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
     },
     {
-      "file": "rust/guard/shared/src/tree/written.rs",
+      "file": "rust/guard/shared/records/src/tree/written.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`"
     },
     {
@@ -284,9 +284,9 @@
     "rust/gate/crates/land/src/land/file_staged/tests/uncommitted.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
-    "rust/guard/shared/src/coordinator.rs",
-    "rust/guard/shared/src/lane_wake/agent.rs",
-    "rust/guard/shared/src/tree/written.rs",
+    "rust/guard/shared/lane/src/coordinator.rs",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs",
+    "rust/guard/shared/records/src/tree/written.rs",
     "rust/guard/src/guards/coordinator_hooks.rs",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs",
     "rust/guard/src/guards/coordinator_hooks/doc.rs",
@@ -610,7 +610,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/guard/shared/src/lane_wake/agent/tests.rs"
+      "name": "rust/guard/shared/lane/src/lane_wake/agent/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -1162,15 +1162,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/coordinator.rs"
+      "name": "rust/guard/shared/lane/src/coordinator.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/lane_wake/agent.rs"
+      "name": "rust/guard/shared/lane/src/lane_wake/agent.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/src/tree/written.rs"
+      "name": "rust/guard/shared/records/src/tree/written.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
@@ -1442,10 +1442,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
-      "name": "rust/guard/shared/src/builder_queue/repairs.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
       "name": "specs/462-efficiency-backlog"
     },
     {
@@ -1599,23 +1595,23 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
-      "file": "rust/guard/shared/src/coordinator.rs",
+      "file": "rust/guard/shared/lane/src/coordinator.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
     {
-      "file": "rust/guard/shared/src/lane_wake/agent.rs",
+      "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
-      "file": "rust/guard/shared/src/tree/written.rs",
+      "file": "rust/guard/shared/records/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {
-      "file": "rust/guard/shared/src/tree/written.rs",
+      "file": "rust/guard/shared/records/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
     },
     {
-      "file": "rust/guard/shared/src/tree/written.rs",
+      "file": "rust/guard/shared/records/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
     },
     {

@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_shared::speckit::{features, vocabulary, Feature, STAGES, STATES};
+use l7r_records::speckit::{features, vocabulary, Feature, STAGES, STATES};
 
 // One feature's line: name, title, its ticks while open, its tags and `extra`.
 fn line(f: &Feature, extra: &str) -> String {
@@ -135,7 +135,7 @@ pub fn report(
 // Feature 444's row followed, in place, by the work budget's standing record (feature 443 FR-007, plan D8).
 fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     let Some(at) = out.iter().position(|l| {
-        l.trim_start_matches(l7r_shared::py_text::is_space)
+        l.trim_start_matches(l7r_base::py_text::is_space)
             .starts_with("444-")
     }) else {
         return Ok(());

@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::super::{decide, refusal, resumed, Said};
 use super::{layout_world, marker, pool, T271};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tiers::Reuse;
+use l7r_base::session::Session;
+use l7r_lane::tiers::Reuse;
 
 fn send(message: &str) -> Value {
     json!({"tool_name": "SendMessage", "tool_input": {"to": "a1", "summary": "next task", "message": message}})
@@ -91,8 +91,8 @@ fn the_fresh_refusal_names_the_fresh_dispatch() {
 
 #[test]
 fn the_guard_reads_the_knob_from_the_session_s_tree() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-resume");
+    l7r_base::log::quiet();
+    let dir = l7r_base::tempdir::TempDir::new("builder-brief-resume");
     let (main, coordinator, tree) = layout_world(&dir);
     let run = |message: &str| {
         let mut input = send(message);

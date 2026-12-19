@@ -7,9 +7,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::py_text::strip;
 use l7r_gate_task::tick::Section;
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::splitlines;
+use l7r_records::speckit::splitlines;
 
 use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;
@@ -20,7 +20,7 @@ static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[([ xX])\] (\d\. \*\
 static FILED_INTO: LazyLock<Regex> = LazyLock::new(|| re(r"filed into (\S+) T\d+"));
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A reply as `run` read a command's: its code, its stdout then its stderr.
@@ -96,7 +96,7 @@ impl Land {
     // A hand-in's ask (the root the pool tree the registry holds for `tasks`) counts only those tasks' passes the same way (461 T124,
     // `left/hand_in.rs`): no variable, the registry alone.
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
-        let ledger = self.root.join(l7r_shared::ledger::folder::DIR);
+        let ledger = self.root.join(l7r_records::ledger::folder::DIR);
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());
         let asked = [
             "--ledger",
@@ -517,7 +517,7 @@ impl Land {
         for row in AFTER_GATE.iter().chain(&OWN_FORM) {
             cmd.extend(["--skip", row]);
         }
-        if l7r_shared::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
+        if l7r_base::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
             cmd.extend(["--skip", "closing"]);
         }
         let base = self.hand_in.borrow().clone().unwrap_or_default();
@@ -645,7 +645,7 @@ fn task_block(text: &str, task: &str) -> String {
         r"(?ms)^- \[[ xX]\] {}\b.*?(?=^- \[|\z)",
         fancy_regex::escape(task)
     );
-    l7r_shared::regex::build(&pattern)
+    l7r_base::regex::build(&pattern)
         .ok()
         .and_then(|r| r.find(text).ok().flatten())
         .map_or_else(String::new, |m| m.as_str().to_owned())

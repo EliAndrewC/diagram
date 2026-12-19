@@ -8,13 +8,13 @@ use serde_json::json;
 use super::super::decide;
 use super::{hit, TOKEN};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::Held;
+use l7r_base::session::Session;
+use l7r_base::tempdir::Held;
 
 // The develop branch layout (`testkit::new_layout`, the registry naming the coordinator's tree) with `hand-in-base` at `base` in
 // the coordinator's switch record. Answers the checkout and the coordinator's tree.
 fn coordinator(tag: &str, base: &str) -> (Held<PathBuf>, String) {
-    let checkout = crate::shared::checks::testkit::new_layout(tag, true);
+    let checkout = l7r_base::testkit::new_layout(tag, true);
     let root = checkout.join(".worktrees/coordinator");
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(
@@ -26,7 +26,7 @@ fn coordinator(tag: &str, base: &str) -> (Held<PathBuf>, String) {
 }
 
 fn run(cmd: &str, standing: &str) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_input": {"command": cmd}, "cwd": standing}),

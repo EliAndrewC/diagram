@@ -16,7 +16,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_shared::builder_queue::policy::{self, Ranked, Ranking, Source};
+use l7r_queue::builder_queue::policy::{self, Ranked, Ranking, Source};
 
 // The ranking's work in order less what a brief would not take, and a line for each piece passed over (`passed over: <name> -
 // <why>`): `runner` true for the lane's runner's own brief, which passes none of its run list's picks over; `staged` whether the
@@ -61,7 +61,7 @@ pub(crate) fn of<'a>(
     r: &'a Ranking,
 ) -> (Vec<&'a Ranked>, Vec<String>) {
     let staged =
-        l7r_shared::tiers::hand_in_base(&p.common) == Ok(l7r_shared::builder_pool::Base::Staged);
+        l7r_lane::tiers::hand_in_base(&p.common) == Ok(l7r_base::builder_pool::Base::Staged);
     offered(&p.clone, &p.common, r, staged, false)
 }
 

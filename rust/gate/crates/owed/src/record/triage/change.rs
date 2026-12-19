@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::difflib::Tag;
-use l7r_shared::checks::pages::{read_page, words};
+use l7r_records::checks::pages::{read_page, words};
 
 use super::super::units::re;
 

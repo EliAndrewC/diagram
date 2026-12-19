@@ -128,7 +128,7 @@ fn written(path: &Path, text: &str) -> Result<(), String> {
 // The ledger's place: its repository's top, its path there, and the private index the commit builds in.
 struct At<'a> {
     ledger: &'a Path,
-    // The text a month file HEAD lacks opens with ([`l7r_shared::ledger::folder::head`], 484 T04): its part of the commit.
+    // The text a month file HEAD lacks opens with ([`l7r_records::ledger::folder::head`], 484 T04): its part of the commit.
     opening: String,
     top: std::path::PathBuf,
     rel: String,
@@ -201,14 +201,14 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
     let gitdir = git(&top, &["rev-parse", "--absolute-git-dir"], "", &[])?;
     let index =
         Path::new(gitdir.trim()).join(format!("l7r-ledger-commit-{}.index", std::process::id()));
-    let opening = l7r_shared::ledger::folder::part(&name)
+    let opening = l7r_records::ledger::folder::part(&name)
         .filter(|_| {
             ledger
                 .parent()
                 .and_then(Path::file_name)
                 .is_some_and(|d| d == "review-ledger")
         })
-        .map(|(month, n)| l7r_shared::ledger::folder::head(&month, n))
+        .map(|(month, n)| l7r_records::ledger::folder::head(&month, n))
         .unwrap_or_default();
     let at = At {
         ledger,

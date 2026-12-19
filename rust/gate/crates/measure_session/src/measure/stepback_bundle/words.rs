@@ -6,8 +6,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::py_text::{collapse, is_space, repr, strip};
 use l7r_gate_core::measure::tool_inventory::py_iter;
-use l7r_shared::py_text::{collapse, is_space, repr, strip};
 use serde_json::{Map, Value};
 
 use super::super::events::{head, hhmm, py_str, re, truthy, Raised, Tally};
@@ -46,8 +46,8 @@ pub fn command_key(cmd: &str) -> String {
     // the targets it RUNS (467 T03: a pattern over the words named 17,992 commands of the transcripts to 2026-12-01 by a heredoc's or
     // a quoted string's `make x`, or `make -C dir done` by its directory); a goal-less make is named by its program
     let mut makes: Vec<String> = Vec::new();
-    for t in l7r_shared::make::invoked(cmd) {
-        if t != l7r_shared::make::DEFAULT_GOAL && !makes.contains(&t) {
+    for t in l7r_base::make::invoked(cmd) {
+        if t != l7r_base::make::DEFAULT_GOAL && !makes.contains(&t) {
             makes.push(t);
         }
     }

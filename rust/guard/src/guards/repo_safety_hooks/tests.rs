@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::{decide, verdict};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 fn v(cmd: &str) -> Option<&'static str> {
     verdict(cmd, false)
@@ -83,7 +83,7 @@ fn payload_is_not_a_command() {
 
 #[test]
 fn an_escape_is_recorded_with_its_reason() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let why = "a read misdetected, unique to this firing record test";
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -100,7 +100,7 @@ fn an_escape_is_recorded_with_its_reason() {
 
 #[test]
 fn the_refusals_and_the_escape() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let run = |cmd: &str| {
         let e = Event {
             name: "PreToolUse".to_owned(),

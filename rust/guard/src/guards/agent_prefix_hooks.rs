@@ -16,11 +16,11 @@ use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::sha256;
-use crate::shared::state::field;
-use crate::shared::tool::ask;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::sha256;
+use l7r_base::state::field;
+use l7r_base::tool::ask;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -41,7 +41,7 @@ const WAVE_N: usize = 3;
 const WAVE_S: f64 = 10.0;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WAVE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"WAVE_OK\s*[=:]\s*["']?\S+\s+\S+"#));

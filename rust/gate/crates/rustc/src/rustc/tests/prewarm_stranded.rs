@@ -130,7 +130,7 @@ fn proc_of(dir: &Path, pids: &[u32]) {
 // Did `child` end by a kill, within 10 s? (`poll::until`: every line covered whatever the timing, 477 T679)
 fn killed(child: &mut Child) -> bool {
     let mut ended = None;
-    let _ = l7r_shared::poll::until(Duration::from_secs(10), Duration::from_millis(10), || {
+    let _ = l7r_base::poll::until(Duration::from_secs(10), Duration::from_millis(10), || {
         ended = child.try_wait().unwrap();
         ended.is_some()
     });

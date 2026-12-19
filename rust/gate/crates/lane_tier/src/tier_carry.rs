@@ -28,7 +28,7 @@ const USAGE: &str = "lane: make tier-carry C=<commit> REASON=\"<why, two words o
 pub fn carry(common: &Path, cwd: &Path, change: Option<&str>, reason: Option<&str>) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if change.is_empty() || !l7r_shared::escape::enough(reason) {
+    if change.is_empty() || !l7r_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(trigger) = trigger_of(reason) else {

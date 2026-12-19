@@ -12,12 +12,12 @@ const COMMA: &str =
     "<ol><li data-orig=\"o1\">\u{300c}\u{57a3}\u{6839}\u{3001}\u{306e}\u{5916}\u{300d}</li></ol>\n";
 
 // A record whose note `t` quotes an original carrying an ideographic comma, every owed unit answered at its words now.
-fn answered_all(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+fn answered_all(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let root = record(tag);
     edit_everything(&root);
     assemblable(&root);
     put(&root, ORIGINALS, COMMA);
-    let store = answers::store_in(&l7r_shared::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
     for u in owed::units(&root, None, None, &owed::FAMILIES, "").unwrap() {
         answers::write_answer(&store, &u.slug, &u.fingerprint, "0 findings", None).unwrap();
     }

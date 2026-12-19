@@ -29,8 +29,8 @@
 
 use std::path::Path;
 
+use l7r_base::tool::{flock, flock_within};
 use l7r_gate_core::Reply;
-use l7r_shared::tool::{flock, flock_within};
 use serde_json::json;
 
 use crate::batch_ref::REF as BATCH_REF;
@@ -45,7 +45,7 @@ const USAGE: &str = "lane: make lane-end BATCH=<id> REASON=\"<why, two words or 
 pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>) -> Reply {
     let id = batch.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if id.is_empty() || !l7r_shared::escape::enough(reason) {
+    if id.is_empty() || !l7r_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(trigger) = trigger_of(reason) else {

@@ -7,14 +7,14 @@ use serde_json::{json, Value};
 
 use super::{decide, judge};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // The develop branch layout from the files alone (463 T014): a main checkout `diagram/` whose `.git` is the one registry, the
 // coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1`. Returns the tree `b1`, holding
 // `quote-check`'s file; no git is started.
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-agentmodel-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-agentmodel-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     let common = main.join(".git");
     std::fs::create_dir_all(&common).unwrap();
@@ -24,13 +24,13 @@ fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     );
     worktree(&common, &coordinator, "coordinator");
     worktree(&common, &b1, "b1");
-    let entry = crate::shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coordinator,
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     std::fs::write(b1.join(".claude/agents/quote-check.md"), "x").unwrap();
     d.hold(b1)
 }

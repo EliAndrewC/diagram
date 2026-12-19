@@ -33,7 +33,7 @@ const DESIGN: &str = "untested_by_design";
 
 // A suite's case line: an optional environment, its check function, the quoted label and the outcome it expects.
 static CASE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(
+    l7r_base::regex::build(
         r#"^\s*(?:[A-Z_][A-Z0-9_]*=\S+\s+)*([a-z_]+)\s+"((?:[^"\\]|\\.)*)"\s+(ok|blocked|yes|no|pass|passes|refused)\b"#,
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -41,8 +41,7 @@ static CASE: LazyLock<Regex> = LazyLock::new(|| {
 
 // A suite's numbered section heading.
 static SECTION: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r#"^\s*echo\s+"(\d+\.\s[^"]*)""#)
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r#"^\s*echo\s+"(\d+\.\s[^"]*)""#).unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read

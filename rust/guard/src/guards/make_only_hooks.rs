@@ -15,13 +15,13 @@ use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::{held, named};
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, used, Escape};
-use crate::shared::log;
-use crate::shared::make::{POS, PY};
-use crate::shared::session::Session;
-use crate::shared::shape::{quoted_spans, strip_heredocs, strip_quotes};
-use crate::shared::state::field;
-use crate::shared::tree::{walk_scripts, Target, Walk};
+use l7r_base::escape::{escape_or_refuse, used, Escape};
+use l7r_base::log;
+use l7r_base::make::{POS, PY};
+use l7r_base::session::Session;
+use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
+use l7r_base::state::field;
+use l7r_records::tree::{walk_scripts, Target, Walk};
 
 pub(crate) mod interp;
 
@@ -36,7 +36,7 @@ pub const GUARD: Guard = Guard {
 // The guard files by name, for the patterns over a command's text; T229 added the guards' own sources (every file there but a test file),
 // 451 T169 the hook entries' launcher `l7r-hook`. The dispatcher and the launcher are whole names: a word or a dash before
 // `l7r-guard.sh` made the dispatcher's suite `tests/hooks/test-l7r-guard.sh` a guard file (observed 2026-11-23, T169's own suite edit).
-const GUARD_FILE: &str = r"[\w./-]*(?:Makefile|[\w-]*-hooks\.sh|settings\.json|tests/rolls\.py|docs/settings/(?:switches|work-budget)\.json|rust/guard/(?:shared/)?src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:shared/)?Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
+const GUARD_FILE: &str = r"[\w./-]*(?:Makefile|[\w-]*-hooks\.sh|settings\.json|tests/rolls\.py|docs/settings/(?:switches|work-budget)\.json|rust/guard/(?:shared/(?:[a-z_]+/)?)?src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:shared/(?:[a-z_]+/)?)?Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
 // The names a command must hold before its writes are resolved: each guard file's last part, so a `cd` into its directory still
 // names it (T227: `cd dev && cat > switches.json` held none of the old list, which had `tests/rolls.py` and no `dev/` file).
 const GUARD_NAMES: [&str; 6] = [
@@ -52,7 +52,7 @@ const GUARD_NAMES: [&str; 6] = [
 // for its own statement (451 T87). `l7r-hook` (451 T169) is the launcher's whole name, distinct enough to screen by.
 const SOURCE_NAMES: [&str; 5] = [
     "guard/src",
-    "shared/src",
+    "guard/shared",
     "Cargo.toml",
     "l7r-guard.sh",
     "l7r-hook",
@@ -62,7 +62,7 @@ const NOT_TEXT: [&str; 5] = ["chmod", "chown", "touch", "mkdir", "rmdir"];
 const SUITE_NAME: &str = "<a-suite>";
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {

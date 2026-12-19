@@ -8,10 +8,10 @@ use fancy_regex::Regex;
 
 use crate::guards::feature_approval_hooks::problem;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::make::targets;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::make::targets;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -24,7 +24,7 @@ pub const GUARD: Guard = Guard {
 const GUARDED: [&str; 2] = ["budget-change", "budget-program"];
 
 static WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r#"(?<![\w-])WORDS=(?:"([^"]*)"|'([^']*)'|(\S+))"#)
+    l7r_base::regex::build(r#"(?<![\w-])WORDS=(?:"([^"]*)"|'([^']*)'|(\S+))"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

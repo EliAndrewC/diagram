@@ -38,8 +38,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::{py_name, py_parent, splitlines};
+use l7r_base::py_text::strip;
+use l7r_records::speckit::{py_name, py_parent, splitlines};
 use serde_json::Value;
 
 use crate::{py_path, raised, reply, text};
@@ -49,15 +49,15 @@ use l7r_gate_core::Reply;
 pub const SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
 
 // The sheet: `L7R_CLAIMS_SHEET` as `pathlib.Path` reads it (an empty value the directory `.`, as the Python's was), else the
-// layout's sheet seen from `cwd` (`l7r_shared::layout::claims_sheet`: the main checkout's,
+// layout's sheet seen from `cwd` (`l7r_base::layout::claims_sheet`: the main checkout's,
 // `<checkout>/.worktrees/` in the develop branch layout; [`SHEET`] outside any repository).
 #[must_use]
 pub fn sheet(var: Option<String>, cwd: &Path) -> PathBuf {
-    var.map_or_else(|| l7r_shared::layout::claims_sheet(cwd), |v| py_path(&v))
+    var.map_or_else(|| l7r_base::layout::claims_sheet(cwd), |v| py_path(&v))
 }
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static RELEASED: LazyLock<Regex> =
@@ -106,7 +106,7 @@ fn root(cwd: &Path) -> PathBuf {
 // The main checkout the tree at `top` belongs to - `/diagram` of a tree `/diagram/.worktrees/<role>` in the develop branch layout - as the layout resolver answers it (463 T058, plan D2); the tree itself
 // where no repository stands above it.
 fn mirror(top: &Path) -> PathBuf {
-    l7r_shared::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
+    l7r_base::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
 }
 
 // (old page, old section number) -> the question's number, from feature 303's move record; nothing where it cannot be read.
@@ -173,15 +173,15 @@ pub fn parse(line: &str) -> Option<Row> {
 }
 
 fn strip_start(text: &str) -> &str {
-    text.trim_start_matches(l7r_shared::py_text::is_space)
+    text.trim_start_matches(l7r_base::py_text::is_space)
 }
 
 // Every feature number `make speckit-todo` reads as closed in the main checkout's specs/ (and this tree's), in process (the guard's
-// `shared::speckit`, which `l7r-gate speckit-todo --each-state` serves, where the Python asked that command once). The top's vocabulary
+// `l7r_records::speckit`, which `l7r-gate speckit-todo --each-state` serves, where the Python asked that command once). The top's vocabulary
 // read once: a broken one retires nothing, as the command's raise did; a directory that cannot be read is skipped, as its `error:` line
 // was. A top with no gate of its own retires nothing, as the Python's run of its missing `scripts/gates/l7r-gate.sh` did.
 fn settled_features(top: &Path) -> BTreeSet<String> {
-    use l7r_shared::speckit::{state_given_vocabulary, vocabulary};
+    use l7r_records::speckit::{state_given_vocabulary, vocabulary};
     let mut roots: Vec<PathBuf> = vec![mirror(top).join("specs"), top.join("specs")];
     roots.dedup();
     let dirs: Vec<PathBuf> = roots
@@ -277,7 +277,7 @@ fn distinct(
 // The sheet's lines, none where it is no file.
 fn read_lines(sheet: &Path) -> String {
     if sheet.is_file() {
-        l7r_shared::speckit::read_text(sheet).unwrap_or_default()
+        l7r_records::speckit::read_text(sheet).unwrap_or_default()
     } else {
         String::new()
     }
@@ -296,7 +296,7 @@ fn locked(sheet: &Path) -> Result<std::fs::File, String> {
         .open(&lock)
         .map_err(fail)?;
     let refused = format!("{}: flock failed", lock.display());
-    l7r_shared::tool::flock(&file, "-x")
+    l7r_base::tool::flock(&file, "-x")
         .then_some(file)
         .ok_or(refused)
 }

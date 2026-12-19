@@ -90,10 +90,10 @@ fn kill_group(pid: u32) {
     // the whole process group: a step's own children (a loopback server, a browser) die with it, so none outlives its world. kill(2)
     // itself, where a `kill` program was started twice a command - its start and the 5 ms poll beside it were most of a side's time,
     // 230 to 540 ms a test of this crate against FR-008's tenth of a second (feature 449 T167, measured 2026-11-17)
-    // through `l7r_shared::signal`, never group 0 or 1 (468 T190)
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(pid),
-        l7r_shared::signal::SIGKILL,
+    // through `l7r_base::signal`, never group 0 or 1 (468 T190)
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Group(pid),
+        l7r_base::signal::SIGKILL,
     );
 }
 

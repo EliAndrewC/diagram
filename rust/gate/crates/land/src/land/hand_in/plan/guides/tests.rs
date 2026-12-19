@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use l7r_shared::speckit::archive::MD_BOUND;
+use l7r_records::speckit::archive::MD_BOUND;
 
 use super::{claims, crates_of, key, roll, rolled, spans, Doc, INDEX};
 

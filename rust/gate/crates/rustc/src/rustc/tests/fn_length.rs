@@ -121,7 +121,7 @@ fn an_allowance_on_the_function_or_the_file_leaves_it() {
 
 #[test]
 fn the_verb_judges_the_functions_the_delta_changed() {
-    let dir = l7r_shared::tempdir::TempDir::new("477-t677-fn-length");
+    let dir = l7r_base::tempdir::TempDir::new("477-t677-fn-length");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("rust/c/src")).unwrap();
@@ -214,7 +214,7 @@ fn the_verb_names_its_base() {
             reply.stderr
         );
     }
-    let dir = l7r_shared::tempdir::TempDir::new("477-t677-fn-length-base");
+    let dir = l7r_base::tempdir::TempDir::new("477-t677-fn-length-base");
     git(dir.path(), &["init", "-q", "-b", "main"]);
     let reply = run(dir.path(), &["--base".to_owned(), "nowhere".to_owned()]);
     assert_eq!(reply.code, 2);

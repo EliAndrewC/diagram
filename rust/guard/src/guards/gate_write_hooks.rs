@@ -19,12 +19,12 @@ use fancy_regex::Regex;
 use crate::guards::finished_run_hooks::runs::{realpath, Procs};
 use crate::guards::make_only_hooks::interp;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_gate_within};
-use crate::shared::tree::program::{bound_literals, writes_computed};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_gate_within};
+use l7r_records::tree::program::{bound_literals, writes_computed};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -40,15 +40,14 @@ const FILE_TOOLS: [&str; 3] = ["Edit", "Write", "NotebookEdit"];
 // write no index or HEAD (451 T33, a HEAD false refusal found by its gate replay, measured 2026-11-20: the word anywhere in the
 // segment - `git worktree add`, a Python `moved.add(` - refused them).
 static GIT_WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(
+    l7r_base::regex::build(
         r"(?:\A|(?<=[;&|]))[^;&|]*?\bgit(?:\s+(?:-[Cc]\s+\S+|-\S+))*\s+(commit|add)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 // A function the program defines, by its name: `def name(`.
 static OWN_DEF: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"\bdef\s+([A-Za-z_]\w*)\s*\(")
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"\bdef\s+([A-Za-z_]\w*)\s*\(").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The program with every string literal handed to a function of its own blanked to `$` (451 T33, window#72 - round 2 of its
@@ -75,7 +74,7 @@ fn own_args(body: &str) -> String {
     if names.is_empty() {
         return body.to_owned();
     }
-    let call = crate::shared::regex::build(&format!(r"(?<![\w.])(?:{})\s*\(", names.join("|")))
+    let call = l7r_base::regex::build(&format!(r"(?<![\w.])(?:{})\s*\(", names.join("|")))
         .unwrap_or_else(|e| unreachable!("{e}"));
     let mut out = body.as_bytes().to_vec();
     for m in call.find_iter(&text).map_while(Result::ok) {
@@ -168,13 +167,13 @@ const MAKE_WRITE_ON_FLAG: [(&str, &str); 1] = [("feature-report", "WRITE")];
 // (461 T191): read by the walk's segments, so a flag in another segment (`| grep WRITE=1`) is none.
 fn flagged(event: &Event, cmd: &str, c: &Gate, target: &str, flag: &str) -> bool {
     let (here, home) = standing(event, c);
-    crate::shared::tree::walk_judged(cmd, Some(&here), "", &home)
+    l7r_records::tree::walk_judged(cmd, Some(&here), "", &home)
         .targets
         .iter()
-        .filter(|t| crate::shared::make::targets(&t.head).contains(target))
+        .filter(|t| l7r_base::make::targets(&t.head).contains(target))
         .any(|t| {
             // the head whole (the segment is cut at 120 characters), the segment for the `VAR=` words the head drops
-            let head = crate::shared::shape::shlex(&t.head).unwrap_or_default();
+            let head = l7r_base::shape::shlex(&t.head).unwrap_or_default();
             let lead = t.segment.split_whitespace().map(str::to_owned);
             head.into_iter().chain(lead).any(|w| {
                 w.strip_prefix(flag)
@@ -335,7 +334,7 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
         let rel = relative_in(&c.top, file)
             .filter(|r| !r.is_empty() && r != ".git" && !r.starts_with(".git/"))?;
         let invisible = after_edit(event, file).is_some_and(|text| {
-            let dir = crate::shared::tempdir::TempDir::new("gate-write");
+            let dir = l7r_base::tempdir::TempDir::new("gate-write");
             let scratch = dir.join("after-edit");
             let wrote = std::fs::write(&scratch, text).is_ok();
             let said = wrote
@@ -373,7 +372,7 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
     {
         return Some("a git commit or add of a change the gate sees (it moves HEAD, or what the gate compares against it)".to_owned());
     }
-    if let Some(found) = crate::shared::make::invoked(cmd)
+    if let Some(found) = l7r_base::make::invoked(cmd)
         .into_iter()
         .find(|t| {
             MAKE_WRITE.contains(&t.as_str())
@@ -396,9 +395,9 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
 fn head_of(head: &str) -> (&str, &str) {
     // the command word past its wrappers and their options, by its name however spelled (451 T295)
     let all: Vec<&str> = head.split_whitespace().collect();
-    let at = crate::shared::spelled::command_at(&all);
+    let at = l7r_base::spelled::command_at(&all);
     let mut words = all.into_iter().skip(at);
-    let head = crate::shared::spelled::name_of(words.next().unwrap_or(""));
+    let head = l7r_base::spelled::name_of(words.next().unwrap_or(""));
     if head != "git" {
         return (head, "");
     }
@@ -421,7 +420,7 @@ fn head_of(head: &str) -> (&str, &str) {
 // Whether the walk places a command of this kind anywhere in the command (451 T530).
 fn placed(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
     let (here, home) = standing(event, c);
-    crate::shared::tree::walk_judged(cmd, Some(&here), "", &home)
+    l7r_records::tree::walk_judged(cmd, Some(&here), "", &home)
         .targets
         .iter()
         .any(|t| {
@@ -452,7 +451,7 @@ fn standing(event: &Event, c: &Gate) -> (String, String) {
 fn stands_here(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
     let (here, home) = standing(event, c);
     let top = realpath(&c.top);
-    let walk = crate::shared::tree::walk_judged(cmd, Some(&here), "", &home);
+    let walk = l7r_records::tree::walk_judged(cmd, Some(&here), "", &home);
     let mut placed = walk
         .targets
         .iter()
@@ -504,7 +503,7 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
         (!unseen_here).then(|| rel.to_owned())
     };
     // a program run from a script file read too (467 T02)
-    let walk = crate::shared::tree::walk_scripts(cmd, Some(&here), "", &home);
+    let walk = l7r_records::tree::walk_scripts(cmd, Some(&here), "", &home);
     walk.targets.iter().find_map(|t| {
         let (head, sub) = head_of(&t.head);
         // git's `commit` and `add` are judged above, by the tree check's own word, before the command's other writes (451 T530)
@@ -535,7 +534,7 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
 
 // Whether a Python literal, resolved, names a file the program could write: one that is there, or a name with an extension it would
 // make - an open's mode (`'w'`), an encoding, a word of text resolve into the tree too, and are neither - and a directory only when
-// the program writes a path it computes (`computed`, `shared::tree::program::writes_computed`), which can land under it (451 T118,
+// the program writes a path it computes (`computed`, `l7r_records::tree::program::writes_computed`), which can land under it (451 T118,
 // found by T51 and measured 2026-11-21: a directory named beside no such write - `sys.path.insert(0, "scripts")`,
 // `Path("specs").glob(...)` read, a `git log -- rust/guard` argv - was refused as its write on 2 of T93's commands, 3 of T33's
 // fixtures and 13 of the script runs T51 reads (3 scripts), each only read or run; one beside it - `R = Path("research")`, `p = R / path`, `p.write_text(..)` - is

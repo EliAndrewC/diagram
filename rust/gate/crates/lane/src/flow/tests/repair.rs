@@ -7,10 +7,10 @@
 
 use std::path::Path;
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
 use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
-use l7r_shared::builder_pool;
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, FEATURE, STAGING};
@@ -37,7 +37,7 @@ pub(super) fn ejected(w: &World) -> String {
     let out = eject(&lane, "2026-12-16T16:10:24Z", &e).unwrap();
     assert!(matches!(out, Ejected::Reverted { .. }), "{out:?}");
     assert!(!w.ticked_at(STAGING, "T01"));
-    let entries = l7r_shared::lane_log::write::repairs(&w.common);
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
     entries[0]["repair"].as_str().unwrap().to_owned()
 }
 
@@ -66,7 +66,7 @@ fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&str>) {
     }
     let take =
         json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": detail});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{take}\n{brief}\n")).unwrap();
 }
@@ -102,7 +102,7 @@ fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
         return 0;
     }
     if target == "rust-test" {
-        let at = l7r_shared::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
         let line = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
             "clone": tree.to_string_lossy(), "crates": ["notes"]});
         l7r_gate_core::ci::fixtures::put(
@@ -132,7 +132,7 @@ fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next
     assert!(w.promote());
     onto_staging(&w, "notes/one.txt");
     assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));
-    let repairs = || l7r_shared::lane_log::write::repairs(&w.common);
+    let repairs = || l7r_lane::lane_log::write::repairs(&w.common);
     assert_eq!(repairs().len(), 1, "{:?}", repairs());
     assert_eq!(repairs()[0]["why"], "develop");
     onto_staging(&w, "notes/two.txt");

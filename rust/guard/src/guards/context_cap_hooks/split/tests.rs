@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 use super::super::{answer, judge as verdict_of, refusal as cap_refusal, Said, CONTEXT_CAP_TOKENS};
 use super::{code_builder, dispatch, judge, refusal, Split};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 const AID: &str = "af3dc58915037d8d6";
 const CODE: &str = "Build feature 451 task T05.\n\nSTOP POINT. Your work ends when ALL of these hold:\n - make claims-triage";
@@ -173,7 +173,7 @@ fn the_verdict_and_its_escape() {
 // agent's and the main session's pass; past the cap, the cap's own refusal comes first and names the split.
 #[test]
 fn the_guard_holds_a_code_builder_alone() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = Fixture::new("guard");
     f.brief(&user(&json!(CODE)), 120_000);
     let claims = f.input("Agent", &agent("claims-triage", "Triage"));
@@ -252,7 +252,7 @@ fn the_guard_holds_a_code_builder_alone() {
 // `SPLIT_OK` with a reason escapes. Red before: every such call passed.
 #[test]
 fn a_code_builder_forks_or_spawns_no_sub_agent() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = Fixture::new("spawn");
     f.brief(&user(&json!(CODE)), 120_000);
     let ask = |input: Value| {

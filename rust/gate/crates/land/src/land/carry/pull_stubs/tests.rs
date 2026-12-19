@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::TEMPLATE;
-use l7r_shared::tempdir::TempDir;
 
 use super::super::super::unfinished::tests::repo;
 use super::cli;

@@ -4,7 +4,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use l7r_shared::builder_brief::parse;
+use l7r_lane::builder_brief::parse;
 
 use super::{env, run, words, world};
 

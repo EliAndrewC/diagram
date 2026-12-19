@@ -42,7 +42,7 @@ pub const TOOK: &str = "spec-taken";
 // Whether `p` is a spec file the lane takes: `specs/<feature>/tasks.md` or a part it rolled over into (477 T330), or a file under
 // `specs/<feature>/archive/`.
 fn spec_file(p: &str) -> bool {
-    if l7r_shared::speckit::archive::tasks_parts::is_part(p) && p.split('/').count() == 4 {
+    if l7r_records::speckit::archive::tasks_parts::is_part(p) && p.split('/').count() == 4 {
         return true;
     }
     let mut parts = p.splitn(3, '/');
@@ -77,7 +77,7 @@ pub(super) fn named(row: &str) -> Vec<String> {
         let mut found = vec![p.to_owned()];
         // an archive part's counterpart: a bare part name in the row's parenthesis before the next path, in the same directory
         if let Some((dir, _)) = p.rsplit_once('/').filter(|_| {
-            !p.ends_with("/tasks.md") && !l7r_shared::speckit::archive::tasks_parts::is_part(p)
+            !p.ends_with("/tasks.md") && !l7r_records::speckit::archive::tasks_parts::is_part(p)
         }) {
             let upto = rest.find("specs/").unwrap_or(rest.len());
             if let Some(i) = rest[..upto].find('(') {

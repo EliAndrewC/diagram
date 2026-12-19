@@ -27,15 +27,15 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
         "specs/9001-x/tasks.md",
         "- [ ] T01 host\n- [ ] T05 absorbed\n",
     );
-    let sec = l7r_shared::plan_text::task_sections(&plan)
+    let sec = l7r_base::plan_text::task_sections(&plan)
         .remove("T01")
         .unwrap();
-    let digest = l7r_shared::sha256::hex(sec.as_bytes());
+    let digest = l7r_base::sha256::hex(sec.as_bytes());
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
     put(&root, "specs/9001-x/plan-review.json", &review);
-    let parts = l7r_shared::speckit::archive::plan_parts::write(&d).unwrap();
+    let parts = l7r_records::speckit::archive::plan_parts::write(&d).unwrap();
     assert!(!std::fs::read_to_string(d.join("plan.md"))
         .unwrap()
         .contains("Built here"));
@@ -106,7 +106,7 @@ fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
     assert!(ticked.stdout.contains(said), "{}", ticked.stdout);
     let now = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     assert!(
-        now.len() <= l7r_shared::speckit::archive::MD_BOUND,
+        now.len() <= l7r_records::speckit::archive::MD_BOUND,
         "{}",
         now.len()
     );

@@ -1,4 +1,4 @@
-// THE PROCEDURE TAG (485 T02, plan D1; `l7r_shared::procedure`): `PROCEDURE=<name>` (`TASK_PROCEDURE`) written on the line as
+// THE PROCEDURE TAG (485 T02, plan D1; `l7r_records::procedure`): `PROCEDURE=<name>` (`TASK_PROCEDURE`) written on the line as
 // `[procedure: <name>]` after its leading tags, its kind tag among them - the procedure the task's builder runs in place of the
 // default (`make builder-brief`, 485 T03). A name with a procedure file is accepted, as is one of US3's kinds with none yet (its task
 // runs the default); a name with neither, or one given beside a title carrying its own tag, refused with nothing written. A title's
@@ -14,8 +14,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::procedure::{find, of, tagged, OPEN};
-use l7r_shared::py_text::strip;
+use l7r_base::py_text::strip;
+use l7r_records::procedure::{find, of, tagged, OPEN};
 
 use crate::builder_brief::procedure::{apply_is_no_task, backticked, ident, APPLY, CONVERSION};
 use crate::tick::Env;

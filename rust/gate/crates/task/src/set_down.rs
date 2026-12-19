@@ -19,10 +19,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout;
-use l7r_shared::py_text::{fmt_g, split, strip};
-use l7r_shared::pyjson::{dumps, py_str};
-use l7r_shared::speckit::splitlines;
+use l7r_base::layout;
+use l7r_base::py_text::{fmt_g, split, strip};
+use l7r_base::pyjson::{dumps, py_str};
+use l7r_records::speckit::splitlines;
 use serde_json::{json, Map, Value};
 
 use crate::phase_sources::glob::glob;
@@ -37,7 +37,7 @@ fn utc_key(v: Option<&Value>) -> String {
     text.chars().take(19).collect()
 }
 
-// The repository's COMMON git directory, the layout resolver's (`l7r_shared::layout::common_dir`, 463 T063): read from the files - a
+// The repository's COMMON git directory, the layout resolver's (`l7r_base::layout::common_dir`, 463 T063): read from the files - a
 // linked tree's `.git` is a FILE naming its git directory - in either layout; none where no `.git` stands above `root`. The owed part
 // B and the task starts read here are written there from any tree (451 T442).
 fn git_dir(root: &Path) -> Option<PathBuf> {
@@ -103,7 +103,7 @@ fn truthy(v: &Value) -> bool {
 
 // THE STOP BEFORE THE PARKED STAGES (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
 // first"): whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
-// ([`l7r_shared::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
+// ([`l7r_records::parked::held_task`]) - the stop the GM asked for, which no arbiter ruling or usage cap holds back. A feature with no
 // open box, or one that cannot be read, is not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
     // the whole open tasks, a rolled-over part's too (477 T330)
@@ -111,7 +111,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
     let Some(text) = d
         .join("tasks.md")
         .is_file()
-        .then(|| l7r_shared::speckit::tasks::open_text(&d).ok())
+        .then(|| l7r_records::speckit::tasks::open_text(&d).ok())
         .flatten()
     else {
         return false;
@@ -126,7 +126,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
     !open.is_empty()
         && open
             .iter()
-            .all(|t| l7r_shared::parked::held_task(root, &common, t).is_some())
+            .all(|t| l7r_records::parked::held_task(root, &common, t).is_some())
 }
 
 // Why the feature may not be set down yet - an open task owes a part B the round arbiter has not ruled on since - or none.
@@ -208,7 +208,7 @@ fn since_start(root: &Path, feature: &str) -> Result<String, String> {
         .map(|gd| gd.join("task-starts.jsonl"))
         .unwrap_or_default();
     // a start and its `make task-unstart` read as no start (451 T359)
-    let live = l7r_shared::speckit::marks::live_starts(&lines_of(&starts)?.join("\n"));
+    let live = l7r_records::speckit::marks::live_starts(&lines_of(&starts)?.join("\n"));
     for raw in live.lines() {
         let Some(row) = row_of(raw)? else {
             continue;
@@ -412,7 +412,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let stop = if parked {
         format!(
             "; every open task is a parked hamlet stage, the stop the GM asked for (feature 449 T244) - talk with him before any starts.\n{}",
-            l7r_shared::parked::RULING
+            l7r_records::parked::RULING
         )
     } else {
         String::new()
@@ -427,7 +427,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
 // set-down's row is written; another feature's, another worktree's, or one that cannot be read, stay as they are - a failed clear
 // fails nothing. The next `make task-start` writes one again. The task it named, or none.
 fn clear_mark(common: &Path, top: &Path, feature: &str) -> Option<String> {
-    l7r_shared::speckit::marks::clear(common, top, feature)
+    l7r_records::speckit::marks::clear(common, top, feature)
 }
 
 #[cfg(test)]

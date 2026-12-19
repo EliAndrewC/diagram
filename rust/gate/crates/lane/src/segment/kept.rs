@@ -64,7 +64,7 @@ pub(crate) fn file(common: &Path) -> PathBuf {
 // (this binary) where it is older than [`FRESH`] or missing; nothing outside a repository. `begun` is the redraw's start.
 #[must_use]
 pub fn cached(cwd: &Path, exe: &Path, begun: Instant) -> Reply {
-    let stdout = l7r_shared::layout::common_dir(cwd)
+    let stdout = l7r_base::layout::common_dir(cwd)
         .map(|common| shown(&file(&common), cwd, exe, begun, WAIT))
         .unwrap_or_default();
     Reply {
@@ -171,7 +171,7 @@ fn read(kept: &Path) -> String {
 // the redraw and its timeout's kill reaches only the redraw; the error where it did not start.
 fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
     use std::os::unix::process::CommandExt as _;
-    l7r_shared::spawn::spawn(
+    l7r_base::spawn::spawn(
         Command::new(exe)
             .args(["lane", "segment", "--refresh"])
             .current_dir(cwd)
@@ -216,7 +216,7 @@ pub(super) enum Made {
 // The line under `common` made and kept, where this refresh takes the lock at once.
 pub(super) fn made(common: &Path, cwd: &Path) -> Made {
     let lock = common.join(crate::log::DIR).join(LOCK);
-    let Ok(Some(_held)) = l7r_shared::tool::flock_within(&lock, 0.0) else {
+    let Ok(Some(_held)) = l7r_base::tool::flock_within(&lock, 0.0) else {
         return Made::Locked;
     };
     let kept = file(common);

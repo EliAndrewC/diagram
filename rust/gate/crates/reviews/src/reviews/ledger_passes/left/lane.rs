@@ -23,7 +23,9 @@
 
 use std::path::Path;
 
-use l7r_shared::{builder_pool, checks, lane_log};
+use l7r_base::builder_pool;
+use l7r_lane::lane_log;
+use l7r_records::checks;
 
 // What the process says of the lane: the batch it runs (`L7R_LANE_BATCH`), the feature (`SPECIFY_FEATURE`) and the tasks it lands
 // (`L7R_LAND_TICKS`), each "" where unset.

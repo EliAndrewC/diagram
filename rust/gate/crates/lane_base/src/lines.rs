@@ -10,7 +10,7 @@ pub const MODE: &str = "snapshot";
 pub const REVIEW_ONLY: &str = "review_only";
 
 // The `owed` line's field that names the bundle of a review the batch waits for: the one [`log::BatchState::Reviewing`] reads.
-pub const FIELD: &str = l7r_shared::lane_log::REVIEW_FIELD;
+pub const FIELD: &str = l7r_lane::lane_log::REVIEW_FIELD;
 
 // The `owed` line's field that names the fix-up whose check the batch waits for (464 T28).
 pub const FIXUP: &str = "fixup";

@@ -1,13 +1,13 @@
 // THE DIGESTS' STAMP HOLDS EVERY FILE THEY CALL (451 T474): the digest index on disk is stamped by the hash of the files `SOURCES`
 // names, so a digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what
-// could reach outside the set - a `use` or a path through `super`, `crate`, `l7r_shared` or another crate but std and `fancy_regex`
+// could reach outside the set - a `use` or a path through `super`, `crate`, `l7r_base` or another crate but std and `fancy_regex`
 // (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a macro neither std's
 // nor the file's, a compiled-in file outside the set - and each such reach is a finding, so a function the digests call added in
 // another file fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. Narrower than
 // T434's views test (`rustc/kept/code/tests/reach.rs`): no rule on code handed in, since the one way in, `of`, takes a text alone.
 
 use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
-use l7r_shared::regex::build;
+use l7r_base::regex::build;
 
 const STD_MACROS: [&str; 12] = [
     "format",
@@ -136,6 +136,12 @@ fn last_item(body: &str) -> bool {
     false
 }
 
+// Is `after` (what follows a `cfg`, its literals emptied by `code_only`) a test build's alone: `(test)`, or the shared crates'
+// `(any(test, feature = "test-env"))`?
+fn in_tests(after: &str) -> bool {
+    after.starts_with("(test)") || after.starts_with("(any(test, feature = \"\"))]")
+}
+
 // Is `after` (what follows a `cfg`) an attribute's test of the target's architecture alone, or of its negation?
 fn on_arch(after: &str) -> bool {
     let arg: String = after.chars().filter(|c| !c.is_whitespace()).collect();
@@ -174,11 +180,11 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             code.truncate(at);
         }
     }
-    // a shared module is in the set where its file is; `crate` is `l7r_shared` in a shared file
-    let shared = path.starts_with("rust/guard/shared/src/");
+    // a shared module is in the set where its file is; `crate` is `l7r_base` in a shared file
+    let shared = path.starts_with("rust/guard/shared/base/src/");
     let in_set = |root: &str, module: &str| {
-        (root == "l7r_shared" || (root == "crate" && shared))
-            && sources.contains(&format!("rust/guard/shared/src/{module}.rs").as_str())
+        (root == "l7r_base" || (root == "crate" && shared))
+            && sources.contains(&format!("rust/guard/shared/base/src/{module}.rs").as_str())
     };
     let words = build(r"\b([A-Za-z_][A-Za-z0-9_]*)\b").unwrap();
     let all: Vec<(usize, String)> = words
@@ -232,10 +238,11 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
         {
             found.push(format!("the macro {w}!"));
         }
-        // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index
+        // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index; so is one
+        // under the shared crates' `test-env`, which dev-dependencies alone turn on (494 T40)
         // a cfg on the target's architecture picks between this file's own code by the machine it compiles on, reaching no other
         // file (`sha256.rs`' SHA-instruction rounds, 462 T605)
-        if (w == "cfg" && !after.starts_with("(test)") && !on_arch(after)) || w == "cfg_attr" {
+        if (w == "cfg" && !in_tests(after) && !on_arch(after)) || w == "cfg_attr" {
             found.push(format!("a {w} but the test module's"));
         }
         if w == "mod" || (w == "path" && before.ends_with("#[")) {
@@ -280,30 +287,33 @@ fn the_digests_reach_nothing_outside_their_hashed_sources() {
 // Each rule fires on a file that breaks it, and on nothing in one that keeps it.
 #[test]
 fn each_reach_rule_fires_on_a_file_that_breaks_it() {
-    let names = ["a/d.rs", "rust/guard/shared/src/sha256.rs"];
-    let clean = "use std::sync::LazyLock;\nuse fancy_regex::Regex;\nuse l7r_shared::sha256;\nmacro_rules! m { () => {} }\nconst S: &str = include_str!(\"d.rs\");\nfn f(x: &str) -> String { m!(); let c = '\"'; let r = r#\"crate::x\"#; let b = br\"super::y\"; /* super::z */ format!(\"{x}{c}{r}{b:?}\") + &sha256::hex(b\"\") + &String::new() + &str::repeat(\"\", 1) + &Self::g() + &std::env::args().count().to_string() }\nfn g(a: u8) -> bool { a != 1 && '\\'' != ' ' }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
+    let names = ["a/d.rs", "rust/guard/shared/base/src/sha256.rs"];
+    let clean = "use std::sync::LazyLock;\nuse fancy_regex::Regex;\nuse l7r_base::sha256;\nmacro_rules! m { () => {} }\nconst S: &str = include_str!(\"d.rs\");\nfn f(x: &str) -> String { m!(); let c = '\"'; let r = r#\"crate::x\"#; let b = br\"super::y\"; /* super::z */ format!(\"{x}{c}{r}{b:?}\") + &sha256::hex(b\"\") + &String::new() + &str::repeat(\"\", 1) + &Self::g() + &std::env::args().count().to_string() }\nfn g(a: u8) -> bool { a != 1 && '\\'' != ' ' }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
     assert_eq!(reach("a/d.rs", clean, &names), Vec::<String>::new());
     // a cfg(test) item that is no test module is no finding of the last-item rule
     assert!(reach("a/d.rs", "#[cfg(test)]\nfn t() {}\n", &names).is_empty());
+    // nor is the shared crates' test-env item
+    let env = "#[cfg(any(test, feature = \"test-env\"))]\nfn t() {}\n";
+    assert!(reach("a/d.rs", env, &names).is_empty());
     // a cfg on the architecture alone picks between the file's own code
     let arch = "#[cfg(target_arch = \"x86_64\")]\nfn f() {}\n#[cfg(not( target_arch = \"x86_64\" ))]\nfn f() {}\n";
     assert!(reach("a/d.rs", arch, &names).is_empty());
     let shared_ok = "fn f() { crate::sha256::hex(b\"\") }";
-    assert!(reach("rust/guard/shared/src/x.rs", shared_ok, &names).is_empty());
+    assert!(reach("rust/guard/shared/base/src/x.rs", shared_ok, &names).is_empty());
     for (bad, says) in [
         ("fn f() { super::g() }", "the path super::"),
         ("fn f() { crate::g() }", "the path crate::"),
         ("use super::g;", "use super::g"),
         ("use crate::regex::build;", "use crate::regex::build"),
-        ("use l7r_shared::regex;", "use l7r_shared::regex"),
+        ("use l7r_base::regex;", "use l7r_base::regex"),
         ("use serde_json::Value;", "use serde_json::Value"),
         (
             "fn f() { serde_json::to_string(\"\") }",
             "the path serde_json::",
         ),
         (
-            "fn f() { l7r_shared::regex::build(\"\") }",
-            "the path l7r_shared::",
+            "fn f() { l7r_base::regex::build(\"\") }",
+            "the path l7r_base::",
         ),
         (
             "fn f() { ::fancy_regex::escape(\"\") }",

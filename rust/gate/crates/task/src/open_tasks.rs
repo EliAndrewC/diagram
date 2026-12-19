@@ -1,4 +1,4 @@
-// A feature's open tasks read and written whole over its rolled-over parts (477 T330, `l7r_shared`'s
+// A feature's open tasks read and written whole over its rolled-over parts (477 T330, `l7r_records`'s
 // `speckit::archive::tasks_parts`): a writer that edits the whole text - the tick, whose box, late notes and GM's box may stand in
 // different files - reads it by [`read`] and writes it back by [`write`], each file taking its own stretch of the new text.
 //
@@ -9,8 +9,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::speckit::archive::tasks_parts::{self, END, MARK};
-use l7r_shared::speckit::tasks::{id_key, line_id, OPEN};
+use l7r_records::speckit::archive::tasks_parts::{self, END, MARK};
+use l7r_records::speckit::tasks::{id_key, line_id, OPEN};
 
 // The whole open tasks of feature directory `d`, its parts read in their place; tasks.md read strictly (a missing or unreadable
 // one is an error, as `make tick` raised it).

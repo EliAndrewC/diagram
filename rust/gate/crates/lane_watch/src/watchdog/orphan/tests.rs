@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_pool::Tree;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::Tree;
+use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
 use super::{cwd_in, named, orphaned, said};
@@ -22,7 +22,7 @@ fn held(tree: &str, since: &str) -> Tree {
 // while its builder lives, not again once said, and never for a free tree or a hold whose time does not parse.
 #[test]
 fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
-    let at = |s: &str| l7r_shared::iso::parse(s).unwrap();
+    let at = |s: &str| l7r_base::iso::parse(s).unwrap();
     let b4 = held("/w/b4", "2026-12-13T13:57:00Z");
     let free = Tree {
         tasks: Vec::new(),

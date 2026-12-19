@@ -6,10 +6,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Base};
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};

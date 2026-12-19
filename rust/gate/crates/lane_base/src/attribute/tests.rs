@@ -176,7 +176,7 @@ fn each_unit_naming_one_change_places_that_change_with_its_units() {
         // `rust/gate/crates/land/` and `rust/gate/` both hold it: one unit of the line's two crates, and the lint's, one change
         change(&["rust/gate/crates/land/src/a.rs"], &["T02"]),
         change(
-            &["rust/guard/shared/src/guards/agent_model_hooks/x.rs"],
+            &["rust/guard/shared/hooks/src/guards/agent_model_hooks/x.rs"],
             &["T03"],
         ),
         change(&["scripts/sync-with-main.sh"], &["T04"]),
@@ -368,8 +368,8 @@ const T545: &str = "rust-checks: cover FAILED on rust/gate/crates/plan
 /diagram/.clones/diagram-backlog-land/rust/gate/crates/plan/src/plan/split/tests.rs - lines no test reaches: 70, 99, 130, 196
 
 rust-checks: cover FAILED on rust/guard/shared
-\u{1b}[1m/diagram/.clones/diagram-backlog-land/rust/guard/shared/src/speckit/archive/report.rs - lines no test reaches: 127\u{1b}[0m
-/diagram/.clones/diagram-backlog-land/rust/guard/shared/src/speckit/archive/report/tests.rs - lines no test reaches: 62
+\u{1b}[1m/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/speckit/archive/report.rs - lines no test reaches: 127\u{1b}[0m
+/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/speckit/archive/report/tests.rs - lines no test reaches: 62
 ";
 
 fn batch_462_3() -> [Change; 6] {
@@ -386,8 +386,8 @@ fn batch_462_3() -> [Change; 6] {
                 "rust/gate/crates/plan/src/plan.rs",
                 "rust/gate/crates/plan/src/plan/split.rs",
                 "rust/gate/crates/plan/src/plan/split/tests.rs",
-                "rust/guard/shared/src/speckit/archive/report.rs",
-                "rust/guard/shared/src/speckit/archive/report/tests.rs",
+                "rust/guard/shared/records/src/speckit/archive/report.rs",
+                "rust/guard/shared/records/src/speckit/archive/report/tests.rs",
             ],
             &["T545", "T555"],
         ),
@@ -399,7 +399,10 @@ fn batch_462_3() -> [Change; 6] {
             &["rust/gate/crates/bundle/src/record/bundle/depiction.rs"],
             &["T107", "T173"],
         ),
-        change(&["rust/guard/shared/src/checks/planhold.rs"], &["T120"]),
+        change(
+            &["rust/guard/shared/records/src/checks/planhold.rs"],
+            &["T120"],
+        ),
         change(
             &["rust/gate/crates/measure/src/measure/task_time.rs"],
             &["T544"],
@@ -419,8 +422,8 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
     let files = [
         "rust/gate/crates/plan/src/plan/split.rs cover-run",
         "rust/gate/crates/plan/src/plan/split/tests.rs cover-run",
-        "rust/guard/shared/src/speckit/archive/report.rs cover-run",
-        "rust/guard/shared/src/speckit/archive/report/tests.rs cover-run",
+        "rust/guard/shared/records/src/speckit/archive/report.rs cover-run",
+        "rust/guard/shared/records/src/speckit/archive/report/tests.rs cover-run",
     ];
     assert_eq!(shown, files);
     assert_eq!(
@@ -829,7 +832,7 @@ const FILE_SCALE: &str = "\
 
 thread 'checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths' panicked at gate/crates/checks/src/checks/file_scale/tests.rs:208:5:
 assertion `left == right` failed
-  left: [(\"rust/guard/shared/src/tree.rs\", 1005)]
+  left: [(\"rust/guard/shared/records/src/tree.rs\", 1005)]
  right: []
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -844,7 +847,7 @@ const REGEX_SCANS: &str = "\
 
 thread 'checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error' panicked at gate/crates/checks/src/checks/documents/regex_scans.rs:129:5:
 assertion `left == right` failed
-  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_shared::regex::build(pattern)` (in the guard crate `crate::shared::regex::build`), or `regex::builder(pattern)` to set another option first\"]
+  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_base::regex::build(pattern)` (in the guard crate `l7r_base::regex::build`), or `regex::builder(pattern)` to set another option first\"]
  right: []
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ";
@@ -857,7 +860,7 @@ fn snapshot_558_560() -> [Change; 3] {
             &["rust/gate/crates/checks/src/checks/claims_pointers.rs"],
             &["463:T043"],
         ),
-        change(&["rust/guard/shared/src/tree.rs"], &["467:T06"]),
+        change(&["rust/guard/shared/records/src/tree.rs"], &["467:T06"]),
         change(
             &["rust/guard/src/suite_tools/deps/own/readers.rs"],
             &["467:T38"],
@@ -888,7 +891,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
         Verdict::Placed(vec![(
             1,
             vec![format!(
-                "rust/guard/shared/src/tree.rs named by {test} test"
+                "rust/guard/shared/records/src/tree.rs named by {test} test"
             )]
         )])
     );
@@ -911,8 +914,8 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
     );
     // an absolute path under the tree is read from its root; a URL, a bare word and a module path are no path
     let other = FILE_SCALE.replace(
-        "\"rust/guard/shared/src/tree.rs\"",
-        "\"/lane/rust/guard/shared/src/tree.rs\", https://example.org/a.rs crate::shared::regex",
+        "\"rust/guard/shared/records/src/tree.rs\"",
+        "\"/lane/rust/guard/shared/records/src/tree.rs\", https://example.org/a.rs l7r_base::regex",
     );
     let r = reds(&events, SPAN, &at("/lane"), &other);
     assert_eq!(
@@ -920,7 +923,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
         Verdict::Placed(vec![(
             1,
             vec![format!(
-                "rust/guard/shared/src/tree.rs named by {} test",
+                "rust/guard/shared/records/src/tree.rs named by {} test",
                 "rust/gate/crates/checks/src/checks/file_scale/tests.rs"
             )]
         )])

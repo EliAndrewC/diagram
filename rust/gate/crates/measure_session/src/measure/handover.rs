@@ -7,7 +7,7 @@
 // - the builders in flight (`make task-progress`), each held pool tree's task with its brief's file (the newest brief in the
 //   session's scratchpad whose marker line names that task), and the pool (`make builder-trees`);
 // - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
-// - the GM's own messages to the session since its last handover (`l7r_shared::transcript::gm_messages`), his standing directions
+// - the GM's own messages to the session since its last handover (`l7r_base::transcript::gm_messages`), his standing directions
 //   as he gave them - the fresh session reads his words, never a summary of them - after the previous handover's own (its log
 //   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), then - where that line is another
 //   session's - that session's transcript from its handover on (the line's `transcript`, 470 T89: words given between a handover and
@@ -16,13 +16,13 @@
 //
 // Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
 // never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
-// The session is found from the Stop rule's note (`l7r_shared::handover::seen`; `--transcript` and `--session` over it). Each
+// The session is found from the Stop rule's note (`l7r_lane::handover::seen`; `--transcript` and `--session` over it). Each
 // handover is a line of `log.jsonl` - its time, session, context and file - from which the next one reads the GM's messages since.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::handover;
+use l7r_lane::handover;
 use serde_json::json;
 
 use super::reply;
@@ -98,7 +98,7 @@ pub fn cli(args: &[String], now: u64) -> Reply {
 // The handover written and logged for `ask` at `now`.
 fn write(ask: &Ask, now: u64) -> Reply {
     // (eager: every test's clone has its git directory, so a closure here is a line no test reaches)
-    let common = l7r_shared::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
+    let common = l7r_base::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
     let seen = handover::seen(&common);
     let session = ask
         .session
@@ -110,8 +110,8 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .clone()
         .or_else(|| seen.as_ref().map(|s| s.transcript.clone()))
         .unwrap_or_default();
-    let tokens = l7r_shared::context::context(Path::new(&transcript)).unwrap_or(0);
-    let utc = l7r_shared::iso::utc(now);
+    let tokens = l7r_lane::context::context(Path::new(&transcript)).unwrap_or(0);
+    let utc = l7r_base::iso::utc(now);
     let log = handover::log(&common);
     let own = log
         .iter()
@@ -218,7 +218,7 @@ fn transcript_gm(path: &str, since: &str) -> Option<Vec<String>> {
             let _ = writeln!(s, "{l}");
             s
         });
-    Some(l7r_shared::transcript::gm_messages(&kept))
+    Some(l7r_base::transcript::gm_messages(&kept))
 }
 
 fn since_words(since: &str) -> String {
@@ -266,7 +266,7 @@ fn section(ask: &Ask, target: &str) -> String {
 
 // Each held pool tree's task and the newest brief in the session's scratchpad whose marker line names it.
 fn briefs(common: &Path, tmp: &Path, session: &str) -> String {
-    let held: Vec<_> = l7r_shared::builder_pool::read(common)
+    let held: Vec<_> = l7r_base::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();

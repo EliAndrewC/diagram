@@ -8,7 +8,7 @@ fn run(args: &[&str]) -> super::Outcome {
 
 #[test]
 fn whole_files_pass_a_broken_one_is_refused_and_a_bad_form_is_usage() {
-    let d = l7r_shared::tempdir::TempDir::new("check-procedures");
+    let d = l7r_base::tempdir::TempDir::new("check-procedures");
     let root = d.path().to_string_lossy().into_owned();
     let said = run(&[&root]);
     assert_eq!(

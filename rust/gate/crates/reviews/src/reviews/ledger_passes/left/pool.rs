@@ -65,7 +65,7 @@ impl Holds {
                 };
                 Some(Event {
                     tree: field(&e, "tree"),
-                    at: l7r_shared::iso::parse(&field(&e, "utc"))?,
+                    at: l7r_base::iso::parse(&field(&e, "utc"))?,
                     hold,
                 })
             })
@@ -97,9 +97,7 @@ pub(super) fn first_record(transcript: &Path) -> (Option<f64>, String) {
         .or_else(|| content[0]["text"].as_str())
         .unwrap_or_default();
     (
-        record["timestamp"]
-            .as_str()
-            .and_then(l7r_shared::iso::parse),
+        record["timestamp"].as_str().and_then(l7r_base::iso::parse),
         prompt.lines().next().unwrap_or_default().to_owned(),
     )
 }

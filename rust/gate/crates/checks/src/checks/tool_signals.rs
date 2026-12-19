@@ -19,7 +19,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-tool-signals";
 // (`l7r-gate log usage`, the one writer's door since `usage_log.py` left, feature 449 T129), or a stated record.
 const RECORDS: [&str; 4] = ["guard_log", "usage_log", "log usage", "# TOOL_RECORD:"];
 fn compiled(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static CALLS: LazyLock<[Regex; 5]> = LazyLock::new(|| {
@@ -77,11 +77,7 @@ fn called(root: &Path) -> BTreeMap<String, String> {
         p.extension().is_some_and(|x| x == "py" || x == "sh")
             && !p.components().any(|c| c.as_os_str() == "__pycache__")
     });
-    for dir in [
-        "rust/guard/src/guards",
-        "rust/guard/shared/src",
-        "rust/gate",
-    ] {
+    for dir in ["rust/guard/src/guards", "rust/guard/shared", "rust/gate"] {
         let mut rust = Vec::new();
         walk(&root.join(dir), &mut rust);
         // a test module records nothing: its fixtures name tools by the same `--tool` words (feature 449 T129, whose door's tests

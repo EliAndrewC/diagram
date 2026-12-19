@@ -11,7 +11,7 @@ use super::{common_of, env, pool_of, run, words, world};
 const KEY: &str = "ff8983905809d86d";
 
 // The world's 9001 with T22 and T07a as filed, the repair's and the fix-up's done lines, the key reviewed, `staging` at HEAD.
-fn filed(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String) {
+fn filed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
     let (dir, root) = world(tag);
     put(
         &root,
@@ -58,7 +58,7 @@ fn the_2026_12_08_case_a_task_whose_line_names_its_standing_evidence_is_refused_
     drop(dir);
 }
 
-fn builder_pool_free(t: &l7r_shared::builder_pool::Tree) -> bool {
+fn builder_pool_free(t: &l7r_base::builder_pool::Tree) -> bool {
     t.free()
 }
 

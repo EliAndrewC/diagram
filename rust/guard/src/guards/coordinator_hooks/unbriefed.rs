@@ -6,7 +6,7 @@
 // existed, 3 after it - and since 2026-12-01 a brief kept in a file (`Your full brief is at <file>`) puts its STOP POINT line out of
 // the prompt's sight. A prompt-reading rule cannot see a builder that names nothing; what it DOES is seen: its Edit, Write or
 // `NotebookEdit` of a file of the coordinator's tree. So here, where the main session's own writes are judged (rule `COORDINATOR_ONLY_ORCHESTRATES.other_writes`), an ad-hoc
-// subagent's write of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds is refused where its dispatch - its own transcript's first row, `shared::context::brief`,
+// subagent's write of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes` holds is refused where its dispatch - its own transcript's first row, `l7r_lane::context::brief`,
 // as `context_cap_hooks` reads it - carries no `BUILDER-BRIEF` line. A READER IS NEVER REFUSED: nothing here judges a read, a
 // dispatch, or a call outside the coordinator's tree, so the 107 dispatches of that week that wrote nothing are untouched.
 //
@@ -26,12 +26,12 @@ use serde_json::Value;
 use super::{held_edit, permit};
 use crate::guards::builder_brief_hooks::escape;
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_brief;
-use crate::shared::context::{brief, own_transcript};
-use crate::shared::escape::enough;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::enough;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::builder_brief;
+use l7r_lane::context::{brief, own_transcript};
 
 // A name a path can take: an agent's id or type.
 fn plain(name: &str) -> bool {
@@ -73,7 +73,7 @@ pub(super) fn judge(
         return Vec::new();
     }
     // a tree with no builder pool has no builder to brief, as for the main session
-    if !crate::shared::builder_pool::read_all(&super::common_of(clone))
+    if !l7r_base::builder_pool::read_all(&super::common_of(clone))
         .iter()
         .any(|t| !t.coordinator())
     {

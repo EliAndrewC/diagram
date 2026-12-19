@@ -71,7 +71,7 @@ fn run_off(
         &w,
         form(&w, LANE_MAX),
         built_on,
-        &l7r_shared::lane_log::moots(pool),
+        &l7r_lane::lane_log::moots(pool),
     );
     (
         c.batch.iter().map(|h| h.commit.clone()).collect(),

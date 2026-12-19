@@ -148,7 +148,7 @@ mod tests {
     // A refs file the scratch tree does not hold is an error naming it, never a silent skip.
     #[test]
     fn a_copy_that_fails_names_its_file() {
-        let t = l7r_shared::tempdir::TempDir::new("process-refs-copy");
+        let t = l7r_base::tempdir::TempDir::new("process-refs-copy");
         let got = super::copy_in(&t.join("aside"), &t, "docs/process/X/refs.json");
         assert!(got.unwrap_err().starts_with("docs/process/X/refs.json: "));
     }

@@ -35,8 +35,8 @@ use std::time::Instant;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::bundle::resolve;
 use l7r_gate_reviews::reviews::ledger_passes::{passes, Env};
-use l7r_shared::guards::event_log_hooks::agent_category;
-use l7r_shared::guards::event_log_hooks::read::reversals;
+use l7r_queue::guards::event_log_hooks::agent_category;
+use l7r_queue::guards::event_log_hooks::read::reversals;
 
 use super::events::{
     event_logs, fixed, head, hm, load_events, or_s, spec_dir, t_text, Event, Raised, Tally,
@@ -444,7 +444,7 @@ fn tasks(
     }
     // read strictly, then whole: its rolled-over parts too (477 T329)
     super::events::text_if_file(&d.join("plan.md"))?;
-    let plan_text = l7r_shared::speckit::archive::plan_parts::full(d);
+    let plan_text = l7r_records::speckit::archive::plan_parts::full(d);
     out.extend(
         [
             "",
@@ -502,7 +502,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         return reply(text, String::new(), 0);
     }
     // a report past the md-size bar is cut into parts, as `make archive-split` cuts it (462 T555), archive/ or not (477 T245)
-    match l7r_shared::speckit::archive::report::write(&d, &text) {
+    match l7r_records::speckit::archive::report::write(&d, &text) {
         Ok(parts) => reply(
             format!("{text}\n{}", wrote(&under(&root, &d), &parts)),
             String::new(),

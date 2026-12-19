@@ -4,7 +4,7 @@
 
 use super::super::super::fixup::head::CAP_KNOB;
 use super::*;
-use l7r_shared::builder_queue::repairs::linted;
+use l7r_queue::builder_queue::repairs::linted;
 
 // The lint fix's stand-in: a line appended to the crate's tracked `a.txt`, red for the crate `lib`'s (`red`) while fixing it.
 fn lint_fix(w: &World, red: bool) {
@@ -188,7 +188,7 @@ fn a_lint_red_the_head_start_fixes_whole_is_the_fix_up_s_commit_and_no_builder_i
         .contains("taken whole as the fix-up (468 T93)"));
     assert!(fixup::holds(&w.common, &lines[3], "lane-1")
         .contains("ONE commit on the batch as carried: taken at the runner's next step"));
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
 }
 
 // 468 T93: at the knob's `runner` a lint red owed while the gate ran, the head start clean, starts no builder at the gate's end.
@@ -199,11 +199,11 @@ fn at_lane_dispatch_runner_an_early_lint_red_the_head_start_fixes_whole_starts_n
     let w = streaming("lane-head-whole-runner", &phase_of(TOOL, "lint"));
     lint_fix(&w, false);
     w.hand_in("461", "T01", &format!("{TOOL}/a.txt"), "a\n");
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &w.clone,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T93's test",
             who: "test",
             utc: "2026-12-03T12:00:00Z",
@@ -302,7 +302,7 @@ fn a_format_red_outside_the_tooling_fixed_by_whitespace_alone_is_the_fix_up_s_co
     assert!(git(&w.clone, &["log", "-1", "--format=%B", &sha]).contains(
         "taken whole as the fix-up (468 T207): a format red alone, its fix whitespace alone"
     ));
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
 }
 
 // 468 T207: the same format red whose fix moves more than whitespace (a token a claim's fingerprint reads) outside the tooling stays
@@ -383,7 +383,7 @@ fn a_lint_red_outside_the_tooling_the_first_pass_clears_is_the_fix_up_s_commit_a
         git(&tree, &["status", "--porcelain", "--untracked-files=no"]),
         ""
     );
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
 }
 
 // 468 T209: the same red whose commit the first pass refuses (a claim owed) stays a head start, a builder owed.

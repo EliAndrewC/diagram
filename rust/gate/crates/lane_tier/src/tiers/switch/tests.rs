@@ -5,10 +5,10 @@
 
 use std::path::PathBuf;
 
+use l7r_base::builder_pool::{self, Tree, CHECK, LANE};
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
-use l7r_shared::builder_pool::{self, Tree, CHECK, LANE};
-use l7r_shared::lane_hold::{self, Hold};
-use l7r_shared::tiers::{self, HAND_IN_BASE, START_BASE};
+use l7r_lane::lane_hold::{self, Hold};
+use l7r_lane::tiers::{self, HAND_IN_BASE, START_BASE};
 use serde_json::json;
 
 use crate::log;
@@ -31,7 +31,7 @@ fn reserved(dir: &std::path::Path, holder: &str) -> Tree {
 
 // A repository with both branches at origin/main and both tool trees in the pool: every ground of D24 standing; with the
 // coordinator's tree it is set from.
-fn ready(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+fn ready(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     git(dir.path(), &["config", "user.name", "Tester"]);
     for b in ["staging", "develop"] {
@@ -289,7 +289,7 @@ fn a_record_that_does_not_read_and_a_set_that_fails_are_said() {
 
 #[test]
 fn with_both_runners_running_the_switch_names_none_to_start() {
-    let dir = l7r_shared::tempdir::TempDir::new("tiers-both-run");
+    let dir = l7r_base::tempdir::TempDir::new("tiers-both-run");
     let common = dir.join("common");
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     // a stand-in holder of each runner's lock: the lock taken, its pid written

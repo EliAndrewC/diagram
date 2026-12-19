@@ -121,7 +121,7 @@ pub fn stub_block(task: &str, block: &str) -> bool {
         return true;
     }
     let stubs = stubs(task);
-    let mut theirs = stubs.iter().flat_map(|s| l7r_shared::plan_text::blocks(s));
+    let mut theirs = stubs.iter().flat_map(|s| l7r_base::plan_text::blocks(s));
     theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == block)
 }
 
@@ -137,7 +137,7 @@ pub fn stub_block(task: &str, block: &str) -> bool {
     reason = "the one answer its callers read is whether the section is the stub alone; there is nothing more to say"
 )]
 pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
-    let heading = l7r_shared::regex::build(&format!(
+    let heading = l7r_base::regex::build(&format!(
         r"(?m)^#{{2,6}} (?:T[0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))
@@ -202,7 +202,7 @@ mod tests {
         );
         assert_eq!(plain, TEMPLATE.replace("{T}", "T07"));
         // the guard's copy of the first heading's title (451 T462) is this template's
-        let first = format!("### T07 {}\n", l7r_shared::plan_text::STUB_TITLE);
+        let first = format!("### T07 {}\n", l7r_base::plan_text::STUB_TITLE);
         assert!(plain.starts_with(&first), "{plain}");
         assert_eq!(
             perf,

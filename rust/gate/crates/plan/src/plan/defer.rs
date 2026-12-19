@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_shared::escape;
+use l7r_base::escape;
 use serde_json::Value;
 
 use super::{bypass_record, guard_log};
@@ -30,7 +30,7 @@ pub(super) fn taken(env: Env<'_>, verb: &str) -> Result<Option<String>, String> 
     Err(format!("{verb}: DEFER_FORM_OK needs a REASON, not just a value - two words and eight characters: why this section's found-and-left items keep their form (feature 451 T17)\n"))
 }
 
-// The escape recorded in the guard log, naming the feature and `what` (a task, or `plan-delta`), and in the bypass records (`l7r_shared::records`).
+// The escape recorded in the guard log, naming the feature and `what` (a task, or `plan-delta`), and in the bypass records (`l7r_records::records`).
 pub(super) fn record(root: &Path, dir: &Path, what: &str, why: &str) {
     record_as(root, dir, what, why, RULE);
 }
@@ -49,7 +49,7 @@ pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &s
 pub(super) fn decided_under(dir: &Path) -> BTreeSet<String> {
     let lead = format!("{} ", dir.file_name().unwrap_or_default().to_string_lossy());
     let mut out = BTreeSet::new();
-    let entries = std::fs::read_dir(l7r_shared::log::dir())
+    let entries = std::fs::read_dir(l7r_base::log::dir())
         .into_iter()
         .flatten()
         .flatten();

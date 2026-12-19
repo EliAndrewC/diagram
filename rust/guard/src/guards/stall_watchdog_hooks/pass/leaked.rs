@@ -3,7 +3,7 @@
 // finished subagent showing "waiting on one shell" in the GM's panel; and a test's stand-in lane runner under `/tmp/l7r-tmp`
 // (pid 2578358), alive 3 d 18 h after its test. Each pass names, once each, every process older than [`LEAK_AGE`] that is either
 // under a live session through a shell the session started (its Bash tool's; the session's own long-lived children - its MCP
-// servers - are not under a shell), or runs from or in the tests' scratch directory (`l7r_shared::tempdir::SUBDIR`). It names
+// servers - are not under a shell), or runs from or in the tests' scratch directory (`l7r_base::tempdir::SUBDIR`). It names
 // and kills nothing: only the session knows whether a shell's run is meant to be long.
 //
 // Passed over: the coordinator's `make watchdog` (477 T398, T488), which runs for the session's life by design - with every
@@ -17,7 +17,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{human, listed, text, watchdog_make, whole, Paths};
-use crate::shared::log::civil;
+use l7r_base::log::civil;
 
 // GUESS, a knob (`STALL_LEAK_AGE`): six hours. A Bash tool's background run is ended by the harness at 2 h (its cap, 7,200,000
 // ms), a test within minutes, a gate run by 1,300 s in all but one of 1,052 runs (`LONG_RUN`'s figures); six hours is past
@@ -116,7 +116,7 @@ fn place(
     sessions: &[(u64, String)],
     exempt: &HashSet<u64>,
 ) -> Option<String> {
-    let scratch = format!("/{}/", l7r_shared::tempdir::SUBDIR);
+    let scratch = format!("/{}/", l7r_base::tempdir::SUBDIR);
     let (up, session) = chain(p, dir, sessions);
     if up.iter().any(|(pid, _)| exempt.contains(pid)) {
         return None;
@@ -129,7 +129,7 @@ fn place(
     }
     let cwd = std::fs::read_link(dir.join("cwd")).unwrap_or_default();
     (argv(dir).iter().any(|a| a.contains(&scratch)) || cwd.to_string_lossy().contains(&scratch))
-        .then(|| format!("under /{}", l7r_shared::tempdir::SUBDIR))
+        .then(|| format!("under /{}", l7r_base::tempdir::SUBDIR))
 }
 
 // The sessions' pids, each with its words.

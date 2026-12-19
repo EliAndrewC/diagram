@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 
 use super::{judge, notice, read, Wake, SRC};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -72,8 +72,8 @@ fn transcript(clone: &Path, wake: &str, turns: usize) -> String {
 }
 
 fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
-    crate::shared::log::quiet();
-    crate::shared::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    l7r_base::log::quiet();
+    l7r_base::env::set("L7R_EVENTS_DIR", clone.join("events"));
     let e = Event {
         name: name.to_owned(),
         input: input.clone(),
@@ -82,7 +82,7 @@ fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
         &e,
         &Session::from_input(&e.input),
         Some(clone),
-        &crate::shared::env::opt,
+        &l7r_base::env::opt,
     )
 }
 
@@ -160,7 +160,7 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(said.starts_with(head), "{said}");
     assert!(said.ends_with("ONE message.\")]"), "{said}");
     assert!(pre(&clone, &past, "u5b").is_empty());
-    crate::shared::env::set("WAKE_CALLS_BAR", "8");
+    l7r_base::env::set("WAKE_CALLS_BAR", "8");
     assert!(pre(&clone, &past, "u5").is_empty());
 }
 
@@ -283,9 +283,9 @@ fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
 fn the_hook_reads_its_clone_from_coordinator_root() {
     let (_dir, clone) = world("decide");
     let path = transcript(&clone, "<task-notification>", 6);
-    crate::shared::log::quiet();
-    crate::shared::env::set("COORDINATOR_ROOT", &clone);
-    crate::shared::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    l7r_base::log::quiet();
+    l7r_base::env::set("COORDINATOR_ROOT", &clone);
+    l7r_base::env::set("L7R_EVENTS_DIR", clone.join("events"));
     let input = json!({"tool_name": "Bash", "tool_use_id": "u6", "transcript_path": path, "session_id": "s1"});
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -317,18 +317,18 @@ fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     assert!(pre(&bare, &path, "u6").is_empty());
 }
 
-// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator:
+// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator:
 // past the bar its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
     let path = transcript(&clone, "<task-notification>", 6);
     assert!(!pre(&clone, &path, "u6").is_empty());
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let said = pre(&clone, &path, "u6");
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(said.is_empty(), "{said:?}");
     assert!(stopped.is_empty(), "{stopped:?}");
     assert!(lines(&clone).is_empty());

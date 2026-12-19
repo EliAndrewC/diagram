@@ -45,13 +45,13 @@ fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
         ),
         (2, CAP, CAP)
     );
-    assert_eq!(CAP, l7r_shared::builder_queue::BUILDERS);
+    assert_eq!(CAP, l7r_queue::builder_queue::BUILDERS);
     // 461 T161: the clone's recorded count (make builders-set), the environment over it
-    let t = l7r_shared::tempdir::TempDir::new("cross-cap-recorded");
+    let t = l7r_base::tempdir::TempDir::new("cross-cap-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     std::fs::write(
-        t.path().join(l7r_shared::switches::FILE),
+        t.path().join(l7r_lane::switches::FILE),
         r#"{"builders": {"state": "5"}}"#,
     )
     .unwrap();

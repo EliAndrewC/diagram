@@ -32,7 +32,7 @@ fn git(root: &Path, args: &[&str]) {
     assert!(done.status.success(), "{args:?}");
 }
 
-fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch(tag);
     git(&root, &["init", "-q"]);
     git(&root, &["config", "user.email", "t@t"]);

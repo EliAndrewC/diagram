@@ -11,10 +11,10 @@
 // is said, not pulled, so none is left to memory.
 //
 // WITH A RUN LIST STANDING (`make pool-run`) the block goes to the list's head, the rest kept in order and every record of the run
-// kept (depths, follow-ups joined, kinds); the block's names are recorded as prioritized (`l7r_shared::pool_hold::run::Run::priority`):
+// kept (depths, follow-ups joined, kinds); the block's names are recorded as prioritized (`l7r_lane::pool_hold::run::Run::priority`):
 // a follow-up filed later by a prioritized task's builder joins beside it under `FOLLOW=1`, not at the end, and `make pool-run TASKS=`
 // keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]). WITH NONE STANDING the block is written as
-// the pool's priority (`l7r_shared::pool_hold::run::PRIORITY_FILE`), ahead of any earlier priority still open: the scheduling policy
+// the pool's priority (`l7r_lane::pool_hold::run::PRIORITY_FILE`), ahead of any earlier priority still open: the scheduling policy
 // ranks it first after an owed repair and everything else behind in its own order, passing nothing over (`policy::run::prioritized`);
 // a run list set later takes the names it lists as its own prioritized head. `CLEAR=1` ends the priority with no run standing.
 // EITHER WAY the priority is the go on its block (477 T519, [`lift`]): each name `make pool-hold` holds is lifted, said.
@@ -26,16 +26,16 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_queue::policy::run::{feature, mark, Mark};
-use l7r_shared::pool_hold::{self, run::Run};
-use l7r_shared::speckit::tasks::id_key;
-use l7r_shared::tiers;
+use l7r_lane::pool_hold::{self, run::Run};
+use l7r_lane::tiers;
+use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
+use l7r_records::speckit::tasks::id_key;
 
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A line's wait clause, right after its id's bracketed tags (the set-down hook's `WAITS`).
@@ -211,14 +211,14 @@ impl<'a> Reader<'a> {
                 return Feature::default();
             };
             // a queue that does not parse names no wait
-            let queue = l7r_shared::builder_queue::parse(&text)
+            let queue = l7r_queue::builder_queue::parse(&text)
                 .unwrap_or_default()
                 .into_iter()
                 .map(|e| {
                     let waits = e
                         .waits
                         .into_iter()
-                        .filter(|w| l7r_shared::py_text::is_task(w))
+                        .filter(|w| l7r_base::py_text::is_task(w))
                         .collect();
                     (e.tasks, waits)
                 })

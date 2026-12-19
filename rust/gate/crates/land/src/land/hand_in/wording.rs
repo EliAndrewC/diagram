@@ -5,8 +5,8 @@
 // (6db4007da4, five history entries under `docs/process/`) went onto `staging` and only the lane's tick refused it, ejected at
 // lane-427 as repair r466 (2026-12-12). Asked at `staged` alone: at the other bases the first pass asks the tick's own refusal.
 
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::speckit::archive::plan_parts;
+use l7r_base::plan_text::task_sections;
+use l7r_records::speckit::archive::plan_parts;
 
 use super::Asked;
 

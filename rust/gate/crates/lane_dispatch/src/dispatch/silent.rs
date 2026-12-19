@@ -1,5 +1,5 @@
 // THE RUNNER ENDS A SILENT BUILDER AND BRIEFS ITS TASK AGAIN (477 T515): each builder the runner started - a run-list builder or a
-// batch's fix-up builder - that lives but whose transcript has stood unwritten past the bound (`l7r_shared::lane_wake::silent`,
+// batch's fix-up builder - that lives but whose transcript has stood unwritten past the bound (`l7r_lane::lane_wake::silent`,
 // `LANE_RUN_SILENT_S`, 600 s, a GUESS knob; [`MAKING_S`] more while a `make` runs under it, [`HANDING_IN_S`] more while a
 // hand-in does - bounded, so a hand-in hung on the outage is ended too) is ended by `super::reap::Sweep::end` (TERM, KILL a minute
 // on), its `reap` move's `why` [`SILENT`]. Its end is then read as any end is, and its work briefed again in the tree it held, its
@@ -15,8 +15,8 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_wake::agent::{LOG, MOVED, PID};
-use l7r_shared::lane_wake::silent::{silent, MAKING_S};
+use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
+use l7r_lane::lane_wake::silent::{silent, MAKING_S};
 use serde_json::{json, Value};
 
 use super::builder::{descendants, handing_in, making, FIELD};
@@ -56,7 +56,7 @@ pub fn extra(proc: &Path, below: &[u32]) -> f64 {
 // `bound` the seconds of silence): each silent builder ended, a `reap` move logged for each signal sent; the move lines written.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, bound: f64) -> Vec<Value> {
-    let Some(clock) = l7r_shared::iso::parse(now) else {
+    let Some(clock) = l7r_base::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -65,7 +65,7 @@ pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, bound: f64) -> V
         .filter(|l| l["event"] == moves::MOVE && l["move"] == REAP)
         .collect();
     let mut made = Vec::new();
-    let formed = l7r_shared::lane_log::batches(&lines);
+    let formed = l7r_lane::lane_log::batches(&lines);
     for s in silent((&lines, &formed), proc, home, clock, bound) {
         let b = &s.builder;
         let grace = bound + extra(proc, &descendants(proc, b.pid));

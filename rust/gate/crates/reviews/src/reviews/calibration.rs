@@ -39,7 +39,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::regresses::{self, Target};
-use l7r_shared::ledger::{measured_rows, COLUMNS};
+use l7r_records::ledger::{measured_rows, COLUMNS};
 use serde_json::{json, Value};
 
 use super::census::{class_of, finding_key, FILLED};
@@ -67,7 +67,7 @@ pub const LENIENT_REGRESSIONS: usize = 1;
 
 // The words of an `acted on` that say a finding was fixed.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(
+    l7r_base::regex::build(
         r"(?i)\b(fix|fixed|rewritten|reworded|amended|applied|relabeled|corrected|redrawn)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -355,9 +355,9 @@ fn features(root: &Path) -> Vec<PathBuf> {
 // PROCESS: REVIEWER_CALIBRATION.one_ident
 pub fn read(root: &Path) -> Result<Calibration, String> {
     // the month files joined (484 T04)
-    let path = root.join(l7r_shared::ledger::folder::DIR);
+    let path = root.join(l7r_records::ledger::folder::DIR);
     let text =
-        l7r_shared::ledger::folder::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        l7r_records::ledger::folder::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut c = Calibration::default();
     let runs = ledger(&universal(&text), &mut c.by);
     let dirs = features(root);
@@ -371,7 +371,7 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
         // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-        let open = l7r_shared::speckit::archive::tasks_parts::full(d);
+        let open = l7r_records::speckit::archive::tasks_parts::full(d);
         for text in [open, read(d.join("tasks-done.md"))] {
             for line in text.lines().filter(|l| l.starts_with("- [")) {
                 mark(&feature, line, &runs, &mut c);

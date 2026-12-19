@@ -28,7 +28,7 @@ fn three() -> String {
 
 // A repository whose `staging` wrote `ours` over [`three`] (and `rust/b.rs` where `code`), and a fix-up on the base writing
 // `theirs` and `rust/b.rs` (its own text): the repository and the fix-up.
-fn world(tag: &str, ours: &str, theirs: &str, code: bool) -> (l7r_shared::tempdir::TempDir, Ended) {
+fn world(tag: &str, ours: &str, theirs: &str, code: bool) -> (l7r_base::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     put(p, "rust/b.rs", "b\n");

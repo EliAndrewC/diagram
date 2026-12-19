@@ -25,8 +25,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::state::field;
 
 // The escape's token.
 pub(super) const TOKEN: &str = "SPLIT_OK";
@@ -59,7 +59,7 @@ pub(super) fn spawn(input: &Value, tree: &Path) -> Option<(String, String)> {
         "" => "general-purpose",
         k => k,
     };
-    let defined = super::plain(kind) && crate::shared::builder_brief::defined_check(tree, kind);
+    let defined = super::plain(kind) && l7r_lane::builder_brief::defined_check(tree, kind);
     (!defined).then(|| (kind.to_owned(), field(ti, "prompt").to_owned()))
 }
 
@@ -108,16 +108,16 @@ pub(super) fn code_builder(own: &Path) -> bool {
     is_code(&brief(own))
 }
 
-// The brief of the builder whose own transcript is `own` (`shared::context::brief`, moved there by 470 T06 so the confinement guard
+// The brief of the builder whose own transcript is `own` (`l7r_lane::context::brief`, moved there by 470 T06 so the confinement guard
 // reads it too). The cap's exit reads the handoff files it names from it too (451 T352, [`super::named`]).
 pub(super) fn brief(own: &Path) -> String {
-    crate::shared::context::brief(own)
+    l7r_lane::context::brief(own)
 }
 
 // Whether `brief` is a code builder's: a line opening `STOP POINT`, and no claims round's.
 pub(super) fn is_code(brief: &str) -> bool {
     !brief.trim_start().starts_with("Run the claims round")
-        && crate::shared::builder_brief::stop_point(brief)
+        && l7r_lane::builder_brief::stop_point(brief)
 }
 
 // The verdict on a code builder's dispatch of `kind`, its escape read from `text`.

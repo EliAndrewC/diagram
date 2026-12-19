@@ -5,12 +5,12 @@
 // the clone's own copy, ~9k tokens, when it first touched a file there. `claudeMdExcludes` skips the clone's copy and leaves its nested
 // files to load where they are needed (specs/383 research R15).
 //
-// The paths come from the layout resolver (463 T042, `l7r_shared::layout`): every tree stands under the checkout's `.worktrees/`,
+// The paths come from the layout resolver (463 T042, `l7r_base::layout`): every tree stands under the checkout's `.worktrees/`,
 // and the check asks the copies of the layout the tree stands in.
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout::{Layout, WORKTREES};
+use l7r_base::layout::{Layout, WORKTREES};
 
 use super::super::rust_tooling::fnmatches;
 use super::{read, root};
@@ -88,13 +88,13 @@ fn registered(name: &str) -> (impl Drop, PathBuf, Layout) {
     let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: checkout.join(WORKTREES).join("coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     let layout = Layout::from_common(&common);
     (dir, checkout, layout)
 }

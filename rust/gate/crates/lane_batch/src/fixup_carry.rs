@@ -37,8 +37,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_land::land::branches::{self, Swap, STAGING};
-use l7r_shared::builder_pool::Base;
 
 use crate::run::fixup::{of_ended, Ended};
 
@@ -199,7 +199,7 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
 // The tree the carry runs in: the layout resolver's carry tree (463 T049), the coordinator's - the registry's entry, never the
 // main checkout holding `common`.
 fn tree_of(common: &Path) -> std::path::PathBuf {
-    l7r_shared::layout::Layout::from_common(common).carry_tree()
+    l7r_base::layout::Layout::from_common(common).carry_tree()
 }
 
 // The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.
@@ -229,7 +229,7 @@ fn to_staging(
     if fix.dropped {
         return Err(("a run of the batch dropped it".to_owned(), false));
     }
-    if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
+    if l7r_lane::tiers::hand_in_base(common) != Ok(Base::Staged) {
         return Err(("hand-in-base is not staged".to_owned(), false));
     }
     put(clone, fix, delta, hunks, id, how, &|| ()).map_err(|why| (why, true))
@@ -264,10 +264,10 @@ fn kept_or_filed(
     let entry = crate::repairs::Entry {
         feature: String::new(),
         tasks: Vec::new(),
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: vec![delta.to_owned()],
         batch: format!("ended-{id}"),
-        why: l7r_shared::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
+        why: l7r_queue::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
         units: vec![why.to_owned()],
         attempt: at,
     };
@@ -425,7 +425,7 @@ fn resolve(
     let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
     paths.dedup();
     let all = || paths.join(", ");
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-hunks");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-hunks");
     let index = dir.path().join("index");
     (indexed(clone, &index, &["read-tree", tree]).0 == Some(0))
         .then_some(())
@@ -509,7 +509,7 @@ const CHECKED: [&str; 3] = ["Makefile", "rust", "scripts/container"];
 // conflicted hunks were left `staging`'s side could reach `staging` half-applied and turn the correctness tier red there.
 fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
     use crate::run::snapshot::red::hunks::{crates_of, rust_compiles};
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-compiles");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-compiles");
     let name = clone
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
@@ -572,7 +572,7 @@ fn checked_in(clone: &Path, index: &Path, tree: &str, p: &str) -> bool {
 // which are the parent's - None where nothing is left outside them or git fails.
 fn outside(clone: &Path, commit: &str, files: &[String]) -> Option<String> {
     let parent = format!("{commit}^");
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-outside");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-outside");
     let index = dir.path().join("index");
     (indexed(clone, &index, &["read-tree", commit]).0 == Some(0)).then_some(())?;
     for f in files {

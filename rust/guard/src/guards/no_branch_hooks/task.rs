@@ -1,11 +1,11 @@
 // A handout's own branch (feature 463 T157, plan step 9 unit B3): `task/<feature>-<tasks>` is made and checked out by
 // `make builder-tree` alone, inside `l7r-gate`, whose `git` no Bash hook sees - so a hand command that MAKES a `task/` branch
 // (`git checkout -b`, `git switch -c`, `git branch <name>`, `git worktree add -b`) is refused, naming that maker. Read per simple
-// command (`shared::tree::commands`), so a `task/` name in a quoted argument - a `make builder-done` MSG, a `make task-add` TITLE -
+// command (`l7r_records::tree::commands`), so a `task/` name in a quoted argument - a `make builder-done` MSG, a `make task-add` TITLE -
 // is a mention. A hand delete or push of a `task/` branch is left as before (the easier route: the plan names none).
 // GUARD_EDIT_OK: feature 463 T157 - a new operation: a hand-made task/ branch refused, naming make builder-tree as its one maker
 
-use crate::shared::tree;
+use l7r_records::tree;
 
 // The prefix of a handout's branch.
 const PREFIX: &str = "task/";

@@ -10,11 +10,11 @@ use super::{
     verdict, write_json, Config, Timer, DEF_ARM,
 };
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::{ask, flock};
+use l7r_base::session::Session;
+use l7r_base::tool::{ask, flock};
 
-fn dir(tag: &str) -> crate::shared::tempdir::TempDir {
-    crate::shared::tempdir::TempDir::new(&format!("guard-idle-{tag}"))
+fn dir(tag: &str) -> l7r_base::tempdir::TempDir {
+    l7r_base::tempdir::TempDir::new(&format!("guard-idle-{tag}"))
 }
 
 fn script(p: &Path, body: &str) {
@@ -22,7 +22,7 @@ fn script(p: &Path, body: &str) {
 }
 
 // A clone in a mirror's `.clones/`, and a fixture's configuration: no waiting, a fixed clock.
-fn world(tag: &str) -> (crate::shared::tempdir::Held<PathBuf>, Config) {
+fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, Config) {
     let root = dir(tag);
     let clone = root.join("main/.clones/sess");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
@@ -554,13 +554,13 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
     for at in [&main, &coordinator, &b1] {
         assert_eq!(locate(at.to_str().unwrap()), None, "{}", at.display());
     }
-    let entry = crate::shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     let here = Some((coordinator.clone(), "coordinator".to_owned()));
     assert_eq!(locate(coordinator.to_str().unwrap()), here);
     assert_eq!(locate(b1.to_str().unwrap()), here);
@@ -590,7 +590,7 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
 // targets read through the signal guard's `arg`, nothing sent (the old abort handed `kill -- -1` the program for a 1).
 #[test]
 fn an_abort_never_targets_init_or_every_process() {
-    use crate::shared::signal::arg;
+    use l7r_base::signal::arg;
     for pid in ["1", "0", "", "x", "-1", "4294967295"] {
         let sent: Vec<i32> = super::abort_targets(pid)
             .into_iter()

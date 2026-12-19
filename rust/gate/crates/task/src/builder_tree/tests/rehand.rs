@@ -60,7 +60,7 @@ fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
 
 // C1 (T01) committed on `develop`, ejected on `staging` (reverted there) with repair r1 open for it, and T01 briefed PLAIN first:
 // its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
-fn plain_first(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, [String; 2]) {
+fn plain_first(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 2]) {
     let (dir, root) = layout_world(tag);
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&root, &["update-ref", MAIN, "HEAD"]);
@@ -117,7 +117,7 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
         "{log}"
     );
     // its start recorded as the repair's (no develop start), so its hand-in reads the knob, not develop's rule
-    let started = l7r_shared::builder_pool::started(&common_of(&root), &held).unwrap();
+    let started = l7r_base::builder_pool::started(&common_of(&root), &held).unwrap();
     assert_eq!(started.start, "origin");
     // asked again, the repair's own hold: handed back as it stands
     let again = brief(&root, "r1", &staged(&dir));

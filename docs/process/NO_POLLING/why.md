@@ -28,7 +28,7 @@ polled: the work is put in the background, and the turn goes to the next thing.
   off with `run_in_background` instead.
 - **`file_waits`: a file is the one state a backgrounded wait cannot get from the harness.** A run detached with `setsid
   --fork`, or another session's, writes a file and notifies nobody. The condition is read in a closed form so the permit is no
-  general bypass. It is normalized in five steps (`shared::wait::file_watching_loop`): a substitution is looked for in
+  general bypass. It is normalized in five steps (`l7r_base::wait::file_watching_loop`): a substitution is looked for in
   the raw condition, so a quoted `"$(curl ...)"` still fails; the `|`, `<`, `>`, `;` and `&` inside each quoted string
   are dropped, so a regex's alternation bar is no pipeline; `2>/dev/null` is dropped; the condition is split on `&&` and
   `||`; and only then are the card's parts read, each part on its own; a liveness test (`! pgrep -f ...`,

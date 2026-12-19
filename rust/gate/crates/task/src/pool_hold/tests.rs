@@ -1,7 +1,7 @@
 // `make pool-hold` (468 T130): a hold set with its reason, listed, lifted by name or whole, refused without a reason or with words
 // that name no task, outside a repository; and a builder's tree taken for a held task - cold, then warm - lifting it.
 
-use l7r_shared::pool_hold;
+use l7r_lane::pool_hold;
 
 use super::run;
 use crate::builder_tree::tests::{common_of, env, layout_world, words};
@@ -52,7 +52,7 @@ fn a_hold_is_set_listed_and_lifted() {
         .ends_with("pool-hold: r5 held since 2026-12-05T05:00:00Z - waits on its fix\n"));
     assert!(r("r5", "", true).stdout.contains("lifted r5"));
     // 470 T158: a SCHED_OK's pass is listed apart, as no hold, and CLEAR=1 naming it ends it
-    l7r_shared::sched_pass::record(
+    l7r_queue::sched_pass::record(
         &common,
         &[("9001 T03".to_owned(), "cmd".to_owned())],
         "9001 T03 waits on its review",
@@ -65,7 +65,7 @@ fn a_hold_is_set_listed_and_lifted() {
     assert!(r("9001 T03", "", true)
         .stdout
         .contains("lifted 9001 T03 (a SCHED_OK's pass)"));
-    assert!(l7r_shared::sched_pass::read(&common).is_empty());
+    assert!(l7r_queue::sched_pass::read(&common).is_empty());
     assert!(r("9001 T02", "", true).stdout.contains("lifted 9001 T02"));
     assert!(r("9001 T02", "", true).stdout.contains("nothing lifted"));
     assert!(r("", "", true).stdout.contains("lifted 9001 T01"));
@@ -85,7 +85,7 @@ fn a_hold_is_set_listed_and_lifted() {
         (0, "pool-hold: nothing held\n")
     );
     // no repository: refused
-    let none = l7r_shared::tempdir::TempDir::new("pool-hold-none");
+    let none = l7r_base::tempdir::TempDir::new("pool-hold-none");
     assert_eq!(run(&none, "", "", false, "t").code, 2);
 }
 
@@ -177,7 +177,7 @@ fn the_pool_is_paused_listed_and_resumed() {
     std::fs::create_dir_all(pool_hold::path(&common).join("x")).unwrap();
     assert_eq!(super::pause(&root, "the GM stopped the run", "t").code, 1);
     // no repository: refused
-    let none = l7r_shared::tempdir::TempDir::new("pool-pause-none");
+    let none = l7r_base::tempdir::TempDir::new("pool-pause-none");
     assert_eq!(super::pause(&none, "the GM stopped the run", "t").code, 2);
     assert_eq!(super::resume(&none).code, 2);
 }
@@ -249,7 +249,7 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
     assert_eq!(f("off", "").code, 1);
     std::fs::remove_dir_all(&scratch).unwrap();
     // no repository: refused
-    let none = l7r_shared::tempdir::TempDir::new("pool-hold-filings-none");
+    let none = l7r_base::tempdir::TempDir::new("pool-hold-filings-none");
     assert_eq!(
         super::filings(&none, "on", "the GM decides each filing", "t").code,
         2

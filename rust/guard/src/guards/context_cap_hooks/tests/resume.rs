@@ -172,7 +172,7 @@ fn refused(answers: &[Answer]) -> String {
 // The refusals' text and records: the fresh dispatch with the handoff file, the escape in the summary, the permit for what follows.
 #[test]
 fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = resumed("r-text", 310_000, "451 T05: build it");
     let ask = |input: Value| {
         let e = Event {
@@ -238,7 +238,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
 // `<clone>/context-cap:<agent id>`), and the builder's next call past the cap passing, recorded; another agent's permit is no permit.
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = resumed("r-permit", 350_000, "451 T05: build it");
     f.git();
     // the resume, escaped
@@ -318,13 +318,13 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
 impl Fixture {
     // The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
     fn coordinator_at(&self, tree: &Path) {
-        let entry = crate::shared::builder_pool::Tree {
+        let entry = l7r_base::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        crate::shared::builder_pool::write(&self.common(), &[entry]).unwrap();
+        l7r_base::builder_pool::write(&self.common(), &[entry]).unwrap();
     }
 
     // The session of `input`, its seams this fixture's: an empty sessions directory, no real `HOME`; its main checkout the one
@@ -346,7 +346,7 @@ impl Fixture {
 // registry's coordinator tree is no work tree, the call's cwd gives the tree, whose common directory holds the same file.
 #[test]
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let f = Fixture::new("checkout", &[call(350_000)], Some("T60"));
     f.briefed("T60");
     let checkout = f.checkout();

@@ -4,12 +4,12 @@ use serde_json::json;
 
 use super::{decide, judge, offending};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const G: &str = "/gm/gm-assistant";
 
 fn event(tool: &str, input: &serde_json::Value, cwd: &str) -> Event {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input, "cwd": cwd}),

@@ -3,11 +3,11 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
-use l7r_shared::builder_brief::{parse, Marker};
-use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::repairs::Repair;
+use l7r_lane::builder_brief::{parse, Marker};
+use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{run, task_line};
 use crate::builder_tree::tests::{common_of, into_layout};
@@ -62,7 +62,7 @@ fn env(dir: &Path) -> Env {
 
 // The fixture's checkout with a guard wrapper, a Makefile of two targets and three tasks of feature 9001, in the develop branch
 // layout (476 T86): answers the coordinator's tree, a pool tree `.worktrees/<role>` beside it.
-fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
     std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
@@ -702,7 +702,7 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
     put(
         &root,
-        l7r_shared::switches::FILE,
+        l7r_lane::switches::FILE,
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let e = env(&dir);

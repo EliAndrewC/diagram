@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_shared::base_refused::Refused;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::base_refused::Refused;
 
 use super::{still_refused, stopped, NO_RULE};
 use l7r_gate_land::land::take_main::NOT_HELD;

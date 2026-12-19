@@ -4,11 +4,11 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use l7r_shared::checks::reply::read_lossy;
-use l7r_shared::ledger::cost::{cells, cost, py_mtime, segments, subagent_files};
-use l7r_shared::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
-use l7r_shared::py_text::py_lines;
-use l7r_shared::pyjson::falsy;
+use l7r_base::py_text::py_lines;
+use l7r_base::pyjson::falsy;
+use l7r_records::checks::reply::read_lossy;
+use l7r_records::ledger::cost::{cells, cost, py_mtime, segments, subagent_files};
+use l7r_records::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
 use serde_json::{json, Map, Value};
 
 use super::{field, norm, py_path, required, text, Pass};
@@ -186,7 +186,7 @@ fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
 fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
     let tmp = kept_file.with_extension("tmp");
     let whole = Value::Object(std::mem::take(kept));
-    let text = l7r_shared::pyjson::dumps(&whole, None, true);
+    let text = l7r_base::pyjson::dumps(&whole, None, true);
     if let Value::Object(m) = whole {
         *kept = m;
     }

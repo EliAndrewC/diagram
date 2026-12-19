@@ -15,7 +15,7 @@ use crate::attribute::Verdict;
 // A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
 // with `r1` (made at `y`) and `r2` (made at `z`) each its deletion, the stand-in of an ejection's revert.
 struct World {
-    _dir: l7r_shared::tempdir::TempDir,
+    _dir: l7r_base::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
     base: String,
@@ -38,7 +38,7 @@ fn gone(root: &Path, from: &str) -> String {
 }
 
 fn world(tag: &str) -> World {
-    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    let dir = l7r_base::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -333,7 +333,7 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     // 468 T141: a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
     let again = main_red(&l, &snap, &[&h], &w.e, &red).unwrap();
     assert!(again.contains(crate::moot::duplicate::SAID), "{again}");
-    let pool = l7r_shared::lane_log::lines_of(&w.common.join(l7r_shared::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::lines_of(&w.common.join(l7r_base::names::POOL_LOG));
     assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
 }
 
@@ -355,7 +355,7 @@ fn red_of(units: &[&str]) -> Redden {
 #[test]
 fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved() {
     use crate::dispatch::builder::{tier::BRIEF, FIELD, SHELL};
-    use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+    use l7r_lane::tiers::{set, By, LANE_DISPATCH};
     let w = world("lane-red-main-runner");
     let pool = w.root.with_file_name("pool-r1");
     std::fs::create_dir_all(&pool).unwrap();
@@ -413,9 +413,9 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         (&ended["batch"], &ended["moved"]),
         (&json!("lane-1"), &json!(true))
     );
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
     assert_eq!(
-        l7r_shared::builder_queue::repairs::runner_owned(&w.common),
+        l7r_queue::builder_queue::repairs::runner_owned(&w.common),
         ["r1"]
     );
     // its builder ended with nothing handed in: the lane's own sweep wakes the session for it, the tier's runner idle or not
@@ -430,12 +430,12 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         .iter()
         .any(|m| m["move"] == "woke" && m["repair"] == "r1");
     assert!(woke);
-    assert!(l7r_shared::builder_queue::repairs::runner_owned(&w.common).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::runner_owned(&w.common).is_empty());
 }
 
 #[test]
 fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
-    use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+    use l7r_lane::tiers::{set, By, LANE_DISPATCH};
     let w = world("lane-red-main-nostart");
     let by = By {
         why: "the trial of 468 T144",
@@ -455,7 +455,7 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
     assert!(said.contains(APART), "{said}");
     super::super::super::landed::ended_batch(&l, "lane-1", &[h.clone()], &[], Some(said), 1, None)
         .unwrap();
-    let taken = l7r_shared::lane_wake::take_unread_split(&w.common);
+    let taken = l7r_lane::lane_wake::take_unread_split(&w.common);
     let owing: Vec<&String> = taken
         .iter()
         .filter(|(_, info)| !info)
@@ -468,7 +468,7 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
 #[test]
 fn the_pool_s_line_that_cannot_be_written() {
     let w = world("lane-red-pool");
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     // the pool's log a directory: its line cannot be written
     let _ = std::fs::remove_file(&log);
     std::fs::create_dir_all(&log).unwrap();
@@ -525,7 +525,7 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
 // the archive's index and note alone - is finished by the archive's rule, the prefix's part renumbered after main's.
 #[test]
 fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
-    let dir = l7r_shared::tempdir::TempDir::new("lane-red-archive");
+    let dir = l7r_base::tempdir::TempDir::new("lane-red-archive");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -538,7 +538,7 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
             "tasks-done.md",
             &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
         );
-        l7r_shared::speckit::archive::fold(&d, true).unwrap();
+        l7r_records::speckit::archive::fold(&d, true).unwrap();
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", &format!("{t} ticked")]);
         git(&root, &["rev-parse", "HEAD"])
@@ -674,7 +674,7 @@ const LANE_535: &str = "land: the green-gate stamp does not cover this content -
 // attempt's output - lane-535 said `red in  on 485-task-procedures-by-kind T132`.
 #[test]
 fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
-    let dir = l7r_shared::tempdir::TempDir::new("t606-cause");
+    let dir = l7r_base::tempdir::TempDir::new("t606-cause");
     let attempt = dir.join("lane-535-1.log");
     std::fs::write(&attempt, LANE_535).unwrap();
     let attempt = attempt.to_string_lossy().into_owned();
@@ -693,7 +693,7 @@ fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
 // tip's own side kept, where git's one merge stopped in the line both sides changed and the batch was filed as unmerged.
 #[test]
 fn a_tip_that_built_on_a_change_main_holds_as_a_copy_is_brought_onto_main() {
-    let dir = l7r_shared::tempdir::TempDir::new("lane-red-copies");
+    let dir = l7r_base::tempdir::TempDir::new("lane-red-copies");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);

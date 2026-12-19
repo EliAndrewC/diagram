@@ -1,7 +1,7 @@
 // `measure fixup-reruns` (468 T251) over a fixture lane log and its attempt logs, each figure worked by hand below.
 
 use super::{cli, is_ancestor, report};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use std::path::Path;
 use std::process::Command;
 

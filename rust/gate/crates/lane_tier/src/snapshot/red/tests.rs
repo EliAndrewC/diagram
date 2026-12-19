@@ -7,8 +7,8 @@ use super::{apply_revert, events};
 
 // `f.txt` written `x` by `e`, then `y`, then `z`; each of `r1` (made at `y`) and `r2` (made at `z`) its deletion, the revert's
 // stand-in: (the tree, e, the commit at y, r1, r2).
-fn chain(tag: &str) -> (l7r_shared::tempdir::TempDir, String, String, String, String) {
-    let dir = l7r_shared::tempdir::TempDir::new(tag);
+fn chain(tag: &str) -> (l7r_base::tempdir::TempDir, String, String, String, String) {
+    let dir = l7r_base::tempdir::TempDir::new(tag);
     let root = dir.join("r");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -54,7 +54,7 @@ fn a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_
 // 246 MB of logs parsed and held at once took the tier's runner to 1.6 GiB resident until its next exec (2026-12-02).
 #[test]
 fn only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs() {
-    let dir = l7r_shared::tempdir::TempDir::new("check-red-events");
+    let dir = l7r_base::tempdir::TempDir::new("check-red-events");
     let logs = dir.join("l7r-events");
     std::fs::create_dir_all(&logs).unwrap();
     let phase = |code: i32, t0: &str, t1: &str| {

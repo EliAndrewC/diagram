@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_gate_task::task_add::wrote::{Moved, Wrote};
-use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
+use l7r_records::speckit::archive::{plan_parts, MD_BOUND};
 
 use super::{World, DEVELOP, SPEC, STAGING};
 
@@ -86,13 +86,13 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
 fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let w = World::new("flow-filing-refs");
     let c = &w.coordinator;
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(c, "docs/process/HELD_RULE/why.md", "Why.\n");
     git(c, &["add", "-A"]);
@@ -127,13 +127,13 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
 fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let w = World::new("flow-filing-record");
     let c = &w.coordinator;
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     let rel = format!("{SPEC}/tasks.md");
     let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
     put(c, &rel, &format!("{tasks}- [ ] T09 a close-out\n"));
@@ -173,13 +173,13 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
 fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
     let w = World::new("flow-filing-withdrawn");
     let c = &w.coordinator;
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
     let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();

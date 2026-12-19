@@ -6,11 +6,11 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::py_text::SPACE_CLASS;
+use l7r_base::py_text::SPACE_CLASS;
 #[cfg(test)]
-pub(super) use l7r_shared::speckit::tasks::RESERVED;
-use l7r_shared::speckit::tasks::{reserved, reserved_path};
-use l7r_shared::speckit::{archive, moved};
+pub(super) use l7r_records::speckit::tasks::RESERVED;
+use l7r_records::speckit::tasks::{reserved, reserved_path};
+use l7r_records::speckit::{archive, moved};
 
 use crate::read_strict;
 use crate::tick::text::re;
@@ -119,7 +119,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
                 (code == Some(0)).then(|| String::from_utf8_lossy(&out).into_owned())
             }
         };
-        l7r_shared::speckit::archive::tasks_parts::full_with(&at)
+        l7r_records::speckit::archive::tasks_parts::full_with(&at)
     };
     for r in std::iter::once(None).chain(REFS.map(Some)) {
         text += &index(r);
@@ -146,7 +146,7 @@ const REFS: [&str; 4] = [
 // The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.
 const FILES: [&str; 4] = [
     "tasks.md",
-    l7r_shared::speckit::tasks::DONE,
+    l7r_records::speckit::tasks::DONE,
     "plan.md",
     "plan-done.md",
 ];

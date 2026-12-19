@@ -1,7 +1,7 @@
 // WHAT A DECISION'S CONVERSION MAY TOUCH OUTSIDE ITS DIRECTORY (490 T72): the files citing `PROCESS: <IDENT>` and those files' tests,
 // built from a commit when it is asked - `make builder-brief`'s opening check at the tree's base and the close-out's scope at the
 // task's own commits - so no list written at filing stands to go stale (490 T02's and T03's first briefs, 2026-12-18). The records
-// the make targets write are `l7r_shared::procedure::conversion_records`'s.
+// the make targets write are `l7r_records::procedure::conversion_records`'s.
 
 use std::path::Path;
 

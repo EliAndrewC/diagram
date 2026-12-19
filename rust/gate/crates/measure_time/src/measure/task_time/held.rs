@@ -22,7 +22,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout::common_git_dir;
+use l7r_base::layout::common_git_dir;
 use serde_json::Value;
 
 use super::super::events::{is, or_s, ts, Event};

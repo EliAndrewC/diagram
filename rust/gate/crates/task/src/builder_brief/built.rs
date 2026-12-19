@@ -229,7 +229,7 @@ pub(super) fn refusal(
     ok: &str,
 ) -> Option<Result<String, String>> {
     let (task, why) = found(clone, common, key, lines, staged)?;
-    if l7r_shared::escape::enough(ok) {
+    if l7r_base::escape::enough(ok) {
         return Some(Ok(format!(
             "builder-brief: {key} {task}: {why}; briefed on BUILT_OK: {ok}\n"
         )));
@@ -251,7 +251,7 @@ pub(crate) fn found<'a>(
     if !lines.iter().any(|(_, l)| named(l)) {
         return None;
     }
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
     let keys = passed(clone, staged);
     let reviewed = |k: &str| keys.iter().any(|x| x == k);
     let on = |c: &str| on_branch(clone, c);

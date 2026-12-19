@@ -179,7 +179,7 @@ fn a_decline_is_said_once_and_owed_once_past_its_bound() {
     for r in refs.lines() {
         git(&w.clone, &["update-ref", "-d", r]);
     }
-    let pool = w.common.join(l7r_shared::names::POOL_LOG);
+    let pool = w.common.join(l7r_base::names::POOL_LOG);
     std::fs::write(&pool, "").unwrap();
     assert_eq!(step(&at(now)), Ok(false));
     assert_eq!(w.lane().last().unwrap()["cleared"], true);

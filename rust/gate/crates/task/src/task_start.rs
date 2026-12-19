@@ -9,12 +9,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::escape::enough;
-use l7r_shared::guards::set_down_hooks::policy_departure;
-use l7r_shared::log::Entry;
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::py_path;
+use l7r_base::escape::enough;
+use l7r_base::log::Entry;
+use l7r_base::plan_text::task_sections;
+use l7r_base::py_text::strip;
+use l7r_queue::guards::set_down_hooks::policy_departure;
+use l7r_records::speckit::py_path;
 use serde_json::{json, Value};
 
 use crate::tick::text::re;
@@ -52,7 +52,7 @@ fn record(event: &str, detail: &str, rule: &str) {
 // One guard-log entry under `guard` (`perf-first`, or `parked-stage`, 449 T244); never fails.
 fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
-    let _ = l7r_shared::log::write(&Entry {
+    let _ = l7r_base::log::write(&Entry {
         guard,
         event,
         detail: &detail,
@@ -112,7 +112,7 @@ fn perf_first(common: &Path, name: &str, tasks: &[String], escape: (&str, &str))
 }
 
 // THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
-// first"): a task whose line or block names a parked stage (`phase: homesteads`, [`l7r_shared::parked`]) that no row has resumed is
+// first"): a task whose line or block names a parked stage (`phase: homesteads`, [`l7r_records::parked`]) that no row has resumed is
 // refused, naming the ruling, before the performance-first check, so the session is told to stop rather than to escape `PERF_LATER_OK`.
 // The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote
 // this session), is recorded in the guard log and in `parked-resumed.jsonl`, after which the stage is held no longer.
@@ -124,14 +124,14 @@ fn parked_stage(
     block: &str,
     gm_resumed: &str,
 ) -> Raise<Option<String>> {
-    let Some(stage) = l7r_shared::parked::held_task(root, common, block) else {
+    let Some(stage) = l7r_records::parked::held_task(root, common, block) else {
         return Ok(None);
     };
     let what = format!("make task-start of {name} {task} ({stage})");
     let words = strip(gm_resumed);
     if words.is_empty() {
         record_as("parked-stage", "blocked", &what, "no-gm-resumed");
-        return Ok(Some(l7r_shared::parked::refusal(&what)));
+        return Ok(Some(l7r_records::parked::refusal(&what)));
     }
     if !enough(words) {
         record_as(
@@ -149,8 +149,8 @@ fn parked_stage(
         "gm-resumed",
     );
     let row = json!({"stage": stage, "feature": name, "task": task, "words": words, "utc": utc_text(now_secs())});
-    let resumed = common.join(l7r_shared::parked::RESUMED);
-    l7r_shared::parked::record(common, &row).map_err(|e| format!("{}: {e}", resumed.display()))?;
+    let resumed = common.join(l7r_records::parked::RESUMED);
+    l7r_records::parked::record(common, &row).map_err(|e| format!("{}: {e}", resumed.display()))?;
     Ok(None)
 }
 
@@ -176,7 +176,7 @@ fn start(
     // the whole plan, its rolled-over parts too (477 T329)
     let section = if plan.is_file() {
         read_strict(&plan)?;
-        task_sections(&l7r_shared::speckit::archive::plan_parts::full(&d)).remove(task)
+        task_sections(&l7r_records::speckit::archive::plan_parts::full(&d)).remove(task)
     } else {
         None
     };
@@ -240,7 +240,7 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Re
         || ("PERF_LATER_OK", env("PERF_LATER_OK").unwrap_or_default()),
         |v| ("SCHED_OK", v),
     );
-    let gm_resumed = env(l7r_shared::parked::ESCAPE).unwrap_or_default();
+    let gm_resumed = env(l7r_records::parked::ESCAPE).unwrap_or_default();
     let mut out = String::new();
     let holds = (
         hold_ok.as_str(),

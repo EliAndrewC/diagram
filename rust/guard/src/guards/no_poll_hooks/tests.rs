@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 
 use super::{decide, judge, local_minute, Ctx};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::shape::{strip_heredocs, strip_quotes};
+use l7r_base::session::Session;
+use l7r_base::shape::{strip_heredocs, strip_quotes};
 
 fn minute() -> u64 {
     13
@@ -20,7 +20,7 @@ fn run_with(cmd: &str, background: bool) -> Vec<Answer> {
 
 // `cmd` judged from the main session (`agent` None: no `agent_id` in the payload) or from the subagent `agent`.
 fn run_as(cmd: &str, background: bool, agent: Option<&str>) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let mut ti = json!({"command": cmd});
     if background {
         ti["run_in_background"] = Value::Bool(true);
@@ -113,8 +113,8 @@ fn a_file_wait_is_made_safe_rather_than_refused() {
     assert!(
         said3.contains("CEILING") && !said3.contains("PROOF") && !said3.contains("BACKGROUNDED")
     );
-    let ceiled = crate::shared::wait::add_ceiling(alive, crate::shared::wait::WAIT_CEILING_S)
-        .unwrap_or_default();
+    let ceiled =
+        l7r_base::wait::add_ceiling(alive, l7r_base::wait::WAIT_CEILING_S).unwrap_or_default();
     assert!(run_with(&ceiled, true).is_empty());
     let (_, said4) = rewritten(&run_with(
         "until grep -q x /tmp/a.log; do sleep 5; done",
@@ -874,7 +874,7 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
 // Asserts NO_POLLING.every_session.
 #[test]
 fn the_shell_strings_are_the_ones_the_pattern_found() {
-    let pattern = crate::shared::regex::build(
+    let pattern = l7r_base::regex::build(
         r#"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+(["'])((?:\\.|(?!\1).)*)\1"#,
     )
     .unwrap();

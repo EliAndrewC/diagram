@@ -186,11 +186,11 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
     // no entry of the pool for the path, or a base git cannot read: none named
     let stranger = root.join("not-a-pool-tree");
     assert!(super::super::pool_log::base_held(&p, &stranger).is_empty());
-    let bad = l7r_shared::builder_pool::Started {
+    let bad = l7r_base::builder_pool::Started {
         start: "staging".to_owned(),
         base: "no-such-commit".to_owned(),
     };
-    l7r_shared::builder_pool::set_started(&common_of(&root), &b1, &bad).unwrap();
+    l7r_base::builder_pool::set_started(&common_of(&root), &b1, &bad).unwrap();
     assert!(super::super::pool_log::base_held(&p, &b1).is_empty());
     let mut made = Vec::new();
     for f in ["one.txt", "two.txt"] {
@@ -214,11 +214,11 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
             "take main",
         ],
     );
-    let at = l7r_shared::builder_pool::Started {
+    let at = l7r_base::builder_pool::Started {
         start: "staging".to_owned(),
         base,
     };
-    l7r_shared::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
+    l7r_base::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
     put(&b1, "scripts/t36.py", "x = 36\n");
     git(&b1, &["add", "-A"]);
     git(&b1, &["commit", "-qm", "the hand-in"]);

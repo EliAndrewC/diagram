@@ -27,7 +27,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::speckit::splitlines;
+use l7r_records::speckit::splitlines;
 
 use super::Land;
 
@@ -51,7 +51,7 @@ static NEW: LazyLock<[Regex; 2]> = LazyLock::new(|| {
 });
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The files of a tree, and every directory above them.
@@ -217,7 +217,7 @@ impl Land {
 // Why `task` of the feature `d` may not land for a file it names that HEAD lacks; '' where it may.
 pub(super) fn refused(d: &Path, tasks_md: &str, task: &str, held: &Held) -> String {
     // the whole plan, its rolled-over parts too (477 T329)
-    let plan = l7r_shared::speckit::archive::plan_parts::full(d);
+    let plan = l7r_records::speckit::archive::plan_parts::full(d);
     refusal(&missing(tasks_md, &plan, task, held))
 }
 

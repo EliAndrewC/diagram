@@ -121,7 +121,7 @@ fn main_merged_back_with_a_copy_of_a_change_built_on_since_files_no_repair() {
     git(&lane, &["update-ref", STAGING, "HEAD"]);
     assert!(w.promote());
     assert_eq!(
-        l7r_shared::lane_log::write::repairs(&w.common),
+        l7r_lane::lane_log::write::repairs(&w.common),
         Vec::<serde_json::Value>::new()
     );
     let main = w.tip("origin/main");

@@ -1,7 +1,7 @@
 // THE RUNNER'S OWN DISPATCH OF A BATCH'S TIER-CYCLE AGENT (feature 468 T78, T77's gap): where the clone's `lane-dispatch` knob is
-// `runner` (`l7r_shared::tiers::runner_dispatches`), the snapshot batch's owed tier review or fix-up check (the runner's
+// `runner` (`l7r_lane::tiers::runner_dispatches`), the snapshot batch's owed tier review or fix-up check (the runner's
 // `lane_tier/src/snapshot/review.rs`, `owed` and `check_owed`) is dispatched by the runner itself - a headless `claude -p --agent tier-cycle` on
-// the prompt the `owed` line names, started in the clone with the environment marker `L7R_LANE_AGENT` (`l7r_shared::lane_wake::
+// the prompt the `owed` line names, started in the clone with the environment marker `L7R_LANE_AGENT` (`l7r_lane::lane_wake::
 // agent`), so its hooks do not read it as the coordinator - and its `owed` line is written MOVED: no wake. WHY: each such wake cost
 // the coordinating session 8 to 10 model calls, each re-reading 400k to 600k tokens (2026-12-02, the reviewer notes' fiftieth
 // entry, `specs/449-rust-codebase/port-talk-gm-goal.md`).
@@ -21,7 +21,7 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_shared::lane_wake::agent::{self, ENV, LOG, MOVED, PID};
+use l7r_lane::lane_wake::agent::{self, ENV, LOG, MOVED, PID};
 use serde_json::{json, Map, Value};
 
 use crate::{log, moves};
@@ -99,11 +99,11 @@ pub fn send(
     batch: &str,
     prompt: &str,
 ) -> Option<Sent> {
-    if !l7r_shared::tiers::runner_dispatches(common) {
+    if !l7r_lane::tiers::runner_dispatches(common) {
         return None;
     }
     let program = program(env, crate::gate::exe().is_none())?;
-    let tree = l7r_shared::layout::Layout::from_common(common).coordinator();
+    let tree = l7r_base::layout::Layout::from_common(common).coordinator();
     let mut cmd = command(&program, prompt);
     cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
     start_in(common, &tree, batch, &cmd)
@@ -132,7 +132,7 @@ pub fn cache_flags(home: Option<&str>, tree: &Path, append: bool) -> Vec<String>
         return flags;
     };
     let mut excludes = vec![user.clone(), tree.join("CLAUDE.md")];
-    let main = l7r_shared::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
+    let main = l7r_base::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
     excludes.extend(main.filter(|m| !excludes.contains(m)));
     let excludes: Vec<String> = excludes
         .iter()
@@ -168,7 +168,7 @@ pub fn moved(
 // environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`agent::lives`]).
 #[must_use]
 pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
-    let coordinator = l7r_shared::layout::Layout::from_common(common).coordinator();
+    let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
     start_in(common, &coordinator, batch, cmd)
 }
 

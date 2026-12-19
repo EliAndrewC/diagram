@@ -2,10 +2,10 @@
 
 use std::path::Path;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_task::builder_done::Found;
 use l7r_gate_task::task_withdraw::last_boxes;
 use l7r_gate_task::tick;
-use l7r_shared::builder_pool::Base;
 
 use super::super::super::branches::STAGING;
 use super::super::followed;
@@ -121,13 +121,13 @@ pub(super) fn moot_ticked(
 
 // THE TASKS A MOOT LINE TICKS (468 T169): of the pool's log under `common`, the last `moot` line answering `repair` - where its
 // evidence found every change on origin/main (none `on` staging; a `why` `main` entry's names no base, which is main's) - each
-// hand-in's tasks of its changes (their `done` lines), each by its own feature (`lane_log::own`), once, in the log's order.
+// hand-in's tasks of its changes (their `done` lines), each by its own feature (`l7r_base::names::own`), once, in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
     let Some(line) = pool
         .iter()
         .rev()
-        .find(|l| l["event"] == l7r_shared::lane_log::MOOT && l["repair_of"] == repair)
+        .find(|l| l["event"] == l7r_lane::lane_log::MOOT && l["repair_of"] == repair)
     else {
         return Vec::new();
     };
@@ -142,13 +142,13 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
         .filter_map(serde_json::Value::as_str)
         .collect();
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    let hand_ins = l7r_shared::lane_log::hand_ins(&pool);
+    let hand_ins = l7r_lane::lane_log::hand_ins(&pool);
     let theirs = hand_ins.iter().filter(|h| {
         changes
             .iter()
-            .any(|c| l7r_shared::lane_log::names(&h.commit, c))
+            .any(|c| l7r_lane::lane_log::names(&h.commit, c))
     });
-    for (k, t) in theirs.flat_map(l7r_shared::lane_log::HandIn::owned) {
+    for (k, t) in theirs.flat_map(l7r_lane::lane_log::HandIn::owned) {
         match out.iter_mut().find(|(key, _)| *key == k) {
             Some((_, ts)) if ts.contains(&t) => {}
             Some((_, ts)) => ts.push(t),
@@ -162,6 +162,6 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
 fn open_at(tree: &Path, feature: &str, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     tick::spec_dir(&tick::repo_root(tree), feature)
-        .map(|d| l7r_shared::speckit::archive::tasks_parts::full(&d))
+        .map(|d| l7r_records::speckit::archive::tasks_parts::full(&d))
         .is_some_and(|text| text.lines().any(|l| l.starts_with(&open)))
 }

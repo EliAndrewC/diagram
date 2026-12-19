@@ -14,9 +14,9 @@
 
 use super::Asked;
 // the one reading of the two lines (477 T27): `make builder-next`'s owed tick reads it too, so the two never disagree
-pub use l7r_shared::builder_queue::policy::completes::ticked;
-use l7r_shared::builder_queue::policy::completes::{ids, owned, COMPLETES, LEAVES};
-use l7r_shared::lane_log::own;
+use l7r_base::names::own;
+pub use l7r_queue::builder_queue::policy::completes::ticked;
+use l7r_queue::builder_queue::policy::completes::{ids, owned, COMPLETES, LEAVES};
 
 // The first task id `message` says work was filed as (`filed as T32-T39`, `Filed as 484 T39`, any case), or none (477 T217).
 fn filed_as(message: &str) -> Option<String> {
@@ -92,7 +92,7 @@ pub(super) fn refusal_of(
 // [`refusal_of`] over the hand-in `asked`, the open tasks read from the feature's tasks.md in its tree.
 pub(super) fn refusal(asked: &Asked) -> Option<String> {
     let tasks_md = l7r_gate_task::tick::spec_dir(asked.tree, asked.feature)
-        .map(|d| l7r_shared::speckit::archive::tasks_parts::full(&d))
+        .map(|d| l7r_records::speckit::archive::tasks_parts::full(&d))
         .unwrap_or_default();
     let open = |t: &str| {
         tasks_md

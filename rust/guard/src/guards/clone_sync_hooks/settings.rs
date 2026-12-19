@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use crate::shared::layout::Layout;
+use l7r_base::layout::Layout;
 
 const KEY: &str = "claudeMdExcludes";
 

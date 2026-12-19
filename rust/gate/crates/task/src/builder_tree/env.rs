@@ -4,8 +4,8 @@
 
 use std::path::PathBuf;
 
-use l7r_shared::builder_pool;
-use l7r_shared::tiers;
+use l7r_base::builder_pool;
+use l7r_lane::tiers;
 
 // What a run reads of the world outside the repository.
 #[expect(
@@ -43,7 +43,7 @@ pub(crate) struct Env {
     // The program and arguments that apply a done commit onto a handed-out tree uncommitted - the gate binary's `land --carry
     // --no-commit` (461 T05's door), given `""` and the sha, run in the tree; empty where the binary is not known (461 T09, D14).
     pub apply: Vec<String>,
-    // Phase 2's base and the staged setting's (the clone's `hand-in-base` not `clone`, `l7r_shared::tiers::hand_in_base`, 461
+    // Phase 2's base and the staged setting's (the clone's `hand-in-base` not `clone`, `l7r_lane::tiers::hand_in_base`, 461
     // T22, T130; plan D17's table: D13 is on at `staged` too): a handout is refused while the clone's HEAD holds commits
     // `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
     pub origin: bool,
@@ -51,7 +51,7 @@ pub(crate) struct Env {
     // clone's commits `staging` lacks, not `origin/main`'s, and the brief reads `staging`'s tasks (464 T144; the tree still
     // starts at `develop`).
     pub staged: bool,
-    // The start base is `develop` (`l7r_shared::tiers::start_base`, 461 T134, plan D18): a handout takes main into `staging` and
+    // The start base is `develop` (`l7r_lane::tiers::start_base`, 461 T134, plan D18): a handout takes main into `staging` and
     // stands at `develop`'s tip with `origin/main` merged into the tree's own base (`base.rs`).
     pub develop: bool,
     // The gate binary's `land`, whose `--take-main` and `--merge-main` doors a `develop` handout runs (461 T134); empty where the
@@ -68,7 +68,7 @@ pub(crate) struct Env {
     // built (477 T159, `builder_brief/built.rs`).
     pub built: String,
     // `WAITS`: the tasks `make builder-brief` says its tasks wait on (477 T169), read beside a queue entry's `waits=` where the
-    // tree starts ([`l7r_shared::builder_queue::staging_start::staging_start_waiting`]): a task with no queue entry has no other
+    // tree starts ([`l7r_queue::builder_queue::staging_start::staging_start_waiting`]): a task with no queue entry has no other
     // place to name its wait. Taken as written: the rule reads each task id in it (`T<n>`, `<feature> T<n>`).
     pub waits: String,
     // `REPAIR_HAND_OK`: the ground on which `make builder-brief` briefs by hand a repair the lane's runner owns (468 T153).
@@ -126,11 +126,8 @@ impl Env {
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
             // the clone's recorded count (make builders-set, 461 T161) under both, the environment over it
-            cap: builder_pool::cap(
-                &var("L7R_BUILDER_POOL"),
-                l7r_shared::tiers::builders_at(cwd),
-            ),
-            builders: l7r_shared::builder_queue::builders(Some(cwd)),
+            cap: builder_pool::cap(&var("L7R_BUILDER_POOL"), l7r_lane::tiers::builders_at(cwd)),
+            builders: l7r_queue::builder_queue::builders(Some(cwd)),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,
             discard: var("DISCARD"),
@@ -151,8 +148,8 @@ impl Env {
             built: var("BUILT_OK"),
             waits: var("WAITS"),
             repair_hand: var("REPAIR_HAND_OK"),
-            lane_agent: l7r_shared::lane_wake::agent::started_by(Some(&var(
-                l7r_shared::lane_wake::agent::ENV,
+            lane_agent: l7r_lane::lane_wake::agent::started_by(Some(&var(
+                l7r_lane::lane_wake::agent::ENV,
             ))),
             session: var("CLAUDE_CODE_SESSION_ID"),
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),

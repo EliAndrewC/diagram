@@ -19,10 +19,10 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_shared::guards::feature_approval_hooks::{
+use l7r_base::layout::WORKTREES;
+use l7r_hooks::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
-use l7r_shared::layout::WORKTREES;
 use serde_json::Value;
 
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
@@ -44,7 +44,7 @@ const FIGURE_SECTIONS: [&str; 4] = [
 const NARRATING_SECTIONS: [&str; 2] = ["decisions recorded", "review history"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static POINTER: LazyLock<Regex> =
@@ -66,13 +66,13 @@ static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?"));
 
 // A file's text through the shared reader (462 T564), so a lint held by its caller reads each file once with the caller's crates.
 fn read(path: &Path) -> String {
-    l7r_shared::held::text(path)
+    l7r_base::held::text(path)
 }
 
 // This thread's reads through the shared reader, by path, since the last call; the count is cleared.
 #[cfg(test)]
 fn reads() -> BTreeMap<PathBuf, usize> {
-    l7r_shared::held::reads().into_iter().collect()
+    l7r_base::held::reads().into_iter().collect()
 }
 
 fn line_at(text: &str, at: usize) -> usize {
@@ -387,7 +387,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     for (tasks, text) in files {
         for (n, line) in py_lines(text).enumerate() {
             // the one reading of a task line's id, which the filing onto staging and the correctness tier ask too (464 T131)
-            let Some(id) = l7r_shared::speckit::tasks::line_id(line) else {
+            let Some(id) = l7r_records::speckit::tasks::line_id(line) else {
                 continue;
             };
             let here = if files.len() > 1 {
@@ -399,7 +399,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
             } else {
                 format!("line {}", n + 1)
             };
-            let key = l7r_shared::speckit::tasks::id_key(id);
+            let key = l7r_records::speckit::tasks::id_key(id);
             let words = line.split_once(id).map_or("", |(_, w)| w.trim());
             if let Some((first, was, said)) = seen.get(&key) {
                 let first = if was == id {
@@ -434,7 +434,7 @@ const NO_PART: &str = "- a merge kept a part one side had renamed or removed (47
 // among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
 // repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
-    let at = spec_dir.join(l7r_shared::speckit::archive::INDEX);
+    let at = spec_dir.join(l7r_records::speckit::archive::INDEX);
     let text = read(&at);
     let Ok(index) = serde_json::from_str::<Value>(&text) else {
         return Vec::new();
@@ -460,7 +460,7 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
             }
         }
     }
-    let dir = spec_dir.join(l7r_shared::speckit::archive::DIR);
+    let dir = spec_dir.join(l7r_records::speckit::archive::DIR);
     named
         .into_iter()
         .filter(|p| !dir.join(p).is_file())
@@ -503,12 +503,12 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
 // Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans. Each file of the feature its own checks
 // ask is read once, here, and its text handed to every check (462 T547: `make decide F=451` read spec.md 15 times a lint, once more
 // for each task file, and each of the 10 tasks-done parts twice; `make task-add`'s quick ran the lint four times; observed
-// 2026-11-28, an `LD_PRELOAD` read counter on a copy). The lint is HELD (`l7r_shared::held`, 462 T564): spec.md, read by the
+// 2026-11-28, an `LD_PRELOAD` read counter on a copy). The lint is HELD (`l7r_base::held`, 462 T564): spec.md, read by the
 // figures', the measured figures' and the approval's checks, and research.md, by the withdrawn text's and the measured figures', are
 // read once, and a caller holding its own call (`make decide`, `make plan-delta`) shares the reads with the plan crate; the lint
 // writes nothing it reads.
 fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
-    l7r_shared::held::held(|| lint_held(spec_dir, tree_root))
+    l7r_base::held::held(|| lint_held(spec_dir, tree_root))
 }
 
 fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
@@ -521,15 +521,15 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     if tasks.is_file() {
         // the archived tasks are the feature's tasks as they were in tasks.md (feature 449 T142)
         // a rolled-over tasks.md's parts, each a file of its open tasks (477 T330)
-        let mut files = l7r_shared::speckit::archive::tasks_parts::files(spec_dir);
+        let mut files = l7r_records::speckit::archive::tasks_parts::files(spec_dir);
         let done = spec_dir.join("tasks-done.md");
         if done.is_file() {
             files.push(done);
         }
         // a split archive's parts, each a file of the feature's tasks as tasks-done.md was (451 T537)
-        let at = l7r_shared::held::files(spec_dir);
+        let at = l7r_base::held::files(spec_dir);
         files.extend(
-            l7r_shared::speckit::archive::paths(&at)
+            l7r_records::speckit::archive::paths(&at)
                 .into_iter()
                 .filter(|p| p.starts_with("archive/tasks-done/"))
                 .map(|p| spec_dir.join(p)),

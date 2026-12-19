@@ -285,7 +285,7 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
 // The develop branch layout (feature 463 T045, FR-008; every world here built so by 476 T30): the main checkout `diagram` holding
 // the common directory, the coordinator's worktree `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers (the
 // world, the checkout, the coordinator's tree, its features written as [`tree`] writes them).
-fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
+fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let world = scratch(tag);
     let checkout = world.join("diagram");
     let common = checkout.join(".git");
@@ -297,13 +297,13 @@ fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
         ".git",
         &format!("gitdir: {}\n", own.display()),
     );
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     tree(&coordinator);
     put(&coordinator, "specs/4-done/tasks.md", "- [x] T1\n");
     (world, checkout, coordinator)
@@ -500,7 +500,7 @@ fn owed_here(d: &Path) -> Result<Vec<String>, String> {
 // (385 owed 3 implementation-check entries, 413 owed 23), the row saying what it owes; one that passes lists under CLOSED.
 #[test]
 fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
-    l7r_shared::speckit::ask_close_check(owed_here);
+    l7r_records::speckit::ask_close_check(owed_here);
     let dir = repo("todo-close-owed");
     put(&dir, ".specify/affects.json", VOCAB);
     for name in ["7-owes", "8-passes"] {

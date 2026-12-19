@@ -73,7 +73,7 @@ pub fn box_suffix(host: &str) -> String {
 }
 
 // The task a box was BUILT INSIDE, or None: ticked, its line ending [`box_suffix`] - THE ONE RULE OF THE FORM, which the tick writes
-// and the plan gate's scope reads as it reads a withdrawal (`shared::speckit::withdrawn_box`): nothing was decided in the task's own
+// and the plan gate's scope reads as it reads a withdrawal (`l7r_records::speckit::withdrawn_box`): nothing was decided in the task's own
 // section. Anchored at the line's end, so a title that only says the words (`a task built inside T391 ...`) is none.
 #[must_use]
 pub fn built_inside_box(line: &str) -> Option<&str> {
@@ -141,8 +141,8 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
             // an archived host's verdict may stand in the review's parts (462 T545), read for that host alone
             let merged;
             let review = if archived {
-                merged = l7r_shared::speckit::archive::review(
-                    &l7r_shared::speckit::archive::files(dir),
+                merged = l7r_records::speckit::archive::review(
+                    &l7r_records::speckit::archive::files(dir),
                     &host,
                 );
                 &merged
@@ -163,16 +163,16 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
 }
 
 // THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=` (477 T455): the first task of the last `done` line of the pool's log
-// (`l7r_shared::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
+// (`l7r_base::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
 // `<feature>:T<n>` - its own task of that feature. WHY: ALSO writes its `Built here:` line in the commit alone, and 477 T436's
 // section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
 // for their unfilled stubs, owed again at every promotion.
 fn carried_by(dir: &Path, task: &str) -> Option<String> {
     let name = dir.file_name()?.to_string_lossy();
     let number = name.split('-').next()?;
-    let common = l7r_shared::layout::common_dir(dir)?;
-    let log = common.join(l7r_shared::names::POOL_LOG);
-    let lines = l7r_shared::lane_log::lines_with(&log, &["\"also\""]);
+    let common = l7r_base::layout::common_dir(dir)?;
+    let log = common.join(l7r_base::names::POOL_LOG);
+    let lines = l7r_lane::lane_log::lines_with(&log, &["\"also\""]);
     lines
         .iter()
         .rev()
@@ -180,7 +180,7 @@ fn carried_by(dir: &Path, task: &str) -> Option<String> {
         .find_map(|l| {
             let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
             let own = |t: &str| {
-                let (f, t) = l7r_shared::lane_log::own(feature, t);
+                let (f, t) = l7r_base::names::own(feature, t);
                 (f == number).then(|| t.to_owned())
             };
             let also = l["also"]

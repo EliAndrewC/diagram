@@ -8,18 +8,18 @@ use serde_json::{json, Value};
 use super::{decide, judge, top_of, Ctx};
 use crate::guards::finished_run_hooks::runs::Procs;
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
 
 struct World {
     top: PathBuf,
     proc: PathBuf,
-    _root: crate::shared::tempdir::TempDir,
+    _root: l7r_base::tempdir::TempDir,
 }
 
 fn world(tag: &str) -> World {
-    crate::shared::log::quiet();
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
+    l7r_base::log::quiet();
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
     let top = root.join("tree");
     std::fs::create_dir_all(top.join("scripts/gates")).unwrap();
     std::fs::create_dir_all(top.join("l7r/x")).unwrap();
@@ -552,7 +552,7 @@ fn a_write_after_many_triggers_is_seen_in_linear_time() {
     let found = within(move || {
         (
             super::GIT_WRITE.is_match(&git).ok(),
-            crate::shared::make::invoked(&make)
+            l7r_base::make::invoked(&make)
                 .into_iter()
                 .find(|t| super::MAKE_WRITE.contains(&t.as_str())),
         )

@@ -6,14 +6,14 @@
       "value": 4,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/shared/src/builder_queue.rs:BUILDERS"
+      "at": "rust/guard/shared/queue/src/builder_queue.rs:BUILDERS"
     },
     {
       "name": "CAP",
       "value": 4,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/shared/src/builder_pool.rs:CAP"
+      "at": "rust/guard/shared/base/src/builder_pool.rs:CAP"
     }
   ],
   "triggers": [
@@ -29,11 +29,11 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/builder_queue.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/queue/src/builder_queue.rs cites it at its knob constant(s)"
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/builder_pool.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/base/src/builder_pool.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

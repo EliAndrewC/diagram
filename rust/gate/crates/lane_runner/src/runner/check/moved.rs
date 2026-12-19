@@ -23,9 +23,9 @@ use crate::built::{tool_moved_said, Moved};
 
 // The lane's tree, the pool's lane entry: the tree whose launcher spawned this runner (`runner::runner_exe`).
 pub(super) fn lane_tree(common: &Path) -> Option<PathBuf> {
-    l7r_shared::builder_pool::read_all(common)
+    l7r_base::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_shared::builder_pool::Tree::lane)
+        .find(l7r_base::builder_pool::Tree::lane)
         .map(|t| t.tree)
 }
 
@@ -40,8 +40,7 @@ pub(super) fn outrun(
     let tree = tree?;
     // THE TOOLS FROM DEVELOP (464 T62): under the staged tiers the runner is develop's tools build, which moves with develop and
     // never with the lane's tree - so it is asked once a tip of develop, and no landed-code check applies (the build is not the tree's)
-    let develop =
-        l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged);
+    let develop = l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
     let head = crate::git::git(
         tree,
         &[

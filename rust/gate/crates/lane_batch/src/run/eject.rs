@@ -64,7 +64,7 @@ pub(super) fn file_ruled(l: &Lane) -> Result<bool, String> {
     let mut filed = false;
     for h in crate::tripwire::awaiting(&log::read(l.common)) {
         let dir = l.coordinator_tree().join("specs").join(&h.spec);
-        let rulings = l7r_shared::checks::arbiter::rulings_of(&dir);
+        let rulings = l7r_records::checks::arbiter::rulings_of(&dir);
         let Some(ruling) = rulings.get(&h.trigger) else {
             continue;
         };

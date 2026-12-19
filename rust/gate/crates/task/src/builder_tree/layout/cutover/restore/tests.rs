@@ -4,11 +4,11 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_base::layout::{Layout, Shape, PARKED_PENDING};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::write_executable;
-use l7r_shared::builder_pool;
-use l7r_shared::lane_hold;
-use l7r_shared::layout::{Layout, Shape, PARKED_PENDING};
+use l7r_lane::lane_hold;
 
 use super::super::super::tests::{files, has};
 use super::super::tests::{layout, read, read_only, state, today};
@@ -247,7 +247,7 @@ fn every_ground_mirrored_from_d7_not_standing_is_named_and_nothing_is_written() 
         ),
     )
     .unwrap();
-    let tier = l7r_shared::tool::flock_within(&m.join("l7r-lane/check.lock"), 1.0)
+    let tier = l7r_base::tool::flock_within(&m.join("l7r-lane/check.lock"), 1.0)
         .unwrap()
         .unwrap();
     let mut pool = builder_pool::read_all(&m);
@@ -340,7 +340,7 @@ fn a_merged_file_split_where_the_clone_s_rows_stand_and_left_whole_where_they_ca
     assert_eq!(joined(b"a".to_vec(), b"b\n"), b"a\nb\n");
     assert_eq!(joined(Vec::new(), b"b\n"), b"b\n");
     assert_eq!(joined(b"a".to_vec(), b""), b"a");
-    let t = l7r_shared::tempdir::TempDir::new("restore-split");
+    let t = l7r_base::tempdir::TempDir::new("restore-split");
     let (o, d, live) = (t.path().join("o"), t.path().join("d"), t.path().join("t"));
     std::fs::write(&o, "c\n").unwrap();
     std::fs::write(&d, "m\nx\n").unwrap();
@@ -407,7 +407,7 @@ fn a_restore_with_nothing_to_free_says_only_what_it_did_and_names_what_it_left()
 
 #[test]
 fn a_path_remove_cannot_take_and_a_log_line_not_written_are_said() {
-    let t = l7r_shared::tempdir::TempDir::new("restore-remove");
+    let t = l7r_base::tempdir::TempDir::new("restore-remove");
     let err = remove(t.path()).unwrap_err();
     assert!(err.starts_with(&t.path().display().to_string()), "{err}");
     assert_eq!(remove(&t.path().join("none")), Ok(()));

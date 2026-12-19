@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_shared::sha256;
+use l7r_base::sha256;
 use serde_json::Value;
 
 use super::index::field;

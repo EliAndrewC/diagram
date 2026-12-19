@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_pool::Tree;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::Tree;
+use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{clean, ended_in, free_closed, heal, repair_closed, repair_of, Heal};
@@ -60,7 +60,7 @@ fn run(owes: bool) -> Vec<Value> {
 
 #[test]
 fn the_end_read_is_the_run_builder_s_in_that_tree_since_its_hold() {
-    let at = |s: &str| l7r_shared::iso::parse(s).unwrap();
+    let at = |s: &str| l7r_base::iso::parse(s).unwrap();
     let lines = run(true);
     assert_eq!(
         ended_in(&lines, &b1()),
@@ -106,7 +106,7 @@ fn the_end_read_is_the_run_builder_s_in_that_tree_since_its_hold() {
 
 #[test]
 fn a_clean_tree_with_its_report_written_is_freed_a_working_one_left_to_its_end() {
-    let at = |s: &str| l7r_shared::iso::parse(s).unwrap();
+    let at = |s: &str| l7r_base::iso::parse(s).unwrap();
     let report = |w: f64| move |p: &str| (p == "/r/477-T531.md").then_some(w);
     let after = report(at("2026-12-14T18:59:30Z"));
     let yes = |_: &Path| true;
@@ -204,7 +204,7 @@ fn r521_pool() -> Vec<Value> {
 
 #[test]
 fn a_repair_s_run_builder_ends_under_its_hold_s_holder() {
-    let at = |s: &str| l7r_shared::iso::parse(s).unwrap();
+    let at = |s: &str| l7r_base::iso::parse(s).unwrap();
     assert_eq!(
         ended_in(&r521_run(), &b2()),
         Some((
@@ -268,7 +268,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
         tasks: Vec::new(),
         ..tree("b5", "", "")
     };
-    l7r_shared::builder_pool::write(
+    l7r_base::builder_pool::write(
         common,
         &[
             tree("b2", "main", "r521"),
@@ -287,7 +287,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_shared::names::POOL_LOG), log).unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), log).unwrap();
     let freed = std::cell::RefCell::new(Vec::new());
     let release = |_: &Path, t: &Tree| {
         freed.borrow_mut().push(t.tree.display().to_string());

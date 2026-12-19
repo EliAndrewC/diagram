@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 
 use super::super::limit::{tell, Limit, WHY};
 use super::super::{decide_owed, Adjuster, Owed, Reason, Seen, MEM_UP_S, STEP_GAP_S};
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 const GIB: u64 = 1 << 30;
 const AT: u64 = 1_797_600_000;
@@ -31,7 +31,7 @@ fn owed_lines(common: &std::path::Path) -> Vec<Value> {
 
 #[test]
 fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-limit");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-limit");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let count = || builder_auto::record(&common).map_or(6, |r| r["count"].as_u64().unwrap());
@@ -66,7 +66,7 @@ fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once
         (&json!(WHY), &json!(8 * GIB), &json!([6, 5]))
     );
     // the wait wakes on it and the prompt shows it
-    assert!(l7r_shared::lane_wake::owes(&common));
+    assert!(l7r_lane::lane_wake::owes(&common));
 }
 
 // A sample at `at` under a `limit` with `used` in use, GiB.
@@ -105,7 +105,7 @@ fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading
 
 #[test]
 fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-limit-seed");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-limit-seed");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let file = dir.join("mem-samples.jsonl");
@@ -124,7 +124,7 @@ fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
 
 #[test]
 fn a_change_is_told_only_where_both_limits_are_known() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-limit-tell");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-limit-tell");
     let ten = Some(10 * GIB);
     let told = |was, now, n| tell(dir.path(), AT, (was, now), n);
     assert_eq!(told(None, ten, (6, 6, 6)), None);

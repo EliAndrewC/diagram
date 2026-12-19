@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_pool::{self, Tree};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
 use super::{began, cli, exec_live, sample, verb, work, Env, DIR, FILE, KEPT, PID};
@@ -658,8 +658,8 @@ fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
 fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
     let record = |home: &Path, count: &str| {
-        let body = json!({l7r_shared::tiers::BUILDER_COUNT: {"state": count}}).to_string();
-        put(&home.join(l7r_shared::switches::FILE), &body);
+        let body = json!({l7r_lane::tiers::BUILDER_COUNT: {"state": count}}).to_string();
+        put(&home.join(l7r_lane::switches::FILE), &body);
     };
     record(
         &checkout.join(".worktrees").join(builder_pool::COORDINATOR),
@@ -681,7 +681,7 @@ mod stale;
 // so no signal is sent whatever the answer.
 #[test]
 fn a_sampler_s_term_targets_no_pid_but_its_own() {
-    use l7r_shared::signal::{arg, Target};
+    use l7r_base::signal::{arg, Target};
     for refused in [0, 1, u32::MAX, 1 << 31] {
         assert_eq!(arg(super::term_target(refused)), None, "{refused}");
     }

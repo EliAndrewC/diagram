@@ -3,7 +3,7 @@
 // keeps the record as the tip has it (`land`'s `eject_revert`), so a change ejected after its promotion leaves its task ticked over
 // reverted work: 477 T241, ticked at 9c4bc70f34 and reverted 5 minutes later by 026e6863aa, was found only by another builder's red
 // test. A listing, never a refusal; an entry clears once a later hand-in of the task is made, or the repair its last `eject` line
-// names no longer reads open (`l7r_shared::builder_queue::repairs::open`, the queue's own reading, 477 T274): answered by a `done`
+// names no longer reads open (`l7r_queue::builder_queue::repairs::open`, the queue's own reading, 477 T274): answered by a `done`
 // or `moot` line, superseded, or landed - the queue's rule 3 or 4 closed 461 T101's r25 and 462 T549's r1 (ejected 2026-11-28,
 // before 477 T264's `ticked`) with no line answering them, T101's work landed by 1aad9b90dd and T549 withdrawn, and an answered
 // reading alone kept both listed. A held change's eject names no repair until the arbiter's ruling files one, so it stays listed;
@@ -13,8 +13,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_shared::lane_log::{own, HandIn, Mentions};
-use l7r_shared::speckit::tasks::{archived, TextsAt};
+use l7r_base::names::own;
+use l7r_lane::lane_log::{HandIn, Mentions};
+use l7r_records::speckit::tasks::{archived, TextsAt};
 use serde_json::Value;
 
 // The `make lane` line naming each ticked task whose newest hand-in of `all` (the pool's, in its order) `log` reads ejected,

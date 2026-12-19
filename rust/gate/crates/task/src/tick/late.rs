@@ -19,10 +19,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_base::names::POOL_LOG;
 use l7r_gate_plan::plan::folded;
-use l7r_shared::lane_log::lines_of;
-use l7r_shared::names::POOL_LOG;
-use l7r_shared::speckit::tasks::{done_text, id_key};
+use l7r_lane::lane_log::lines_of;
+use l7r_records::speckit::tasks::{done_text, id_key};
 
 // Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
 // files - by its [`id_key`]: a quoted id taken too, so a new box never reuses a name the record already gives.
@@ -30,7 +30,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
     let mut text = tasks.to_owned();
     text += &done_text(dir).unwrap_or_default();
     // the whole plan, its rolled-over parts too (477 T238), then its archive
-    text += &l7r_shared::speckit::archive::plan_parts::full(dir);
+    text += &l7r_records::speckit::archive::plan_parts::full(dir);
     text += &std::fs::read_to_string(dir.join("plan-done.md")).unwrap_or_default();
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| {
@@ -50,7 +50,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     let name = dir.file_name()?.to_string_lossy().into_owned();
     let key = crate::builder_tree::feature_key(&name);
-    let pool = lines_of(&l7r_shared::checks::common_dir(root).join(POOL_LOG));
+    let pool = lines_of(&l7r_records::checks::common_dir(root).join(POOL_LOG));
     let sha = pool
         .iter()
         .rev()
@@ -71,7 +71,7 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
             .then(|| String::from_utf8_lossy(&shown.stdout).into_owned())
     };
     show("tasks.md")?;
-    let text = l7r_shared::speckit::archive::tasks_parts::full_with(&show);
+    let text = l7r_records::speckit::archive::tasks_parts::full_with(&show);
     Some((sha, text))
 }
 

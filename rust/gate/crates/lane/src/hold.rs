@@ -1,6 +1,6 @@
 // THE LANE'S HOLD, ITS VERBS (feature 461 T152): `l7r-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and
 // `l7r-gate lane release` behind `make lane-release`. The hold itself - its file `l7r-lane/hold.json`, its reader and why it exists
-// (the three restarts of 2026-11-28 under a hand landing) - is `l7r_shared::lane_hold`, which the pool-idle Stop guard reads too;
+// (the three restarts of 2026-11-28 under a hand landing) - is `l7r_lane::lane_hold`, which the pool-idle Stop guard reads too;
 // here are the two writers, each a line of the lane's log (`hold`, `release`; never a `batch` field, which would file the line
 // under a batch), and the lines the other verbs say of a standing hold.
 //
@@ -34,7 +34,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_shared::lane_hold::{self, Hold};
+use l7r_lane::lane_hold::{self, Hold};
 use serde_json::json;
 
 use crate::locks;
@@ -84,7 +84,7 @@ pub fn hold_as(
     wait_s: f64,
 ) -> Reply {
     let reason = reason.unwrap_or_default().trim();
-    if !l7r_shared::escape::enough(reason) {
+    if !l7r_base::escape::enough(reason) {
         return reply(
             String::new(),
             "lane: a hold states why - make lane-hold REASON=\"<why the lane is held, two words or more>\"\n".to_owned(),

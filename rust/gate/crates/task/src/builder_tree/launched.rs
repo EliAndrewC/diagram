@@ -3,7 +3,7 @@
 // not yet ended) was taken again, its launch refused twice by the lane's `dispatch/alone.rs` (477 T556), the tree released by
 // 477 T613's rule, and taken again by the next sweep: b2, 2026-12-17 03:46-03:51Z, four times while 477 T687's builder (pid
 // 2920611) lived until the 04:00:50 reap, T689 slipped 03:46 -> 04:08. Now a free tree the runner's launch record
-// (`l7r_shared::lane_wake::launched`, the same reader the launch asks) names with a builder alive is passed over and said, and a
+// (`l7r_lane::lane_wake::launched`, the same reader the launch asks) names with a builder alive is passed over and said, and a
 // take that passed over only such trees is refused, no cold tree made: the builder ends within its reap and the next sweep asks
 // again.
 //
@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_wake::launched;
+use l7r_lane::lane_wake::launched;
 
 // The words naming the builder the runner launched into `tree` that still lives under `proc`, the pool's git common directory
 // `common`; none where none does.

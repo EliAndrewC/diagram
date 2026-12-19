@@ -6,17 +6,17 @@
 // Its other half - a `-k` SUBSET of a pytest file (`make test-file K=` or a `::` node id) armed a flag, and a `make done` while it stood
 // was refused once - left with pytest and its targets (feature 449 T213): no command can run a subset any more, so nothing arms it.
 //
-// Plan T007's decisions: (a) `hm_make.py`'s parts it reads are `shared::make`; (b) the command is read as JSON, not the shell's
+// Plan T007's decisions: (a) `hm_make.py`'s parts it reads are `l7r_base::make`; (b) the command is read as JSON, not the shell's
 // greedy `sed` (constitution XIV).
 
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log::fire;
-use crate::shared::make::combine;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::make::combine;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {

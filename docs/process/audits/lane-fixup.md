@@ -19,7 +19,7 @@ covers: REPAIRS_LOCK_S
 ---
 
 461 T120's build half (`rust/gate/crates/lane_batch/src/run/fixup.rs`, `rust/gate/crates/lane_watch/src/wake.rs`,
-`rust/guard/shared/src/lane_log.rs`). The GM, 2026-11-28: "I would have expected that we'd be doing something like "6 tasks landed,
+`rust/guard/shared/lane/src/lane_log.rs`). The GM, 2026-11-28: "I would have expected that we'd be doing something like "6 tasks landed,
 so let's fix all the coverage issues allat once"."
 
 FIXUP_STALL_S is a GUESS chosen by the task's builder with nothing behind it: a batch awaiting its fix-up is waiting, not stalled,
@@ -44,7 +44,7 @@ unbuilt line written for a fix-up whose builder was at work and whose commit the
 next ten fix-ups (raise the knob). In the same file, a batch whose every change `origin/main` holds ends itself as superseded, its
 ref deleted and its fix-up's pool tree released - no knob.
 
-**The repairs log's lock wait (lane-72 fix-up r112, review f116).** `REPAIRS_LOCK_S` (30 s, `rust/guard/shared/src/lane_log/write.rs`,
+**The repairs log's lock wait (lane-72 fix-up r112, review f116).** `REPAIRS_LOCK_S` (30 s, `rust/guard/shared/lane/src/lane_log/write.rs`,
 a GUESS knob): how long a writer of `l7r-lane/repairs.jsonl` waits for `repairs.lock` before refusing - far past one read and write
 of the file. Why the lock: the lane is not the file's one writer (`take_main.rs` files `integrate` entries from a handout's process
 too), and an entry appended between `amend`'s read and its rename was lost. Falsifier: a refused repair write (its error names the

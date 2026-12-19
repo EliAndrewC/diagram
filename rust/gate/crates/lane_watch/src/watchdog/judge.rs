@@ -37,7 +37,7 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "--",
         "specs/*/tasks.md",
     ]);
-    let out = l7r_shared::spawn::output(&mut git)
+    let out = l7r_base::spawn::output(&mut git)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     let mut at = 0.0;
@@ -72,17 +72,16 @@ fn acted(
             .filter_map(|l| serde_json::from_str(l).ok())
             .collect()
     };
-    let closed = read(&common.join(l7r_shared::owed_due::FILE))
+    let closed = read(&common.join(l7r_lane::owed_due::FILE))
         .iter()
         .any(|r| within(r, "done"));
     let briefed = || {
-        read(&common.join(l7r_shared::names::POOL_LOG))
+        read(&common.join(l7r_base::names::POOL_LOG))
             .iter()
             .any(|r| r["event"] == "brief" && within(r, "utc"))
     };
     let filing = || filed.iter().any(|&f| window.0 <= f && f <= window.1);
-    let dispatched =
-        || bundle.is_some_and(|b| l7r_shared::lane_wake::owed::logged(events, b, &from));
+    let dispatched = || bundle.is_some_and(|b| l7r_lane::lane_wake::owed::logged(events, b, &from));
     closed || briefed() || filing() || dispatched()
 }
 
@@ -171,7 +170,7 @@ fn restarts(common: &Path, watch: &[Value]) -> Vec<String> {
         .filter(|l| l["event"] == RESTART || l["event"] == GAVE_UP)
         .filter_map(|l| {
             let at = l["utc"].as_str()?;
-            (l7r_shared::iso::parse(at)? >= since).then_some((at, l))
+            (l7r_base::iso::parse(at)? >= since).then_some((at, l))
         })
         .map(|(at, l)| {
             let which = if l["tier"] == crate::tier::TIER {

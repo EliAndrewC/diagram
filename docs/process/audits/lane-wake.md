@@ -16,7 +16,7 @@ covers: DEAD_GRACE_S
 covers: LOCK_S
 ---
 
-461 T20 (`rust/gate/crates/lane_watch/src/wake.rs`, `rust/guard/shared/src/lane_wake.rs`). WAIT_POLL_S = 5 s is the runner's own POLL_S,
+461 T20 (`rust/gate/crates/lane_watch/src/wake.rs`, `rust/guard/shared/lane/src/lane_wake.rs`). WAIT_POLL_S = 5 s is the runner's own POLL_S,
 the same bound on how long a line waits against gates of minutes. DEAD_GRACE_S = 30 s is past a start's START_WAIT_S (5 s) and a
 short rebuild of the lane tree's l7r-gate (461 T51), short against a gate's minutes: a stranded batch is told within half a minute,
 a starting runner is not called dead. LOCK_S = 5 s is how long a reader of the read mark waits for another holding its lock (a

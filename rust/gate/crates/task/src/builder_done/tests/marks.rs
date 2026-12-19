@@ -1,4 +1,4 @@
-// 461 T110: a hand-in ends its tasks' start marks in its own tree (`l7r_shared::speckit::marks::end_in`), split from `tests.rs` for
+// 461 T110: a hand-in ends its tasks' start marks in its own tree (`l7r_records::speckit::marks::end_in`), split from `tests.rs` for
 // file-scale.
 
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ use crate::builder_tree::tests::{common_of, env, layout_world, words};
 // start log keeps every row (no `unstart` row: the landing's "was it started" and the time breakdown read it).
 #[test]
 fn a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else() {
-    use l7r_shared::speckit::{holding_with, marks};
+    use l7r_records::speckit::{holding_with, marks};
     let (dir, root) = layout_world("done-marks");
     commit(&root, ".gitignore", "*.profraw\n");
     let tasks = "- [ ] T01 the handed-in one\n- [ ] T02 its bundle's member\n- [ ] T03 another\n";

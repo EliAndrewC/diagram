@@ -20,7 +20,7 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::STAGING;
-use l7r_shared::lane_log::{ejected, names, HandIn};
+use l7r_lane::lane_log::{ejected, names, HandIn};
 use serde_json::Value;
 
 use super::red::stuck;

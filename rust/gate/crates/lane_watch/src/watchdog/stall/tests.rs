@@ -2,8 +2,8 @@
 // ~13:00Z with nothing ejected and no repair filed, hand-ins waiting past the hour, validation queued with no batch open and
 // origin/main unmoved - each a finding past its bound, once and then hourly, naming the next command.
 
-use l7r_shared::lane_log::HandIn;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_log::HandIn;
 use serde_json::{json, Value};
 
 use super::{
@@ -11,7 +11,7 @@ use super::{
 };
 
 fn at(utc: &str) -> f64 {
-    l7r_shared::iso::parse(utc).unwrap()
+    l7r_base::iso::parse(utc).unwrap()
 }
 
 fn run(utc: &str, id: &str, red: &[&str]) -> Value {
@@ -259,11 +259,11 @@ fn a_recent_memory_refusal_is_said_and_a_knob_no_number_is_refused() {
 fn the_live_reading_reads_the_tier_s_lines() {
     let t = TempDir::new("lane-watchdog-stall");
     let common = t.path();
-    let dir = l7r_shared::names::lane_dir(common);
+    let dir = l7r_base::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
     let lines: String = tier().iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(
-        dir.join(l7r_shared::names::LANE_LOG),
+        dir.join(l7r_base::names::LANE_LOG),
         lines + "{\"event\":\"start\"}\n",
     )
     .unwrap();
@@ -278,7 +278,7 @@ fn the_live_reading_reads_the_tier_s_lines() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
-    use l7r_shared::lane_log::write::{file, Entry};
+    use l7r_lane::lane_log::write::{file, Entry};
     let t = TempDir::new("lane-watchdog-stall-live");
     let git = |args: &[&str]| {
         let out = std::process::Command::new("git")
@@ -324,12 +324,8 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     let eject = json!({"repair": "r1", "change": "abc", "branch": "staging", "batch": "check-7"});
     crate::log::append(&common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
     let done = json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "commit": sha, "detail": "485 T136", "handed_in": true});
-    std::fs::write(
-        common.join(l7r_shared::names::POOL_LOG),
-        format!("{done}\n"),
-    )
-    .unwrap();
-    let (_, moved) = l7r_shared::lane_wake::heartbeat::develop_moved(&common).unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
+    let (_, moved) = l7r_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
     let lane = read(&common, moved + 3600.0, 1800.0);
     assert_eq!(lane.waiting.len(), 1, "{lane:?}");
     assert_eq!(lane.waiting[0].commit, sha);
@@ -369,15 +365,11 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     let common = t.path().join(".git");
     let batch = json!({"batch": "lane-569", "changes": ["abcdef1"]});
     crate::log::append(&common, "2026-12-17T10:00:00Z", "batch", &batch).unwrap();
-    let (_, moved) = l7r_shared::lane_wake::heartbeat::develop_moved(&common).unwrap();
+    let (_, moved) = l7r_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
     assert!(read(&common, moved + 7200.0, 1800.0).batch_open);
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(
-        t.path().join(l7r_shared::switches::FILE),
-        record.to_string(),
-    )
-    .unwrap();
+    std::fs::write(t.path().join(l7r_lane::switches::FILE), record.to_string()).unwrap();
     let lane = read(&common, moved + 7200.0, 1800.0);
     assert!(!lane.batch_open);
     let (stall, _) = lane.unmoved.unwrap();

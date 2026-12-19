@@ -6,9 +6,9 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::tempdir::TempDir;
-use l7r_shared::tiers::{set, By, RUN_DISPATCH};
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::tests::{tick, HOLD_S};
@@ -242,7 +242,7 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_standing() {
     set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
     assert!(!on(&common));
     let names = vec![("477 T446".to_owned(), None)];
-    l7r_shared::pool_hold::run::set(
+    l7r_lane::pool_hold::run::set(
         &common,
         &names,
         ("the GM's run", "2026-12-13T00:00:00Z"),

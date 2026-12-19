@@ -114,12 +114,12 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(worked.stdout, "lane: the runner stopped (idle)\n");
     // the watchdog's verbs (477 T398), asked of the clone's common directory: a second watch refused while one holds its lock (so
     // none runs here), a stop with no REASON= refused, the report read
-    let lock = l7r_shared::names::lane_dir(&common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
-    let held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = l7r_base::names::lane_dir(&common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = ask(&["watchdog"], dir.path());
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
-    assert!(l7r_shared::tool::flock(&held, "-u"));
+    assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     let bare = ask(&["watchdog", "stop"], dir.path());
     assert_eq!(bare.code, 2);
@@ -207,7 +207,7 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
                 + "\n"
         })
         .collect();
-    std::fs::write(common.join(l7r_shared::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
     // the runner files the entry before its `eject` line (`repairs.rs`); the status lists it once that line names it (461 T65)
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),
@@ -254,7 +254,7 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
 }
 
 // A REPAIR SUPERSEDED BY A LATER HAND-IN OF ITS TASK IS CLOSED (461 T65): the status lists the repairs the queue's reader
-// (`l7r_shared::builder_queue::repairs::open`, 461 T16) keeps open - filed and ejected by the lane's own writers, unanswered, and
+// (`l7r_queue::builder_queue::repairs::open`, 461 T16) keeps open - filed and ejected by the lane's own writers, unanswered, and
 // no hand-in of its feature sharing a task later than its last `eject` line. r1's T01 is handed in again after its ejection; r2's
 // T02 only before it; r3's T03 answers it by `repair_of`.
 #[test]
@@ -291,7 +291,7 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
         done("2026-11-28T03:00:00Z", "T03", 3, Some("r3")),
     ]
     .concat();
-    std::fs::write(common.join(l7r_shared::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
     let said = ask(&["status"], dir.path());
     assert_eq!(said.code, 0, "{}", said.stderr);
     let last = said.stdout.lines().last();
@@ -300,7 +300,7 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
 
 // A BATCH'S OPEN FIX-UP ENTRY IS LISTED WITH ITS BRIEF'S COMMAND (461 T169): a kind-`fixup` entry is never ejected - its batch
 // waits whole - and the queue's reader keeps it open while no done line answers it, its batch reads `awaiting its fix-up` and the
-// batch's ref stands at the `fixup` line's base (`l7r_shared::builder_queue::repairs`, 461 T155); the status names it and the one
+// batch's ref stands at the `fixup` line's base (`l7r_queue::builder_queue::repairs`, 461 T155); the status names it and the one
 // command that briefs its builder, and drops both once the fix-up's commit moves the ref.
 // THE LANE'S FLAKY LINES ARE READ (461 T127): `make lane` lists, under the open batch and under the last landed one, each `flaky`
 // line of that batch - its attempt, the suites that went green alone, whether the set ran again, the kept logs - and a batch
@@ -475,13 +475,13 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
         "#!/bin/sh\nfor c; do :; done\nl=lane.lock; [ \"$3\" = --tier ] && l=check.lock\n\
          exec 9<>\"$c/l7r-lane/$l\"\nflock -w 1 9 || exit 0\necho $$ > \"$c/l7r-lane/$l\"\nexec sleep 30\n",
     );
-    let hold = l7r_shared::lane_hold::Hold {
+    let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-11-29T05:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
         who: "the tree c".to_owned(),
         wind_down: false,
     };
-    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    l7r_lane::lane_hold::write(&common, &hold).unwrap();
     let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
     let tier = crate::check_lock::holder(&common);
     let _ = crate::runner::check::stop(&common, true, 5.0);
@@ -591,7 +591,7 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_shared::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
     for (event, fields) in [
         ("batch", json!({"batch": "lane-1", "changes": [&one, &two]})),
         (
@@ -633,7 +633,7 @@ fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     let sha = git(root, &["rev-parse", "HEAD"]);
     let line = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01,T02", "commit": sha, "handed_in": true});
     std::fs::write(
-        root.join(".git").join(l7r_shared::names::POOL_LOG),
+        root.join(".git").join(l7r_base::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

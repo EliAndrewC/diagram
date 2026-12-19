@@ -28,7 +28,7 @@ pub(super) fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-pub(super) fn world() -> (l7r_shared::tempdir::TempDir, String) {
+pub(super) fn world() -> (l7r_base::tempdir::TempDir, String) {
     let d = crate::checks::scratch("task-time");
     let (stream, mut aside, _) = day();
     let end = |t: &str, tasks: &[&str], landed: bool| {

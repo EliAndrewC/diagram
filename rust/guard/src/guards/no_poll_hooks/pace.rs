@@ -9,11 +9,11 @@ use fancy_regex::Regex;
 
 use super::{re, Ctx};
 use crate::protocol::Answer;
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log::fire;
-use crate::shared::shape::{quoted_spans, strip_heredocs, strip_quotes};
-use crate::shared::state::field;
-use crate::shared::wait::LOOP_KW;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
+use l7r_base::state::field;
+use l7r_base::wait::LOOP_KW;
 
 // A `sleep` at a command position and its words, redirections left out: numbers (`8m`, `60.5`, `1m 30s`) or a variable (`$N`,
 // `${N}`, `"$N"`) worked out where the command sets it; any other word - a variable set nowhere in the command, an arithmetic, a
@@ -29,7 +29,7 @@ static NUMBER_SET: LazyLock<Regex> = LazyLock::new(|| {
 });
 // `"$N"` unquoted, so the sanitized form keeps the variable a sleep is given.
 static QUOTED_VAR: LazyLock<Regex> = LazyLock::new(|| re(r#""(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)""#));
-// The `do` and `done` words that close a loop (`shared::wait`'s `DO_DONE`); a loop's keyword is `shared::wait`'s `LOOP_KW`, at a
+// The `do` and `done` words that close a loop (`l7r_base::wait`'s `DO_DONE`); a loop's keyword is `l7r_base::wait`'s `LOOP_KW`, at a
 // command position (470 T165: this file's own copy read one after any blank, prose included).
 // A shell and its flags before the string it runs from its `-c` (`SHELL_C`'s shell and flags), through the string's opening quote;
 // the string is read by `shell_strings`.

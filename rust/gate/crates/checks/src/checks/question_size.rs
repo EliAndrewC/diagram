@@ -35,7 +35,7 @@ fn with_commas(n: usize) -> String {
 
 fn is_question(rel: &str) -> bool {
     let (dirs, name) = rel.rsplit_once('/').unwrap_or(("", rel));
-    let pattern = l7r_shared::regex::build(r"^[0-9]{4}-[^.]+(?:\.drawing)?\.html$").unwrap();
+    let pattern = l7r_base::regex::build(r"^[0-9]{4}-[^.]+(?:\.drawing)?\.html$").unwrap();
     pattern.is_match(name).unwrap_or(false) && dirs.split('/').any(|p| p == "questions")
 }
 
@@ -52,7 +52,7 @@ fn question_of(rel: &str) -> String {
 // The one measure: the cap, `make question-sizes` and the size-edit rule all read it (451 T238: the rule read the file's
 // bytes, item tags and all, and took P12's correction to 0006 at 19,513 bytes of prose for a size edit at 21,792).
 fn prose(text: &str) -> usize {
-    let money = l7r_shared::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
+    let money = l7r_base::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
     l7r_gate_research::record::items::strip(&money.replace_all(text, "$1")).len()
 }
 
@@ -147,7 +147,7 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
     }
     // Only a split's pointer, T185's `<a class="moved" href=...>`, carries a token: the triage (owed's `triage/change.rs`, POINTER)
     // follows no other link, so a section kept behind a plain link would pass here and be owed as removed there (gap audit item 4).
-    let link = l7r_shared::regex::build(
+    let link = l7r_base::regex::build(
         r#"<a\s+class="moved"\s+href="(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)(?:#[^"]*)?""#,
     )
     .unwrap();
@@ -242,7 +242,7 @@ fn cli_with(args: &[String], root: &Path, escape: Option<&str>) -> Outcome {
         for q in &pages {
             if let Some(refusal) = size_edit_refusal(root, &base, q, limit(q)) {
                 match escape {
-                    Some(why) if l7r_shared::escape::enough(why) => {
+                    Some(why) if l7r_base::escape::enough(why) => {
                         let _ = writeln!(note, "question-size: {q}: a size edit's claim check stood aside - SIZE_EDIT_OK: {why}");
                     }
                     _ => err.push_str(&refusal),

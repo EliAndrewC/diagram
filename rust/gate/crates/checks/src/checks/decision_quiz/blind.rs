@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::ledger::cost::{subagent_files, transcript};
+use l7r_records::ledger::cost::{subagent_files, transcript};
 use serde_json::Value;
 
 use super::{Step, DIR, WRITER};

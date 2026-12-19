@@ -173,7 +173,7 @@ pub(in crate::land) fn driver(args: &[String]) -> Reply {
     };
     let read = |p: &str| std::fs::read_to_string(p).ok();
     let by_row = || merged(&read(base)?, &read(ours)?, &read(theirs)?).ok();
-    if let Some(text) = l7r_shared::ledger::folder::is_ledger(path)
+    if let Some(text) = l7r_records::ledger::folder::is_ledger(path)
         .then(by_row)
         .flatten()
     {

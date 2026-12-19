@@ -1,7 +1,7 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 // PROCESS: `LANE_HOLD_RELEASED`
 //
-// A DELIBERATE STOP AT THE COORDINATOR'S STOP (477 T750; `shared::deliberate`): a recorded `make lane-hold` standing under the
+// A DELIBERATE STOP AT THE COORDINATOR'S STOP (477 T750; `l7r_lane::deliberate`): a recorded `make lane-hold` standing under the
 // coordinator's clone is a stop someone chose, and it stops every runner. While it stands the lane rule's stall holds
 // (`Lane::Stalled`, `Lane::Held`) are not asked - no watchdog and no `LANE_WAIT_OK` asked of the lane resting - and a passing Stop
 // prints the hold's one line; the owed dispatch and the owed list's wake source still hold, the hold having stopped neither. The
@@ -18,10 +18,10 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::shared::deliberate;
-use crate::shared::lane_hold::{self, Standing};
-use crate::shared::lane_wake::Reading;
-use crate::shared::state::field;
+use l7r_base::state::field;
+use l7r_lane::deliberate;
+use l7r_lane::lane_hold::{self, Standing};
+use l7r_lane::lane_wake::Reading;
 
 // The hold standing under the coordinator's `clone` at `now`, from the Stop's one reading `read`; none for a subagent (its `input`
 // carries an `agent_id`), with no clone, or with no hold.
@@ -43,6 +43,6 @@ pub(super) fn remind(
     s: &Standing,
     stale: Option<f64>,
 ) -> Option<String> {
-    let due = deliberate::due(s, deliberate::bound(&crate::shared::env::opt), stale);
+    let due = deliberate::due(s, deliberate::bound(&l7r_base::env::opt), stale);
     deliberate::remind_once(common, clone, s, due).map(|r| format!("pool-idle: {r}"))
 }

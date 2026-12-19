@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::{judge, judge_at, Said};
 use crate::guards::finished_run_hooks::runs::Procs;
 use crate::protocol::{run, Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 // The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry, the
 // coordinator's entry first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's
@@ -45,13 +45,13 @@ impl World {
         let builder = main.join(".worktrees/b1");
         worktree(&common, &tree, "coordinator");
         worktree(&common, &builder, "b1");
-        let entry = crate::shared::builder_pool::Tree {
+        let entry = l7r_base::builder_pool::Tree {
             tree: tree.clone(),
             feature: String::new(),
-            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+        l7r_base::builder_pool::write(&common, &[entry]).unwrap();
         put(&tree.join(".claude/agents/spec-fidelity.md"), "agent\n");
         put(
             &tree.join("specs/451-x/tasks.md"),
@@ -418,7 +418,7 @@ fn a_task_started_and_unstarted_holds_no_stop() {
 #[test]
 fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     let w = World::new("fresh");
-    crate::shared::env::set("L7R_GATE_TARGET", "/t504-target");
+    l7r_base::env::set("L7R_GATE_TARGET", "/t504-target");
     let said_file = w.tree.join("scripts/gates/said");
     put(&said_file, NOT_DECIDED);
     let launcher = w.tree.join("scripts/gates/l7r-gate.sh");
@@ -435,7 +435,7 @@ fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     };
     let decide = || (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
     assert!(decide().is_empty());
-    assert!(crate::shared::tool::ask_gate(&w.tree, &launcher, &["warm"], "").ok());
+    assert!(l7r_base::tool::ask_gate(&w.tree, &launcher, &["warm"], "").ok());
     assert!(
         matches!(&decide()[..], [Answer::StopBlock(r)] if r.contains("make decide F=451 T=T84"))
     );
@@ -646,7 +646,7 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
 fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     let w = World::new("moved");
     put(
-        &w.tree.join(crate::shared::speckit::moved::MAP),
+        &w.tree.join(l7r_records::speckit::moved::MAP),
         "300 T9\t451 T84\t2026-12-17\n",
     );
     w.meta(1, "300 T9: the stop");

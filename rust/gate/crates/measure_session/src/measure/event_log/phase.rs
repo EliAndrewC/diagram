@@ -11,7 +11,7 @@
 // ```
 //
 // `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`); `--make` defaults to the outermost make above
-// this process (`shared::make::outermost_goal`), as the landing's lines read theirs. `--task` files the lines under that task, where
+// this process (`l7r_base::make::outermost_goal`), as the landing's lines read theirs. `--task` files the lines under that task, where
 // the writer's own chain would read the tree's marks (451 T286: `closing-checks.sh`'s launch line carries its caller's `T=`, as the
 // call's `PreToolUse` line does: of 464 `make closing-checks` calls in 451's log, the Phase lines their session wrote before its next
 // such call named only other tasks after 198, measured 2026-11-27 - in a pool tree the chain read the tree's previous task).
@@ -24,8 +24,8 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_shared::env::Reader;
-use l7r_shared::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_base::env::Reader;
+use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::Value;
 
 use super::super::reply;
@@ -96,7 +96,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
     let make = make.unwrap_or_else(|| {
-        l7r_shared::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
+        l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
     });
     let root = Path::new(&root);
     for (step, t0, t1, code, name, log) in spans {

@@ -152,8 +152,7 @@ fn steps(window: &[Sample], common: &Path) -> String {
     let (Some(first), Some(last)) = (window.first(), window.last()) else {
         return out;
     };
-    let lane =
-        std::fs::read_to_string(l7r_shared::lane_log::write::path(common)).unwrap_or_default();
+    let lane = std::fs::read_to_string(l7r_lane::lane_log::write::path(common)).unwrap_or_default();
     let word = |v: &Value, k: &str| v[k].as_str().unwrap_or("?").to_owned();
     let steps: Vec<String> = lane
         .lines()

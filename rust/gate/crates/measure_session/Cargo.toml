@@ -13,7 +13,10 @@ l7r_gate_measure_time = { path = "../measure_time" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_tree = { path = "../tree" }
 l7r_gate_trials = { path = "../trials" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_queue = { path = "../../../guard/shared/queue" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

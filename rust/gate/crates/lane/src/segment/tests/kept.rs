@@ -63,7 +63,7 @@ fn ended(dir: &Path) {
 
 // Whether `mark` stands within 20 s (`poll::until`: every line covered whatever the timing, 477 T679).
 fn appears(mark: &Path) -> bool {
-    l7r_shared::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
+    l7r_base::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
         mark.exists()
     })
 }
@@ -164,7 +164,7 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
     assert!(made.ends_with(&segment(root)));
     std::fs::remove_file(kept_file(root)).unwrap();
     let lock = root.join(".git/l7r-lane").join(kept::LOCK);
-    let _held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let _held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(kept::made(&root.join(".git"), root), kept::Made::Locked);
     assert!(!kept_file(root).exists());
 }
@@ -284,6 +284,6 @@ fn the_refresh_says_by_its_exit_why_it_kept_no_line() {
     assert_eq!(ask(&["segment", "--refresh"], root).code, 4);
     let left = std::fs::read_dir(common.join("l7r-lane")).unwrap().count();
     assert_eq!(left, 2, "the lock and the kept line's place alone");
-    let _held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let _held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(ask(&["segment", "--refresh"], root).code, 3);
 }

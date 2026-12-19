@@ -208,13 +208,13 @@ fn beside_minutes(w: &World, m: f64) {
 
 // The gate after a fix-up told what it keeps across it (`land-tier-checks` `fixup-partial`).
 fn fixup_partial(w: &World) {
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "468 T203's test",
         who: "test",
         utc: "2026-12-05T18:30:00Z",
     };
-    let knob = l7r_shared::tiers::LAND_TIER_CHECKS;
-    l7r_shared::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
+    let knob = l7r_lane::tiers::LAND_TIER_CHECKS;
+    l7r_lane::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
 }
 
 // The check's `reply` under `other`, not the commit `fixed` the batch waits on, is refused, saying which.
@@ -402,7 +402,7 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
     let merge = w.on_develop("T02", "m.txt", "resolved\n");
     git(&w.clone, &["update-ref", "-d", "refs/l7r/done/461-T02"]);
     // its done line as `Found::integrated` writes it: the repair it answers, `base` `staged`, no `handed_in`
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log)
         .unwrap()
         .lines()

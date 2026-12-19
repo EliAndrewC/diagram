@@ -10,8 +10,8 @@ use std::time::{Duration, SystemTime};
 
 use super::choose;
 use crate::guards::scratch_sweep_hooks::Config;
-use crate::shared::builder_pool::{read_all, write, Tree, COORDINATOR};
-use crate::shared::tempdir::TempDir;
+use l7r_base::builder_pool::{read_all, write, Tree, COORDINATOR};
+use l7r_base::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 
@@ -257,7 +257,7 @@ fn with_no_count_in_the_environment_the_recorded_count_moves_the_line() {
     let record = c
         .mirror
         .join(".worktrees/coordinator")
-        .join(crate::shared::switches::FILE);
+        .join(l7r_lane::switches::FILE);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     std::fs::write(&record, r#"{"builders": {"state": "2"}}"#).unwrap();
     assert_eq!(taken(&c, &[], &of), ["p3", "p4", "p5"]);

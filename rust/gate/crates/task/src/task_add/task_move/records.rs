@@ -8,7 +8,7 @@
 //   history (FR-008: no live reader opens the closed file for it). A RULING'S FIX ROWS GO WITH IT (489 T36): the `fix_of` rows of a
 //   copied ruling, which need name no moved task, are copied beside it, one pending on a task ticked in the closing feature as
 //   done - else a tooling fix made before the move read as open in the successor and held its every tick.
-// - THE OWED REPAIRS (D10(a)): each OPEN entry of the lane's `repairs.jsonl` (`l7r_shared::builder_queue::repairs::open`, read by the
+// - THE OWED REPAIRS (D10(a)): each OPEN entry of the lane's `repairs.jsonl` (`l7r_queue::builder_queue::repairs::open`, read by the
 //   caller) of the closing feature naming a moved task is renamed in place - its `feature` the successor holding its first moved
 //   task, each task its new id (bare in that successor, `<feature>:T<n>` in another, a task left behind `<closing>:T<n>`) - with a
 //   `moved_from` holding its old feature and tasks. An answered, superseded or landed entry is left: renamed, rules 3 and 4 would
@@ -19,7 +19,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_reviews::reviews::closing::landing;
-use l7r_shared::speckit::tasks::id_key;
+use l7r_records::speckit::tasks::id_key;
 use serde_json::{json, Value};
 
 use super::rewrite::{bare, qualify, Moved};
@@ -194,7 +194,7 @@ pub(crate) fn repair(
 pub(crate) fn repairs_text(
     text: &str,
     slug: &str,
-    open: &[l7r_shared::builder_queue::repairs::Repair],
+    open: &[l7r_queue::builder_queue::repairs::Repair],
     moved: &Moved,
     dirs: &[PathBuf],
 ) -> (String, usize) {

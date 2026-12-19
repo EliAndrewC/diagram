@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_shared::layout::{Layout, Shape, CLONES, WORKTREES};
+use l7r_base::layout::{Layout, Shape, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
 use super::{
@@ -165,7 +165,7 @@ fn must_git(root: &Path, args: &[&str]) -> Result<String, String> {
 pub fn arm_checkout(out: &Path, side: &str) -> PathBuf {
     let full = std::fs::canonicalize(out).unwrap_or_default();
     let name = full.file_name().unwrap_or_default().to_string_lossy();
-    let id = &l7r_shared::sha256::hex(text_path(&full).as_bytes())[..8];
+    let id = &l7r_base::sha256::hex(text_path(&full).as_bytes())[..8];
     out.join(format!("{name}-{id}{side}"))
 }
 

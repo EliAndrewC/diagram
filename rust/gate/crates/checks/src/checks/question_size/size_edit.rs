@@ -83,7 +83,7 @@ const QUALIFIERS: [&str; 35] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).expect("a size-edit pattern")
+    l7r_base::regex::build(pattern).expect("a size-edit pattern")
 }
 
 static SUP: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<sup[^>]*>.*?</sup>|<!--.*?-->"));

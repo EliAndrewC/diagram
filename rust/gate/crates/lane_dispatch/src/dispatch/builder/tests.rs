@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-use l7r_shared::lane_wake::take_unread;
-use l7r_shared::tempdir::TempDir;
-use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::take_unread;
+use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{
@@ -179,7 +179,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     // first, so the tree is no live builder's (477 T556)
     let proc = Path::new("/proc");
     let pid = u64::from(built.sent.pid);
-    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
         proc, pid, "lane-9"
     )));
     let gone = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
@@ -601,7 +601,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
         .status();
     // r610: r7's stub gone before r8 is sent into the same tree, else the launch is refused as a double (477 T556)
     let pid = u64::from(built.sent.pid);
-    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
         Path::new("/proc"),
         pid,
         "lane-9"
@@ -664,7 +664,7 @@ fn a_stop_never_targets_init_every_process_or_its_own_group() {
     let sent = |pids: &[u32]| -> Vec<i32> {
         super::stop_targets(pids)
             .into_iter()
-            .filter_map(l7r_shared::signal::arg)
+            .filter_map(l7r_base::signal::arg)
             .collect()
     };
     assert_eq!(sent(&[1, 4242]), [4242]);
@@ -711,13 +711,13 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
         &json!({"batch": "lane-9", "changes": ["fffffff6"]}),
     )
     .unwrap();
-    let hold = l7r_shared::lane_hold::Hold {
+    let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-12-17T16:14:00Z".to_owned(),
         reason: "the GM's cutover".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: true,
     };
-    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    l7r_lane::lane_hold::write(&common, &hold).unwrap();
     assert_eq!(
         owe(&common, &env, ("lane-9", "r7"), &cmd, "lane: r7"),
         Ok(None)
@@ -734,7 +734,7 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
     // under the wind-down the sweep briefs nothing
     assert!(super::wound::rewind(&common, &env).is_empty());
     // the release: briefed on its line as it stood, its builder started, and once only
-    l7r_shared::lane_hold::remove(&common).unwrap();
+    l7r_lane::lane_hold::remove(&common).unwrap();
     let made = super::wound::rewind(&common, &env);
     assert_eq!(made.len(), 1);
     assert_eq!(

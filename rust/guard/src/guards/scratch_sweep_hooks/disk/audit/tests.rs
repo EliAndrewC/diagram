@@ -5,7 +5,7 @@ use std::time::SystemTime;
 
 use super::audit;
 use crate::guards::scratch_sweep_hooks::Config;
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn put(path: &Path, size: usize) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -14,7 +14,7 @@ fn put(path: &Path, size: usize) {
 
 #[test]
 fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_total() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let base = TempDir::new("guard-disk-audit");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("home/.cache/l7r-cargo-target");
@@ -115,7 +115,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
 
 #[test]
 fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project_s_transcripts() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let base = TempDir::new("guard-disk-audit-leftovers");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("home/.cache/l7r-cargo-target");
@@ -169,7 +169,7 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     )
     .unwrap();
     std::fs::create_dir_all(work.join("review-verdicts")).unwrap();
-    let key = crate::shared::sha256::sheet_key("s", b"", b"");
+    let key = l7r_base::sha256::sheet_key("s", b"", b"");
     std::fs::write(
         work.join("review-verdicts/glyph-check--a.json"),
         format!(r#"{{"verdict": "PASS", "content_key": "{key}"}}"#),
@@ -210,7 +210,7 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
 #[test]
 fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_apart_from_the_mirror(
 ) {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let base = TempDir::new("guard-disk-audit-layout");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("home/.cache/l7r-cargo-target");
@@ -234,12 +234,12 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     ] {
         put(&base.join(p), n);
     }
-    crate::shared::builder_pool::write(
+    l7r_base::builder_pool::write(
         &c.mirror.join(".git"),
-        &[crate::shared::builder_pool::Tree {
+        &[l7r_base::builder_pool::Tree {
             tree: own.join("coordinator"),
             feature: String::new(),
-            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )

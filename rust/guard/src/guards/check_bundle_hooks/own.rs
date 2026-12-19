@@ -23,7 +23,7 @@ use serde_json::Value;
 
 use crate::guards::event_log_hooks::{started, starts};
 use crate::guards::set_down_hooks::{builder_brief, page_session_brief};
-use crate::shared::state::field;
+use l7r_base::state::field;
 
 // The task a check serves: its feature (a number or a `specs/` directory name, as `plan decided` resolves either) and its tasks (a
 // bundle's builder names each member; they share one section).
@@ -34,7 +34,7 @@ pub(super) struct Own {
 }
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task id, and the feature number before it where one stands there.
@@ -89,7 +89,7 @@ fn builder(input: &Value) -> Option<Own> {
 
 // The page session's brief's (feature, task), where the hook runs in one (`set_down_hooks::page_session_brief`, the one reader).
 fn page_session(root: &Path) -> Option<Own> {
-    let sid = crate::shared::env::var("L7R_PAGE_SESSION");
+    let sid = l7r_base::env::var("L7R_PAGE_SESSION");
     if sid.is_empty() {
         return None;
     }

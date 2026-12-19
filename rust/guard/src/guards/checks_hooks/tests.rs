@@ -2,8 +2,8 @@ use serde_json::json;
 
 use super::GUARD;
 use crate::protocol::{Answer, Event};
-use crate::shared::checks::testkit::clone_at;
-use crate::shared::session::Session;
+use l7r_base::session::Session;
+use l7r_base::testkit::clone_at;
 
 fn run(name: &str, input: &serde_json::Value) -> Vec<Answer> {
     (GUARD.decide)(
@@ -55,9 +55,9 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     std::fs::write(&state_file, &planted).unwrap();
     let unnamed = run("PostToolUse", &bare);
     let untouched = std::fs::read_to_string(&state_file).unwrap();
-    crate::shared::env::set("PWD", root.as_os_str());
+    l7r_base::env::set("PWD", root.as_os_str());
     let named = run("PostToolUse", &bare);
-    crate::shared::env::unset("PWD");
+    l7r_base::env::unset("PWD");
     let plan = std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap();
     assert!(unnamed.is_empty() && untouched == planted, "{untouched}");
     let refused = matches!(&named[..], [Answer::Refuse(t)] if t.contains("written back"));
@@ -169,7 +169,7 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     let plan = root.join("specs/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(&plan, "# p\n\n## T01 x\n\nbefore\n").unwrap();
-    let now = crate::shared::iso::now();
+    let now = l7r_base::iso::now();
     std::fs::write(&state_file, json!({"feature": "999-x", "plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": now,
         "state": "running", "aid": "ag", "root": root.to_string_lossy()}}}).to_string()).unwrap();
     let call = |tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "true"}});

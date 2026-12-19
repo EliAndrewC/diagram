@@ -2,7 +2,7 @@
 // start log takes with its start as no start; another tree's mark, no mark and a bundle's member refused.
 
 use l7r_gate_core::ci::fixtures::put;
-use l7r_shared::speckit::marks;
+use l7r_records::speckit::marks;
 
 use super::cli;
 use crate::task_start::cli_with as start;
@@ -44,7 +44,7 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     // the landing's ticks handed in as none: `holding` reads a `make land`'s `L7R_LAND_TICKS` from the process (451 T143: these two
     // tests red with `L7R_LAND_TICKS=T01` exported, measured 2026-11-27)
     let holds_it = || {
-        let all = l7r_shared::speckit::holding_with(&root.join("specs/9001-x"), "").unwrap();
+        let all = l7r_records::speckit::holding_with(&root.join("specs/9001-x"), "").unwrap();
         all.iter().any(|h| h.starts_with("T01 "))
     };
     assert!(holds_it());
@@ -210,7 +210,7 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let first = vec![theirs.clone()];
     assert_eq!(holders(&common, "T01"), (first.clone(), first));
     let holds = |tree: &std::path::Path| {
-        let all = l7r_shared::speckit::holding_with(&tree.join("specs/9001-x"), "").unwrap();
+        let all = l7r_records::speckit::holding_with(&tree.join("specs/9001-x"), "").unwrap();
         all.iter()
             .any(|h| h.starts_with("T01 ") && h.contains("<- the active task"))
     };
@@ -230,13 +230,13 @@ fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     let common = root.join(".git");
     let (other, theirs) = other_tree(&dir, &root);
     let pool = |tasks: &[&str]| {
-        let tree = l7r_shared::builder_pool::Tree {
+        let tree = l7r_base::builder_pool::Tree {
             tree: other.clone(),
             feature: "9001".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: "2026-11-26T00:00:00Z".to_owned(),
         };
-        l7r_shared::builder_pool::write(&common, &[tree]).unwrap();
+        l7r_base::builder_pool::write(&common, &[tree]).unwrap();
     };
     pool(&["T01"]);
     assert_eq!(start(&words(&["9001", "T01"]), &other, &env).code, 0);

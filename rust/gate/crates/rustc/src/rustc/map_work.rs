@@ -1,10 +1,10 @@
-// THE MAP CRATES LEFT OUT WHILE THE MAP WORK IS OFF (477 T697, `l7r_shared::map_work`): a run's crates, builder-checks' built-on
+// THE MAP CRATES LEFT OUT WHILE THE MAP WORK IS OFF (477 T697, `l7r_lane::map_work`): a run's crates, builder-checks' built-on
 // compile and a tree's pre-warm take `rust/mode_a` and `rust/phases` out where the clone's record reads `map-work` `off`, so a
 // process change builds, tests, lints and covers no map code; a run that left one out says so, naming the switch.
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::map_work;
+use l7r_lane::map_work;
 
 // Is `manifest`, a crate's `Cargo.toml` under `root`, a map crate left out by the switch read `off`?
 pub(super) fn left_out(root: &Path, off: bool, manifest: &Path) -> bool {

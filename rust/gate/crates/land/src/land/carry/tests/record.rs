@@ -16,7 +16,7 @@ fn plan(block: &str) -> String {
 
 // A record whose one block entry is a verdict on `block`'s text.
 fn record(block: &str, verdict: &str) -> String {
-    let sha = l7r_shared::sha256::hex(block.as_bytes());
+    let sha = l7r_base::sha256::hex(block.as_bytes());
     let v = json!({"blocks": {KEY: {"sha256": sha, "verdict": verdict, "reviewed": "2026-11-27"}}});
     serde_json::to_string_pretty(&v).unwrap() + "\n"
 }

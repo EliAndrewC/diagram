@@ -277,14 +277,14 @@ grep -Eq '^DISK_FLOOR = .*L7R_GUARD_COLD_SECS=' "$ROOT/Makefile" && ok || bad "t
 TD="$W/target/tool"
 seed_bad() {
   mkdir -p "$TD/deps" "$TD/.fingerprint/serde-0ok" "$TD/incremental/serde-0ok"
-  for c in l7r_guard l7r_shared; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
+  for c in l7r_guard l7r_base l7r_records l7r_hooks l7r_lane l7r_queue; do mkdir -p "$TD/.fingerprint/$c-0bad" "$TD/incremental/$c-0bad"; : > "$TD/deps/lib$c-0bad.rlib"; : > "$TD/deps/$c-0bad.d"; done
   : > "$TD/deps/libserde-0ok.rlib"
 }
 left() { ( cd "$TD" && ls -d deps/* .fingerprint/* incremental/* 2>/dev/null | grep -v '^deps/l7r-guard' | tr '\n' ' ' ); }
 seed_bad; touch_sources; : > "$CALLS"
 check "link failure: rebuilt once and the new build runs" "$(run linkonce v10)" "v10 PreToolUse"
 check "link failure: two builds" "$(calls)" 2
-check "link failure: the two crates' state dropped, the rest kept" "$(left)" ".fingerprint/serde-0ok deps/libserde-0ok.rlib incremental/serde-0ok "
+check "link failure: the guard's and the shared crates' state dropped, the rest kept" "$(left)" ".fingerprint/serde-0ok deps/libserde-0ok.rlib incremental/serde-0ok "
 grep -q "the link failed (rust-lld: undefined hidden symbol.*rebuilding once (feature 451 T449)" "$W/target/build.log" && ok || bad "link failure: said in build.log [$(cat "$W/target/build.log")]"
 [ ! -e "$W/target/guard.failed" ] && ok || bad "link failure: a healed build is not stamped failed"
 # ...a rebuild that fails to link too stamps guard.failed, and the last good binary runs
@@ -544,16 +544,16 @@ mv "$TD/good" "$TD/none"; settle
 FB="$W/findbin"; mkdir -p "$FB"; REALFIND=$(command -v find)
 printf '#!/bin/sh\n[ -n "$FIND_FAIL" ] && { echo "find: broken" >&2; exit 1; }\n"%s" "$@"; rc=$?\necho "find $rc" >> "%s"\nexit $rc\n' "$REALFIND" "$W/find.calls" > "$FB/find"; chmod +x "$FB/find"
 frun() { : > "$W/find.calls"; PATH="$FB:$PATH" run "$@"; }
-mkdir -p "$T/rust/guard/shared/src/checks/deep"; printf 'x\n' > "$T/rust/guard/shared/src/checks/deep/a.rs"; sleep 0.01
+mkdir -p "$T/rust/guard/shared/records/src/checks/deep"; printf 'x\n' > "$T/rust/guard/shared/records/src/checks/deep/a.rs"; sleep 0.01
 check "find: a nested source added, rebuilt" "$(frun ok v20)" "v20 PreToolUse"
 check "find: fresh, run without building" "$(frun ok v20)" "v20 PreToolUse"
 check "find: fresh, one find and it succeeded" "$(cat "$W/find.calls")" "find 0"
-b=$(calls); sleep 0.01; printf 'y\n' >> "$T/rust/guard/shared/src/checks/deep/a.rs"
+b=$(calls); sleep 0.01; printf 'y\n' >> "$T/rust/guard/shared/records/src/checks/deep/a.rs"
 check "find: a nested source edited (its directory's time unmoved), rebuilt" "$(frun ok v21)" "v21 PreToolUse"
-sleep 0.01; rm "$T/rust/guard/shared/src/checks/deep/a.rs"
+sleep 0.01; rm "$T/rust/guard/shared/records/src/checks/deep/a.rs"
 check "find: a source removed, rebuilt" "$(frun ok v22)" "v22 PreToolUse"
 check "find: two builds, the edit and the removal" "$(( $(calls) - b ))" 2
-sleep 0.01; printf 'z\n' > "$T/rust/guard/shared/src/checks/deep/b.rs"
+sleep 0.01; printf 'z\n' > "$T/rust/guard/shared/records/src/checks/deep/b.rs"
 check "find fails: the bash walk still sees the edit" "$(FIND_FAIL=1 frun ok v23 2>/dev/null)" "v23 PreToolUse"
 check "find fails: fresh after, no build" "$(FIND_FAIL=1 frun ok v24 2>/dev/null)" "v23 PreToolUse"
 check "find fails: nothing said on stderr" "$(FIND_FAIL=1 frun ok v24 2>&1 >/dev/null)" ""

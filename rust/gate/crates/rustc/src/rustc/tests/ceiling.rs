@@ -29,7 +29,7 @@ fn slow(secs: &str) -> String {
 // The world over `root` with the record's bound at 100 ms and the ceiling at 400 ms.
 fn ceiled(root: &Path) -> Held<World> {
     world_with(root, ONE_BINARY).map(|w| World {
-        root: l7r_shared::env::Rooted::with(
+        root: l7r_base::env::Rooted::with(
             root,
             &[("L7R_RUST_ALIVE_MS", "100"), ("L7R_RUST_CEILING_MS", "400")],
         ),

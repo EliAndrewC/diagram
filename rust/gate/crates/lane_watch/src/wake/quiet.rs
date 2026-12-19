@@ -33,7 +33,7 @@ use super::promotion;
 use crate::lines::STOPPED;
 
 // The `why` of an `owed` line that is a stall past a ceiling, waking a quiet wait only with nothing alive working the lane ((d)).
-pub const STALLS: [&str; 2] = [l7r_shared::lane_wake::heartbeat::WHY, promotion::FROZEN];
+pub const STALLS: [&str; 2] = [l7r_lane::lane_wake::heartbeat::WHY, promotion::FROZEN];
 
 // What a quiet wait asks beside the log, handed in so a test drives it.
 #[derive(Clone, Copy)]
@@ -73,7 +73,7 @@ pub fn owes(unread: &[Value], q: &Quiet) -> bool {
 // Whether the wait on `common` is quiet: the clone's `run-dispatch` knob `runner` and a run list standing (`make pool-run`).
 #[must_use]
 pub fn on(common: &Path) -> bool {
-    l7r_shared::tiers::run_dispatches(common) && l7r_shared::pool_hold::run::read(common).is_some()
+    l7r_lane::tiers::run_dispatches(common) && l7r_lane::pool_hold::run::read(common).is_some()
 }
 
 // Whether anything alive works the lane of `common`: the lane's runner, the correctness tier's, a run-list builder the runner

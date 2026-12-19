@@ -19,7 +19,7 @@ use crate::rustc::kept::alone::DIR;
 use crate::rustc::prewarm::{run, Knobs, STEP};
 use crate::rustc::runlock::RECORD;
 use crate::rustc::slot::{spare, take, Slots};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
     let out = Command::new("git")
@@ -475,7 +475,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
         )
     );
     // another pre-warm of the tree at work: nothing started
-    let one = l7r_shared::tool::flock_within(&world.target.join("prewarm.lock"), 30.0).unwrap();
+    let one = l7r_base::tool::flock_within(&world.target.join("prewarm.lock"), 30.0).unwrap();
     assert!(one.is_some());
     let hasty = Knobs {
         lock_s: 0.0,
@@ -505,7 +505,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     world.cargo = cargo;
     // off: cargo asked nothing more
     let before = builds(&world).len();
-    world.root = l7r_shared::env::Rooted::with(
+    world.root = l7r_base::env::Rooted::with(
         &*root,
         &[("L7R_PREWARM", "0"), ("L7R_PREWARM_CEILING", "7")],
     );
@@ -517,11 +517,11 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     assert_eq!(builds(&world).len(), before);
     // the ceiling is a knob in seconds, fifteen minutes where unset
     assert_eq!(Knobs::of(&world).ceiling, Duration::from_secs(7));
-    world.root = l7r_shared::env::Rooted::with(&*root, &[]);
+    world.root = l7r_base::env::Rooted::with(&*root, &[]);
     assert_eq!(Knobs::of(&world).ceiling, Duration::from_secs(900));
     // the hung bound too (470 T18)
     assert_eq!(Knobs::of(&world).hung, Duration::from_secs(900));
-    world.root = l7r_shared::env::Rooted::with(&*root, &[("L7R_PREWARM_HUNG", "8")]);
+    world.root = l7r_base::env::Rooted::with(&*root, &[("L7R_PREWARM_HUNG", "8")]);
     assert_eq!(Knobs::of(&world).hung, Duration::from_secs(8));
     // the command line: no run lock taken, a usage error its own
     let usage = crate::rustc::cli(&[STEP.to_owned()]);
@@ -675,7 +675,7 @@ fn a_crate_that_names_itself_is_warmed_at_all_three_passes_and_the_lint_is_off_a
     );
     assert!(!world.target.join(DIR).exists());
     // `L7R_PREWARM_LINT=0`: the test builds alone
-    world.root = l7r_shared::env::Rooted::with(&*root, &[("L7R_PREWARM_LINT", "0")]);
+    world.root = l7r_base::env::Rooted::with(&*root, &[("L7R_PREWARM_LINT", "0")]);
     let off = run(&world, &since(&from), &knobs(60_000));
     assert_eq!(asked(&world).len(), 5);
     assert!(!off.stdout.contains("lint pass"), "{}", off.stdout);
@@ -832,7 +832,7 @@ fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
 #[test]
 fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
     use crate::rustc::prewarm::kill_targets;
-    use l7r_shared::signal::{arg, Target};
+    use l7r_base::signal::{arg, Target};
     for refused in [0, 1, u32::MAX, 1 << 31] {
         assert_eq!(kill_targets(refused).map(arg), [None, None], "{refused}");
     }
@@ -976,7 +976,7 @@ fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
 fn a_named_crate_s_coverage_build_asks_the_cover_jobs_knob_where_set() {
     let (root, _) = moved_tree("b");
     let world = world_with(&root, "exit 0").map(|w| World {
-        root: l7r_shared::env::Rooted::with(&root, &[(crate::rustc::cover::JOBS, "4")]),
+        root: l7r_base::env::Rooted::with(&root, &[(crate::rustc::cover::JOBS, "4")]),
         ..w
     });
     let named = root.join("rust/b/Cargo.toml");

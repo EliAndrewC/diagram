@@ -13,9 +13,9 @@ use serde_json::{json, Value};
 use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
 use super::{both, decide, judge, notes, tail, Ctx};
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_pool::{self, Tree, COORDINATOR};
-use crate::shared::session::Session;
-use crate::shared::tool::{ask, Said};
+use l7r_base::builder_pool::{self, Tree, COORDINATOR};
+use l7r_base::session::Session;
+use l7r_base::tool::{ask, Said};
 
 fn git(dir: &Path, args: &[&str]) -> Said {
     let d = dir.to_string_lossy();
@@ -70,7 +70,7 @@ fn template() -> &'static PathBuf {
     T.get_or_init(|| {
         // one template for the process, in its shared directory (`beside_binary`): a static is never dropped to remove a `TempDir`, so it
         // goes with the run's own temp directory (feature 449 T101)
-        let root = crate::shared::tempdir::beside_binary("guard-cs-template");
+        let root = l7r_base::tempdir::beside_binary("guard-cs-template");
         let main = root.join("diagram");
         std::fs::create_dir_all(&main).unwrap();
         std::fs::write(main.join(".gitignore"), ".clones/\n.worktrees/\n").unwrap();
@@ -113,7 +113,7 @@ struct World {
     sessions: PathBuf,
     // The old shape: `advance` fetches, as a clone's own objects need.
     old: bool,
-    _root: crate::shared::tempdir::TempDir,
+    _root: l7r_base::tempdir::TempDir,
 }
 
 impl World {
@@ -156,8 +156,8 @@ impl World {
 
     // The template copied, its worktree's two links pointed at the copy (git wrote them absolute).
     fn copied(tag: &str) -> Self {
-        crate::shared::log::quiet();
-        let root = crate::shared::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
+        l7r_base::log::quiet();
+        let root = l7r_base::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
         copy(template(), &root);
         let main = root.join("diagram");
         let sessions = root.join("sessions");
@@ -314,8 +314,8 @@ fn told(got: &[Answer], words: &str) -> bool {
 #[test]
 fn the_world_is_the_develop_branch_layout() {
     let w = World::new("shape");
-    let l = crate::shared::layout::Layout::of(&w.clone).unwrap();
-    assert_eq!(l.shape(), crate::shared::layout::Shape::Layout);
+    let l = l7r_base::layout::Layout::of(&w.clone).unwrap();
+    assert_eq!(l.shape(), l7r_base::layout::Shape::Layout);
     assert_eq!(l.coordinator(), w.clone);
     assert_eq!(
         git(&w.clone, &["rev-parse", "--absolute-git-dir"]).out,
@@ -963,9 +963,9 @@ fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     std::fs::create_dir_all(&lane).unwrap();
     let owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "line": "lane: for the coordinator"});
     std::fs::write(lane.join("lane.jsonl"), format!("{owed}\n")).unwrap();
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let said = w.prompt("s", "");
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(said.is_empty(), "{said}");
     assert!(w.prompt("s", "").contains("lane: for the coordinator"));
 }

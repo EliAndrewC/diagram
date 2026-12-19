@@ -1,6 +1,6 @@
 // THE WINDOW OF APPENDED WAKES (468 T45, `wake::settling`): a fix-up's appended-red wakes written together wake the session once.
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
 use super::{nothing, owed, run};

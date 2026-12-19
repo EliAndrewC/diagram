@@ -3,10 +3,10 @@
 // one task at a time (T006-T049); until then the dispatcher holds none.
 
 pub mod guards;
-// the hook protocol and what every guard reads live in `l7r_shared` (`shared/`, feature 451 T58), so the gate's crates build on it
-// and not on the hooks; re-exported here under their old names, so `crate::shared::...` and `crate::protocol::...` read as before
-pub use l7r_shared as shared;
-pub use l7r_shared::protocol;
+// the hook protocol and what every guard reads live in the five crates under `shared/` (`l7r_base`, `l7r_records`, `l7r_hooks`,
+// `l7r_lane`, `l7r_queue`; feature 451 T58, split by 494 T40), so the gate's crates build on them and not on the hooks; a guard names
+// the piece it reads, and the protocol alone is re-exported under its old name, so `crate::protocol::...` reads as before
+pub use l7r_hooks::protocol;
 pub mod suite_tools;
 // the Stop's guards together held to the one-second budget, as a process of their own (477 T648); a time bar, left out of the
 // coverage build, whose instrumentation and parallel load measured it 1.737 s (1.120 CPU, lane-565's r593); ignored in the plain run
@@ -232,7 +232,7 @@ mod tests {
     use super::protocol::{Answer, Event, Guard};
     use super::{cli, guards};
 
-    fn refuse(_: &Event, _: &crate::shared::session::Session) -> Vec<Answer> {
+    fn refuse(_: &Event, _: &l7r_base::session::Session) -> Vec<Answer> {
         vec![Answer::Refuse("refused".to_owned())]
     }
 
@@ -244,7 +244,7 @@ mod tests {
     #[test]
     fn the_idle_check_s_block_is_exit_2() {
         let g: [Guard; 0] = [];
-        let d = crate::shared::tempdir::TempDir::new("cli-idle-check");
+        let d = l7r_base::tempdir::TempDir::new("cli-idle-check");
         let c = d.join("c");
         std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
         let init = std::process::Command::new("git")
@@ -257,19 +257,19 @@ mod tests {
         let start = r#"{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}"#;
         std::fs::write(c.join(".git/task-starts.jsonl"), format!("{start}\n")).unwrap();
         std::fs::write(d.join("tr.jsonl"), "").unwrap();
-        crate::shared::env::set("SET_DOWN_ROOT", &c);
-        crate::shared::env::set("L7R_IDLE_CHECK_SECS", "0");
+        l7r_base::env::set("SET_DOWN_ROOT", &c);
+        l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
         // the real process table's stale waiters are asked of this tree's stand-in, never the mirror's `writer-alive.sh`, whose
         // wrapper detached a build of a stale guard that outlived the run (463 T145's repair r163, batch check-783)
         let lib = d.join("tree/scripts/hooks/lib");
         std::fs::create_dir_all(&lib).unwrap();
         std::fs::write(lib.join("writer-alive.sh"), "exit 0\n").unwrap();
-        crate::shared::env::set("L7R_GUARD_TREE", d.join("tree"));
+        l7r_base::env::set("L7R_GUARD_TREE", d.join("tree"));
         let idle = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "background_tasks": [], "session_id": "tr"});
         // its block is kept in a suite's corpus under set-down-hooks, as a hook's answer is (477 T129)
-        crate::shared::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+        l7r_base::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &idle.to_string(), &g);
-        crate::shared::env::unset("L7R_MESSAGE_CORPUS");
+        l7r_base::env::unset("L7R_MESSAGE_CORPUS");
         let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
         let line = serde_json::json!({"guard": "set-down-hooks", "event": "Stop", "kind": "refuse", "text": said.stderr});
         assert_eq!(kept, format!("{line}\n"));
@@ -286,9 +286,9 @@ mod tests {
             "{}",
             status.stdout
         );
-        crate::shared::env::unset("L7R_IDLE_CHECK_SECS");
-        crate::shared::env::unset("SET_DOWN_ROOT");
-        crate::shared::env::unset("L7R_GUARD_TREE");
+        l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
+        l7r_base::env::unset("SET_DOWN_ROOT");
+        l7r_base::env::unset("L7R_GUARD_TREE");
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 

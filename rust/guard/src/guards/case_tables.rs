@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use crate::cli;
 use crate::protocol::Reply;
-use crate::shared::log::quiet;
+use l7r_base::log::quiet;
 
 // (label, the hook input, the verdict wanted): `blocked`, `ok`, `rewritten:<text>` or `warned:<word>`.
 pub(super) type Case = (&'static str, String, &'static str);
@@ -27,12 +27,12 @@ pub(super) fn write(path: &str, content: &str) -> String {
 }
 
 // THE TABLES' MESSAGES REACH THE BUDGET CHECK (451 T174): a table's suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs
-// this crate's tests, whose environment is the test thread's own (`shared::env`, 451 T32), so the corpus `hookrun.sh` exports never
+// this crate's tests, whose environment is the test thread's own (`l7r_base::env`, 451 T32), so the corpus `hookrun.sh` exports never
 // reached `protocol::keep`: repo-safety's, shell-check's, source-block's and house-style's tables rendered none of their messages
 // (observed 2026-11-23, 451 T170: their corpus files empty). The process's corpus, where a suite names one, is named in the thread's.
 fn kept(corpus: Option<std::ffi::OsString>) {
     if let Some(dir) = corpus {
-        crate::shared::env::set("L7R_MESSAGE_CORPUS", dir);
+        l7r_base::env::set("L7R_MESSAGE_CORPUS", dir);
     }
 }
 
@@ -85,9 +85,9 @@ fn replay(guard: &str, cases: &[Case]) {
 
 #[test]
 fn a_suites_corpus_keeps_what_a_table_renders() {
-    let dir = crate::shared::tempdir::TempDir::new("case-table-corpus");
+    let dir = l7r_base::tempdir::TempDir::new("case-table-corpus");
     kept(None);
-    assert_eq!(crate::shared::env::opt("L7R_MESSAGE_CORPUS"), None);
+    assert_eq!(l7r_base::env::opt("L7R_MESSAGE_CORPUS"), None);
     kept(Some(dir.join("m").into_os_string()));
     assert_eq!(
         verdict(&drive("repo-safety-hooks", &cmd("git push -f"))),
@@ -116,7 +116,7 @@ fn shell_check_cases() {
 
 #[test]
 fn source_block_cases() {
-    let dir = crate::shared::tempdir::TempDir::new("guard-case-tables");
+    let dir = l7r_base::tempdir::TempDir::new("guard-case-tables");
     let doc = dir.join("doc.md");
     let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
     let held = ["The col", "our of the sky was gr", "ey."].concat();
@@ -199,7 +199,7 @@ fn the_r6_corpus_replayed() {
     );
     let data: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let (expected, rows) = (&data["expected"], data["commands"].as_array().unwrap());
-    let rule = crate::shared::regex::build(r#"rule "([a-z-]+)""#).unwrap();
+    let rule = l7r_base::regex::build(r#"rule "([a-z-]+)""#).unwrap();
     // Each of the 239 commands still goes through the guard and its real `bash -O extglob -n`, eight at a time: one after another they
     // took 0.39 s against FR-008's tenth of a second, the bash starts being the whole of it. An ordinary test, not the guard's one
     // end-to-end test (feature 449 T167, `ask:449-T167-realtree` item 4): it replays a recorded corpus, not the live tree, and it is not

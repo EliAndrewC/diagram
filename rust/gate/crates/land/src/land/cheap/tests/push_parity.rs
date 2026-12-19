@@ -39,13 +39,13 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     // the develop branch layout (the registry's coordinator, 463 D3): the main checkout, the common directory's parent - never
     // "the directory above .clones/"
-    let coordinator = l7r_shared::builder_pool::Tree {
+    let coordinator = l7r_base::builder_pool::Tree {
         tree: fx.dir.path().join("coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
+    l7r_base::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
     let said = fx.land.unrelated_history().unwrap();
     has(&said, &remake);
     assert!(!said.contains(".clones/"), "{said}");
@@ -172,7 +172,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
     let other = line("o1", "glyph-check", "the well glyph of pool/a.svg");
     let start = "{\"feature\": \"449-x\", \"task\": \"T1\", \"utc\": \"2026-11-27T01:00:00Z\"}\n";
     put(&root, ".git/task-starts.jsonl", start);
-    let heading = l7r_shared::ledger::MEASURED_HEADING;
+    let heading = l7r_records::ledger::MEASURED_HEADING;
     put(
         &root,
         "docs/records/review-ledger.md",

@@ -132,7 +132,7 @@ theirs() { awk -F'\t' -v o="$dir/others" 'FILENAME == o { p[$1] = $2; next } $0 
 # another task's red, not this one's. A failed coverage run's marker (`<crate> - lines no test reaches: 0`) names a crate, not a file,
 # and is not read: its cause is the tail printed before it, as a 2026-11-21 12:47Z run's mode_a, its build broken on another task's
 # tree.rs, kept BLOCKED. check-file-scale's files past the line bar are read too (470 T02: 451 T110's closing run 2, 2026-11-21, RED
-# on '1147 lines (+147)  rust/guard/shared/src/tree.rs', a file it listed as T83's, said nowhere): its row and its one line a file, as
+# on '1147 lines (+147)  rust/guard/shared/records/src/tree.rs', a file it listed as T83's, said nowhere): its row and its one line a file, as
 # "s". A step's header (`== static: <step> ==`) ends an APART crate's block as a rust-checks line does: a step after it is counted
 blocked() {
   local named hit what why

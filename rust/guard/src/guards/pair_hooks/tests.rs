@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // The fake tools: the gate binary's `plan decided` and `reviews` (the checkpoint, the prerequisites and the owed lookup, feature
 // 449 T89) as one `bash` script, each answering from the clone's `.git/<file>` - the arguments after `reviews <tool>` are the
@@ -36,14 +36,14 @@ const TOOLS: [(&str, &str); 2] = [
 ];
 
 struct Fixture {
-    clone: crate::shared::tempdir::TempDir,
+    clone: l7r_base::tempdir::TempDir,
     input: Value,
 }
 
 impl Fixture {
     fn new(tag: &str, tool: &str, tool_input: &Value) -> Self {
-        crate::shared::log::quiet();
-        let clone = crate::shared::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
+        l7r_base::log::quiet();
+        let clone = l7r_base::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
         std::fs::create_dir_all(clone.join(".git")).unwrap();
         for (path, body) in TOOLS {
             let p = clone.join(path);
@@ -467,7 +467,7 @@ fn a_turn_may_not_end_with_a_dropped_dispatch() {
 
 #[test]
 fn the_clone_is_the_sessions_else_the_cwds_tree() {
-    let d = crate::shared::tempdir::TempDir::new("guard-pair-root");
+    let d = l7r_base::tempdir::TempDir::new("guard-pair-root");
     std::fs::create_dir_all(d.join(".clones/.session-clones")).unwrap();
     std::fs::create_dir_all(d.join(".clones/mine/.git")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
@@ -509,7 +509,7 @@ fn the_clone_is_the_sessions_else_the_cwds_tree() {
 // main checkout is main's tree whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
 #[test]
 fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
-    let d = crate::shared::tempdir::TempDir::new("guard-pair-layout");
+    let d = l7r_base::tempdir::TempDir::new("guard-pair-layout");
     let root = std::fs::canonicalize(d.path()).unwrap();
     let main = root.join("diagram");
     let common = main.join(".git");
@@ -527,13 +527,13 @@ fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_
     none.main_seam = Some(main.to_string_lossy().into_owned());
     // before step 8 writes the coordinator's entry, today's rule: no `.clones/`, not main's tree
     assert_eq!(find_root(&none, &main), Some((main.clone(), false)));
-    let entry = crate::shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
     assert_eq!(
         find_root(&none, &tree.join("rust")),

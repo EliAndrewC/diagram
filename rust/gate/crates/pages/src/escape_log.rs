@@ -5,18 +5,18 @@
 //
 // WHY. The write cap on a page session (`WRITE_CAP_OK`, the runner) and the key cap on `make reserve` (`KEY_CAP_OK`) are refused outside
 // a hook, and the guard doctrine asks that every escape state a reason of two words or more and be counted by `make audit`. So the
-// reason is held to the floor every hook uses (the guard's `shared::escape::enough`, which `l7r-gate escape reason-ok` serves the shell),
+// reason is held to the floor every hook uses (the guard's `l7r_base::escape::enough`, which `l7r-gate escape reason-ok` serves the shell),
 // and the entry is written in `~/.claude/guard-log/`'s own format, one file per entry, renamed into place by the guard's one writer of
-// that file (`shared::log::place`). The entry's text is Python's `json.dumps(entry, indent=2)`, every non-ASCII character escaped, as
+// that file (`l7r_base::log::place`). The entry's text is Python's `json.dumps(entry, indent=2)`, every non-ASCII character escaped, as
 // the Python wrote it and `make audit` reads it.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_shared::escape::enough;
-use l7r_shared::log::civil;
-use l7r_shared::py_text::strip;
-use l7r_shared::pyjson::dumps;
+use l7r_base::escape::enough;
+use l7r_base::log::civil;
+use l7r_base::py_text::strip;
+use l7r_base::pyjson::dumps;
 use serde_json::{json, Value};
 
 // What the process reads of its environment for one escape, handed in so a test runs without touching the process's own.
@@ -114,11 +114,11 @@ fn log_at(
         .unwrap_or_else(|| "unknown".to_owned());
     let entry = json!({
         "utc": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"), "guard": guard, "event": event, "rule": rule,
-        "session": sid, "session_name": l7r_shared::speckit::py_name(&env.cwd), "cwd": env.cwd.to_string_lossy(), "tool": "",
+        "session": sid, "session_name": l7r_records::speckit::py_name(&env.cwd), "cwd": env.cwd.to_string_lossy(), "tool": "",
         "transcript": "", "detail": detail.chars().take(200).collect::<String>(), "command": env.command,
         "context": context.cloned().unwrap_or(Value::Null),
     });
-    let _ = l7r_shared::log::place(&log_dir(env), &dumps(&entry, Some(2), true), now);
+    let _ = l7r_base::log::place(&log_dir(env), &dumps(&entry, Some(2), true), now);
 }
 
 #[cfg(test)]

@@ -12,11 +12,11 @@ last-audited: 2026-11-30
 cadence-days: 7
 covers: rust/gate/crates/measure_time/src/measure/sampler/adjust.rs
 covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/slots.rs
-covers: rust/guard/shared/src/builder_auto.rs
-covers: rust/guard/shared/src/pids.rs
+covers: rust/guard/shared/lane/src/builder_auto.rs
+covers: rust/guard/shared/base/src/pids.rs
 covers: rust/gate/crates/task/src/builder_tree/pids.rs
-covers: rust/guard/shared/src/memuse.rs
-covers: rust/guard/shared/src/mem_limit.rs
+covers: rust/guard/shared/base/src/memuse.rs
+covers: rust/guard/shared/base/src/mem_limit.rs
 covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/limit.rs
 covers: HEADROOM_MIB
 covers: MEM_UP_S
@@ -79,7 +79,7 @@ use show it.
 max=317): five hook suites failed to fork and an unbounded backup push then deadlocked the correctness tier for 77 minutes, and no
 sample said what filled it (346 at rest at 19:10Z; 463 T069's suites alone peak at about 450 tasks, an 8-way fan-out of its 21
 suites at 497). Each sample now carries `pids` (`current`, `max`) and `pid_top`, the five command names holding the most threads
-(a task is a thread), from `l7r_shared::pids`. DOWN one at once while `pids.current` is past `DOWN_FRAC`, 0.5 of `pids.max`
+(a task is a thread), from `l7r_base::pids`. DOWN one at once while `pids.current` is past `DOWN_FRAC`, 0.5 of `pids.max`
 (1,024: two builders' fan-outs of room, a GUESS); an UP also needs it under that line for `PIDS_UP_S`, ten minutes. Past
 `REFUSE_FRAC`, 0.75 (1,536: one more builder's fan-out of about 500 before the limit, a GUESS), `make builder-tree` hands no NEW
 tree out (`builder_tree/pids.rs`; a tree the task already holds comes back), naming the top names - the floor the stepped count
@@ -91,7 +91,7 @@ took the containers to 9.3 GB in use against the 10 GB cap and memguard killed t
 set the builders to three by hand. The step down above (the shared room under a compile's peak plus margin) moves one builder in
 ten minutes and only while the sampler reads the slice; the handout read nothing of memory. `make builder-tree` now hands no NEW
 tree out while the memory in use - anon + kernel (never `memory.current`: the same night the session misread 10 GB of mostly page
-cache as pressure) - is past `l7r_shared::memuse::REFUSE_FRAC`, 0.6 of its cap (6.0 GiB of 10: a wide compile's 2.54 GiB peak
+cache as pressure) - is past `l7r_base::memuse::REFUSE_FRAC`, 0.6 of its cap (6.0 GiB of 10: a wide compile's 2.54 GiB peak
 and the 0.5 GiB margin still land under the 9.3 GB of the kill, a GUESS; this container's anon read 2 to 4 GB with the gate quiet
 and peaked at 6.95 GB with four to five builders compiling, so a handout waits out a compile peak and goes ahead between them).
 470 T69 moved it to 0.7 (5.19 GiB with both runners idle): after 470 T48 no sample passed 7.82 GiB, and from every reading up to
@@ -111,7 +111,7 @@ and 7 memguard kills on 12-16 with the line refusing, are `docs/records/measurem
 replacements land: compiles bounded in rustc by the slots (477 T628), then the builder count by non-compile memory and this
 reading retired (477 T631).
 
-**What reads it.** `l7r_shared::builder_queue::builders` - the count `make builder-next`, the pool-idle Stop guard and a
+**What reads it.** `l7r_queue::builder_queue::builders` - the count `make builder-next`, the pool-idle Stop guard and a
 handout keep filled - takes the recorded count lowered to the stepped one, `L7R_BUILDERS` still over both. NOT the pool's cap nor
 the trees the cache sweep keeps warm (`builder_pool::cap`, `builder_queue::recorded`): a step is a builder fewer for a while, and
 a tree's warm cache (7 to 13 GB, its first cold checks 166 to 198 s) is not thrown away for it.
@@ -147,7 +147,7 @@ lowered limit for an hour with builds waiting on a slot (too large); either reop
 with `"why":"memory-limit"` and each sample's `limit`.
 
 **The memory line's reserve and its step down (470 T38, T41).** The handout's memory line reserves `RESERVE_BYTES` (0.97e9, 0.90 GiB,
-`rust/guard/shared/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
+`rust/guard/shared/base/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
 (`docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
 runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
 2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has

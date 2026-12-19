@@ -151,7 +151,7 @@ pub(in crate::run) fn step(
         short(d)
     );
     // 468 T129: a fast-forward of filings owes the session nothing
-    let info = l7r_shared::lane_wake::INFO;
+    let info = l7r_lane::lane_wake::INFO;
     l.append("owed", &json!({"batch": id, "line": owed, info: true}))?;
     Ok(true)
 }

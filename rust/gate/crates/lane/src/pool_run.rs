@@ -25,10 +25,10 @@ pub fn after_verb(verb: &str, mut done: Reply, cwd: &Path, exe: &Path) -> Reply 
     let Ok(Some(common)) = crate::git::common_dir(cwd) else {
         return done;
     };
-    let serves = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(&common));
+    let serves = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(&common));
     if !(serves
-        && l7r_shared::tiers::run_dispatches(&common)
-        && l7r_shared::pool_hold::run::read(&common).is_some())
+        && l7r_lane::tiers::run_dispatches(&common)
+        && l7r_lane::pool_hold::run::read(&common).is_some())
     {
         return done;
     }

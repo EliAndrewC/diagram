@@ -90,7 +90,7 @@
 // machine's one pool of compiler tokens through a jobserver fifo of its own, so a lone build takes every token and the rustc at
 // once are the pool's count however many slots are held; the slots bound the cargo calls alone.
 //
-// A LOWERED MEMORY LIMIT (489 T76, `l7r_shared::mem_limit`): a run's wide slots are counted at each look against the live limit, so
+// A LOWERED MEMORY LIMIT (489 T76, `l7r_base::mem_limit`): a run's wide slots are counted at each look against the live limit, so
 // where the GM lowers it under what two wide builds need (8.91 GiB) the next take finds one, and no room slot; a build in flight keeps
 // its place. The token pool is cut the same way (`slot/pool.rs`). `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
 //
@@ -137,7 +137,7 @@ pub(super) const USE: &str = "slot-small";
 // (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
 // unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
 // and a fourth are the room slots (`slot/room.rs`, the trials of 472 T11 and 489 T74), never this count's.
-pub(super) const DEFAULT: usize = l7r_shared::mem_limit::WIDE;
+pub(super) const DEFAULT: usize = l7r_base::mem_limit::WIDE;
 // PROCESS: GUESS
 // THE LANE'S WIDTH (a knob for RN-208's reviewer: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two, by the
 // module's figures (489 T57). What would move it (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two
@@ -228,8 +228,8 @@ impl Slots {
     // The counted slots a take may use at this look: the count, or fewer under a lowered memory limit.
     fn counted(&self) -> usize {
         self.cgroup.as_ref().map_or(self.count, |cg| {
-            let limit = l7r_shared::mem_limit::live(cg, &self.dir, SystemTime::now());
-            l7r_shared::mem_limit::wide(limit, self.count)
+            let limit = l7r_base::mem_limit::live(cg, &self.dir, SystemTime::now());
+            l7r_base::mem_limit::wide(limit, self.count)
         })
     }
 
@@ -342,7 +342,7 @@ pub(super) enum Try {
     Broken(String),
 }
 
-// `flock -n` on the open file, through the program as `l7r_shared::tool::flock` asks it, a program that cannot start told apart from
+// `flock -n` on the open file, through the program as `l7r_base::tool::flock` asks it, a program that cannot start told apart from
 // a slot that is held: the first is a machine with no slots, the second a wait.
 pub(super) fn try_lock(flock: &str, file: &File) -> Try {
     try_lock_as(flock, file, "-x")

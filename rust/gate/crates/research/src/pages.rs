@@ -2,16 +2,16 @@
 // under `ask:449-phase4-slices`): `<mirror>/.specify/page-cache/<h2>/<h>/`, `<h>` the SHA-256 of the normalized URL, holding the page's
 // visible text as fetched (`text.txt`), its saved form in parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`; [`CachedPages`],
 // which asks the cache first, stores what it fetches, and reads the archive behind a page that cannot be read (feature 376). The ledger
-// half is the guard's `shared::consulted`. `sources.py`'s cache half left with its last importers, `uncited.py` and `uncited_imports.py`
+// half is the guard's `l7r_records::consulted`. `sources.py`'s cache half left with its last importers, `uncited.py` and `uncited_imports.py`
 // (feature 449 T147, S3b), so this is the cache's one implementation.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::consulted::{self, norm};
-use l7r_shared::py_text::{strip, SPACE_CLASS};
-use l7r_shared::pyjson::{dumps, loads, py_str, truthy};
+use l7r_base::py_text::{strip, SPACE_CLASS};
+use l7r_base::pyjson::{dumps, loads, py_str, truthy};
+use l7r_records::consulted::{self, norm};
 use serde_json::{json, Map, Value};
 
 use crate::verbatim::fetch::{Got, Pages};
@@ -45,7 +45,7 @@ pub fn bot_check(text: &str) -> bool {
     text.chars().count() <= BOT_CHECK_MAX && BOT_CHECK.is_match(text).unwrap_or(false)
 }
 
-fn fault(f: l7r_shared::blocked::Fault) -> Error {
+fn fault(f: l7r_base::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
@@ -119,7 +119,7 @@ pub fn parts(text: &str, size: usize) -> Vec<String> {
 // `entry_dir`: where a URL's page is kept.
 #[must_use]
 pub fn entry_dir(home: &Path, url: &str) -> PathBuf {
-    let h = l7r_shared::sha256::hex(norm(url).as_bytes());
+    let h = l7r_base::sha256::hex(norm(url).as_bytes());
     home.join(CACHE).join(&h[..2]).join(h)
 }
 
@@ -184,7 +184,7 @@ pub fn cached(home: &Path, url: &str, max_age_days: f64, exact: bool) -> Result<
     let stamp = fetched
         .as_str()
         .ok_or_else(|| Error::new("TypeError", "fromisoformat: argument must be str"))?;
-    let (at, zone) = l7r_shared::iso::moment(stamp)
+    let (at, zone) = l7r_base::iso::moment(stamp)
         .ok_or_else(|| Error::new("ValueError", format!("Invalid isoformat string: '{stamp}'")))?;
     let zone = zone.ok_or_else(|| {
         Error::new(
@@ -309,7 +309,7 @@ pub fn refresh_wanted() -> bool {
 // `archived_text`: (the readable text of the archive's capture of `url`, its capture date), or None.
 #[must_use]
 pub fn archived_text(url: &str, manifest_root: &Path, store: &Path) -> Option<(String, String)> {
-    let uid = l7r_shared::cited_url::url_id(url);
+    let uid = l7r_base::cited_url::url_id(url);
     let row = std::fs::read(
         manifest_root
             .join("research/archive")
@@ -386,11 +386,11 @@ impl CachedPages {
     // # Errors
     // The blocked list or the cache unreadable, a store that failed, or a URL `urlsplit` refuses.
     pub fn get(&mut self, url: &str) -> Result<Got> {
-        let rules = l7r_shared::blocked::domains(&self.record_dir).map_err(fault)?;
-        if let Some(rule) = l7r_shared::blocked::blocked(url, &rules) {
+        let rules = l7r_base::blocked::domains(&self.record_dir).map_err(fault)?;
+        if let Some(rule) = l7r_base::blocked::blocked(url, &rules) {
             let mut got = Got::state(
                 "UNFETCHABLE",
-                &l7r_shared::blocked::refusal(url, rule, "a fetch"),
+                &l7r_base::blocked::refusal(url, rule, "a fetch"),
             );
             got.blocked = true;
             return Ok(got);

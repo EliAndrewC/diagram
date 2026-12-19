@@ -8,9 +8,9 @@
 use std::collections::HashSet;
 use std::fmt::Write as _;
 
-use l7r_shared::checks::reply::factual;
-use l7r_shared::env::Rooted;
-use l7r_shared::escape::enough;
+use l7r_base::env::Rooted;
+use l7r_base::escape::enough;
+use l7r_records::checks::reply::factual;
 use serde_json::json;
 
 use super::Block;

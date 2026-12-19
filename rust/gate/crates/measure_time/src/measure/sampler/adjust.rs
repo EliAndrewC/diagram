@@ -1,7 +1,7 @@
 // THE BUILDER COUNT ADJUSTS ITSELF (feature 461 T231; the GM 2026-11-30, on contention between containers; on 2026-11-30 the
 // session stepped from four builders to three by hand when the GM's other container ran). After each sample the sampler asks
 // [`decide`] over the samples of the last [`HOST_UP_S`], and a step is written to the stepped count the queue's count reads
-// (`l7r_shared::builder_auto`), a `knob` line of the lane's log (`knob` `builders-auto`, `from`, `to`, `why`, `who` the sampler,
+// (`l7r_lane::builder_auto`), a `knob` line of the lane's log (`knob` `builders-auto`, `from`, `to`, `why`, `who` the sampler,
 // and its `figures`, as `make builders-set`'s line is written) and a line of `sampler.log`.
 //
 // - DOWN ONE while another container is busy - any `others` entry's CPU over [`OTHER_CPU_CORES`]; its io full avg60 is only
@@ -32,7 +32,7 @@
 //   a further one each gap while the memory in use is over the limit less 3 GiB. The first is given back once the limit is whole
 //   again, a further one once use has stayed under that margin for [`MEM_UP_S`]. At the whole limit T631's rule above stands.
 // - DOWN ONE, too, at once, while the container's process slots (463 T108; the sample's `pids`) are past
-//   `l7r_shared::pids::DOWN_FRAC` of `pids.max`: at 2026-12-01 17:24Z they reached the 2,048 limit, five hook suites failed to
+//   `l7r_base::pids::DOWN_FRAC` of `pids.max`: at 2026-12-01 17:24Z they reached the 2,048 limit, five hook suites failed to
 //   fork and the correctness tier deadlocked for 77 minutes. Unread or unlimited is no reading, never short.
 // - UP ONE once no other container has been busy for [`QUIET_S`], the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
 //   [`HOST_UP_S`], the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over) and the process
@@ -62,10 +62,10 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_shared::builder_auto;
-use l7r_shared::mem_limit;
-use l7r_shared::memuse::gib;
-use l7r_shared::pids::{self, Slots};
+use l7r_base::mem_limit;
+use l7r_base::memuse::gib;
+use l7r_base::pids::{self, Slots};
+use l7r_lane::builder_auto;
 
 // Another container's CPU, cores, past which it is busy. GUESS (461 T231's line): a build uses many cores, a session at rest a
 // fraction of one.
@@ -97,7 +97,7 @@ pub const SLOT_DOWN_S: u64 = 600;
 // The seconds the reading must stay under [`SLOT_LINE`] before a step up. GUESS (461 T244's line, as the down's).
 pub const SLOT_UP_S: u64 = 600;
 
-// The seconds the process slots must stay at or under `l7r_shared::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS (463
+// The seconds the process slots must stay at or under `l7r_base::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS (463
 // T108, as the shared cap's room's was, 461 T257): a check run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
 // PROCESS: GUESS
@@ -134,7 +134,7 @@ impl Seen {
         })
     }
 
-    // Whether the process slots are past `l7r_shared::pids::DOWN_FRAC` of their limit (unread: never).
+    // Whether the process slots are past `l7r_base::pids::DOWN_FRAC` of their limit (unread: never).
     fn pids_short(&self) -> bool {
         self.slots().is_some_and(|s| s.over(pids::DOWN_FRAC))
     }
@@ -370,8 +370,8 @@ impl Deciding {
     #[must_use]
     pub fn of(common: &Path) -> Self {
         Self {
-            slot: !l7r_shared::tiers::slot_wait_report_only(common),
-            host: !l7r_shared::tiers::host_io_report_only(common),
+            slot: !l7r_lane::tiers::slot_wait_report_only(common),
+            host: !l7r_lane::tiers::host_io_report_only(common),
         }
     }
 }
@@ -592,7 +592,7 @@ impl Adjuster {
             )]
             let when = row["utc"]
                 .as_str()
-                .and_then(l7r_shared::iso::parse)
+                .and_then(l7r_base::iso::parse)
                 .map(|t| t as u64);
             if when.is_some_and(|t| t < at) {
                 // whatever its age: a limit changed while no sampler ran is said by the next (489 T76)
@@ -712,7 +712,7 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
         "who": "the sampler (461 T231)", "ceiling": ceiling, "figures": figures});
-    let logged = l7r_shared::lane_log::write::append(common, &utc, "knob", &line)
+    let logged = l7r_lane::lane_log::write::append(common, &utc, "knob", &line)
         .err()
         .map_or_else(String::new, |e| format!(" (the lane's log: {e})"));
     format!(

@@ -1,8 +1,8 @@
 // 489 T06: make's task arguments read through the task map at each command's places, and left alone where none moved.
 
 use super::resolved;
-use l7r_shared::speckit::moved::MAP;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_records::speckit::moved::MAP;
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()

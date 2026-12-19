@@ -40,7 +40,7 @@ fn a_command_is_named_by_its_targets_or_its_program() {
     assert_eq!(command_key("   "), "?");
 }
 
-// 467 T03: a command is named by the targets it RUNS (`shared::make::invoked`): of the sessions' transcripts to 2026-12-01, 17,992
+// 467 T03: a command is named by the targets it RUNS (`l7r_base::make::invoked`): of the sessions' transcripts to 2026-12-01, 17,992
 // commands with make in them were named otherwise - a heredoc's or a quoted string's `make x` as a target, `make -C dir done` by `dir`.
 #[test]
 fn a_command_is_named_by_the_targets_it_runs() {

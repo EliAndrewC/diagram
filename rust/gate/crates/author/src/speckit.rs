@@ -9,8 +9,8 @@
 use std::cmp::Ordering;
 use std::path::Path;
 
+use l7r_base::pyjson::{py_str, truthy};
 use l7r_gate_core::Reply;
-use l7r_shared::pyjson::{py_str, truthy};
 use serde_json::Value;
 
 use crate::reply;

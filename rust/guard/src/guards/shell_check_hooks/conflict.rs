@@ -14,8 +14,8 @@
 // `tree::fed_by` gives each command every command whose output its pipe carries.
 // GUARD_EDIT_OK: 477 T549 - adding a rule, a merge, cherry-pick or revert piped into head, tail or grep
 
-use crate::shared::spelled::{command_at, name_of, names};
-use crate::shared::tree::fed_by;
+use l7r_base::spelled::{command_at, name_of, names};
+use l7r_records::tree::fed_by;
 
 // The git commands that can stop on a conflict.
 const VERBS: [&str; 3] = ["merge", "cherry-pick", "revert"];

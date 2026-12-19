@@ -8,11 +8,11 @@ use serde_json::json;
 
 use super::{cli, decide, judge, last_line, last_type, report, scan, Limits};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
-fn dir(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-stall-{tag}"));
+fn dir(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-stall-{tag}"));
     let d = root.join("sess/subagents");
     std::fs::create_dir_all(&d).unwrap();
     root.hold(d)
@@ -151,8 +151,8 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&["pending", at])).stdout, "w\n");
     assert_eq!(cli(&args(&["ack", "/proc/nope/x", "i"])).code, 1);
     // the test thread's own environment (feature 451 T32), not the process's
-    crate::shared::env::set("AGENT_WATCH_TICKS", "2");
-    crate::shared::env::set("AGENT_TICK_S", "0");
+    l7r_base::env::set("AGENT_WATCH_TICKS", "2");
+    l7r_base::env::set("AGENT_TICK_S", "0");
     assert_eq!(cli(&args(&["watch", at])).code, 0);
     assert_eq!(cli(&args(&["ack", at])).code, 2);
     assert_eq!(cli(&args(&[])).code, 2);

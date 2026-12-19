@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::speckit::archive::{plan_parts, MD_BOUND};
+use l7r_records::speckit::archive::{plan_parts, MD_BOUND};
 
 use super::super::super::branches::STAGING;
 use super::super::file;
@@ -123,7 +123,7 @@ fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
 // takes (the tick's archive step, which rolls the open tasks), the clone's commit keeping it whole, its boxes read back whole.
 #[test]
 fn a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit() {
-    use l7r_shared::speckit::archive::tasks_parts;
+    use l7r_records::speckit::archive::tasks_parts;
     let w = with_a_foreign_draft("file-staged-tasks-roll");
     put(&w.root, TASKS_MD, &long_tasks_of(2..=6));
     put(&w.root, PLAN_MD, "# Plan\n");
@@ -202,7 +202,7 @@ fn backfill_of(n: usize) -> String {
 // code: filed whole, no line.
 #[test]
 fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
-    use l7r_shared::speckit::archive::backfill_parts;
+    use l7r_records::speckit::archive::backfill_parts;
     let w = with_a_foreign_draft("file-staged-backfill-roll");
     put(&w.root, BACKFILL_MD, &backfill_of(3));
     let spec = "specs/413-money-tooltip-on-the-record/spec.md";

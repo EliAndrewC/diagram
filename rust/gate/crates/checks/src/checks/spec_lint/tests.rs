@@ -14,7 +14,7 @@ fn feature(
     spec: &str,
     tasks: Option<&str>,
     research: Option<&str>,
-) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let root = scratch("spec-lint-test");
     let dir = root.join("specs/999-a-feature");
     std::fs::create_dir_all(&dir).unwrap();
@@ -276,7 +276,7 @@ fn check_7_a_task_id_taken_twice() {
         .iter()
         .any(|b| b.contains("tasks-done.md:1: cites FR-404")));
     // 451 T537: split into parts, each part is linted as tasks-done.md was, and an id filed again is taken there too
-    l7r_shared::speckit::archive::fold(&dir, true).unwrap();
+    l7r_records::speckit::archive::fold(&dir, true).unwrap();
     std::fs::write(
         dir.join("tasks.md"),
         "- [ ] T93 a figure\n      research: rendering\n- [ ] T95 again\n",
@@ -548,7 +548,7 @@ fn a_lint_reads_each_file_once_flat_and_split() {
     .unwrap();
     for split in [false, true] {
         if split {
-            l7r_shared::speckit::archive::fold(&dir, true).unwrap();
+            l7r_records::speckit::archive::fold(&dir, true).unwrap();
             assert!(dir.join("archive").is_dir());
         }
         super::reads();
@@ -725,8 +725,8 @@ fn check_8_an_archive_index_entry_with_no_file() {
 fn check_9_a_task_s_plan_section_standing_twice() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
     assert_eq!(super::check_plan_twice(&dir), Vec::<String>::new());
-    let mark = l7r_shared::speckit::archive::plan_parts::MARK;
-    let end = l7r_shared::speckit::archive::plan_parts::END;
+    let mark = l7r_records::speckit::archive::plan_parts::MARK;
+    let end = l7r_records::speckit::archive::plan_parts::END;
     put(
         &dir,
         "plan.md",
@@ -761,7 +761,7 @@ fn check_9_a_task_s_plan_section_standing_twice() {
         "plan/02-t2.md:2: task T4's plan section stands twice, first at plan/01-t1-to-t2.md:16";
     assert!(got[0].contains(want), "{got:?}");
     assert!(got[1].contains("plan/02-t2.md:6: task T1's"), "{got:?}");
-    let stub = l7r_shared::plan_text::STUB_TITLE;
+    let stub = l7r_base::plan_text::STUB_TITLE;
     put(&dir, "plan.md", &format!("# Plan\n\n### T7 (a)\n\n### T8 (b)\n\n### T7 part C (late)\n\n### T7 {stub}\n\n### T6 {stub}\n\n### T8 the part of the map\n\n### T6 (written)\n"));
     let got = super::check_plan_twice(&dir);
     assert_eq!(got.len(), 2, "{got:?}");
@@ -778,8 +778,8 @@ fn check_9_a_task_s_plan_section_standing_twice() {
 #[test]
 fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
-    let mark = l7r_shared::speckit::archive::plan_parts::MARK;
-    let end = l7r_shared::speckit::archive::plan_parts::END;
+    let mark = l7r_records::speckit::archive::plan_parts::MARK;
+    let end = l7r_records::speckit::archive::plan_parts::END;
     put(
         &dir,
         "plan.md",

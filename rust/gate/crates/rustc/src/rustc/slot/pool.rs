@@ -48,7 +48,7 @@ pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
 // THE COUNT (UNRESEARCHED, a knob for RN-205's reviewer): eight, the task line's start. 477 T621's fit (3.83 GiB base, 0.235 GiB a
 // rustc) puts 8 at 5.7 GiB, under the 9 rustc its samples bore (p99 7.94 GiB) and memguard's kill at about 9.3; T664's per-crate
 // peaks, unmeasured, judge it.
-pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_shared::mem_limit::TOKENS;
+pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_base::mem_limit::TOKENS;
 // How many of them only a run marked critical takes.
 pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
 // PROCESS: GUESS
@@ -120,7 +120,7 @@ impl Pool {
     // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit (489 T76), never none. A token
     // held past the lowered count is kept until its rustc ends.
     fn range(&self) -> std::ops::Range<usize> {
-        use l7r_shared::mem_limit;
+        use l7r_base::mem_limit;
         let count = self.cgroup.as_ref().map_or(self.count, |cg| {
             let limit = mem_limit::live(cg, &self.dir, std::time::SystemTime::now());
             mem_limit::tokens(limit, self.count)

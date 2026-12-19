@@ -4,9 +4,9 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::write_executable;
-use l7r_shared::builder_pool;
 
 use super::{run, Env};
 
@@ -396,7 +396,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     let first = run(&words(&["take", "T09", "9001"]), &root, &e);
     put(&root, "specs/9001-x/tasks-done.md", "- [X] T08 archived\n");
     // 451 T537: the archive split into parts, T08 is read there
-    l7r_shared::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
+    l7r_records::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.code, 0, "{}", again.stderr);
@@ -434,7 +434,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
 }
 
 // The fixture's clone with a gate wrapper too, which notes its words in `<tree>.prewarm` beside the tree it runs from.
-pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+pub(super) fn warm_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let (dir, root) = layout_world(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     write_executable(
@@ -945,7 +945,7 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
     );
     assert_eq!(said.code, 2);
     assert!(super::NoPool::NotARepo.refusal("task-add").is_none());
-    let dir = l7r_shared::tempdir::TempDir::new("builder-tree-no-repo");
+    let dir = l7r_base::tempdir::TempDir::new("builder-tree-no-repo");
     let none = super::pool(dir.path()).err().unwrap();
     assert_eq!(none.to_string(), "not in a git repository");
     // a start's own error reads as one that did not start

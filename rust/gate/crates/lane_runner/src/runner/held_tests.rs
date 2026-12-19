@@ -60,7 +60,7 @@ fn held_until_landed(common: &Path, held: &[(&str, Value)], state: &BatchState) 
 #[test]
 fn a_batch_awaiting_its_tier_review_keeps_the_runner_until_it_closes() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-held-review");
-    let owed = json!({"batch": "lane-5", "line": "waits", l7r_shared::lane_log::REVIEW_FIELD: "/r/lane-5.md"});
+    let owed = json!({"batch": "lane-5", "line": "waits", l7r_lane::lane_log::REVIEW_FIELD: "/r/lane-5.md"});
     let (stopped, steps) = held_until_landed(dir.path(), &[("owed", owed)], &BatchState::Reviewing);
     // held to the tick that landed it (t = 1050), idle 30 s after the tick before it: 1070, not 1030
     assert!((stopped - 1070.0).abs() < 1e-9, "stopped at {stopped}");

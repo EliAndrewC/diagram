@@ -2,7 +2,7 @@
 // order, its tasks as a status line says them, and each task as the landing's `T=` is given it.
 //
 // A TASK IS ITS OWN FEATURE'S (464 T129): a repair spanning features is handed in under its first change's feature, the other's
-// task named `<feature>:<task>` (464 T111, `l7r_shared::lane_log::own`) - so the landing's features ([`landing`]), its status line
+// task named `<feature>:<task>` (464 T111, `l7r_base::names::own`) - so the landing's features ([`landing`]), its status line
 // ([`named`]) and its `T=` ([`tokens`]) read each task under its own feature, never `462:464:T82` or 464's T82 in 462's tasks.md.
 // [`features`] stays the hand-ins' own: a repair entry is filed under the feature its change was handed in under (T111's rule).
 //

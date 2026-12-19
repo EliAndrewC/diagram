@@ -18,10 +18,10 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
         return all;
     }
     // kept by a done ref or a task branch (463 T156), a read that failed none as before
-    let refs = l7r_shared::task_refs::commits(common).unwrap_or_default();
+    let refs = l7r_lane::task_refs::commits(common).unwrap_or_default();
     // `origin/main` not yet asked: a hand-in it holds reads as waiting here, and is dropped below (the Stop rule's assembly, 461 T63)
     let lane = log::read(common);
-    let waiting = l7r_shared::lane_log::waiting_unasked(&all, &refs, &lane);
+    let waiting = l7r_lane::lane_log::waiting_unasked(&all, &refs, &lane);
     if waiting.is_empty() {
         return waiting;
     }

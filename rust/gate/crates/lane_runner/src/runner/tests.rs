@@ -184,7 +184,7 @@ fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     let common = common_of(dir.path());
     let mut dead = std::process::Command::new("true").spawn().unwrap();
     dead.wait().unwrap();
-    let mut lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
+    let mut lock = l7r_base::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     let name = |lock: &mut std::fs::File, pid: u32| {
@@ -509,7 +509,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     let lines = log::read(&common).to_vec();
     assert_eq!(lines[0]["pid"], std::process::id());
     // held by another: the runner that lost the race ends at once, writing nothing
-    let lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
+    let lock = l7r_base::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     let quiet = work_cli(&common, &no_env);
@@ -593,9 +593,8 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
     let landing = ["T01".to_owned()];
     assert_eq!(on_hand_in(&landing, ok(), true, dir.path(), &exe), ok());
     // phase 1 (the base the clone's HEAD): the coordinator still lands by hand, so no runner is started
-    let phase = |knob| {
-        l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::builder_pool::hand_in_base(knob))
-    };
+    let phase =
+        |knob| l7r_lane::lane_wake::serves_hand_ins(&l7r_base::builder_pool::hand_in_base(knob));
     assert_eq!(
         on_hand_in(&hand_in, ok(), phase(Some("clone")), dir.path(), &exe),
         ok()
@@ -639,11 +638,7 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     git(root, &["checkout", "-q", "main"]);
     git(root, &["update-ref", "refs/l7r/done/461-T01", &sha]);
     let done = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01", "commit": sha, "handed_in": true});
-    std::fs::write(
-        common.join(l7r_shared::names::POOL_LOG),
-        format!("{done}\n"),
-    )
-    .unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
     log::append(
         &common,
         "t",
@@ -672,13 +667,13 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     // no lane's tree in the pool: the caller's binary
     assert_eq!(super::runner_exe(&common, mine), mine);
     let land = dir.path().join("repo-land");
-    let held_by_lane = l7r_shared::builder_pool::Tree {
+    let held_by_lane = l7r_base::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&common, &[held_by_lane]).unwrap();
+    l7r_base::builder_pool::write(&common, &[held_by_lane]).unwrap();
     // a lane's tree with no wrapper: still the caller's
     assert_eq!(super::runner_exe(&common, mine), mine);
     let script = land.join("scripts/gates/l7r-gate.sh");
@@ -717,7 +712,7 @@ fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor()
     drop(probe);
     assert!(!held(&common));
     drop(copy);
-    let lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
+    let lock = l7r_base::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     let copy = lock.try_clone().unwrap();
@@ -818,7 +813,7 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         ""
     );
     std::fs::create_dir_all(lock_path(&common).parent().unwrap()).unwrap();
-    let lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
+    let lock = l7r_base::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     std::fs::write(lock_path(&common), me.to_string()).unwrap();
@@ -908,11 +903,11 @@ fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
 #[test]
 fn a_group_kill_never_targets_init_or_every_process() {
     for pid in [0_u32, 1, u32::MAX] {
-        let sent = l7r_shared::signal::arg(super::group_target(pid));
+        let sent = l7r_base::signal::arg(super::group_target(pid));
         assert_eq!(sent, None, "{pid}");
     }
     assert_eq!(
-        l7r_shared::signal::arg(super::group_target(4242)),
+        l7r_base::signal::arg(super::group_target(4242)),
         Some(-4242)
     );
 }

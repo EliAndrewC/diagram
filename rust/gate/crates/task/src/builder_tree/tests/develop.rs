@@ -5,9 +5,9 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Started};
 use l7r_gate_core::ci::fixtures::{commit, git};
 use l7r_gate_core::write_executable;
-use l7r_shared::builder_pool::{self, Started};
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::{run, Env};
@@ -173,7 +173,7 @@ fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_wi
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
     // 470 T108: the refusal recorded over develop's and main's tips, which the pool-idle Stop reads
-    let kept = l7r_shared::base_refused::standing(&common_of(&root)).unwrap();
+    let kept = l7r_lane::base_refused::standing(&common_of(&root)).unwrap();
     assert_eq!(
         (kept.develop, kept.main),
         (

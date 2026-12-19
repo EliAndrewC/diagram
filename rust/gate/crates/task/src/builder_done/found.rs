@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
 
 use super::{dones, Done, Found, USAGE};
 use crate::builder_tree::{self, feature_key, refused, task_list};
@@ -45,7 +45,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         )));
     }
     let guard = guard.trim();
-    if !guard.is_empty() && !l7r_shared::escape::enough(guard) {
+    if !guard.is_empty() && !l7r_base::escape::enough(guard) {
         return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
     }
     let p = builder_tree::pool(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;

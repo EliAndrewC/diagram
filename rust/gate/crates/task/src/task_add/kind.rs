@@ -5,8 +5,8 @@
 // (`cli_wrote`), whose finding names the change it came from and rolls up to that change's kind. A form naming no kind, or one
 // given beside a title carrying its own tag, refused with nothing written.
 
+use l7r_base::py_text::strip;
 use l7r_gate_core::change_kind::{of, parse, tagged, FORM, OPEN};
-use l7r_shared::py_text::strip;
 
 use crate::tick::Env;
 use crate::{reply, Reply};

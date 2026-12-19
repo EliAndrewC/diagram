@@ -219,7 +219,7 @@ fn restarts_older_than_the_window_or_another_supervisor_s_are_not_counted() {
         line(RESTART, &json!({})),
     ];
     own[0]["utc"] = json!("2026-12-13T09:59:00Z");
-    let at = l7r_shared::iso::parse("2026-12-13T10:00:00Z").unwrap();
+    let at = l7r_base::iso::parse("2026-12-13T10:00:00Z").unwrap();
     assert_eq!(recent(&own, Which::Lane, at, 3600.0).len(), 1);
     assert_eq!(recent(&own, Which::Lane, at, 30.0).len(), 0);
     own[0]["utc"] = json!("not a time");
@@ -417,7 +417,7 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
 // (`poll::until`: every line covered whatever the timing, 477 T679)
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
     let mut got = None;
-    let _ = l7r_shared::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
+    let _ = l7r_base::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
         got = f();
         got.is_some()
     });
@@ -702,7 +702,7 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let dir = repo("supervise-cli-held");
     let common = dir.path().join(".git");
     let lock = lock_path(&common, Which::Lane);
-    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let none = |_: &str| None;
     let r = supervise_cli(
         Which::Lane,
@@ -712,7 +712,7 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     );
     assert_eq!(r.code, 1);
     // let go by `flock -u`, not the drop alone (461 T14's reason)
-    assert!(l7r_shared::tool::flock(&held, "-u"));
+    assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     let exe = dir.path().join("gone.sh");
     l7r_gate_core::write_executable(&exe, "#!/bin/sh\nexit 0\n");

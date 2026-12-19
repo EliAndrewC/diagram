@@ -14,7 +14,7 @@ cadence-days: 30
 covers: HEARTBEAT_S
 ---
 
-464 T160 (`rust/guard/shared/src/lane_wake/heartbeat.rs`, read by `rust/gate/crates/lane_watch/src/wake.rs` and
+464 T160 (`rust/guard/shared/lane/src/lane_wake/heartbeat.rs`, read by `rust/gate/crates/lane_watch/src/wake.rs` and
 `rust/guard/src/guards/pool_idle_hooks.rs`). HEARTBEAT_S (`LANE_HEARTBEAT_S`) = 60 minutes, a GUESS: the period of the hourly cron
 the coordinating session ran as a stopgap, which this replaces. When main moved is the later of `refs/remotes/origin/main`'s newest
 reflog entry and its tip's committer time; the lane has work where develop is ahead of origin/main, a batch is open or a hand-in

@@ -10,7 +10,7 @@
 //
 // - `dispatch` and `woke` (468 T78, `crate::dispatch`): at the `lane-dispatch` knob's `runner`, a batch's owed tier review or
 //   fix-up check dispatched by the runner itself - a headless `claude -p --agent tier-cycle` its hooks know by the environment
-//   marker `L7R_LANE_AGENT` (`l7r_shared::lane_wake::agent`) - its `owed` line written moved, no wake (`dispatch`, logged where the
+//   marker `L7R_LANE_AGENT` (`l7r_lane::lane_wake::agent`) - its `owed` line written moved, no wake (`dispatch`, logged where the
 //   line is written, the snapshot run's `review.rs`); and, swept here, such an agent ended with no reply recorded, its line written
 //   again unmoved (`woke`), the session's to dispatch as before.
 //
@@ -54,9 +54,9 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     made.extend(on_main(common, now));
     // 477 T515: a builder the runner started whose transcript stands silent past its bound - ended, and a fix-up builder so ended
     // started again on its repair (a run-list builder's task is briefed again by the run list's sweep, `dispatch::run::sweep`)
-    let env = |k: &str| l7r_shared::env::opt(k);
+    let env = |k: &str| l7r_base::env::opt(k);
     let home = PathBuf::from(env("HOME").unwrap_or_default());
-    let bound = l7r_shared::lane_wake::silent::bound(&env);
+    let bound = l7r_lane::lane_wake::silent::bound(&env);
     made.extend(crate::dispatch::silent::reap(
         common,
         now,
@@ -65,7 +65,7 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         bound,
     ));
     // 489 T08: validation switched off, no fix-up builder is started again - the landing tier dispatches nothing
-    if !l7r_shared::validation::off(common) {
+    if !l7r_lane::validation::off(common) {
         made.extend(crate::dispatch::silent::restart_fixups(
             common,
             &env,

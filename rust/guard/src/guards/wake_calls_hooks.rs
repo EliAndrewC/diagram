@@ -5,7 +5,7 @@
 // context: the cost is context size times calls per wake, and a routine wake's reads, brief and dispatch fit in one call.
 //
 // WHO: the coordinating session alone - a payload with no `agent_id`, in no session the lane's runner started (468 T81, its
-// environment marker, `shared::lane_wake::agent`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
+// environment marker, `l7r_lane::lane_wake::agent`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
 // whose builder pool holds a tree that is not the coordinator's own entry, as `coordinator_hooks` tells it. Everyone else passes
 // before the transcript is read.
 //
@@ -18,7 +18,7 @@
 //
 // THE NOTICE (`PreToolUse`): past the bar - `WAKE_CALLS_BAR`, a GUESS knob starting at 4 (the task line's) - on the FIRST tool call
 // of a turn only (a turn's parallel calls are one turn, so are told once), and on the first such turn of a wake only (468 T107, the
-// wake's time kept in the session's said-once record, `shared::once`), naming the count, the wake and the one-call batch. It
+// wake's time kept in the session's said-once record, `l7r_base::once`), naming the count, the wake and the one-call batch. It
 // GUARD_EDIT_OK: feature 468 T107 - the doc names the once-a-wake rule
 // never refuses: a long wake can be right (a GM's question that needs reading), and the count is what the reviewer reads.
 //
@@ -49,9 +49,9 @@ use crate::guards::escalation_hooks::backward;
 use crate::guards::escalation_hooks::promise::boundary;
 use crate::guards::event_log_hooks::append_row_with;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -203,18 +203,18 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
 fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
     // GUARD_EDIT_OK: feature 468 T81 - a session the lane's runner started (its environment marker) is not counted
     field(&event.input, "agent_id").is_empty()
-        && !crate::shared::lane_wake::agent::started()
+        && !l7r_lane::lane_wake::agent::started()
         && clone.is_some_and(|c| {
-            crate::shared::builder_pool::read_all(&common_of(c))
+            l7r_base::builder_pool::read_all(&common_of(c))
                 .iter()
                 .any(|t| !t.coordinator())
         })
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let root = crate::shared::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
-    judge(event, session, clone, &crate::shared::env::opt)
+    judge(event, session, clone, &l7r_base::env::opt)
 }
 
 // The notice's text.
@@ -291,11 +291,11 @@ pub(crate) fn judge(
         .and_then(|b| b.parse().ok())
         .unwrap_or(BAR);
     let w = read(path, field(&event.input, "tool_use_id"));
-    let said = crate::shared::once::file(&common_of(clone), &event.input);
+    let said = l7r_base::once::file(&common_of(clone), &event.input);
     // GUARD_EDIT_OK: feature 477 T353 - the GM's mid-turn message told once, below the bar too, ahead of the wake's count
     let mut answers = Vec::new();
     if !w.heard.is_empty()
-        && crate::shared::once::repeat(said.as_deref(), "gm-mid-turn", &w.heard, 0).is_none()
+        && l7r_base::once::repeat(said.as_deref(), "gm-mid-turn", &w.heard, 0).is_none()
     {
         log::fire(
             "wake-calls",
@@ -312,7 +312,7 @@ pub(crate) fn judge(
     }
     // GUARD_EDIT_OK: feature 468 T107 - the notice said once a wake (the GM 2026-12-03: "make each say a thing once until it
     // changes"): 50 notices in the coordinator's three hours to 2026-12-03 05:20Z, 8,465 bytes, over 10 wakes
-    if crate::shared::once::repeat(said.as_deref(), "wake-calls", &w.at, 0).is_some() {
+    if l7r_base::once::repeat(said.as_deref(), "wake-calls", &w.at, 0).is_some() {
         return answers;
     }
     let detail = format!("turn {} since the {} at {}", w.turns, w.kind, w.at);

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{answer, cli, coordinator_tree, stand_by, GATE_VAR, STANDBY_VAR};
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 // A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -86,7 +86,7 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     let (dir, coord, builder) = world("run");
     let gate = dir.path().join("gate.sh");
     stub(&gate);
-    crate::shared::env::set(GATE_VAR, &gate);
+    l7r_base::env::set(GATE_VAR, &gate);
     let said = cli(&start(&coord).to_string());
     assert_eq!(said.code, 2, "{said:?}");
     let canon = coord.canonicalize().unwrap();
@@ -95,18 +95,16 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     // a builder's session starts none
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
     // one runs already (its lock held past the stand-by's bound, 477 T569): none started
-    crate::shared::env::set(STANDBY_VAR, "0.2");
-    let lock = coord.join(".git").join(crate::shared::names::LANE_DIR);
-    let lock = lock.join(crate::shared::lane_wake::WATCHDOG_LOCK);
-    let held = crate::shared::tool::flock_within(&lock, 5.0)
-        .unwrap()
-        .unwrap();
+    l7r_base::env::set(STANDBY_VAR, "0.2");
+    let lock = coord.join(".git").join(l7r_base::names::LANE_DIR);
+    let lock = lock.join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
     drop(held);
     // a gate that cannot be run wakes nothing
-    crate::shared::env::set(GATE_VAR, dir.path().join("missing"));
+    l7r_base::env::set(GATE_VAR, dir.path().join("missing"));
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
-    crate::shared::env::unset(GATE_VAR);
+    l7r_base::env::unset(GATE_VAR);
     // no stand-in named: the tree's own gate, which this scratch tree lacks - nothing woken
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
 }
@@ -172,10 +170,10 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
     let (dir, coord, _builder) = world("stop");
     let gate = dir.path().join("gate.sh");
     stub(&gate);
-    crate::shared::env::set(GATE_VAR, &gate);
+    l7r_base::env::set(GATE_VAR, &gate);
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     let said = cli(&stop.to_string());
-    crate::shared::env::unset(GATE_VAR);
+    l7r_base::env::unset(GATE_VAR);
     assert_eq!(said.code, 2, "{said:?}");
     let woke = said.stderr.starts_with("watchdog: lane watchdog in ");
     assert!(woke, "{said:?}");
@@ -189,7 +187,7 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
 fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     let (_dir, coord, _builder) = world("standby");
     let common = coord.join(".git");
-    let lane = crate::shared::names::lane_dir(&common);
+    let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let log = lane.join("watchdog.jsonl");
     // no watchdog's line at all
@@ -201,10 +199,9 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     }
     // held past the bound: waited for, then left
     std::fs::write(&log, "{\"event\":\"wake\"}\n").unwrap();
-    let held =
-        crate::shared::tool::flock_within(&lane.join(crate::shared::lane_wake::WATCHDOG_LOCK), 5.0)
-            .unwrap()
-            .unwrap();
+    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
+        .unwrap()
+        .unwrap();
     let began = std::time::Instant::now();
     assert!(!stand_by(&common, 0.3));
     assert!(began.elapsed() >= std::time::Duration::from_millis(300));
@@ -223,11 +220,11 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     let (dir, coord, _builder) = world("held");
     let gate = dir.path().join("gate.sh");
     stub(&gate);
-    crate::shared::env::set(GATE_VAR, &gate);
+    l7r_base::env::set(GATE_VAR, &gate);
     let caps = dir.path().join("usage-cap");
     std::fs::create_dir_all(&caps).unwrap();
-    crate::shared::env::set("USAGE_CAP_DIR", &caps);
-    let lane = crate::shared::names::lane_dir(&coord.join(".git"));
+    l7r_base::env::set("USAGE_CAP_DIR", &caps);
+    let lane = l7r_base::names::lane_dir(&coord.join(".git"));
     std::fs::create_dir_all(&lane).unwrap();
     let log = lane.join("watchdog.jsonl");
     let stopped = "{\"event\":\"start\",\"t\":100}\n{\"event\":\"wake\",\"t\":150}\n{\"event\":\"stop\",\"t\":200,\"reason\":\"the weekly soft cap is reached\"}\n";
@@ -262,6 +259,6 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     )
     .unwrap();
     assert_eq!(cli(&stop.to_string()).code, 2);
-    crate::shared::env::unset(GATE_VAR);
-    crate::shared::env::unset("USAGE_CAP_DIR");
+    l7r_base::env::unset(GATE_VAR);
+    l7r_base::env::unset("USAGE_CAP_DIR");
 }

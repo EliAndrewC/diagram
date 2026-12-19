@@ -6,7 +6,7 @@
 // a later re-set keeps it at the head and says one it drops; with no run standing it is the policy's priority, `CLEAR=1` ends it.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::pool_hold;
+use l7r_lane::pool_hold;
 
 use super::super::prioritize::run as put_first;
 use super::super::{run, Words};
@@ -40,7 +40,7 @@ fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply 
     put_first(root, (t, f, false), "u")
 }
 
-fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/tasks.md", TASKS);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
@@ -247,7 +247,7 @@ fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_word
 // No repository, a follow-up knob that is no number, and a priority or run list that cannot be written: each refused, said.
 #[test]
 fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
-    let none = l7r_shared::tempdir::TempDir::new("prioritize-none");
+    let none = l7r_base::tempdir::TempDir::new("prioritize-none");
     let got = put_first(&none, ("T01", "9001", false), "u");
     assert!(
         got.code != 0 && got.stderr.starts_with("prioritize: "),

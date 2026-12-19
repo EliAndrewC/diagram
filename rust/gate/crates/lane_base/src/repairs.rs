@@ -1,4 +1,4 @@
-// THE REPAIR ENTRIES, their writer `l7r_shared::lane_log::write`'s since 461 T131 and re-exported here (feature 461 T15, plan D7; data-model.md, "A repair entry"): `l7r-lane/repairs.jsonl` in the git common
+// THE REPAIR ENTRIES, their writer `l7r_lane::lane_log::write`'s since 461 T131 and re-exported here (feature 461 T15, plan D7; data-model.md, "A repair entry"): `l7r-lane/repairs.jsonl` in the git common
 // directory, one JSON line an ejected change - or, for a whole batch ejected as unplaced, one line for every change of it - which
 // `make queue` and `make builder-next` hand to a fresh builder before `queue.txt`'s entries (T16, `builder_queue/repairs.rs`). The
 // lane is its one writer (the runner, under `l7r-lane/lane.lock`), so the next id is read and written without a lock of its own.
@@ -14,7 +14,7 @@
 // `eject` lines: a kill between them leaves an entry the lane log does not yet name, which the resume answers with the same id; the
 // other order would leave an ejection naming a repair no file holds.
 
-pub use l7r_shared::lane_log::write::{
+pub use l7r_lane::lane_log::write::{
     amend, file, file_with, repairs as read, repairs_path as path, Entry, REPAIRS as FILE,
 };
 

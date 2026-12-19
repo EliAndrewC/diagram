@@ -8,7 +8,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use super::{hit, re};
-use crate::shared::state::field;
+use l7r_base::state::field;
 
 // A block key's task list: a heading's (`### T05, T06 Approach`), or a removed block's under its marker (`(removed) ### T24 (...)`).
 static LISTED: LazyLock<Regex> =
@@ -111,7 +111,7 @@ pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
         r"(?m)^#{{2,4}}\s+{} repair r(\d+)\b",
         fancy_regex::escape(task)
     ));
-    let plan = l7r_shared::speckit::archive::plan_parts::full(d);
+    let plan = l7r_records::speckit::archive::plan_parts::full(d);
     heads
         .captures_iter(&plan)
         .map_while(Result::ok)
@@ -168,7 +168,7 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -
     let of_task = |r: &&Value| keys(r).iter().any(|s| hit(&head, s));
     // a round of the task's unfilled stub (its first heading `### <task> (<why: ...>)`, `make task-add`'s) is no round of a section:
     // the count stops there as at a CLEAR (451 T462: T448's stub rode in other tasks' bundles and its BLOCKED rounds tripped its cap)
-    let stub = format!("### {task} {}", l7r_shared::plan_text::STUB_TITLE);
+    let stub = format!("### {task} {}", l7r_base::plan_text::STUB_TITLE);
     let unwritten = |r: &Value| keys(r).iter().any(|s| *s == stub);
     let own = |r: &Value| {
         keys(r).iter().all(|s| {

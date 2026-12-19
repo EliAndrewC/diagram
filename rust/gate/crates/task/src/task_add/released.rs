@@ -16,8 +16,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::layout::Layout;
+use l7r_base::builder_pool::{self, Base};
+use l7r_base::layout::Layout;
 
 use crate::tick::Env;
 use crate::{git, reply, Reply};
@@ -30,7 +30,7 @@ pub(super) struct Released {
 // `root` is a builder's pool tree that no task holds (the coordinator's tree and a held tree are not).
 pub(super) fn of(root: &Path) -> Option<Released> {
     // the resolver, from the files (463 T065): a git ask that failed answered "", which read no registry
-    let common = l7r_shared::layout::common_dir(root)?;
+    let common = l7r_base::layout::common_dir(root)?;
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
     builder_pool::read(&common)
@@ -42,7 +42,7 @@ pub(super) fn of(root: &Path) -> Option<Released> {
 
 // The refusal, before anything is written, where no branch would carry a released tree's filing.
 pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> {
-    let base = l7r_shared::tiers::hand_in_base(&r.common);
+    let base = l7r_lane::tiers::hand_in_base(&r.common);
     (base != Ok(Base::Staged)).then(|| {
         reply(
             String::new(),
@@ -69,8 +69,8 @@ pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) 
         "plan-done.md",
         "archive",
         // the open plan's and tasks' rolled-over parts a filing's roll-over wrote (477 T328, T330)
-        l7r_shared::speckit::archive::plan_parts::DIR,
-        l7r_shared::speckit::archive::tasks_parts::DIR,
+        l7r_records::speckit::archive::plan_parts::DIR,
+        l7r_records::speckit::archive::tasks_parts::DIR,
     ]
     .iter()
     .map(|f| d.join(f).to_string_lossy().into_owned())

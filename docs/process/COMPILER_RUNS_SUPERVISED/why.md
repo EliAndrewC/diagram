@@ -17,7 +17,7 @@ limit is a GUESS, as `ident.json` says.
 - **`leaks_named`: what a test leaves fails its crate, by name, where it is found.** Checks and tests that never removed their
   scratch directories had left about 329,000 of them, roughly 126 GB, in `/tmp` (2026-11-11); so each crate's tests get a
   fresh `TMPDIR` the runner removes whole after every run, a killed test's leftovers with it, and an entry left in it fails
-  the crate with the fix (hold the directory in an `l7r_shared::tempdir::TempDir`). A process is found by that `TMPDIR` in its
+  the crate with the fix (hold the directory in an `l7r_base::tempdir::TempDir`). A process is found by that `TMPDIR` in its
   environment, which every process a test starts inherits wherever it is reparented. A process that
   clears its environment escapes this rule; none does. A zombie has ended and is not named. `GRACE`, 1 s, is the wait before
   a process found is named, read again after: a falsely red batch gate costs about ten minutes and an arbiter round, the

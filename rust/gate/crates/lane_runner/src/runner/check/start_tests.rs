@@ -69,7 +69,7 @@ fn side(exe: &Path, suffix: &str) -> PathBuf {
 // fresh: no build runs outside the lock.
 #[test]
 fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
-    let dir = l7r_shared::tempdir::TempDir::new("check-start-built");
+    let dir = l7r_base::tempdir::TempDir::new("check-start-built");
     let common = world(&dir);
     let exe = fake_launcher(&dir, &common);
     std::fs::write(side(&exe, "stale"), "").unwrap();
@@ -115,7 +115,7 @@ fn a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock() {
 // runner, and the refusal says why.
 #[test]
 fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
-    let dir = l7r_shared::tempdir::TempDir::new("check-start-held");
+    let dir = l7r_base::tempdir::TempDir::new("check-start-held");
     let common = world(&dir);
     let exe = fake_launcher(&dir, &common);
     std::fs::write(side(&exe, "stale"), "").unwrap();
@@ -145,7 +145,7 @@ fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
 // A tree lock that cannot be opened starts nothing and names it.
 #[test]
 fn a_tree_lock_that_cannot_be_opened_starts_no_tier_runner() {
-    let dir = l7r_shared::tempdir::TempDir::new("check-start-tree-lock-error");
+    let dir = l7r_base::tempdir::TempDir::new("check-start-tree-lock-error");
     let common = world(&dir);
     let exe = fake_launcher(&dir, &common);
     std::fs::create_dir_all(crate::tree_lock::path(&common)).unwrap();
@@ -198,7 +198,7 @@ fn a_git_that_cannot_answer_is_asked_again_never_read_as_a_branch_missing() {
 // A start where git cannot say whether the branches stand starts nothing and says so, exit 1 - not "no branches", exit 0.
 #[test]
 fn a_start_git_cannot_answer_for_starts_nothing_and_says_why() {
-    let dir = l7r_shared::tempdir::TempDir::new("check-start-unanswered");
+    let dir = l7r_base::tempdir::TempDir::new("check-start-unanswered");
     let common = dir.join("no-clone");
     let exe = fake_launcher(&dir, &common);
     let said = start(&common, &exe, "setsid", 0.05);

@@ -45,7 +45,7 @@ fn a_three_task_bundle_starts_closes_decides_and_lands_as_one() {
         "specs/449-x/request.md",
         "# the request\n\n> the GM's words\n",
     );
-    let whole = serde_json::json!({"plan_sha256": l7r_shared::sha256::hex(TEMPLATES.as_bytes()), "decisions": [], "verdict": "CLEAR"});
+    let whole = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(TEMPLATES.as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let staged = verdict(&root, "plan.json", &whole);
     let recorded = plan(&root, &["record", "449", &staged, "--as", "spec-fidelity"]);
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
@@ -56,7 +56,7 @@ fn a_three_task_bundle_starts_closes_decides_and_lands_as_one() {
     // START: the bundle marked under its first task
     let start = l7r_gate_task::task_start::cli(&tasks(&["449", "T1,T2,T3"]), &root);
     assert_eq!(start.code, 0, "{}", start.stderr);
-    let mark = l7r_shared::speckit::marks::own_file(&root.join(".git"), "449-x", "T1", &root)
+    let mark = l7r_records::speckit::marks::own_file(&root.join(".git"), "449-x", "T1", &root)
         .and_then(|f| std::fs::read_to_string(f).ok())
         .unwrap_or_default();
     assert!(

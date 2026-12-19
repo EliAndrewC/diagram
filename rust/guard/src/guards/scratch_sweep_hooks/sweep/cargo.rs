@@ -50,7 +50,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use crate::shared::layout;
+use l7r_base::layout;
 
 use super::{children, newest, Config};
 

@@ -6,7 +6,7 @@ use super::{
     decide, seen, Adjuster, Owed, Reason, Seen, Step, HOST_DOWN_S, HOST_UP_S, QUIET_S, SLOT_DOWN_S,
     SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
 };
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 // A history of samples every ten seconds over `secs`, ending at `end`, each from `f`.
 fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
@@ -153,7 +153,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
 
 #[test]
 fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-write");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-write");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();
@@ -170,7 +170,7 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
         (Some(3), Some(4), Some(1_795_694_400))
     );
     let lane: Value = serde_json::from_str(
-        std::fs::read_to_string(l7r_shared::lane_log::write::path(&common))
+        std::fs::read_to_string(l7r_lane::lane_log::write::path(&common))
             .unwrap()
             .trim(),
     )
@@ -285,7 +285,7 @@ fn pool_with(common: &std::path::Path, trees: &[&str]) {
         .map(|t| json!({"tree": format!("/c/{t}"), "feature": "461", "tasks": ["T1"], "since": ""}))
         .collect();
     std::fs::write(
-        common.join(l7r_shared::builder_pool::FILE),
+        common.join(l7r_base::builder_pool::FILE),
         json!({ "trees": trees }).to_string(),
     )
     .unwrap();
@@ -313,7 +313,7 @@ fn append(path: &std::path::Path, text: &str) {
 fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_they_grow() {
     // 2026-11-26T12:00:00Z
     let t = 1_795_694_400;
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-slots");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-slots");
     let common = dir.join("git");
     pool_with(&common, &["c-t1", "c-t2"]);
     let log = common.join("l7r-events/461-landing-lane.jsonl");
@@ -409,7 +409,7 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
 
 #[test]
 fn a_step_on_slot_waits_records_their_figures() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-slot-step");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-slot-step");
     let common = dir.join("git");
     pool_with(&common, &["c-t1"]);
     let t = 1_795_694_400;
@@ -457,7 +457,7 @@ fn a_step_on_slot_waits_records_their_figures() {
 
 #[test]
 fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten_shorter() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-slot-logs");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-slot-logs");
     let common = dir.join("git");
     pool_with(&common, &["c-t1"]);
     let mut w = super::slots::Waits::default();
@@ -494,7 +494,7 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
 // compiles that fill the cap wait on the build slots' fixed -j (477 T628), and a builder held adds 0.10 GiB on the mean.
 #[test]
 fn no_memory_reading_steps_the_count_down() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-mem");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-mem");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();

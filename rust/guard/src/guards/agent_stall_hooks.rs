@@ -16,9 +16,9 @@ use std::time::{Duration, SystemTime};
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -49,9 +49,9 @@ impl Limits {
         }
     }
 
-    // The limits from the environment, through `shared::env` (a test's own, feature 451 T32).
+    // The limits from the environment, through `l7r_base::env` (a test's own, feature 451 T32).
     fn read() -> Self {
-        Self::from_env(&crate::shared::env::opt)
+        Self::from_env(&l7r_base::env::opt)
     }
 }
 

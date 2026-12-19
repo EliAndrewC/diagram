@@ -8,13 +8,13 @@ use serde_json::{json, Value};
 use super::underway;
 use crate::guards::escalation_hooks::judge;
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const SAID: &str = "I'm checking that now and will report the figures once it closes.";
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-underway-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-underway-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
@@ -148,7 +148,7 @@ fn anything_at_work_passes() {
 #[test]
 fn an_owed_wake_naming_the_work_passes() {
     let d = world("owed");
-    crate::shared::env::set("L7R_OWED_NOW", "2");
+    l7r_base::env::set("L7R_OWED_NOW", "2");
     let list = |state: &str| {
         let row = json!({"utc": "2026-12-18T14:20:00Z", "at": 1, "state": state,
                          "note": "check procedure-close's ledger file", "when": "T54 lands"});

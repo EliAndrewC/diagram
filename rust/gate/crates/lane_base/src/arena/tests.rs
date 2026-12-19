@@ -43,7 +43,7 @@ fn child(mode: &str, note: &str) {
 
 // The arenas the child run counted, by `<heap nr=` of its report.
 fn arenas_in_a_child(mode: &str) -> usize {
-    let dir = l7r_shared::tempdir::TempDir::new("lane-arena-child");
+    let dir = l7r_base::tempdir::TempDir::new("lane-arena-child");
     let note = dir.join("info.xml");
     let ran = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", TEST, "--test-threads=1"])

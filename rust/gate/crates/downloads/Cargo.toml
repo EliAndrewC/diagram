@@ -8,7 +8,7 @@ publish = false
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

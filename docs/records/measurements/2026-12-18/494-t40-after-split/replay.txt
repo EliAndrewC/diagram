@@ -1,0 +1,6 @@
+l7r_base: direct dependents 35, rebuilt with it 35
+l7r_records: direct dependents 30, rebuilt with it 34
+l7r_hooks: direct dependents 12, rebuilt with it 23
+l7r_lane: direct dependents 13, rebuilt with it 22
+l7r_queue: direct dependents 13, rebuilt with it 20
+383 commits to its library files: before 32 crates compiled a commit, after a mean of 27.9; commits touching each piece {'l7r_queue': 192, 'l7r_lane': 149, 'l7r_hooks': 35, 'l7r_records': 119, 'l7r_base': 57}; files no module holds now {}

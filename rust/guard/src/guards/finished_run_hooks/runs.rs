@@ -9,11 +9,11 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use crate::guards::stall_watchdog_hooks::pass::make_targets;
-use crate::shared::tool::ask;
-pub(crate) use crate::shared::tree::realpath;
+use l7r_base::tool::ask;
+pub(crate) use l7r_records::tree::realpath;
 
 static LOOP: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")
+    l7r_base::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 // A simple assignment, after the text's start, a blank, `;&|(` - or a quote (451 T71): the harness runs every command as
@@ -22,22 +22,22 @@ static LOOP: LazyLock<Regex> = LazyLock::new(|| {
 // as no run while it ran (2026-11-18, its agent's wait `bcmk2v816` gone at 207 s quiet; 11 of the 101 traced waits with a background
 // writer had that writer's write behind such an assignment, measured 2026-11-21).
 static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r#"(?:^|[\s;&|('"])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)"#)
+    l7r_base::regex::build(r#"(?:^|[\s;&|('"])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static VAR: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)")
+    l7r_base::regex::build(r"\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static WATCHED_PATH: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"(?:/[\w.-]+)+\.\w+").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"(?:/[\w.-]+)+\.\w+").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A redirection or a `tee` into a file, its target the capture (451 T61): `>`, `>>`, `>|`, `&>` and `2>>` all end in the `>` matched
 // here; a descriptor's copy (`2>&1`, `>&2`) and a process substitution (`>(...)`) capture nothing; and a run of quotes before the
 // target is skipped, since the harness's `eval '...'` writes a quoted path as `'"'"'/a/f'"'"'`.
 static INTO: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r#"(?:>>?\|?|\btee\s+(?:-\S+\s+)*)\s*["']*([^\s;&|()<>"']+)"#)
+    l7r_base::regex::build(r#"(?:>>?\|?|\btee\s+(?:-\S+\s+)*)\s*["']*([^\s;&|()<>"']+)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

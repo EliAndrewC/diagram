@@ -44,11 +44,11 @@ use fancy_regex::Regex;
 use l7r_gate_plan::plan::template::{PERFORMANCE, RED_EXIT, TEMPLATE};
 // the landing lane's feature, under which a `why` `main` repair's builder files what it finds (468 T153) - one constant with the
 // round arbiter's record of a lane batch's own ask (477 T36)
-use l7r_shared::checks::arbiter::LANE_FEATURE;
-use l7r_shared::escape::enough;
-use l7r_shared::layout::common_dir;
-use l7r_shared::log::Entry;
-use l7r_shared::py_text::strip;
+use l7r_base::escape::enough;
+use l7r_base::layout::common_dir;
+use l7r_base::log::Entry;
+use l7r_base::py_text::strip;
+use l7r_records::checks::arbiter::LANE_FEATURE;
 use serde_json::Value;
 
 use crate::tick::text::re;
@@ -140,10 +140,10 @@ fn blank_before(plan: &str) -> &'static str {
 
 // A section whose checklist item 6 does not route a red result through `make arbiter-ask`.
 fn lacks_red_exit(section: &str) -> bool {
-    let item6 = l7r_shared::speckit::splitlines(section)
+    let item6 = l7r_records::speckit::splitlines(section)
         .into_iter()
         .find(|ln| {
-            ln.trim_start_matches(l7r_shared::py_text::is_space)
+            ln.trim_start_matches(l7r_base::py_text::is_space)
                 .starts_with("6.")
         })
         .unwrap_or("");
@@ -202,7 +202,7 @@ fn process_env(k: &str) -> Option<String> {
 // One guard-log entry of quick's refusal or its escape (`make guard-log GUARD=task-add`, `make audit`); never fails.
 fn record(event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
-    let _ = l7r_shared::log::write(&Entry {
+    let _ = l7r_base::log::write(&Entry {
         guard: "task-add",
         event,
         detail: &detail,
@@ -216,13 +216,13 @@ fn record(event: &str, detail: &str, rule: &str) {
 // A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
 // performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): `title` as it is
 // filed. A task that is performance work - `PERF=1`, or a `[perf]` title (the set-down hook's reading) - carries the scheduling
-// policy's benefit field ([`l7r_shared::builder_queue::policy::benefit`]): its own, `BENEFIT=` (`TASK_BENEFIT`) written after its
+// policy's benefit field ([`l7r_queue::builder_queue::policy::benefit`]): its own, `BENEFIT=` (`TASK_BENEFIT`) written after its
 // leading tags, or, for an unknown, `BENEFIT_OK="<reason>"`, written `[benefit: unknown, GUESS]` and recorded; else it is refused,
 // nothing written, naming the form. A field the title already carries is read by `value`, refused with its error unless it is
 // [`UNKNOWN`] (461 T227). A `BENEFIT=` on any other task is written too, as given.
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
-    use l7r_shared::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
+    use l7r_queue::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
     let refuse = |why: String| {
         Err(reply(
             String::new(),
@@ -242,7 +242,7 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
             Err(why) => refuse(format!("BENEFIT={why}")),
         };
     }
-    let perf = performance || l7r_shared::guards::set_down_hooks::performance("", title, "");
+    let perf = performance || l7r_queue::guards::set_down_hooks::performance("", title, "");
     if !perf {
         return Ok(title.to_owned());
     }
@@ -308,17 +308,14 @@ fn regresses(title: &str, env: Env) -> Result<String, Reply> {
 // `title` with its class marks: `[bugfix]` where `fix` asks it, then `[blocking]` written first where `block` does - a mark it
 // already bears, or an empty title, left as it is.
 fn tag(title: &str, fix: bool, block: bool) -> String {
-    let tagged = format!("{} {title}", l7r_shared::builder_queue::policy::BUGFIX_TAG);
-    let title = if fix && !title.is_empty() && !l7r_shared::builder_queue::policy::bugfix(title) {
+    let tagged = format!("{} {title}", l7r_queue::builder_queue::policy::BUGFIX_TAG);
+    let title = if fix && !title.is_empty() && !l7r_queue::builder_queue::policy::bugfix(title) {
         tagged.as_str()
     } else {
         title
     };
-    let blocked = format!(
-        "{} {title}",
-        l7r_shared::builder_queue::policy::BLOCKING_TAG
-    );
-    if block && !title.is_empty() && !l7r_shared::builder_queue::policy::blocking(title) {
+    let blocked = format!("{} {title}", l7r_queue::builder_queue::policy::BLOCKING_TAG);
+    if block && !title.is_empty() && !l7r_queue::builder_queue::policy::blocking(title) {
         blocked
     } else {
         title.to_owned()
@@ -327,7 +324,7 @@ fn tag(title: &str, fix: bool, block: bool) -> String {
 
 // `title` tagged `[detection]` first where `detect` asks it (477 T626) - a mark it already bears, or an empty title, left as it is.
 fn detected(title: &str, detect: bool) -> String {
-    use l7r_shared::builder_queue::policy::{detection, DETECTION_TAG};
+    use l7r_queue::builder_queue::policy::{detection, DETECTION_TAG};
     if detect && !title.is_empty() && !detection(title) {
         format!("{DETECTION_TAG} {title}")
     } else {
@@ -457,7 +454,7 @@ fn cli_into(
         return refused;
     }
     // 468 T153: a `why` `main` repair's builder is briefed `F=main`, which no specs directory holds - the feature to file under named
-    if args[0] == l7r_shared::builder_queue::repairs::staged::MAIN_KEY {
+    if args[0] == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
         return reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2);
     }
     let Some(d) = spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file()) else {
@@ -621,7 +618,7 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     // 477 T360: the filed task's own kind, as its line tags it, counts its own follow-ups in a run under its kind
     // 477 T464: and its domain, a session's own tooling or bug filing joining a run list
     let lines = l7r_gate_core::change_kind::lines(root, &number);
-    let line = lines.get(&l7r_shared::speckit::tasks::id_key(tid));
+    let line = lines.get(&l7r_records::speckit::tasks::id_key(tid));
     let tag = line
         .and_then(|line| l7r_gate_core::change_kind::of(line))
         .and_then(Result::ok);
@@ -629,18 +626,18 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     // 477 T626: a [detection] box is held by no filing hold, joining a run list after its prioritized head
     let detection = line.is_some_and(|l| {
         l.split_once(tid)
-            .is_some_and(|(_, t)| l7r_shared::builder_queue::policy::detection(t.trim_start()))
+            .is_some_and(|(_, t)| l7r_queue::builder_queue::policy::detection(t.trim_start()))
     });
     // 490 T62: a close-out's fix round is held for the close-out's own brief, never joined to the run list
     let held = match close_out::held(&common, (&number, tid), &utc, env) {
-        Ok(None) if detection => l7r_shared::pool_hold::detection::detected(
+        Ok(None) if detection => l7r_lane::pool_hold::detection::detected(
             &common,
             &format!("{number} {tid}"),
             &utc,
             kind,
         )
         .map(Some),
-        Ok(None) => l7r_shared::pool_hold::hold_filed_as(
+        Ok(None) => l7r_lane::pool_hold::hold_filed_as(
             &common,
             &format!("{number} {tid}"),
             &utc,
@@ -675,7 +672,7 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
     let wait = env("L7R_TASK_ADD_LOCK_WAIT")
         .and_then(|w| strip(&w).parse::<f64>().ok())
         .unwrap_or(LOCK_WAIT_S);
-    match l7r_shared::tool::flock_within(&path, wait) {
+    match l7r_base::tool::flock_within(&path, wait) {
         Ok(Some(held)) => Ok(held),
         Ok(None) => Err(reply(String::new(), format!("task-add: refused, nothing written - another make task-add of {name} still holds {} after {wait} s: two filings at once threw both away (feature 451 T84). Wait for it to end and file again; its process: fuser -v {}; the wait is L7R_TASK_ADD_LOCK_WAIT seconds.\n", path.display(), path.display()), 2)),
         Err(e) => Err(raised("task-add", String::new(), "", &format!("{}: {e}", path.display()))),
@@ -854,7 +851,7 @@ impl Drop for Unmark<'_, '_> {
 // A filing of feature directory `d` that writes plan.md nothing (484 T56): no SECTION= file, no PERF=1 and no filing
 // checklist (`extra`, what follows the section), past review-tier `builder`.
 fn stubless(d: &Path, section: &str, extra: &str) -> bool {
-    section.is_empty() && extra.is_empty() && !l7r_shared::tiers::review_tier_at(d).at_builder()
+    section.is_empty() && extra.is_empty() && !l7r_lane::tiers::review_tier_at(d).at_builder()
 }
 
 // The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.
@@ -871,7 +868,7 @@ fn file<'a>(
     // NO STUB PAST REVIEW-TIER `builder` (484 T56): there a builder writes no plan section (461 T171, T173), so the template's
     // 2,450 bytes were never filled - and `check md-size` (484 T08) holds a plan.md over the bar to its baseline row, which every
     // stub's growth broke, refusing each filing. A SECTION= file, or PERF=1's checklist, is still written.
-    let tier = l7r_shared::tiers::review_tier_at(d);
+    let tier = l7r_lane::tiers::review_tier_at(d);
     let stubless = stubless(d, section, extra);
     let base = if stubless {
         String::new()

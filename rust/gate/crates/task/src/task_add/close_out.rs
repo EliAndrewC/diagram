@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_shared::pool_hold;
+use l7r_lane::pool_hold;
 
 use super::{strip, Env};
 

@@ -17,7 +17,7 @@ const DEVELOP: &str = "refs/heads/develop";
 const MAIN: &str = "refs/remotes/origin/main";
 
 struct World {
-    _dir: l7r_shared::tempdir::TempDir,
+    _dir: l7r_base::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
 }
@@ -25,7 +25,7 @@ struct World {
 impl World {
     fn new(tag: &str) -> Self {
         // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
-        let dir = l7r_shared::tempdir::TempDir::new(tag);
+        let dir = l7r_base::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         git(&root, &["init", "-q", "-b", "main"]);
@@ -46,7 +46,7 @@ impl World {
 
     // The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
     fn check_tree(&self) -> PathBuf {
-        l7r_shared::layout::Layout::from_common(&self.common).role_tree("check")
+        l7r_base::layout::Layout::from_common(&self.common).role_tree("check")
     }
 
     // A hand-in's stand-in: a commit on `staging`'s tip, `staging` moved to it.
@@ -188,7 +188,7 @@ fn the_tools_refresh_with_no_script_is_no_stop() {
 #[test]
 fn the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
     let w = World::new("check-tools-layout");
-    let coordinator = l7r_shared::layout::Layout::from_common(&w.common).coordinator();
+    let coordinator = l7r_base::layout::Layout::from_common(&w.common).coordinator();
     assert_eq!(coordinator, w.root.join(".worktrees/coordinator"));
     let said = w.common.join("t068-refreshed");
     let script = coordinator.join("scripts/hooks/lib/tool-source.sh");
@@ -211,7 +211,7 @@ fn the_production_tree_is_the_pool_s_check_tree() {
     assert_eq!(made, w.check_tree());
     assert!(made.join(".git").is_file(), "{}", made.display());
     assert_eq!(
-        l7r_shared::layout::common_dir(&made),
+        l7r_base::layout::common_dir(&made),
         Some(w.common.canonicalize().unwrap())
     );
 }
@@ -479,7 +479,7 @@ impl ByFile {
             return 0;
         }
         if let Some((krate, common)) = &self.phase {
-            let at = l7r_shared::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+            let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
             let dir = common.join("l7r-events");
             std::fs::create_dir_all(&dir).unwrap();
             let line = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,

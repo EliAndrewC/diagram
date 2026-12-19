@@ -10,7 +10,7 @@ const BASE: &str = "- [ ] T1 one\n- [ ] T2 two\n";
 fn a_tasks_md_is_merged_as_its_sides_union() {
     assert!(tasks_md("specs/468-x/tasks.md"));
     assert!(!tasks_md("specs/468-x/plan.md"));
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-union");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-land-union");
     let root = dir.path();
     let ours = "- [ ] T1 one\n- [ ] T3 three\n";
     let theirs = "- [ ] T1 one\n- [ ] T2 two, restated\n- [ ] T4 four\n";
@@ -45,7 +45,7 @@ fn blocks(ids: &[&str]) -> String {
 // change, outside any conflict hunk the union reads. On the old code 8 of these 10 shapes held T10 twice.
 #[test]
 fn a_block_both_sides_hold_is_laid_once() {
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-union-once");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-land-union-once");
     let root = dir.path();
     let shapes: [Shape; 10] = [
         (
@@ -135,7 +135,7 @@ fn a_block_both_sides_hold_is_laid_once() {
 // already holds twice is not this merge's doubling, and stands.
 #[test]
 fn two_different_copies_stop_and_a_side_s_own_duplicate_stands() {
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-union-copies");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-land-union-copies");
     let root = dir.path();
     let base = blocks(&["T7", "T8"]);
     let edited = blocks(&["T7", "T10"]).replace("T10 filed", "T10 filed, restated");

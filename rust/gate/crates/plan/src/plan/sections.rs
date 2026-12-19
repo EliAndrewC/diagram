@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::plan_text::HEAD;
-pub(super) use l7r_shared::plan_text::{
+use l7r_base::plan_text::HEAD;
+pub(super) use l7r_base::plan_text::{
     blocks, leading_task, leading_tasks, ordered_sections, TASK_ID,
 };
 
@@ -14,12 +14,12 @@ pub(super) use l7r_shared::plan_text::{
 pub(super) mod digests;
 pub(super) use digests::{block_digest, digest, strip_archive};
 
-// `{task id: its section}` ([`l7r_shared::plan_text::task_sections`]), each parse counted for the tests (451 T466: a whole-plan
+// `{task id: its section}` ([`l7r_base::plan_text::task_sections`]), each parse counted for the tests (451 T466: a whole-plan
 // judgment parsed the sections again for every task it judged).
 pub(super) fn task_sections(plan: &str) -> BTreeMap<String, String> {
     #[cfg(test)]
     PARSES.with(|n| n.set(n.get() + 1));
-    l7r_shared::plan_text::task_sections(plan)
+    l7r_base::plan_text::task_sections(plan)
 }
 
 // How many times this thread has parsed a plan's task sections ([`task_sections`]), for the tests (451 T466).
@@ -127,7 +127,7 @@ const TYPO_WORDS: usize = 3;
 // over `fancy_regex` 0.14, each pattern's `find_iter` to the end; the label's lookaheads anchored first, `LABEL` in `lint.rs`), so the
 // search runs to its end. The VM's stack limit still errs on a greedy span near a megabyte, which is why the scans end on an error.
 pub(super) fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[A-Za-z0-9]+"));

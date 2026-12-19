@@ -33,12 +33,12 @@ use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
-// ([`l7r_shared::coordinator::kept_path`]: the review ledger).
+// ([`l7r_lane::coordinator::kept_path`]: the review ledger).
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with("docs/process/audits/")
-        || l7r_shared::coordinator::kept_path(path)
+        || l7r_lane::coordinator::kept_path(path)
 }
 
 // Whether `path` is an ident's `refs.json` (`docs/process/<IDENT>/refs.json`), which `make process-refs` and the filing's door write.
@@ -160,8 +160,8 @@ impl Track {
 pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     let common = super::take_main::common_dir(tree)?;
     if !matches!(
-        l7r_shared::tiers::start_base(&common),
-        Ok(l7r_shared::tiers::Start::Develop)
+        l7r_lane::tiers::start_base(&common),
+        Ok(l7r_lane::tiers::Start::Develop)
     ) {
         return Ok(Track::Silent);
     }

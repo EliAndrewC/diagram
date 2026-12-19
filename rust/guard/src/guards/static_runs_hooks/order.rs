@@ -17,7 +17,7 @@
 //   yet landed. Replayed over 451's log to 2026-11-21T08:09Z (211 decides; measured 2026-11-21, `/tmp/claude-T64/replay.py`), the
 //   rule fires on 127, keyed on the decide's task still 127, keyed on the edit's task 105: the 22 it drops are all the main session's
 //   on edits landed, and the main session's 3 left are within 4 min of their edit, before its landing.
-//   A BUILDER (`shared::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
+//   A BUILDER (`l7r_lane::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
 //   log lines its session's with no `by`; 468 T268) is told both tiers' runs, the first tier's `make builder-checks` first - in the
 //   foreground, the call `builder_confine_hooks/background.rs` makes of a backgrounded one (468 T263) - and a
 //   `builder-checks` it started since its last code edit is a start as `closing-checks` is (451 T308). THE MAIN SESSION is told
@@ -57,9 +57,9 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::make::invoked;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::make::invoked;
+use l7r_base::state::field;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
 pub(super) const TOKEN: &str = "FOREGROUND_OK";

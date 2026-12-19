@@ -48,8 +48,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 // a process's start time, which the stepped count's reader shares (461 T231)
-use l7r_shared::builder_auto::{self, began};
-use l7r_shared::builder_pool;
+use l7r_base::builder_pool;
+use l7r_lane::builder_auto::{self, began};
 use serde_json::{json, Value};
 
 use crate::Reply;
@@ -80,7 +80,7 @@ pub const MAX_H: u64 = 12;
 // The size past which a sampler ends and the next start begins a new file (the module's note has the arithmetic).
 pub const MAX_BYTES: u64 = 16 << 20;
 // THE MARGIN, the anonymous memory a sample is counted over in the report, is the sample's own limit less 3 GiB
-// (`l7r_shared::mem_limit::margin`, 489 T76; a fixed 7.0 GiB before, which a limit lowered to 8 left 1 GiB under it), unless
+// (`l7r_base::mem_limit::margin`, 489 T76; a fixed 7.0 GiB before, which a limit lowered to 8 left 1 GiB under it), unless
 // `L7R_MEM_MARGIN_GIB` sets one.
 
 const USAGE: &str = "usage: l7r-gate measure sampler start | stop | status | run --common <git common dir> | report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...\n";
@@ -103,7 +103,7 @@ pub struct Env {
     pub cores: usize,
     // The margin a sample is counted over, GiB, where the knob sets one; none: the sample's limit less the headroom.
     pub margin_gib: Option<f64>,
-    // The build slots' directory, where the live memory limit is written each sample (`l7r_shared::mem_limit`).
+    // The build slots' directory, where the live memory limit is written each sample (`l7r_base::mem_limit`).
     pub slots: PathBuf,
     // The detached sampler's program and arguments.
     pub worker: Vec<String>,
@@ -164,8 +164,8 @@ impl Env {
     // coordinator's tree (463 T055, the layout resolver's answer).
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
-            let home = l7r_shared::layout::Layout::from_common(&self.common).switch_home();
-            l7r_shared::builder_queue::recorded(Some(&home), l7r_shared::builder_queue::BUILDERS)
+            let home = l7r_base::layout::Layout::from_common(&self.common).switch_home();
+            l7r_queue::builder_queue::recorded(Some(&home), l7r_queue::builder_queue::BUILDERS)
         })
     }
 
@@ -329,7 +329,7 @@ fn running(env: &Env) -> Option<u32> {
 
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 fn utc(secs: u64) -> String {
-    let (y, m, d, h, mi, s) = l7r_shared::log::civil(secs);
+    let (y, m, d, h, mi, s) = l7r_base::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -383,8 +383,7 @@ pub fn sample(env: &Env, secs: u64) -> Value {
     }
     // the process slots and the names holding them (463 T108): at 2026-12-01 17:24Z the container reached its pids.max of 2048
     // and nothing said what filled it
-    if let (Some(slots), Some(fields)) = (l7r_shared::pids::read(&env.cgroup), row.as_object_mut())
-    {
+    if let (Some(slots), Some(fields)) = (l7r_base::pids::read(&env.cgroup), row.as_object_mut()) {
         let mut pids = serde_json::Map::new();
         pids.insert("current".to_owned(), Value::from(slots.current));
         if let Some(max) = slots.max {
@@ -392,7 +391,7 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         }
         fields.insert("pids".to_owned(), Value::Object(pids));
     }
-    let names = l7r_shared::pids::top(&env.proc, l7r_shared::pids::TOP);
+    let names = l7r_base::pids::top(&env.proc, l7r_base::pids::TOP);
     if let (false, Some(fields)) = (names.is_empty(), row.as_object_mut()) {
         let names: Vec<Value> = names
             .into_iter()
@@ -413,11 +412,11 @@ pub fn sample(env: &Env, secs: u64) -> Value {
 }
 
 // THE HANDOUT'S MEMORY READING put on `row` as `mem_use` (470 T25): the shared slice's anon + kernel where the row's `shared`
-// holds it, else this container's own under `cgroup` - `l7r_shared::memuse`'s reading as `make builder-tree` takes it from this
+// holds it, else this container's own under `cgroup` - `l7r_base::memuse`'s reading as `make builder-tree` takes it from this
 // row - with its `from`, the refusal's `line` and the `reserve` under it (470 T38: the lane gate's and the tier's peaks less what
-// their sessions hold, `l7r_shared::memuse::reserve`); nothing where neither reads.
+// their sessions hold, `l7r_base::memuse::reserve`); nothing where neither reads.
 pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
-    let reading = l7r_shared::memuse::of_row(row).or_else(|| l7r_shared::memuse::own(cgroup));
+    let reading = l7r_base::memuse::of_row(row).or_else(|| l7r_base::memuse::own(cgroup));
     if let (Some(u), Some(fields)) = (reading, row.as_object_mut()) {
         fields.insert("mem_use".to_owned(), u.json(reserve));
     }
@@ -604,13 +603,13 @@ pub fn work(
         mem_use(
             &mut row,
             &env.cgroup,
-            l7r_shared::memuse::reserve(&env.proc, &env.common),
+            l7r_base::memuse::reserve(&env.proc, &env.common),
         );
         // the step asked first: it puts the sample's build-slot reading on the row (461 T244)
         let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
         // the limit as the adjuster reads it, for the build slots (489 T76)
         if let Some(limit) = adjuster.limit.now() {
-            l7r_shared::mem_limit::write(&env.slots, limit);
+            l7r_base::mem_limit::write(&env.slots, limit);
         }
         append(&env.samples(), &row.to_string());
         if let Some(said) = said {
@@ -651,19 +650,19 @@ fn close_inherited() {
     }
 }
 
-// The sampler `pid` sent `TERM` by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program
+// The sampler `pid` sent `TERM` by kill(2) through `l7r_base::signal` (468 T189, T193), no process started: the `kill` program
 // started here before cannot start at the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and the
 // sampler then ran on - beside a new one at a start, for its twelve hours at a stop - with nothing said. A target gone reads ESRCH,
 // ignored as the program's failure was.
 fn term(pid: u32) {
-    l7r_shared::signal::send(term_target(pid), l7r_shared::signal::SIGTERM);
+    l7r_base::signal::send(term_target(pid), l7r_base::signal::SIGTERM);
 }
 
 // What [`term`] signals for `pid`: the process itself, never its group. The shared guard sends nothing to 0 (the caller's own
 // group), 1 (init) or a pid no `i32` holds (the `kill` program read 4294967295 as -1, every process) - a pid file can name any of
-// them. Kept apart so a test reads that refusal (`l7r_shared::signal::arg`) without a signal sent.
-fn term_target(pid: u32) -> l7r_shared::signal::Target {
-    l7r_shared::signal::Target::Process(pid)
+// them. Kept apart so a test reads that refusal (`l7r_base::signal::arg`) without a signal sent.
+fn term_target(pid: u32) -> l7r_base::signal::Target {
+    l7r_base::signal::Target::Process(pid)
 }
 
 // Whether process `pid`'s program is deleted - the kernel's link to it reads ` (deleted)` - as a versioned tools' build is once pruned
@@ -824,7 +823,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     };
     let Some(common) = flag("--common")
         .map(PathBuf::from)
-        .or_else(|| l7r_shared::layout::common_dir(cwd))
+        .or_else(|| l7r_base::layout::common_dir(cwd))
     else {
         return reply("sampler: not in a git repository\n".to_owned(), 2);
     };

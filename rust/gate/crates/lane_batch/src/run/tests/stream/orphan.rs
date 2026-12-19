@@ -174,7 +174,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
 
 #[test]
 fn an_orphan_with_no_lane_tree_in_the_pool_is_left_for_a_later_poll() {
-    let dir = l7r_shared::tempdir::TempDir::new("lane-orphan-no-tree");
+    let dir = l7r_base::tempdir::TempDir::new("lane-orphan-no-tree");
     let common = dir.path().to_path_buf();
     for (event, fields) in [
         ("start", json!({"pid": dead_pid()})),

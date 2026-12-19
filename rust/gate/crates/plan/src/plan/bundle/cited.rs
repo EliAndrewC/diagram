@@ -84,7 +84,7 @@ fn lookup(dir: &Path, rid: &str) -> Option<String> {
 // index names for `task` (464 T141): since the tick moves every ticked task's section, a cited task is mostly an archived one, and
 // 461's whole archive is megabytes.
 fn in_task(dir: &Path, task: &str, rid: &str) -> String {
-    use l7r_shared::speckit::archive;
+    use l7r_records::speckit::archive;
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     // `task_sections` gives a task with no heading of its own the first heading that mentions it: in plan.md that is another task's
     // section while the task's own stands archived, so a section counts only where its heading leads with the task (as show.rs's)
@@ -428,5 +428,5 @@ mod tests;
 // citing a moved task by its old reference reads the section where it was carried; `None` where it never moved.
 pub(super) fn moved_to(spec_dir: &Path, no: &str, task: &str) -> Option<(String, String)> {
     let root = spec_dir.parent()?.parent()?;
-    l7r_shared::speckit::moved::moved_to(root, no, task)
+    l7r_records::speckit::moved::moved_to(root, no, task)
 }

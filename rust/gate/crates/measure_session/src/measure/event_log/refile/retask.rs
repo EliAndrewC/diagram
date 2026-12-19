@@ -17,7 +17,7 @@ use crate::Reply;
 
 // One session re-booked: its lines by task before, and the task they go to.
 fn session(root: &Path, from: &Path, sid: &str, dry: bool, out: &mut String) -> Result<(), String> {
-    let Some((feature, task)) = l7r_shared::guards::set_down_hooks::page_session_brief(root, sid)
+    let Some((feature, task)) = l7r_queue::guards::set_down_hooks::page_session_brief(root, sid)
     else {
         let _ = writeln!(
             out,

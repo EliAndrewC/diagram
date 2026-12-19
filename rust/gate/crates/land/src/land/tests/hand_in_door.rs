@@ -2,7 +2,7 @@
 
 use std::cell::RefCell;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 // No `MSG` given, in a directory that is no builder's tree: refused as `make builder-done` there is refused, nothing done.
 #[test]

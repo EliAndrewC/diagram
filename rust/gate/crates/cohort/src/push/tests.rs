@@ -8,7 +8,7 @@ use super::{
     scripts_version, skip, Row, Tool, Tools, CHECKS,
 };
 use crate::checks::scratch;
-use l7r_shared::sha256;
+use l7r_base::sha256;
 
 fn git(repo: &Path, args: &[&str]) -> String {
     let done = Command::new("git")
@@ -27,7 +27,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
 fn quiet_log() {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_shared::tempdir::beside_binary("gate-cohort-log");
+        let dir = l7r_base::tempdir::beside_binary("gate-cohort-log");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     });
@@ -37,7 +37,7 @@ fn quiet_log() {
 // origin and fetched back (the push reads only `origin/main`), and the history written in one `git fast-import` where `git init`, an
 // add, a commit, a push and a fetch started git a dozen times, most of a test's time against FR-008's tenth of a second (feature 449
 // T167).
-fn repo() -> l7r_shared::tempdir::Held<PathBuf> {
+fn repo() -> l7r_base::tempdir::Held<PathBuf> {
     quiet_log();
     let (dir, _) = crate::fixture::built(
         "push",
@@ -217,7 +217,7 @@ fn tools(tree: &Path, off: bool) -> Tools {
     }
 }
 
-fn tree() -> l7r_shared::tempdir::Held<PathBuf> {
+fn tree() -> l7r_base::tempdir::Held<PathBuf> {
     let root = repo();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     crate::write_executable(
@@ -493,7 +493,7 @@ fn a_closing_refusal_ends_the_run() {
         run_checks(&tools(&root, true), &[CLOSING], &root, &[]).code,
         1
     );
-    let dir = l7r_shared::log::dir();
+    let dir = l7r_base::log::dir();
     let home = std::env::var("HOME").unwrap_or_default();
     let outside = home.is_empty() || !dir.starts_with(&home);
     assert!(outside, "{}", dir.display());

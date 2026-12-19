@@ -2,7 +2,7 @@
 
 use super::transcript::{crates, named_clean, phases, runs, steps, union, Lint, Phase, Run};
 use super::{cli, report};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::{json, Value};
 use std::path::Path;
 

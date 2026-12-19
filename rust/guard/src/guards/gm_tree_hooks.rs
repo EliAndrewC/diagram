@@ -8,11 +8,11 @@
 // say-so; an edit has no escape, because the compliant route is a clone.
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tree::{classify, normpath, walk_judged};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_records::tree::{classify, normpath, walk_judged};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -45,9 +45,7 @@ pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String>
         // a `python3 -c` program that only reads is a target marked "read", no write (451 T31); a stdin program that can write
         // is a write where the shell stands (451 T42)
         .find(|t| {
-            crate::shared::spelled::program_of(&t.head) != "git"
-                && t.class == "main"
-                && t.how != "read"
+            l7r_base::spelled::program_of(&t.head) != "git" && t.class == "main" && t.how != "read"
         })
         .map(|t| t.path.unwrap_or_else(|| tree.to_owned()))
 }

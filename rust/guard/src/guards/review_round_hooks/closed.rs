@@ -12,8 +12,8 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use super::{re, verdict_of, HISTORY, NEXT_SECTION};
-use crate::shared::checks;
-use crate::shared::state::field;
+use l7r_base::state::field;
+use l7r_records::checks;
 
 // The round arbiter's ruling a history entry names, `@7`.
 static RULING: LazyLock<Regex> = LazyLock::new(|| re(r"@(\d+)\b"));

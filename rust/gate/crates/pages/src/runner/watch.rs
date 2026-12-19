@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime};
 
-use l7r_shared::pyjson::py_str;
+use l7r_base::pyjson::py_str;
 use serde_json::Value;
 
 use super::retry::truthy;
@@ -74,7 +74,7 @@ pub(crate) fn now() -> f64 {
 
 // Each line of a transcript that is a JSON object.
 fn entries(path: &str) -> Vec<serde_json::Map<String, Value>> {
-    l7r_shared::speckit::splitlines(&read_lossy(Path::new(path)))
+    l7r_records::speckit::splitlines(&read_lossy(Path::new(path)))
         .iter()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter_map(|v| match v {
@@ -175,7 +175,7 @@ pub fn last_activity(projects: &str, sid: &str) -> Option<f64> {
     let mut paths = vec![PathBuf::from(transcript(projects, sid))];
     if let Ok(found) = std::fs::read_dir(&subagents) {
         paths.extend(found.filter_map(Result::ok).map(|e| e.path()).filter(|p| {
-            let n = l7r_shared::speckit::py_name(p);
+            let n = l7r_records::speckit::py_name(p);
             !n.starts_with('.') && p.extension().is_some_and(|x| x == "jsonl")
         }));
     }
@@ -208,10 +208,10 @@ pub fn session_pids(sid: &str, proc: &Path) -> Vec<i32> {
         .collect()
 }
 
-// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_shared::signal`:
+// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_base::signal`:
 // a pid of 1 or under, negative or 0 included, is sent nothing (468 T190).
 pub(crate) fn terminate(pid: i32) {
-    use l7r_shared::signal::{send, Target, SIGTERM};
+    use l7r_base::signal::{send, Target, SIGTERM};
     send(Target::Process(u32::try_from(pid).unwrap_or(0)), SIGTERM);
 }
 

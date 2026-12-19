@@ -284,7 +284,7 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
         .filter_map(|l| l.trim().strip_prefix('"')?.strip_suffix("\","))
         .collect();
     assert!(admitted.contains(&"close-out-runner"), "{list}");
-    let named = l7r_shared::regex::build(r"agentType: '([\w-]+)'").unwrap();
+    let named = l7r_base::regex::build(r"agentType: '([\w-]+)'").unwrap();
     let mut types: Vec<String> = named
         .captures_iter(&script)
         .map_while(Result::ok)
@@ -788,7 +788,7 @@ fn the_third_run_is_sorted_by_the_diff_since_the_second() {
 
 // RED FIRST (490 T80): a drift claim whose fix is code is filed as an ordinary task, never built inside the close-out - 490 T73's two
 // guard faults cost 86 of trial 3's 140 active minutes and 6.2 of its 11.5 M tokens; the fix round is the ident's text alone
-const UNSURE: &str = "rust/guard/shared/src/tree/unsure.rs::(file)#X";
+const UNSURE: &str = "rust/guard/shared/records/src/tree/unsure.rs::(file)#X";
 const STRAY: &str = "rust/guard/src/guards/stray.rs::(file)#X";
 const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
 const NAMING: &str = "builder process-drift naming round";

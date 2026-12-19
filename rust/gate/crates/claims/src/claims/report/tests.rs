@@ -166,7 +166,7 @@ fn at_a_hand_in_the_form_problems_are_the_work_s() {
 }
 
 // The rows and the index `classify` is asked about: (root, rows, index).
-fn classify_rows() -> (l7r_shared::tempdir::TempDir, Cur, Map<String, Value>) {
+fn classify_rows() -> (l7r_base::tempdir::TempDir, Cur, Map<String, Value>) {
     let root = fixture("claims-report-classify");
     let q = root.join("research/questions");
     let (same_page, moved_page) = (

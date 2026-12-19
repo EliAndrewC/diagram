@@ -4,7 +4,7 @@
 // judged on the ledger as it will be committed. `LEDGER_LINT_OK` with a reason is the escape.
 //
 // Plan T027's decisions: (a) the guard's reading of the command in-process; (b) what a row owes and what is owed were phase-3 tools
-// asked by path on a `git commit`. Since feature 449 T83 (`ask:449-T83-scope`) the lint and the cost are `shared::ledger`, called in
+// asked by path on a `git commit`. Since feature 449 T83 (`ask:449-T83-scope`) the lint and the cost are `l7r_records::ledger`, called in
 // process (the one implementation, which the gate's `reviews ledger-lint` and `review-cost` build on), and what is owed is the gate's
 // `l7r-gate reviews ledger-owed`, asked by command as the pair guard asks `l7r-gate reviews` (the guard crate cannot depend on the gate's).
 
@@ -12,14 +12,14 @@ use std::path::{Path, PathBuf};
 
 use crate::guards::discard_hooks::shlex;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::ledger::cost::last_cells;
-use crate::shared::ledger::problems;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::spelled::names;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_gate_built, ask_git_private};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::spelled::names;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_gate_built, ask_git_private};
+use l7r_records::ledger::cost::last_cells;
+use l7r_records::ledger::problems;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -29,8 +29,8 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The review ledger's folder of month files (484 T04, `shared::ledger::folder`); a staged path under it is one of them.
-const LEDGER: &str = crate::shared::ledger::folder::DIR;
+// The review ledger's folder of month files (484 T04, `l7r_records::ledger::folder`); a staged path under it is one of them.
+const LEDGER: &str = l7r_records::ledger::folder::DIR;
 // A path under the folder, so `docs/records/review-ledger-r0.json` beside it is no match.
 const UNDER: &str = "docs/records/review-ledger/";
 
@@ -132,12 +132,12 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
 // the joined folder would point at no file). A file that cannot be read is an error, naming no row.
 fn short_rows(folder: &Path, row: Option<&str>) -> std::io::Result<Vec<String>> {
     // each named by its path from the clone's root, so its reader opens the row without searching
-    let mut out: Vec<String> = crate::shared::ledger::folder::problems(folder)?
+    let mut out: Vec<String> = l7r_records::ledger::folder::problems(folder)?
         .into_iter()
         .map(|p| format!("{LEDGER}/{p}"))
         .collect();
     if let Some(r) = row {
-        let text = format!("{}\n{r}\n", crate::shared::ledger::MEASURED_HEADING);
+        let text = format!("{}\n{r}\n", l7r_records::ledger::MEASURED_HEADING);
         out.extend(problems(&text).into_iter().map(|p| {
             format!(
                 "the row appended: {}",
@@ -253,10 +253,10 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let judged = Path::new(&root).join(LEDGER);
     // the ledger as it will read, the month files joined with the row after them, judged from a copy removed when this returns
     // (feature 449 T101)
-    let dir = crate::shared::tempdir::TempDir::new("ledger");
+    let dir = l7r_base::tempdir::TempDir::new("ledger");
     let scratch = dir.join("review-ledger.md");
     let ledger = row.as_ref().map_or(judged.clone(), |r| {
-        let body = crate::shared::ledger::folder::read(&judged).unwrap_or_default();
+        let body = l7r_records::ledger::folder::read(&judged).unwrap_or_default();
         let _ = std::fs::write(&scratch, format!("{body}{r}\n"));
         scratch.clone()
     });

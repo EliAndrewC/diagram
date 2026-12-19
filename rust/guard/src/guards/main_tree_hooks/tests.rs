@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::{decide, judge, mirror};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
 // `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
@@ -14,11 +14,11 @@ use crate::shared::session::Session;
 fn tree(
     tag: &str,
 ) -> (
-    crate::shared::tempdir::Held<std::path::PathBuf>,
+    l7r_base::tempdir::Held<std::path::PathBuf>,
     std::path::PathBuf,
 ) {
-    crate::shared::log::quiet();
-    let d = crate::shared::checks::testkit::new_layout(&format!("guard-mt-{tag}"), true);
+    l7r_base::log::quiet();
+    let d = l7r_base::testkit::new_layout(&format!("guard-mt-{tag}"), true);
     let coordinator = d.join(".worktrees/coordinator");
     (d, coordinator)
 }
@@ -144,7 +144,7 @@ fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
     let v: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(format!("{dir}{file}")).unwrap()).unwrap();
     let swap = |s: &str| {
-        crate::shared::regex::build(r#"(?<![\w./-])/diagram(?=/|[\s"';&|):]|$)"#)
+        l7r_base::regex::build(r#"(?<![\w./-])/diagram(?=/|[\s"';&|):]|$)"#)
             .unwrap()
             .replace_all(s, main.to_string_lossy().as_ref())
             .into_owned()
@@ -179,7 +179,7 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
         ("command-window-2026-09-13.json", 61),
     ] {
         let (cmd, _) = corpus_row(file, n, &m);
-        let w = crate::shared::tree::walk_judged(&cmd, Some(ms.as_str()), &ms, "/h");
+        let w = l7r_records::tree::walk_judged(&cmd, Some(ms.as_str()), &ms, "/h");
         let by: Vec<&str> = w
             .targets
             .iter()

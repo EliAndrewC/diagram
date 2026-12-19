@@ -6,9 +6,9 @@ use serde_json::json;
 
 use super::{decide, held, judge};
 use crate::protocol::{Answer, Event};
-use crate::shared::cited_url::clean as cited;
-use crate::shared::session::Session;
-use crate::shared::sha256::hex;
+use l7r_base::cited_url::clean as cited;
+use l7r_base::session::Session;
+use l7r_base::sha256::hex;
 
 const URL: &str = "https://example.org/page";
 
@@ -18,20 +18,20 @@ const TREE: &str = "repo/.worktrees/b1";
 // The develop branch layout from the files alone (463 T014): a main checkout `repo/` whose `.git` is the one registry, the
 // coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1` ([`TREE`]), whose archive holds `URL` -
 // and a store with its text.
-fn world(tag: &str) -> crate::shared::tempdir::TempDir {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-archive-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::TempDir {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-archive-{tag}"));
     let common = d.join("repo/.git");
     let coordinator = d.join("repo/.worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
     worktree(&common, &d.join(TREE), "b1");
-    let entry = crate::shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coordinator,
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
     let (row, cap) = (
         d.join(TREE).join("research/archive").join(&uid[..2]),
@@ -172,7 +172,7 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
 // that arm's only test.
 #[test]
 fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
-    let d = crate::shared::tempdir::TempDir::new("guard-archive-bare");
+    let d = l7r_base::tempdir::TempDir::new("guard-archive-bare");
     let clone = d.join("m/.clones/x");
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
     let row = clone.join("research/archive").join(&uid[..2]);

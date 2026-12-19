@@ -26,8 +26,8 @@ use std::io::{Seek as _, Write as _};
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
+use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
-use l7r_shared::tool::flock_within;
 use serde_json::{json, Value};
 
 use crate::check_lock::{argv, holder, lock_path, stop_path};
@@ -313,14 +313,14 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     }
 }
 
-// The tier's knobs read from the clone's switch record (`l7r_shared::tiers`, plan D19) before each step, so a `make tiers SET=`
+// The tier's knobs read from the clone's switch record (`l7r_lane::tiers`, plan D19) before each step, so a `make tiers SET=`
 // reaches a running tier: `check-tier-wait-s` and `check-tier-checks`.
 //
 // # Errors
 //
 // A record or value the knob refuses, as its reader says it.
 pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
-    use l7r_shared::tiers::{seconds, targets, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S};
+    use l7r_lane::tiers::{seconds, targets, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S};
     #[expect(
         clippy::cast_precision_loss,
         reason = "a wait in seconds, far below the 2^52 an f64 holds exactly"
@@ -352,7 +352,7 @@ fn repair_builders(common: &Path) -> bool {
     let proc = Path::new("/proc");
     let now = l7r_gate_core::record::repo::utc_now();
     let _ = crate::dispatch::builder::tier::wake(common, &now, proc);
-    let grace = crate::dispatch::reap::grace(&|k: &str| l7r_shared::env::opt(k));
+    let grace = crate::dispatch::reap::grace(&|k: &str| l7r_base::env::opt(k));
     let _ = crate::dispatch::builder::tier::reap(common, &now, proc, grace);
     crate::dispatch::builder::tier::running(common, proc)
 }

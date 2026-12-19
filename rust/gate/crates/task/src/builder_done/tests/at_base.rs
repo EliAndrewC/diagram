@@ -22,11 +22,11 @@ fn a_hand_in_reads_no_done_commit_from_its_task_branch_left_at_the_hold_s_base()
             "develop: a filing taken",
         ],
     );
-    let at = l7r_shared::builder_pool::Started {
+    let at = l7r_base::builder_pool::Started {
         start: "develop".to_owned(),
         base: base.clone(),
     };
-    l7r_shared::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
+    l7r_base::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
     git(&root, &["update-ref", "refs/heads/task/9001-T01", &base]);
     put(&b1, "scripts/n.py", "n = 1\n");
     // RED FIRST: refused - "refs/heads/task/9001-T01 (<base>, \"develop: a filing taken\") is done and not yet carried"
@@ -66,11 +66,11 @@ fn a_task_branch_past_the_hold_s_base_still_waits_on_its_carry() {
             "9001 T01: an earlier hand-in",
         ],
     );
-    let at = l7r_shared::builder_pool::Started {
+    let at = l7r_base::builder_pool::Started {
         start: "develop".to_owned(),
         base,
     };
-    l7r_shared::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
+    l7r_base::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
     git(&root, &["update-ref", "refs/heads/task/9001-T01", &own]);
     put(&b1, "scripts/n.py", "n = 1\n");
     let said = done(&b1, &e, "T01", "9001 T01: built at staging", "");

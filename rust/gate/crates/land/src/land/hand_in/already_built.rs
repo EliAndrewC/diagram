@@ -35,12 +35,12 @@
 
 use std::path::Path;
 
+use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
 use l7r_gate_task::builder_tree;
 use l7r_gate_task::task_withdraw::{in_own_tree, last_boxes};
 use l7r_gate_task::tick;
-use l7r_shared::builder_pool::{self, Base};
 
 use super::super::branches::{self, Swap, STAGING};
 use super::staged::{self, HAND_IN_TRIES};

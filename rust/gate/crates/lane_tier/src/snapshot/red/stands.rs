@@ -8,8 +8,8 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::STAGING;
-use l7r_shared::builder_queue::repairs;
-use l7r_shared::lane_log::ejected;
+use l7r_lane::lane_log::ejected;
+use l7r_queue::builder_queue::repairs;
 
 use crate::log;
 

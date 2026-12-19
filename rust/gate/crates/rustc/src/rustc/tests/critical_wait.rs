@@ -82,7 +82,7 @@ fn a_pre_warm_starts_nothing_while_a_critical_build_waits() {
     let mut world = world_with(&root, "exit 0");
     let dir = scratch("critical-wait-prewarm");
     world.slots = Slots::at(dir.to_path_buf(), 2);
-    let waiter = l7r_shared::tool::flock_within(&dir.join(WAIT), 5.0).unwrap();
+    let waiter = l7r_base::tool::flock_within(&dir.join(WAIT), 5.0).unwrap();
     assert!(waiter.is_some());
     let done = run(&world, &since(&from), &knobs(300));
     // both wide slots free, yet nothing built (the old code built `b`)
@@ -105,7 +105,7 @@ fn a_pre_warm_yields_its_build_in_flight_to_a_critical_build_that_waits_and_asks
         let going = s.spawn(|| run(&world, &since(&from), &knobs(60_000)));
         until_calls(&world, 1);
         // a critical build starts waiting while `a`'s build is in flight: the build is killed at once (the old code ran it on)
-        let waiter = l7r_shared::tool::flock_within(&dir.join(WAIT), 5.0).unwrap();
+        let waiter = l7r_base::tool::flock_within(&dir.join(WAIT), 5.0).unwrap();
         let began = Instant::now();
         while !phases(&root).iter().any(|l| l["step"] == STEP) {
             assert!(

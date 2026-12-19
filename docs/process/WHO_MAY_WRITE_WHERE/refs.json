@@ -46,11 +46,11 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/guard/shared/src/tree/git.rs",
+      "file": "rust/guard/shared/records/src/tree/git.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
-      "file": "rust/guard/shared/src/tree/unsure.rs",
+      "file": "rust/guard/shared/records/src/tree/unsure.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
@@ -125,8 +125,8 @@
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task/src/builder_brief.rs",
     "rust/gate/crates/task/src/builder_tree/standing.rs",
-    "rust/guard/shared/src/tree/git.rs",
-    "rust/guard/shared/src/tree/unsure.rs",
+    "rust/guard/shared/records/src/tree/git.rs",
+    "rust/guard/shared/records/src/tree/unsure.rs",
     "rust/guard/src/guards/builder_confine_hooks.rs",
     "rust/guard/src/guards/builder_confine_hooks/stray.rs",
     "rust/guard/src/guards/builder_confine_hooks/tests.rs",
@@ -375,7 +375,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
-      "name": "rust/guard/shared/src/tree/git.rs"
+      "name": "rust/guard/shared/records/src/tree/git.rs"
     }
   ],
   "rules": [
@@ -456,11 +456,11 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/guard/shared/src/tree/git.rs",
+      "file": "rust/guard/shared/records/src/tree/git.rs",
       "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
-      "file": "rust/guard/shared/src/tree/unsure.rs",
+      "file": "rust/guard/shared/records/src/tree/unsure.rs",
       "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {

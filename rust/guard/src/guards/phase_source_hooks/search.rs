@@ -23,8 +23,8 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
-use crate::shared::spelled;
-use crate::shared::state::field;
+use l7r_base::spelled;
+use l7r_base::state::field;
 
 mod filter;
 mod tools;

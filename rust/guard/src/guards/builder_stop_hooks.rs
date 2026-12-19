@@ -37,13 +37,13 @@ use crate::guards::context_cap_hooks::CONTEXT_CAP_TOKENS;
 use crate::guards::finished_run_hooks::runs::Procs;
 use crate::guards::set_down_hooks::builder_brief;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::context::{context, own_transcript};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::layout;
-use crate::shared::log::fire;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::ask_gate_within;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::layout;
+use l7r_base::log::fire;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::ask_gate_within;
+use l7r_lane::context::{context, own_transcript};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -174,7 +174,7 @@ pub(crate) fn judge_at(
         return Said::Quiet;
     };
     let kind = field(input, "agent_type");
-    if plain(kind) && crate::shared::builder_brief::defined_check(&tree, kind) {
+    if plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind) {
         return Said::Quiet;
     }
     let own = match field(input, "agent_transcript_path") {
@@ -228,7 +228,7 @@ pub(crate) fn judge_at(
     }
     // GUARD_EDIT_OK: 489 T27 - a new operation: a builder briefed by a moved task's old reference held where the task stands now
     let (feature, task) =
-        crate::shared::speckit::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
+        l7r_records::speckit::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
     let Some(dir) = spec_dir(&tree, &feature) else {
         return Said::Quiet;
     };
@@ -237,7 +237,7 @@ pub(crate) fn judge_at(
     }
     // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review (461 T171, as `make decide` says):
     // its review is the tier's batched one. WHY: 464 T113's builder was held asking for both and escaped with STOP_OK (464 T117)
-    if !crate::shared::tiers::review_tier_at(&tree).at_builder() {
+    if !l7r_lane::tiers::review_tier_at(&tree).at_builder() {
         return Said::Quiet;
     }
     // GUARD_EDIT_OK: 485 T04 (plan D5) a task whose procedure replaces the plan review owes no plan section, `make decide` or plan
@@ -299,7 +299,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
     // a start and its `make task-unstart` read as no start (451 T359)
     // the common directory from the layout resolver (463 T015): a worktree's `.git` is a file, so none is joined onto the tree
     let starts = layout::common_dir(tree)
-        .map(|c| crate::shared::speckit::marks::starts_text(&c))
+        .map(|c| l7r_records::speckit::marks::starts_text(&c))
         .unwrap_or_default();
     let started = starts
         .lines()
@@ -311,7 +311,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     started
         // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
-        && crate::shared::speckit::tasks::open_text(dir)
+        && l7r_records::speckit::tasks::open_text(dir)
             .unwrap_or_default()
             .lines()
             .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
@@ -319,11 +319,11 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
 
 // Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
 // file, or a file the reader refuses, runs the default.
-// GUARD_EDIT_OK: 485 T04 (plan D5) the builder-stop hold quiet for a procedure task, read by T02's l7r_shared::procedure
+// GUARD_EDIT_OK: 485 T04 (plan D5) the builder-stop hold quiet for a procedure task, read by T02's l7r_records::procedure
 fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
-    use crate::shared::procedure::{find, of, Replaces};
+    use l7r_records::procedure::{find, of, Replaces};
     let open = format!("- [ ] {task} ");
-    crate::shared::speckit::tasks::open_text(dir)
+    l7r_records::speckit::tasks::open_text(dir)
         .unwrap_or_default()
         .lines()
         .filter(|l| format!("{} ", l.trim_start()).starts_with(&open))

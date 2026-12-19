@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::put;
 use super::{class, refusal, ESCAPE};
 use crate::tests::{env_of, repo, root_of};
 
-const T96: &str = "clippy doc_markdown red in rust/guard/shared/src/builder_queue/gm.rs lines 19 and 118 (GUARD_EDIT_OK unbackticked in doc comments, from T90 f341a4eae2)";
+const T96: &str = "clippy doc_markdown red in rust/guard/shared/queue/src/builder_queue/gm.rs lines 19 and 118 (GUARD_EDIT_OK unbackticked in doc comments, from T90 f341a4eae2)";
 const T36: &str = "unused #[must_use] return of marks::end_in at rust/gate/crates/task/src/builder_done/withdrawn.rs:26 (468 T104, ba9424f8a6) warns at every build of the task crate";
 const T109: &str = "a gate's lint list understates a batch: lane-124's gate (lane-124.beside-1.log) named ~40 crates 'could not compile' because l7r_shared's own clippy denials (gm.rs doc_markdown, lane.rs match_same_arms/format_collect) stopped every dependent crate's clippy";
 const T152: &str = "[bugfix] trivial findings still become tasks of their own: 14 of 103 filed since 2026-12-03 02:00Z were lint, wording, doc or test nits (468 T96, T101, T102, T112, T113, T125)";

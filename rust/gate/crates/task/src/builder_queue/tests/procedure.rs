@@ -70,7 +70,7 @@ fn the_line_s_procedure_is_copied_and_a_differing_procedure_is_refused() {
     );
     // a line with none writes none, and the file reads back with each entry's procedure
     assert_eq!(said("T02", "").code, 0);
-    let entries = l7r_shared::builder_queue::parse(&queue()).unwrap();
+    let entries = l7r_queue::builder_queue::parse(&queue()).unwrap();
     let got: Vec<&str> = entries.iter().map(|e| e.procedure.as_str()).collect();
     assert_eq!(got, ["conversion", "research", ""]);
 }

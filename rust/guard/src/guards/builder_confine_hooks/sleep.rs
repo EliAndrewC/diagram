@@ -12,8 +12,8 @@
 // `REVIEW_SLEEP_OK="<reason>"` in the command, for a sleep that waits on something else.
 // GUARD_EDIT_OK: 477 T413 - adding an operation, the builder's fixed sleep refused while its plan review is unanswered
 
-use crate::shared::shape::shlex;
-use crate::shared::tree::commands;
+use l7r_base::shape::shlex;
+use l7r_records::tree::commands;
 
 // The escape's token, in a Bash command.
 pub(crate) const TOKEN: &str = "REVIEW_SLEEP_OK";

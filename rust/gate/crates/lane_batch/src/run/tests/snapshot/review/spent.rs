@@ -26,7 +26,7 @@ fn on_staging(w: &World, file: &str) -> String {
 #[test]
 fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_mooted_repair_holds_nothing(
 ) {
-    use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+    use l7r_lane::tiers::{set, By, LANE_DISPATCH};
     let w = review_world("lane-snapshot-review-spent-kept");
     w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");
@@ -87,7 +87,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     // held while open; mooted, the next snapshot forms
     w.on_develop("T03", "c.txt", "c\n");
     assert_eq!(step(&l), Ok(false));
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(
         text,

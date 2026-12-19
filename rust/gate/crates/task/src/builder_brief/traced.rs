@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs::Repair;
+use l7r_queue::builder_queue::repairs::Repair;
 use serde_json::Value;
 
 // The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in
@@ -62,8 +62,8 @@ fn traced(r: &Repair, clone: &Path, common: &Path) -> Option<(String, String)> {
 
 // The `review_only` commits of the batch `batch`'s line in the lane's log; none where it has none.
 fn reviewed(common: &Path, batch: &str) -> Vec<String> {
-    let dir = common.join(l7r_shared::names::LANE_DIR);
-    l7r_shared::lane_log::lines_of(&dir.join(l7r_shared::names::LANE_LOG))
+    let dir = common.join(l7r_base::names::LANE_DIR);
+    l7r_lane::lane_log::lines_of(&dir.join(l7r_base::names::LANE_LOG))
         .iter()
         .filter(|l| l["event"] == "batch" && l["batch"] == batch)
         .flat_map(|l| l["review_only"].as_array().cloned().unwrap_or_default())

@@ -353,7 +353,7 @@ c6raw "rust-checks: cover FAILED on rust/other\n$(printf "$panic" other/src/lib.
 seen OUT -q "BLOCKED.*every error static printed is in another task's files - rust/other/src/lib.rs (T84@451-x);" \
   && ok "a failing test in another task's file alone: BLOCKED, naming it" || no "the panic line's path (exit $RC)" "$OUT"
 # check-file-scale's red names its files too (470 T02): 451 T110's closing run 2, 2026-11-21 (20261121T235308Z-952115), was RED on
-# '  1147 lines (+147)  rust/guard/shared/src/tree.rs', a file that run listed as T83's, with no line saying so. Its row form, and the
+# '  1147 lines (+147)  rust/guard/shared/records/src/tree.rs', a file that run listed as T83's, with no line saying so. Its row form, and the
 # one line a file the check prints last since 462 T586, each read as a file the red names
 scale='== static: check file-scale == RED 0.2 s\n\ncheck-file-scale: 1 file(s) past the 1,000-line bar\n\n  1147 lines (+147)  %s\n\n  Each file above is past the ~1,000-line bar\n\ncheck-file-scale: %s is 1147 lines (+147 past the bar) - split it into a directory-module of files of about 666 lines (the procedure above), never trim it\n'
 c6raw "$(printf "$scale" rust/other/src/lib.rs rust/other/src/lib.rs)"

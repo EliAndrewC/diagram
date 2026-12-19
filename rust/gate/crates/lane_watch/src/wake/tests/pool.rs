@@ -6,10 +6,10 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_shared::base_refused;
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::owed_due;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::base_refused;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use l7r_lane::owed_due;
 use serde_json::json;
 
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
@@ -218,7 +218,7 @@ fn a_landing_moving_main_over_a_refusal_that_still_stands_wakes_nothing() {
 // Stop does, not the common directory's parent (the main checkout, whose tasks lag the coordinator's filings).
 #[test]
 fn the_pool_idle_reads_the_coordinator_s_tree() {
-    use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
+    use l7r_base::builder_pool::{self, Tree, COORDINATOR};
     let t = TempDir::new("lane-wake-pool-tree");
     let common = t.path().join("repo").join(".git");
     std::fs::create_dir_all(&common).unwrap();

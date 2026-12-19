@@ -6,7 +6,9 @@
 
 use std::path::Path;
 
-use l7r_shared::speckit::archive::{self, backfill_parts, plan_parts, series::Series, tasks_parts};
+use l7r_records::speckit::archive::{
+    self, backfill_parts, plan_parts, series::Series, tasks_parts,
+};
 
 use super::super::hand_in::plan::guides;
 use super::super::unfinished::git;

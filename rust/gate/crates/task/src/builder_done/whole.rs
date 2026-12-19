@@ -56,7 +56,7 @@ fn closing(feature: &str, tasks: &str) -> String {
 }
 
 // The closing half's brief for the tasks the ref `refname` stands for in `all` (a task branch's each, 463 T152), the first's
-// feature the brief's and another feature's task named `<feature>:<task>` as `lane_log::own` reads it.
+// feature the brief's and another feature's task named `<feature>:<task>` as `l7r_base::names::own` reads it.
 fn closing_of(all: &[Done], refname: &str) -> String {
     let split = |n: &str| {
         n.rsplit_once('-')
@@ -104,7 +104,7 @@ pub(super) fn lane_line(
 // Each done commit's `done` lines on the pool's log under the git common directory `common`.
 fn done_lines(common: Option<&Path>) -> Vec<Value> {
     common
-        .map(|c| l7r_shared::lane_log::lines_of(&c.join(l7r_shared::names::POOL_LOG)))
+        .map(|c| l7r_lane::lane_log::lines_of(&c.join(l7r_base::names::POOL_LOG)))
         .unwrap_or_default()
         .into_iter()
         .filter(|l: &Value| l["event"] == "done")
@@ -115,14 +115,14 @@ fn done_lines(common: Option<&Path>) -> Vec<Value> {
 // `lane_log::state_of`, the one mapping the land crate's `ended_fixup::batch_ended` reads too, which this crate cannot name); none
 // for another kind of entry or a batch still running.
 fn ended(common: Option<&Path>, id: &str) -> Option<String> {
-    use l7r_shared::builder_queue::repairs;
-    use l7r_shared::lane_log::{lines_of, state_of, BatchState};
-    let dir = l7r_shared::names::lane_dir(common?);
+    use l7r_lane::lane_log::{lines_of, state_of, BatchState};
+    use l7r_queue::builder_queue::repairs;
+    let dir = l7r_base::names::lane_dir(common?);
     let entry = lines_of(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines_of(&dir.join(l7r_shared::names::LANE_LOG))
+    let own: Vec<Value> = lines_of(&dir.join(l7r_base::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();
@@ -168,11 +168,11 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
     if off.is_empty() {
         return String::new();
     }
-    let common = l7r_shared::layout::common_dir(clone);
+    let common = l7r_base::layout::common_dir(clone);
     let lines = done_lines(common.as_deref());
     let pool = common
         .as_deref()
-        .map(l7r_shared::builder_pool::read)
+        .map(l7r_base::builder_pool::read)
         .unwrap_or_default();
     let off_count = off.len();
     let mut shown = off_count;
@@ -225,7 +225,7 @@ fn head(n: usize) -> String {
 // (its tree detached, so 463 T161's checked-out pass did not hold), and that hand-in's 992e0eccd2 reached staging a minute later.
 // A merge's own resolution is not read as a change: a take-main merge's content reaches staging through the hand-in. A git that
 // cannot answer reads as lost, so the notice is said, never dropped.
-fn lost(clone: &Path, all: &[Done], d: &Done, pool: &[l7r_shared::builder_pool::Tree]) -> bool {
+fn lost(clone: &Path, all: &[Done], d: &Done, pool: &[l7r_base::builder_pool::Tree]) -> bool {
     let held = all.iter().filter(|o| o.refname == d.refname).any(|o| {
         let (f, t) = o.name.rsplit_once('-').unwrap_or_default();
         pool.iter().any(|h| {

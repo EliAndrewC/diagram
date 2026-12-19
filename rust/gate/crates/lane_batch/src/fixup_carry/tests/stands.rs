@@ -23,7 +23,7 @@ fn base() -> String {
 
 // A repository whose `staging` holds `ours` over [`base`], and a fix-up on the base writing `theirs` and `other.rs` (so its delta is
 // never wholly held): the repository and the fix-up.
-fn world(tag: &str, ours: &str, theirs: &str) -> (l7r_shared::tempdir::TempDir, Ended) {
+fn world(tag: &str, ours: &str, theirs: &str) -> (l7r_base::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     commit(p, FILE, &base());

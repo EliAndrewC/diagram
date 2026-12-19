@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::arbiter as core;
-use l7r_shared::checks::reply;
-use l7r_shared::checks::rounds::subject_of_path;
-use l7r_shared::checks::{load, state_path};
-use l7r_shared::env::Rooted;
-use l7r_shared::py_text::split;
+use l7r_base::env::Rooted;
+use l7r_base::py_text::split;
+use l7r_records::checks::arbiter as core;
+use l7r_records::checks::reply;
+use l7r_records::checks::rounds::subject_of_path;
+use l7r_records::checks::{load, state_path};
 use serde_json::{Map, Value};
 
 use crate::record::args::{parse_with, Spec};
@@ -105,7 +105,7 @@ fn round_lines(
     missing: &mut Vec<String>,
 ) -> Result<Vec<String>, Fail> {
     let c = field(v, "check", "None");
-    let verdict = l7r_shared::guards::event_log_hooks::verdict_of(r);
+    let verdict = l7r_queue::guards::event_log_hooks::verdict_of(r);
     let shown_verdict = if verdict.is_empty() {
         "no reply kept"
     } else {
@@ -239,7 +239,7 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     let c = TRIGGER_FEATURE.captures(trigger).ok().flatten()?;
     // a plan round naming a task the map moved is read in the feature it moved to (489 T27, plan D10 (b))
     let number: String = c[1].chars().take_while(char::is_ascii_digit).collect();
-    let now = l7r_shared::speckit::moved::feature_in(root, &number, trigger);
+    let now = l7r_records::speckit::moved::feature_in(root, &number, trigger);
     if now != number {
         return match core::spec_dirs(root, &format!("{now}-")).as_slice() {
             [one] => Some(one.clone()),
@@ -262,7 +262,7 @@ fn with_plan(root: &Path, d: &Path, parts: &mut Vec<String>, files: &mut Vec<Str
     parts.extend(plan_parts);
     if files.is_empty() && plan.is_file() {
         // plan.md and each rolled-over part it lists (477 T329), so the bundle carries the whole plan
-        let whole = l7r_shared::speckit::archive::plan_parts::files(d);
+        let whole = l7r_records::speckit::archive::plan_parts::files(d);
         files.extend(whole.iter().map(|f| relative(f, root)));
     }
 }
@@ -330,7 +330,7 @@ fn gaps_of(
         .collect();
     if trigger.starts_with("reversal:")
         && rounds.is_empty()
-        && l7r_shared::py_text::strip(diff).is_empty()
+        && l7r_base::py_text::strip(diff).is_empty()
     {
         let what = if !subject.is_empty() {
             subject
@@ -751,7 +751,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         let s = dashed(&trigger.to_lowercase());
         s[s.len().saturating_sub(60)..].to_owned()
     };
-    let missing_ok = l7r_shared::py_text::strip(p.text("--missing-ok", "")).to_owned();
+    let missing_ok = l7r_base::py_text::strip(p.text("--missing-ok", "")).to_owned();
     if !missing_ok.is_empty() && split(p.text("--missing-ok", "")).len() < 2 {
         return reply_of_run(String::new(), "arbiter-bundle: MISSING_OK needs a reason of two words or more - MISSING_OK=\"<why the reply is gone>\"\n".to_owned(), 2);
     }

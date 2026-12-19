@@ -116,7 +116,7 @@ fn a_resumed_change_whose_tasks_origin_main_ticks_is_read_as_landed_with_no_run_
     assert_eq!(ended(&w, "lane-1")["landed"], json!([one]));
     assert!(repairs::read(&w.common).is_empty());
     assert_eq!(w.refs(), "");
-    assert_eq!(l7r_shared::lane_wake::holds_at(&w.common, true), None);
+    assert_eq!(l7r_lane::lane_wake::holds_at(&w.common, true), None);
 }
 
 // 461 T79, the step: a waiting hand-in whose every task `origin/main` ticks forms no batch (read as landed) and `make lane-wait`
@@ -133,7 +133,7 @@ fn a_waiting_hand_in_whose_tasks_origin_main_ticks_forms_no_batch() {
     assert!(crate::waiting::waiting_on(&w.common).is_empty());
     // its done ref deleted, so the Stop rule, which asks no rev, holds no waiting hand-in
     assert_eq!(w.refs(), "");
-    assert_eq!(l7r_shared::lane_wake::holds_at(&w.common, true), None);
+    assert_eq!(l7r_lane::lane_wake::holds_at(&w.common, true), None);
 
     let w = world("lane-run-ticked-bundle");
     let tree = w.dir.path().join("bundle");
@@ -155,7 +155,7 @@ fn a_waiting_hand_in_whose_tasks_origin_main_ticks_forms_no_batch() {
     git(&w.clone, &["update-ref", "refs/l7r/done/461-T01", &sha]);
     let line = json!({"utc": "2026-11-28T00:00:01Z", "event": "done", "handed_in": true, "detail": "461 T01,T02", "commit": sha});
     std::fs::write(
-        w.common.join(l7r_shared::names::POOL_LOG),
+        w.common.join(l7r_base::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

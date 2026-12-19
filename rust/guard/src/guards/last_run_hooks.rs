@@ -20,11 +20,11 @@ use serde_json::Value;
 use crate::guards::builder_confine_hooks::tree_of;
 use crate::guards::event_log_hooks::own_git_dir;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log::fire;
-use crate::shared::make::invoked;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::make::invoked;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {

@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_shared::env::Rooted;
+use l7r_base::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

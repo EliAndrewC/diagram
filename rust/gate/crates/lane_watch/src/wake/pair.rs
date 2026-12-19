@@ -1,5 +1,5 @@
 // A MOVED PAIR CHECKED BEFORE IT WAKES (470 T114, the tier review's f226 of lane-169): a handout refusal stands for the pair of
-// tips it was asked of (`l7r_shared::base_refused`), and either tip moving was read as "a handout would now succeed". But every lane
+// tips it was asked of (`l7r_lane::base_refused`), and either tip moving was read as "a handout would now succeed". But every lane
 // landing moves `origin/main` while `develop` may still lack the merge that conflicts, so the wait woke the session once a landing
 // over a refusal that still stood - its handout refused again, re-recorded, the wait re-armed, the next landing the same: a wake a
 // landing through the 11 hours of 2026-12-04, against the task line's "no extra turns or false alarms".
@@ -35,7 +35,7 @@ use std::process::Command;
 
 use l7r_gate_land::land::take_main::base::{merge_onto, Based};
 use l7r_gate_land::land::take_main::{NO_RULE, ONE_SIDE};
-use l7r_shared::base_refused::Refused;
+use l7r_lane::base_refused::Refused;
 
 // The scratch tree's name under the git common directory, the wait's pid after it.
 const TRIAL: &str = "l7r-lane-wait-trial";

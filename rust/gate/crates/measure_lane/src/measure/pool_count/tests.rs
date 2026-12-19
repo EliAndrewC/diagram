@@ -2,7 +2,7 @@
 // trees held and the rule's deferrals, each figure worked by hand below.
 
 use super::{cli, report};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 
 // The window 10:00Z to 12:00Z on 2026-12-01, the count 1 from 09:00Z.
 //
@@ -100,7 +100,7 @@ fn an_empty_log_says_none_and_the_door_says_how_to_use_it() {
         .code,
         2
     );
-    let dir = l7r_shared::tempdir::TempDir::new("pool-count");
+    let dir = l7r_base::tempdir::TempDir::new("pool-count");
     let log = dir.path().join("builder-pool.log");
     std::fs::write(&log, LOG).unwrap();
     let path = log.display().to_string();

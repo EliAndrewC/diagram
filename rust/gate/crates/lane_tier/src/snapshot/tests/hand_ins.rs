@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use super::*;
 
 // The queue's `why` of the hand-ins' repair.
-const HAND_INS: &str = l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS;
+const HAND_INS: &str = l7r_queue::builder_queue::repairs::staged::WHY_HAND_INS;
 // The suite file whose hand-in the record places `make-only-hooks.sh`'s red on.
 const SUITE: &str = "tests/hooks/test-make-only-hooks.sh";
 
@@ -104,7 +104,7 @@ fn suites(bad: &'static str) -> Suites {
 
 // `sha` handed in as 479 `task`: its pool log's `done` line.
 fn done(w: &World, line: &Value) {
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();
@@ -150,7 +150,7 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
     assert_eq!(ours[0]["kind"], "integrate");
     assert_eq!(ours[0]["batch"], "check-1");
     let id = ours[0]["repair"].as_str().unwrap();
-    let open = l7r_shared::builder_queue::repairs::open(&w.common);
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
     let entry = open.iter().find(|r| r.id == id).unwrap();
     assert_eq!(entry.key, "main");
     assert!(entry.read().contains("check-1.log"), "{}", entry.read());
@@ -265,7 +265,7 @@ fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins(
         ours[0]["units"],
         serde_json::json!(["hooks l7r-guard.sh", "hooks make-only-hooks.sh"])
     );
-    let open = l7r_shared::builder_queue::repairs::open(&w.common);
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert!(open.iter().any(|r| r.why == HAND_INS), "{open:?}");
     let said = of(&w, "owed").pop().unwrap();
     let said = said["line"].as_str().unwrap();

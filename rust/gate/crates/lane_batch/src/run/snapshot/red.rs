@@ -32,13 +32,13 @@
 
 use std::path::Path;
 
+use l7r_base::layout::log_path_in;
 use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
 use l7r_gate_land::land::take_main::base::{merge_onto, Based};
 use l7r_gate_land::land::take_main::copies;
-use l7r_shared::guards::event_log_hooks::now_stamp;
-use l7r_shared::lane_log::OPEN_FIELD;
-use l7r_shared::layout::log_path_in;
+use l7r_lane::lane_log::OPEN_FIELD;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::super::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
@@ -313,7 +313,7 @@ fn held_out(
 // The pool log's line `line`, stamped now, appended.
 fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
     use std::io::Write as _;
-    let path = common.join(l7r_shared::names::POOL_LOG);
+    let path = common.join(l7r_base::names::POOL_LOG);
     let mut line = line.clone();
     line["utc"] = json!(l7r_gate_core::record::repo::utc_now());
     std::fs::OpenOptions::new()
@@ -707,7 +707,7 @@ fn main_repair(
     let entry = crate::repairs::Entry {
         feature: spec_of(s.tree, s.id, first)?,
         tasks: Vec::new(),
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: format!("main-{merge}"),
         why: "main".to_owned(),
@@ -724,7 +724,7 @@ fn main_repair(
         format!("lane: batch {} (develop's snapshot {}) {what} - filed as integrate repair {repair}{how}; the batch ends with what landed: {}", s.id, short(s.d), r.attempt)
     };
     // at the session's dispatch the end line alone is its line, as before the knob
-    if !l7r_shared::tiers::runner_dispatches(l.common) {
+    if !l7r_lane::tiers::runner_dispatches(l.common) {
         return Ok(said(""));
     }
     let fields =
@@ -750,7 +750,7 @@ pub(in crate::run) fn push_failed(
     let entry = crate::repairs::Entry {
         feature: spec_of(s.tree, s.id, first)?,
         tasks,
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: s.id.to_owned(),
         why: "push".to_owned(),
@@ -794,7 +794,7 @@ pub(in crate::run) fn unmerged(
     let entry = crate::repairs::Entry {
         feature: spec_of(tree, id, first)?,
         tasks: Vec::new(),
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: unmerged_key(d, &main),
         why: "main".to_owned(),

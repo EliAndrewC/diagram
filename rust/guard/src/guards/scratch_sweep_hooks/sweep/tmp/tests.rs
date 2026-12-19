@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime};
 
 use super::{idle_scratch, landed, outputs, scratch_name};
 use crate::guards::scratch_sweep_hooks::Config;
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 

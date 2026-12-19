@@ -65,14 +65,14 @@ fn a_measurement_names_each_task_it_completes_or_leaves_open_to_a_filed_task() {
     assert!(said.contains("accounts for no task of T83"), "{said}");
 }
 
-// The landing's `ticked` is the shared reading (477 T27; its cases in `l7r_shared`'s `policy/completes/tests.rs`).
+// The landing's `ticked` is the shared reading (477 T27; its cases in `l7r_queue`'s `policy/completes/tests.rs`).
 #[test]
 fn the_landing_ticks_by_the_shared_reading() {
     let both = tasks(&["T92", "T148"]);
     let said = "s\n\nCompletes: T92\nLeaves open: T148 -> T206";
     assert_eq!(
         super::ticked("461", &both, said),
-        l7r_shared::builder_queue::policy::completes::ticked("461", &both, said)
+        l7r_queue::builder_queue::policy::completes::ticked("461", &both, said)
     );
     assert_eq!(super::ticked("461", &both, said), tasks(&["T92"]));
 }
@@ -80,7 +80,7 @@ fn the_landing_ticks_by_the_shared_reading() {
 // The hand-in's own reading: the open tasks from the feature's tasks.md in its tree.
 #[test]
 fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
-    let t = l7r_shared::tempdir::TempDir::new("completes-tree");
+    let t = l7r_base::tempdir::TempDir::new("completes-tree");
     l7r_gate_core::ci::fixtures::put(
         &t,
         "specs/461-x/tasks.md",

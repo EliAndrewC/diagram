@@ -9,13 +9,13 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::checks::handle;
-use crate::shared::escape;
-use crate::shared::layout;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_gate};
+use l7r_base::escape;
+use l7r_base::layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_gate};
+use l7r_records::checks::handle;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -44,7 +44,7 @@ const CHECKS: [&str; 12] = [
 const MODALS: [&str; 3] = ["modal-form", "modal-research", "modal-depiction"];
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static DECIDE_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"\bDECIDE_OK="([^"]*)""#));

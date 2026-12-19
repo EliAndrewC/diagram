@@ -1,5 +1,5 @@
 // `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (the run records'
-// store's `run-log/` and `bypass-log/`, `l7r_shared::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
+// store's `run-log/` and `bypass-log/`, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
 // main's mirror). Ported from the Makefile's inline `python3 -c` recipes by feature 449 T121: `ask:449-T83-scope` places T83's three
 // `make audit` recipes, the three that do not read `CLASSES`, each with the slice whose module it calls or with T121 when it calls none,
 // and none calls one. The fourth, the class entries with no research section, reads the registry and stays a phase-4 remainder.
@@ -13,7 +13,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::pyjson::{py_float, py_str};
+use l7r_base::pyjson::{py_float, py_str};
 use serde_json::Value;
 
 use crate::Reply;
@@ -240,9 +240,9 @@ fn json_under(dir: &Path) -> Vec<PathBuf> {
 
 // The gate runs and the bypasses.
 fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
-    let rows = by_utc(load(&json_under(&l7r_shared::records::log_dir(
+    let rows = by_utc(load(&json_under(&l7r_records::records::log_dir(
         cwd,
-        l7r_shared::records::RUN,
+        l7r_records::records::RUN,
     )))?)?;
     out.line(&format!(
         "\n{BOLD}Gate runs{PLAIN} (the run records' store, run-log/)"
@@ -268,7 +268,7 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
             pad(field(r, "seconds")?, false, 4)?,
             pad(field(r, "result")?, true, 22)?,
             s(field(r, "commit")?),
-            l7r_shared::py_text::strip(&tail)
+            l7r_base::py_text::strip(&tail)
         ));
     }
     if last.is_empty() {
@@ -286,9 +286,9 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
             .collect();
         out.line(&format!("  {} runs: {}", rows.len(), parts.join(", ")));
     }
-    let bypasses = by_utc(load(&json_under(&l7r_shared::records::log_dir(
+    let bypasses = by_utc(load(&json_under(&l7r_records::records::log_dir(
         cwd,
-        l7r_shared::records::BYPASS,
+        l7r_records::records::BYPASS,
     )))?)?;
     out.line(&format!(
         "\n{BOLD}Bypasses{PLAIN} (the run records' store, bypass-log/) - a FULL run is only justified at the END of a feature"
@@ -534,7 +534,7 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
 // --show-toplevel` and parent test read the tree's own there). Read from the files, no git spawned.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     // outside a repository the Python's `Path("")`, which pathlib reads as `.` and joins to a relative path under `cwd`
-    let mirror = l7r_shared::layout::Layout::of(cwd)
+    let mirror = l7r_base::layout::Layout::of(cwd)
         .map(|l| l.main_checkout())
         .unwrap_or_default();
     let p = mirror.join(".specify").join("feature-numbers.jsonl");
@@ -542,8 +542,8 @@ fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     if cwd.join(&p).is_file() {
         let bytes = std::fs::read(cwd.join(&p)).map_err(io)?;
         let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-        for l in l7r_shared::speckit::splitlines(&text) {
-            if !l7r_shared::py_text::strip(l).is_empty() {
+        for l in l7r_records::speckit::splitlines(&text) {
+            if !l7r_base::py_text::strip(l).is_empty() {
                 rows.push(
                     serde_json::from_str::<Value>(l)
                         .map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))?,

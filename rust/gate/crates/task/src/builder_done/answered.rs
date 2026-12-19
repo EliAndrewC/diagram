@@ -79,7 +79,7 @@ impl Found {
             builder_tree::release(p, a.tasks, a.feature, env)
         });
         self.timed("marks", || {
-            l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks)
+            l7r_records::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks)
         });
         freed.stdout = format!(
             "builder-done: {} committed as {} (\"{}\"), {said}\n{}",

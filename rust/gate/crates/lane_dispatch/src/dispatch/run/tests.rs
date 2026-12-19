@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-use l7r_shared::builder_queue::{Idle, Unlisted, Verdict};
-use l7r_shared::lane_wake::{owes as wakes, take_unread};
-use l7r_shared::pool_hold::run::Run;
-use l7r_shared::tempdir::TempDir;
-use l7r_shared::tiers::{set, By, RUN_DISPATCH};
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::{owes as wakes, take_unread};
+use l7r_lane::pool_hold::run::Run;
+use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
 use serde_json::{json, Value};
 
 use super::{
@@ -51,7 +51,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 // The run list of `names` set under `common` at `utc`.
 fn run_list(common: &Path, names: &[&str], utc: &str) {
     let names: Vec<(String, Option<u64>)> = names.iter().map(|n| ((*n).to_owned(), None)).collect();
-    l7r_shared::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
+    l7r_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
 // Whether `done` holds within 15 s, asked every 20 ms: the stub builder lives 5 s, since under the lane's coverage run at load 20 its
@@ -88,7 +88,7 @@ fn idle(tasks: &str, command: &str, unlisted: &[(&str, &str)]) -> Idle {
             })
             .collect(),
         next: Vec::new(),
-        pick: l7r_shared::handout::Pick::default(),
+        pick: l7r_queue::handout::Pick::default(),
         passed: Vec::new(),
         owed: Vec::new(),
     }
@@ -282,7 +282,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
         std::process::id().to_string()
     );
     let f = std::fs::File::open(&lock).unwrap();
-    assert!(l7r_shared::tool::flock(&f, "-n"));
+    assert!(l7r_base::tool::flock(&f, "-n"));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -369,7 +369,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
         .unwrap()
         .contains("477 T1 handed in, nothing owed"));
     // the three that owe wake; the quiet one is read as info, waking nothing
-    let split = l7r_shared::lane_wake::take_unread_split(&common);
+    let split = l7r_lane::lane_wake::take_unread_split(&common);
     assert_eq!(split.iter().filter(|(_, info)| *info).count(), 1);
     let woke: Vec<String> = split
         .into_iter()
@@ -514,20 +514,16 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     run_list(&common, &["477 T1"], "u");
     let pool =
         json!({"trees": [{"tree": t.path().join("b1"), "feature": "", "tasks": [], "since": ""}]});
-    std::fs::write(
-        common.join(l7r_shared::builder_pool::FILE),
-        pool.to_string(),
-    )
-    .unwrap();
+    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
     assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
     // 477 T751: a wind-down briefs no listed task - the sweep reads ends alone and stops before the pick
-    let hold = l7r_shared::lane_hold::Hold {
+    let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-12-17T16:14:00Z".to_owned(),
         reason: "the GM's cutover".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: true,
     };
-    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    l7r_lane::lane_hold::write(&common, &hold).unwrap();
     assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
 }
 
@@ -570,7 +566,7 @@ impl Lingering {
         use std::os::unix::process::CommandExt as _;
         let mut child = Command::new("sh")
             .args(["-c", "sleep 300 & wait"])
-            .env(l7r_shared::lane_wake::agent::ENV, mark)
+            .env(l7r_lane::lane_wake::agent::ENV, mark)
             .stdin(std::process::Stdio::null())
             .process_group(0)
             .spawn()
@@ -580,7 +576,7 @@ impl Lingering {
             let _ = child.wait();
         });
         let proc = Path::new("/proc");
-        assert!(within(|| l7r_shared::lane_wake::agent::lives(
+        assert!(within(|| l7r_lane::lane_wake::agent::lives(
             proc,
             u64::from(pid),
             mark
@@ -595,9 +591,9 @@ impl Lingering {
 impl Drop for Lingering {
     fn drop(&mut self) {
         // the test's own child's group, its pid above 1
-        l7r_shared::signal::send(
-            l7r_shared::signal::Target::Group(self.0),
-            l7r_shared::signal::SIGKILL,
+        l7r_base::signal::send(
+            l7r_base::signal::Target::Group(self.0),
+            l7r_base::signal::SIGKILL,
         );
         if let Some(w) = self.1.take() {
             let _ = w.join();
@@ -669,12 +665,12 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     assert_eq!(made[0]["pid"], a.0);
     assert_eq!(made[0]["why"], super::REPORTED);
     assert_eq!(made[0]["agent_log"], out.to_string_lossy().as_ref());
-    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
         proc,
         u64::from(a.0),
         "run-477-T1"
     )));
-    assert!(l7r_shared::lane_wake::agent::lives(
+    assert!(l7r_lane::lane_wake::agent::lives(
         proc,
         u64::from(b.0),
         "run-477-T2"

@@ -1,4 +1,4 @@
-// THE HANDOUT'S TASK BRANCH (463 T158, step 9's unit B1; D5): at the knob `hand-in-ref` `branch` (`l7r_shared::tiers`), a handout
+// THE HANDOUT'S TASK BRANCH (463 T158, step 9's unit B1; D5): at the knob `hand-in-ref` `branch` (`l7r_lane::tiers`), a handout
 // ends, whatever its route (warm, cold, at staging's tip), with its tree checked out on `task/<feature>-<T1>[+<T2>...]`
 // (`task_refs::branch_of`) at the base it stands at ([`made`]); `make builder-done` keeps the hand-in's commit on that branch in
 // place of the done refs (`builder_done`'s `kept_in`); and a release detaches a tree left on a task branch ([`detached`]), so no
@@ -29,13 +29,13 @@ pub fn made(
     feature: &str,
     at: Option<&str>,
 ) -> String {
-    if !l7r_shared::tiers::hand_in_branch(common) {
+    if !l7r_lane::tiers::hand_in_branch(common) {
         return String::new();
     }
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = at
         .and_then(|r| of_fixup(common, r))
-        .unwrap_or_else(|| l7r_shared::task_refs::branch_of(feature, &names));
+        .unwrap_or_else(|| l7r_base::names::branch_of(feature, &names));
     let at = tree.display();
     let full = format!("refs/heads/{branch}");
     let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
@@ -53,7 +53,7 @@ pub fn made(
 // id the ref names (`task/<batch>`, as `prewarm::kept_by` names its log) - or none where `at` is no batch's ref (477 T513).
 fn of_fixup(common: &Path, at: &str) -> Option<String> {
     let batch = at.strip_prefix(super::start::BATCH)?;
-    let id = l7r_shared::builder_queue::repairs::open(common)
+    let id = l7r_queue::builder_queue::repairs::open(common)
         .into_iter()
         .find(|r| r.at == at)
         .map_or_else(|| batch.replace('/', "-"), |r| r.id);
@@ -72,7 +72,7 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
     let on = head
         .trim()
         .strip_prefix("ref: ")
-        .filter(|r| r.starts_with(l7r_shared::task_refs::TASK_BRANCHES))?
+        .filter(|r| r.starts_with(l7r_lane::task_refs::TASK_BRANCHES))?
         .to_owned();
     git(tree, &["checkout", "-q", "--detach"]);
     Some(on)
@@ -91,15 +91,11 @@ pub(super) fn dropped(
     (tasks, feature): (&[String], &str),
     stood: Option<String>,
 ) {
-    let Some(at) = l7r_shared::builder_pool::started(common, tree) else {
+    let Some(at) = l7r_base::builder_pool::started(common, tree) else {
         return;
     };
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
-    let full = stood.unwrap_or_else(|| {
-        format!(
-            "refs/heads/{}",
-            l7r_shared::task_refs::branch_of(feature, &names)
-        )
-    });
+    let full = stood
+        .unwrap_or_else(|| format!("refs/heads/{}", l7r_base::names::branch_of(feature, &names)));
     git(clone, &["update-ref", "-d", &full, &at.base]);
 }

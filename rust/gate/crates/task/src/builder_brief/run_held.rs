@@ -3,7 +3,7 @@
 // never sees it; a later hand brief of the same task was handed the tree the runner's brief held. On 2026-12-13 the runner's
 // builder of 477 T480 worked in b5 from 14:03Z and the session's hand brief at ~14:05Z printed `Tree (held for T480): b5`, so two
 // builders wrote two fixes into one tree. A hand brief is refused while the lane's log holds a run-list dispatch of one of its
-// tasks whose builder lives ([`l7r_shared::lane_wake::agent::lives`]: its pid under `/proc`, its marker in its environment) and
+// tasks whose builder lives ([`l7r_lane::lane_wake::agent::lives`]: its pid under `/proc`, its marker in its environment) and
 // whose end no [`ENDED`] move logs; the dispatch's marker, pid, output file and tree named. A builder gone or ended holds nothing,
 // so the runner's own brief again (a restart, before its next dispatch line) passes. No escape: that builder's report, or its end
 // with none, wakes the session (the lane's `dispatch/run.rs`), and briefing beside it is the defect itself.
@@ -16,15 +16,15 @@
 // after its dispatch line, and a hand brief of a task whose lock another holds is refused ([`briefing_refusal`]) - the runner's
 // own brief, a process under the holder (read from `/proc`'s parent links), passes. A lock is let go by its holder's end, so a
 // killed runner holds nothing. And a hand brief of a task whose held pool tree the runner's launch record names with a builder
-// still alive (`l7r_shared::lane_wake::launched`, 477 T556's record) is refused whatever the log says. No escape, as above.
+// still alive (`l7r_lane::lane_wake::launched`, 477 T556's record) is refused whatever the log says. No escape, as above.
 
 use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_pool;
-use l7r_shared::lane_wake::launched;
-use l7r_shared::tool::{flock, flock_within};
+use l7r_base::builder_pool;
+use l7r_base::tool::{flock, flock_within};
+use l7r_lane::lane_wake::launched;
 use serde_json::Value;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`, which names it).
@@ -35,8 +35,8 @@ pub const ENDED: &str = "run-ended";
 // The refusal of a hand brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`,
 // where a run-list builder still working one of them is logged; none where none is.
 pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
-    let lines = l7r_shared::lane_log::lines_of(
-        &l7r_shared::names::lane_dir(common).join(l7r_shared::names::LANE_LOG),
+    let lines = l7r_lane::lane_log::lines_of(
+        &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
     );
     let moved = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
     let ended = |d: &Value| {
@@ -49,7 +49,7 @@ pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -
         moved(d, DISPATCHED)
             && names(&text(&d["task"]), key, tasks)
             && !ended(d)
-            && l7r_shared::lane_wake::agent::lives(
+            && l7r_lane::lane_wake::agent::lives(
                 proc,
                 d["pid"].as_u64().unwrap_or(0),
                 &text(&d["marker"]),
@@ -194,7 +194,7 @@ mod tests {
     #[test]
     fn the_runner_s_briefing_holds_each_task_s_lock_until_dropped() {
         use super::{briefing, briefing_path};
-        let t = l7r_shared::tempdir::TempDir::new("run-held-briefing");
+        let t = l7r_base::tempdir::TempDir::new("run-held-briefing");
         let common = t.path().join(".git");
         assert!(briefing(&common, "477", 7).0.is_empty());
         let held = briefing(&common, "477 T01,T02 (repair r9)", 7);
@@ -204,8 +204,8 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "7");
         let taken = |p: &std::path::Path| {
             let f = std::fs::File::open(p).unwrap();
-            let free = l7r_shared::tool::flock(&f, "-n");
-            let _ = free && l7r_shared::tool::flock(&f, "-u");
+            let free = l7r_base::tool::flock(&f, "-n");
+            let _ = free && l7r_base::tool::flock(&f, "-u");
             !free
         };
         assert!(taken(&path));

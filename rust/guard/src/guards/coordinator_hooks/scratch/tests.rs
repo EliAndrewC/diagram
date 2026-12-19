@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 use super::super::judge;
 use super::{compliant, scratch, PERMIT_FILE};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 const PAD: &str = "/tmp/claude-1000/-diagram/c6fd72d1/scratchpad";
 
@@ -24,7 +24,7 @@ fn world(tag: &str) -> (TempDir, PathBuf) {
 }
 
 fn ask(tool: &str, input: &Value, clone: &Path, agent: &str, at: f64) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let mut row = json!({"tool_name": tool, "tool_input": input, "cwd": clone});
     if !agent.is_empty() {
         row["agent_id"] = json!(agent);

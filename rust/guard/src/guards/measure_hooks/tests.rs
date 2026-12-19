@@ -7,12 +7,12 @@ use serde_json::{json, Value};
 
 use super::{greedy_command, judge, last_gate, parse_utc, tree_of, Seams};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // A tree with a `.git`, its streak file and seams; the clock at 1,000,000 s.
-fn tree(tag: &str) -> (crate::shared::tempdir::TempDir, Seams) {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
+fn tree(tag: &str) -> (l7r_base::tempdir::TempDir, Seams) {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
     crate::guards::write_executable(&d.join("scripts/gates/l7r-gate.sh"), "#!/bin/sh\necho 70\n");
@@ -39,7 +39,7 @@ fn run(e: &Event, s: &Seams) -> Vec<Answer> {
 
 // A run record of `target` ending at `end` with `result`.
 fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, result: &str) {
-    let month = crate::shared::records::log_dir(d, "run-log").join("2026-11");
+    let month = l7r_records::records::log_dir(d, "run-log").join("2026-11");
     std::fs::create_dir_all(&month).unwrap();
     let r = json!({"target": target, "utc": start, "seconds": seconds, "result": result});
     std::fs::write(month.join(name), r.to_string()).unwrap();
@@ -140,7 +140,7 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
         "green",
     );
     std::fs::write(
-        crate::shared::records::log_dir(&root, "run-log").join("2026-11/bad.json"),
+        l7r_records::records::log_dir(&root, "run-log").join("2026-11/bad.json"),
         "not json",
     )
     .unwrap();
@@ -151,7 +151,7 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
     assert!(run(&bash("make -n done", &root), &s).is_empty());
 }
 
-// 467 T03: the gate is a `make done` the command RUNS (`shared::make::invoked`), not the words: of the sessions' transcripts to
+// 467 T03: the gate is a `make done` the command RUNS (`l7r_base::make::invoked`), not the words: of the sessions' transcripts to
 // 2026-12-01, a comment naming it (`# DISCARD_OK: ... the green make done`) and `make done-precheck` were read as a gate, and
 // `make --no-print-directory done` in a worktree was not.
 #[test]
@@ -258,7 +258,7 @@ fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and
         &json!(60),
         "green",
     );
-    assert!(crate::shared::records::log_dir(&root, "run-log")
+    assert!(l7r_records::records::log_dir(&root, "run-log")
         .join("2026-11/g.json")
         .is_file());
     std::fs::write(common.join("gate-preflight-red"), "").unwrap();

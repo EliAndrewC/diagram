@@ -6,11 +6,11 @@ use serde_json::json;
 
 use super::{estimate, rule};
 use crate::protocol::Event;
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-estimate-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-estimate-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)

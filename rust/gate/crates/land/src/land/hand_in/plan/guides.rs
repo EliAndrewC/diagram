@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::speckit::archive::MD_BOUND;
+use l7r_records::speckit::archive::MD_BOUND;
 
 // The crates whose row indexes this rolls, `docs/settings/md-rolling.jsonl`'s rows for them (477 T423).
 pub(in crate::land) const CRATES: &str = "rust/gate/crates/";

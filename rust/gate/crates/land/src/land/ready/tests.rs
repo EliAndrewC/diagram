@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tests::{fx, has, Fx, NOTE};
 use super::{open_tasks, started_tasks, Group};
-use l7r_shared::speckit::touch::{edit_lines, last_changes};
+use l7r_records::speckit::touch::{edit_lines, last_changes};
 
 const HELD: &str =
     "T2 two  <- the active task (make task-start), open: hand it in with make builder-done F=449 T=T2\n";
@@ -314,7 +314,7 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
 // naming none (an older line, a Write, a shell write) holds it as before.
 #[test]
 fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
-    let digest = |s: &str| l7r_shared::sha1::hex(s.as_bytes())[..12].to_owned();
+    let digest = |s: &str| l7r_base::sha1::hex(s.as_bytes())[..12].to_owned();
     let fx = fx("ready-own-hunks");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T1", "T2"]);
@@ -406,7 +406,7 @@ fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
     committed(&fx, "src/t2.rs");
     put(
         &fx.root,
-        l7r_shared::speckit::moved::MAP,
+        l7r_records::speckit::moved::MAP,
         "300 T9\t449 T2\t2026-12-17\n",
     );
     let path = format!("{}/src/t2.rs", fx.root.display());

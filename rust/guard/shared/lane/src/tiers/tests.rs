@@ -1,0 +1,634 @@
+// The tiers' knobs (461 T130, plan D19): each one's reading from the coordinator's tree's record, its default, a value it
+// does not take refused with the list of values, and the set that keeps every other entry.
+// GUARD_EDIT_OK: feature 461 T130 - a new operation's tests, the one reading of the tiers' knobs
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+// 477 T344: the run list's follow-up knobs
+use super::{
+    builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
+    fixup_partial, hand_in_base, hand_in_branch, host_io_report_only, knob, review_tier,
+    review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets,
+    value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS,
+    CHECK_TIER_WAIT_S, HAND_IN_BASE, HAND_IN_REF, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS,
+    LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
+};
+use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
+// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob
+use super::{run_dispatches, RUN_DISPATCH};
+// GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs
+use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
+use crate::switches::FILE;
+use l7r_base::builder_pool::Base;
+use l7r_base::tempdir::{Held, TempDir};
+
+// A repository of the develop branch layout (463 D2; 476 T03, step 11's unit R-G1): the checkout holding the git common directory,
+// its trees under `.worktrees/`, the registry naming the coordinator's tree (`l7r_base::testkit::new_layout`) - whose
+// `docs/settings/switches.json` is the record every reader reads (FR-006).
+struct Repo {
+    checkout: Held<PathBuf>,
+    common: PathBuf,
+    coordinator: PathBuf,
+}
+
+impl Repo {
+    // The record's home, the coordinator's tree: where a knob is read, set and shown.
+    fn path(&self) -> &Path {
+        &self.coordinator
+    }
+}
+
+// A repository of the new layout with no record.
+fn repo(name: &str) -> Repo {
+    let checkout = l7r_base::testkit::new_layout(name, true);
+    let common = checkout.join(".git");
+    let coordinator = checkout.join(".worktrees/coordinator");
+    Repo {
+        checkout,
+        common,
+        coordinator,
+    }
+}
+
+// A repository of the new layout whose record is `record`; the git common directory every reader is given.
+fn recorded(name: &str, record: &Value) -> (Repo, PathBuf) {
+    let t = repo(name);
+    write(t.path(), &record.to_string());
+    let common = t.common.clone();
+    (t, common)
+}
+
+fn write(clone: &Path, body: &str) {
+    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
+    std::fs::write(clone.join(FILE), body).unwrap();
+}
+
+const BY: By = By {
+    why: " the GM said so ",
+    who: "E",
+    utc: "2026-11-28T20:00:00Z",
+};
+
+#[test]
+fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior() {
+    let t = repo("tiers-none");
+    let common = t.common.clone();
+    let read: Vec<String> = KNOBS
+        .iter()
+        .map(|k| value(t.path(), k.name).unwrap())
+        .collect();
+    assert_eq!(
+        read,
+        [
+            "origin",
+            "origin",
+            "rust-changed lint-changed hooks-changed",
+            "0",
+            "full",
+            "0",
+            "develop-to-main",
+            "4",
+            "fresh",
+            "session",
+            "off",
+            "off",
+            "done-ref",
+            "2",
+            "10",
+            // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the session's by default
+            "session",
+            // GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs, US4's GUESSes
+            "300",
+            "3",
+            "3600",
+            // 477 T697: the map-work switch, every check whole by default
+            "on",
+            // 489 T08: the validation switch, the landing tier validating by default
+            "on"
+        ]
+    );
+    // 477 T344: the run list's follow-up knobs, whole numbers from 0
+    assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
+    assert_eq!(whole(&common, RUN_FOLLOW_CAP), Ok(10));
+    // 486 T12: the dead runner's restart knobs
+    assert_eq!(seconds(&common, RESTART_S), Ok(300));
+    assert_eq!(whole(&common, RESTART_MAX), Ok(3));
+    assert_eq!(seconds(&common, RESTART_WINDOW_S), Ok(3600));
+    let depth = knob(RUN_FOLLOW_DEPTH).unwrap();
+    assert!(depth.takes("0").is_ok());
+    assert_eq!(
+        depth.takes("-1").unwrap_err(),
+        "run-follow-depth takes a whole number, 0 or more, not \"-1\""
+    );
+    // 462 T588: no record is a fresh builder a task, the rule before the knob
+    assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
+    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+    assert_eq!(start_base(&common), Ok(Start::Origin));
+    assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(0));
+    assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(0));
+    assert_eq!(
+        targets(&common, CHECK_TIER_CHECKS).unwrap(),
+        ["rust-changed", "lint-changed", "hooks-changed"]
+    );
+    assert_eq!(targets(&common, LAND_TIER_CHECKS).unwrap(), ["full"]);
+    // a record that holds other switches and none of the knobs: the same
+    write(
+        t.path(),
+        &json!({"research": {"state": "open"}}).to_string(),
+    );
+    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+    // the record's home is the coordinator's tree the registry names, never the main checkout (FR-006)
+    assert_eq!(clone_of(&common), t.path());
+    assert_ne!(clone_of(&common), *t.checkout);
+}
+
+#[test]
+fn each_knob_reads_each_value_it_takes() {
+    for (word, base) in [
+        ("clone", Base::Clone),
+        ("origin", Base::Origin),
+        ("staged", Base::Staged),
+    ] {
+        let (_t, common) = recorded("tiers-base", &json!({"hand-in-base": {"state": word}}));
+        assert_eq!(hand_in_base(&common), Ok(base));
+    }
+    for (word, start) in [("origin", Start::Origin), ("develop", Start::Develop)] {
+        let (_t, common) = recorded("tiers-start", &json!({"start-base": {"state": word}}));
+        assert_eq!(start_base(&common), Ok(start));
+    }
+    let record = json!({
+        "check-tier-checks": {"state": "rust-test"},
+        "check-tier-wait-s": {"state": "30"},
+        "land-tier-checks": {"state": "full"},
+        "land-tier-wait-s": {"state": "600"},
+    });
+    let (_t, common) = recorded("tiers-rest", &record);
+    assert_eq!(targets(&common, CHECK_TIER_CHECKS).unwrap(), ["rust-test"]);
+    assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(30));
+    assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(600));
+    // a knob that is none of seconds, asked for seconds, is 0
+    assert_eq!(seconds(&common, LAND_TIER_CHECKS), Ok(0));
+}
+
+#[test]
+fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
+    let record = json!({
+        "hand-in-base": {"state": "soon"},
+        "start-base": {"state": "staging"},
+        "check-tier-checks": {"state": "rust-test  hooks-test"},
+        "check-tier-wait-s": {"state": "-1"},
+        "land-tier-checks": {"state": "quick"},
+        "land-tier-wait-s": {"state": "a while"},
+    });
+    let (t, common) = recorded("tiers-refused", &record);
+    let want = [
+        (HAND_IN_BASE, "hand-in-base takes clone, origin, staged, not \"soon\""),
+        (START_BASE, "start-base takes origin, develop, not \"staging\""),
+        (CHECK_TIER_CHECKS, "check-tier-checks takes make targets, a space between (rust-test hooks-test), not \"rust-test  hooks-test\""),
+        (CHECK_TIER_WAIT_S, "check-tier-wait-s takes a whole number of seconds, not \"-1\""),
+        (LAND_TIER_CHECKS, "land-tier-checks takes full, fixup-partial, not \"quick\""),
+        (LAND_TIER_WAIT_S, "land-tier-wait-s takes a whole number of seconds, not \"a while\""),
+    ];
+    for (name, said) in want {
+        let err = value(t.path(), name).unwrap_err();
+        assert!(err.starts_with(said), "{err}");
+        assert!(err.ends_with(&format!("make tiers SET={name}=<value> REASON=\"<why>\"")));
+    }
+    assert!(hand_in_base(&common).is_err() && start_base(&common).is_err());
+    assert!(
+        seconds(&common, CHECK_TIER_WAIT_S).is_err()
+            && targets(&common, CHECK_TIER_CHECKS).is_err()
+    );
+    // targets: none, and a word that is no target's name
+    for bad in ["", "rust-test;rm"] {
+        assert!(knob(CHECK_TIER_CHECKS).unwrap().takes(bad).is_err());
+    }
+    // a name that is no knob lists the knobs
+    let err = value(t.path(), "tier").unwrap_err();
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation");
+}
+
+#[test]
+fn a_record_or_an_entry_that_does_not_parse_is_refused_never_read_as_a_default() {
+    let t = repo("tiers-malformed");
+    for body in ["{", "[]"] {
+        write(t.path(), body);
+        let err = value(t.path(), HAND_IN_BASE).unwrap_err();
+        assert!(err.contains("is MALFORMED (no JSON object)"), "{err}");
+        assert!(set(t.path(), HAND_IN_BASE, "clone", BY)
+            .unwrap_err()
+            .contains("MALFORMED"));
+        assert!(describe(t.path()).contains("hand-in-base       UNREADABLE - "));
+    }
+    for entry in [json!("staged"), json!({"state": 3})] {
+        write(t.path(), &json!({"hand-in-base": entry}).to_string());
+        let err = value(t.path(), HAND_IN_BASE).unwrap_err();
+        assert!(
+            err.contains("the hand-in-base entry of")
+                && err.contains("MALFORMED (no state): hand-in-base takes clone, origin, staged")
+        );
+    }
+}
+
+#[test]
+fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
+    let research = json!({"state": "open", "why": "w", "who": "E", "utc": "t"});
+    let (t, common) = recorded("tiers-set", &json!({"research": research, "later": [1]}));
+    let done = set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
+    assert_eq!(
+        (done.knob, done.from.as_str(), done.to.as_str()),
+        (HAND_IN_BASE, "origin", "staged")
+    );
+    assert_eq!(hand_in_base(&common), Ok(Base::Staged));
+    let body = std::fs::read_to_string(t.path().join(FILE)).unwrap();
+    assert!(body.ends_with("}\n") && body.contains("\n  \"hand-in-base\": {"));
+    let now: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(now["research"], research);
+    assert_eq!(now["later"], json!([1]));
+    let want = json!({"state": "staged", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
+    assert_eq!(now["hand-in-base"], want);
+    // set again: the value it had is the record's
+    let back = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap();
+    assert_eq!((back.from.as_str(), back.to.as_str()), ("staged", "origin"));
+    // the refusals: the value it has, no reason, no such knob, a value it does not take - nothing written by any
+    let before = std::fs::read_to_string(t.path().join(FILE)).unwrap();
+    assert_eq!(
+        set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err(),
+        "hand-in-base is origin already: nothing written"
+    );
+    assert_eq!(
+        set(t.path(), START_BASE, "origin", BY).unwrap_err(),
+        "start-base is origin already: nothing written"
+    );
+    let silent = By { why: " ", ..BY };
+    assert!(set(t.path(), HAND_IN_BASE, "clone", silent)
+        .unwrap_err()
+        .starts_with("a reason is required (REASON=...)"));
+    assert!(set(t.path(), "base", "clone", BY)
+        .unwrap_err()
+        .starts_with("no knob \"base\": the knobs are hand-in-base, "));
+    assert_eq!(
+        set(t.path(), START_BASE, "staged", BY).unwrap_err(),
+        "start-base takes origin, develop, not \"staged\""
+    );
+    assert_eq!(
+        std::fs::read_to_string(t.path().join(FILE)).unwrap(),
+        before
+    );
+    // a clone with no record gets one; a record that cannot be written says where
+    let fresh = repo("tiers-set-fresh");
+    set(fresh.path(), LAND_TIER_WAIT_S, "60", BY).unwrap();
+    assert_eq!(seconds(&fresh.common, LAND_TIER_WAIT_S), Ok(60));
+    std::fs::write(fresh.path().join("file"), "").unwrap();
+    let err = set(&fresh.path().join("file"), LAND_TIER_WAIT_S, "60", BY).unwrap_err();
+    assert!(err.contains("docs/settings/switches.json: "), "{err}");
+}
+
+#[test]
+fn the_record_is_shown_a_knob_a_pair_of_lines() {
+    let entry = json!({"state": "staged", "why": "the GM", "who": "E", "utc": "t"});
+    let (t, _common) = recorded(
+        "tiers-show",
+        &json!({"hand-in-base": entry, "start-base": {"state": "develop"}}),
+    );
+    let shown = describe(t.path());
+    let lines: Vec<&str> = shown.lines().collect();
+    // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
+    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation
+    assert_eq!(lines.len(), 43);
+    assert_eq!(
+        lines[13],
+        "  review-tier        develop-to-main        (default)"
+    );
+    assert_eq!(
+        lines[17],
+        "  builder-reuse      fresh                  (default)"
+    );
+    assert_eq!(
+        lines[0],
+        "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+    );
+    assert_eq!(
+        lines[1],
+        "  hand-in-base       staged                 since t by E: the GM"
+    );
+    assert!(lines[2].starts_with("                     takes clone, origin, staged; sets where make builder-done applies"), "{}", lines[2]);
+    assert_eq!(
+        lines[3],
+        "  start-base         develop                since ? by ?: ?"
+    );
+    assert_eq!(
+        lines[5],
+        "  check-tier-checks  rust-changed lint-changed hooks-changed (default)"
+    );
+}
+
+#[test]
+fn the_old_variable_is_refused_naming_the_fix() {
+    assert_eq!(env_refusal(None), None);
+    assert_eq!(env_refusal(Some("")), None);
+    let said = env_refusal(Some("clone")).unwrap();
+    assert!(
+        said.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
+    );
+    assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
+}
+
+// GUARD_EDIT_OK: feature 461 T134 - the set-time refusal's test
+#[test]
+fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_second() {
+    let (t, common) = recorded("tiers-clash", &json!({}));
+    // the default hand-in base is origin: develop is refused first, nothing written
+    let err = set(t.path(), START_BASE, "develop", BY).unwrap_err();
+    let said = err.starts_with("start-base develop with hand-in-base origin makes no sense, and hand-in-base is origin: a tree started at develop's tip")
+        && err.contains("set hand-in-base=staged before start-base=develop");
+    assert!(said, "{err}");
+    assert_eq!(start_base(&common), Ok(Start::Origin));
+    // staged first, then develop; then origin is refused while develop stands, and allowed once start-base is origin again
+    set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
+    set(t.path(), START_BASE, "develop", BY).unwrap();
+    let back = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err();
+    assert!(back.contains("and start-base is develop"), "{back}");
+    set(t.path(), HAND_IN_BASE, "clone", BY).unwrap();
+    set(t.path(), START_BASE, "origin", BY).unwrap();
+    set(t.path(), HAND_IN_BASE, "origin", BY).unwrap();
+    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+}
+
+// 483 T55 (after 483 T51's refusal): the correctness tier asks the review at `staged-to-develop` (the lane's `snapshot/review.rs`), so
+// the knob takes the value again and a record holding it reads it - no longer `builder`, as T51 read it while no tier asked one.
+#[test]
+fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
+    let (t, common) = recorded("tiers-staged-review", &json!({}));
+    set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap();
+    assert_eq!(review_tier(&common), Ok(ReviewTier::StagedToDevelop));
+    assert_eq!(review_tier_at(t.path()), ReviewTier::StagedToDevelop);
+    assert!(knob(REVIEW_TIER).unwrap().sets.contains("483 T55"));
+}
+
+#[test]
+fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read(
+) {
+    let (t, common) = recorded("tiers-review", &json!({}));
+    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
+    assert_eq!(review_tier_at(t.path()), ReviewTier::DevelopToMain);
+    for (word, tier) in [
+        ("builder", ReviewTier::Builder),
+        ("staged-to-develop", ReviewTier::StagedToDevelop),
+        ("develop-to-main", ReviewTier::DevelopToMain),
+    ] {
+        write(t.path(), &json!({REVIEW_TIER: {"state": word}}).to_string());
+        assert_eq!(review_tier(&common), Ok(tier));
+        assert_eq!(review_tier_at(&t.path().join("specs")), tier);
+        assert_eq!(tier.word(), word);
+        assert_eq!(tier.at_builder(), word == "builder");
+    }
+    write(
+        t.path(),
+        &json!({REVIEW_TIER: {"state": "lane"}}).to_string(),
+    );
+    assert!(review_tier(&common)
+        .unwrap_err()
+        .contains("review-tier takes builder, staged-to-develop, develop-to-main"));
+    assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
+    // no git directory above: the default, as a missing record
+    assert_eq!(review_tier_at(Path::new("/")), ReviewTier::DevelopToMain);
+}
+
+#[test]
+fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
+    let t = repo("tiers-common");
+    let git = t.common.clone();
+    let b1 = git.join("worktrees/b1");
+    let tree = t.checkout.join(".worktrees/b1");
+    std::fs::create_dir_all(tree.join("src")).unwrap();
+    // a builder's tree, and the checkout itself: the one common directory, whose record is the coordinator's tree's
+    let common = common_of(&tree.join("src")).unwrap();
+    assert_eq!(common, git);
+    assert_eq!(clone_of(&common), t.path());
+    assert_eq!(common_of(&t.checkout), Some(git.clone()));
+    // a git file naming a directory with no commondir: that directory; a git file of no form: none
+    std::fs::remove_file(b1.join("commondir")).unwrap();
+    assert_eq!(common_of(&tree), b1.canonicalize().ok());
+    std::fs::write(tree.join(".git"), "junk").unwrap();
+    assert_eq!(common_of(&tree), None);
+    write(
+        t.path(),
+        &json!({REVIEW_TIER: {"state": "builder"}}).to_string(),
+    );
+    std::fs::write(b1.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", b1.display())).unwrap();
+    assert_eq!(review_tier_at(&tree), ReviewTier::Builder);
+}
+
+// 461 T161: the builder count is a knob of the record - the settled count by default, the pool's cap the same - read from any tree
+// of the clone; a count it does not take, or a tree with no git directory, reads none, so each reader keeps its own default.
+#[test]
+fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
+    let k = knob(BUILDER_COUNT).unwrap();
+    // the settled count itself is the queue's (`builder_queue::BUILDERS`), whose own test holds it to this default (494 T40)
+    assert_eq!(k.default.parse::<usize>(), Ok(l7r_base::builder_pool::CAP));
+    for bad in ["0", "-1", "five", ""] {
+        assert!(k.takes(bad).is_err(), "{bad}");
+    }
+    assert_eq!(
+        k.takes("0").unwrap_err(),
+        "builders takes a whole number of builders, at least 1, not \"0\""
+    );
+    assert_eq!(k.takes("5"), Ok(()));
+    let (t, _common) = recorded("tiers-builders", &json!({"builders": {"state": "5"}}));
+    assert_eq!(builders_at(t.path()), Some(5));
+    assert_eq!(builders_at(&t.path().join("docs/settings")), Some(5));
+    assert_eq!(builders_at(&t.checkout.join(".worktrees/b1")), Some(5));
+    write(
+        t.path(),
+        &json!({"builders": {"state": "many"}}).to_string(),
+    );
+    assert_eq!(builders_at(t.path()), None);
+    write(t.path(), "{}");
+    assert_eq!(builders_at(t.path()), Some(4));
+    let none = TempDir::new("tiers-builders-none");
+    assert_eq!(builders_at(none.path()), None);
+    // set like every knob, and refused at a count it does not take
+    assert!(set(t.path(), BUILDER_COUNT, "0", BY).is_err());
+    let done = set(t.path(), BUILDER_COUNT, "5", BY).unwrap();
+    assert_eq!((done.from.as_str(), done.to.as_str()), ("4", "5"));
+    assert_eq!(builders_at(t.path()), Some(5));
+}
+
+// 462 T588 (the GM 2026-11-28, late evening): a builder kept warm across tasks or a fresh one a task is one recorded setting -
+// each word read, its word given back for the brief's log line, a value it does not take refused with the two, and a tree of no
+// clone, or a record that does not read, fresh: the rule before the knob.
+#[test]
+fn builder_reuse_reads_fresh_or_warm_and_anything_else_is_refused() {
+    for (word, reuse) in [("fresh", Reuse::Fresh), ("warm", Reuse::Warm)] {
+        let (t, common) = recorded("tiers-reuse", &json!({"builder-reuse": {"state": word}}));
+        assert_eq!(builder_reuse(&common), Ok(reuse));
+        assert_eq!(reuse.word(), word);
+        assert_eq!(builder_reuse_at(t.path()), reuse);
+    }
+    // a tree of no repository: fresh
+    let none = TempDir::new("tiers-reuse-none");
+    assert_eq!(builder_reuse_at(none.path()), Reuse::Fresh);
+    let (t, common) = recorded(
+        "tiers-reuse-bad",
+        &json!({"builder-reuse": {"state": "hot"}}),
+    );
+    let err = value(t.path(), BUILDER_REUSE).unwrap_err();
+    assert!(err.starts_with("builder-reuse takes fresh, warm, not \"hot\""));
+    assert!(builder_reuse(&common).is_err());
+    assert_eq!(builder_reuse_at(t.path()), Reuse::Fresh);
+    // the set writes it with its reason, as every knob's
+    let done = set(t.path(), BUILDER_REUSE, "warm", BY).unwrap();
+    assert_eq!((done.from.as_str(), done.to.as_str()), ("hot", "warm"));
+    assert!(describe(t.path()).contains("  builder-reuse      warm "));
+}
+
+// Feature 463 T003 (D2, FR-006): the registry names the coordinator's tree, and the switch record is read from it - not from the
+// common directory's parent, which in the develop branch layout is the main checkout `/diagram`, nor from a builder's tree.
+#[test]
+fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
+    let t = repo("tiers-layout");
+    write(
+        t.path(),
+        &json!({HAND_IN_BASE: {"state": "staged"}}).to_string(),
+    );
+    for other in [t.checkout.to_path_buf(), t.checkout.join(".worktrees/b1")] {
+        write(
+            &other,
+            &json!({HAND_IN_BASE: {"state": "origin"}}).to_string(),
+        );
+    }
+    assert_eq!(clone_of(&t.common), t.path());
+    assert_eq!(hand_in_base(&t.common).unwrap(), Base::Staged);
+}
+
+// RED FIRST (468 T203; the GM 2026-12-05, docs/process/process-decisions.md "Validation re-runs only what the fix-up touched"): the
+// landing tier's re-run after a fix-up is partial only where the record says `fixup-partial`; no record, `full`, or one that does
+// not read is the whole gate, the rule before the value.
+#[test]
+fn a_fix_up_s_re_run_is_partial_only_where_the_record_says_fixup_partial() {
+    let (t, common) = recorded("tiers-partial", &json!({}));
+    assert!(!fixup_partial(&common));
+    set(t.path(), LAND_TIER_CHECKS, "fixup-partial", BY).unwrap();
+    assert!(fixup_partial(&common));
+    set(t.path(), LAND_TIER_CHECKS, "full", BY).unwrap();
+    assert!(!fixup_partial(&common));
+    let (_t, bad) = recorded(
+        "tiers-partial-bad",
+        &json!({"land-tier-checks": {"state": "partial"}}),
+    );
+    assert!(!fixup_partial(&bad));
+}
+
+// 468 T78: the lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_dispatches_only_where_the_record_says_runner() {
+    let (t, common) = recorded("tiers-dispatch", &json!({}));
+    assert!(!runner_dispatches(&common));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    assert!(runner_dispatches(&common));
+    set(t.path(), LANE_DISPATCH, "session", BY).unwrap();
+    assert!(!runner_dispatches(&common));
+    let (_t, bad) = recorded(
+        "tiers-dispatch-bad",
+        &json!({"lane-dispatch": {"state": "both"}}),
+    );
+    assert!(!runner_dispatches(&bad));
+}
+
+// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob's test
+// 477 T416: the lane's runner takes the run list's next task only where the record says `runner`; no record, `session`, or one
+// that does not read is the session's, and the knob stands apart from `lane-dispatch`.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
+    let (t, common) = recorded("tiers-run-dispatch", &json!({}));
+    assert!(!run_dispatches(&common));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    assert!(!run_dispatches(&common));
+    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+    assert!(run_dispatches(&common));
+    set(t.path(), RUN_DISPATCH, "session", BY).unwrap();
+    assert!(!run_dispatches(&common));
+    let (_t, bad) = recorded(
+        "tiers-run-dispatch-bad",
+        &json!({"run-dispatch": {"state": "both"}}),
+    );
+    assert!(!run_dispatches(&bad));
+}
+
+// 477 T269: the knob `handover-at` is retired with the Stop hold it set (the GM chose autocompact); a record still holding it
+// leaves every other knob readable.
+#[test]
+fn the_retired_handover_threshold_is_no_knob() {
+    assert!(knob("handover-at").is_err());
+    let (t, _common) = recorded(
+        "tiers-handover-retired",
+        &json!({"handover-at": {"state": "150000"}}),
+    );
+    assert_eq!(value(t.path(), LANE_DISPATCH).unwrap(), "session");
+}
+
+// 470 T106: the build-slot waits only reported where the knob reads `on`; no record, `off` or a record that does not read is
+// the rule before the knob.
+#[test]
+fn slot_wait_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
+    for (state, on) in [("on", true), ("off", false), ("yes", false)] {
+        let (_t, common) = recorded(
+            "tiers-slot",
+            &json!({SLOT_WAIT_REPORT_ONLY: {"state": state}}),
+        );
+        assert_eq!(slot_wait_report_only(&common), on);
+    }
+    let none = repo("tiers-slot-none");
+    assert!(!slot_wait_report_only(&none.common));
+}
+
+// 470 T119: the host's io only reported where the knob reads `on`; no record, `off` or a record that does not read is the rule
+// before the knob.
+#[test]
+fn host_io_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
+    for (state, on) in [("on", true), ("off", false), ("yes", false)] {
+        let (_t, common) = recorded(
+            "tiers-host-io",
+            &json!({HOST_IO_REPORT_ONLY: {"state": state}}),
+        );
+        assert_eq!(host_io_report_only(&common), on);
+    }
+    let none = repo("tiers-host-io-none");
+    assert!(!host_io_report_only(&none.common));
+}
+
+// 463 T158 (step 9, unit B1): the hand-in kept on its handout's task branch where the knob reads `branch`; no record, `done-ref`
+// or a record that does not read is the done refs, the rule before the knob.
+#[test]
+fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
+    for (state, branch) in [("branch", true), ("done-ref", false), ("task", false)] {
+        let (_t, common) = recorded("tiers-hand-in-ref", &json!({HAND_IN_REF: {"state": state}}));
+        assert_eq!(hand_in_branch(&common), branch);
+    }
+    let none = repo("tiers-hand-in-ref-none");
+    assert!(!hand_in_branch(&none.common));
+    assert_eq!(
+        knob(HAND_IN_REF).unwrap().takes("tag"),
+        Err("hand-in-ref takes done-ref, branch, not \"tag\"".to_owned())
+    );
+}
+
+// A RECORD MISSING FROM A TREE OF THIS PROJECT IS REFUSED, NOT READ AS THE DEFAULT (477 T176): the mirror's build read a
+// coordinator's tree that 484 T13 had moved the record out of, and the lane ran `origin` batches under the staged setting.
+#[test]
+fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_default() {
+    let r = repo("tiers-missing");
+    // a fixture's world, no workspace manifest: the default, as before
+    assert_eq!(value(r.path(), HAND_IN_BASE), Ok("origin".to_owned()));
+    std::fs::create_dir_all(r.path().join("rust")).unwrap();
+    std::fs::write(r.path().join("rust/Cargo.toml"), "").unwrap();
+    let err = hand_in_base(&r.common).unwrap_err();
+    let head = format!("{} is missing", r.path().join(FILE).display());
+    assert!(err.starts_with(&head), "{err}");
+}

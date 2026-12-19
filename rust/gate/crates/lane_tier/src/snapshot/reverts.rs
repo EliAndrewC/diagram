@@ -142,7 +142,7 @@ fn cancelled_by<'a>(
             !later[k + 1..]
                 .iter()
                 .filter_map(|(_, s)| eject_of(s))
-                .any(|(_, _, sha)| l7r_shared::lane_log::names(c, sha))
+                .any(|(_, _, sha)| l7r_lane::lane_log::names(c, sha))
         })
         .map(|(_, (c, _))| c.as_str())
         .next_back()
@@ -246,8 +246,8 @@ pub const AGAIN_S: f64 = 60.0 * 60.0;
 // (`l7r-lane/repairs.jsonl`, its feature and a task shared) with the count of the pool log's lines naming it (`repair` or
 // `repair_of`: a brief, a hand-in, a moot answer) - so a repair filed, briefed or handed in is a new state.
 pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
-    let dir = common.join(l7r_shared::names::LANE_DIR);
-    let filed = l7r_shared::lane_log::lines_of(&dir.join(l7r_shared::builder_queue::repairs::FILE));
+    let dir = common.join(l7r_base::names::LANE_DIR);
+    let filed = l7r_lane::lane_log::lines_of(&dir.join(l7r_queue::builder_queue::repairs::FILE));
     let mut repairs: Vec<&str> = filed
         .iter()
         .filter(|e| {
@@ -269,7 +269,7 @@ pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
     let pool = if repairs.is_empty() {
         Vec::new()
     } else {
-        l7r_shared::lane_log::lines_with(&common.join(l7r_shared::names::POOL_LOG), &tokens)
+        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &tokens)
     };
     let moved: Vec<String> = repairs
         .iter()

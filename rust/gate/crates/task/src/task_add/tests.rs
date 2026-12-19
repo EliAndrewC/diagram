@@ -134,7 +134,7 @@ fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {
     let (_dir, root) = quick_repo("task-add-split");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks-done.md", "- [x] T20 archived\n");
-    l7r_shared::speckit::archive::fold(&d, true).unwrap();
+    l7r_records::speckit::archive::fold(&d, true).unwrap();
     assert!(!d.join("tasks-done.md").exists());
     // the tree's index alone: neither ref holds one, so each show of it fails
     assert_eq!(next_id(&d).unwrap(), "T21");
@@ -255,7 +255,7 @@ fn each_refusal_and_raise() {
 // section after the close, their one search failed. The id is read to the end, bounded here so that the test cannot spin.
 #[test]
 fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
-    let dir = l7r_shared::tempdir::TempDir::new("task-add-past-limit");
+    let dir = l7r_base::tempdir::TempDir::new("task-add-past-limit");
     let d = dir.path().to_path_buf();
     std::fs::write(d.join("tasks.md"), "- [ ] T01 a\n").unwrap();
     let filler = "plain words of a finished section\n".repeat(40_000);
@@ -285,7 +285,7 @@ fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
 // the set-down guard and `make task-start` share - `PERF=1`'s checklist heading and a `[perf]` title - and a plain task not.
 #[test]
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
-    use l7r_shared::guards::set_down_hooks::performance;
+    use l7r_queue::guards::set_down_hooks::performance;
     let (_dir, root) = quick_repo("task-add-perf");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
@@ -333,7 +333,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
 // carries the tag already is not tagged twice, and a plain filing is no bugfix.
 #[test]
 fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
-    use l7r_shared::builder_queue::policy::bugfix;
+    use l7r_queue::builder_queue::policy::bugfix;
     let (_dir, root) = quick_repo("task-add-bugfix");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
@@ -367,7 +367,7 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
 // both tags are written, blocking first; a title that carries the tag already is not tagged twice.
 #[test]
 fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
-    use l7r_shared::builder_queue::policy::{blocking, bugfix};
+    use l7r_queue::builder_queue::policy::{blocking, bugfix};
     let (_dir, root) = quick_repo("task-add-blocking");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
@@ -411,7 +411,7 @@ const LINT: &str = "grep -n 'FR-4[0-9][0-9]' \"$1\" | sed 's/^\\([0-9]*\\):.*\\(
 // A [`repo`] fixture in the develop branch layout ([`layout_world`], 476 T50: the coordinator's tree `<checkout>/.worktrees/coordinator`
 // named in the registry) with the quick of [`QUICK_MAKEFILE`]. Answers the coordinator's tree, where a filing is made; a pool tree is
 // `.worktrees/<role>` beside it ([`tree`]).
-pub(super) fn quick_repo(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+pub(super) fn quick_repo(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "Makefile", QUICK_MAKEFILE);
     put(&root, "early.sh", EARLY);
@@ -443,7 +443,7 @@ fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
 fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
     let d = root.join("specs/9001-x");
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
-    assert_eq!(l7r_shared::speckit::tasks::archive(&d).unwrap(), ["T09"]);
+    assert_eq!(l7r_records::speckit::tasks::archive(&d).unwrap(), ["T09"]);
     bytes(root)
 }
 
@@ -695,7 +695,7 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     let (_dir, root) = quick_repo("task-add-lock-held");
     let before = bytes(&root);
     let lock = lock_of(&root);
-    let held = l7r_shared::tool::flock_within(&lock, 0.0).unwrap().unwrap();
+    let held = l7r_base::tool::flock_within(&lock, 0.0).unwrap().unwrap();
     let env = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0.05")]);
     let refused = super::cli_with(&words(&["9001"]), &root, "a line", &env);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
@@ -775,7 +775,7 @@ fn a_withdrawal_whose_own_text_is_gone_raises() {
 // A tree git does not know: the lock goes in `<root>/.git`, the filing goes ahead.
 #[test]
 fn a_tree_outside_git_locks_in_its_own_git_directory() {
-    let dir = l7r_shared::tempdir::TempDir::new("task-add-no-git");
+    let dir = l7r_base::tempdir::TempDir::new("task-add-no-git");
     let root = dir.path().to_path_buf();
     let outside = l7r_gate_core::codeid::common_git_dir(&root).is_none();
     assert!(outside, "the scratch is inside a repository");
@@ -907,7 +907,7 @@ mod wrote;
 // a hold that cannot be written is said, the filing kept.
 #[test]
 fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
-    use l7r_shared::pool_hold;
+    use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-paused");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     landed(&root);
@@ -951,7 +951,7 @@ fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
 // 468 T146: a task filed while `make pool-hold FILINGS=on` stands, the pool NOT paused, is held as it is filed too.
 #[test]
 fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
-    use l7r_shared::pool_hold;
+    use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-on-file");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     landed(&root);

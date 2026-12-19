@@ -19,8 +19,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_shared::env::Rooted;
-use l7r_shared::guards::event_log_hooks::{append_row, append_row_for, append_row_with, phase_row};
+use l7r_base::env::Rooted;
+use l7r_queue::guards::event_log_hooks::{append_row, append_row_for, append_row_with, phase_row};
 use serde_json::{json, Map, Value};
 
 use super::super::phase::run_target;
@@ -64,7 +64,7 @@ pub(in super::super) fn class(path: &str) -> &'static str {
         "spec"
     } else if GENERATED.contains(&path) {
         "generated"
-    } else if ext == "jsonl" || l7r_shared::ledger::folder::is_ledger(path) {
+    } else if ext == "jsonl" || l7r_records::ledger::folder::is_ledger(path) {
         "record-log"
     } else if REGISTRY.contains(&path)
         || path

@@ -18,9 +18,9 @@
 // - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
 //   66.5 s), and an `rm` whose operand is a pool tree, its build cache or a directory holding either.
 //
-// A pool tree is one a clone's registry names (`shared::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
+// A pool tree is one a clone's registry names (`l7r_base::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
 // the lane's tree (held by `lane`, 461 T13) among them, though the builders' reading of the pool leaves it out (461 T45).
-// The command is read by the shared walk (`shared::tree::walk`: each write with where it lands, its variables and `cd`s followed),
+// The command is read by the shared walk (`l7r_records::tree::walk`: each write with where it lands, its variables and `cd`s followed),
 // so a mention - a `grep`, an `echo`, a commit message - is no invocation. `BUILDER_TREE_OK` with a reason of two words or more is
 // the escape, checked first.
 //
@@ -30,15 +30,15 @@
 use std::path::{Path, PathBuf};
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::builder_pool;
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::layout::{self, Layout, Shape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::shlex;
-use crate::shared::spelled;
-use crate::shared::state::field;
-use crate::shared::tree::walk;
+use l7r_base::builder_pool;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::layout::{self, Layout, Shape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::shlex;
+use l7r_base::spelled;
+use l7r_base::state::field;
+use l7r_records::tree::walk;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -122,8 +122,8 @@ pub(crate) fn refusal(
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let home = crate::shared::env::var("HOME");
-    let cache = crate::shared::env::opt("L7R_BUILDER_CACHE").map_or_else(
+    let home = l7r_base::env::var("HOME");
+    let cache = l7r_base::env::opt("L7R_BUILDER_CACHE").map_or_else(
         || Path::new(&home).join(".cache/l7r-cargo-target"),
         PathBuf::from,
     );

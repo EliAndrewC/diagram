@@ -8,13 +8,13 @@
 //
 // - the hook itself: a file of `scripts/` or `tests/hooks/` with the guard's name (a ported guard's shim link among them);
 // - its suite: `tests/hooks/test-<stem>.sh`, or a shard `test-<stem>.<k>.sh`;
-// - its Rust module, under `rust/guard/src/guards/` or `rust/guard/shared/src/guards/`: the entry whose name is the guard's
+// - its Rust module, under `rust/guard/src/guards/` or a shared crate's `rust/guard/shared/<piece>/src/guards/`: the entry whose name is the guard's
 //   words (`pool-idle-hooks.sh`: `pool_idle`) followed by `_` or `.rs` - its `.rs`, its directory, a resource beside it. A
 //   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //   files name it;
-// - a module of the shared crate its Rust module's code reads directly (`crate::m`, `shared::m`; `own/readers.rs`, 467 T38:
-//   467 T36's `shared::tree::program` ran none of its four readers' suites);
+// - a module of a shared crate its Rust module's code reads directly (`crate::m`, `l7r_<piece>::m`; `own/readers.rs`, 467 T38:
+//   467 T36's `l7r_records::tree::program` ran none of its four readers' suites);
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
 // - a shell source the suite's key holds (`Tree::key_paths`, 464 T74): a helper reached only through another helper, and every
 //   `scripts/` file and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures - the tier writes the hooks
@@ -33,7 +33,11 @@ use crate::protocol::Reply;
 // The harness every suite runs under: a change to it selects every suite.
 const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];
 // Where a ported guard's Rust module lives.
-const MODULES: [&str; 2] = ["rust/guard/src/guards/", "rust/guard/shared/src/guards/"];
+const MODULES: [&str; 3] = [
+    "rust/guard/src/guards/",
+    "rust/guard/shared/hooks/src/guards/",
+    "rust/guard/shared/queue/src/guards/",
+];
 // Where a hook, its suite and its helpers live.
 const HOOK_DIRS: [&str; 2] = ["scripts/", "tests/hooks/"];
 

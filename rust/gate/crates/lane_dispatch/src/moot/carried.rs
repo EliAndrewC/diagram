@@ -21,7 +21,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::builder_queue::repairs;
+use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::{append, copy_on, handed, refuse, short, MAIN, ON_MAIN, ON_STAGING, STAGING};
@@ -41,10 +41,10 @@ fn hand_ins<'a>(pool: &'a [Value], by: &str) -> Vec<&'a Value> {
 
 // The first `eject` line's time of any of `changes` in the lane's log under `common`, empty where none.
 fn ejected_at(common: &Path, changes: &[String]) -> String {
-    l7r_shared::lane_log::lines_of(
+    l7r_lane::lane_log::lines_of(
         &common
-            .join(l7r_shared::names::LANE_DIR)
-            .join(l7r_shared::names::LANE_LOG),
+            .join(l7r_base::names::LANE_DIR)
+            .join(l7r_base::names::LANE_LOG),
     )
     .iter()
     .filter(|l| l["event"] == "eject")
@@ -72,7 +72,7 @@ pub fn moot_by(
     let id = id.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
     let by = by.trim();
-    if id.is_empty() || !l7r_shared::escape::enough(reason) || by.len() < PREFIX {
+    if id.is_empty() || !l7r_base::escape::enough(reason) || by.len() < PREFIX {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(entry) = crate::repairs::read(common)
@@ -96,7 +96,7 @@ pub fn moot_by(
     let pool = crate::log::pool(common);
     let found = hand_ins(&pool, by);
     let [done] = found.as_slice() else {
-        return refuse(format!("repair-moot: {} hand-in done lines of {} name a commit beginning {by} - BY= names the one commit make builder-done printed\n", found.len(), common.join(l7r_shared::names::POOL_LOG).display()), 1);
+        return refuse(format!("repair-moot: {} hand-in done lines of {} name a commit beginning {by} - BY= names the one commit make builder-done printed\n", found.len(), common.join(l7r_base::names::POOL_LOG).display()), 1);
     };
     let commit = done["commit"].as_str().unwrap_or_default();
     let detail = done["detail"].as_str().unwrap_or_default();
@@ -117,7 +117,7 @@ pub fn moot_by(
     let tasks = handed(common, &r);
     let evidence =
         json!({"change": commit, "copy": copy, "on": on, "by": "hand-in", "detail": detail});
-    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [evidence], "carried_by": commit, "handed": tasks});
+    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [evidence], "carried_by": commit, "handed": tasks});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),

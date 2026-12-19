@@ -7,8 +7,8 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::json;
 
 use super::super::super::offer::{Offer, GRACE_S};

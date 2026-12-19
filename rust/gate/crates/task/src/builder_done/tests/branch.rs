@@ -1,5 +1,5 @@
 // A hand-in kept on a task branch (463 T151, step 9's unit B2d): the hand-in's own readers read it by T148's reader
-// (`l7r_shared::task_refs`) as they read a done ref - a handout waits on it, `make builder-trees` lists it under each
+// (`l7r_lane::task_refs`) as they read a done ref - a handout waits on it, `make builder-trees` lists it under each
 // of its tasks, a landing carries it once, and a later hand-in deletes it once carried.
 
 use super::*;
@@ -52,12 +52,12 @@ fn a_two_task_branch_at_an_uncarried_commit_is_waited_on_listed_carried_once_and
 
 // The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
 fn hand_in_ref(root: &Path, value: &str) {
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "463 T158's test",
         who: "test",
         utc: "2026-12-05T04:00:00Z",
     };
-    l7r_shared::tiers::set(root, l7r_shared::tiers::HAND_IN_REF, value, by).unwrap();
+    l7r_lane::tiers::set(root, l7r_lane::tiers::HAND_IN_REF, value, by).unwrap();
 }
 
 // The ref `tree`'s HEAD names, "" where it stands detached.

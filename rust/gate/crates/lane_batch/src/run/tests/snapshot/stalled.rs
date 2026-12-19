@@ -57,7 +57,7 @@ fn a_taking_of_main_stalled_past_the_bound_with_no_repair_naming_it_files_one_an
     assert_eq!(entries[0]["snapshot"], d.as_str());
     assert_eq!(entries[0]["main"], main.as_str());
     assert_eq!(entries[0]["units"], json!(["a.txt"]));
-    let open = l7r_shared::builder_queue::repairs::open(&w.common);
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "staging holds both ends, yet it stays open");
     let owed = w.owed();
     assert!(
@@ -72,7 +72,7 @@ fn a_taking_of_main_stalled_past_the_bound_with_no_repair_naming_it_files_one_an
     assert_eq!(repairs::read(&w.common).len(), 1);
     assert_eq!(w.owed().len(), n);
     // a builder holds it: one `stalled-held` line, nothing said; held still, nothing more
-    let pool = l7r_shared::builder_pool::read_all(&w.common);
+    let pool = l7r_base::builder_pool::read_all(&w.common);
     hold(&w, "r1");
     assert_eq!(step(&lane_at(&w, &later)), Ok(false));
     assert_eq!(step(&lane_at(&w, &later)), Ok(false));
@@ -85,23 +85,23 @@ fn a_taking_of_main_stalled_past_the_bound_with_no_repair_naming_it_files_one_an
     );
     assert_eq!(w.owed().len(), n);
     // its builder releases the tree, the repair still open: said again, once - a new unheld spell
-    l7r_shared::builder_pool::write(&w.common, &pool).unwrap();
+    l7r_base::builder_pool::write(&w.common, &pool).unwrap();
     assert_eq!(step(&lane_at(&w, &later)), Ok(false));
     assert_eq!(step(&lane_at(&w, &later)), Ok(false));
     assert_eq!(w.owed().len(), n + 1);
     assert_eq!(repairs::read(&w.common).len(), 1);
     // the entry answered moot while the decline stands: never filed again, nothing said (the arbiter's ruling: no re-file)
     let moot = json!({"utc": "2026-12-13T13:00:00Z", "event": "moot", "repair_of": "r1", "moot": "the GM's word"});
-    let pool = w.common.join(l7r_shared::names::POOL_LOG);
+    let pool = w.common.join(l7r_base::names::POOL_LOG);
     let kept = std::fs::read_to_string(&pool).unwrap_or_default();
     std::fs::write(&pool, format!("{kept}{moot}\n")).unwrap();
-    assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
     assert_eq!(step(&lane_at(&w, &later)), Ok(false));
     assert_eq!(repairs::read(&w.common).len(), 1);
     assert_eq!(w.owed().len(), n + 1);
     // develop moves past the taken main: the entry closes, the batch forms and lands
     git(&w.clone, &["update-ref", "refs/heads/develop", &taken]);
-    assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
     assert_eq!(step(&lane_at(&w, &later)), Ok(true));
     assert_eq!(repairs::read(&w.common).len(), 1);
 }
@@ -118,7 +118,7 @@ fn open_taking(w: &World, taken: &str) -> String {
         ],
     );
     let earlier = earlier.trim();
-    let e = l7r_shared::lane_log::write::Entry {
+    let e = l7r_lane::lane_log::write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
         kind: "integrate".to_owned(),
@@ -129,9 +129,9 @@ fn open_taking(w: &World, taken: &str) -> String {
         attempt: "git merge of origin/main into staging, aborted".to_owned(),
     };
     let now = "2026-12-13T11:33:00Z";
-    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let r = l7r_lane::lane_log::write::file(&w.common, now, &e).unwrap();
     let took = json!({"main": earlier, "conflict": ["a.txt"], "repair": r});
-    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    l7r_lane::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
     r
 }
 
@@ -182,15 +182,15 @@ fn a_taking_of_main_a_held_open_repair_names_files_and_says_nothing_past_the_bou
 
 // A pool tree holding repair `id` under `main`, as `make builder-brief REPAIR=` holds one, beside the world's trees.
 fn hold(w: &World, id: &str) {
-    let tree = l7r_shared::builder_pool::Tree {
+    let tree = l7r_base::builder_pool::Tree {
         tree: w.common.join("b9"),
         feature: "main".to_owned(),
         tasks: vec![id.to_owned()],
         since: "2026-12-13T11:40:00Z".to_owned(),
     };
-    let mut trees = l7r_shared::builder_pool::read_all(&w.common);
+    let mut trees = l7r_base::builder_pool::read_all(&w.common);
     trees.push(tree);
-    l7r_shared::builder_pool::write(&w.common, &trees).unwrap();
+    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
 }
 
 // RED FIRST (477 T652): THE TAKING'S OWN CONFLICT REPAIR ANSWERED (r577 on 2026-12-16: the tier's taking of 19b2472aa2 stopped in
@@ -200,7 +200,7 @@ fn hold(w: &World, id: &str) {
 fn a_taking_of_main_whose_conflict_repair_staging_answered_files_no_second_and_names_it_once() {
     let w = world("lane-snapshot-take-main-answered");
     let (_, main) = taken(&w);
-    let e = l7r_shared::lane_log::write::Entry {
+    let e = l7r_lane::lane_log::write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
         kind: "integrate".to_owned(),
@@ -211,11 +211,11 @@ fn a_taking_of_main_whose_conflict_repair_staging_answered_files_no_second_and_n
         attempt: "git merge of origin/main into staging, aborted".to_owned(),
     };
     let now = "2026-12-16T17:10:14Z";
-    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let r = l7r_lane::lane_log::write::file(&w.common, now, &e).unwrap();
     let took = json!({"main": main, "conflict": ["a.txt"], "repair": r});
-    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    l7r_lane::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
     // staging holds that main: the repair is answered
-    assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
     let past = || 1000.0 + declines::OWED_S + 1.0;
     assert_eq!(step(&lane_of(&w)), Ok(false));
     assert_eq!(step(&lane_at(&w, &past)), Ok(false));

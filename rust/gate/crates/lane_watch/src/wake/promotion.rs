@@ -1,4 +1,4 @@
-// THE PROMOTION'S HEARTBEAT (feature 477 T104): the lane's heartbeat (464 T160, `l7r_shared::lane_wake::heartbeat`) watches
+// THE PROMOTION'S HEARTBEAT (feature 477 T104): the lane's heartbeat (464 T160, `l7r_lane::lane_wake::heartbeat`) watches
 // `origin/main` alone, so a correctness tier that stops taking snapshots while `staging` stands ahead of `develop` wakes no one.
 // From 13:51Z to past 14:50Z on 2026-12-07 the tier took no snapshot after check-1636 while `staging` stood 70 commits ahead of
 // `develop` and its runner rebuilt in place 10 times (`l7r-lane/lane.jsonl`, the 26 `stop`/`start` pairs and 50 rebuilds between
@@ -70,7 +70,7 @@ pub struct Watch<'a> {
 
 // A line's `utc` as epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l7r_shared::iso::parse(l["utc"].as_str()?)
+    l7r_base::iso::parse(l["utc"].as_str()?)
 }
 
 // The first ten characters of a sha.
@@ -252,15 +252,15 @@ pub fn unheld(
 
 // Whether the correctness tier's runner is alive under `common`: its lock held ([`Watch::tier_alive`]).
 pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
-    move || l7r_shared::lane_wake::lock_held(common, l7r_shared::lane_wake::CHECK_LOCK)
+    move || l7r_lane::lane_wake::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
 }
 
 // The open repair entries under `common` no builder's tree holds and the lane's runner does not own (`repairs::offer` over the
 // pool's held trees), each id with why it is passed over - `ready` where `make builder-next` would offer it.
 pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<(String, String)> + '_ {
-    use l7r_shared::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
+    use l7r_queue::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
     move || {
-        let held: Vec<_> = l7r_shared::builder_pool::read(common)
+        let held: Vec<_> = l7r_base::builder_pool::read(common)
             .into_iter()
             .filter(|t| !t.free())
             .collect();
@@ -305,7 +305,7 @@ pub fn step(
     };
     // 477 T750: under a recorded lane hold the tier resting is the hold working - the line kept, waking no one
     if super::stopped(common) {
-        fields[l7r_shared::lane_wake::INFO] = serde_json::json!(true);
+        fields[l7r_lane::lane_wake::INFO] = serde_json::json!(true);
     }
     log::append(
         common,

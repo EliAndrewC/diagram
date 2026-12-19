@@ -13,12 +13,12 @@
 use std::path::Path;
 
 use crate::protocol::{Answer, Event};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::shlex;
-use crate::shared::spelled;
-use crate::shared::tree::{commands, shown};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::shlex;
+use l7r_base::spelled;
+use l7r_records::tree::{commands, shown};
 
 pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree.
 
@@ -83,7 +83,7 @@ fn reaches(pat: &str, full: bool, exact: bool, r: &Live) -> bool {
         return pat.rsplit('/').next() == Some(comm.as_str());
     }
     let hay = if full { line } else { comm };
-    crate::shared::regex::build(pat).map_or_else(
+    l7r_base::regex::build(pat).map_or_else(
         |_| hay.contains(pat),
         |re| re.is_match(hay).unwrap_or(false),
     )
@@ -151,7 +151,7 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
         }
         Escape::None => {}
     }
-    let proc = crate::shared::env::opt("BUILDER_POOL_PROC");
+    let proc = l7r_base::env::opt("BUILDER_POOL_PROC");
     let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
     fire("blocked", &shown, "lane-runner-killed");
     Some(vec![Answer::Refuse(text.to_owned())])

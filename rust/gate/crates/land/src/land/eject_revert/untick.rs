@@ -7,7 +7,7 @@
 //
 // - its block put back where the tick took it from (tasks.md or its part, as the tick's parent held it, open), in task order among
 //   the boxes the tip holds there, and taken out of wherever the tip holds it ticked; an archive part left with no box is removed,
-//   the index and note written again (`l7r_shared`'s `archive::take_out`);
+//   the index and note written again (`l7r_records`'s `archive::take_out`);
 // - the rows the tick added to an `arbiter.jsonl` FOR THAT TASK taken out, so the fix reads open again until the repair's own
 //   hand-in carries it: the hand-in's own `done` or `pending` row naming its task (486 T16, plan D8; spec FR-004), or a `done`
 //   row a landing's settling wrote before 486 T16, its note ending `(<how> with <feature> <task>)`, so a tick of several tasks
@@ -23,7 +23,7 @@ mod plan;
 
 use std::path::Path;
 
-use l7r_shared::speckit::{archive, tasks};
+use l7r_records::speckit::{archive, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};

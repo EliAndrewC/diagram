@@ -19,11 +19,11 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::builder_pool;
+use l7r_base::layout::common_dir;
+use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::folded::{at, FOLDED, LATE};
-use l7r_shared::builder_pool;
-use l7r_shared::layout::common_dir;
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::tasks::line_id;
+use l7r_records::speckit::tasks::line_id;
 
 use super::super::{ended, in_flight, quick, record, released::Released, Insert};
 use crate::tick::Env;
@@ -73,7 +73,7 @@ impl Note<'_> {
     fn put_in(&self) -> Result<Option<Insert>, String> {
         let _tree = in_flight::hold(self.root)?;
         // the file holding the box: tasks.md or a rolled-over part (477 T330)
-        let path = l7r_shared::speckit::archive::tasks_parts::holding(self.d, self.into);
+        let path = l7r_records::speckit::archive::tasks_parts::holding(self.d, self.into);
         let tasks = read_strict(&path)?;
         let Some(at) = at(&tasks, self.into) else {
             return Ok(None);
@@ -89,7 +89,7 @@ impl Note<'_> {
     // The note taken out of the file as it is now, whatever else was written meanwhile.
     fn take_out(&self, put: &Insert) -> Result<(), String> {
         let _tree = in_flight::hold(self.root)?;
-        let path = l7r_shared::speckit::archive::tasks_parts::holding(self.d, self.into);
+        let path = l7r_records::speckit::archive::tasks_parts::holding(self.d, self.into);
         let gone = format!("task-add: the note under {} is no longer in {} as it was written, so it cannot be taken out: something else edited it while make quick's checks ran; take it out by hand", self.into, path.display());
         let left = put.withdrawn(&read_strict(&path)?).ok_or(gone)?;
         write_file(&path, left.as_bytes())
@@ -164,7 +164,7 @@ fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
         return Some(format!("{tree} held {into}"));
     }
     let own = format!("{key}-{into}");
-    let handed = l7r_shared::task_refs::read(root)
+    let handed = l7r_lane::task_refs::read(root)
         .ok()?
         .into_iter()
         .find(|r| r.name == own)?;
@@ -199,7 +199,7 @@ pub(in crate::task_add) fn file(
         Ok(None) => return refused(&format!("FOLD_INTO={into} is no open box of {name}'s tasks.md (ticked, withdrawn or never filed): fold it into an open task, or file it as its own without FOLD_INTO=")),
         Err(why) => return raised("task-add", String::new(), "", &why),
     };
-    let held = l7r_shared::speckit::archive::tasks_parts::holding(d, into);
+    let held = l7r_records::speckit::archive::tasks_parts::holding(d, into);
     let rel = held.strip_prefix(root).unwrap_or(&held);
     let mut out = format!(
         "task-add: folded into {into} - a note under its box in {}, no box of its own (477 T26)\n",

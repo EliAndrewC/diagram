@@ -18,7 +18,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_pool;
+use l7r_base::builder_pool;
 
 use super::task_line;
 use crate::builder_tree::Env;
@@ -53,7 +53,7 @@ pub(super) fn asked(
     let Some(closed) = task_line(all, close) else {
         return no(format!("{key} has no task {close}"));
     };
-    if !matches!(l7r_shared::procedure::of(&closed), Some(Ok(_))) {
+    if !matches!(l7r_records::procedure::of(&closed), Some(Ok(_))) {
         return no(format!("{key} {close} runs no procedure (its line carries no [procedure: <name>] tag), so it has no close-out; a close-out's fix round names the procedure task it closes"));
     }
     let round = format!(" of {close}: ");
@@ -79,7 +79,7 @@ fn holder(common: &Path, key: &str, bundle: &[String]) -> Option<(std::path::Pat
     let t = pool
         .iter()
         .find(|t| !t.free() && t.feature == key && bundle.iter().any(|x| t.tasks.contains(x)))?;
-    let log = std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
     let last = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

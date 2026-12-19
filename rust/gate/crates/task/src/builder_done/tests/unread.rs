@@ -126,7 +126,7 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
 fn unreadable(
     tag: &str,
 ) -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     crate::builder_tree::Pool,
     crate::builder_tree::Env,
 ) {

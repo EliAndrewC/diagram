@@ -13,15 +13,15 @@ use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::attempts;
-use crate::shared::blocked::{blocked, domains, refusal, Rule};
-use crate::shared::checks;
-use crate::shared::cited_url::url_id;
-use crate::shared::layout::{Layout, Shape};
-use crate::shared::listed;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::blocked::{blocked, domains, refusal, Rule};
+use l7r_base::cited_url::url_id;
+use l7r_base::layout::{Layout, Shape};
+use l7r_base::listed;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_records::attempts;
+use l7r_records::checks;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -35,7 +35,7 @@ pub const GUARD: Guard = Guard {
 const SOUGHT_CHARS: usize = 300;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FETCHER: LazyLock<Regex> = LazyLock::new(|| {
@@ -63,7 +63,7 @@ pub(crate) struct Ctx {
 }
 
 // The list: a missing file is an empty list, and a list that cannot be trusted is None (the loader's refusal, under which every fetch
-// passed) - the record's one reader, `shared::blocked` (feature 449 T144).
+// passed) - the record's one reader, `l7r_base::blocked` (feature 449 T144).
 fn rules(tree: &Path) -> Option<Vec<Rule>> {
     domains(&tree.join("research")).ok()
 }
@@ -110,7 +110,7 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
         return None;
     }
     let cmd = field(input, "command");
-    let maker = crate::shared::make::invoked(cmd)
+    let maker = l7r_base::make::invoked(cmd)
         .iter()
         .any(|t| MAKE_FETCH.contains(&t.as_str()));
     let fetcher = found(&FETCHER, cmd);
@@ -161,7 +161,7 @@ fn clone_of(cwd: &str, here: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// Whether the source archive holds a COPY of the URL: its row, by the archive's own id (`shared::cited_url`, feature 449 T144: this
+// Whether the source archive holds a COPY of the URL: its row, by the archive's own id (`l7r_base::cited_url`, feature 449 T144: this
 // restatement had dropped `hm_fetch.archived`'s unescaping), names a capture's path or a GM's copy. A row alone is no copy (454 T17:
 // the Ng 1980 scan's row said `unreachable` with no path, and this notice called it archived).
 fn archived(root: &Path, url: &str) -> bool {
@@ -182,7 +182,7 @@ fn archived(root: &Path, url: &str) -> bool {
     held("path") || held("gm_copies")
 }
 
-// Each URL's earlier attempts, the attempts written: `shared::attempts::seen` in process (feature 449 T145, where it ran `attempts.py` by
+// Each URL's earlier attempts, the attempts written: `l7r_records::attempts::seen` in process (feature 449 T145, where it ran `attempts.py` by
 // path, T039 decision (c)); a log it cannot read answers nothing, as the Python's failure did.
 fn earlier(
     root: &Path,

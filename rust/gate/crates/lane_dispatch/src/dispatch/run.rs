@@ -1,7 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // THE RUN LIST TAKEN BY THE LANE'S RUNNER (477 T416, RN-191; the GM 2026-12-12: "is it just better to not have that stuff report
 // to you unless you are specifically waiting for either a particular task or for all tasks to be done?"): where the clone's
-// `run-dispatch` knob is `runner` (`l7r_shared::tiers::run_dispatches`) and a run list stands (`make pool-run`), the runner's
+// `run-dispatch` knob is `runner` (`l7r_lane::tiers::run_dispatches`) and a run list stands (`make pool-run`), the runner's
 // sweep after every step (`crate::moves::sweep`) hands a freed tree the run list's next task itself, as it starts its fix-up
 // builders ([`super::builder`]): `make builder-next`'s pick as a free tree would be offered it ([`pick`]: the walk the pool-idle
 // Stop and the watchdog ask, `crate::offer::free_verdict`, so the memory line, the count and the overlaps refuse it there
@@ -23,7 +23,7 @@
 // The session's own `make builder-brief` stays as it was: a hand brief takes the tree first and the runner's pick then passes
 // that task over as in flight. And the session is not offered the runner's picks (477 T419): while this runner lives, `make
 // builder-next`, the pool-idle Stop, `make lane-wait`'s offer and the watchdog pass over each listed task it would brief
-// (`l7r_shared::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
+// (`l7r_queue::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
 //
 // RETRIED, AND SWEPT BESIDE THE STEP (477 T453; on 2026-12-13 the GM saw the status line read 0 / 4 builders active):
 // a refused task is held back ([`held_back`]) - the runner's walk passing over it to the next listed task - for [`RETRY_S`] after its refusal, or until
@@ -46,9 +46,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_queue::{Idle, Verdict};
-use l7r_shared::lane_wake::{agent, INFO};
-use l7r_shared::pool_hold::run::Run;
+use l7r_lane::lane_wake::{agent, INFO};
+use l7r_lane::pool_hold::run::Run;
+use l7r_queue::builder_queue::{Idle, Verdict};
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
@@ -60,7 +60,7 @@ pub const DISPATCHED: &str = l7r_gate_task::builder_brief::run_held::DISPATCHED;
 // The move a run-list builder's end logs, once.
 pub const ENDED: &str = l7r_gate_task::builder_brief::run_held::ENDED;
 // The move a refused brief or a failed start logs: that task is not tried again under that run list.
-pub const REFUSED: &str = l7r_shared::builder_queue::policy::run::RUNNER_REFUSED;
+pub const REFUSED: &str = l7r_queue::builder_queue::policy::run::RUNNER_REFUSED;
 // The move the run list's landing logs, once a branch.
 pub const LANDED: &str = "run-landed";
 // The move recording a run list's names as a sweep saw them (477 T468).
@@ -86,15 +86,15 @@ pub const RESUMES: usize = 2;
 // passed over as the handout's refusal is.
 #[must_use]
 pub fn pick(common: &Path, back: &[String]) -> Option<(String, String)> {
-    let run = l7r_shared::pool_hold::run::read(common)?;
-    let held = |p: &l7r_shared::handout::Pick| holds(back, p);
+    let run = l7r_lane::pool_hold::run::read(common)?;
+    let held = |p: &l7r_queue::handout::Pick| holds(back, p);
     of_verdict(crate::offer::free_verdict(common, &held), &run)
 }
 
 // Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own name
 // `<feature> <tasks> (repair <id>)` (477 T482), never by its task's - nor its task by the repair's.
 #[must_use]
-pub fn holds(back: &[String], p: &l7r_shared::handout::Pick) -> bool {
+pub fn holds(back: &[String], p: &l7r_queue::handout::Pick) -> bool {
     if p.repair {
         let name = format!("{} {} (repair ", p.key, p.tasks.join(","));
         return back.iter().any(|b| b.starts_with(&name));
@@ -140,7 +140,7 @@ pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str
         .filter(|(_, l)| {
             let at = l["utc"]
                 .as_str()
-                .and_then(l7r_shared::iso::parse)
+                .and_then(l7r_base::iso::parse)
                 .unwrap_or(0.0);
             now - at < retry_s && l["heads"] == heads
         })
@@ -159,7 +159,7 @@ pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
 
 // The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A LANE REPAIR the walk
 // names (477 T482; the ranking keeps every one owed, listed or not, ahead of the list since 477 T493) is taken too, by its name
-// `477 T455 (repair r492)` (`l7r_shared::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped -
+// `477 T455 (repair r492)` (`l7r_queue::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped -
 // the session's offers pass it over as the runner's while it lives. WHY: on 2026-12-13 lane-446's per-task eject repairs
 // r492-r498 were left to the session, which briefed them as builder subagents of its own, each waking it.
 #[must_use]
@@ -253,7 +253,7 @@ pub fn next(
     now: &str,
     pick: Option<(String, String)>,
 ) -> Vec<Value> {
-    let (Some((name, cmd)), Some(run)) = (pick, l7r_shared::pool_hold::run::read(common)) else {
+    let (Some((name, cmd)), Some(run)) = (pick, l7r_lane::pool_hold::run::read(common)) else {
         return Vec::new();
     };
     let Some(program) = super::program(env, crate::gate::exe().is_none()) else {
@@ -264,7 +264,7 @@ pub fn next(
     let turn = repair_of(&name).map(|r| (r, one_path::turn(common, r, 0.0)));
     if let Some((r, held)) = &turn {
         if held.is_none()
-            || l7r_shared::builder_queue::repairs::runner_owned(common)
+            || l7r_queue::builder_queue::repairs::runner_owned(common)
                 .iter()
                 .any(|o| o == r)
         {
@@ -464,7 +464,7 @@ pub fn ended(
         let empty = repair_of(name).filter(|r| {
             entries
                 .get_or_insert_with(|| {
-                    l7r_shared::builder_queue::repairs::open(common)
+                    l7r_queue::builder_queue::repairs::open(common)
                         .into_iter()
                         .map(|e| e.id)
                         .collect()
@@ -539,7 +539,7 @@ pub const STALE: &str = "its report predates its start, another builder's of the
 fn started_at(d: &Value) -> f64 {
     d["utc"]
         .as_str()
-        .and_then(l7r_shared::iso::parse)
+        .and_then(l7r_base::iso::parse)
         .unwrap_or(0.0)
 }
 
@@ -572,7 +572,7 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 }
 
 // The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
-// `common`: one `git grep`, as `l7r_shared::wait_for` reads a line there; none where git cannot run.
+// `common`: one `git grep`, as `l7r_lane::wait_for` reads a line there; none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     let spec = format!("specs/{feature}-*");
     let out = std::process::Command::new("git")
@@ -636,7 +636,7 @@ pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String
 // 2026-12-13T04:52:52Z (19 tasks), set again at 09:02:53Z with 17 settled, never had its `run-landed` line (477 T459's record).
 #[must_use]
 pub fn landed(common: &Path, now: &str) -> Vec<Value> {
-    let standing = l7r_shared::pool_hold::run::read(common);
+    let standing = l7r_lane::pool_hold::run::read(common);
     let lines = log::read(common);
     if let Some(r) = &standing {
         let held = lists(&lines, None).contains(&(r.utc.clone(), names(r)));
@@ -708,7 +708,7 @@ pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runne
 // T693: 477 T687's builder lived 15 minutes past its withdrawal while the handout took its tree four times). The move lines written.
 #[must_use]
 pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_shared::iso::parse(now) else {
+    let Some(clock) = l7r_base::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -758,7 +758,7 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
 // The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
 // `builder_done/withdrawn.rs`).
 fn withdrawals(common: &Path) -> Vec<Value> {
-    std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG))
+    std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG))
         .unwrap_or_default()
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -772,7 +772,7 @@ fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
     let start = started_at(d);
     pool.iter()
         .filter(|l| l["tree"] == d[FIELD])
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_shared::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(l7r_base::iso::parse))
         .filter(|t| *t >= start)
         .reduce(f64::max)
 }
@@ -787,7 +787,7 @@ pub fn sweep(
     now: &str,
     proc: &Path,
 ) -> Vec<Value> {
-    if !l7r_shared::tiers::run_dispatches(common) {
+    if !l7r_lane::tiers::run_dispatches(common) {
         return Vec::new();
     }
     let mut made = outlived(common, now, proc, super::reap::grace(env));
@@ -797,10 +797,10 @@ pub fn sweep(
     made.extend(landed(common, now));
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     // 477 T751: a wind-down briefs no listed task, its ends and landings still read
-    if l7r_shared::lane_hold::winding(common).is_some() {
+    if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
     }
-    let most = l7r_shared::builder_pool::read(common).len();
+    let most = l7r_base::builder_pool::read(common).len();
     made.extend(dispatch_all(
         common,
         env,
@@ -824,10 +824,10 @@ pub fn dispatch_all(
     pick: Picker<'_>,
     most: usize,
 ) -> Vec<Value> {
-    let Some(run) = l7r_shared::pool_hold::run::read(common) else {
+    let Some(run) = l7r_lane::pool_hold::run::read(common) else {
         return Vec::new();
     };
-    let at = l7r_shared::iso::parse(now).unwrap_or(0.0);
+    let at = l7r_base::iso::parse(now).unwrap_or(0.0);
     let mut made = Vec::new();
     for _ in 0..most {
         let back = held_back(&log::read(common), &run.utc, at, retry_s, &heads(common));
@@ -860,7 +860,7 @@ pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T
 // hold no free tree idle.
 pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) {
     use std::sync::atomic::Ordering;
-    let env = |k: &str| l7r_shared::env::opt(k);
+    let env = |k: &str| l7r_base::env::opt(k);
     let poll = std::time::Duration::from_secs_f64(poll_s.max(0.1));
     while !stop.load(Ordering::Relaxed) {
         let now = l7r_gate_core::record::repo::utc_now();

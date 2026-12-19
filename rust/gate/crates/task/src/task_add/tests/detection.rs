@@ -5,8 +5,8 @@ use super::*;
 
 #[test]
 fn detection_1_tags_the_box_and_no_filing_hold_holds_it() {
-    use l7r_shared::builder_queue::policy::{blocking, detection};
-    use l7r_shared::pool_hold;
+    use l7r_lane::pool_hold;
+    use l7r_queue::builder_queue::policy::{blocking, detection};
     let (_dir, root) = quick_repo("task-add-detection");
     let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");

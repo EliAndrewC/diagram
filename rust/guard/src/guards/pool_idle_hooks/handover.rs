@@ -1,5 +1,5 @@
 // THE HANDOVER NOTE (feature 470 T59; its restart half retired by 477 T269): every coordinator Stop notes the session's id,
-// transcript and context (`shared::handover::note`), because only a hook's payload names the transcript, and `make
+// transcript and context (`l7r_lane::handover::note`), because only a hook's payload names the transcript, and `make
 // coordinator-handover`, which reads the GM's messages from it, is a `make` run with none. It holds no Stop and says nothing.
 //
 // RETIRED (477 T269, `docs/process/audits/coordinator-handover.md`): the Stop hold past the knob `handover-at`, its escape
@@ -21,8 +21,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::shared::handover::{self, Seen};
-use crate::shared::state::field;
+use l7r_base::state::field;
+use l7r_lane::handover::{self, Seen};
 
 // A page session's environment marker (`make page-session`'s runner sets it): a top-level session that is no coordinator.
 const PAGE_SESSION: &str = "L7R_PAGE_SESSION";
@@ -34,7 +34,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
         return;
     };
     let transcript = field(input, "transcript_path");
-    let Some(tokens) = crate::shared::context::context(Path::new(transcript)) else {
+    let Some(tokens) = l7r_lane::context::context(Path::new(transcript)) else {
         return;
     };
     handover::note(
@@ -43,7 +43,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
             session: field(input, "session_id").to_owned(),
             transcript: transcript.to_owned(),
             tokens,
-            utc: crate::shared::iso::utc(now),
+            utc: l7r_base::iso::utc(now),
         },
     );
 }
@@ -54,7 +54,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
 // or check tree is no coordinator). A pool naming none, an old-layout clone's, keeps the rule as it was.
 // GUARD_EDIT_OK: feature 470 T88 - review f201, the coordinator told by the pool's coordinator entry
 fn coordinates(common: &Path, here: Option<&Path>) -> bool {
-    let pool = crate::shared::builder_pool::read_all(common);
+    let pool = l7r_base::builder_pool::read_all(common);
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     pool.iter().any(|t| !t.coordinator())
         && pool
@@ -71,7 +71,7 @@ fn coordinator<'a>(
     here: Option<&Path>,
 ) -> Option<&'a Path> {
     if !field(input, "agent_id").is_empty()
-        || crate::shared::env::opt(PAGE_SESSION).is_some_and(|s| !s.is_empty())
+        || l7r_base::env::opt(PAGE_SESSION).is_some_and(|s| !s.is_empty())
     {
         return None;
     }
@@ -85,8 +85,8 @@ mod tests {
     use serde_json::{json, Value};
 
     use super::note_stop;
-    use crate::shared::handover;
-    use crate::shared::tempdir::TempDir;
+    use l7r_base::tempdir::TempDir;
+    use l7r_lane::handover;
 
     // A transcript whose last call read `tokens`.
     fn transcript(dir: &Path, tokens: u64) -> String {
@@ -139,16 +139,16 @@ mod tests {
         let t = TempDir::new("guard-handover-not-coordinator");
         let common = pooled(t.path());
         let path = transcript(t.path(), 250_000);
-        crate::shared::env::set("L7R_PAGE_SESSION", "page-1");
+        l7r_base::env::set("L7R_PAGE_SESSION", "page-1");
         note_stop(&stop(&path), Some(&common), None, 0);
-        crate::shared::env::unset("L7R_PAGE_SESSION");
+        l7r_base::env::unset("L7R_PAGE_SESSION");
         assert!(handover::seen(&common).is_none());
         // a clone whose git directory holds no pool, and one whose pool holds only the coordinator's own tree
         let bare = t.path().join("bare/.git");
         std::fs::create_dir_all(&bare).unwrap();
         note_stop(&stop(&path), Some(&bare), None, 0);
         assert!(handover::seen(&bare).is_none());
-        let pool = json!({"trees": [{"tree": "/c", "feature": "", "tasks": [crate::shared::builder_pool::COORDINATOR], "since": ""}]});
+        let pool = json!({"trees": [{"tree": "/c", "feature": "", "tasks": [l7r_base::builder_pool::COORDINATOR], "since": ""}]});
         std::fs::write(bare.join("builder-pool.json"), pool.to_string()).unwrap();
         note_stop(&stop(&path), Some(&bare), None, 0);
         assert!(handover::seen(&bare).is_none());
@@ -172,8 +172,8 @@ mod tests {
         let (b1, land) = (t.path().join("b1"), t.path().join("land"));
         let pool = json!({"trees": [
             {"tree": b1, "feature": "", "tasks": [], "since": ""},
-            {"tree": land, "feature": "", "tasks": [crate::shared::builder_pool::LANE], "since": ""},
-            {"tree": coordinator, "feature": "", "tasks": [crate::shared::builder_pool::COORDINATOR], "since": ""},
+            {"tree": land, "feature": "", "tasks": [l7r_base::builder_pool::LANE], "since": ""},
+            {"tree": coordinator, "feature": "", "tasks": [l7r_base::builder_pool::COORDINATOR], "since": ""},
         ]});
         std::fs::write(common.join("builder-pool.json"), pool.to_string()).unwrap();
         let path = transcript(t.path(), 250_000);

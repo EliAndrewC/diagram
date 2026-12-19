@@ -24,7 +24,7 @@
 // the killed runner cannot; its open batch is resumed at the next start. A request no runner read (it was killed) names a pid that is
 // not the next runner's, which drops it at its start.
 //
-// THE HOLD (461 T152, `crate::hold`, `l7r_shared::lane_hold`): while `l7r-lane/hold.json` stands, [`start`] starts no runner and is
+// THE HOLD (461 T152, `crate::hold`, `l7r_lane::lane_hold`): while `l7r-lane/hold.json` stands, [`start`] starts no runner and is
 // refused naming it, a hand-in ([`on_hand_in`]) is told it is queued, a runner coming up leaves before its lock ([`work_cli`]) and
 // the loop ends between batches, its `stop` line `why` [`HELD`] - the hold asks that stop itself, with no stop request.
 //
@@ -45,8 +45,8 @@ use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
-use l7r_shared::tool::flock_within;
 use serde_json::json;
 
 use crate::built::{built_from, keep, prebuild, Moved, TOOLS};
@@ -212,9 +212,9 @@ fn unbuilt_why(by: Option<&str>) -> String {
 // tree adopted yet: phase 1, or a scratch repository). The caller's own was the pool tree's build, rebuilt or recycled under it.
 #[must_use]
 pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
-    l7r_shared::builder_pool::read_all(common)
+    l7r_base::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_shared::builder_pool::Tree::lane)
+        .find(l7r_base::builder_pool::Tree::lane)
         .map(|t| t.tree.join("scripts/gates/l7r-gate.sh"))
         .filter(|p| p.is_file())
         .unwrap_or_else(|| fallback.to_path_buf())
@@ -226,9 +226,9 @@ pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
 // halves: a pick in that tree with no such batch is no stopped carry's (a hand's, in a tree the retired `land-alone.sh`
 // shared until 461 T30) and is left alone.
 fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
-    let tree = l7r_shared::builder_pool::read_all(common)
+    let tree = l7r_base::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_shared::builder_pool::Tree::lane)?
+        .find(l7r_base::builder_pool::Tree::lane)?
         .tree;
     crate::git::git(&tree, &["rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"])?;
     let b = log::batches(&log::read(common)).pop().filter(Batch::open)?;
@@ -264,7 +264,7 @@ fn reset_stopped(common: &Path) -> (String, String) {
 
 // The tree `builder-tree lane` runs from: the coordinator's, never the main checkout holding `common` (463 T049, the resolver).
 fn home(common: &Path) -> PathBuf {
-    l7r_shared::layout::Layout::from_common(common).coordinator()
+    l7r_base::layout::Layout::from_common(common).coordinator()
 }
 
 // The registry's lane tree with its HEAD's short sha, where that HEAD is a strict ancestor of `origin/main` (fetched first) and
@@ -276,9 +276,9 @@ fn home(common: &Path) -> PathBuf {
 // any case, so the start does first, and builds and spawns that tree's tool. The third value is that batch's id; with no batch
 // open such a tree is a hand's, left.
 fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
-    let tree = l7r_shared::builder_pool::read_all(common)
+    let tree = l7r_base::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_shared::builder_pool::Tree::lane)?
+        .find(l7r_base::builder_pool::Tree::lane)?
         .tree;
     let git = |args: &[&str]| crate::git::git(&tree, args);
     git(&["fetch", "-q", "origin", "main"])?;
@@ -412,7 +412,7 @@ fn start_built(
 
 // The runner's whole process group, its gate's children with it, sent `sig` by kill(2) itself (468 T188: a `kill` program cannot
 // start at the container's process limit; 462 T639 found one not started left the runner alive with nothing said) - never group 0
-// (this process's own) or 1, nor a pid past `i32` (468 T190, `l7r_shared::signal`).
+// (this process's own) or 1, nor a pid past `i32` (468 T190, `l7r_base::signal`).
 fn kill_group(sig: i32, pid: u32) {
     crate::dispatch::builder::signal(&[group_target(pid)], sig);
 }
@@ -543,7 +543,7 @@ fn moved_stop(
 // (`task_refs`, 463 T155), a read that failed none.
 fn on_lane(common: &Path) -> BTreeSet<String> {
     let pool = crate::log::pool(common);
-    let refs = l7r_shared::task_refs::commits(common).unwrap_or_default();
+    let refs = l7r_lane::task_refs::commits(common).unwrap_or_default();
     log::on_lane(log::hand_ins(&pool), &refs, &log::read(common))
         .into_iter()
         .map(|h| h.commit)
@@ -565,13 +565,13 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     work_cli_with(common, env, exec_live)
 }
 
-// THE LOGS KEPT PARSED (477 T733, `l7r_shared::lane_log::tail`): a runner reads the lane's and the pool's logs many times a poll,
+// THE LOGS KEPT PARSED (477 T733, `l7r_lane::lane_log::tail`): a runner reads the lane's and the pool's logs many times a poll,
 // from its step and its run-list sweep, so it keeps them parsed and reads only their appended bytes again. The switch is the
 // process's, so a test harness (one process for every test, some rewriting a log in place) keeps it off, as its starts
 // have no supervisor ([`crate::gate::exe`]).
 fn keep_logs() {
     if crate::gate::exe().is_some() {
-        l7r_shared::lane_log::tail::enable();
+        l7r_lane::lane_log::tail::enable();
     }
 }
 
@@ -685,7 +685,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
 }
 
 // Every hand-in starts the runner, idempotently (plan D2) - where the lane serves hand-ins (`serves`, the caller's reading:
-// `l7r_shared::lane_wake::serves_hand_ins` over the clone's `hand-in-base`, 461 T22, T130): at `origin` and at `staged`. In phase
+// `l7r_lane::lane_wake::serves_hand_ins` over the clone's `hand-in-base`, 461 T22, T130): at `origin` and at `staged`. In phase
 // 1 (`clone`) the coordinator still lands by hand, and a runner batching the same hand-ins would race it. At `staged` plan D17
 // has a hand-in start BOTH tiers' runners: this is the lane's, and [`on_hand_in_check_tier`] the correctness tier's. A refused hand-in starts nothing; the start's line is added after the hand-in's, and its
 // failure never changes the hand-in's exit. `land` is `l7r-gate land`'s arguments: any verb but `--hand-in` passes through

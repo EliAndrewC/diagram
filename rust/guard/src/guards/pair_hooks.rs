@@ -20,8 +20,8 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log::{self, Entry};
-use crate::shared::session::Session;
+use l7r_base::log::{self, Entry};
+use l7r_base::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -75,16 +75,16 @@ impl Ctx<'_> {
 }
 
 // `l7r-gate reviews <args>` from the guard's tree (feature 449 T89): the review lookups, the glyph hour and the checkpoint.
-pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> crate::shared::tool::Said {
+pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> l7r_base::tool::Said {
     let mut all = vec!["reviews"];
     all.extend_from_slice(args);
     gate(cx, &all)
 }
 
 // `l7r-gate <args>` from the guard's tree, its walk shared with the process's other gate calls (451 T494, `tool::ask_gate`).
-pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> crate::shared::tool::Said {
+pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> l7r_base::tool::Said {
     let script = cx.tree.join("scripts/gates/l7r-gate.sh");
-    crate::shared::tool::ask_gate(&cx.clone, &script, args, "")
+    l7r_base::tool::ask_gate(&cx.clone, &script, args, "")
 }
 
 // The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
@@ -109,7 +109,7 @@ fn find_root(session: &Session, cwd: &Path) -> Option<(PathBuf, bool)> {
 // Whether the work tree `top` is main's: in the develop branch layout (463 T020, FR-008) the layout resolver's main checkout,
 // whether or not a `.clones/` stands in it; in today's shape a tree outside `.clones/` that holds one, as before.
 fn is_main(top: &Path) -> bool {
-    use crate::shared::layout::{Layout, Shape};
+    use l7r_base::layout::{Layout, Shape};
     match Layout::of(top).filter(|l| l.shape() == Shape::Layout) {
         Some(l) => std::fs::canonicalize(top).is_ok_and(|t| t == l.main_checkout()),
         None => !top.to_string_lossy().contains("/.clones/") && top.join(".clones").is_dir(),
@@ -142,11 +142,11 @@ fn judge(cx: &Ctx) -> Vec<Answer> {
     pretool(cx)
 }
 
-// An INVOCATION of the gate, not a mention of one (`is_gate_invocation`): `done` among the targets `shared::make::invoked` reads (feature
+// An INVOCATION of the gate, not a mention of one (`is_gate_invocation`): `done` among the targets `l7r_base::make::invoked` reads (feature
 // 451 D1 - its own pattern took `echo make done` for the gate and missed a shell's `-c` string), a dry run excepted.
 #[must_use]
 pub fn is_gate_invocation(cmd: &str) -> bool {
-    use crate::shared::shape::{strip_heredocs, strip_quotes};
+    use l7r_base::shape::{strip_heredocs, strip_quotes};
     let dry = [
         "-n",
         "--dry-run",
@@ -155,10 +155,7 @@ pub fn is_gate_invocation(cmd: &str) -> bool {
         "-q",
         "--question",
     ];
-    if !crate::shared::make::invoked(cmd)
-        .iter()
-        .any(|t| t == "done")
-    {
+    if !l7r_base::make::invoked(cmd).iter().any(|t| t == "done") {
         return false;
     }
     let padded = format!(" {} ", strip_quotes(&strip_heredocs(cmd)));

@@ -18,7 +18,7 @@ const EVENTS: [&str; 4] = ["blocked", "rewrote", "escaped", "reminded"];
 // filters by and its short line, so a listing reads this one file and only the entries written since the last; `--full` reads the
 // matched entries alone. WHY: reading and parsing every entry took `make guard-log GUARD=no-poll` about 121 s twice in 483 T33's trial
 // (221,841 entries, 40.1 s cold and 32.9 s warm here on 2026-12-12). Safe because an entry is linked into place whole and never
-// rewritten (`l7r_shared::log`'s `place`); one removed drops out (only the directory's own names are listed), and a line cut by a
+// rewritten (`l7r_base::log`'s `place`); one removed drops out (only the directory's own names are listed), and a line cut by a
 // crash or written twice by two listings at once is read past or read once. Its version is in its name: a change of its fields is a
 // new file, the old one ignored.
 const INDEX: &str = "guard-log-index.v1.jsonl";

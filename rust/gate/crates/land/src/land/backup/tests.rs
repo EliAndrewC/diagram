@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::tempdir::TempDir;
 
 use super::super::branches::{advance, Swap, STAGING};
 use super::super::unfinished::tests::repo;
@@ -13,7 +13,7 @@ use super::{
     after_swap, after_swap_with, cli, common, due, push, start_from, Pushed, LOCK,
     STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
 };
-use l7r_shared::names::LANE_DIR;
+use l7r_base::names::LANE_DIR;
 
 // A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it.
 fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -82,7 +82,7 @@ fn origin_has(origin: &Path) -> Option<String> {
 
 fn log_lines(root: &Path) -> Vec<serde_json::Value> {
     let c = common(root).unwrap();
-    l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&c))
+    l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&c))
         .into_iter()
         .filter(|l| l["event"] == "backup-push")
         .collect()
@@ -216,7 +216,7 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
 
 // The lock of `root`'s clone, taken without waiting.
 fn held_lock(root: &Path) -> std::fs::File {
-    l7r_shared::tool::flock_within(&common(root).unwrap().join(LANE_DIR).join(LOCK), 0.0)
+    l7r_base::tool::flock_within(&common(root).unwrap().join(LANE_DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap()
 }
@@ -274,7 +274,7 @@ fn a_second_child_that_finds_the_lock_held_exits() {
     let (_dir, root, _origin) = with_origin("backup-busy");
     ahead(&root, 1);
     let c = common(&root).unwrap();
-    let held = l7r_shared::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
+    let held = l7r_base::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -294,7 +294,7 @@ fn a_lock_held_a_moment_past_the_call_is_waited_for_not_read_as_busy() {
     let (_dir, root, _origin) = with_origin("backup-moment");
     let tip = ahead(&root, 1);
     let c = common(&root).unwrap();
-    let held = l7r_shared::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
+    let held = l7r_base::tool::flock_within(&c.join(LANE_DIR).join(LOCK), 0.0)
         .unwrap()
         .unwrap();
     // the lock's open file in a child a moment, as a forked child holds it until its exec

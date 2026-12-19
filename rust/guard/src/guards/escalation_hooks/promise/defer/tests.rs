@@ -6,11 +6,11 @@ use serde_json::json;
 
 use super::{deferred, rule};
 use crate::protocol::Event;
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     for (dir, tasks) in [
         ("specs/461-landing-lane", "- [ ] T58 a lane bug\n- [ ] T90 [blocking] the lane is down\n- [x] T91 done\n- [ ] T95 briefed\n"),
@@ -139,8 +139,8 @@ fn done(detail: &str, sha: &str) -> String {
 // that has none, is still held.
 #[test]
 fn a_task_built_and_on_main_or_staging_is_not_deferred() {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new("guard-defer-landed");
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new("guard-defer-landed");
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
@@ -191,8 +191,8 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
 // is held.
 #[test]
 fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
-    crate::shared::log::quiet();
-    let base = crate::shared::tempdir::TempDir::new("guard-defer-layout");
+    l7r_base::log::quiet();
+    let base = l7r_base::tempdir::TempDir::new("guard-defer-layout");
     let (checkout, coord) = crate::guards::linked_worktree(&base);
     let common = checkout.join(".git");
     std::fs::create_dir_all(coord.join("specs/461-landing-lane")).unwrap();
@@ -201,19 +201,19 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
         "- [ ] T58 a lane bug\n- [ ] T95 briefed\n- [ ] T237 on main\n",
     )
     .unwrap();
-    let tree = |path: PathBuf, task: &str| crate::shared::builder_pool::Tree {
+    let tree = |path: PathBuf, task: &str| l7r_base::builder_pool::Tree {
         tree: path,
         feature: "461-landing-lane".to_owned(),
         tasks: vec![task.to_owned()],
         since: String::new(),
     };
     let held = [
-        tree(coord.clone(), crate::shared::builder_pool::COORDINATOR),
+        tree(coord.clone(), l7r_base::builder_pool::COORDINATOR),
         tree(checkout.join(".worktrees/b1"), "T95"),
     ];
-    crate::shared::builder_pool::write(&common, &held).unwrap();
-    let layout = crate::shared::layout::Layout::of(&coord).unwrap();
-    assert_eq!(layout.shape(), crate::shared::layout::Shape::Layout);
+    l7r_base::builder_pool::write(&common, &held).unwrap();
+    let layout = l7r_base::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
     assert_eq!(layout.common(), common.canonicalize().unwrap());
     let on_main = commit(&coord, "461 T237: the fix");
     git(&coord, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -232,8 +232,8 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
 // on staging, is built as one under a done ref is - each of the branch's tasks, another feature's too; a branch off both is held.
 #[test]
 fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new("guard-defer-branch");
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new("guard-defer-branch");
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();

@@ -1,5 +1,5 @@
 // A TASK ID ON TWO TASK LINES, ASKED WHERE A COMMIT REACHES `staging` OR `develop` (464 T131): spec-lint's check 7 (`task id T<n> is
-// taken`), read by the shared [`l7r_shared::speckit::tasks::taken`] over each feature's tasks (tasks.md and its archive, as one)
+// taken`), read by the shared [`l7r_records::speckit::tasks::taken`] over each feature's tasks (tasks.md and its archive, as one)
 // at two commits, and only what the later one ADDS named - a duplicate already standing at the earlier is not this commit's.
 //
 // WHY: on 2026-11-30 464 T126's line stood twice in `develop`'s snapshot 8ec3d29d88 and nothing between the hand-in and main asked
@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_shared::speckit::tasks::{all_text_at, id_key, line_id, taken};
+use l7r_records::speckit::tasks::{all_text_at, id_key, line_id, taken};
 
 use super::branches::short;
 use super::unfinished::git;

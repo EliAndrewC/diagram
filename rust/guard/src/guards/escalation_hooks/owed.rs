@@ -30,14 +30,14 @@ use serde_json::{json, Value};
 use super::promise::{boundary, detect, landing, parts, promises, read, Hit, Part};
 use super::top_of;
 use crate::protocol::Reply;
-use crate::shared::log;
-// GUARD_EDIT_OK: feature 470 T114 - the due rule, its knob and the stamp moved to shared::owed_due, which make lane-wait asks too
+use l7r_base::log;
+// GUARD_EDIT_OK: feature 470 T114 - the due rule, its knob and the stamp moved to l7r_lane::owed_due, which make lane-wait asks too
+use l7r_base::state::field;
 #[cfg(test)]
-pub(crate) use crate::shared::owed_due::due;
-use crate::shared::owed_due::{due_or_held, stamp};
-use crate::shared::state::field;
+pub(crate) use l7r_lane::owed_due::due;
+use l7r_lane::owed_due::{due_or_held, stamp};
 // GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's conditions, read in one place
-use crate::shared::wait_for;
+use l7r_lane::wait_for;
 
 // GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate on 2026-11-28, the wait most items were owed across.
@@ -81,24 +81,24 @@ const PLAIN: [&str; 24] = [
 const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
 pub(crate) fn hold_minutes() -> u64 {
-    let set = crate::shared::env::opt("L7R_OWED_HOLD_MINUTES");
+    let set = l7r_base::env::opt("L7R_OWED_HOLD_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(HOLD_MINUTES)
 }
 
 pub(crate) fn wait_minutes() -> u64 {
-    let set = crate::shared::env::opt("L7R_PROMISE_WAIT_MINUTES");
+    let set = l7r_base::env::opt("L7R_PROMISE_WAIT_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(WAIT_MINUTES)
 }
 
 // Now, in seconds: a suite's `L7R_OWED_NOW`, else the clock.
 pub(crate) fn now() -> u64 {
-    let set = crate::shared::env::opt("L7R_OWED_NOW").and_then(|v| v.parse().ok());
+    let set = l7r_base::env::opt("L7R_OWED_NOW").and_then(|v| v.parse().ok());
     let clock = SystemTime::now().duration_since(UNIX_EPOCH);
     set.unwrap_or_else(|| clock.map_or(0, |d| d.as_secs()))
 }
 
 pub(crate) fn dir(clone: &Path) -> PathBuf {
-    crate::shared::layout::common_git_dir(clone)
+    l7r_base::layout::common_git_dir(clone)
 }
 
 fn owed_file(clone: &Path) -> PathBuf {
@@ -167,7 +167,7 @@ fn running(transcript: &str) -> Vec<String> {
     if transcript.is_empty() {
         return Vec::new();
     }
-    let read = crate::shared::guards::set_down_hooks::running_briefs(Path::new(transcript));
+    let read = l7r_queue::guards::set_down_hooks::running_briefs(Path::new(transcript));
     read.unwrap_or_default()
 }
 
@@ -408,7 +408,7 @@ fn age(seconds: u64) -> String {
 // the session's to rule, and the 43 such rows of 2026-12-09 would have ridden every prompt.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
-    let mut rows: Vec<(f64, String)> = crate::shared::checks::arbiter::owed(clone)
+    let mut rows: Vec<(f64, String)> = l7r_records::checks::arbiter::owed(clone)
         .into_iter()
         .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
@@ -586,8 +586,8 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
 // as it is. A title, a bare id or a task with no open box is refused, naming `make task-add ... BUGFIX=1` and the re-run: the
 // filing allots its id under the feature's lock (the gate's), which this command does not take, so it files nothing itself.
 fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
-    use crate::shared::builder_queue::policy;
-    let key = crate::shared::env::opt("SPECIFY_FEATURE").unwrap_or_default();
+    use l7r_queue::builder_queue::policy;
+    let key = l7r_base::env::opt("SPECIFY_FEATURE").unwrap_or_default();
     let key: String = key.chars().take_while(char::is_ascii_digit).collect();
     let feature = if key.is_empty() {
         "<feature>"
@@ -629,7 +629,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         return Err(filing());
     };
     // GUARD_EDIT_OK: 477 T330 the box tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
-    let path = crate::shared::speckit::archive::tasks_parts::holding(dir, id);
+    let path = l7r_records::speckit::archive::tasks_parts::holding(dir, id);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let open = format!("- [ ] {id} ");
     let Some(at) = text.lines().position(|l| l.trim_start().starts_with(&open)) else {
@@ -653,8 +653,8 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         out.push('\n');
     }
     std::fs::write(&path, out).map_err(|e| format!("make promise-ruled: {shown} cannot be written ({e}), so {f} {id} is not ranked; nothing recorded"))?;
-    let staged = crate::shared::tiers::value(clone, crate::shared::tiers::HAND_IN_BASE)
-        .is_ok_and(|v| v == "staged");
+    let staged =
+        l7r_lane::tiers::value(clone, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
     let then = if staged {
         "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
     } else {

@@ -33,10 +33,11 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, COORDINATOR};
+use l7r_base::layout::{Layout, PARKED_PENDING};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, COORDINATOR};
-use l7r_shared::layout::{Layout, PARKED_PENDING};
-use l7r_shared::{lane_hold, lane_log};
+use l7r_lane::lane_hold;
+use l7r_lane::lane_log;
 use serde_json::json;
 
 use super::super::super::{lock, refused, Env, Pool};
@@ -99,7 +100,7 @@ impl Back {
     fn lane(&self) -> PathBuf {
         if std::fs::symlink_metadata(
             self.common
-                .join(format!("{}{MOVED}", l7r_shared::names::LANE_DIR)),
+                .join(format!("{}{MOVED}", l7r_base::names::LANE_DIR)),
         )
         .is_ok()
         {

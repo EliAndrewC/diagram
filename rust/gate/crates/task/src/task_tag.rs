@@ -4,7 +4,7 @@
 // WHY. 461 T224's builder: the deferred-defect Stop rule (461 T229) told the session to rank a filed defect by writing `[blocking]`
 // after its id by hand, and the ranking (461 T228) reads only that tag - so a box filed without it had no command to raise it.
 //
-// WHAT IT WRITES: the tag among the box's leading tags, where [`l7r_shared::builder_queue::policy::blocking`] and `bugfix` read
+// WHAT IT WRITES: the tag among the box's leading tags, where [`l7r_queue::builder_queue::policy::blocking`] and `bugfix` read
 // them - `[blocking]` right after the id (first, as task-add writes it), `[bugfix]` after a leading `[blocking]`, else right after
 // the id. The rest of the line and of the file are kept byte for byte; nothing is staged or committed. A box already carrying the
 // tag is left as it is (exit 0, "nothing written"). The filing lock (`task_add`'s) is held from the read to the write, so a `make
@@ -15,8 +15,8 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_queue::policy::{BLOCKING_TAG, BUGFIX_TAG};
-use l7r_shared::py_text::strip;
+use l7r_base::py_text::strip;
+use l7r_queue::builder_queue::policy::{BLOCKING_TAG, BUGFIX_TAG};
 
 use crate::tick::text::task_line;
 use crate::tick::{repo_root, spec_dir, Env, Raise};
@@ -40,11 +40,11 @@ fn with_tag(text: &str, task: &str, mark: &str) -> Result<Option<String>, String
     };
     let lead = format!("- [ ] {task}");
     let rest = lines[at][lead.len()..].trim_start_matches(' ');
-    let policy = l7r_shared::builder_queue::policy::blocking;
+    let policy = l7r_queue::builder_queue::policy::blocking;
     let has = if mark == BLOCKING_TAG {
         policy(rest)
     } else {
-        l7r_shared::builder_queue::policy::bugfix(rest)
+        l7r_queue::builder_queue::policy::bugfix(rest)
     };
     if has {
         return Ok(None);
@@ -106,7 +106,7 @@ fn tag(
         Err(refused) => return Ok(Err(refused)),
     };
     // the file holding the task's box: tasks.md or a rolled-over part (477 T330)
-    let path = l7r_shared::speckit::archive::tasks_parts::holding(&d, task);
+    let path = l7r_records::speckit::archive::tasks_parts::holding(&d, task);
     let shown = path
         .strip_prefix(&root)
         .unwrap_or(&path)
@@ -132,7 +132,7 @@ fn tag(
             } else {
                 "the scheduling policy's bugfix class ranks it before ordinary work"
             };
-            let staged = l7r_shared::tiers::value(&root, l7r_shared::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+            let staged = l7r_lane::tiers::value(&root, l7r_lane::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
             let then = if staged {
                 "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
             } else {

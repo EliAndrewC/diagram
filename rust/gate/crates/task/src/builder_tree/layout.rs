@@ -6,7 +6,7 @@
 // take.
 //
 // Built here for `trees` (step 7, unit V1): the trees `.worktrees/{coordinator,b1..b6,check,land,review,pages}` off the main
-// checkout the resolver names (`l7r_shared::layout`, `/diagram` from the clone), detached at the checkout's `origin/main`. Its
+// checkout the resolver names (`l7r_base::layout`, `/diagram` from the clone), detached at the checkout's `origin/main`. Its
 // preconditions, step 7's in the task line: S1's `.gitignore` line on `main`; H3's sweep rule on `main` (463 T013 ticked there -
 // the drafter's evidence, the box the process ticks at a landing, not a reading of the sweep's code); the record's line for each
 // tree's expected cold builds and disk (D4) on `main`'s `migration.md` - read as a line naming `.worktrees/<role>` with the word
@@ -19,9 +19,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_base::layout::WORKTREES;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
-use l7r_shared::layout::WORKTREES;
 
 use super::{refused, Env, Pool};
 use crate::{git_out, reply};
@@ -345,7 +345,7 @@ fn trees_actions(w: &World) -> Vec<String> {
 }
 
 fn lane_dir(w: &World) -> PathBuf {
-    w.common.join(l7r_shared::names::LANE_DIR)
+    w.common.join(l7r_base::names::LANE_DIR)
 }
 
 // FR-007'S FOUR PLACES as they stand, a line each (migration.md, "The inventory").
@@ -402,7 +402,7 @@ fn summed(name: &str, path: &Path) -> String {
         return format!("{name} 0 rows");
     }
     let rows = body.split(|b| *b == b'\n').count() - 1;
-    let sum = l7r_shared::sha256::hex(&body);
+    let sum = l7r_base::sha256::hex(&body);
     format!("{name} {rows} rows sha256 {}", &sum[..16])
 }
 

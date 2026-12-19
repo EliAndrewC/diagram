@@ -66,7 +66,7 @@ fn author() -> String {
 }
 
 // An ident with its checklist and its assessor's agent file, and a run of 2026-12-07 authored, measured and committed.
-fn measured(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn measured(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = repo(tag);
     for (file, text) in [
         ("decision.md", "# The decision\n"),

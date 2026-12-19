@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 // The knob: `0` keeps every test run's TMPDIR on the disk.
 pub(super) const KNOB: &str = "L7R_TESTS_TMPFS";

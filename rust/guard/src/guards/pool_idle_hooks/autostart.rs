@@ -30,9 +30,9 @@ use serde_json::Value;
 
 use super::{common_of, own_tree};
 use crate::protocol::Reply;
-use crate::shared::builder_pool;
-use crate::shared::lane_wake;
-use crate::shared::state::field;
+use l7r_base::builder_pool;
+use l7r_base::state::field;
+use l7r_lane::lane_wake;
 
 // The test seam: the program run in place of the tree's `scripts/gates/l7r-gate.sh`.
 pub(crate) const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
@@ -64,7 +64,7 @@ pub(crate) const STANDBY_VAR: &str = "L7R_WATCHDOG_STANDBY_S";
 
 // The stand-by's bound: [`STANDBY_VAR`]'s seconds, else [`STANDBY_S`].
 fn standby_s() -> f64 {
-    crate::shared::env::opt(STANDBY_VAR)
+    l7r_base::env::opt(STANDBY_VAR)
         .and_then(|s| s.trim().parse().ok())
         .unwrap_or(STANDBY_S)
 }
@@ -90,8 +90,8 @@ pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
         }
         std::thread::sleep(STANDBY_POLL);
     }
-    let log = std::fs::read_to_string(crate::shared::names::lane_dir(common).join(LOG))
-        .unwrap_or_default();
+    let log =
+        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(LOG)).unwrap_or_default();
     log.lines()
         .rev()
         .find_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -105,8 +105,8 @@ pub(crate) fn stand_by(common: &Path, wait: f64) -> bool {
 // (2026-12-16 ~02:5xZ and again ~03:5xZ) this entry started the watchdog again at the next turn end, and it woke the session on
 // free trees each turn (T586, T587, r560) while no new work could start.
 pub(crate) fn stop_standing(common: &Path, caps: Option<&Path>) -> Option<String> {
-    let log = std::fs::read_to_string(crate::shared::names::lane_dir(common).join(LOG))
-        .unwrap_or_default();
+    let log =
+        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(LOG)).unwrap_or_default();
     let last = log
         .lines()
         .rev()
@@ -158,7 +158,7 @@ pub(crate) fn cli(stdin: &str) -> Reply {
     {
         return answer(None, "");
     }
-    let caps = crate::shared::soft_cap::cap_dir(&crate::shared::env::opt);
+    let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
     if let Some(why) = stop_standing(&common_of(&tree), caps.as_deref()) {
         // GUARD_EDIT_OK: feature 477 T597 - the stop named, nothing started and no one woken (exit 0)
         return Reply {
@@ -167,7 +167,7 @@ pub(crate) fn cli(stdin: &str) -> Reply {
             code: 0,
         };
     }
-    let gate = crate::shared::env::opt(GATE_VAR)
+    let gate = l7r_base::env::opt(GATE_VAR)
         .map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
     let out = Command::new(gate)
         .args(["lane", "watchdog"])

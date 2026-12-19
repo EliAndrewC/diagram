@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::py_text::{split, strip};
 use l7r_gate_core::measure::tool_inventory::{ending, read_text};
-use l7r_shared::py_text::{split, strip};
-use l7r_shared::speckit::splitlines;
+use l7r_records::speckit::splitlines;
 use serde_json::{Map, Value};
 
 use super::super::events::{or_s, py_str, re, truthy, ts, Raised};
@@ -84,7 +84,7 @@ pub fn guard_rows(guard_log: &Path) -> Vec<Row> {
 // clones under `<checkout>/.clones/`, read beside it until 476 T41, stand no more in the new shape (476 T79's reading).
 #[must_use]
 pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
-    let base = l7r_shared::layout::Layout::of(root)
+    let base = l7r_base::layout::Layout::of(root)
         .map_or_else(|| root.to_path_buf(), |l| l.main_checkout());
     own_git_dir(&base).into_iter().collect()
 }
@@ -93,7 +93,7 @@ pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
 // file naming another's) and a directory in no repository of its own (one above it resolved) have none.
 fn own_git_dir(dir: &Path) -> Option<PathBuf> {
     let owner = std::fs::canonicalize(dir).ok()?;
-    l7r_shared::layout::common_dir(dir).filter(|c| c.parent() == Some(owner.as_path()))
+    l7r_base::layout::common_dir(dir).filter(|c| c.parent() == Some(owner.as_path()))
 }
 
 // (date, check, verdict, class and missed cells, acted on) of the ledger's measured table.
@@ -104,7 +104,7 @@ fn own_git_dir(dir: &Path) -> Option<PathBuf> {
 pub fn ledger_rows(root: &Path) -> Result<Vec<[String; 5]>, Raised> {
     // the folder's month files joined, each read as the one file was (484 T04)
     let mut text = String::new();
-    for f in l7r_shared::ledger::folder::files(&root.join(l7r_shared::ledger::folder::DIR)) {
+    for f in l7r_records::ledger::folder::files(&root.join(l7r_records::ledger::folder::DIR)) {
         text.push_str(&read_text(&f)?);
         text.push('\n');
     }
@@ -290,9 +290,9 @@ pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
 //
 // A bypass record that is no object: the Python's `AttributeError`.
 pub fn tally_bypass(t: &mut Tools, root: &Path) -> Result<(), Raised> {
-    for e in std::fs::read_dir(l7r_shared::records::log_dir(
+    for e in std::fs::read_dir(l7r_records::records::log_dir(
         root,
-        l7r_shared::records::BYPASS,
+        l7r_records::records::BYPASS,
     ))
     .into_iter()
     .flatten()

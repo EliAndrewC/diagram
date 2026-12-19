@@ -20,7 +20,7 @@ fn procedure_file(replaces: &str) -> String {
 
 // A repository with procedures `conv` (replaces the plan review) and `keep` (replaces nothing), feature 375's plan reviewed CLEAR
 // block by block and committed, and `tasks` its tasks.md.
-fn reviewed(tasks: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+fn reviewed(tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let root = repo();
     let procedures = root.join("docs/process/procedures");
     std::fs::create_dir_all(&procedures).unwrap();
@@ -228,7 +228,7 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     let (root, dir) =
         reviewed("# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
     let tiers = json!({"review-tier": {"state": "develop-to-main"}});
-    std::fs::write(root.join(l7r_shared::switches::FILE), tiers.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane::switches::FILE), tiers.to_string()).unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the tier"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
@@ -263,7 +263,7 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
     assert!(!ok && why.contains("needs a REASON"), "{why}");
     let (ok, why) = ask(Some("the close-out ran by hand already"));
     assert!(ok && why.contains("T06's close-out BYPASSED"), "{why}");
-    let records: Vec<Value> = std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
+    let records: Vec<Value> = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
         .unwrap()
         .flatten()
         .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
@@ -291,7 +291,7 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_procedure_task_rolled_into_a_listed_part_is_held_on_its_close_out() {
-    use l7r_shared::speckit::archive::tasks_parts::{END, MARK};
+    use l7r_records::speckit::archive::tasks_parts::{END, MARK};
     let (root, dir) = reviewed("# Tasks\n\n- [ ] T05 the bath\n");
     let part =
         "<!-- Part 1 of tasks.md, its open tasks -->\n\n- [ ] T06 [procedure: conv] the wells\n";

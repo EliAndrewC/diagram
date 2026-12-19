@@ -12,7 +12,7 @@ use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
+use l7r_queue::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
@@ -48,12 +48,12 @@ pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
     // the claim map is the main checkout's `.clones/.session-clones`, where the guard's `Session::clone_dir` reads it (463 T058,
     // plan D3): `/diagram` above a `.worktrees/` tree
-    let Some(layout) = l7r_shared::layout::Layout::of(Path::new(root)) else {
+    let Some(layout) = l7r_base::layout::Layout::of(Path::new(root)) else {
         return String::new();
     };
     let mapdir = layout
         .main_checkout()
-        .join(l7r_shared::layout::CLONES)
+        .join(l7r_base::layout::CLONES)
         .join(".session-clones");
     let claims: Vec<(String, f64)> = std::fs::read_dir(&mapdir)
         .map(|d| d.filter_map(Result::ok).collect::<Vec<_>>())
@@ -61,7 +61,7 @@ pub fn dispatcher(root: &str, own: &str) -> String {
         .iter()
         .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
         // `Path.glob("*")`, which takes a hidden name too
-        .filter(|(_, p)| p.is_file() && l7r_shared::py_text::strip(&read_lossy(p)) == root)
+        .filter(|(_, p)| p.is_file() && l7r_base::py_text::strip(&read_lossy(p)) == root)
         .map(|(n, p)| {
             let at = std::fs::metadata(&p)
                 .and_then(|m| m.modified())
@@ -213,9 +213,9 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
         .output()
         .map_err(|e| format!("{script}: {e}"))?;
     let text = String::from_utf8(got.stdout).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-    Ok(l7r_shared::speckit::splitlines(&text)
+    Ok(l7r_records::speckit::splitlines(&text)
         .iter()
-        .map(|l| l7r_shared::py_text::strip(l))
+        .map(|l| l7r_base::py_text::strip(l))
         .filter(|l| !l.is_empty())
         .map(str::to_owned)
         .collect())
@@ -338,7 +338,7 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
     } else {
         "check"
     };
-    let make = l7r_shared::make::outermost_goal(&run.proc, std::process::id()).unwrap_or_default();
+    let make = l7r_base::make::outermost_goal(&run.proc, std::process::id()).unwrap_or_default();
     let root = Path::new(&run.ctx.root);
     let mut row = phase_row(
         "page-session",

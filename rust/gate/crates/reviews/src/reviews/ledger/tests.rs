@@ -143,8 +143,8 @@ fn the_ledger_commands_are_dispatched() {
 #[test]
 fn the_lint_reads_the_folder_by_month_file() {
     let d = dir("ledger-lint-folder");
-    let folder = d.join(l7r_shared::ledger::folder::DIR);
-    l7r_shared::ledger::folder::append(
+    let folder = d.join(l7r_records::ledger::folder::DIR);
+    l7r_records::ledger::folder::append(
         &folder,
         "| 2026-12-08 | glyph-check | short |",
         "2026-12-08",

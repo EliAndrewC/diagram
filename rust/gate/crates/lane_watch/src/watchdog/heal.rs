@@ -26,7 +26,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_pool::Tree;
+use l7r_base::builder_pool::Tree;
 use serde_json::Value;
 
 use crate::dispatch::builder::FIELD;
@@ -50,10 +50,10 @@ pub enum Heal {
 // path and whether the end owed the session; the last such where there are several.
 #[must_use]
 pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
-    let since = l7r_shared::iso::parse(&t.since)?;
+    let since = l7r_base::iso::parse(&t.since)?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let is = |l: &Value, m: &str| l["event"] == crate::moves::MOVE && l["move"] == m;
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_shared::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
     // a repair's dispatch names `<holder> (repair <id>)` (477 T582)
     let named = |d: &Value| {
         d["task"].as_str().is_some_and(|x| {
@@ -84,7 +84,7 @@ pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
 // or after its `since` that names a `repair`; none for a task's hold or a `since` that does not parse.
 #[must_use]
 pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
-    let since = l7r_shared::iso::parse(&t.since)?;
+    let since = l7r_base::iso::parse(&t.since)?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     pool.iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
@@ -92,7 +92,7 @@ pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
         .filter(|l| {
             l["utc"]
                 .as_str()
-                .and_then(l7r_shared::iso::parse)
+                .and_then(l7r_base::iso::parse)
                 .is_some_and(|u| u >= since)
         })
         .filter_map(|l| l["repair"].as_str().map(str::to_owned))
@@ -105,7 +105,7 @@ pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
 pub fn repair_closed(pool: &[Value], t: &Tree) -> bool {
     repair_of(pool, t).is_some_and(|r| {
         pool.iter().any(|l| {
-            (l["event"] == "done" || l["event"] == l7r_shared::lane_log::MOOT)
+            (l["event"] == "done" || l["event"] == l7r_lane::lane_log::MOOT)
                 && l["repair_of"] == r.as_str()
         })
     })
@@ -150,7 +150,7 @@ pub fn free_closed(
         return closed;
     }
     let pool = crate::log::pool(common);
-    for t in l7r_shared::builder_pool::read(common) {
+    for t in l7r_base::builder_pool::read(common) {
         if t.free() || repair_of(&pool, &t).as_deref() != Some(repair) {
             continue;
         }

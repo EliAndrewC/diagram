@@ -22,47 +22,47 @@
       "citation": "// PROCESS: `NO_POLLING.make_waits_scoped`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.busy_waits`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.file_waits`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.file_waits`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.make_waits_scoped`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.patterns_bracketed`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.periodic_reports`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.periodic_reports`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `NO_POLLING.producer_elsewhere`"
     },
     {
-      "file": "rust/guard/shared/src/wait_for.rs",
+      "file": "rust/guard/shared/lane/src/wait_for.rs",
       "citation": "// PROCESS: `NO_POLLING`"
     },
     {
@@ -190,9 +190,9 @@
     "rust/gate/crates/task/src/task_add/tests/procedure.rs",
     "rust/gate/crates/tree/src/lock.rs",
     "rust/gate/crates/tree/src/lock/tests.rs",
-    "rust/guard/shared/src/wait.rs",
-    "rust/guard/shared/src/wait/tests.rs",
-    "rust/guard/shared/src/wait_for.rs",
+    "rust/guard/shared/base/src/wait.rs",
+    "rust/guard/shared/base/src/wait/tests.rs",
+    "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/src/guards/no_poll_hooks.rs",
     "rust/guard/src/guards/no_poll_hooks/pace.rs",
     "rust/guard/src/guards/no_poll_hooks/tests.rs",
@@ -304,11 +304,11 @@
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/guard/shared/src/wait/tests.rs"
+      "name": "rust/guard/shared/base/src/wait/tests.rs"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/guard/shared/src/wait_for/tests.rs"
+      "name": "rust/guard/shared/lane/src/wait_for/tests.rs"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
@@ -525,51 +525,51 @@
       "rule": "NO_POLLING.make_waits_scoped"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "NO_POLLING.busy_waits"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "NO_POLLING.file_waits"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "NO_POLLING.make_waits_scoped"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "NO_POLLING.patterns_bracketed"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "NO_POLLING.periodic_reports"
     },
     {
-      "file": "rust/guard/shared/src/wait.rs",
+      "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "NO_POLLING.producer_elsewhere"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.busy_waits"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.every_session"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.file_waits"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.make_waits_scoped"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.patterns_bracketed"
     },
     {
-      "file": "rust/guard/shared/src/wait/tests.rs",
+      "file": "rust/guard/shared/base/src/wait/tests.rs",
       "rule": "NO_POLLING.periodic_reports"
     },
     {

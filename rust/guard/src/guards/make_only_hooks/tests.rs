@@ -9,7 +9,7 @@ use super::{
     wrapped, wrapped_modules, Ctx, Token,
 };
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const MAKEFILE: &str = "pack-audit: ## x\n\t@$(RUN).tools.pack_audit $(ARGS)\n# note\nci-status:\n\t$(RUN).ci status $(if $(ROUTE),--route,)\nengine-key:\n\t$(RUN).ci engine-key $(or $(REF),HEAD)\nswitches:\n\t$(SWITCH) show\nmulti:\n\t$(RUN).x a\n\t$(RUN).x b\nnot-run:\n\t@echo hi\nexp: export X=1\n\tignored\nVAR = 1\n\tstray\nci-status:\n\t\n";
 
@@ -145,9 +145,8 @@ fn a_binary_s_path_named_and_not_run_is_let_through() {
 // binary's own line, the file's first form, was `bare-binary`.
 #[test]
 fn each_line_of_a_repair_s_rest_file_is_let_through() {
-    let line = crate::shared::builder_queue::repairs::rest_line(
-        "0123456789abcdef0123456789abcdef01234567",
-    );
+    let line =
+        l7r_queue::builder_queue::repairs::rest_line("0123456789abcdef0123456789abcdef01234567");
     assert_eq!(v(&line), "ok", "{line}");
     assert_eq!(
         classify_at(&line, "/diagram/.clones/diagram-backlog-t1"),
@@ -234,14 +233,14 @@ fn the_recipes_are_read_as_make_writes_them() {
     assert!(table.contains_key("switches") && !table.contains_key("x"));
 }
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
     std::fs::write(d.join("a.py"), "x").unwrap();
     std::fs::write(d.join("Makefile"), MAKEFILE).unwrap();
     let held = d.canonicalize().unwrap();
     // the world stands for a project tree (451 T87: under the temp directory a guard file's name is scratch, held only in one)
-    crate::shared::env::set("CLONE_MAIN", &held);
+    l7r_base::env::set("CLONE_MAIN", &held);
     d.hold(held)
 }
 
@@ -382,8 +381,8 @@ fn the_makefile_is_the_trees_the_command_runs_in() {
 fn an_escape_is_recorded_with_its_reason() {
     let d = world("recorded");
     // its own guard log (451 T207): the crate's shared one was emptied under it by a hang pin's child run of this binary
-    let log = crate::shared::tempdir::TempDir::new("escape-log");
-    crate::shared::env::set("GUARD_LOG_DIR", &*log);
+    let log = l7r_base::tempdir::TempDir::new("escape-log");
+    l7r_base::env::set("GUARD_LOG_DIR", &*log);
     let why = "it fired on correct work";
     assert!(run(
         &format!("sed -i s/a/b/ Makefile # GUARD_EDIT_OK: {why}"),
@@ -540,15 +539,19 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         "cd rust/guard && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared && tee tree.rs",
         "cd rust/guard/shared/src && tee tree.rs",
-        "sed -i s/a/b/ rust/guard/shared/src/env.rs",
+        "sed -i s/a/b/ rust/guard/shared/base/src/env.rs",
         "cd rust/guard/shared && cat >> Cargo.toml <<'EOF'\nx\nEOF",
+        // a piece of the split shared crate (494 T40)
+        "cd rust/guard/shared/queue/src && tee handout.rs",
+        "cd rust/guard/shared/queue && cat >> Cargo.toml <<'EOF'\nx\nEOF",
+        "sed -i s/a/b/ rust/guard/shared/hooks/src/guards/house_style_words.tsv",
     ] {
         assert_eq!(v(cmd), "guard-write", "{cmd}");
     }
     for cmd in [
         "cat >> rust/guard/src/guards/make_only_hooks/tests.rs <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared/tests && tee tree.rs",
-        "cd rust/guard/shared/src/context && tee tests.rs",
+        "cd rust/guard/shared/lane/src/context && tee tests.rs",
         "grep -n held rust/guard/src/guards/guard_file_hooks.rs",
     ] {
         assert_eq!(v(cmd), "ok", "{cmd}");
@@ -560,7 +563,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
 // guard file is a guard write, and one that only reads a guard file, or whose path is computed or absent, is left alone.
 #[test]
 fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
-    let d = crate::shared::tempdir::TempDir::new("make-only-t02");
+    let d = l7r_base::tempdir::TempDir::new("make-only-t02");
     let s = d.display().to_string();
     let edit = "p='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)";
     std::fs::write(d.join("edit.py"), edit).unwrap();
@@ -688,7 +691,7 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
 #[test]
 fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     let pattern =
-        crate::shared::regex::build(r#"(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+        l7r_base::regex::build(r#"(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
     let pieces = [
         "\"", "'", "\\", "a", "-c ", "-c\t", "-", "c", " ", "\n", "é",
     ];
@@ -754,9 +757,9 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
 #[test]
 fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     let d = world("worktree");
-    let place = crate::shared::tempdir::TempDir::new("guard-makeonly-worktree-place");
+    let place = l7r_base::tempdir::TempDir::new("guard-makeonly-worktree-place");
     let s = place.canonicalize().unwrap();
-    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    l7r_base::env::set("TMPDIR", std::env::temp_dir());
     std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();
     std::fs::write(d.join(".git/worktrees/w/commondir"), "../..").unwrap();
     std::fs::create_dir_all(s.join("wt")).unwrap();

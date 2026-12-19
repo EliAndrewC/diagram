@@ -533,7 +533,7 @@ fn a_cover_red_kept_by_its_static_step_owes_the_fix_up_while_the_gate_runs_thoug
 
 #[test]
 fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
-    let d = l7r_shared::tempdir::TempDir::new("lane-stream-findings");
+    let d = l7r_base::tempdir::TempDir::new("lane-stream-findings");
     let tree = d.path().to_string_lossy().into_owned();
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
     let events = [
@@ -556,7 +556,7 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
 // The pool log's `done` line of the fix-up's hand-in of `sha`, answering repair `r1` (`Found::fixed`).
 fn handed(w: &World, sha: &str) {
     let line = json!({"utc": "2026-12-01T00:00:01Z", "event": "done", "repair_of": "r1", "detail": "461 T01", "commit": sha});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }
@@ -590,7 +590,7 @@ fn a_red_reply_after_the_fix_up_s_commit_arrived_is_appended_and_owed_again_on_t
     let said = last["line"].as_str().unwrap();
     assert!(said.contains("after its fix-up's commit arrived"), "{said}");
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
-    let offered = l7r_shared::builder_queue::repairs::open(&w.common);
+    let offered = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(offered.len(), 1);
     assert_eq!(offered[0].units, ["lib lint", "review f1 scope"]);
     assert_eq!(offered[0].base, first);
@@ -759,11 +759,11 @@ mod unbriefed;
 fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_still_runs() {
     let w = streaming("lane-stream-runner", &phase("lint"));
     w.hand_in("461", "T01", "lib/a.txt", "a\n");
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &w.clone,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T87's test",
             who: "test",
             utc: "2026-12-03T12:00:00Z",
@@ -804,7 +804,7 @@ fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_st
         .contains("brief it: make builder-brief T=T01 F=461 KIND=fixup"));
     assert_eq!(lines[4]["move"], "dispatch");
     assert_eq!(lines[6]["ended"], true);
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
 }
 
@@ -812,11 +812,11 @@ fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_st
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_starts() {
     let w = world("lane-stream-runner-appended");
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &w.clone,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T87's test",
             who: "test",
             utc: "2026-12-03T12:00:00Z",
@@ -864,11 +864,11 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
 #[test]
 fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name() {
     let w = world("lane-stream-runner-restart");
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &w.clone,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T100's test",
             who: "test",
             utc: "2026-12-03T12:00:00Z",
@@ -911,7 +911,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     let proc = std::path::Path::new("/proc");
     // given the time a stop would take to land, the builder at work still lives
     std::thread::sleep(std::time::Duration::from_millis(300));
-    let alive = l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1");
+    let alive = l7r_lane::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1");
     let lines = w.lane();
     let owed = lines
         .iter()
@@ -932,11 +932,11 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
         "while the runner's builder works on it: its hand-in is refused until it mends them"
     ));
     assert_ne!(lines.last().unwrap()["move"], "dispatch");
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
     // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands (468 T100)
     let ended = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
-        !l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")
+        !l7r_lane::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")
     });
     let more = ["lib lint".to_owned()];
     fixup::wake(&l, "lane-1", "r1", (&more, "its gate's end"), None).unwrap();

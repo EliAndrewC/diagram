@@ -14,7 +14,7 @@ use crate::builder_tree;
     reason = "epoch seconds"
 )]
 fn now() -> u64 {
-    l7r_shared::iso::now() as u64
+    l7r_base::iso::now() as u64
 }
 
 // The queue with T02 on its own path, clear of T01 in flight, so the ranking offers it.
@@ -23,14 +23,14 @@ const FREE_T02: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix 
 // The state a `SCHED_OK` keeps for 9001 T02, the fixture's READY entry: its handout command (no hand-in, no repair named).
 fn t02_state(root: &std::path::Path) -> String {
     put(root, "specs/9001-x/queue.txt", FREE_T02);
-    let r = l7r_shared::builder_queue::policy::ranked(root, "9001");
+    let r = l7r_queue::builder_queue::policy::ranked(root, "9001");
     let w = r.work.iter().find(|w| w.work.tasks == ["T02"]).unwrap();
     w.work.command.clone()
 }
 
 // `name` kept by a `SCHED_OK` at `state` under `common`, its line `line`, at `utc`.
 fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str) {
-    l7r_shared::sched_pass::record(common, &[(name.to_owned(), state.to_owned())], line, utc)
+    l7r_queue::sched_pass::record(common, &[(name.to_owned(), state.to_owned())], line, utc)
         .unwrap();
 }
 
@@ -40,8 +40,8 @@ fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-stale");
     let common = common_of(&root);
-    let two = l7r_shared::iso::utc(now() - 7200);
-    let fresh = l7r_shared::iso::utc(now() - 60);
+    let two = l7r_base::iso::utc(now() - 7200);
+    let fresh = l7r_base::iso::utc(now() - 60);
     pass(
         &common,
         "9001 T02",
@@ -63,7 +63,7 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
 fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     let (_dir, root, _e, _tree) = queued("queue-next-changed");
     let common = common_of(&root);
-    let two = l7r_shared::iso::utc(now() - 7200);
+    let two = l7r_base::iso::utc(now() - 7200);
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
     pass(&common, "9001 T02", "an older command", "waits on b9", &two);
     pass(&common, "9001 T05", "s", "waits on b9", &two);
@@ -80,11 +80,11 @@ fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
 fn the_lane_s_runners_builders_are_said_outside_the_count() {
     // 468 T219: a tree the runner's fix-up builder holds is no place of the count's, said apart
     let (_dir, root, e, _tree) = queued("queue-next-runner");
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &root,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T219's test",
             who: "test",
             utc: "2026-12-05T12:00:00Z",
@@ -108,14 +108,14 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     let common = common_of(&root);
     put(&common, "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
     put(&common, "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n");
-    let offer = l7r_shared::builder_queue::repairs::offer(&common, &[]);
+    let offer = l7r_queue::builder_queue::repairs::offer(&common, &[]);
     let r1 = offer
         .ready
         .iter()
         .chain(offer.passed.iter().map(|(r, _)| r))
         .find(|r| r.id == "r1")
         .unwrap();
-    let two = l7r_shared::iso::utc(now() - 7200);
+    let two = l7r_base::iso::utc(now() - 7200);
     pass(&common, "r1", &r1.state(), "r1 waits on b9", &two);
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     let want = format!("builder-next: set aside by a SCHED_OK over an hour, r1 since {two} (2 h) - r1 waits on b9; make pool-hold CLEAR=1 TASKS=\"r1\" ends it, or it lapses at its bound\n");
@@ -130,8 +130,8 @@ fn builder_next_says_the_run_list_left_and_done() {
     let (_dir, root, _e, _tree) = queued("queue-next-run");
     let common = common_of(&root);
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
-    let names = l7r_shared::pool_hold::run::parse("9001 T02").unwrap();
-    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     assert!(
         said.contains(
@@ -140,8 +140,8 @@ fn builder_next_says_the_run_list_left_and_done() {
         "{said}"
     );
     assert!(said.contains("T=T02 F=9001"), "{said}");
-    let names = l7r_shared::pool_hold::run::parse("9001 T08").unwrap();
-    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let names = l7r_lane::pool_hold::run::parse("9001 T08").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     assert!(
         said.contains("builder-next: the run list is done (9001 T08): nothing else is handed out"),
@@ -158,29 +158,29 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     let (_dir, root, _e, _tree) = queued("queue-next-runner");
     let common = common_of(&root);
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
-    let names = l7r_shared::pool_hold::run::parse("9001 T02").unwrap();
-    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_shared::tiers::By {
+    let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = l7r_lane::tiers::By {
         why: "477 T419's test",
         who: "test",
         utc: "2026-12-12T12:00:00Z",
     };
-    l7r_shared::tiers::set(&root, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_shared::names::lane_dir(&common);
+    l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
-    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();
+    let lock = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     let wanted = format!(
         "  passed over: 9001 T02 - {}",
-        l7r_shared::builder_queue::policy::run::RUNNER_TAKES
+        l7r_queue::builder_queue::policy::run::RUNNER_TAKES
     );
     assert!(
         said.contains(&wanted) && !said.contains("T=T02 F=9001"),
         "{said}"
     );
-    assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     assert!(

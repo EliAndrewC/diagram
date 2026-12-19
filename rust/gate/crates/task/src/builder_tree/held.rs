@@ -35,7 +35,7 @@ pub(super) fn differs(
 }
 
 // [`held`]'s answer from its `git status` and its test of one path, `differs`. A status that did not start (its tries spent,
-// `l7r_shared::spawn`) is one line saying so in place of the paths, so no caller reads it as nothing held: before 462 T647 it read
+// `l7r_base::spawn`) is one line saying so in place of the paths, so no caller reads it as nothing held: before 462 T647 it read
 // as an empty status, and a handout checked the tree out over the parked work (`bring`), `pushed` released it and `park` moved it.
 pub(super) fn held_of(
     status: std::io::Result<std::process::Output>,

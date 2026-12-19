@@ -1,9 +1,9 @@
 // THE ENTRY'S PROCEDURE (485 T02, plan D1): `make queue-add` copies its task line's `[procedure: <name>]`
-// (`l7r_shared::procedure`) onto the entry as `procedure=<name>`, for `make builder-brief` (485 T03). The line is the task's one
+// (`l7r_records::procedure`) onto the entry as `procedure=<name>`, for `make builder-brief` (485 T03). The line is the task's one
 // record of it (`make task-add PROCEDURE=`), so a `PROCEDURE=` given that differs from the line is refused, as is a bundle whose
 // lines name different procedures.
 
-use l7r_shared::procedure::of;
+use l7r_records::procedure::of;
 
 // The procedure the entry of `tasks` carries, read from their lines in `boxes` (the open tasks' text): the lines' one name, or
 // empty for none; `given` (`PROCEDURE=`) must be empty or that name.

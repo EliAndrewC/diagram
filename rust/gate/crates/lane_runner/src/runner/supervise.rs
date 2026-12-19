@@ -21,7 +21,7 @@
 //   the lane's log (when, which runner, the pid that died, why it was judged dead);
 // - a death with no work waiting ends it: the next hand-in starts both runners, as before.
 //
-// PAST THE CAP: a runner restarted `restart-max` times within `restart-window-s` (GUESS knobs, `l7r_shared::tiers`; its
+// PAST THE CAP: a runner restarted `restart-max` times within `restart-window-s` (GUESS knobs, `l7r_lane::tiers`; its
 // `restart` lines of the log counted, so a new supervisor counts the old one's too) is not restarted again - the supervisor
 // writes one `gave-up` line naming the runner and its restarts and exits, which the lane's wait reads as owed once
 // (`wake.rs`'s `gave_up`). The coordinator watchdog restarts nothing.
@@ -39,8 +39,8 @@ use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::Path;
 
+use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
-use l7r_shared::tool::flock_within;
 use serde_json::{json, Value};
 
 use super::{reply, HELD, START_WAIT_S, TAKE_S};
@@ -82,7 +82,7 @@ pub struct Limits {
 //
 // A grace that is no number.
 pub fn limits(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Limits, String> {
-    use l7r_shared::tiers::{seconds, whole, RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
+    use l7r_lane::tiers::{seconds, whole, RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
     let grace = super::knob(env, "LANE_DEAD_GRACE_S", crate::locks::DEAD_GRACE_S)?;
     #[expect(
         clippy::cast_precision_loss,
@@ -149,7 +149,7 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
         .filter(|l| {
             l["utc"]
                 .as_str()
-                .and_then(l7r_shared::iso::parse)
+                .and_then(l7r_base::iso::parse)
                 .is_some_and(|t| now - t < window_s)
         })
         .collect()

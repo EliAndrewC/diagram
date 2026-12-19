@@ -108,11 +108,11 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
         assert_eq!(r.code, 0, "{}", r.stderr);
     }
     e.builders = 2;
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &root,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T155's test",
             who: "test",
             utc: "2026-12-05T01:40:00Z",
@@ -124,7 +124,7 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     let was = std::fs::read_to_string(&lane).unwrap();
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T01:48:16Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n")).unwrap();
     assert!(
-        l7r_shared::builder_queue::repairs::runner_owned(&common_of(&root))
+        l7r_queue::builder_queue::repairs::runner_owned(&common_of(&root))
             .contains(&"r1".to_owned())
     );
     let repair = run(&words(&["take", "T05", "9001-x"]), &root, &e);
@@ -135,11 +135,11 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
 
 // The knob `lane-dispatch` at `runner` in `root`.
 fn runner_knob(root: &std::path::Path) {
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         root,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T219's test",
             who: "test",
             utc: "2026-12-05T12:00:00Z",

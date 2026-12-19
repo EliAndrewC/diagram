@@ -6,15 +6,15 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::env::Rooted;
-use l7r_shared::layout::common_git_dir;
-use l7r_shared::layout::log_path_in;
+use l7r_base::env::Rooted;
+use l7r_base::layout::common_git_dir;
+use l7r_base::layout::log_path_in;
 // the event log's one reader, the guard's since feature 449 T119 (`ask:449-T83-scope`): `make feature-report` reads through it too
-use l7r_shared::checks::rounds::ROUND_CAP;
-use l7r_shared::checks::state_path;
-use l7r_shared::guards::event_log_hooks::read::{read_jsonl, reversals};
-use l7r_shared::log::civil;
-use l7r_shared::py_text::strip;
+use l7r_base::log::civil;
+use l7r_base::py_text::strip;
+use l7r_queue::guards::event_log_hooks::read::{read_jsonl, reversals};
+use l7r_records::checks::rounds::ROUND_CAP;
+use l7r_records::checks::state_path;
 use serde_json::{json, Value};
 
 use crate::record::bundle::{findall, head, hit, py_str, pyre, shown, sort_paths, write};
@@ -70,7 +70,7 @@ pub fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 
 // Whether a value is what Python reads as true.
 pub fn truthy(v: Option<&Value>) -> bool {
-    !l7r_shared::pyjson::falsy(v)
+    !l7r_base::pyjson::falsy(v)
 }
 
 // `str(v.get(k, default))`.
@@ -424,7 +424,7 @@ fn record_round_counter(root: &Path, unit: &str) -> Vec<String> {
             field(b, "n", "0")
         )
     });
-    vec![format!("## The round counter\n\nrecord check `{unit}`: {n} round(s) counted{since} (`rust/guard/shared/src/checks/rounds.rs`, the cap ROUND_CAP = {ROUND_CAP} past the rebase).\n")]
+    vec![format!("## The round counter\n\nrecord check `{unit}`: {n} round(s) counted{since} (`rust/guard/shared/records/src/checks/rounds.rs`, the cap ROUND_CAP = {ROUND_CAP} past the rebase).\n")]
 }
 
 // What the pair guard counted for `unit`'s round cap (feature 374 batch 5); a record check's from `hm_checks.py`.
@@ -461,7 +461,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
             // a rolled-over tasks.md's parts land with it (477 T330)
             &format!(
                 "{feature}/{}/",
-                l7r_shared::speckit::archive::tasks_parts::DIR
+                l7r_records::speckit::archive::tasks_parts::DIR
             ),
         ],
     ))
@@ -524,7 +524,7 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
     }
     let stat = strip(&git_out(root, &["diff", "--stat", &ca, &cb])).to_owned();
     let diff = git_out(root, &["diff", &ca, &cb])
-        .trim_end_matches(l7r_shared::py_text::is_space)
+        .trim_end_matches(l7r_base::py_text::is_space)
         .to_owned();
     if stat.is_empty() && diff.is_empty() {
         return vec![format!("  (between these two: no diff from {ca} to {cb} - a commit is not in this clone, or nothing changed)")];
@@ -547,10 +547,13 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
 // A red-gate trigger's evidence: the last four red `make done` runs of this feature's line, each with its own failed tests (feature 374 batch 10, 385).
 pub fn red_gate_runs(root: &Path) -> Vec<String> {
     let mut files: Vec<PathBuf> = Vec::new();
-    for d in std::fs::read_dir(l7r_shared::records::log_dir(root, l7r_shared::records::RUN))
-        .into_iter()
-        .flatten()
-        .flatten()
+    for d in std::fs::read_dir(l7r_records::records::log_dir(
+        root,
+        l7r_records::records::RUN,
+    ))
+    .into_iter()
+    .flatten()
+    .flatten()
     {
         files.extend(
             std::fs::read_dir(d.path())
@@ -712,7 +715,7 @@ pub fn claims_section(root: &Path, texts: &[String]) -> Result<Vec<String>, Fail
     let numbers: BTreeSet<String> = texts
         .iter()
         .flat_map(|t| findall(&LOOSE, t, 0))
-        .map(|n| l7r_shared::py_text::split(&n).join(" "))
+        .map(|n| l7r_base::py_text::split(&n).join(" "))
         .collect();
     if names.is_empty() && numbers.is_empty() {
         return Ok(Vec::new());

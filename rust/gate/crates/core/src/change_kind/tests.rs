@@ -1,4 +1,4 @@
-// The kind tag's readers of the tasks files (477 T343); the tag's forms and each kind's follow limits are tested where they live, `l7r_shared::change_kind` (477 T348).
+// The kind tag's readers of the tasks files (477 T343); the tag's forms and each kind's follow limits are tested where they live, `l7r_base::change_kind` (477 T348).
 
 // Every part of a feature's tasks files read by its id's key, a task on two lines read by the tagged one.
 #[test]

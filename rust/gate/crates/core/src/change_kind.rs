@@ -12,16 +12,14 @@
 // follow-ups when it lands in turn. A CARRIED finding is filed tagged ([`carried`]), so it counts under its own kind once it lands.
 //
 // ONE READER (477 T344's run list reads it too): [`of`], a task line's tag, with the kinds, their follow limits (477 T348) and the
-// tag's writing, lives in the shared crate ([`l7r_shared::change_kind`]) so the pool's policy reads it - the shared crate cannot
+// tag's writing, lives in the shared crate ([`l7r_base::change_kind`]) so the pool's policy reads it - the shared crate cannot
 // build on this one - and is re-exported here beside the readers of the tasks files ([`lines`], [`carried`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-pub use l7r_shared::change_kind::{
-    follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN,
-};
-use l7r_shared::speckit::tasks::id_key;
+pub use l7r_base::change_kind::{follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN};
+use l7r_records::speckit::tasks::id_key;
 
 // Every column-0 task line of feature `feature`'s tasks files under `root` - `specs/<feature>-*/tasks.md`, its rolled-over `tasks/`
 // parts, `tasks-done.md` and the archive's `tasks-done/` parts - by its id's key (`T07` read as `T7`), a task on two lines read by

@@ -17,7 +17,7 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task::builder_brief::run_held;
-use l7r_shared::lane_wake::{launched, INFO};
+use l7r_lane::lane_wake::{launched, INFO};
 use serde_json::{json, Value};
 
 use crate::dispatch::builder::FIELD;
@@ -36,7 +36,7 @@ impl Drop for Turn {
     fn drop(&mut self) {
         // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
         if let Some(f) = &self.0 {
-            let _ = l7r_shared::tool::flock(f, "-u");
+            let _ = l7r_base::tool::flock(f, "-u");
         }
     }
 }
@@ -52,7 +52,7 @@ pub fn path(common: &Path, repair: &str) -> PathBuf {
 // Repair `repair`'s turn (the module's doc), waited for `wait` seconds; none where another path still holds it then.
 #[must_use]
 pub fn turn(common: &Path, repair: &str, wait: f64) -> Option<Turn> {
-    match l7r_shared::tool::flock_within(&path(common, repair), wait) {
+    match l7r_base::tool::flock_within(&path(common, repair), wait) {
         Ok(None) => None,
         got => Some(Turn(got.ok().flatten())),
     }

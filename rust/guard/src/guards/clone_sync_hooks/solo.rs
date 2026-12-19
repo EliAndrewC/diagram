@@ -53,17 +53,17 @@ fn ended(dir: &Path) -> bool {
 }
 
 // Whether the process at `dir` is one the lane's runner started: its environment holds the marker, set and not empty
-// (`shared::lane_wake::agent`). WHY (477 T301): such a session - a headless builder or tier-cycle - moves neither main nor this
+// (`l7r_lane::lane_wake::agent`). WHY (477 T301): such a session - a headless builder or tier-cycle - moves neither main nor this
 // session's tree (a builder hands in onto `staging`, the runner itself lands), so it is no reason to sync at each prompt; counted,
 // it made the coordinator's every prompt run `sync-with-main.sh` while one stood (clone-sync 0.7-3.3 s a prompt, 477 T288's probe,
 // 2026-12-09). Only a `claude`'s environment is read.
 fn runner(dir: &Path) -> bool {
-    let key = format!("{}=", crate::shared::lane_wake::agent::ENV);
+    let key = format!("{}=", l7r_lane::lane_wake::agent::ENV);
     std::fs::read(dir.join("environ"))
         .unwrap_or_default()
         .split(|b| *b == 0)
         .filter_map(|kv| kv.strip_prefix(key.as_bytes()))
-        .any(|v| crate::shared::lane_wake::agent::started_by(std::str::from_utf8(v).ok()))
+        .any(|v| l7r_lane::lane_wake::agent::started_by(std::str::from_utf8(v).ok()))
 }
 
 // `start` and its ancestors only: the few reads that name the session.

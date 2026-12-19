@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use l7r_shared::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
 
 use super::reply;
 
@@ -459,7 +459,7 @@ fn phase_line(dir: &Path, root: &Path, name: &str, seconds: f64, h: &Host) {
         .unwrap_or_default()
         .lines()
         .any(|l| l.ends_with(&format!(" phase:{name}")));
-    let make = l7r_shared::make::outermost_goal(&h.proc, std::process::id()).unwrap_or_default();
+    let make = l7r_base::make::outermost_goal(&h.proc, std::process::id()).unwrap_or_default();
     let row = phase_row("gate", name, (began, now), i32::from(failed), &make, root);
     let _ = append_row_with(root, None, row, &h.env);
 }
@@ -472,7 +472,7 @@ pub fn cli(args: &[String]) -> crate::Reply {
         &Host {
             proc: PathBuf::from("/proc"),
             sys: PathBuf::from("/sys"),
-            env: l7r_shared::env::opt,
+            env: l7r_base::env::opt,
         },
     )
 }

@@ -12,7 +12,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 | `src/suite_tools/` | the suites' own tooling (T050): `l7r-guard deps` (which suites a change makes stale; `--own`, `deps/own.rs`, the suites whose hook's own sources a delta changed - the correctness tier's `make hooks-changed`, 461 T182), |
 |  | `trace` (what a suite read), |
 |  | `bench` (the frozen window replayed through a guard), |
-|  | `pylex` (what a Python file imports and quotes, in `shared/src/suite_tools/`, 451 T58), |
+|  | `pylex` (what a Python file imports and quotes, in `shared/base/src/suite_tools/`, 451 T58), |
 |  | `messages` (`suite_tools/messages.rs`, 451 T170: every message a suite renders through `protocol::keep` held to its kind's budget and to a verdict in `docs/records/guard-messages.tsv`, `make guard-messages`); |
 |  | `src/guards/case_tables.rs` the four guards' shared case tables, run by `tests/hooks/guard-cases.sh` |
 | `src/main.rs` | the binary: prints `cli`'s reply and exits with its code |

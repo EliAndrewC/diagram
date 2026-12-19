@@ -81,7 +81,7 @@ fn other_reds_are_not_checkable() {
 }
 
 // A tree with a workspace manifest at `rust/`, the crate `rust/x` and its file, and a file under no crate.
-fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
     let d = scratch(tag);
     put(
         d.path(),
@@ -126,7 +126,7 @@ fn only_a_green_re_check_of_the_frozen_snapshot_waits() {
 
 // A clone at `base` holding the crate `rust/c`, with `staging` (where `staged`) one commit on, `f.txt` changed there.
 struct World {
-    _dir: l7r_shared::tempdir::TempDir,
+    _dir: l7r_base::tempdir::TempDir,
     root: std::path::PathBuf,
     common: std::path::PathBuf,
     base: String,
@@ -134,7 +134,7 @@ struct World {
 
 fn world(tag: &str, staged: bool) -> World {
     use l7r_gate_core::ci::fixtures::{commit, git as fx};
-    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    let dir = l7r_base::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     fx(&root, &["init", "-q", "-b", "main"]);

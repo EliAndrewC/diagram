@@ -6,7 +6,7 @@
       "value": 6,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/shared/src/checks/rounds.rs:WAVE_WAIT_S#1"
+      "at": "rust/guard/shared/records/src/checks/rounds.rs:WAVE_WAIT_S#1"
     }
   ],
   "triggers": [
@@ -22,7 +22,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/checks/rounds.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/records/src/checks/rounds.rs cites it at its knob constant(s)"
     }
   ],
   "self_assessment": {

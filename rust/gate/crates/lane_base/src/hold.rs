@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_shared::lane_hold::{self, Hold};
+use l7r_lane::lane_hold::{self, Hold};
 
 use crate::locks as runner;
 

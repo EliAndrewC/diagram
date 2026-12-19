@@ -15,7 +15,7 @@
 
 use std::path::PathBuf;
 
-use l7r_shared::switches::DEFERRED_ANSWER;
+use l7r_lane::switches::DEFERRED_ANSWER;
 
 use super::{re, read, root};
 
@@ -128,7 +128,7 @@ fn every_ticked_physical_task_has_its_research_boxes_ticked() {
         let n: u32 = dir.split('-').next().unwrap().parse().unwrap();
         // the ticked tasks archived in tasks-done.md owe their boxes as they did in tasks.md (feature 449 T142)
         bad.extend(violations(
-            &l7r_shared::speckit::tasks::all_text(f.parent().unwrap()).unwrap(),
+            &l7r_records::speckit::tasks::all_text(f.parent().unwrap()).unwrap(),
             n,
             &format!("specs/{dir}/tasks.md "),
         ));

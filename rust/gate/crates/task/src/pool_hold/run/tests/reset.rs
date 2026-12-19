@@ -4,8 +4,9 @@
 // a name the standing run lists or a builder's tree holds, drops a ticked one quietly with its open lane repair listed in its place,
 // reads a feature only `staging` holds, and still refuses a name that is none of these.
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::{builder_pool, pool_hold};
+use l7r_lane::pool_hold;
 
 use super::super::{run, Words};
 use crate::builder_tree::tests::{common_of, coordinator_entry, layout_world};

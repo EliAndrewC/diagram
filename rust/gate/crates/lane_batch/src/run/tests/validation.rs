@@ -3,7 +3,7 @@
 // already open is parked as it stands - no fix-up's commit or attempt taken - and once the switch is `on` again the step forms and
 // lands as before.
 
-use l7r_shared::tiers;
+use l7r_lane::tiers;
 
 use super::*;
 

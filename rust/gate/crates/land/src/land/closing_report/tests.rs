@@ -4,8 +4,8 @@
 use std::cell::Cell;
 use std::path::Path;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put, repo};
-use l7r_shared::tempdir::TempDir;
 
 use super::written;
 

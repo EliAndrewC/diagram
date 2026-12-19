@@ -29,7 +29,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     // 489 T08: validation switched off, an open batch is parked, not resumed - the runner runs for the run list's builders alone,
     // and its step takes the batch up once the switch is `on` again
     let last_open = || log::batches(&log::read(common)).pop().filter(Batch::open);
-    let mut parked = l7r_shared::validation::off(common);
+    let mut parked = l7r_lane::validation::off(common);
     let open = last_open().filter(|_| !parked);
     let why = open.as_ref().map_or_else(
         || "make lane-start".to_owned(),
@@ -66,7 +66,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         }
         // 489 T08: the switch read each poll - off, a batch open is parked; on again under this runner, the parked batch is resumed
         // here as a start resumes it (the step runs an open batch only by its resume)
-        let off = l7r_shared::validation::off(common);
+        let off = l7r_lane::validation::off(common);
         let back = (!off && std::mem::take(&mut parked))
             .then(last_open)
             .flatten();

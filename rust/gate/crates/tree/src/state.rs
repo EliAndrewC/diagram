@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_shared::layout;
-use l7r_shared::log::civil;
+use l7r_base::layout;
+use l7r_base::log::civil;
 use serde_json::{json, Value};
 
 use crate::codeid::{parsed, stated};
@@ -116,7 +116,7 @@ fn commit(root: &Path) -> String {
 // was told one whose directory is under `specs/`, and `tasks`, the tasks it was landing - so the ruling is filed in that feature's
 // `arbiter.jsonl` and its part B owed by those tasks, never by the clone's `.specify/feature.json` (red-gate@2026-11-28T03:47:58Z,
 // 461's landing, was filed in 462's log and charged 462 T22). `home`, not `feature`: `feature` scopes which feature's gates a row
-// holds (`shared::checks::arbiter`'s `mine`), and a red gate holds every gate of its tree.
+// holds (`l7r_records::checks::arbiter`'s `mine`), and a red gate holds every gate of its tree.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
     let trigger = format!("red-gate@{}", utc(now));
@@ -129,7 +129,7 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
             row["tasks"] = json!(tasks);
         }
     }
-    l7r_shared::checks::with_owed(&owed_dir(root), &mut |owed| {
+    l7r_records::checks::with_owed(&owed_dir(root), &mut |owed| {
         if let Some(map) = owed.as_object_mut() {
             map.insert(trigger.clone(), row.clone());
         }
@@ -180,7 +180,7 @@ struct Run {
 
 // THE TRIPWIRE'S STAND-DOWN (feature 461 T17, plan D6 step 4; FR-008): a second red is left to the lane's own rule, which keys the
 // tripwire by task, only for a run that IS the lane's - `L7R_LANE_BATCH` set, the run in the lane's tree (the tree the pool's
-// registry holds under [`LANE`](l7r_shared::builder_pool::LANE), `.worktrees/land` or the one `L7R_LANE_TREE` named at adoption,
+// registry holds under [`LANE`](l7r_base::builder_pool::LANE), `.worktrees/land` or the one `L7R_LANE_TREE` named at adoption,
 // 461 T13), and either its batch open in `l7r-lane/lane.jsonl` or the run started by the runner holding `l7r-lane/lane.lock`. Anything
 // else - a by-hand `make land` with the variable exported, in the coordinator's tree or in the lane's tree with no open batch - meets
 // [`second_red_gate`] as before, so the variable is no unrecorded escape. The tree is asked of every run, the runner too: the
@@ -196,7 +196,7 @@ fn lane_run(root: &Path, run: &Run) -> bool {
         return false;
     };
     let here = std::fs::canonicalize(root).unwrap_or_default();
-    let in_tree = l7r_shared::builder_pool::read_all(&common)
+    let in_tree = l7r_base::builder_pool::read_all(&common)
         .iter()
         .any(|t| t.lane() && std::fs::canonicalize(&t.tree).is_ok_and(|p| p == here));
     in_tree && (batch_open(&common, &run.batch) || runner_started(&common, run.me))
@@ -215,7 +215,7 @@ fn batch_open(common: &Path, batch: &str) -> bool {
             match line["event"].as_str().unwrap_or_default() {
                 "batch" => open = true,
                 // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, as `state_of` reads it
-                "stop" if line[l7r_shared::lane_log::OPEN_FIELD] == true => open = true,
+                "stop" if line[l7r_lane::lane_log::OPEN_FIELD] == true => open = true,
                 "landed" | "stop" => open = false,
                 _ => {}
             }
@@ -229,7 +229,7 @@ fn batch_open(common: &Path, batch: &str) -> bool {
 fn runner_started(common: &Path, me: u32) -> bool {
     let lock = common.join("l7r-lane/lane.lock");
     // the shared probe, which lets the lock it took go by `flock -u` and not by its close (462 T567)
-    let held = l7r_shared::lane_wake::runner_lives(common);
+    let held = l7r_lane::lane_wake::runner_lives(common);
     let holder = std::fs::read_to_string(&lock)
         .ok()
         .and_then(|t| t.trim().parse::<u32>().ok());

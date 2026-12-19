@@ -16,11 +16,11 @@ fn make_lane_opens_with_the_switch_and_the_batch_it_parks() {
     std::fs::create_dir_all(dir.path().join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
     std::fs::write(
-        dir.path().join(l7r_shared::switches::FILE),
+        dir.path().join(l7r_lane::switches::FILE),
         record.to_string(),
     )
     .unwrap();
-    let at = l7r_shared::iso::parse("2026-12-17T19:00:00Z").unwrap();
+    let at = l7r_base::iso::parse("2026-12-17T19:00:00Z").unwrap();
     assert_eq!(
         super::status_line(&common, at + 600.0),
         "lane: validation is OFF by the switch (10 min, by E: the GM: main can wait) - the landing tier forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair; the run list's builders and the promotion to develop go on, and main not moving is no stall - make tiers SET=validation=on REASON=\"<why>\" resumes it\n"

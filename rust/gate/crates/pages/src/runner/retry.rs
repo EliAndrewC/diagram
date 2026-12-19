@@ -24,8 +24,8 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::py_text::{strip, SPACE_CLASS};
-use l7r_shared::speckit::splitlines;
+use l7r_base::py_text::{strip, SPACE_CLASS};
+use l7r_records::speckit::splitlines;
 use serde_json::Value;
 
 pub const RETRIES: u32 = 44;
@@ -40,19 +40,19 @@ const RETURNED: &str = " Your background agents returned while you waited - a he
 
 // `\d` read as ASCII digits, and Python's whitespace for `\s`: a reset time in other digits is a message no service writes
 static EPOCH: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"\|([0-9]{10})\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"\|([0-9]{10})\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 // A reset named with its date: `resets Nov 25, 10pm (America/New_York)`, its zone kept for the report and not applied (read in UTC).
 static DATED: LazyLock<Regex> = LazyLock::new(|| {
     let s = format!("[{SPACE_CLASS}]");
-    l7r_shared::regex::build(&format!(
+    l7r_base::regex::build(&format!(
         r"(?i)resets?{s}+(?:on{s}+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?{s}+([0-9]{{1,2}})(?:st|nd|rd|th)?,?{s}+(?:at{s}+)?([0-9]{{1,2}})(?::([0-9]{{2}}))?{s}*([ap]m)(?:{s}*\([^)]*\))?"
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static RESETS: LazyLock<Regex> = LazyLock::new(|| {
     let s = format!("[{SPACE_CLASS}]");
-    l7r_shared::regex::build(&format!(
+    l7r_base::regex::build(&format!(
         r"(?i)resets?{s}+(?:at{s}+)?([0-9]{{1,2}})(?::([0-9]{{2}}))?{s}*([ap]m)"
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -128,7 +128,7 @@ fn dated_reset(text: &str, now: f64) -> Option<(f64, String)> {
     ];
     if let Some(c) = EPOCH.captures(text).ok().flatten() {
         let at: i64 = c[1].parse().unwrap_or(0);
-        let (y, mo, d, h, mi, _) = l7r_shared::log::civil(u64::try_from(at).unwrap_or(0));
+        let (y, mo, d, h, mi, _) = l7r_base::log::civil(u64::try_from(at).unwrap_or(0));
         return Some((
             at as f64,
             format!("resets {y}-{mo:02}-{d:02} {h:02}:{mi:02} UTC"),
@@ -139,7 +139,7 @@ fn dated_reset(text: &str, now: f64) -> Option<(f64, String)> {
     let month = MONTHS.iter().position(|m| *m == lower)? as u32 + 1;
     let day: u32 = c[2].parse().ok()?;
     let (hour, minute) = hour_minute(&c[3], c.get(4).map(|m| m.as_str()), &c[5]);
-    let (y, _, _, _, _, _) = l7r_shared::log::civil(now as u64);
+    let (y, _, _, _, _, _) = l7r_base::log::civil(now as u64);
     let at = |y| timegm(y, month, day, hour, minute) as f64;
     let mut target = at(y);
     if target < now - 183.0 * 86_400.0 {
@@ -174,7 +174,7 @@ pub fn wait_for(text: &str, attempt: u32, now: f64) -> i64 {
         return clamp(at - now + 120.0);
     }
     if let Some(c) = RESETS.captures(text).ok().flatten() {
-        let (y, mo, d, _, _, _) = l7r_shared::log::civil(now as u64);
+        let (y, mo, d, _, _, _) = l7r_base::log::civil(now as u64);
         let (hour, minute) = hour_minute(&c[1], c.get(2).map(|m| m.as_str()), &c[3]);
         let mut target = timegm(y, mo, d, hour, minute) as f64;
         if target <= now {

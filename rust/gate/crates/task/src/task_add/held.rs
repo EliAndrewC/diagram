@@ -14,9 +14,9 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::builder_queue::repairs::FIXUP;
-use l7r_shared::layout::Layout;
+use l7r_base::builder_pool::{self, Base};
+use l7r_base::layout::Layout;
+use l7r_queue::builder_queue::repairs::FIXUP;
 
 use crate::{reply, Reply};
 
@@ -38,7 +38,7 @@ pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
     let kind = crate::builder_done::kind_of(&p, &t.tree, &t.holder())?;
     let why = if kind == FIXUP {
         "a fix-up hands in ONE commit onto its batch's ref, never staging, and a batch ended as superseded drops it"
-    } else if kind == BUILD_HALF && l7r_shared::tiers::hand_in_base(&p.common) == Ok(Base::Staged) {
+    } else if kind == BUILD_HALF && l7r_lane::tiers::hand_in_base(&p.common) == Ok(Base::Staged) {
         "a build half's hand-in is kept off staging, on its own tree's HEAD, until its closing half builds on it"
     } else {
         return None;

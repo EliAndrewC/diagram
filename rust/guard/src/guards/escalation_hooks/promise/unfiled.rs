@@ -1,6 +1,6 @@
 // A TURN ENDED ON FILINGS NOT FILED (494 T51; the GM 2026-12-19: "I keep seeing you say you need to wait to file things"): the
 // coordinating session's Stop is held while its tree holds commits `staging` lacks, or tracked edits of the files it keeps
-// (`shared::coordinator`), and no filing runs. A filing waits on nothing, so the block names the `make file-staged` to run; a line
+// (`l7r_lane::coordinator`), and no filing runs. A filing waits on nothing, so the block names the `make file-staged` to run; a line
 // of the final message that STARTS `UNFILED_OK: <reason>`, two words or more, recorded, is the escape.
 //
 // WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, so one replayed onto `staging` is filed), merges
@@ -23,13 +23,18 @@ use serde_json::Value;
 
 use super::{gate, re, short, Gate, Hit, Turn};
 use crate::protocol::Event;
-use crate::shared::builder_brief::live::prompt;
-use crate::shared::builder_pool::Base;
-use crate::shared::checks::git_stdout;
-use crate::shared::layout::{Layout, Shape};
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::{coordinator, listed, log, make, tiers, tool};
+use l7r_base::builder_pool::Base;
+use l7r_base::layout::{Layout, Shape};
+use l7r_base::listed;
+use l7r_base::log;
+use l7r_base::make;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool;
+use l7r_lane::builder_brief::live::prompt;
+use l7r_lane::coordinator;
+use l7r_lane::tiers;
+use l7r_records::checks::git_stdout;
 
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];

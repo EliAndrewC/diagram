@@ -1,6 +1,6 @@
 // THE STEPPED COUNT BOUNDS THE TREES HELD (470 T66): a handout that would give a tree to tasks holding none is refused while the
 // builders' trees held (the reserved ones not counted) are at or past the builder count the handout reads (`env.builders`:
-// `l7r_shared::builder_queue::builders`, the recorded count lowered to the sampler's stepped one, `L7R_BUILDERS` over both) -
+// `l7r_queue::builder_queue::builders`, the recorded count lowered to the sampler's stepped one, `L7R_BUILDERS` over both) -
 // unless the tasks are a repair or fix-up the lane owes ([`owed`]: `repairs::offer`'s ready entries, as 470 T28's yield reads
 // them, and those the lane's runner owns), which takes the next tree past the count. A tree the tasks already hold is handed back
 // as ever, and a builder already in flight keeps its tree: a step down is a builder fewer from the next handout, never a builder
@@ -30,9 +30,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs;
-use l7r_shared::handout;
+use l7r_base::builder_pool::Tree;
+use l7r_queue::builder_queue::repairs;
+use l7r_queue::handout;
 use serde_json::json;
 
 use super::{log_in, refused, Env};
@@ -52,9 +52,9 @@ pub(crate) fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a
         .collect()
 }
 
-// THE REPAIRS THE LANE OWES A TREE NOW: `l7r_shared::handout::owed` (moved there by 470 T157, so the pool-idle Stop reads the same
+// THE REPAIRS THE LANE OWES A TREE NOW: `l7r_queue::handout::owed` (moved there by 470 T157, so the pool-idle Stop reads the same
 // list as the count and the memory line's yield).
-pub(super) use l7r_shared::handout::owed;
+pub(super) use l7r_queue::handout::owed;
 
 // The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it
 // and the tasks are no repair the lane owes (the module's note); none otherwise, and none for the lane's runner's own brief

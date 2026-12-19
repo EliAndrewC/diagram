@@ -152,7 +152,7 @@ pub fn utc_now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_shared::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -164,19 +164,19 @@ pub fn utc_now() -> String {
 // lock under it, where each held its own until the claim's port.
 #[must_use]
 pub fn mirror_of(root: &Path) -> std::path::PathBuf {
-    l7r_shared::layout::Layout::of(root)
+    l7r_base::layout::Layout::of(root)
         .map_or_else(|| root.to_owned(), |layout| layout.main_checkout())
 }
 
 // `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
-// (the lock lasts as long as it does), or none when `timeout` seconds passed first - the guard's `shared::tool::flock_within`, where
+// (the lock lasts as long as it does), or none when `timeout` seconds passed first - the guard's `l7r_base::tool::flock_within`, where
 // it moved by feature 449 T145 so the attempts log the blocked-fetch guard writes in process takes the same lock (one copy, FR-003).
 //
 // # Errors
 //
 // The directory cannot be made or the file opened: what the Python's `mkdir` or `os.open` raised.
 pub fn flock_within(path: &Path, timeout: f64) -> Result<Option<std::fs::File>, Fail> {
-    l7r_shared::tool::flock_within(path, timeout).map_err(fail)
+    l7r_base::tool::flock_within(path, timeout).map_err(fail)
 }
 
 #[cfg(test)]

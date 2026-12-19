@@ -30,7 +30,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::reply;
@@ -111,7 +111,7 @@ pub(super) fn clock(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, after 1970"
     )]
-    let (.., h, m, s) = l7r_shared::log::civil(t.max(0.0).round() as u64);
+    let (.., h, m, s) = l7r_base::log::civil(t.max(0.0).round() as u64);
     format!("{h:02}:{m:02}:{s:02}")
 }
 
@@ -122,7 +122,7 @@ pub(super) fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, after 1970"
     )]
-    let (y, mo, d, ..) = l7r_shared::log::civil(t.max(0.0) as u64);
+    let (y, mo, d, ..) = l7r_base::log::civil(t.max(0.0) as u64);
     format!("{y:04}-{mo:02}-{d:02}T{}Z", clock(t.trunc()))
 }
 

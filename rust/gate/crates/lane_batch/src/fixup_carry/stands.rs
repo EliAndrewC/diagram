@@ -200,7 +200,7 @@ fn narrow(clone: &Path, tip: &str, delta: &str) -> Option<(String, Vec<String>)>
         &["diff-tree", "-r", "--no-commit-id", &parent, delta],
     )
     .1;
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-stands");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-stands");
     let index = dir.path().join("index");
     (indexed(clone, &index, &["read-tree", delta]).0 == Some(0)).then_some(())?;
     let text = |b: &str| git(clone, &["cat-file", "blob", b]).1;

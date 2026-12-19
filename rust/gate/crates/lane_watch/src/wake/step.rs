@@ -10,9 +10,9 @@
 
 use std::collections::BTreeSet;
 
-use l7r_shared::base_refused::{self, Refused};
-use l7r_shared::lane_wake::{owes, take_unread_split, wake_lines};
-use l7r_shared::owed_due;
+use l7r_lane::base_refused::{self, Refused};
+use l7r_lane::lane_wake::{owes, take_unread_split, wake_lines};
+use l7r_lane::owed_due;
 use serde_json::json;
 
 use super::{
@@ -135,7 +135,7 @@ impl Waiter {
             }
             // 489 T23: the switch `validation` off parks an open batch (489 T08), its silence by design - lane-571, parked, woke the
             // session as stalled - so neither its silence nor its fix-up's wait is said while it stands
-            let parked = l7r_shared::validation::off(w.common);
+            let parked = l7r_lane::validation::off(w.common);
             if owed_now::gave_up_or_awaiting(w, &full, &all, parked)? {
                 continue;
             }

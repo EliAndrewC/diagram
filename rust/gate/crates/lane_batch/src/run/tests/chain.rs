@@ -57,7 +57,7 @@ fn built_on(
         ],
     );
     let line = json!({"utc": "2026-11-28T00:00:02Z", "event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha, "built_on": [x]});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut all = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(all, "{line}");
     std::fs::write(&log, all).unwrap();

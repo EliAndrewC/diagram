@@ -1,7 +1,7 @@
 // 486 T09: the hand-in's own ledger rows, written into its tree.
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::written;
@@ -34,7 +34,7 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
     );
     assert_eq!(written(&dir, "900", &tasks), "");
     let rows =
-        l7r_shared::ledger::folder::read(&dir.join(l7r_shared::ledger::folder::DIR)).unwrap();
+        l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();
     assert!(rows.contains("task T01"), "{rows}");
     // no specs directory of the feature: nothing asked
     assert_eq!(written(&dir, "901", &tasks), "");
@@ -45,7 +45,7 @@ fn a_write_that_cannot_run_is_said_for_each_write() {
     let dir = tree("hand-in-rows-unread");
     // a ledger that is no text: both writes raise on reading it
     std::fs::create_dir_all(dir.join("docs/records")).unwrap();
-    std::fs::write(dir.join(l7r_shared::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
+    std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
     let said = written(&dir, "900", &["T01".to_owned()]);
     has(&said, "could not be written (--write-plan-reviews)");
     has(&said, "could not be written (--write)");

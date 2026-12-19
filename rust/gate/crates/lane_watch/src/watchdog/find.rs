@@ -1,5 +1,5 @@
 // WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
-// the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due by its date or its condition (`l7r_shared::owed_due::held_open`, 489 T54), a
+// the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due by its date or its condition (`l7r_lane::owed_due::held_open`, 489 T54), a
 // free tree with work offered (`lane_dispatch::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
 // dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 // What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
@@ -36,10 +36,10 @@ pub struct Readers<'a> {
     // Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
     pub busy: &'a dyn Fn() -> bool,
     // The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
-    pub orphans: &'a dyn Fn() -> Vec<l7r_shared::builder_pool::Tree>,
+    pub orphans: &'a dyn Fn() -> Vec<l7r_base::builder_pool::Tree>,
     // The lane's stalls past their bounds, not said this hour (477 T617, [`super::stall`]).
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
-    // 477 T750: whether a deliberate stop stands - a recorded lane hold, `l7r_shared::deliberate::held`.
+    // 477 T750: whether a deliberate stop stands - a recorded lane hold, `l7r_lane::deliberate::held`.
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     // Under it the lane resting is the hold working: no stall is a finding; what the hold did not stop (an owed dispatch, open
     // owed items, a pick, an orphan) still is. A pool pause stops none of the lane, so it is not read here.
@@ -164,29 +164,29 @@ impl Live<'_> {
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        l7r_shared::owed_due::held_open(self.common, now as u64)
+        l7r_lane::owed_due::held_open(self.common, now as u64)
     }
 
     // The dispatch owed that neither the clone's event logs nor the session's transcript holds.
     #[must_use]
     pub fn dispatch(&self) -> Option<(String, String)> {
-        let o = l7r_shared::lane_wake::owed::dispatch_owed(self.common)?;
-        let made = l7r_shared::lane_wake::owed::logged(self.events, &o.bundle, &o.since)
+        let o = l7r_lane::lane_wake::owed::dispatch_owed(self.common)?;
+        let made = l7r_lane::lane_wake::owed::logged(self.events, &o.bundle, &o.since)
             || self
                 .transcript
-                .is_some_and(|t| l7r_shared::lane_wake::owed::dispatched(t, &o.bundle, &o.since));
+                .is_some_and(|t| l7r_lane::lane_wake::owed::dispatched(t, &o.bundle, &o.since));
         (!made).then_some((o.line, o.bundle))
     }
 
     // A builder's tree held, or an agent or background task of the session's own other than a watchdog running.
     #[must_use]
     pub fn busy(&self) -> bool {
-        let held = l7r_shared::builder_pool::read(self.common)
+        let held = l7r_base::builder_pool::read(self.common)
             .iter()
             .any(|t| !t.free());
         let own = || {
             self.transcript.is_some_and(|t| {
-                l7r_shared::guards::set_down_hooks::running_briefs(t)
+                l7r_queue::guards::set_down_hooks::running_briefs(t)
                     .is_ok_and(|b| b.iter().any(|x| !x.contains("watchdog")))
             })
         };
@@ -203,7 +203,7 @@ impl Live<'_> {
         now: f64,
         ceiling: f64,
         proc: &Path,
-    ) -> Vec<l7r_shared::builder_pool::Tree> {
+    ) -> Vec<l7r_base::builder_pool::Tree> {
         let (lines, pool) = (crate::log::read(self.common), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
         self.gone(
@@ -229,7 +229,7 @@ impl Live<'_> {
         &self,
         (now, ceiling, proc): (f64, f64, &Path),
         clean: &dyn Fn(&Path) -> bool,
-        release: &dyn Fn(&Path, &l7r_shared::builder_pool::Tree) -> l7r_gate_core::Reply,
+        release: &dyn Fn(&Path, &l7r_base::builder_pool::Tree) -> l7r_gate_core::Reply,
     ) -> Vec<Value> {
         let (lines, pool) = (crate::log::read(self.common), self.pool());
         let written = |p: &str| crate::dispatch::reap::written(p);
@@ -249,7 +249,7 @@ impl Live<'_> {
 
     // The pool's log, whose `brief`, `done` and `moot` lines say a hold's repair closed (477 T582, [`super::heal::repair_closed`]).
     fn pool(&self) -> Vec<Value> {
-        l7r_shared::lane_log::lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
+        l7r_lane::lane_log::lines_of(&self.common.join(l7r_base::names::POOL_LOG))
     }
 
     // The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
@@ -260,15 +260,15 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
         said: &[(String, String)],
-    ) -> Vec<l7r_shared::builder_pool::Tree> {
+    ) -> Vec<l7r_base::builder_pool::Tree> {
         use super::orphan::{cwd_in, named, orphaned};
         let Some(Ok(briefs)) = self
             .transcript
-            .map(l7r_shared::guards::set_down_hooks::running_briefs)
+            .map(l7r_queue::guards::set_down_hooks::running_briefs)
         else {
             return Vec::new();
         };
-        let trees = l7r_shared::builder_pool::read(self.common);
+        let trees = l7r_base::builder_pool::read(self.common);
         let lives = |t: &Path| cwd_in(proc, t) || named(&briefs, t);
         orphaned(&trees, now, ceiling, &lives, said)
     }

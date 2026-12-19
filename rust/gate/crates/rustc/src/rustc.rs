@@ -68,7 +68,7 @@ use words::{fix_for, parse, COMMANDS};
 const USAGE_LOG_TOOL: &str = "rust_checks";
 const CRATES: &str = "rust";
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0-9a-f]{16}E"));
@@ -78,7 +78,7 @@ static PUB_FN: LazyLock<Regex> =
 // Where everything runs, read once from the environment.
 pub struct World {
     // The tree, and the environment its guard reads see (feature 451 T38: a test's own, never a session's exports).
-    root: l7r_shared::env::Rooted,
+    root: l7r_base::env::Rooted,
     target: PathBuf,
     cargo: String,
     path_dir: PathBuf,
@@ -805,7 +805,7 @@ fn world_here(make: String) -> World {
         .into_owned();
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
-    let root = l7r_shared::env::Rooted::process(tree.clone());
+    let root = l7r_base::env::Rooted::process(tree.clone());
     World {
         slots: slot::Slots::of(root.reader(), &home)
             .with_room(root.reader())

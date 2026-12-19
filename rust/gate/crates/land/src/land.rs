@@ -81,7 +81,7 @@ pub use cheap::Pass;
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};
 
-use l7r_shared::env::Rooted;
+use l7r_base::env::Rooted;
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -90,7 +90,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_shared::py_text::strip;
+use l7r_base::py_text::strip;
 
 use crate::Reply;
 
@@ -358,7 +358,7 @@ impl Land {
             .clone()
             .unwrap_or_else(|| "origin/main...HEAD".to_owned());
         let out = self.run(&["git", "diff", "--name-only", &range], &[])?.1;
-        Ok(l7r_shared::py_text::split(&out)
+        Ok(l7r_base::py_text::split(&out)
             .into_iter()
             .map(str::to_owned)
             .collect())
@@ -616,7 +616,7 @@ fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
     if rc == 0 && !out.is_empty() {
         return Ok(PathBuf::from(out));
     }
-    l7r_shared::layout::common_dir(root)
+    l7r_base::layout::common_dir(root)
         .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
 }
 
@@ -681,13 +681,13 @@ fn rel_of(root: &Path, d: &Path) -> String {
 }
 
 // Feature directory `d`'s open tasks as [`py_read`] reads tasks.md, its rolled-over `tasks/` parts read in their place (477 T330,
-// `l7r_shared`'s `archive::tasks_parts`).
+// `l7r_records`'s `archive::tasks_parts`).
 fn tasks_read(d: &Path) -> Result<String, String> {
     let text = py_read(&d.join("tasks.md"))?;
-    if l7r_shared::speckit::archive::tasks_parts::listed(&text).is_empty() {
+    if l7r_records::speckit::archive::tasks_parts::listed(&text).is_empty() {
         return Ok(text);
     }
-    Ok(l7r_shared::speckit::archive::tasks_parts::full(d))
+    Ok(l7r_records::speckit::archive::tasks_parts::full(d))
 }
 
 // A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal.
@@ -700,12 +700,7 @@ fn py_read(path: &Path) -> Result<String, String> {
 
 // The run recorded in the working directory's repository (`usage_log.exited("land", code)`), by the one writer (feature 449 T129).
 fn record(cwd: &Path, code: i32) {
-    l7r_shared::usage::record(
-        cwd,
-        USAGE_LOG_TOOL,
-        "check",
-        l7r_shared::usage::exited(code),
-    );
+    l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
 }
 
 fn reply(code: i32) -> Reply {
@@ -787,7 +782,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
 // `T=`'s task ids, split on commas and whitespace (feature 451 T18, D16: `T="T1,T2"` was one unknown task `T1,T2`), the one reading
 // every use of the list takes - the first pass, the `end` line's `tasks` and `L7R_LAND_TICKS`.
 fn task_ids(t: &str) -> Vec<String> {
-    l7r_shared::py_text::split(&t.replace(',', " "))
+    l7r_base::py_text::split(&t.replace(',', " "))
         .into_iter()
         .map(str::to_owned)
         .collect()

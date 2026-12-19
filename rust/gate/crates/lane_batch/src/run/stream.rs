@@ -54,8 +54,8 @@ use std::path::Path;
 use std::process::{Child, ExitStatus};
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_shared::guards::event_log_hooks::now_stamp;
-use l7r_shared::layout::log_path_in;
+use l7r_base::layout::log_path_in;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::Value;
 
 use super::{change_of, fixup, HandIn, Lane};
@@ -340,7 +340,7 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     }
     units.extend(w.also.iter().cloned());
     let at = w.attempt.to_string_lossy();
-    let side = w.beside || l7r_shared::tiers::runner_dispatches(l.common);
+    let side = w.beside || l7r_lane::tiers::runner_dispatches(l.common);
     fixup::early(
         l,
         (w.id, w.tree),

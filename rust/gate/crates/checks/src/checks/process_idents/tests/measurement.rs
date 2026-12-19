@@ -13,7 +13,7 @@ use crate::checks::tests::{put, repo};
 const RULE: &str = "(docs/process/process-format.md `measurement_recorded`)";
 
 // `NEW_RULE` passing, its one value `CAP` held at `lib/cap.rs` under `comment`, its measurement `measurement` (a JSON text).
-fn with_value(name: &str, comment: &str, measurement: &str) -> l7r_shared::tempdir::TempDir {
+fn with_value(name: &str, comment: &str, measurement: &str) -> l7r_base::tempdir::TempDir {
     let root = repo(name);
     new_ident(&root, "NEW_RULE");
     put(

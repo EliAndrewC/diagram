@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{cli, corpus, record, NOTICE_BUDGET, REFUSE_BUDGET};
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::create_dir_all(dir).unwrap();
@@ -733,7 +733,7 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
     let (clone, tree) = (d.join("clone"), d.join("clone-t"));
     let (cs, ts) = (clone.display().to_string(), tree.display().to_string());
     let git = |args: &[&str]| {
-        let ok = crate::shared::tool::ask(Path::new("/"), "git", args, "").ok();
+        let ok = l7r_base::tool::ask(Path::new("/"), "git", args, "").ok();
         assert!(ok, "{args:?}");
     };
     git(&["init", "-q", &cs]);

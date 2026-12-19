@@ -336,7 +336,7 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     drop(dir);
 }
 
-// RED FIRST (485 T07): the brief reads the tag and the file by `l7r_shared::procedure`, the one reader `make task-add` and `make
+// RED FIRST (485 T07): the brief reads the tag and the file by `l7r_records::procedure`, the one reader `make task-add` and `make
 // quick` read them by, so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file
 // `make quick` refuses (here, no `replaces:` line) are refused at the brief, before any tree is taken; the old reader ran the first
 // two as the default and kept the plan review for the third.

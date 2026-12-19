@@ -4,12 +4,12 @@ use serde_json::{json, Value};
 
 use super::{decide, hit};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const F: &str = "/host-l7r-repo/academic-sources/TO-DOWNLOAD.md";
 
 fn event(tool: &str, input: &Value) -> Event {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input}),

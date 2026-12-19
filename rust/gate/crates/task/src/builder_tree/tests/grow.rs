@@ -64,7 +64,7 @@ fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
 // The world as the join leaves it: C1 (T01) and C2 (T02) committed, `staging` at C1's revert when r1's tree was handed out for
 // T01 (C2 still committed there) and its builder edited it; then C2 ejected too - reverted on `staging` (and, with `clash`, a
 // later commit there adding the file C1 adds), and joined to r1. The tree, C1, C2 and the tip it was handed out at.
-fn joined(tag: &str, clash: bool) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
+fn joined(tag: &str, clash: bool) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
     let (dir, root) = layout_world(tag);
     let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
     git(&root, &["update-ref", MAIN, "HEAD"]);
@@ -254,11 +254,11 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
     let rest = std::fs::read_to_string(crate::builder_done::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={c2}\n"));
     // a tree holding an unmerged path is not grown again: its builder resolves it first
-    let mut held = l7r_shared::builder_pool::read_all(&common_of(&root));
+    let mut held = l7r_base::builder_pool::read_all(&common_of(&root));
     for t in held.iter_mut().filter(|t| t.tree == tree) {
         t.tasks = vec!["T01".to_owned()];
     }
-    l7r_shared::builder_pool::write(&common_of(&root), &held).unwrap();
+    l7r_base::builder_pool::write(&common_of(&root), &held).unwrap();
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(
@@ -443,5 +443,5 @@ fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_
     assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_shared::builder_pool::Tree::free));
+        .all(l7r_base::builder_pool::Tree::free));
 }

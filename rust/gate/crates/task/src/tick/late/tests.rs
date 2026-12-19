@@ -8,7 +8,7 @@ use super::split;
 
 #[test]
 fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
-    let dir = l7r_shared::tempdir::TempDir::new("task-late-split");
+    let dir = l7r_base::tempdir::TempDir::new("task-late-split");
     let d = dir.join("specs/9001-x");
     put(&d, "plan-done.md", "## T02a an old task\n");
     let text = format!("- [ ] T02 two\n      research: rendering\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n{FOLDED}a slip{LATE}T02's hand-in waited]\n- [ ] GM review (make gm-reviewed F=9001)\n");
@@ -39,7 +39,7 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
 
 #[test]
 fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
-    let dir = l7r_shared::tempdir::TempDir::new("task-late-full");
+    let dir = l7r_base::tempdir::TempDir::new("task-late-full");
     let d = dir.join("specs/9001-x");
     let every: String = ('a'..='z').flat_map(|l| ['T', '0', '5', l, ' ']).collect();
     put(&d, "plan.md", &every);
@@ -54,7 +54,7 @@ fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
 #[test]
 fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     use l7r_gate_core::ci::fixtures::git;
-    let dir = l7r_shared::tempdir::TempDir::new("task-late-handed");
+    let dir = l7r_base::tempdir::TempDir::new("task-late-handed");
     let root = dir.join("repo");
     let d = root.join("specs/9001-x");
     git(&dir, &["init", "-q", &root.to_string_lossy()]);
@@ -78,7 +78,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     let line = |detail: &str, sha: &str| {
         format!("{{\"event\": \"done\", \"detail\": \"{detail}\", \"commit\": \"{sha}\"}}\n")
     };
-    let pool = root.join(".git").join(l7r_shared::names::POOL_LOG);
+    let pool = root.join(".git").join(l7r_base::names::POOL_LOG);
     let text = format!("- [ ] T02 two\n{FOLDED}new\n");
     let ticked = commit("- [x] T02 two\n");
     let open = commit("- [ ] T02 two\n");

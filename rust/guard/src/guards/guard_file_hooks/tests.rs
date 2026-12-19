@@ -6,12 +6,12 @@ use serde_json::{json, Value};
 
 use super::{decide, judge, now_from, permit_reason, read_context, recipe_hazards};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
     std::fs::create_dir_all(d.join("scripts/hooks")).unwrap();
     std::fs::create_dir_all(d.join("specs/x")).unwrap();
     std::fs::create_dir_all(d.join("tests")).unwrap();
@@ -28,7 +28,7 @@ fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     .ok());
     std::fs::write(d.join("Makefile"), "all:\n").unwrap();
     // the world stands for a project tree (451 T87: under the temp directory a guard file's name is scratch, held only in one)
-    crate::shared::env::set("CLONE_MAIN", &d);
+    l7r_base::env::set("CLONE_MAIN", &d);
     keep.hold(d)
 }
 
@@ -168,7 +168,7 @@ fn an_input_with_no_file_passes() {
 
 #[test]
 fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
-    let dir = crate::shared::tempdir::TempDir::new("guard-permit");
+    let dir = l7r_base::tempdir::TempDir::new("guard-permit");
     std::fs::create_dir_all(dir.join("scripts/hooks")).unwrap();
     assert!(std::process::Command::new("git")
         .arg("-C")
@@ -274,9 +274,10 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
         "/r/rust/guard/src/guards/make_only_hooks.rs",
         "/r/rust/guard/src/shared/tree.rs",
         // the guard's shared crate (451 T58): its sources, its manifest and its data files
-        "/r/rust/guard/shared/src/tree.rs",
+        "/r/rust/guard/shared/records/src/tree.rs",
         "/r/rust/guard/shared/Cargo.toml",
-        "/r/rust/guard/shared/src/guards/house_style_words.tsv",
+        "/r/rust/guard/shared/queue/Cargo.toml",
+        "/r/rust/guard/shared/hooks/src/guards/house_style_words.tsv",
         "/r/rust/guard/src/main.rs",
         "/r/rust/guard/Cargo.toml",
         "/r/rust/guard/src/agent_model_rule.txt",
@@ -293,7 +294,7 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
         "/r/rust/guard/src/guards/make_only_hooks/tests.rs",
         "/r/rust/guard/src/guards/tests.rs",
         "/r/rust/guard/src/shared/tests/tree.rs",
-        "/r/rust/guard/shared/src/context/tests.rs",
+        "/r/rust/guard/shared/lane/src/context/tests.rs",
         "/r/rust/guard/src/guards/tests/words.tsv",
         "/r/tests/hooks/test-make-only-hooks.sh",
         "/r/rust/other/src/lib.rs",
@@ -312,9 +313,9 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
 #[test]
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     let d = world("scratch");
-    let place = crate::shared::tempdir::TempDir::new("guard-gf-scratch-place");
+    let place = l7r_base::tempdir::TempDir::new("guard-gf-scratch-place");
     let s = place.canonicalize().unwrap();
-    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    l7r_base::env::set("TMPDIR", std::env::temp_dir());
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     let freed = [
         p(&s, "Makefile"),
@@ -324,7 +325,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     ];
     let got: Vec<bool> = freed.iter().map(|f| super::held(f)).collect();
     assert_eq!(got, [false; 4], "{freed:?}");
-    let home = crate::shared::env::var("HOME");
+    let home = l7r_base::env::var("HOME");
     let kept = [
         p(&d, "Makefile"),
         p(&s, "link/Makefile"),
@@ -346,16 +347,16 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
 #[test]
 fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
     let d = world("tmpdir");
-    crate::shared::env::set("TMPDIR", "/var/t87-scratch");
+    l7r_base::env::set("TMPDIR", "/var/t87-scratch");
     let away = super::held("/var/t87-scratch/tmp.XXXXXXXXXX/Makefile");
     assert!(!away);
-    let home = crate::shared::env::var("HOME");
+    let home = l7r_base::env::var("HOME");
     for wide in ["/".to_owned(), home.clone(), "/home".to_owned()] {
-        crate::shared::env::set("TMPDIR", &wide);
+        l7r_base::env::set("TMPDIR", &wide);
         let kept = super::held(&format!("{home}/x/Makefile"));
         assert!(kept, "TMPDIR={wide}");
     }
-    crate::shared::env::set("TMPDIR", &*d);
+    l7r_base::env::set("TMPDIR", &*d);
     let inside = super::held(&p(&d, "tmp.XXXXXXXXXX/Makefile"));
     assert!(inside);
     let relative = super::held("x/Makefile");
@@ -369,9 +370,9 @@ fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
 #[test]
 fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     let d = world("worktree");
-    let place = crate::shared::tempdir::TempDir::new("guard-gf-worktree-place");
+    let place = l7r_base::tempdir::TempDir::new("guard-gf-worktree-place");
     let s = place.canonicalize().unwrap();
-    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    l7r_base::env::set("TMPDIR", std::env::temp_dir());
     let name = d.file_name().unwrap().to_string_lossy().into_owned();
     for (common, pointed) in [
         (d.join(".git/worktrees/w"), "../.."),
@@ -407,9 +408,9 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
 // store's name, so the permit landed as a stray `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
 #[test]
 fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
-    let place = crate::shared::tempdir::TempDir::new("guard-gf-norepo");
+    let place = l7r_base::tempdir::TempDir::new("guard-gf-norepo");
     let s = place.canonicalize().unwrap();
-    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    l7r_base::env::set("TMPDIR", std::env::temp_dir());
     let copy = s.join("rust/guard/src/guards/make_only_hooks/script.rs");
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
     std::fs::write(&copy, "").unwrap();
@@ -444,9 +445,9 @@ fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() 
 #[test]
 fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     let d = world("read-scratch");
-    let place = crate::shared::tempdir::TempDir::new("guard-gf-read-scratch-place");
+    let place = l7r_base::tempdir::TempDir::new("guard-gf-read-scratch-place");
     let s = place.canonicalize().unwrap();
-    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    l7r_base::env::set("TMPDIR", std::env::temp_dir());
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     std::fs::create_dir_all(s.join("wt")).unwrap();
     std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();
@@ -457,10 +458,10 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     )
     .unwrap();
     let freed = [
-        p(&s, "rust/guard/shared/src/tree.rs"),
+        p(&s, "rust/guard/shared/records/src/tree.rs"),
         p(&s, "scripts/hooks/a-hooks.sh"),
         p(&s, "tests/rolls.py"),
-        "/tmp/t83/fix/rust/guard/shared/src/tree.rs".to_owned(),
+        "/tmp/t83/fix/rust/guard/shared/records/src/tree.rs".to_owned(),
     ];
     let got: Vec<bool> = freed.iter().map(|f| read_context(f).is_some()).collect();
     assert_eq!(got, [false; 4], "{freed:?}");

@@ -20,11 +20,11 @@ use fancy_regex::Regex;
 
 use crate::guards::agent_prefix_hooks::lines_kept;
 use crate::protocol::Reply;
-use crate::shared::sha256;
 use crate::suite_tools::pylex;
+use l7r_base::sha256;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn found(pattern: &Regex, text: &str) -> bool {

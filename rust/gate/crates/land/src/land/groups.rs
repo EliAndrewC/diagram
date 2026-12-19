@@ -13,7 +13,7 @@
 // pass's rows and the hold's clause, which the lane's attribution reads (`lane_base/src/attribute.rs`), and the landing's own lines.
 //
 // THE PUSH NAMES ONE FEATURE in `SPECIFY_FEATURE` and `L7R_LAND_TICKS` (one feature's by design: 451 T479, T432,
-// `shared::speckit::holding_for`): the PRIMARY group, the first the first pass ruled ready beside another started task
+// `l7r_records::speckit::holding_for`): the PRIMARY group, the first the first pass ruled ready beside another started task
 // ([`super::ready`]), else the first. By the push every landed task is ticked, and a ticked box holds nothing, so the ticks matter
 // there only to the ready ruling - and THE READY RULING IS TOLD FOR EVERY GROUP: `L7R_LAND_READY` names the primary group's tasks
 // by their plain ids and each other group's as `<its spec directory's name>:<task>`, which the push's hold reads for that
@@ -128,13 +128,13 @@ pub(super) fn parse(
 }
 
 // One feature's landing: every task as written, but a `<feature>:<task>` as ITS OWN feature's (464 T129;
-// `l7r_shared::lane_log::own`) - `F=`'s own qualified read as its plain id, another feature's (a repair spanning features, briefed
+// `l7r_base::names::own`) - `F=`'s own qualified read as its plain id, another feature's (a repair spanning features, briefed
 // `T=T621,464:T82 F=462` by 464 T111) its own group after `F=`'s, so its tick looks in its own tasks.md. WHY: this took every task as
 // written, so `make land F=462 T="T621 464:T82"` looked for `464:T82` in 462's tasks.md.
 fn one(feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = vec![(feature.to_owned(), Vec::new())];
     for token in tasks {
-        let (f, t) = l7r_shared::lane_log::own(feature, token);
+        let (f, t) = l7r_base::names::own(feature, token);
         let i = out.iter().position(|(n, _)| n == f).unwrap_or_else(|| {
             out.push((f.to_owned(), Vec::new()));
             out.len() - 1

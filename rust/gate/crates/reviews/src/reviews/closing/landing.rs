@@ -26,11 +26,11 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::speckit::marks::same_tree;
+use l7r_records::speckit::marks::same_tree;
 use serde_json::Value;
 
 use super::super::gm_review::name;
-use l7r_shared::checks::arbiter::spec_dirs;
+use l7r_records::checks::arbiter::spec_dirs;
 
 use super::{hold_made, open_fixes, open_fixes_in};
 
@@ -80,7 +80,7 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
     let named = text(row, "task");
     let (feature, id) = named.split_once(' ')?;
     // a task the map moved is read where it stands now (489 T27, plan D10 (b))
-    if let Some((f, t)) = l7r_shared::speckit::moved::moved_to(root, feature, id) {
+    if let Some((f, t)) = l7r_records::speckit::moved::moved_to(root, feature, id) {
         return match spec_dirs(root, &format!("{f}-")).as_slice() {
             [one] => Some((name(one), t)),
             _ => None,
@@ -97,7 +97,7 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
 
 // Is the task `t` ticked in `root`'s tree - archived in its feature's tasks as they stand (tasks.md and its archive, 477 T204)?
 fn ticked_in(t: &Ticked, root: &Path) -> bool {
-    use l7r_shared::speckit::tasks::{all_text, archived};
+    use l7r_records::speckit::tasks::{all_text, archived};
     all_text(&root.join("specs").join(&t.0)).is_ok_and(|text| archived(&text, &t.1))
 }
 
@@ -127,7 +127,7 @@ pub fn ticked_by_task(d: &Path) -> Vec<String> {
 // the arbiter's `fix_home`, after the tree's own directories, which refuses a hand-in's fix whose ruling stands there (486 T11).
 #[must_use]
 pub fn held_homes(root: &Path) -> Vec<PathBuf> {
-    let clone = l7r_shared::layout::Layout::of(root)
+    let clone = l7r_base::layout::Layout::of(root)
         .map(|l| l.coordinator())
         .filter(|c| !same_tree(c, root));
     let mut out: Vec<PathBuf> = clone

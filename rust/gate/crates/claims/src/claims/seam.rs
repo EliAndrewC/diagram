@@ -28,7 +28,7 @@ pub fn split(report: &str, changed: &[String]) -> (Vec<String>, Vec<String>) {
         if !changed.iter().any(|c| c == path) {
             continue;
         }
-        let line = l7r_shared::py_text::strip(&ln).to_owned();
+        let line = l7r_base::py_text::strip(&ln).to_owned();
         if path.starts_with("rust/") {
             own.push(line);
         } else {

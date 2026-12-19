@@ -22,10 +22,10 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::SystemTime;
 
+use l7r_base::names::own;
 use l7r_gate_core::Reply;
 use l7r_gate_task::tick;
-use l7r_shared::builder_queue::policy::{completes, on_main};
-use l7r_shared::lane_log::own;
+use l7r_queue::builder_queue::policy::{completes, on_main};
 
 use super::super::closing_report;
 use super::super::unfinished::lines;
@@ -93,7 +93,7 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
     let mut out: Vec<(String, String)> = Vec::new();
     let mut add = |f: &str, t: &str| {
         let pair = (f.to_owned(), t.to_owned());
-        if l7r_shared::py_text::is_task(t) && !out.contains(&pair) {
+        if l7r_base::py_text::is_task(t) && !out.contains(&pair) {
             out.push(pair);
         }
     };
@@ -171,10 +171,10 @@ pub(super) fn ticked(
         };
         // THE CLOSING TICK'S FEATURE REPORT (486 T15, plan D2): where these ticks close the feature, its report is written first, by
         // `make feature-report WRITE=1`'s writer, so the closing check reads it and the commit's `git add -A` takes it with the ticks
-        let text = l7r_shared::speckit::tasks::all_text(&dir)?;
+        let text = l7r_records::speckit::tasks::all_text(&dir)?;
         let open: Vec<String> = own
             .iter()
-            .filter(|t| !l7r_shared::speckit::tasks::archived(&text, t))
+            .filter(|t| !l7r_records::speckit::tasks::archived(&text, t))
             .cloned()
             .collect();
         let began = SystemTime::now();
@@ -187,8 +187,8 @@ pub(super) fn ticked(
             ));
         }
         for task in &own {
-            let text = l7r_shared::speckit::tasks::all_text(&dir)?;
-            if l7r_shared::speckit::tasks::archived(&text, task) {
+            let text = l7r_records::speckit::tasks::all_text(&dir)?;
+            if l7r_records::speckit::tasks::archived(&text, task) {
                 continue;
             }
             let mut ask = tick::Ask::with_env(&root, &dir, task, NOTE, &env);

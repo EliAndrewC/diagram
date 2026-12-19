@@ -18,12 +18,12 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::layout::{Layout, Shape};
-use crate::shared::log;
-use crate::shared::make::targets;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_gate_built, ask_started, within, Said};
+use l7r_base::layout::{Layout, Shape};
+use l7r_base::log;
+use l7r_base::make::targets;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_gate_built, ask_started, within, Said};
 
 #[cfg(test)]
 use claims::GITS;
@@ -60,7 +60,7 @@ const BEHIND_TEST_TARGETS: [&str; 9] = [
 
 static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
     // a pool map's spec (`.spec.json`, `.compound.json`) or its hand-drawn sheet (`.svg`): its `.gen.py` left with feature 449 T221
-    crate::shared::regex::build(r"^(l7r/.*\.py|pool/.*\.(json|svg))$")
+    l7r_base::regex::build(r"^(l7r/.*\.py|pool/.*\.(json|svg))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -173,13 +173,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     if cx.event.name == "SessionStart" {
         if let Some(clone) = claimed(cx) {
-            crate::shared::once::forget(said(cx, &clone).as_deref(), cx.input("source"));
+            l7r_base::once::forget(said(cx, &clone).as_deref(), cx.input("source"));
         }
         return Vec::new();
     }
     // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no session of the clone:
-    // its prompt takes none of the lane's lines, the coordinator's, and syncs nothing (`shared::lane_wake::agent`)
-    if cx.event.name == "UserPromptSubmit" && crate::shared::lane_wake::agent::started() {
+    // its prompt takes none of the lane's lines, the coordinator's, and syncs nothing (`l7r_lane::lane_wake::agent`)
+    if cx.event.name == "UserPromptSubmit" && l7r_lane::lane_wake::agent::started() {
         return Vec::new();
     }
     if cx.event.name == "UserPromptSubmit" {
@@ -324,15 +324,13 @@ fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
 }
 
 // The edit refused where the cutover marked its clone parked-pending (463 T121, the plan's unit M3b): the marker
-// [`crate::shared::layout::PARKED_PENDING`] in the clone's `.git` (463 T118), its JSON naming the coordinator's tree and the time.
+// [`l7r_base::layout::PARKED_PENDING`] in the clone's `.git` (463 T118), its JSON naming the coordinator's tree and the time.
 // Before the dirty test and every other: a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree now,
 // and the restore (`make layout-restore STEP=cutover`, 463 T119) removes the marker. A marker that does not parse still refuses,
 // naming the tree by the registry's entry.
 // GUARD_EDIT_OK: feature 463 T121 - adding an operation: an edit in a clone the cutover marked parked-pending is refused
 fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
-    let marker = clone
-        .join(".git")
-        .join(crate::shared::layout::PARKED_PENDING);
+    let marker = clone.join(".git").join(l7r_base::layout::PARKED_PENDING);
     let mark: Value =
         serde_json::from_str(&std::fs::read_to_string(marker).ok()?).unwrap_or_default();
     let (coord, since) = (text(&mark, "coordinator"), text(&mark, "since"));
@@ -343,7 +341,7 @@ fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
         .unwrap_or_default();
     // a marker naming no tree points at the registry the coordinator's tree is read from (463 T129: message-check's FIDELITY)
     let work = if coord.is_empty() {
-        let registry = cx.main.join(".git").join(crate::shared::builder_pool::FILE);
+        let registry = cx.main.join(".git").join(l7r_base::builder_pool::FILE);
         format!(
             "the coordinator's tree, the `coordinator` entry of {}",
             registry.display()
@@ -491,8 +489,7 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
 fn staged(cx: &Ctx) -> bool {
     Layout::of(&cx.main).is_some_and(|l| {
         l.shape() == Shape::Layout
-            && crate::shared::tiers::hand_in_base(l.common())
-                == Ok(crate::shared::builder_pool::Base::Staged)
+            && l7r_lane::tiers::hand_in_base(l.common()) == Ok(l7r_base::builder_pool::Base::Staged)
     })
 }
 
@@ -541,9 +538,9 @@ fn common(tree: &Path) -> PathBuf {
     Layout::of(tree).map_or_else(|| tree.join(".git"), |l| l.common().to_path_buf())
 }
 
-// The session's record of what was said once (`shared::once`), in the tree's git common directory beside set-down's.
+// The session's record of what was said once (`l7r_base::once`), in the tree's git common directory beside set-down's.
 fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
-    crate::shared::once::file(&common(clone), &cx.event.input)
+    l7r_base::once::file(&common(clone), &cx.event.input)
 }
 
 // The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, and the sync's outcome.
@@ -582,25 +579,25 @@ sessions')",
         ));
     }
     // GUARD_EDIT_OK: feature 461 T20 - adding an operation: the lane's unread owed lines (plan D9), taken once and the read mark
-    // moved (`shared::lane_wake`, which `make lane-wait` reads too), before the only-session return: a coordinator whose builders
+    // moved (`l7r_lane::lane_wake`, which `make lane-wait` reads too), before the only-session return: a coordinator whose builders
     // are subagents is the only session
     let git_dir = common(&clone);
-    lines.extend(crate::shared::lane_wake::take_unread(&git_dir));
+    lines.extend(l7r_lane::lane_wake::take_unread(&git_dir));
     // GUARD_EDIT_OK: feature 461 T152 - adding an operation: a standing hold on the lane (`make lane-hold`) named in one line at
     // EVERY prompt of the coordinator until `make lane-release`, beside the lane's own lines and by their mechanism - at the prompt
     // because a Stop hook's plain output is not read by the model (461 T143's finding); a subagent's prompt is not the session's
     // GUARD_EDIT_OK: feature 468 T107 - the hold named once until another stands or it is released (was at every prompt; the GM
     // 2026-12-03: "make each say a thing once until it changes"): 33 hold lines, 13,663 bytes, 2026-12-02 12:35Z to 12-03 05:20Z
     if cx.input("agent_id").is_empty() {
-        let standing = crate::shared::lane_hold::standing(&git_dir, crate::shared::iso::now());
+        let standing = l7r_lane::lane_hold::standing(&git_dir, l7r_base::iso::now());
         let record = said(cx, &clone);
-        let new = |s: &crate::shared::lane_hold::Standing| {
+        let new = |s: &l7r_lane::lane_hold::Standing| {
             let h = &s.hold;
             let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
-            crate::shared::once::repeat(record.as_deref(), "lane-hold", &key, 0).is_none()
+            l7r_base::once::repeat(record.as_deref(), "lane-hold", &key, 0).is_none()
         };
         if standing.is_none() {
-            crate::shared::once::clear(record.as_deref(), "lane-hold");
+            l7r_base::once::clear(record.as_deref(), "lane-hold");
         }
         lines.extend(
             standing
@@ -717,7 +714,7 @@ fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
         return refresh_mirror(cx, clone, midtask);
     }
     // a sync: the mid-task notice, when it comes back, is said in full
-    crate::shared::once::clear(said(cx, clone).as_deref(), GUARD.name);
+    l7r_base::once::clear(said(cx, clone).as_deref(), GUARD.name);
     // GUARD_EDIT_OK: feature 468 T245 - adding an operation: a merge the sync-in left unfinished is aborted (`unwind`)
     let merging = mid_merge(clone);
     let ran = sync_script(clone, &["sync-in", "--background-render"], 2);
@@ -739,7 +736,7 @@ fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
     let mut lines = vec![format!("clone-sync: auto-synced {c} with {took} (git)")];
     let root = clone.to_string_lossy();
     // the merge recorded as an automatic step, in process by the one writer, where `usage_log.py` was run by path (feature 449 T129)
-    crate::shared::usage::record(clone, USAGE_LOG_TOOL, "step", "changed");
+    l7r_base::usage::record(clone, USAGE_LOG_TOOL, "step", "changed");
     let carried = ask(
         Path::new("/"),
         &cx.tree
@@ -802,7 +799,7 @@ fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
     let text = match ran {
         Ok(text) => text,
         Err(why) => {
-            crate::shared::once::clear(record.as_deref(), GUARD.name);
+            l7r_base::once::clear(record.as_deref(), GUARD.name);
             // uncommitted work keeps the full notice's next step (467 T51)
             let finish = if midtask == UNCOMMITTED {
                 ". Finish, then run scripts/sync-with-main.sh done"
@@ -823,7 +820,7 @@ fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
     // GUARD_EDIT_OK: feature 468 T107 - the unchanged notice's repeat says nothing (was one line on every prompt and task
     // notification; the GM 2026-12-03: "make each say a thing once until it changes")
-    let repeat = crate::shared::once::repeat(record.as_deref(), GUARD.name, &full, now);
+    let repeat = l7r_base::once::repeat(record.as_deref(), GUARD.name, &full, now);
     let mut lines: Vec<String> = repeat.is_none().then_some(full).into_iter().collect();
     if git(
         clone,

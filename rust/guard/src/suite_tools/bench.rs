@@ -12,10 +12,10 @@ use serde_json::{json, Value};
 
 use crate::guards::house_style_hooks::WORDS;
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
-use crate::shared::tree::walk;
 use crate::suite_tools::deps::tool_root;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
+use l7r_records::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.
 #[must_use]
@@ -184,8 +184,14 @@ fn baseline(
     cargo: &str,
 ) -> Result<(String, Vec<String>, String), String> {
     let module = guard.name.replace('-', "_");
-    // a guard the gate reads lives in `l7r_shared` (rust/guard/shared, feature 451 T58); a ref before that split holds every guard under rust/guard/src
-    if ["rust/guard/src/guards", "rust/guard/shared/src/guards"]
+    // a guard the gate reads lives in a shared crate (`l7r_hooks` or `l7r_queue`, 494 T40; the one `l7r_shared` from 451 T58 to it); an older ref holds every guard under rust/guard/src
+    let dirs = [
+        "rust/guard/src/guards",
+        "rust/guard/shared/hooks/src/guards",
+        "rust/guard/shared/queue/src/guards",
+        "rust/guard/shared/src/guards",
+    ];
+    if dirs
         .iter()
         .any(|d| tree.join(format!("{d}/{module}.rs")).is_file())
     {
@@ -248,7 +254,7 @@ fn verdicts_at(
     commands: &[String],
     cargo: &str,
 ) -> Result<(Vec<&'static str>, String), String> {
-    let tree = crate::shared::tempdir::TempDir::new("hookbench");
+    let tree = l7r_base::tempdir::TempDir::new("hookbench");
     let result = (|| {
         let tar = tree.join("a.tar").to_string_lossy().into_owned();
         let at = root.to_string_lossy().into_owned();
@@ -369,7 +375,7 @@ pub(crate) fn answer(
 ) -> Reply {
     // the bench is not a guard firing: no case of it reaches the real log, and its own log goes when the bench returns (feature 449
     // T101)
-    let own_log = crate::shared::tempdir::TempDir::new("hookbench-log");
+    let own_log = l7r_base::tempdir::TempDir::new("hookbench-log");
     let fallback = own_log.as_os_str().to_owned();
     std::env::set_var(
         "GUARD_LOG_DIR",

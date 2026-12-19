@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_shared::speckit::TASK_CAP;
+use l7r_records::speckit::TASK_CAP;
 
 use super::closed::{elsewhere, refusal as closed, NONE_NAMED};
 use super::id::count;

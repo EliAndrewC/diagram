@@ -23,8 +23,8 @@ pub mod record;
 pub mod regresses;
 pub mod split_doc;
 pub mod test_files;
-// The retried start (462 T638), moved down to `l7r_shared` by 462 T640 so its git readers start through it too.
-pub use l7r_shared::spawn;
+// The retried start (462 T638), moved down to what is now `l7r_base` by 462 T640 so its git readers start through it too.
+pub use l7r_base::spawn;
 
 // The remote path's test fixtures, shared by the cohort's and the route's tests.
 #[cfg(any(test, feature = "testkit"))]

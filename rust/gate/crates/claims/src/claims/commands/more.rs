@@ -26,7 +26,7 @@ fn reply(root: &Path, text: &str) -> String {
 
 // The fixture with its procedure's last section claimed, Python-free: the coverage's and the accept's tree (feature 449 T167 split the
 // one test of both, over FR-008's tenth of a second, into three on a tree each; none reads what another wrote).
-fn covered(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn covered(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = fixture(tag);
     let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
@@ -38,7 +38,7 @@ fn covered(tag: &str) -> l7r_shared::tempdir::TempDir {
 }
 
 // [`covered`], every claim recorded, and `GAP` turned DRIFTED.
-fn accepting(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn accepting(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = covered(tag);
     record_all(&root);
     let mut ix = index(&root);
@@ -188,7 +188,7 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
 
 // A recorded tree on `origin/main` whose Rust engine then changed (the Python units the counter-only clear read, and its test, left
 // with the engine's Python, feature 449 T158; the Rust clear is `counters`' test).
-fn countered(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn countered(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = fixture(tag);
     // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes` (feature 449 T167)
     write_recorded(&root, "{}", "{}");

@@ -8,8 +8,8 @@ use super::{
     round_number, wall, write_pairing,
 };
 
-fn clone(tag: &str) -> crate::shared::tempdir::TempDir {
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-state-{tag}"));
+fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-state-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     d
 }
@@ -43,13 +43,13 @@ fn the_pairing_state_keeps_its_other_fields() {
 #[test]
 fn the_clock_is_seamed_only_in_a_temporary_tree() {
     // the test thread's own environment (feature 451 T32): the process's, set here, raced every pair test under `/tmp`
-    crate::shared::env::set("PAIR_NOW", "1234");
+    l7r_base::env::set("PAIR_NOW", "1234");
     assert_eq!(now(Path::new("/tmp/x")), 1234);
     assert_eq!(now(Path::new("/a/test-b")), 1234);
     assert!(now(Path::new("/home/c")) > 1_700_000_000);
-    crate::shared::env::set("PAIR_NOW", "not a number");
+    l7r_base::env::set("PAIR_NOW", "not a number");
     assert!(now(Path::new("/tmp/x")) > 1_700_000_000);
-    crate::shared::env::unset("PAIR_NOW");
+    l7r_base::env::unset("PAIR_NOW");
     assert!(wall() > 1_700_000_000);
 }
 
@@ -102,14 +102,14 @@ fn rounds_count_each_new_key_once_since_the_tasks_landed() {
 
 #[test]
 fn a_bypass_is_logged_only_where_the_tree_has_a_git_directory() {
-    let bare = crate::shared::tempdir::TempDir::new("guard-state-bypass-bare");
+    let bare = l7r_base::tempdir::TempDir::new("guard-state-bypass-bare");
     let at = UNIX_EPOCH + Duration::from_secs(1_794_112_496);
     log_bypass(&bare, "why", "what", at);
     assert!(!bare.join(".git").exists() && !bare.join("dev").exists());
     let c = clone("bypass");
     log_bypass(&c, "named in the dispatch", "review alone", at);
     assert!(!c.join("dev/bypass-log").exists());
-    let month = crate::shared::records::log_dir(&c, "bypass-log").join("2026-11");
+    let month = l7r_records::records::log_dir(&c, "bypass-log").join("2026-11");
     let files: Vec<_> = std::fs::read_dir(&month)
         .unwrap()
         .filter_map(Result::ok)
@@ -218,7 +218,7 @@ fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_ow
 #[test]
 fn the_stamp_rides_an_earlier_fresh_gate_call() {
     let c = clone("fresh");
-    crate::shared::env::set("L7R_GATE_TARGET", "/t504-target");
+    l7r_base::env::set("L7R_GATE_TARGET", "/t504-target");
     std::fs::create_dir_all(c.join("scripts/gates")).unwrap();
     let launcher = c.join("scripts/gates/l7r-gate.sh");
     std::fs::write(
@@ -227,6 +227,6 @@ fn the_stamp_rides_an_earlier_fresh_gate_call() {
     )
     .unwrap();
     assert!(!gate_green(&c, "k"));
-    assert!(crate::shared::tool::ask_gate(&c, &launcher, &["warm"], "").ok());
+    assert!(l7r_base::tool::ask_gate(&c, &launcher, &["warm"], "").ok());
     assert!(gate_green(&c, "k"));
 }

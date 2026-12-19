@@ -109,7 +109,7 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
         &d,
         "git init -q && git config user.name t && git config user.email t@t && git add . && git commit -q -m one",
     );
-    let opening = l7r_shared::ledger::folder::head("2026-12", 2);
+    let opening = l7r_records::ledger::folder::head("2026-12", 2);
     std::fs::write(&old, "h\nother\nmine\n").unwrap();
     std::fs::write(&new, format!("{opening}late\n")).unwrap();
     let written = vec![

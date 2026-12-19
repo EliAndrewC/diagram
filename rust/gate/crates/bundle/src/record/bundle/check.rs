@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::pages::read_page;
-use l7r_shared::html_text::unescape;
-use l7r_shared::py_text::collapse;
-use l7r_shared::pyjson;
+use l7r_base::html_text::unescape;
+use l7r_base::py_text::collapse;
+use l7r_base::pyjson;
+use l7r_records::checks::pages::read_page;
 use serde_json::Value;
 
 use super::owed::{self as bo};
@@ -93,8 +93,8 @@ pub fn url_of(entry_html: &str) -> String {
     let Some(found) = URL.find(entry_html).ok().flatten() else {
         return String::new();
     };
-    // the archive's trim, one implementation (`shared::cited_url`, feature 449 T144)
-    l7r_shared::cited_url::trimmed(&unescape(found.as_str())).to_owned()
+    // the archive's trim, one implementation (`l7r_base::cited_url`, feature 449 T144)
+    l7r_base::cited_url::trimmed(&unescape(found.as_str())).to_owned()
 }
 
 // The one registry file of a key: its four-digit prefix and the key, nothing between.
@@ -353,7 +353,7 @@ fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn with_earlier(root: &Path, out: &Path, text: &str) -> Result<String, Fail> {
-    earlier::headed_in(&l7r_shared::env::Rooted::process(root), out, text)
+    earlier::headed_in(&l7r_base::env::Rooted::process(root), out, text)
 }
 
 // A helper's output and exit, each run in this process (feature 383 D6): `translation-owed`, and since feature 449 T145 the four
@@ -822,7 +822,7 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
     let mut wanted: HashSet<String> = p
         .text("--notes", "")
         .split(',')
-        .map(|k| k.trim_matches(l7r_shared::py_text::is_space).to_owned())
+        .map(|k| k.trim_matches(l7r_base::py_text::is_space).to_owned())
         .filter(|k| !k.is_empty())
         .collect();
     if p.on("--print-notes") {

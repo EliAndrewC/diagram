@@ -20,7 +20,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::py_text::strip;
+use l7r_base::py_text::strip;
 
 use super::Land;
 
@@ -72,7 +72,7 @@ impl Land {
             .iter()
             // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
             .filter_map(|rel| {
-                Some(l7r_shared::speckit::archive::tasks_parts::full(
+                Some(l7r_records::speckit::archive::tasks_parts::full(
                     self.root.join(rel).parent()?,
                 ))
             })

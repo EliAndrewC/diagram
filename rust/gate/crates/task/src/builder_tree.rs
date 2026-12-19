@@ -2,13 +2,13 @@
 // else (the GM, 2026-11-26: "we should make it so that whatever tooling we use to create worktrees automatically enforces and
 // performs the correct behavior without the opportunity for this kind of mistake in the future"), so its build cache is warm: a cold
 // tree's first closing checks took 14-30 minutes on 2026-11-26 against about a minute warm (`docs/process/process-decisions.md`, "Two code
-// builders at once"). The registry and why membership is not a name: `l7r_shared::builder_pool`.
+// builders at once"). The registry and why membership is not a name: `l7r_base::builder_pool`.
 //
 // - `take <tasks> [feature]` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to the
 //   clone's HEAD (detached) and marked held, its path on stdout; with none free, ONE more made (`<checkout>/.worktrees/b<N>`) up to
 //   the cap (`L7R_BUILDER_POOL`, `builder_pool::CAP`), said to be cold, its guard binary built before it is handed out (451 T286:
 //   a fresh tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
-//   2's base (the clone's `hand-in-base` not `clone`, `l7r_shared::tiers`, 461 T22, T130) a handout is refused while the clone's HEAD
+//   2's base (the clone's `hand-in-base` not `clone`, `l7r_lane::tiers`, 461 T22, T130) a handout is refused while the clone's HEAD
 //   holds commits `origin/main` lacks, naming `scripts/sync-with-main.sh done` (plan D13, `settled.rs`).
 //   A BATCH'S FIX-UP IS HANDED OUT AT THE BATCH (`take <tasks> <feature> at=<ref>`, 461 T155; `make builder-brief KIND=fixup`
 //   alone asks it): the tree is brought to the commit `<ref>` names - `refs/l7r/batch/<id>`, the batch as the lane carried it -
@@ -75,10 +75,10 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Tree};
-use l7r_shared::layout::Layout;
-use l7r_shared::speckit::marks;
+use l7r_records::speckit::marks;
 use serde_json::json;
 
 use crate::{git, reply};
@@ -86,8 +86,8 @@ use crate::{git, reply};
 const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | layout check [trees|cutover|park] | pause | unpause\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
-const LOG: &str = l7r_shared::names::POOL_LOG;
-// The lane's tree's role, the resolver's word for it (`l7r_shared::layout::Layout::role_tree`).
+const LOG: &str = l7r_base::names::POOL_LOG;
+// The lane's tree's role, the resolver's word for it (`l7r_base::layout::Layout::role_tree`).
 pub(crate) const LAND: &str = "land";
 // `take`'s last word for an integrate repair's handout (461 T95): an apply of its last change that stops in conflict is left in the
 // tree, its paths unmerged, for the builder whose job is that conflict - any other handout's is refused, the tree put back.
@@ -99,7 +99,7 @@ pub(crate) const AT: &str = "at=";
 // in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
 pub(crate) const KEEP: &str = "keep=";
 
-// The clone a command runs in: its git common directory, its layout (`l7r_shared::layout`, 463 T063: where each tree of a role is
+// The clone a command runs in: its git common directory, its layout (`l7r_base::layout`, 463 T063: where each tree of a role is
 // made), the coordinator's tree - `.worktrees/coordinator`, the registry's - and that tree's HEAD.
 pub(crate) struct Pool {
     pub(crate) common: PathBuf,
@@ -145,7 +145,7 @@ impl From<std::io::Error> for NoPool {
     }
 }
 
-// `marks::places` started through the retried start (`l7r_shared::spawn`): the common directory and the top, or why there are none.
+// `marks::places` started through the retried start (`l7r_base::spawn`): the common directory and the top, or why there are none.
 pub(crate) fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
     let at = l7r_gate_core::spawn::output(&mut marks::places_ask(cwd))?;
     marks::places_of(&at).ok_or(NoPool::NotARepo)
@@ -288,8 +288,8 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
         .flat_map(|d| {
             [
                 // the whole open tasks, a rolled-over part's too (477 T330)
-                l7r_shared::speckit::tasks::open_text(d).unwrap_or_default(),
-                l7r_shared::speckit::tasks::done_text(d).unwrap_or_default(),
+                l7r_records::speckit::tasks::open_text(d).unwrap_or_default(),
+                l7r_records::speckit::tasks::done_text(d).unwrap_or_default(),
             ]
         })
         .collect::<Vec<_>>()
@@ -306,7 +306,7 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
 }
 
 // Where a tree keeps the commit it was last handed out at, and its pre-warm's log: its own git directory, as git names it (its
-// start retried, `l7r_shared::spawn`). A git that did not start, failed or named no absolute path is the error said, never an empty
+// start retried, `l7r_base::spawn`). A git that did not start, failed or named no absolute path is the error said, never an empty
 // path (463 T95: the empty path put `prewarm-base`, `prewarm.log` and the message-store wipe in the process's working directory).
 //
 // # Errors
@@ -436,8 +436,8 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
 // count - their trees are not counted, and the runner's brief (`env.lane_agent`) takes a new tree past a full pool. 477 T698: a
 // tree held idle stands outside the cap too, its build cache kept.
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
-    let theirs = l7r_shared::builder_queue::repairs::runner_held(&p.common, trees);
-    let idle = l7r_shared::handout::idle::held_idle_in(&p.common, &env.proc, trees);
+    let theirs = l7r_queue::builder_queue::repairs::runner_held(&p.common, trees);
+    let idle = l7r_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
     let idle = idle.iter().filter(|(t, _)| !theirs.contains(t));
     let outside = theirs.len() + idle.count();
     !env.lane_agent && !env.close_out && builders(trees).saturating_sub(outside) >= env.cap
@@ -531,7 +531,7 @@ fn starting(
         return Err(refused(RESERVED.to_owned()));
     }
     let start = start_of(p, at, tasks, feature, env)?;
-    if !env.discard.is_empty() && !l7r_shared::escape::enough(&env.discard) {
+    if !env.discard.is_empty() && !l7r_base::escape::enough(&env.discard) {
         return Err(refused("builder-tree: DISCARD needs a reason of two words or more: it throws away a free tree's uncommitted work\n".to_owned()));
     }
     Ok(start)

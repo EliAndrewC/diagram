@@ -1,8 +1,8 @@
 // The arbiter's bundle end to end, on a scratch record with a check state, an owed record and a feature.
 
 // A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
-fn own(root: &std::path::Path) -> l7r_shared::env::Rooted {
-    l7r_shared::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
+    l7r_base::env::Rooted::with(root.to_path_buf(), &[])
 }
 
 use std::path::Path;
@@ -506,13 +506,13 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
 // gone; a spec round's (no task) in the directory it names.
 #[test]
 fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
-    let root = l7r_shared::tempdir::TempDir::new("bundle-moved");
+    let root = l7r_base::tempdir::TempDir::new("bundle-moved");
     for d in ["specs/489-next", "specs/413-money"] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     put(
         &root,
-        l7r_shared::speckit::moved::MAP,
+        l7r_records::speckit::moved::MAP,
         "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n",
     );
     assert_eq!(

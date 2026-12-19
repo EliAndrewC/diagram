@@ -27,9 +27,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
+use l7r_base::names::LANE_DIR;
 use l7r_gate_core::Reply;
-use l7r_shared::lane_log::write;
-use l7r_shared::names::LANE_DIR;
+use l7r_lane::lane_log::write;
 use serde_json::{json, Map, Value};
 
 use super::branches::{tip, MAIN};
@@ -124,7 +124,7 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
 // unopenable, its `flock` child never started) is the error, never read as another child's (464 T30).
 fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String> {
     let file = common.join(LANE_DIR).join(LOCK);
-    l7r_shared::tool::flock_within(&file, wait)
+    l7r_base::tool::flock_within(&file, wait)
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
@@ -389,7 +389,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     }
     said(
         branch,
-        push(cwd, branch, unix_now(), &l7r_shared::consulted::now()),
+        push(cwd, branch, unix_now(), &l7r_records::consulted::now()),
     )
 }
 

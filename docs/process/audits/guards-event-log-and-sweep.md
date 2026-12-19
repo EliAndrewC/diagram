@@ -10,7 +10,7 @@ threshold: an escape rate past 50% over the thirty days before the audit, or one
 cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard.sh, one process); a refusal costs the session a turn; unbooked by make task-time
 last-audited: never
 cadence-days: 30
-covers: rust/guard/shared/src/guards/event_log_hooks.rs
+covers: rust/guard/shared/queue/src/guards/event_log_hooks.rs
 covers: rust/guard/src/guards/scratch_sweep_hooks.rs
 ---
 

@@ -4,8 +4,8 @@
 // its task is offered while `staging` stands ahead of `develop` and red; a filing carrying code still waits for the promotion.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::builder_queue::staging_start::{task_line, DEVELOP};
-use l7r_shared::speckit::tasks::all_text_at;
+use l7r_queue::builder_queue::staging_start::{task_line, DEVELOP};
+use l7r_records::speckit::tasks::all_text_at;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

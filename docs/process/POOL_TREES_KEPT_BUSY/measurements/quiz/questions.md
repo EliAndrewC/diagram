@@ -6,15 +6,15 @@ sources:
 - rust/gate/crates/lane/src/watchdog.rs
 - rust/gate/crates/lane/src/watchdog/find.rs
 - rust/gate/crates/task/src/builder_queue.rs
-- rust/guard/shared/src/base_refused.rs
-- rust/guard/shared/src/builder_queue.rs
-- rust/guard/shared/src/builder_queue/idle.rs
-- rust/guard/shared/src/builder_queue/policy/run.rs
-- rust/guard/shared/src/clone_refused.rs
-- rust/guard/shared/src/handout.rs
-- rust/guard/shared/src/pool_hold.rs
-- rust/guard/shared/src/pool_hold/run.rs
-- rust/guard/shared/src/tiers.rs
+- rust/guard/shared/lane/src/base_refused.rs
+- rust/guard/shared/queue/src/builder_queue.rs
+- rust/guard/shared/queue/src/builder_queue/idle.rs
+- rust/guard/shared/queue/src/builder_queue/policy/run.rs
+- rust/guard/shared/lane/src/clone_refused.rs
+- rust/guard/shared/queue/src/handout.rs
+- rust/guard/shared/lane/src/pool_hold.rs
+- rust/guard/shared/lane/src/pool_hold/run.rs
+- rust/guard/shared/lane/src/tiers.rs
 - rust/guard/src/guards/pool_idle_hooks.rs
 - rust/guard/src/guards/pool_idle_hooks/briefing.rs
 - rust/guard/src/guards/pool_idle_hooks/full.rs
@@ -85,7 +85,7 @@ source: rust/guard/src/guards/pool_idle_hooks.rs line 615 (`return passed(Said::
 kind: scenario
 question: The coordinator made a commit in its own clone that `staging` lacks and has not run `make file-staged` (hand-in base `staged`). A pool tree is free and the policy ranks several picks, so `make builder-tree` refuses every take for this reason: a `make builder-brief` was just refused for it, and `staging`'s and `origin/main`'s tips have not moved since. What does the pool-idle Stop do at the coordinator's turn end, and what clears it?
 answer: The Stop passes without naming a pick. make builder-tree recorded its refusal for the clone's own commits in pool-clone-refused.json, keyed on staging's and origin/main's tips (not the clone's HEAD). While those tips are unchanged, the guard reads the standing refusal first. It passes as clone-refused and prints the cause and its route once a session, instead of naming one pick after another for SCHED_OK answers. It applies to a lane repair's take too. Filing onto staging (make file-staged), or pushing to origin/main at hand-in base origin, moves a tip so the record holds nothing. A take that passes the check also clears it. Further commits to the clone's HEAD end nothing.
-source: rust/guard/src/guards/pool_idle_hooks.rs line 581 (`return passed(Said::Unfiled(r, common))`), rust/guard/shared/src/clone_refused.rs; 477 T133's task line, specs/477-lane-builder-followups/archive/tasks-done/019-T129-T133.md
+source: rust/guard/src/guards/pool_idle_hooks.rs line 581 (`return passed(Said::Unfiled(r, common))`), rust/guard/shared/lane/src/clone_refused.rs; 477 T133's task line, specs/477-lane-builder-followups/archive/tasks-done/019-T129-T133.md
 
 ## Q4
 kind: scenario
@@ -97,19 +97,19 @@ source: rust/guard/src/guards/pool_idle_hooks.rs line 357 (`let ruled = clone.fi
 kind: scenario
 question: A run list set by `make pool-run TASKS="..."` has every listed task ticked or handed in. Trees are free, other features' queues hold READY entries, and the lane owes no repair. What do `make builder-next` and the pool-idle Stop do, and how does the session get work handed out again?
 answer: The run is done. Nothing else is handed out: work off the list stays passed over. The Stop passes (no block), recorded as run-done, and says the run-list-done line once, counting any follow-ups that joined. make builder-next says the same line. Handing out resumes only when a new list is set with make pool-run TASKS=..., or the pool returns to the scheduling policy through make pool-run CLEAR=1 or make pool-resume.
-source: rust/guard/src/guards/pool_idle_hooks.rs line 609 (`passed(run_done.map_or(Said::Quiet, |l| Said::RunDone(l, common)))`), rust/guard/shared/src/builder_queue/policy/run.rs (State::done), rust/guard/shared/src/pool_hold/run.rs; 477 T344's task line, specs/477-lane-builder-followups/archive/tasks-done/163-T344-T344.md
+source: rust/guard/src/guards/pool_idle_hooks.rs line 609 (`passed(run_done.map_or(Said::Quiet, |l| Said::RunDone(l, common)))`), rust/guard/shared/queue/src/builder_queue/policy/run.rs (State::done), rust/guard/shared/lane/src/pool_hold/run.rs; 477 T344's task line, specs/477-lane-builder-followups/archive/tasks-done/163-T344-T344.md
 
 ## Q6
 kind: scenario
 question: Every pool tree is idle and no lane runner is alive, because the last hand-in was over an hour ago. The coordinator runs `make pool-run TASKS="477 T600 477 T601"` and it succeeds. Does anything start building those tasks without the coordinator briefing them by hand, and under what conditions?
 answer: Yes, under certain conditions. A successful pool-run that leaves a run list standing starts the lane's runner, as a hand-in does, and prints the start's line after pool-run's own. The conditions are that the make tiers knob run-dispatch is runner and that the lane serves hand-ins (hand-in base origin or staged). The runner then briefs and dispatches the run list's tasks as trees free. The knob's default is session: there, or at hand-in base clone (the coordinator lands by hand), nothing starts and the session briefs each task itself. If the runner's start fails (a hold, a build), the failure is reported but the verb's exit is unchanged. The reason for the rule: the runner otherwise starts only at a hand-in and ends after LANE_IDLE_S (3600 s), so a list set over idle trees started nothing.
-source: rust/gate/crates/lane/src/dispatch/run.rs after_verb, the exits at lines 807, 810 and 817 (`return done;`) and the start at line 820; rust/guard/shared/src/tiers.rs RUN_DISPATCH and run_dispatches; 477 T420's task line, specs/477-lane-builder-followups/archive/tasks-done/262-T420-T420.md (with 477 T416's, 204-T416-T416.md)
+source: rust/gate/crates/lane/src/dispatch/run.rs after_verb, the exits at lines 807, 810 and 817 (`return done;`) and the start at line 820; rust/guard/shared/lane/src/tiers.rs RUN_DISPATCH and run_dispatches; 477 T420's task line, specs/477-lane-builder-followups/archive/tasks-done/262-T420-T420.md (with 477 T416's, 204-T416-T416.md)
 
 ## Q7
 kind: history
 question: The coordinator's repeated `SCHED_OK` over the same pick has been settled more than once. What did 468 T163 do, what did 470 T151 change and why, and why did 470 T158 reverse part of that? Where does a SCHED_OK's pass live now?
 answer: 468 T163 came from the GM's complaint of 2026-12-05 ("I keep seeing this stop hook error over and over again ... costing us a lot of extra turns and tokens"). The Stop had re-fired on a pick that could not be worked (r224, alternating with 470 T115), so it remembered a SCHED_OK until its pick changed. That memory was written into pool-hold.json. At 2026-12-05T23:33:41Z it wrote 468 T228 and 470 T136 there as held for the GM's go, and they sat held until the session lifted them by hand. 470 T151 therefore removed the remembered SCHED_OK entirely: a hold is only make pool-hold's. The tier review's finding 470 T158 said a coordinator-filed line could not override the GM's words. It brought back the alternation the GM had complained of, and the GM's amendment to 470 T133 counts a SCHED_OK naming why as a recorded decision. T151's three fixes stayed: no write to pool-hold.json, no "held for the GM's go" wording, and a hold lifted once its task is ticked. The pass was restored in a record of its own, sched-pass.json, kept until its pick changes and never described as held.
-source: 468 T163's task line, specs/468-landing-lane-pipeline/archive/tasks-done/024-T163-T170.md; 470 T151 and T158's task lines, specs/470-builder-throughput/tasks-done.md lines 431 and 452; rust/guard/shared/src/pool_hold.rs module doc (A SCHED_OK WRITES NO HOLD)
+source: 468 T163's task line, specs/468-landing-lane-pipeline/archive/tasks-done/024-T163-T170.md; 470 T151 and T158's task lines, specs/470-builder-throughput/tasks-done.md lines 431 and 452; rust/guard/shared/lane/src/pool_hold.rs module doc (A SCHED_OK WRITES NO HOLD)
 
 ## Q8
 kind: history
@@ -121,7 +121,7 @@ source: 470 T133's task line, specs/470-builder-throughput/tasks-done.md line 38
 kind: history
 question: Why is the builders' queue `specs/<feature>/queue.txt`, a file with one entry per line and named fields, rather than the prose `queue.md` that came before it? Why not tab-separated columns or a fenced block inside the prose?
 answer: The GM, 2026-11-26: "what you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to keep our tasks in flight." Measured 2026-11-27, the three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) with the queue never short, because a prose queue let no code name the next task (451 T313). Tabs were rejected as a hand-edit hazard: they cannot be seen, an editor may write spaces for them, and a row one cell short reads as another row. So only the two words every entry has (task and kind) are placed by position, and every other field is named, so a missing or misspelled field is refused by name and line. A fenced block was rejected because an edit of the surrounding prose can break it, and the prose queue had already gone stale beside its own entries (2026-11-26, 20:10 UTC). Each entry's state is computed, never typed.
-source: 451 T313's task line, specs/451-time-retro-and-efficiency/archive/tasks-done/005-T301-T344.md line 35; rust/guard/shared/src/builder_queue.rs module doc (WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK)
+source: 451 T313's task line, specs/451-time-retro-and-efficiency/archive/tasks-done/005-T301-T344.md line 35; rust/guard/shared/queue/src/builder_queue.rs module doc (WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK)
 
 ## Q10
 kind: history

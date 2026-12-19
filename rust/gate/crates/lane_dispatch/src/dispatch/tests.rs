@@ -4,10 +4,10 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use l7r_shared::lane_wake::agent::lives;
-use l7r_shared::lane_wake::take_unread;
-use l7r_shared::tempdir::TempDir;
-use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::agent::lives;
+use l7r_lane::lane_wake::take_unread;
+use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{cache_flags, command, logged, moved, program, send, start, wake, PROGRAM, TEST};

@@ -131,7 +131,7 @@ fn ensure_clones_once_a_push_that_fails_says_why_and_the_lock_waits() {
 // together were twice FR-008's tenth of a second (feature 449 T167).
 #[test]
 fn an_empty_remote_is_cloned_onto_main_and_its_push_is_no_failure() {
-    let w = l7r_shared::tempdir::TempDir::new("archive-store-empty");
+    let w = l7r_base::tempdir::TempDir::new("archive-store-empty");
     let empty = w.path().join("empty.git");
     git(w.path(), &["init", "-q", "--bare", empty.to_str().unwrap()]);
     let mut fresh = Archive::new(
@@ -149,7 +149,7 @@ fn an_empty_remote_is_cloned_onto_main_and_its_push_is_no_failure() {
 
 #[test]
 fn a_remote_that_is_not_there_is_not_cloned() {
-    let w = l7r_shared::tempdir::TempDir::new("archive-store-nowhere");
+    let w = l7r_base::tempdir::TempDir::new("archive-store-nowhere");
     let mut store = Archive::new(w.path(), None);
     store.remote = w.path().join("nowhere.git").to_string_lossy().into_owned();
     let err = store.ensure().unwrap_err();
@@ -297,7 +297,7 @@ fn a_write_the_disk_refuses_is_an_os_error() {
 // under `<m>/.clones/`, went with that shape (476 T26).
 #[test]
 fn the_mirror_is_the_main_checkout() {
-    let held = l7r_shared::tempdir::TempDir::new("archive-mirror-of");
+    let held = l7r_base::tempdir::TempDir::new("archive-mirror-of");
     let top = std::fs::canonicalize(held.path()).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();

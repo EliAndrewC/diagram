@@ -18,7 +18,7 @@ fn land_by_hand(w: &World, shas: &[&str]) {
 
 // A line of the pool's log, appended.
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();
@@ -111,7 +111,7 @@ fn a_fix_up_owed_past_the_ceiling_with_no_commit_is_said_again_each_ceiling_and_
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let asked = of(&w, "fixup")[0]["utc"].as_str().unwrap().to_owned();
-    let t0 = l7r_shared::iso::parse(&asked).unwrap();
+    let t0 = l7r_base::iso::parse(&asked).unwrap();
     let unbuilt = |w: &World| -> Vec<Value> {
         let own = |x: &&Value| x["event"] == "owed" && x["why"] == "fixup-unbuilt";
         w.lane().iter().filter(own).cloned().collect()
@@ -147,7 +147,7 @@ fn a_fix_up_owed_past_the_ceiling_with_no_commit_is_said_again_each_ceiling_and_
     assert_eq!(unbuilt(&w).len(), 2);
     // a brief naming the repair restarts the clock: its builder is read as alive for the ceiling
     let brief = "2099-01-01T00:00:00Z";
-    let b0 = l7r_shared::iso::parse(brief).unwrap() - t0;
+    let b0 = l7r_base::iso::parse(brief).unwrap() - t0;
     briefed(&w, brief);
     assert_eq!(step(&at(b0 + 40.0 * 60.0)), Ok(false));
     assert_eq!(unbuilt(&w).len(), 2);

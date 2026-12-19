@@ -15,7 +15,7 @@
 use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_shared::tool::flock;
+use l7r_base::tool::flock;
 
 // The lock's file, in the git common directory (named for the retired `land-alone.sh`, which took it too).
 pub const LOCK: &str = "land-alone.lock";

@@ -5,7 +5,7 @@
 // five times with nothing refusing (T285, T298, T316, T308, each reaching the 300k cap; T315, "one job" that was seven crates and
 // eight levers, ended at 308k). `make builder-brief T= F= KIND=` sizes the brief FIRST, then takes the task's tree from the pool
 // (`builder_tree`, its refusals this command's) and prints the block for that kind, ready to paste at the head of a brief. Its first
-// line is the marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_shared::builder_brief`).
+// line is the marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane::builder_brief`).
 //
 // A BUNDLE - `T=a,b`, several tasks one builder builds in one tree - is briefed where `make builder-tree T=a,b` hands a tree out
 // for it (the coordinating session's ruling, 2026-11-26: T299 and T282 were built as one that day, and an escape on every bundle
@@ -15,11 +15,11 @@
 // REFUSED, each printing the command to run instead, BEFORE any tree is taken:
 // - `JOBS` past three (`JOBS_MAX`);
 // - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob: 451 T315);
-// - `KIND=fix` for a task whose line names a new mechanism (`l7r_shared::builder_brief::mechanism`, shared with the queue since 451 T313's round 3): two builders, `build-half` then `closing-half`.
+// - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane::builder_brief::mechanism`, shared with the queue since 451 T313's round 3): two builders, `build-half` then `closing-half`.
 //   `SIZING_OK="<reason>"` passes this one refusal alone, for a line that names a guard or a command it only repairs.
 // - a DEPARTURE FROM THE SCHEDULING POLICY (461 T82, US6, FR-011: "A brief or a Stop that departs from it is refused with the
 //   policy's own pick"): the work asked for ranks below the policy's pick by its class or its feature's form
-//   (`l7r_shared::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares), refused naming the pick, why
+//   (`l7r_queue::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares), refused naming the pick, why
 //   and its command; never a brief of a repair or fix-up the lane owes (`REPAIR=`, 461 T234), which ranks first of all. `SCHED_OK="<ground>"` - the pick cannot be worked yet for a reason the tool cannot see - passes it, said on
 //   stderr and logged on the brief's line of the pool's log (`sched_ok`), as the Makefile records the escape. A re-brief of tasks a
 //   tree already holds spends no free builder and is never one (a DECISION of T82). A PICK THAT WAITS is quieted by a queue line,
@@ -49,15 +49,15 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_brief::{
+use l7r_lane::builder_brief::{
     measurement, mechanism, oversize, Marker, Oversize, AGENT, JOBS_MAX, KINDS, MEASURES_MAX,
 };
-use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::policy::unpromoted;
-use l7r_shared::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
-use l7r_shared::speckit::{marks, tasks};
-use l7r_shared::tiers::Reuse;
+use l7r_lane::tiers::Reuse;
+use l7r_queue::builder_queue::policy::unpromoted;
+use l7r_queue::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
+use l7r_records::speckit::{marks, tasks};
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -162,7 +162,7 @@ fn logged(
     line["reuse"] = json!(reuse.word());
     // 477 T309: the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so a later
     // switch is never applied to this task; a line before T309 has none and reads as develop-to-main
-    line["tier"] = json!(l7r_shared::tiers::review_tier_at(tree).word());
+    line["tier"] = json!(l7r_lane::tiers::review_tier_at(tree).word());
     builder_tree::log_in(common, &line);
 }
 
@@ -373,7 +373,7 @@ fn block(
     };
     // THE REVIEW TIER (461 T173, FR-012 as amended 2026-11-28): past the builder's, a builder edits, runs the first tier and commits
     // with a Decisions list - no plan section, `make decide` or plan review, the tier's batched review reading the list instead
-    let tier = l7r_shared::tiers::review_tier_at(tree);
+    let tier = l7r_lane::tiers::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
         format!(
@@ -820,7 +820,7 @@ pub(crate) fn hinted(
         .find_map(|(t, line)| mechanism(line, &known).map(|what| (*t, what)));
     // a repair is briefed as the lane filed it: its task's line already built once, so no split is owed
     if let Some((task, what)) = named.filter(|_| a.kind == "fix" && repair.is_none()) {
-        if !l7r_shared::escape::enough(sizing_ok) {
+        if !l7r_base::escape::enough(sizing_ok) {
             return refused(format!(
                 "builder-brief: refused - {task}'s line names a new mechanism ({what}), which is TWO builders from the start (three of three such tasks briefed as one reached the cap, 2026-11-26):\n  {}   (builds and tests, ends at a handoff)\n  {}   (after it reports: the owed tests, the plan section, the review)\nIf the line only names a mechanism this task repairs: SIZING_OK=\"<reason, two words or more>\"\n",
                 command(&a, &key, "build-half"),
@@ -859,7 +859,7 @@ pub(crate) fn hinted(
     let reuse = if repair.is_some() {
         Reuse::Fresh
     } else {
-        l7r_shared::tiers::builder_reuse_at(&tree)
+        l7r_lane::tiers::builder_reuse_at(&tree)
     };
     logged(
         &a,

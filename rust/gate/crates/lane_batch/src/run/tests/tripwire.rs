@@ -186,7 +186,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
 
-// 463 T050, RED FIRST: in the develop branch layout (the registry names the coordinator's tree, `l7r_shared::layout`) the ruling
+// 463 T050, RED FIRST: in the develop branch layout (the registry names the coordinator's tree, `l7r_base::layout`) the ruling
 // `make arbiter-ruled` records in the coordinator's tree is the one read and its repair filed - not a `specs/` beside the common
 // directory, which in that layout is the main checkout's; and the lane's tree is still brought and a hand-in landed from there.
 #[test]

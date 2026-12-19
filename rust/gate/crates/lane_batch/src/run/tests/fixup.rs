@@ -720,13 +720,13 @@ fn at_fixup_partial_a_fix_up_s_attempt_keeps_every_check_its_commit_does_not_rea
         "a.txt - lines no test reaches: 3\n",
     );
     telling(&w);
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "468 T203's test",
         who: "test",
         utc: "2026-12-05T18:30:00Z",
     };
-    let knob = l7r_shared::tiers::LAND_TIER_CHECKS;
-    l7r_shared::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
+    let knob = l7r_lane::tiers::LAND_TIER_CHECKS;
+    l7r_lane::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
     w.hand_in("461", "T01", "a.txt", "a\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
@@ -747,11 +747,11 @@ fn at_lane_dispatch_runner_the_fix_up_s_builder_is_started_by_the_runner_and_its
     let w = gapped("lane-fixup-runner", BOTH);
     w.hand_in("461", "T01", "a.txt", "a\n");
     w.hand_in("461", "T02", "b.txt", "b\n");
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &w.clone,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T87's test",
             who: "test",
             utc: "2026-12-03T12:00:00Z",
@@ -803,12 +803,12 @@ fn at_lane_dispatch_runner_the_fix_up_s_builder_is_started_by_the_runner_and_its
         ran.trim(),
         "ran: make builder-brief T=T01,T02 F=461 KIND=fixup REPAIR=r1"
     );
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
     let out = lines[4]["agent_log"].as_str().unwrap().to_owned();
     let want = format!("builder lane-1 in {}", pool.display());
     // `poll::until`: every line covered whatever the timing (477 T679)
     let ms = std::time::Duration::from_millis;
-    let _ = l7r_shared::poll::until(ms(5_000), ms(20), || {
+    let _ = l7r_base::poll::until(ms(5_000), ms(20), || {
         std::fs::read_to_string(&out).is_ok_and(|t| t.contains(&want))
     });
     assert!(std::fs::read_to_string(&out).unwrap().contains(&want));

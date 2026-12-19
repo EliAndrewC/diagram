@@ -40,7 +40,7 @@ pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
             &c,
         ],
     );
-    let log = root.join(".git").join(l7r_shared::names::POOL_LOG);
+    let log = root.join(".git").join(l7r_base::names::POOL_LOG);
     let before = std::fs::read_to_string(&log).unwrap_or_default();
     let line = json!({"utc": "2026-12-05T16:00:00Z", "event": "done", "detail": feature_task, "commit": c, "handed_in": true});
     std::fs::write(&log, format!("{before}{line}\n")).unwrap();

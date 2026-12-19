@@ -3,7 +3,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_shared::context::CAP_TOKENS;
+use l7r_lane::context::CAP_TOKENS;
 
 use super::super::super::events::fixed;
 use super::{AgentNow, Block, PageNow, View};
@@ -20,7 +20,7 @@ pub fn hms(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "seconds since the epoch, after it"
     )]
-    let (_, _, _, h, mi, s) = l7r_shared::log::civil(t.max(0.0) as u64);
+    let (_, _, _, h, mi, s) = l7r_base::log::civil(t.max(0.0) as u64);
     format!("{h:02}:{mi:02}:{s:02}")
 }
 

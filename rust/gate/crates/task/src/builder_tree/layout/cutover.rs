@@ -27,7 +27,7 @@
 // 5. THE REGISTRY of the main checkout naming the new trees with `coordinator`, `lane` and `check` reserved (`.worktrees/
 //    coordinator`, `land`, `check`): written after the state and the coordinator's tree, since this entry switches the resolver
 //    (463 T122).
-// 6. THE OLD CLONE MARKED parked-pending: [`l7r_shared::layout::PARKED_PENDING`] in its common directory, which 463 T121 reads.
+// 6. THE OLD CLONE MARKED parked-pending: [`l7r_base::layout::PARKED_PENDING`] in its common directory, which 463 T121 reads.
 // 7. ONE `layout` line on the lane's log - the moved one, the checkout's.
 //
 // A step that fails stops the move there: what was done is said, the `layout` line names it, and the reply names T119's restore
@@ -36,11 +36,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
+use l7r_base::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::ledger_passes::SETTLED;
-use l7r_shared::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
-use l7r_shared::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
-use l7r_shared::{lane_hold, lane_log};
+use l7r_lane::lane_hold;
+use l7r_lane::lane_log;
 use serde_json::{json, Map, Value};
 
 use super::super::{lock, refused, Env, Pool};
@@ -235,8 +236,8 @@ fn pages_clone(w: &World) -> Option<PathBuf> {
 
 // Whether the correctness tier's runner holds its lock: the file opened (never made) and the lock not to be had at once.
 fn tier_running(common: &Path) -> bool {
-    let path = common.join(l7r_shared::names::LANE_DIR).join(TIER_LOCK);
-    std::fs::File::open(path).is_ok_and(|f| !l7r_shared::tool::flock(&f, "-n"))
+    let path = common.join(l7r_base::names::LANE_DIR).join(TIER_LOCK);
+    std::fs::File::open(path).is_ok_and(|f| !l7r_base::tool::flock(&f, "-n"))
 }
 
 // EVERY PRECONDITION of the cutover, in order (the module's doc).
@@ -282,7 +283,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
 fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     let mut out = Vec::new();
     // the lane's log is read where it stands: the clone's, or - a move stopped after carrying it - the checkout's
-    let lane = if w.common.join(l7r_shared::names::LANE_DIR).exists() {
+    let lane = if w.common.join(l7r_base::names::LANE_DIR).exists() {
         w.common.clone()
     } else {
         cut.dest.clone()
@@ -503,7 +504,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
 fn summed(body: &[u8]) -> (usize, String) {
     (
         body.split(|b| *b == b'\n').count() - 1,
-        l7r_shared::sha256::hex(body),
+        l7r_base::sha256::hex(body),
     )
 }
 

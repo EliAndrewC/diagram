@@ -16,7 +16,7 @@
 //   for the same taking, and its builders found nothing to hand in or close, four times.
 // - NONE OPEN, NO SUCH REPAIR: ONE `integrate` entry `why` `main` is filed, its ends D and main and its units the files `git merge-tree` finds in
 //   conflict, as the lane's own `red::unmerged` files one, but `closes` `develop`
-//   (`l7r_shared::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main, not once
+//   (`l7r_queue::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main, not once
 //   `staging` holds both ends, which is how r489 closed with `develop` unmoved. ONE `owed` line [`OWED`] names it. Filed once a
 //   (D, main) by its batch [`key`]: an entry of that key answered while the decline still stands is never filed again (the round
 //   arbiter's ruling on `ask:take-main-stall-1a64a0691d`: no third re-file - the session asks the arbiter why it closed).
@@ -30,7 +30,7 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::{self, short};
-use l7r_shared::builder_queue::repairs::{open, staged::CLOSES_ON_DEVELOP, Repair, RUNNER_OWNS};
+use l7r_queue::builder_queue::repairs::{open, staged::CLOSES_ON_DEVELOP, Repair, RUNNER_OWNS};
 use serde_json::{json, Value};
 
 use super::{git, Lane};
@@ -74,11 +74,11 @@ fn spell(
     (d, main): (&str, &str),
     stood: f64,
 ) -> Result<(), String> {
-    let trees: Vec<_> = l7r_shared::builder_pool::read(l.common)
+    let trees: Vec<_> = l7r_base::builder_pool::read(l.common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
-    let offer = l7r_shared::builder_queue::repairs::offer(l.common, &trees);
+    let offer = l7r_queue::builder_queue::repairs::offer(l.common, &trees);
     let held = |id: &str| {
         offer
             .passed
@@ -200,7 +200,7 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
     let entry = repairs::Entry {
         feature: String::new(),
         tasks: Vec::new(),
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch,
         why: "main".to_owned(),

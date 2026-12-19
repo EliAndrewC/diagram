@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_shared::builder_pool::{self, Tree};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
 use super::{idle, Seen};

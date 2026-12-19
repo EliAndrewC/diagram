@@ -33,9 +33,9 @@ sources:
 - rust/guard/src/guards/pool_idle_hooks/autostart.rs
 - rust/guard/src/guards/escalation_hooks/owed.rs
 - rust/guard/src/guards/no_poll_hooks/waiter.rs
-- rust/guard/shared/src/wait_for.rs
-- rust/guard/shared/src/owed_due.rs
-- rust/guard/shared/src/lane_wake.rs
+- rust/guard/shared/lane/src/wait_for.rs
+- rust/guard/shared/lane/src/owed_due.rs
+- rust/guard/shared/lane/src/lane_wake.rs
 - rust/gate/crates/lane/src/watchdog.rs
 - rust/gate/crates/lane/src/wake.rs
 - rust/gate/crates/lane/src/wake/step.rs
@@ -70,7 +70,7 @@ source: rust/guard/src/guards/pool_idle_hooks/again.rs line 51 (.or_else(watched
 kind: scenario
 question: The session owes "brief 483 T38 once its line reaches develop" and runs `make owe NOTE="..." WHEN="on-develop:483 T38"` in the foreground, but develop already holds T38's line. What happens?
 answer: The no-poll guard rewrites the call to run in the background (run_in_background) and tells the session a notice will wake it when the condition holds, at once if it already does; it is not refused. make owe records the item and starts the conditional waiter, which reads the condition first and, since it already holds, exits at once - waking the session so it is not fooled by an event that came before the wait started. Not required: a WHEN= that opens with a condition form but is malformed, or that git cannot read, is refused with nothing written.
-source: rust/guard/src/guards/no_poll_hooks/waiter.rs line 42 (wait-for, or owe with a conditional WHEN=) and line 47 (rewritten to the background); rust/guard/shared/src/wait_for.rs lines 319-325 (holds read before the loop: at_once); rust/guard/src/guards/escalation_hooks/owed.rs line 483 (WHEN= parsed as a condition); 477 T397 (specs/477-lane-builder-followups/archive/tasks-done/183-T397-T397.md; the GM, 2026-12-12, RN-188)
+source: rust/guard/src/guards/no_poll_hooks/waiter.rs line 42 (wait-for, or owe with a conditional WHEN=) and line 47 (rewritten to the background); rust/guard/shared/lane/src/wait_for.rs lines 319-325 (holds read before the loop: at_once); rust/guard/src/guards/escalation_hooks/owed.rs line 483 (WHEN= parsed as a condition); 477 T397 (specs/477-lane-builder-followups/archive/tasks-done/183-T397-T397.md; the GM, 2026-12-12, RN-188)
 
 ## Q6
 kind: history

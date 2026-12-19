@@ -24,7 +24,7 @@
 // - a path a failing test's MESSAGE names - the lines after its `panicked at` line, to the first blank or `note:` line - one unit
 //   a path, `<path> named by <test file> test` (468 T48): a repo-wide check (`file_scale`, `regex_scans`) lives in one crate and
 //   names the file it found wrong anywhere, so its crate's `test` unit named the change touching that crate and not the one that
-//   broke the named file - check-558 (`file_scale` naming `rust/guard/shared/src/tree.rs` at 1005 lines) and check-560
+//   broke the named file - check-558 (`file_scale` naming `rust/guard/shared/records/src/tree.rs` at 1005 lines) and check-560
 //   (`regex_scans` naming `rust/guard/src/suite_tools/deps/own/readers.rs:94`) both ejected 463 T043, whose one link was
 //   `rust/gate/crates/checks` (`l7r-lane/attempts/check-558.log`, `check-560.log`, 2026-12-01). Where a change's delta holds the
 //   path, it stands in for the test's crate's `test` unit as a failing test's file does; one no change holds is dropped. A path is
@@ -66,7 +66,7 @@
 // unplaced, the literal reading of "a crate by its directory", which the halving then places); a file's, every change whose delta
 // holds that path; a suite's, by its own file - the
 // guard's script of that name anywhere, `tests/hooks/test-<stem>.sh` and its shards - and its guard's sources
-// (`rust/guard/src/guards/<snake>*` and the shared crate's `rust/guard/shared/src/guards/<snake>*`, the stem's dashes as
+// (`rust/guard/src/guards/<snake>*` and the shared crates' `rust/guard/shared/{hooks,queue}/src/guards/<snake>*`, the stem's dashes as
 // underscores); a row's, by a path of the delta the row's text names, or by the tasks the row opens with (`T13, T14: ...`, the first
 // pass's own form for a task's refusal) - but where a change of the batch holds a file the row names as a failing line
 // (`<path>:<line>`), by those files alone (477 T194: lane-328's push-checks row named `eject_revert.rs:622`, a line only 477 T187
@@ -612,7 +612,8 @@ fn touches(red: &Red, change: &Change, batch: &[Change]) -> bool {
             let snake = stem.replace('-', "_");
             let sources = [
                 format!("rust/guard/src/guards/{snake}"),
-                format!("rust/guard/shared/src/guards/{snake}"),
+                format!("rust/guard/shared/hooks/src/guards/{snake}"),
+                format!("rust/guard/shared/queue/src/guards/{snake}"),
             ];
             change.files.iter().any(|f| {
                 Path::new(f)

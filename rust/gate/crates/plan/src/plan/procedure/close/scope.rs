@@ -1,5 +1,5 @@
 // THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
-// commits - the own commits of every hand-in ref (`l7r_shared::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
+// commits - the own commits of every hand-in ref (`l7r_lane::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
 // settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
 // `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
 // path nor a comment-only change of a file the task may touch.
@@ -10,7 +10,7 @@
 // `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row, and the rest a filing writes (485 T15): the
 // roll-over's `plan/` and `tasks/` parts, the archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts - and the process
 // claims triage's records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
-// names the index, the blocks file beside it this task's reading), the list `l7r_shared::procedure::conversion_records` holds for
+// names the index, the blocks file beside it this task's reading), the list `l7r_records::procedure::conversion_records` holds for
 // the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
 // path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
 //
@@ -40,8 +40,8 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_core::ident_scope::{self, cites};
-use l7r_shared::builder_queue;
-use l7r_shared::ledger::{self, folder};
+use l7r_queue::builder_queue;
+use l7r_records::ledger::{self, folder};
 
 use super::super::HAND_IN_MARK;
 
@@ -49,7 +49,7 @@ use super::super::HAND_IN_MARK;
 // reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.
 fn session_record(path: &str) -> bool {
     path.starts_with("specs/")
-        || path.starts_with(&format!("{}/", l7r_shared::pool_hold::reviewer::DIR))
+        || path.starts_with(&format!("{}/", l7r_lane::pool_hold::reviewer::DIR))
 }
 
 // What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=` with the files
@@ -62,11 +62,11 @@ pub(super) struct Scope<'a> {
 
 impl Scope<'_> {
     // Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes - the one list the
-    // opening check reads too, `l7r_shared::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
+    // opening check reads too, `l7r_records::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || path == format!("specs/{}/{}", self.feature, l7r_shared::names::QUEUE_FILE)
-            || l7r_shared::procedure::is_conversion_record(self.feature, path)
+            || path == format!("specs/{}/{}", self.feature, l7r_base::names::QUEUE_FILE)
+            || l7r_records::procedure::is_conversion_record(self.feature, path)
     }
 
     // Whether `path` is one the queue entry declares: the path itself or under a declared directory.
@@ -327,7 +327,7 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
             root.display()
         )
     })
-    .and_then(|tips| l7r_shared::task_refs::read(root).map(|refs| (tips, refs)))
+    .and_then(|tips| l7r_lane::task_refs::read(root).map(|refs| (tips, refs)))
     .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
     let mut commits: Vec<(String, bool)> = Vec::new();
@@ -380,8 +380,7 @@ pub(super) fn waived_refusals(
     if commits.is_empty() {
         return (vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
     }
-    let queue =
-        std::fs::read_to_string(dir.join(l7r_shared::names::QUEUE_FILE)).unwrap_or_default();
+    let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
     let declared: Vec<String> = builder_queue::parse(&queue)
         .unwrap_or_default()
         .into_iter()

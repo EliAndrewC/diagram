@@ -16,12 +16,12 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::{executing_backticks, strip_heredocs};
-use crate::shared::state::field;
-use crate::shared::tool::ask_within;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::{executing_backticks, strip_heredocs};
+use l7r_base::state::field;
+use l7r_base::tool::ask_within;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -38,7 +38,7 @@ const PARSE_LIMIT: Duration = Duration::from_secs(10);
 const MESSAGE_FILE_BYTES: u64 = 200_000;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -189,10 +189,10 @@ fn is_git_commit(seg: &[Word]) -> bool {
         .collect();
     // git by its name behind any wrapper, and its subcommand past git's own options with their values (451 T453: `nice git commit`
     // and `git -C <dir> commit`, the project's form for every git call, were no commit, their `-m` messages never judged)
-    let head = &words[crate::shared::spelled::command_at(&words)..];
+    let head = &words[l7r_base::spelled::command_at(&words)..];
     if !head
         .first()
-        .is_some_and(|w| crate::shared::spelled::names(w, "git"))
+        .is_some_and(|w| l7r_base::spelled::names(w, "git"))
     {
         return false;
     }

@@ -5,7 +5,7 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs;
+use l7r_queue::builder_queue::repairs;
 
 use super::super::land_for;
 use super::Asked;

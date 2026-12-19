@@ -5,7 +5,7 @@
 //
 // - THE TIER RED ([`TIER_RED`]): a `run` of the correctness tier ended red and, since, no `moved` line of the tier (develop took a
 //   snapshot) and no `owed` line of the tier naming a `change` (an eject) or a `repair` (one filed), for [`TIER_RED_S`];
-// - A HAND-IN WAITED ([`HAND_IN`]): the oldest hand-in waiting on the lane (`l7r_shared::lane_wake::Reading::waiting`, not on
+// - A HAND-IN WAITED ([`HAND_IN`]): the oldest hand-in waiting on the lane (`l7r_lane::lane_wake::Reading::waiting`, not on
 //   `develop` - 477 T744: work need only reach it, `origin/main` before) handed in [`HAND_IN_S`] ago or more;
 // - THE QUEUE UNMOVED ([`QUEUED`], the GM 2026-12-16 ~13:1xZ: "will that detect things like 'validation: 13 queued' with nothing
 //   happening?"): hand-ins waiting, no batch open, and the lane's work kept from `develop` [`QUEUED_S`] by the heartbeat's own
@@ -19,7 +19,7 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_log::HandIn;
+use l7r_lane::lane_log::HandIn;
 use serde_json::{json, Value};
 
 use super::Finding;
@@ -127,7 +127,7 @@ pub fn tier_red(tier: &[Value]) -> Option<Red> {
         }
         red = l["utc"]
             .as_str()
-            .and_then(l7r_shared::iso::parse)
+            .and_then(l7r_base::iso::parse)
             .map(|since| Red {
                 since,
                 id: l["id"].as_str().unwrap_or("?").to_owned(),
@@ -223,7 +223,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
     let oldest = lane
         .waiting
         .iter()
-        .filter_map(|h| Some((l7r_shared::iso::parse(&h.at)?, h)))
+        .filter_map(|h| Some((l7r_base::iso::parse(&h.at)?, h)))
         .min_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((at, h)) = oldest {
         let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -283,7 +283,7 @@ pub fn memory(pool: &[Value], now: f64) -> Option<String> {
         .rev()
         .filter(|l| l["event"] == "memory-refused")
         .find_map(|l| {
-            let at = l7r_shared::iso::parse(l["utc"].as_str()?)?;
+            let at = l7r_base::iso::parse(l["utc"].as_str()?)?;
             (now - at < MEMORY_S).then(|| {
                 let m = &l["mem_use"];
                 format!(
@@ -301,8 +301,8 @@ pub fn memory(pool: &[Value], now: f64) -> Option<String> {
 // batch is open, the heartbeat's stall at that ceiling, the open repairs and a recent memory refusal.
 #[must_use]
 pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
-    use l7r_shared::lane_wake::heartbeat;
-    let r = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
+    use l7r_lane::lane_wake::heartbeat;
+    let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let tier = crate::tier::lines(common);
     let waiting = r
         .waiting()
@@ -316,10 +316,10 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         tier,
         waiting,
         // 489 T08: a batch parked under validation off hides no queue - the heartbeat's stall names the switch
-        batch_open: !l7r_shared::validation::off(common)
-            && r.batches().iter().any(l7r_shared::lane_log::Batch::open),
+        batch_open: !l7r_lane::validation::off(common)
+            && r.batches().iter().any(l7r_lane::lane_log::Batch::open),
         unmoved,
-        repairs: l7r_shared::builder_queue::repairs::open(common)
+        repairs: l7r_queue::builder_queue::repairs::open(common)
             .into_iter()
             .map(|x| x.id)
             .collect(),

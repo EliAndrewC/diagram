@@ -41,7 +41,9 @@ l7r_gate_rustc = { path = "crates/rustc" }
 l7r_gate_task = { path = "crates/task" }
 l7r_gate_tree = { path = "crates/tree" }
 l7r_gate_trials = { path = "crates/trials" }
-l7r_shared = { path = "../guard/shared" }
+l7r_base = { path = "../guard/shared/base" }
+l7r_records = { path = "../guard/shared/records" }
+l7r_lane = { path = "../guard/shared/lane" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

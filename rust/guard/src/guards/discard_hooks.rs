@@ -12,13 +12,13 @@ use std::path::Path;
 use std::time::Duration;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-pub(crate) use crate::shared::shape::shlex;
-use crate::shared::spelled::names;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_within};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+pub(crate) use l7r_base::shape::shlex;
+use l7r_base::spelled::names;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_within};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -253,7 +253,7 @@ pub(crate) fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
     let each: Vec<String> = trees
         .iter()
         .map(|(tree, files)| {
-            let listed = crate::shared::listed::capped(
+            let listed = l7r_base::listed::capped(
                 &files.iter().map(|p| format!("  {p}")).collect::<Vec<_>>(),
                 "  ",
                 &format!("git -C {tree} status --short"),
@@ -274,7 +274,7 @@ To discard instead: put DISCARD_OK=\"<why, two words or more>\" in the command."
 // every modified file of the tree) - and the two ways on.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal(found: &[String]) -> String {
-    let listed = crate::shared::listed::capped(
+    let listed = l7r_base::listed::capped(
         &found.iter().map(|p| format!("  {p}")).collect::<Vec<_>>(),
         "  ",
         "git status --short",

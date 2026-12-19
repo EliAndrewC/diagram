@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::sha256;
+use l7r_base::sha256;
 
 use super::stood::{keep_line, kept_lines, line_of, now};
 use super::{

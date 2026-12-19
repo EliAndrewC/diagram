@@ -83,7 +83,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         vec!["T10".to_owned()],
         part.to_string(),
     )];
-    l7r_shared::speckit::archive::add_review(d, cut).unwrap();
+    l7r_records::speckit::archive::add_review(d, cut).unwrap();
     std::fs::write(
         d.join("plan-review.json"),
         "{\"blocks\": {}, \"tasks\": {}}",

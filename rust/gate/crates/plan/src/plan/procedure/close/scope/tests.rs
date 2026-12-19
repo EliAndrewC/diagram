@@ -94,7 +94,7 @@ fn the_scope_by_path_comment_lines_and_citation() {
     assert!(check("stray\n").is_empty());
 }
 
-// 485 T14: the close-out takes by path the one list the opening check reads (`l7r_shared::procedure::conversion_records`), and
+// 485 T14: the close-out takes by path the one list the opening check reads (`l7r_records::procedure::conversion_records`), and
 // another feature's records stay out.
 #[test]
 fn the_records_in_scope_by_path_are_the_shared_list() {
@@ -103,10 +103,10 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
         feature: "485-f",
         declared: &[],
     };
-    for r in l7r_shared::procedure::conversion_records("485-f") {
+    for r in l7r_records::procedure::conversion_records("485-f") {
         assert!(scope.by_path(&r), "{r}");
     }
-    for r in l7r_shared::procedure::conversion_records("999-g") {
+    for r in l7r_records::procedure::conversion_records("999-g") {
         assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
     }
 }
@@ -195,7 +195,7 @@ fn the_hand_in_diff_read_from_its_refs() {
     assert!(ok, "{got:?}");
     // declared in the queue entry, d.rs is in scope, and its code change is refused as more than comment lines
     std::fs::write(
-        dir.join(l7r_shared::names::QUEUE_FILE),
+        dir.join(l7r_base::names::QUEUE_FILE),
         "T06 fix crates=- files=docs/process/X_Y,rust/d.rs\n",
     )
     .unwrap();
@@ -232,7 +232,7 @@ fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     let none = refusals(&root, &dir, "T06", "X_Y");
     assert!(none[0].starts_with("no commit carries 375-T06"), "{none:?}");
     std::fs::write(
-        dir.join(l7r_shared::names::QUEUE_FILE),
+        dir.join(l7r_base::names::QUEUE_FILE),
         "T06 fix crates=- files=docs/process/X_Y\n",
     )
     .unwrap();
@@ -623,7 +623,7 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
     let dir = feature_at(&root, None, None, "375-x");
     let ledger = "docs/records/review-ledger/2026-12-38.md";
     let fresh = "docs/records/review-ledger/2026-12-39.md";
-    let head = |n| l7r_shared::ledger::folder::head("2026-12", n);
+    let head = |n| l7r_records::ledger::folder::head("2026-12", n);
     let (a, b) = (ledger_row("T85"), ledger_row("T86"));
     let one = format!("{}{a}\n", head(38));
     let two = format!("{one}{b}\n");

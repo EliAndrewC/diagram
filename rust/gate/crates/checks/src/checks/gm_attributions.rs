@@ -55,7 +55,7 @@ const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
 const FIX: &str = "name the record that holds his words - specs/<NNN-slug>/request.md, docs/gm-rulings.md, specs/<NNN-slug>/gm-review.jsonl (a make gm-reviewed row) or a dated specs/<NNN-slug>/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The words that name a ruling of the GM's: the four of the task ("the GM's ruling|catch|word|decision", singular or plural), "the
@@ -120,7 +120,7 @@ fn found(root: &Path, file: &str, line: usize, kind: &'static str, text: &str) -
         line,
         kind,
         says,
-        key: l7r_shared::sha256::hex(flat.as_bytes())[..16].to_owned(),
+        key: l7r_base::sha256::hex(flat.as_bytes())[..16].to_owned(),
         excerpt: flat.chars().take(120).collect(),
         missing,
     })

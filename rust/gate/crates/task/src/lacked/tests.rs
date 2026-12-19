@@ -1,8 +1,8 @@
 // The content count's own cases (477 T215): a root commit, a commit the clone undid, a merge of staging, the git call that fails,
 // and the split of `git diff-tree --stdin`'s output.
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, repo, scratch};
-use l7r_shared::tempdir::TempDir;
 
 use super::{diffs, lacked, lacking, must, split, STAGING};
 

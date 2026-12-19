@@ -26,7 +26,7 @@ fn removed_on_develop(w: &World, task: &str, file: &str) -> String {
         &w.clone,
         &["update-ref", &format!("refs/l7r/done/461-{task}"), &amended],
     );
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, text.replace(&sha, &amended)).unwrap();
     amended

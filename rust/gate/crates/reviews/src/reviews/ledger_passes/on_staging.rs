@@ -22,14 +22,14 @@ pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     if owed.is_empty() {
         return Ok(owed);
     }
-    let dir = l7r_shared::ledger::folder::DIR;
+    let dir = l7r_records::ledger::folder::DIR;
     let names = git(
         repo,
         &["ls-tree", "--name-only", STAGING, &format!("{dir}/")],
     );
     let text: String = names
         .lines()
-        .filter(|f| l7r_shared::ledger::folder::is_ledger(f))
+        .filter(|f| l7r_records::ledger::folder::is_ledger(f))
         .map(|f| git(repo, &["show", &format!("{STAGING}:{f}")]))
         .collect::<Vec<_>>()
         .join("\n");

@@ -16,7 +16,9 @@ reads = ["tests/tooling/fixtures/brief_load/"]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_reviews = { path = "../reviews" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 
 [dev-dependencies]

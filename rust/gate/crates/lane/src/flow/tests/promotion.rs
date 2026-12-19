@@ -33,13 +33,13 @@ fn the_promotion_adds_no_change_of_its_own_and_develop_holds_the_hand_in_s_tick(
 #[test]
 fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_staging_further_on() {
     let w = World::new("flow-promotion-filings");
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the flow test files onto develop at once",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
     let file = |id: &str| {

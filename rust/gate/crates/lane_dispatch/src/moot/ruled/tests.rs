@@ -4,10 +4,10 @@
 
 use std::path::PathBuf;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-use l7r_shared::builder_queue::repairs::open;
-use l7r_shared::lane_log::{lines_of, mooted};
-use l7r_shared::tempdir::TempDir;
+use l7r_lane::lane_log::{lines_of, mooted};
+use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 const REASON: &str = "carried in substance by 477 T520/T521's repair()";
@@ -67,7 +67,7 @@ fn row(trigger: &str, ruling: &str, what: &str) -> Value {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
     }
 
     fn cli(&self, vars: &[(&str, &str)]) -> l7r_gate_core::Reply {
@@ -208,7 +208,7 @@ fn its_handed_tasks_are_named_and_an_unwritable_log_refuses() {
         .contains("make tick now takes its tasks: 477 T520");
     assert!(ticks, "{said:?}");
     let v = world("moot-ruled-unwritable", &[row(TRIGGER, "continue", WHAT)]);
-    let log = v.common.join(l7r_shared::names::POOL_LOG);
+    let log = v.common.join(l7r_base::names::POOL_LOG);
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir(&log).unwrap();
     let refused = v.cli(&[("R", "r521"), ("REASON", REASON), ("RULING", TRIGGER)]);

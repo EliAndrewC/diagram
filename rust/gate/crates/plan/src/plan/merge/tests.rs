@@ -231,7 +231,7 @@ fn held(plan: &str) -> Value {
 // Ours (the clone): CLEAR on the filled block and on T05's filled section; theirs (a pool tree): a same-day verdict on the stub's,
 // for both - the order of T310's carry, cec429b447.
 fn tonight() -> (Value, Value, Value) {
-    let digest = |s: &str| l7r_shared::sha256::hex(s.as_bytes());
+    let digest = |s: &str| l7r_base::sha256::hex(s.as_bytes());
     let section = |block: &str| plan(block).trim_start_matches("# Plan\n\n").to_owned();
     let (mut ours, mut theirs) = (base(), base());
     ours["blocks"][KEY] = entry(&digest(FILLED), "CLEAR", "2026-11-27");

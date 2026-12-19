@@ -149,13 +149,13 @@ fn names(chars: &[char], sources: &[&str], found: &mut Vec<String>) -> Vec<Strin
                 .filter(|c| !c.is_whitespace())
                 .collect();
             let shared = path
-                .strip_prefix("l7r_shared::")
+                .strip_prefix("l7r_base::")
                 .map(|m| word(&m.chars().collect::<Vec<_>>(), 0));
             let ok = ["std::", "core::", "alloc::"]
                 .iter()
                 .any(|r| path.starts_with(r))
                 || shared.is_some_and(|m| {
-                    sources.contains(&format!("rust/guard/shared/src/{m}.rs").as_str())
+                    sources.contains(&format!("rust/guard/shared/base/src/{m}.rs").as_str())
                 });
             if !ok {
                 found.push(format!("use {path}"));
@@ -205,8 +205,8 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
         let next = next_at(&chars, i + w.len()).map(|(_, c)| c);
         let colons = rest == "::" && !(i >= 2 && chars[i - 2..i] == [':', ':']);
         let module = || word(&chars, i + w.len() + 2);
-        let shared = w == "l7r_shared"
-            && sources.contains(&format!("rust/guard/shared/src/{}.rs", module()).as_str());
+        let shared = w == "l7r_base"
+            && sources.contains(&format!("rust/guard/shared/base/src/{}.rs", module()).as_str());
         if colons && !(ROOTS.contains(&w.as_str()) || known.contains(&w) || shared) {
             found.push(format!("the path {w}::"));
         }
@@ -271,9 +271,9 @@ fn the_views_reach_nothing_outside_their_hashed_sources() {
 // Each rule fires on a file that breaks it, and on nothing in one that keeps it.
 #[test]
 fn each_reach_rule_fires_on_a_file_that_breaks_it() {
-    let names = ["a/code.rs", "rust/guard/shared/src/sha256.rs"];
+    let names = ["a/code.rs", "rust/guard/shared/base/src/sha256.rs"];
     let at = "a/code.rs";
-    let clean = "use std::fmt::Write as _;\nuse l7r_shared::sha256;\n#[derive(Clone, Debug)]\nstruct V { a: u8 }\nconst S: &str = include_str!(\"code.rs\");\nmacro_rules! m { () => {} }\nfn f(x: &str) -> String { m!(); let c = '\"'; format!(\"{x}{c}\") + &sha256::hex(b\"\") + &String::new() + &V::g() }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
+    let clean = "use std::fmt::Write as _;\nuse l7r_base::sha256;\n#[derive(Clone, Debug)]\nstruct V { a: u8 }\nconst S: &str = include_str!(\"code.rs\");\nmacro_rules! m { () => {} }\nfn f(x: &str) -> String { m!(); let c = '\"'; format!(\"{x}{c}\") + &sha256::hex(b\"\") + &String::new() + &V::g() }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
     assert_eq!(reach(at, clean, &names), Vec::<String>::new());
     // a cfg on the architecture alone picks between the file's own code
     let arch = "#[cfg(target_arch = \"x86_64\")]\nfn f() {}\n#[cfg(not( target_arch = \"x86_64\" ))]\nfn f() {}\n";
@@ -282,7 +282,7 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f() { super::g() }", "the path super::"),
         ("fn f() { crate::g() }", "the path crate::"),
         ("use super::g;", "use super::g"),
-        ("use l7r_shared::regex;", "use l7r_shared::regex"),
+        ("use l7r_base::regex;", "use l7r_base::regex"),
         ("use fancy_regex::Regex;", "use fancy_regex::Regex"),
         (
             "fn f() { fancy_regex::escape(\"\") }",
@@ -320,8 +320,8 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f(g: fn(u8) -> u8) {}", "fn, code handed in"),
         ("fn f<T>(t: T) {}", "the generic fn f"),
         (
-            "use l7r_shared::sha256;\nfn f() { l7r_shared::regex::build(\"\") }",
-            "the path l7r_shared::",
+            "use l7r_base::sha256;\nfn f() { l7r_base::regex::build(\"\") }",
+            "the path l7r_base::",
         ),
         (
             "fn f() { ::fancy_regex::escape(\"\") }",

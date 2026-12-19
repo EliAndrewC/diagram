@@ -16,8 +16,8 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::plan_text::{blocks, task_sections};
-use l7r_shared::sha256;
+use l7r_base::plan_text::{blocks, task_sections};
+use l7r_base::sha256;
 
 // The files a digest is computed from, compiled in, by their paths from the tree's root.
 pub(crate) const SOURCES: [(&str, &str); 5] = [
@@ -26,16 +26,16 @@ pub(crate) const SOURCES: [(&str, &str); 5] = [
         include_str!("digests.rs"),
     ),
     (
-        "rust/guard/shared/src/plan_text.rs",
-        include_str!("../../../../../../guard/shared/src/plan_text.rs"),
+        "rust/guard/shared/base/src/plan_text.rs",
+        include_str!("../../../../../../guard/shared/base/src/plan_text.rs"),
     ),
     (
-        "rust/guard/shared/src/regex.rs",
-        include_str!("../../../../../../guard/shared/src/regex.rs"),
+        "rust/guard/shared/base/src/regex.rs",
+        include_str!("../../../../../../guard/shared/base/src/regex.rs"),
     ),
     (
-        "rust/guard/shared/src/sha256.rs",
-        include_str!("../../../../../../guard/shared/src/sha256.rs"),
+        "rust/guard/shared/base/src/sha256.rs",
+        include_str!("../../../../../../guard/shared/base/src/sha256.rs"),
     ),
     (
         "rust/Cargo.lock",
@@ -61,7 +61,7 @@ pub(crate) fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> Strin
 
 // The line `make plan-archive` leaves where finished sections were (FR-044): out of every digest, so it owes no review.
 static ARCHIVE_LINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"(?m)^<!-- plan-archive: [^\n]*? -->\n?")
+    l7r_base::regex::build(r"(?m)^<!-- plan-archive: [^\n]*? -->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

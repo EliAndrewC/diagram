@@ -62,7 +62,7 @@ pub(super) fn retask(facts: &mut Facts, feature: &str, raw: &str) -> Option<Stri
         .entry(sid.clone())
         .or_insert_with(|| subagents(&facts.projects, &sid))
         .clone()?;
-    let (number, tasks) = l7r_shared::guards::set_down_hooks::agent_builder(&dir, &id)?;
+    let (number, tasks) = l7r_queue::guards::set_down_hooks::agent_builder(&dir, &id)?;
     if facts.named(&number).as_deref() != Some(feature) || tasks.contains(&task) {
         return None;
     }

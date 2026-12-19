@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_shared::tiers::{set, By, RUN_DISPATCH};
+use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::World;
@@ -23,7 +23,7 @@ fn a_task_stopped_past_its_restarts_is_reviewed_overruled_and_briefed_again_in_i
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let listed = [("900 T01".to_owned(), None)];
-    l7r_shared::pool_hold::run::set(&w.common, &listed, ("the flow", RUN), (false, 2, 10)).unwrap();
+    l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", RUN), (false, 2, 10)).unwrap();
     let tree = w.tree.to_string_lossy();
     let cmd = format!("printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}\\nREPORT to <git common dir>/l7r-reports/900-T01.md\\n'");
     for n in 0..=RESUMES {
@@ -57,7 +57,7 @@ fn a_task_stopped_past_its_restarts_is_reviewed_overruled_and_briefed_again_in_i
     }));
     // its STOP wakes the session, the tree held
     let _ = step("2026-12-18T09:05:00Z");
-    let woke = l7r_shared::lane_wake::take_unread(&w.common);
+    let woke = l7r_lane::lane_wake::take_unread(&w.common);
     let command = "make restart-override T=T01 F=900";
     assert!(woke.iter().any(|l| l.contains(command)), "{woke:?}");
     assert_eq!(moved(DISPATCHED).len(), RESUMES + 1);

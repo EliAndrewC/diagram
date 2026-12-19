@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use super::{judge_lane, lane_refusal, Lane, GUARD};
 use crate::protocol::{run, Event};
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -136,7 +136,7 @@ fn a_subagent_no_clone_a_quiet_lane_and_the_lane_s_escape_pass() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let (_dir, clone) = world("both", "T3 fix crates=rust/guard files=-\n");
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     put(
@@ -145,8 +145,8 @@ fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     );
     let proc = clone.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
     let ask = |message: &str| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -158,8 +158,8 @@ fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     assert!(!lane.contains("builder-brief") && lane.contains("watchdog"));
     assert!(ask("LANE_WAIT_OK:").contains("LANE_WAIT_OK with no reason"));
     assert_eq!(ask("LANE_WAIT_OK: the GM asked to stop"), "");
-    crate::shared::env::unset("POOL_IDLE_PROC");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
 }
 
 // 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
@@ -203,7 +203,7 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
 fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due() {
     let (_dir, clone) = hold_world("named", true);
     let read = |input: &Value, c: Option<&Path>, now: f64| {
-        let r = c.map(|c| crate::shared::lane_wake::Reading::new(super::common_of(c)));
+        let r = c.map(|c| l7r_lane::lane_wake::Reading::new(super::common_of(c)));
         super::deliberate::read(input, c, r.as_ref(), now)
     };
     let s = read(&stop("done"), Some(&clone), HELD_AT + 754.0).unwrap();
@@ -235,14 +235,14 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
 // Asserts LANE_HOLD_RELEASED.
 #[test]
 fn a_stale_hold_holds_the_stop_once_with_its_reminder_and_the_lane_rule_not_at_all() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let (_dir, clone) = hold_world("run", true);
     let hold = json!({"utc": "2026-01-01T00:00:00Z", "reason": "the hand landing of T101", "who": "the tree c"});
     put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
     let proc = clone.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
     let ask = |message: &str| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -262,21 +262,21 @@ fn a_stale_hold_holds_the_stop_once_with_its_reminder_and_the_lane_rule_not_at_a
     let line = passed.contains("pool-idle: a deliberate stop: the lane is HELD (");
     assert!(line, "{passed}");
     // a new hold, young by the reminder's knob: reminded afresh once hand-ins wait past the stale bound
-    crate::shared::env::set("DELIBERATE_STOP_REMIND_S", "4e9");
+    l7r_base::env::set("DELIBERATE_STOP_REMIND_S", "4e9");
     let hold = json!({"utc": "2026-02-01T00:00:00Z", "reason": "the GM's wind-down", "who": "the coordinator"});
     put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
-    crate::shared::env::set("LANE_HOLD_STALE_S", "4e9");
+    l7r_base::env::set("LANE_HOLD_STALE_S", "4e9");
     assert!(!ask("done").contains("\"decision\""));
     // a knob that is no number is the default's: stale
-    crate::shared::env::set("LANE_HOLD_STALE_S", "soon");
+    l7r_base::env::set("LANE_HOLD_STALE_S", "soon");
     assert!(ask("done").contains("the GM's wind-down"));
-    crate::shared::env::unset("LANE_HOLD_STALE_S");
-    crate::shared::env::unset("DELIBERATE_STOP_REMIND_S");
+    l7r_base::env::unset("LANE_HOLD_STALE_S");
+    l7r_base::env::unset("DELIBERATE_STOP_REMIND_S");
     // released: the waiting hand-in with no wait running holds the Stop again
     std::fs::remove_file(clone.join(".git/l7r-lane/hold.json")).unwrap();
     assert!(ask("done").contains("watchdog"));
-    crate::shared::env::unset("POOL_IDLE_PROC");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
 }
 
 // A lane whose open batch 464-1 awaits its tier review (its `owed` line naming `bundle`), a `make lane-wait` of the clone running.
@@ -315,15 +315,15 @@ fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or
     let said = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
     assert!(matches!(&said, Lane::Owed(line) if line.contains(bundle)));
     // the whole hook blocks the stop on it (464 T155)
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
     let mut event = Event {
         name: "Stop".to_owned(),
         input: stop_in("Waiting.", &transcript),
     };
     let out = run(&mut event, &[GUARD]).stdout;
-    crate::shared::env::unset("POOL_IDLE_PROC");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
     assert!(
         out.contains("\"decision\":\"block\"") && out.contains("a tier review dispatch is owed")
     );
@@ -406,7 +406,7 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
     put(&lane, &text);
     let transcript = dir.join("t.jsonl");
     put(&transcript, "");
-    let events = crate::shared::layout::log_path(&clone, "464-x");
+    let events = l7r_base::layout::log_path(&clone, "464-x");
     let row = |t: &str, ev: &str, b: &str| {
         json!({"t": t, "sid": "other", "ev": ev, "tool": "Agent", "agent": "spec-fidelity", "bundle": b, "by": "a84"}).to_string()
     };
@@ -540,24 +540,24 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     let common = clone.join(".git");
     let said = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(said, Lane::Stalled { .. }), "{said:?}");
-    let log = crate::shared::lane_log::lines_of(&crate::shared::lane_log::write::path(&common));
+    let log = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
     let beats: Vec<&Value> = log.iter().filter(|l| l["why"] == "heartbeat").collect();
     assert_eq!(beats.len(), 1, "{log:?}");
     assert_eq!(beats[0]["event"], "owed");
     assert_eq!(beats[0]["shown"], true);
-    let s = crate::shared::lane_wake::heartbeat::stall(
+    let s = l7r_lane::lane_wake::heartbeat::stall(
         &common,
-        crate::shared::iso::now(),
-        crate::shared::lane_wake::heartbeat::bound(),
+        l7r_base::iso::now(),
+        l7r_lane::lane_wake::heartbeat::bound(),
     )
     .unwrap();
     assert!(s.quiet.said(&log), "{log:?}");
     // never taken: the prompt hook and the wait show nothing the block already showed
-    assert!(crate::shared::lane_wake::take_unread(&common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&common).is_empty());
     // held again with no wait running, the ceiling not written twice
     let again = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
-    let log = crate::shared::lane_log::lines_of(&crate::shared::lane_log::write::path(&common));
+    let log = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
     assert_eq!(log.iter().filter(|l| l["why"] == "heartbeat").count(), 1);
 }
 
@@ -565,17 +565,17 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_guard_blocks_a_stop_over_a_stall() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let (_dir, clone, proc) = stalled_world("run", Some("2026-11-30T12:26:00Z"));
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
     let mut event = Event {
         name: "Stop".to_owned(),
         input: stop("done"),
     };
     let out = run(&mut event, &[GUARD]).stdout;
-    crate::shared::env::unset("POOL_IDLE_PROC");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
     let held = out.contains("\"decision\":\"block\"") && out.contains("has waited");
     assert!(held, "{out}");
 }
@@ -586,7 +586,7 @@ fn the_guard_blocks_a_stop_over_a_stall() {
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directory() {
-    let checkout = crate::shared::checks::testkit::new_layout("guard-pool-idle-layout", true);
+    let checkout = l7r_base::testkit::new_layout("guard-pool-idle-layout", true);
     let tree = checkout.join(".worktrees/coordinator");
     let batch = json!({"event": "batch", "batch": "463-1", "changes": ["abcdef1"]});
     put(
@@ -603,7 +603,7 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
     ));
     // GUARD_EDIT_OK: feature 477 T750 - the hold read as the deliberate stop reads it, the hold rule's verdict gone
     let held = |c: &Path| {
-        let r = crate::shared::lane_wake::Reading::new(super::common_of(c));
+        let r = l7r_lane::lane_wake::Reading::new(super::common_of(c));
         super::deliberate::read(&stop("done"), Some(c), Some(&r), HELD_AT + 754.0)
     };
     assert!(held(&tree).is_some_and(|s| s.said.contains("the hand landing of T21")));
@@ -624,8 +624,8 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
         &transcript,
         "{\"type\": \"user\", \"message\": {\"content\": \"go\"}}\n",
     );
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_PROC", &proc);
     let stop = |event_input: Value| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -634,11 +634,11 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
         run(&mut event, &[GUARD]).stdout
     };
     assert!(stop(stop_in("Waiting.", &transcript)).contains("\"decision\":\"block\""));
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let out = stop(stop_in("Waiting.", &transcript));
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
-    crate::shared::env::unset("POOL_IDLE_PROC");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
+    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
 }
 
@@ -647,12 +647,12 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
 // `make coordinator-handover`; a `SessionStart` after `/clear` is handed no handover file.
 #[test]
 fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let (dir, clone) = world("handover", "");
     let transcript = dir.join("t.jsonl");
     let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
     put(&transcript, &format!("{row}\n"));
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
     let ask = |name: &str, input: Value| {
         let mut event = Event {
             name: name.to_owned(),
@@ -663,17 +663,17 @@ fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": "done"});
     let common = clone.join(".git");
     let unpaused = ask("Stop", stop.clone());
-    let seen = crate::shared::handover::seen(&common);
-    crate::shared::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    let seen = l7r_lane::handover::seen(&common);
+    l7r_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     let paused = ask("Stop", stop);
     // a handover written just now, as the old /clear hand-off took it
     let file = dir.join("20261204T100000Z.md");
     put(&file, "# handover");
     let line = json!({"session": "s1", "tokens": 250_000, "file": file});
-    crate::shared::handover::logged(&common, &line).unwrap();
+    l7r_lane::handover::logged(&common, &line).unwrap();
     let start = json!({"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"});
     let started = ask("SessionStart", start);
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
     assert_eq!(unpaused, "");
     assert_eq!(paused, "");
     assert_eq!(

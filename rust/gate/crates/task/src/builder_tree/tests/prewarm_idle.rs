@@ -189,7 +189,7 @@ fn under_the_pool_s_pause_a_released_tree_is_not_pre_warmed() {
     run(&words(&["take", "T01", "9001"]), &root, &e);
     commit(&root, "rust/a/src/lib.rs", "// x\n");
     let common = common_of(&root);
-    l7r_shared::pool_hold::pause(
+    l7r_lane::pool_hold::pause(
         &common,
         "the GM's filesystem cutover",
         "2026-12-17T16:00:00Z",
@@ -203,5 +203,5 @@ fn under_the_pool_s_pause_a_released_tree_is_not_pre_warmed() {
     run(&words(&["take", "T02", "9001"]), &root, &e);
     let off = run(&words(&["release", "T02", "9001"]), &root, &e);
     assert!(!off.stdout.contains("the pool is paused"), "{}", off.stdout);
-    l7r_shared::pool_hold::resume(&common).unwrap();
+    l7r_lane::pool_hold::resume(&common).unwrap();
 }

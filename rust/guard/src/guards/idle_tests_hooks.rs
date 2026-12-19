@@ -21,12 +21,12 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::log::civil;
-use crate::shared::session::Session;
+use l7r_base::log::civil;
+use l7r_base::session::Session;
 // GUARD_EDIT_OK: feature 468 T190 - fixing a guard: its kills by kill(2) through the one signal guard, never a pid 0 or 1
-use crate::shared::signal::{send, Target, SIGKILL, SIGTERM};
-use crate::shared::state::field;
-use crate::shared::tool::{ask, flock};
+use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
+use l7r_base::state::field;
+use l7r_base::tool::{ask, flock};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -42,10 +42,10 @@ pub const GUARD: Guard = Guard {
 pub const DEF_ARM: bool = false;
 
 static FAILED: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"^\s*FAIL\S*\s+(\S+)").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"^\s*FAIL\S*\s+(\S+)").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static TRIPWIRE: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"tripwire seed\s+(\d+): (?!ok|expected)(.+)")
+    l7r_base::regex::build(r"tripwire seed\s+(\d+): (?!ok|expected)(.+)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -220,9 +220,9 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     if !Path::new(cwd).is_dir() {
         return None;
     }
-    let layout = crate::shared::layout::Layout::of(Path::new(cwd))?;
+    let layout = l7r_base::layout::Layout::of(Path::new(cwd))?;
     let top = match layout.shape() {
-        crate::shared::layout::Shape::Layout => {
+        l7r_base::layout::Shape::Layout => {
             let own = Path::new(cwd)
                 .ancestors()
                 .find(|d| d.join(".git").exists())?;
@@ -231,7 +231,7 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
             }
             layout.coordinator()
         }
-        crate::shared::layout::Shape::Clone => {
+        l7r_base::layout::Shape::Clone => {
             let top = layout.common().parent()?.to_path_buf();
             if !top.to_string_lossy().contains("/.clones/") {
                 return None;
@@ -246,7 +246,7 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
 // A file of the idle run's state in the clone's git common directory (`<clone>/.git` today; in the develop branch layout the
 // coordinator's tree's `.git` is a file, so never joined onto the tree - `/diagram/.git`, 463 T019).
 fn state_file(clone: &Path, name: &str) -> PathBuf {
-    crate::shared::layout::common_dir(clone)
+    l7r_base::layout::common_dir(clone)
         .unwrap_or_else(|| clone.join(".git"))
         .join(name)
 }
@@ -338,7 +338,7 @@ fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
 // The idle runs' records: the run records' store under the clone's git common directory (moved out of the tree by 484 T12), so a
 // record is never a change in a tree.
 fn log_dir(clone: &Path) -> PathBuf {
-    crate::shared::records::log_dir(clone, crate::shared::records::IDLE)
+    l7r_records::records::log_dir(clone, l7r_records::records::IDLE)
 }
 
 // The newest record of this session, as `ls -t ... | head -1` names it.
@@ -781,7 +781,7 @@ fn timer_pid(pid: &str) -> u32 {
     pid.trim().parse().unwrap_or(0)
 }
 
-// What an abort signals: the group the run leads, then the run itself - each held to a pid above 1 by `shared::signal`.
+// What an abort signals: the group the run leads, then the run itself - each held to a pid above 1 by `l7r_base::signal`.
 fn abort_targets(pid: &str) -> [Target; 2] {
     let p = timer_pid(pid);
     [Target::Group(p), Target::Process(p)]

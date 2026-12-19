@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::tests::{git, tick, HOLD_S};
@@ -15,7 +15,7 @@ use super::{
     UNHELD_S,
 };
 use crate::log;
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
 // A line of the lane's log at `utc`.
 fn at(common: &Path, utc: &str, event: &str, fields: &Value) {
@@ -83,7 +83,7 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
         );
     }
     // the tier's owed line read past the mark, as the prompt would have shown it
-    let _ = l7r_shared::lane_wake::take_unread(&common);
+    let _ = l7r_lane::lane_wake::take_unread(&common);
     let clock = Cell::new(ct + 2.0 * FROZEN_S + 10.0);
     let sleeps = Cell::new(0);
     let now = || clock.get();
@@ -157,7 +157,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     std::fs::create_dir_all(&dir).unwrap();
     let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "kind": "integrate"});
     std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
-    let filed = l7r_shared::iso::parse("2026-12-07T14:05:26Z").unwrap();
+    let filed = l7r_base::iso::parse("2026-12-07T14:05:26Z").unwrap();
     let clock = Cell::new(filed + UNHELD_S + 5.0);
     let sleeps = Cell::new(0);
     let now = || clock.get();
@@ -330,11 +330,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     );
     // a builder's tree held for another task, passed over by the held trees' filter, and a free one
     let pool = json!({"trees": [{"tree": "/x/b1", "feature": "477", "tasks": ["T1"], "since": ""}, {"tree": "/x/b2", "feature": "", "tasks": [], "since": ""}]});
-    std::fs::write(
-        common.join(l7r_shared::builder_pool::FILE),
-        pool.to_string(),
-    )
-    .unwrap();
+    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
     let found = unheld_of(&common)();
     let ids: Vec<&str> = found.iter().map(|(r, _)| r.as_str()).collect();
     assert_eq!(ids, ["r9"], "{found:?}");
@@ -372,8 +368,8 @@ fn a_freeze_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause_alone_o
         "snapshot",
         &json!({"tier": "check", "id": "check-1"}),
     );
-    l7r_shared::pool_hold::pause(&common, "the GM's wind-down", "2026-01-01T00:00:00Z").unwrap();
-    let hold = l7r_shared::lane_hold::Hold {
+    l7r_lane::pool_hold::pause(&common, "the GM's wind-down", "2026-01-01T00:00:00Z").unwrap();
+    let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-01-01T00:00:00Z".to_owned(),
         reason: "the GM's wind-down".to_owned(),
         who: "the coordinator".to_owned(),
@@ -391,7 +387,7 @@ fn a_freeze_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause_alone_o
     let full = log::read(&common);
     assert!(super::step(&common, &watch, &full, ct + 2.0 * FROZEN_S, &mut asked).unwrap());
     // the pause alone: the line owes
-    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    l7r_lane::lane_hold::write(&common, &hold).unwrap();
     let full = log::read(&common);
     assert!(super::step(&common, &watch, &full, ct + 4.0 * FROZEN_S, &mut asked).unwrap());
     let said: Vec<Value> = log::read(&common)
@@ -400,7 +396,7 @@ fn a_freeze_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause_alone_o
         .cloned()
         .collect();
     assert_eq!(said.len(), 2, "{said:?}");
-    let owes = said[0].get(l7r_shared::lane_wake::INFO).is_none();
+    let owes = said[0].get(l7r_lane::lane_wake::INFO).is_none();
     assert!(owes, "{said:?}");
-    assert_eq!(said[1][l7r_shared::lane_wake::INFO], true);
+    assert_eq!(said[1][l7r_lane::lane_wake::INFO], true);
 }

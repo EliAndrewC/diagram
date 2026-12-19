@@ -1,6 +1,6 @@
 // 489 T27 (plan D10 (b)): `LANDING=` naming a task the map moved is read as the task it moved to, its old feature's directory gone.
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 use super::landing_task;
 
@@ -9,7 +9,7 @@ fn a_landing_naming_a_moved_task_is_read_as_its_new_reference() {
     let root = TempDir::new("arbiter-fix-moved");
     std::fs::create_dir_all(root.join("specs/489-next")).unwrap();
     std::fs::write(
-        root.join(l7r_shared::speckit::moved::MAP),
+        root.join(l7r_records::speckit::moved::MAP),
         "477 T241\t489 T7\t2026-12-17\n",
     )
     .unwrap();

@@ -7,9 +7,9 @@ use serde_json::{json, Value};
 use super::{cli, hold_minutes, list, now, rulings_since};
 use crate::guards::escalation_hooks::run_cli;
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
@@ -25,8 +25,8 @@ fn run(words: &[&str]) -> (String, String, i32) {
 fn the_clock_and_the_knob_have_their_seams() {
     assert!(now() > 1_700_000_000);
     assert_eq!(hold_minutes(), 60);
-    crate::shared::env::set("L7R_OWED_NOW", "86400");
-    crate::shared::env::set("L7R_OWED_HOLD_MINUTES", "5");
+    l7r_base::env::set("L7R_OWED_NOW", "86400");
+    l7r_base::env::set("L7R_OWED_HOLD_MINUTES", "5");
     assert_eq!((now(), hold_minutes()), (86400, 5));
 }
 
@@ -35,7 +35,7 @@ fn the_clock_and_the_knob_have_their_seams() {
 fn the_list_s_commands() {
     let d = world("list");
     let at = d.to_string_lossy().into_owned();
-    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    l7r_base::env::set("L7R_OWED_NOW", "86400");
     assert_eq!(run(&["owed", &at]).0, "nothing is owed\n");
     let (_, err, code) = run(&["owe", &at, "file it", " "]);
     assert_eq!((err.as_str(), code), ("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded\n", 2));
@@ -94,7 +94,7 @@ fn the_list_s_commands() {
 fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
     let d = world("ruled");
     let at = d.to_string_lossy().into_owned();
-    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    l7r_base::env::set("L7R_OWED_NOW", "86400");
     let (_, err, code) = run(&["promise-ruled", &at, "MAYBE", "check hourly", "x"]);
     assert_eq!((err.as_str(), code), ("make promise-ruled: RULING= is one of ALREADY-ENFORCED, EXTEND, FILE, NOT-ENFORCED and PROMISE=\"<its words>\" is required\n", 2));
     assert_eq!(run(&["promise-ruled", &at, "FILE", " ", "T150"]).2, 2);
@@ -195,7 +195,7 @@ fn the_replay_counts_a_day_s_final_messages() {
 fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let d = world("file-tags");
     let at = d.to_string_lossy().into_owned();
-    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    l7r_base::env::set("L7R_OWED_NOW", "86400");
     let dir = d.join("specs/461-landing-lane");
     std::fs::create_dir_all(&dir).unwrap();
     let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [P] [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
@@ -212,7 +212,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let now = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
     let tagged = "- [ ] T89 [bugfix] restart with lane-stop\n";
     assert!(now.contains(tagged), "{now}");
-    assert!(crate::shared::builder_queue::policy::bugfix(
+    assert!(l7r_queue::builder_queue::policy::bugfix(
         "[bugfix] restart with lane-stop"
     ));
     // already in a class: nothing written, said so
@@ -231,7 +231,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         assert!(err.contains("make task-add F="), "{err}");
     }
     // a title, or a bare id: refused with the filing and the re-run
-    crate::shared::env::set("SPECIFY_FEATURE", "461-landing-lane");
+    l7r_base::env::set("SPECIFY_FEATURE", "461-landing-lane");
     let (_, err, code) = run(&[
         "promise-ruled",
         &at,
@@ -282,7 +282,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
 #[test]
 fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     use super::{due, in_hand, running};
-    use crate::shared::owed_due::utc_offset_hours;
+    use l7r_lane::owed_due::utc_offset_hours;
     let day = json!({"when": "1970-01-02"});
     assert_eq!(utc_offset_hours(), -5);
     // 04:00Z is the 1st by the GM's clock, 05:00Z his midnight; a time is UTC
@@ -290,7 +290,7 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     assert!(due(&day, 86_400 + 5 * 3600));
     let timed = json!({"when": "1970-01-02T00:30"});
     assert!(due(&timed, 86_400 + 1800) && !due(&timed, 86_400 + 1799));
-    crate::shared::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
+    l7r_base::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
     assert!(due(&day, 86_400));
     let briefs = vec!["Measure tick routes\nfor owed #140: count them".to_owned()];
     assert!(in_hand(&briefs, 140));
@@ -330,9 +330,9 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
 fn a_prompt_names_the_owed_arbiter_triggers() {
     use crate::guards::escalation_hooks::judge;
     use crate::protocol::{Answer, Event};
-    use crate::shared::session::Session;
+    use l7r_base::session::Session;
     let d = world("arbiter");
-    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    l7r_base::env::set("L7R_OWED_NOW", "1000000");
     let prompt = |agent: &str| {
         let e = Event {
             name: "UserPromptSubmit".to_owned(),

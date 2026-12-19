@@ -31,7 +31,10 @@ l7r_gate_land = { path = "../land" }
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task = { path = "../task" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 
 [dev-dependencies]

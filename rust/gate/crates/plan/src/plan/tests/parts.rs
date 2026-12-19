@@ -1,9 +1,9 @@
-// 477 T238: a plan rolled over into `plan/` parts (`l7r_shared::speckit::archive::plan_parts`) is read whole by `make plan-section`,
+// 477 T238: a plan rolled over into `plan/` parts (`l7r_records::speckit::archive::plan_parts`) is read whole by `make plan-section`,
 // `make plan-delta`, `make decide` and the verdict's record, and the tick's archive takes a finished section from the part holding it.
 
 use std::fmt::Write as _;
 
-use l7r_shared::speckit::archive::plan_parts;
+use l7r_records::speckit::archive::plan_parts;
 
 use super::{current, feature_at, repo, run, write_json};
 
@@ -21,7 +21,7 @@ fn big() -> String {
 }
 
 // Feature 375-x holding [`big`] reviewed CLEAR whole, its tasks `tasks`, then rolled over: (root, dir, the plan as it stood).
-fn rolled(tasks: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String) {
+fn rolled(tasks: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
     let root = repo();
     let text = big();
     let dir = feature_at(&root, Some(&text), None, "375-x");
@@ -116,7 +116,7 @@ fn plan_split_rolls_an_over_bar_head_s_decisions_and_its_readers_read_them() {
         let _ = write!(text, "**D{n} - choice {n}.** {}\n\n", "a word ".repeat(170));
     }
     text += "## Tasks\n\n### T18 (the stub)\n\n- stub\n";
-    assert!(text.len() > l7r_shared::speckit::archive::MD_BOUND);
+    assert!(text.len() > l7r_records::speckit::archive::MD_BOUND);
     let root = repo();
     let dir = feature_at(&root, Some(&text), None, "375-x");
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &text));

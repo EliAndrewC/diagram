@@ -4,8 +4,8 @@
 
 use std::path::{Component, Path, PathBuf};
 
-use l7r_shared::pyjson::py_float;
-use l7r_shared::sha256;
+use l7r_base::pyjson::py_float;
+use l7r_base::sha256;
 use serde_json::Value;
 
 use crate::record::repo::{fail, Fail};
@@ -40,7 +40,7 @@ pub fn resolved(p: &Path) -> PathBuf {
 // place (the git this spawned before answered the same for a whole repository, and fell back to joining onto the `.git` FILE where it
 // could not run). Outside any repository, `root/.git`, as before.
 fn dir(root: &Path) -> PathBuf {
-    l7r_shared::layout::common_dir(root)
+    l7r_base::layout::common_dir(root)
         .unwrap_or_else(|| root.join(".git"))
         .join("claims-in-flight")
 }
@@ -65,7 +65,7 @@ pub fn mark(root: &Path, bundle: &Path) -> Result<(), Fail> {
     std::fs::create_dir_all(&d).map_err(fail)?;
     let text = format!(
         "{{\"bundle\": {}, \"at\": {}}}",
-        l7r_shared::pyjson::ascii_string(&resolved(bundle).to_string_lossy(), true),
+        l7r_base::pyjson::ascii_string(&resolved(bundle).to_string_lossy(), true),
         py_float(now())
     );
     std::fs::write(d.join(name(bundle)), text).map_err(fail)
@@ -82,7 +82,7 @@ fn float(v: Option<&Value>) -> Result<f64, Fail> {
         None => Ok(0.0),
         Some(Value::Number(n)) => Ok(n.as_f64().unwrap_or(0.0)),
         Some(Value::Bool(b)) => Ok(f64::from(u8::from(*b))),
-        Some(Value::String(s)) => l7r_shared::py_text::strip(s)
+        Some(Value::String(s)) => l7r_base::py_text::strip(s)
             .parse()
             .map_err(|_| format!("ValueError: could not convert string to float: {s:?}")),
         Some(other) => Err(format!(

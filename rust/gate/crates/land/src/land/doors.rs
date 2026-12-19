@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
+use l7r_base::env::Rooted;
 use l7r_gate_core::Reply;
-use l7r_shared::env::Rooted;
 
 use super::route::NoHold;
 use super::{finish, hand_in, main_held};

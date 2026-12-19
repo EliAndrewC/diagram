@@ -23,8 +23,8 @@
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::{py_name, py_parent, splitlines};
+use l7r_base::py_text::strip;
+use l7r_records::speckit::{py_name, py_parent, splitlines};
 
 mod handoff;
 
@@ -89,9 +89,9 @@ fn py_pattern(key: &str) -> String {
 //
 // The file cannot be read (`Err(Ok(why))`, the Python's raise), or KEY is no regular expression (`Err(Err(why))`).
 pub fn lines(path: &Path, key: &str) -> Result<Vec<String>, Result<String, String>> {
-    let text = l7r_shared::speckit::read_text(path).map_err(Ok)?;
+    let text = l7r_records::speckit::read_text(path).map_err(Ok)?;
     let all = splitlines(&text);
-    let rx = l7r_shared::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
+    let rx = l7r_base::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
     let hits: Vec<String> = all
         .iter()
         .enumerate()
@@ -155,7 +155,7 @@ pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
     if !is_ledger(path) {
         return Vec::new();
     }
-    l7r_shared::ledger::problems(&format!("{MEASURED_HEADING}\n{line}\n"))
+    l7r_records::ledger::problems(&format!("{MEASURED_HEADING}\n{line}\n"))
         .iter()
         .map(|p| p.split_once(": ").map_or(p.as_str(), |(_, r)| r).to_owned())
         .collect()
@@ -164,7 +164,7 @@ pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
 // A ledger row closed with its cost cells: `line` (its cells up to `acted on`) then `wall | tokens |`.
 #[must_use]
 pub fn with_cost(line: &str, cells: &str) -> String {
-    let head = line.trim_end_matches(l7r_shared::py_text::is_space);
+    let head = line.trim_end_matches(l7r_base::py_text::is_space);
     let bar = if head.ends_with('|') { "" } else { " |" };
     format!("{head}{bar} {cells} |")
 }
@@ -263,10 +263,10 @@ fn append_cli(file: &str, env: &Env) -> Reply {
             2,
         );
     }
-    // the review ledger's row goes to the last file of its month (484 T04, `l7r_shared::ledger::folder`)
+    // the review ledger's row goes to the last file of its month (484 T04, `l7r_records::ledger::folder`)
     let written = if is_ledger(&path) {
         let dir = py_parent(&path).join("review-ledger");
-        l7r_shared::ledger::folder::append(&dir, &line, &l7r_shared::attempts::today())
+        l7r_records::ledger::folder::append(&dir, &line, &l7r_records::attempts::today())
             .map_err(|e| format!("{}: {e}", dir.display()))
             .map(|to| (to, String::new()))
     } else {

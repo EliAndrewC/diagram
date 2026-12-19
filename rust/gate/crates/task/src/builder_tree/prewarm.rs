@@ -24,7 +24,7 @@ use std::os::unix::process::CommandExt as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use l7r_shared::builder_queue::repairs;
+use l7r_queue::builder_queue::repairs;
 
 use super::start::BATCH;
 use super::{
@@ -112,10 +112,7 @@ pub(super) fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
     let on = env.prewarm && env.prewarm_idle;
     // 477 T751: NONE UNDER THE POOL'S PAUSE - the GM's run is stopped (a wind-down for a filesystem cutover, 2026-12-17: b3's
     // release after 477 T735 started one at 17:1xZ, killed by hand), and an idle tree's build is no builder's need
-    if let Some(z) = on
-        .then(|| l7r_shared::pool_hold::paused(&p.common))
-        .flatten()
-    {
+    if let Some(z) = on.then(|| l7r_lane::pool_hold::paused(&p.common)).flatten() {
         return format!(
             "builder-tree: not pre-warmed while it is idle - the pool is paused ({}); make pool-resume, and the next handout warms it\n",
             z.reason

@@ -7,7 +7,7 @@ use super::super::coverage::{asked, Asked};
 use super::super::{decide, dispatched, refusal, Said};
 use super::{call, layout_world, marker, pool, said, T271};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // The block as `make builder-brief` prints it for `kind`, its own CHECKS line naming `make crate-checks`, `repair` its REPAIR line
 // (empty for none), then the session's `notes`.
@@ -174,8 +174,8 @@ fn notes_are_read_only_under_a_marker_s_report_line() {
 
 #[test]
 fn the_guard_refuses_the_note_and_records_its_escape() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-coverage");
+    l7r_base::log::quiet();
+    let dir = l7r_base::tempdir::TempDir::new("builder-brief-coverage");
     let (main, _, tree) = layout_world(&dir);
     let mut good = marker("fix", 1, "T334", T271);
     good.tree = tree;

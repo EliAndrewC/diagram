@@ -7,9 +7,9 @@
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::checks;
-use crate::shared::checks::handle;
-use crate::shared::session::Session;
+use l7r_base::session::Session;
+use l7r_records::checks;
+use l7r_records::checks::handle;
 
 // The guard.
 pub const GUARD: Guard = Guard {

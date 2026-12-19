@@ -34,7 +34,7 @@ fn handed_in_saying(w: &World, task: &str, box_lines: &str, message: &str) -> St
 fn done_line(w: &World, detail: &str, sha: &str) {
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
         "commit": sha, "handed_in": true});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let all = format!(
         "{}{line}\n",
         std::fs::read_to_string(&log).unwrap_or_default()
@@ -44,12 +44,12 @@ fn done_line(w: &World, detail: &str, sha: &str) {
 
 // Feature 77's tasks as `rev` holds them, tasks-done.md with them.
 fn boxes_at(w: &World, rev: &str) -> String {
-    l7r_shared::speckit::tasks::all_text_at(&w.root, rev, "77")
+    l7r_records::speckit::tasks::all_text_at(&w.root, rev, "77")
 }
 
 // Whether `rev` holds task `id` ticked.
 fn ticked_at(w: &World, rev: &str, id: &str) -> bool {
-    l7r_shared::speckit::tasks::archived(&boxes_at(w, rev), id)
+    l7r_records::speckit::tasks::archived(&boxes_at(w, rev), id)
 }
 
 // Whether `staging` holds `rev` (the fixture's git fails the test where it does not).

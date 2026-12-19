@@ -25,8 +25,8 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_log::{batches, Batch, REVIEW_FIELD};
-use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_lane::lane_log::{batches, Batch, REVIEW_FIELD};
+use l7r_lane::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Value};
 
 use super::builder::{descendants, signal, Target, FIELD, SIGKILL, SIGTERM};
@@ -64,7 +64,7 @@ pub const RAN_OUT: &str = "its run ended";
 // The moment the work of agent line `line` of batch `b` stands done by its record, and why: its batch ended (a fix-up builder's
 // once its repair is answered, [`answered`]), its fix-up's commit arrived, or its reply recorded.
 fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str)> {
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_shared::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
     if !b.open() {
         let end = b
             .lines
@@ -85,9 +85,8 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
     }
     line[REVIEW_FIELD].as_str()?;
     let fixup = line["fixup"].as_str();
-    let findings = log::lines_of(
-        &l7r_shared::names::lane_dir(common).join(l7r_shared::lane_wake::owed::FINDINGS),
-    );
+    let findings =
+        log::lines_of(&l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::owed::FINDINGS));
     let reply = findings.iter().find(|f| {
         f["batch"] == b.id.as_str()
             && match fixup {
@@ -105,13 +104,12 @@ fn recorded(common: &Path, b: &Batch, line: &Value) -> Option<(f64, &'static str
 pub(crate) fn answered(common: &Path, repair: &str) -> Option<f64> {
     let pool = crate::log::pool(common);
     let answer = pool.iter().rev().find(|d| {
-        d["repair_of"] == repair
-            && (d["event"] == "done" || d["event"] == l7r_shared::lane_log::MOOT)
+        d["repair_of"] == repair && (d["event"] == "done" || d["event"] == l7r_lane::lane_log::MOOT)
     })?;
     Some(
         answer["utc"]
             .as_str()
-            .and_then(l7r_shared::iso::parse)
+            .and_then(l7r_base::iso::parse)
             .unwrap_or(0.0),
     )
 }
@@ -155,7 +153,7 @@ pub fn written(path: &str) -> Option<f64> {
 // agent due ended, a `reap` move logged for each signal sent; the move lines written.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_shared::iso::parse(now) else {
+    let Some(clock) = l7r_base::iso::parse(now) else {
         return Vec::new();
     };
     let lane = log::read(common);
@@ -239,7 +237,7 @@ impl Sweep<'_> {
                 if r["signal"] == "TERM"
                     && r["utc"]
                         .as_str()
-                        .and_then(l7r_shared::iso::parse)
+                        .and_then(l7r_base::iso::parse)
                         .is_some_and(|t| self.clock - t >= KILL_S) =>
             {
                 SIGKILL

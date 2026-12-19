@@ -5,7 +5,7 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{launcher, netloc, Polite, Process, HOST_GAP};

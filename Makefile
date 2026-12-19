@@ -157,7 +157,7 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=open MSG="research open"
 # THE KNOBS OF THE THREE BRANCHES ARE AXES OF THE SAME FILE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is one
 # recorded setting with its reason, changed in one place"): read from the COORDINATOR'S TREE'S docs/settings/switches.json by every tree
-# (rust/guard/shared/src/tiers.rs, the one reader), never from the environment - a variable on one make line reached one process.
+# (rust/guard/shared/lane/src/tiers.rs, the one reader), never from the environment - a variable on one make line reached one process.
 tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), each with its value, reason, who and when, what it takes and what it sets, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together   [SET=<knob>=<value> REASON="<why>"]
 ##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
 ##  REASON=<text>       why - recorded with who and when
@@ -966,7 +966,7 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # THE BUILDERS' QUEUE IS A FILE CODE READS, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297; the GM, 2026-11-26: "what
 # you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to
 # keep our tasks in flight"): specs/<feature>/queue.txt, one entry a line, each state computed and never typed. The format, the
-# states and the overlap rule: rust/guard/shared/src/builder_queue.rs; the commands: rust/gate/crates/task/src/builder_queue.rs;
+# states and the overlap rule: rust/guard/shared/queue/src/builder_queue.rs; the commands: rust/gate/crates/task/src/builder_queue.rs;
 # the Stop refusal over them: rust/guard/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
 # lists: the binary reads NOTE from the environment, and the lists reach the recipe as "$$NAME".
 .PHONY: queue queue-add builder-next
@@ -1744,7 +1744,7 @@ static format test: | guard
 # THE CLAIMS FORM BEFORE THE LANDING (feature 449 T169): `claims coverage --rust` names a walked crate's unit with no `Research:` claim,
 # which T168 met only at `make claims-owed`, before lint; it reads the Rust alone, 0.05 s over every walked crate (measured 2026-11-17).
 # NO CRATE BUILDS ON THE GUARD (feature 451 T66): `check guard-deps` refuses a manifest under rust/ naming `l7r_guard`, but the guard's,
-# so a hook edit keeps rebuilding the guard alone (T58: 1 crate where the dependents made it 32); it names `l7r_shared` instead.
+# so a hook edit keeps rebuilding the guard alone (T58: 1 crate where the dependents made it 32); it names the shared crates instead.
 # EVERY STEP RUNS, EVERY RED TOGETHER (feature 468 T17): the steps were this recipe's lines and make stops at the first that fails, so a
 # lint red hid `rust cover` and `rust dead` (lane-69-1.log); scripts/gates/static-run.sh runs each step as its own unit, all side by
 # side, and names every red in its last line. The step list and its why are its header; tests/hooks/test-static-run.sh pins it.
@@ -1775,7 +1775,7 @@ under-load:      ## [tests] run CMD in COPIES copies at once, each LOOPS times, 
 # reruns came from rustfmt, clippy or a test, never coverage - so `make lint-fix`'s step (clippy's machine fixes, the format, the
 # strict lint) runs first, then the tests, then coverage, and the first red ends it.
 crate-checks:    ## [static] a task's crate-scoped checks while iterating - `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint), then test, then cover, each over every crate CRATE= names, stopping at the first red - the edit loop in place of a third make static (451 FR-007, T170; the order 468 T230)   CRATE="<dir> ..."
-	@if [ -z "$(CRATE)" ]; then printf 'make crate-checks: CRATE="<crate dir> ..." is required - e.g. make crate-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
+	@if [ -z "$(CRATE)" ]; then printf 'make crate-checks: CRATE="<crate dir> ..." is required - e.g. make crate-checks CRATE="rust/guard rust/guard/shared/base"\n' >&2; exit 2; fi
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
 	for step in "lint --fix" "test --cover-next" cover; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || exit 1; done
 
@@ -1837,7 +1837,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # so a second run compiles nothing. Where the coverage step below runs (BUILDER_COVER=1, 489 T69), and only there, `test --cover-next`
 # leaves it the whole run of a crate a filtered run (`make rust-test ONLY=`) was green on, on this very code: it runs every test of it.
 builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - a comment-only delta (l7r-gate rust comments, 485 T58) running the format alone, else the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -, then every crate built on one of them compiled, `cargo check --all-targets`, kept by its key (477 T281: T265's E0308 in a rust/gate caller of rust/guard/shared reached staging), then their tests that reach, by name, a function or item the delta changed (477 T326: T311's plan change reddened two land tests on develop), all reported, red if any is - on a code delta, first, clippy's 100-line function bar (too_many_lines) over the functions the delta changed, read with no compile (rust fn-length, seconds; 477 T677) - and the 1,000-line bar over the delta's files (file-scale --delta, seconds; BUILDER_FILE_SCALE=0 leaves it to the landing tier, 462 T613) and spec-lint over the whole of each spec file the tree touches (seconds; BUILDER_SPEC_LINT=0 skips it, 462 T629) and process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292) - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678; BUILDER_COVER=1, the opt-in, covers the crates CRATE= names once every check above is green); no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
-	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
+	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared/base"\n' >&2; exit 2; fi
 	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; \
 	b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; k=$$("$$g" rust comments --base "$$b") || k=code; \
 	"$$g" rust format --changed $(foreach c,$(CRATE),--crate "$(c)") || rc=1; \

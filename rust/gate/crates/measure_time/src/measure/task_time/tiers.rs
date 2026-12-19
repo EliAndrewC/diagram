@@ -137,7 +137,7 @@ fn branch_tasks(commit: &str) -> Option<String> {
     } else {
         format!("refs/heads/{commit}")
     };
-    let names = l7r_shared::task_refs::names(&full);
+    let names = l7r_lane::task_refs::names(&full);
     let (lead, _) = names.first()?.rsplit_once('-')?;
     let tasks: Vec<String> = names
         .iter()

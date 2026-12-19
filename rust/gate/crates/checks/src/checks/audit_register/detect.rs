@@ -2,7 +2,7 @@
 // (or a commit, for the replay over past landings). Five kinds, each a test on paths or names, never on prose, because a check that
 // fires on correct work teaches a session to escape every check:
 //
-// - a GUARD MODULE: a file `rust/guard/src/guards/<name>_hooks.rs` or `_gate.rs` (or the same under `rust/guard/shared/src/guards/`)
+// - a GUARD MODULE: a file `rust/guard/src/guards/<name>_hooks.rs` or `_gate.rs` (or the same under a shared crate's `rust/guard/shared/<piece>/src/guards/`)
 //   that git lists as added against the base - a rename (`git diff -M`) is no addition, and a submodule of a guard (`<name>_hooks/x.rs`)
 //   is its guard's own;
 // - a NUMERIC CONSTANT: a module-level `const NAME: <integer or float type> =` (at column 0, so a constant inside a function, an `impl`
@@ -149,10 +149,12 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 // Is `path` a guard module, as the module doc says?
 pub(super) fn is_guard_module(path: &str) -> bool {
-    let Some(file) = ["rust/guard/src/guards/", "rust/guard/shared/src/guards/"]
-        .iter()
-        .find_map(|dir| path.strip_prefix(dir))
-    else {
+    let dirs = [
+        "rust/guard/src/guards/",
+        "rust/guard/shared/hooks/src/guards/",
+        "rust/guard/shared/queue/src/guards/",
+    ];
+    let Some(file) = dirs.iter().find_map(|dir| path.strip_prefix(dir)) else {
         return false;
     };
     !file.contains('/') && (file.ends_with("_hooks.rs") || file.ends_with("_gate.rs"))

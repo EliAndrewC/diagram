@@ -218,7 +218,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
 // a one-line comment edit read `code`, 22 of 56 files), so its own start is read first and `--base` stands only where none is.
 pub(super) fn own_start(root: &Path) -> Option<String> {
     let common = l7r_gate_core::codeid::common_git_dir(root)?;
-    l7r_shared::builder_pool::started(&common, root).map(|at| at.base)
+    l7r_base::builder_pool::started(&common, root).map(|at| at.base)
 }
 
 // `rust comments --base <rev>`: the verdict on stdout, why on stderr; a usage error exits 2.

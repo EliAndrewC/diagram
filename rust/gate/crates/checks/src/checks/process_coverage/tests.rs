@@ -29,7 +29,7 @@ fn plain() -> Vec<String> {
     ]
 }
 
-fn tree(tag: &str, notes: &str, rows: &[String]) -> l7r_shared::tempdir::TempDir {
+fn tree(tag: &str, notes: &str, rows: &[String]) -> l7r_base::tempdir::TempDir {
     let root = repo(tag);
     put(&root, NOTES, notes);
     put(&root, LEDGER, &ledger(rows));

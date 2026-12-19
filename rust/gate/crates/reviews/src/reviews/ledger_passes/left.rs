@@ -53,7 +53,7 @@ pub use hand_in::{held as hand_in, note as hand_in_note};
 pub use lane::{note as lane_note, Lane};
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\bfeature (\d{3}-[\w-]+)"));
@@ -80,7 +80,7 @@ pub struct Landing<'a> {
 // left it too (451 T231) its row would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_shared::speckit::archive::tasks_parts::full(&repo.join("specs").join(feature));
+    let text = l7r_records::speckit::archive::tasks_parts::full(&repo.join("specs").join(feature));
     text.lines().any(|line| {
         line.strip_prefix("- [ ] ")
             .is_some_and(|rest| rest.split_whitespace().next() == Some(task))
@@ -91,10 +91,10 @@ fn open(repo: &Path, feature: &str, task: &str) -> bool {
 // feature the map moved it to and its id there, a review dispatched before the move naming its old slug; as named where nothing moved
 // it, or no one directory holds the number it moved to.
 pub(super) fn moved(repo: &Path, feature: String, task: String) -> (String, String) {
-    let Some((number, id)) = l7r_shared::speckit::moved::moved_to(repo, &feature, &task) else {
+    let Some((number, id)) = l7r_records::speckit::moved::moved_to(repo, &feature, &task) else {
         return (feature, task);
     };
-    match l7r_shared::checks::arbiter::spec_dirs(repo, &format!("{number}-")).as_slice() {
+    match l7r_records::checks::arbiter::spec_dirs(repo, &format!("{number}-")).as_slice() {
         [one] => (super::super::gm_review::name(one), id),
         _ => (feature, task),
     }

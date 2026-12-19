@@ -54,10 +54,10 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_task::builder_done::REFS as DONE_REFS;
-use l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP;
-use l7r_shared::builder_queue::repairs::INTEGRATE;
-use l7r_shared::lane_log::write;
-use l7r_shared::task_refs::TASK_BRANCHES;
+use l7r_lane::lane_log::write;
+use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP;
+use l7r_queue::builder_queue::repairs::INTEGRATE;
 use serde_json::json;
 
 use super::branches::{self, short, Swap};
@@ -69,13 +69,13 @@ use develop::develop_holds;
 use recorded::recorded;
 use untick::Untick;
 
-// The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_shared::ledger::folder`).
-pub const LEDGER: &str = l7r_shared::ledger::folder::DIR;
+// The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_records::ledger::folder`).
+pub const LEDGER: &str = l7r_records::ledger::folder::DIR;
 
 // Whether `path` is of the record (D21 step 3): under `specs/`, or the review ledger.
 #[must_use]
 pub fn of_record(path: &str) -> bool {
-    path.starts_with("specs/") || l7r_shared::ledger::folder::is_ledger(path)
+    path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
 }
 
 // Whose a hand-in of the chain is: its feature (the spec directory's name) and tasks, for a `with` entry.
@@ -267,7 +267,7 @@ fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
     {
         return Ok(false);
     }
-    let scratch = l7r_shared::tempdir::TempDir::new("l7r-eject-form");
+    let scratch = l7r_base::tempdir::TempDir::new("l7r-eject-form");
     let mut sides = Vec::new();
     for (stage, name) in [(2, "ours"), (1, "base"), (3, "theirs")] {
         let (rc, text) = git(tree, &["show", &format!(":{stage}:{path}")])?;
@@ -598,7 +598,7 @@ fn owner(tree: &Path, e: &Ejection, sha: &str) -> Result<(String, Vec<String>), 
     let tasks = done_refs(tree, sha)?
         .iter()
         .map(String::as_str)
-        .flat_map(l7r_shared::task_refs::names)
+        .flat_map(l7r_lane::task_refs::names)
         .filter_map(|n| n.rsplit_once('-').map(|(_, t)| t.to_owned()))
         .collect();
     Ok((String::new(), tasks))
@@ -833,7 +833,7 @@ pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String
 // which.
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     // the git common directory by the layout resolver, from the files (463 T047): the tree's `.git` is a FILE in every worktree
-    let common = l7r_shared::layout::common_dir(tree)
+    let common = l7r_base::layout::common_dir(tree)
         .ok_or_else(|| format!("{} is no git tree", tree.display()))?;
     let stops = refusals(tree)?;
     let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;
@@ -884,15 +884,15 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
 
 // The tasks of `e` whose boxes the record of `rev` (the tip the revert was made on) holds ticked (477 T264): a box ticks
 // at its promotion onto develop (477 T198), so an eject after it leaves the tick standing over reverted work - named on the `eject`
-// line and its repair entry's `ticked`, which `l7r_shared`'s repair queue reads as no answer (477 T241, ticked at 9c4bc70f34,
+// line and its repair entry's `ticked`, which `l7r_queue`'s repair queue reads as no answer (477 T241, ticked at 9c4bc70f34,
 // reverted by 026e6863aa with nothing open).
 fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
-    let mut texts = l7r_shared::speckit::tasks::TextsAt::new(tree, rev);
+    let mut texts = l7r_records::speckit::tasks::TextsAt::new(tree, rev);
     e.tasks
         .iter()
         .filter(|t| {
             let (key, id) = task_now(&mut texts, &e.feature, t);
-            l7r_shared::speckit::tasks::archived(texts.get(&key), &id)
+            l7r_records::speckit::tasks::archived(texts.get(&key), &id)
         })
         .cloned()
         .collect()
@@ -926,11 +926,11 @@ mod tests;
 // Task `task` of an ejection of `feature` (a bare id, or `<key>:<id>` of another) as `texts`' rev holds it now: where that rev's task
 // map moved it (489 T27, plan D10 (b)), else as written - its feature key and id.
 pub(super) fn task_now(
-    texts: &mut l7r_shared::speckit::tasks::TextsAt,
+    texts: &mut l7r_records::speckit::tasks::TextsAt,
     feature: &str,
     task: &str,
 ) -> (String, String) {
     let (key, id) = task.split_once(':').unwrap_or((feature, task));
-    l7r_shared::speckit::moved::moved_in(&texts.moves(), key, id)
+    l7r_records::speckit::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

@@ -1,4 +1,4 @@
-// The decider over a fixture clone and its ledger, read in process by `shared::ledger` (`tests/hooks/test-escalation-hooks.sh`, replayed
+// The decider over a fixture clone and its ledger, read in process by `l7r_records::ledger` (`tests/hooks/test-escalation-hooks.sh`, replayed
 // through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
@@ -9,11 +9,11 @@ use super::{
     classify, cli, decide, filtered_since_gm, judge, judge_ask, read_state, run_cli, unnamed,
 };
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("specs/432-x")).unwrap();
     let held = d.canonicalize().unwrap();
@@ -558,27 +558,27 @@ fn a_review_armed_in_a_linked_worktree_is_the_clones() {
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
     let (checkout, coord) = crate::guards::linked_worktree(&d);
-    let entry = crate::shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    crate::shared::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
-    let shape = crate::shared::layout::Layout::of(&coord).map(|l| l.shape());
-    assert_eq!(shape, Some(crate::shared::layout::Shape::Layout));
+    l7r_base::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    let shape = l7r_base::layout::Layout::of(&coord).map(|l| l.shape());
+    assert_eq!(shape, Some(l7r_base::layout::Shape::Layout));
     ledger(&coord, "");
     agent("building-review", "go", &coord);
     assert_eq!(armed(&checkout), "building-review");
     assert_eq!(armed(&coord), "building-review");
     assert!(checkout.join(".git/escalation-state.json").is_file());
-    let nowhere = crate::shared::tempdir::TempDir::new("guard-esc-norepo");
-    assert!(crate::shared::layout::common_dir(&nowhere).is_none());
+    let nowhere = l7r_base::tempdir::TempDir::new("guard-esc-norepo");
+    assert!(l7r_base::layout::common_dir(&nowhere).is_none());
     super::arm(&nowhere, "building-review");
     assert_eq!(armed(&nowhere), "");
 }
 
-// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) shares the clone's
+// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) shares the clone's
 // state but is not the coordinator: its Stop is not refused for the coordinator's returned review - nor spends that one refusal -
 // and its own review dispatch arms nothing.
 #[test]
@@ -587,9 +587,9 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     ledger(&d, "");
     agent("settlement-review", "go", &d);
     back("settlement-review", "r1", 1, &d);
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let (its_stop, its_review) = (stop(&d), agent("building-review", "go", &d));
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(its_stop.is_empty(), "{its_stop:?}");
     assert!(its_review.is_empty(), "{its_review:?}");
     assert_eq!(armed(&d), "settlement-review");

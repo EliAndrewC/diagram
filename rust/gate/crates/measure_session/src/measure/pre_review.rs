@@ -33,7 +33,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::events::re;
@@ -200,7 +200,7 @@ fn in_sample(named: Option<&str>, first: &BTreeMap<String, f64>, start: Option<f
 
 // The change `sha`'s subject's feature and tasks, and the boxes its `tasks.md` diff adds.
 fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
-    let shown = l7r_shared::spawn::output(
+    let shown = l7r_base::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)

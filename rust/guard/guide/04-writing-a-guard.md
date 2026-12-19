@@ -34,7 +34,7 @@ escape marker in a command every hook message repeats.
 ## Writing a guard
 
 **A PROGRAM IS READ BY ITS NAME, HOWEVER IT IS SPELLED, BY ONE READER, AND WHAT IT CANNOT READ IS A LIMIT ACCEPTED** (451 T295,
-T306). `rust/guard/shared/src/spelled.rs` names a command's program by its word's last path part, past a `\`, its quotes, its
+T306). `rust/guard/shared/base/src/spelled.rs` names a command's program by its word's last path part, past a `\`, its quotes, its
 `VAR=` words and its wrappers with their options - `xargs` among them since T306, past `-I {}`, `-n 50` and the rest (`xargs -0
 git add --` ran five times in the week to 2026-11-27 and was a write no reader saw); a guard that asks "is this git" asks it there.
 What no guard reads, each accepted as a limit with its count over the 71,565 Bash calls of 2026-11-20 to 11-27 (the session
@@ -62,11 +62,11 @@ figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a se
 printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
 `make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
 from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
-time; a list growing with its input shows `shared::listed::SHOWN` items (2; 1 in ledger-owed's and blocked-fetch's notices),
+time; a list growing with its input shows `l7r_base::listed::SHOWN` items (2; 1 in ledger-owed's and blocked-fetch's notices),
 then `and N more:` with the command that prints them all (or the `cat` of a kept file), each item whole, by calling
-`shared::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
+`l7r_base::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
 a command run by hand prints every item; a repeat unchanged is one line
-(`shared::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
+(`l7r_base::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
 (a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
 
 **A GUARD THAT CAN PRODUCE THE COMPLIANT COMMAND SHOULD PRODUCE IT** (GM 2026-08-30: *"are there
@@ -101,8 +101,8 @@ turns, which no rewrite of one command can do), and the destructive or decision-
 above.
 
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
-[`rust/guard/shared/src/escape.rs`](../shared/src/escape.rs), and every token matched in a COMMAND goes through
-`shared::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
+[`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
+`l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
 segments and drops `for VAR in` word lists. The census of which tokens those are is DERIVED
 (`tests/tooling/test_guard_firing_log.py`): it enumerates every `*_OK` in `scripts/` and the skill
 Makefile and fails on any that is not classified as `command`, `content` (a marker inside edit

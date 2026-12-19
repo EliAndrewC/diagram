@@ -16,7 +16,7 @@
 
 use std::collections::HashMap;
 
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::{kind, text, Row, Span, WORK};

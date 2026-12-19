@@ -11,14 +11,14 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_shared::base_refused::{tip, MAIN};
+use l7r_lane::base_refused::{tip, MAIN};
 
 // The branches `origin/main` must hold for the lane to be drained: the hand-ins' and the correctness tier's (461 plan D16).
 const BRANCHES: [&str; 2] = ["refs/heads/staging", "refs/heads/develop"];
 
 // Whether `origin/main` (`main`) holds commit `c` under `common`.
 fn holds(common: &Path, c: &str, main: &str) -> bool {
-    l7r_shared::spawn::output(Command::new("git").arg("-C").arg(common).args([
+    l7r_base::spawn::output(Command::new("git").arg("-C").arg(common).args([
         "merge-base",
         "--is-ancestor",
         c,
@@ -32,7 +32,7 @@ fn holds(common: &Path, c: &str, main: &str) -> bool {
 // `make builder-next` offers, [`super::offer::pick`]) empty; none otherwise, or with no `origin/main`. Cheapest first.
 #[must_use]
 pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
-    let held = l7r_shared::builder_pool::read(common)
+    let held = l7r_base::builder_pool::read(common)
         .iter()
         .any(|t| !t.free());
     let lane = super::lane_only(&crate::log::read(common));
@@ -49,7 +49,7 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
         .all(|b| tip(common, b).is_none_or(|t| holds(common, &t, &main)));
     let quiet = landed
         && crate::waiting::waiting_on(common).is_empty()
-        && l7r_shared::builder_queue::repairs::open(common).is_empty();
+        && l7r_queue::builder_queue::repairs::open(common).is_empty();
     (quiet && pick().is_empty()).then_some(main)
 }
 

@@ -13,7 +13,9 @@ reads = ["docs/settings/ratchets.json", "specs/463-develop-branch-layout/migrati
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_lane = { path = "../../../guard/shared/lane" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

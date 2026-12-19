@@ -81,7 +81,7 @@ fn port_state(text: &str) -> Option<String> {
 // so on the gate's stderr, whichever command asked.
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
-    let now = if let Some(gone) = l7r_shared::settings::missing(root, SWITCHES) {
+    let now = if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {
         eprintln!("port switch: {gone} - the last committed state in force");
         String::new()
     } else {

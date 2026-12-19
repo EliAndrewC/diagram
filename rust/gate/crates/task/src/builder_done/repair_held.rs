@@ -4,8 +4,8 @@
 // tick takes it, `tick::Ask::repair`); r576's builder, refused there before that fix, tried `T=r576 F=main` and was told only "holds
 // no pool tree". The refusal now names the tree and the commands that land the repair from it.
 
-use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs;
+use l7r_base::builder_pool::Tree;
+use l7r_queue::builder_queue::repairs;
 
 use super::pool_log::briefs;
 use crate::builder_tree::{self, feature_key, Pool};
@@ -30,7 +30,7 @@ pub(super) fn said(p: &Pool, trees: &[Tree], tasks: &[String]) -> String {
         .iter()
         .find(|t| builder_tree::holds(t, &r.tasks, &key))
     else {
-        return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{}, then {done} from it", r.tasks.first().map_or_else(String::new, |t| l7r_shared::lane_log::ref_name(&key, t)));
+        return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{}, then {done} from it", r.tasks.first().map_or_else(String::new, |t| l7r_lane::lane_log::ref_name(&key, t)));
     };
     let briefed = briefs(p, &held.tree, &held.holder())
         .iter()

@@ -1,6 +1,6 @@
 // BUILDER REUSE (feature 462 T588; the GM 2026-11-28, late evening, 461 request.md: "that's the kind of thing that a process
 // reviewer should be able to affect with a tunable knob and review"): each landed task's builder brief counted under the
-// `builder-reuse` knob (`l7r_shared::tiers`) its brief was given - fresh, a new builder a task, or warm, the next task's brief sent
+// `builder-reuse` knob (`l7r_lane::tiers`) its brief was given - fresh, a new builder a task, or warm, the next task's brief sent
 // to a builder that has reported - so the two values are read side by side over a like window (461 FR-010).
 //
 // A BRIEF is a `brief` line of the pool's log (`make builder-brief`'s), its value the line's `reuse`; a line with none was written

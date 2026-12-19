@@ -6,9 +6,9 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Tree};
-use l7r_shared::speckit::marks;
+use l7r_records::speckit::marks;
 
 use super::{
     builders, check, held, lane_path, lock, note, refused, reserved, save, some, text, Env, Pool,
@@ -16,7 +16,7 @@ use super::{
 };
 use crate::{git, reply};
 
-// The roles of the trees the tools make and own (the resolver's words, `l7r_shared::layout::Layout::role_tree`), the registry's
+// The roles of the trees the tools make and own (the resolver's words, `l7r_base::layout::Layout::role_tree`), the registry's
 // one list since 476 T92 (`pages` and `coordinator` among them): no builder adopts one, but the lane's tree, `land`, is adopted
 // as the lane's.
 const TOOLS_ROLES: [&str; 6] = builder_pool::ROLES;
@@ -79,7 +79,7 @@ fn find(trees: &[Tree], arg: &str) -> Option<usize> {
 // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
-    if !l7r_shared::escape::enough(&env.reason) {
+    if !l7r_base::escape::enough(&env.reason) {
         return refused("builder-tree-drop: REASON needs two words or more: the tree's build cache goes with it, and the next tree made is cold\n".to_owned());
     }
     let _turn = lock(&p.common, env.lock_tries);
@@ -138,7 +138,7 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
 }
 
 // Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
-// lane's `runner::held`) or its supervisor restarts it (486 T23, `l7r_shared::lane_wake::runner_restarting`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
+// lane's `runner::held`) or its supervisor restarts it (486 T23, `l7r_lane::lane_wake::runner_restarting`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
 // lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it (a `stop` marked open no end, 477 T248) - the runner's own `stop`
 // names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
 // lane crate builds on this one, so a dependency on it would be a cycle.
@@ -146,11 +146,11 @@ fn lane_busy(common: &Path) -> Option<String> {
     let dir = common.join("l7r-lane");
     // the shared probe, which lets the lock it took go by `flock -u`: a probe that only closed its file left the lock held behind a
     // copy of the descriptor in a child another thread had forked, and the next probe read a runner (462 T567)
-    if l7r_shared::lane_wake::runner_lives(common) {
+    if l7r_lane::lane_wake::runner_lives(common) {
         return Some("the lane's runner lives - make lane-stop".to_owned());
     }
     // 486 T23: a supervisor holding its lock restarts the runner within its grace, and the restarted runner brings this tree
-    if l7r_shared::lane_wake::runner_restarting(common) {
+    if l7r_lane::lane_wake::runner_restarting(common) {
         return Some(
             "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop".to_owned(),
         );
@@ -171,7 +171,7 @@ fn lane_busy(common: &Path) -> Option<String> {
         if let Some(b) = batches.iter_mut().rev().find(|b| b.0 == id) {
             match event {
                 // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, as `state_of` reads it
-                "stop" if line[l7r_shared::lane_log::OPEN_FIELD] == true => b.1 = true,
+                "stop" if line[l7r_lane::lane_log::OPEN_FIELD] == true => b.1 = true,
                 "landed" | "stop" => b.1 = false,
                 "carry" | "eject" | "run" | "attribute" | "push" => b.1 = true,
                 _ => {}
@@ -183,7 +183,7 @@ fn lane_busy(common: &Path) -> Option<String> {
 }
 
 // [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
-// `l7r_shared::spawn`), the refusal that says so - 462 T649: it read as no worktree, so a builder's tree was refused as none.
+// `l7r_base::spawn`), the refusal that says so - 462 T649: it read as no worktree, so a builder's tree was refused as none.
 pub(super) fn listed_of(
     read: std::io::Result<std::process::Output>,
     clone: &Path,

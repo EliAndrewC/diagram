@@ -7,7 +7,7 @@
 // `l7r-gate reviews owed [--root DIR] [--why | --units | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG |
 // --landing-mark on|off] [--landing] [--escaped]`.
 
-use l7r_shared::env::Rooted;
+use l7r_base::env::Rooted;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -54,7 +54,7 @@ pub(super) const DECLARED: [(&str, &[&str]); 8] = [
 const NOT_ELEMENTS: [&str; 2] = ["-", "place"];
 
 pub(super) fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static DATA_KIND: LazyLock<Regex> = LazyLock::new(|| re(r#"data-kind="([^"]+)""#));
@@ -282,7 +282,7 @@ impl<'a> AtBase<'a> {
 // for a session clone under `.clones/` and for a tree under `.worktrees/` alike). The checkout itself has no mirror but its own
 // render, which is its delta and never its base, so it reads none.
 fn mirror_copy(root: &Path, rel_path: &str) -> Option<String> {
-    let checkout = l7r_shared::layout::Layout::of(root)?.main_checkout();
+    let checkout = l7r_base::layout::Layout::of(root)?.main_checkout();
     let own = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     if checkout == own {
         return None;

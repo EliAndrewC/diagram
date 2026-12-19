@@ -9,15 +9,14 @@ use std::process::Command;
 use super::{cli, list, note, remind};
 
 fn git(repo: &Path, args: &[&str]) -> String {
-    let out =
-        crate::shared::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
+    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
 // A repository with two commits, `develop` at the first: the clone, and the commits.
-fn world(tag: &str) -> (crate::shared::tempdir::Held<PathBuf>, String, String) {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-owed-wait-{tag}"));
+fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, String, String) {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-owed-wait-{tag}"));
     let at = d.canonicalize().unwrap();
     git(&at, &["init", "-q"]);
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -31,8 +30,8 @@ fn world(tag: &str) -> (crate::shared::tempdir::Held<PathBuf>, String, String) {
     }
     git(&at, &["update-ref", "refs/heads/develop", &shas[0]]);
     // a wait that does not hold gives up after a second's ceiling, read once
-    crate::shared::env::set("L7R_WAIT_FOR_POLL_S", "1");
-    crate::shared::env::set("L7R_WAIT_FOR_CEILING_S", "1");
+    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
+    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
     let (a, b) = (shas[0].clone(), shas[1].clone());
     (d.hold(at), a, b)
 }
@@ -83,7 +82,7 @@ fn a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already(
     // develop reaches b after the wait's first reading, by one of its one-second polls; the ceiling is a minute, not world()'s
     // second, so an update or reading slowed by load is read at a later poll, not taken for the ceiling (485 T09: once red,
     // `left: 1`, under 485 T02's builder-checks run). The wait ends at the poll that reads it, so the minute is never waited.
-    crate::shared::env::set("L7R_WAIT_FOR_CEILING_S", "60");
+    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "60");
     let (repo, tip) = (PathBuf::from(&at), b.clone());
     let thread = std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(500));
@@ -151,7 +150,7 @@ fn an_owe_on_a_condition_is_recorded_read_at_once_and_waited_on() {
 fn the_list_the_prompt_and_the_stop_name_an_item_whose_condition_holds() {
     let (d, a, b) = world("named");
     let at = d.to_string_lossy().into_owned();
-    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    l7r_base::env::set("L7R_OWED_NOW", "86400");
     let row = |note: &str, when: &str| {
         serde_json::json!({"utc": "1970-01-02T00:00:00Z", "at": 86400, "note": note, "when": when, "state": "open", "reminded": 0}).to_string()
     };

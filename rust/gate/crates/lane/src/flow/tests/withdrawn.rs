@@ -6,9 +6,9 @@
 use std::path::Path;
 use std::time::Duration;
 
+use l7r_base::builder_pool;
 use l7r_gate_core::record::repo::utc_now;
-use l7r_shared::builder_pool;
-use l7r_shared::lane_wake::launched;
+use l7r_lane::lane_wake::launched;
 use serde_json::json;
 
 use super::World;
@@ -23,7 +23,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let names = vec![("900 T01".to_owned(), None)];
-    l7r_shared::pool_hold::run::set(
+    l7r_lane::pool_hold::run::set(
         &w.common,
         &names,
         ("the GM's run", "2026-12-17T03:00:00Z"),
@@ -49,7 +49,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     );
     let pid = u32::try_from(made.last().unwrap()["pid"].as_u64().unwrap()).unwrap();
     // its builder withdraws the task: the pool's line, the tree freed, its report written
-    let pool = w.common.join(l7r_shared::names::POOL_LOG);
+    let pool = w.common.join(l7r_base::names::POOL_LOG);
     let was = std::fs::read_to_string(&pool).unwrap_or_default();
     let line = json!({"utc": utc_now(), "event": "withdrawn", "tree": w.tree.to_string_lossy(), "detail": "900 T01", "commit": "abc"});
     std::fs::write(&pool, format!("{was}{line}\n")).unwrap();
@@ -79,9 +79,9 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
         launched::working(&file, proc, &w.tree).is_none()
     });
     // the test's own started builder's group (fix.md, 468 T190), whatever the asserts say
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(pid),
-        l7r_shared::signal::SIGKILL,
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Group(pid),
+        l7r_base::signal::SIGKILL,
     );
     assert_eq!(reaped.len(), 1, "{reaped:?}");
     assert_eq!(reaped[0]["why"], WITHDRAWN);

@@ -12,7 +12,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_plan::plan::folded;
-use l7r_shared::speckit::archive::tasks_parts;
+use l7r_records::speckit::archive::tasks_parts;
 
 use super::{io, must, Hand};
 

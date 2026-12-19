@@ -27,10 +27,10 @@ use fancy_regex::Regex;
 
 use super::{blank, gate, matches_any, re, short, Gate, Hit, Turn, FENCE, QUOTED};
 use crate::protocol::Event;
-use crate::shared::builder_queue::policy::{self, on_main};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_queue::builder_queue::policy::{self, on_main};
 
 // CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs (461 the landing lane, 464
 // the three branches' tiers), as the task line names them.
@@ -72,7 +72,7 @@ fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
 // The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place (477 T330); "" where none.
 fn open_of(path: &Path) -> String {
     path.parent()
-        .and_then(|d| crate::shared::speckit::tasks::open_text(d).ok())
+        .and_then(|d| l7r_records::speckit::tasks::open_text(d).ok())
         .unwrap_or_default()
 }
 
@@ -110,7 +110,7 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
 // (`refs/heads/task/<feature>-T<n>[+...]`, 463 T150) origin/main or staging holds.
 fn built(clone: &Path) -> BTreeSet<String> {
     // the pool's log in the git common directory the resolver reads, in either layout (463 T017); none outside a repository
-    let common = crate::shared::layout::common_dir(clone);
+    let common = l7r_base::layout::common_dir(clone);
     let open_of = |k: &str| {
         FEATURES
             .contains(&k)
@@ -124,13 +124,13 @@ fn built(clone: &Path) -> BTreeSet<String> {
         .collect();
     // each hand-in ref, a done ref or a task branch (463 T150, by `task_refs::read`), as its tasks' features, ids and commit; a
     // ref unread is none, as before
-    let refs = crate::shared::task_refs::read(clone).unwrap_or_default();
+    let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
     let done = refs
         .iter()
         .filter_map(|r| Some((r.name.split_once('-')?, r.commit.as_str())));
     for ((key, id), commit) in done {
         if FEATURES.contains(&key)
-            && [on_main::MAIN, crate::shared::names::STAGING]
+            && [on_main::MAIN, l7r_base::names::STAGING]
                 .iter()
                 .any(|rev| holds(clone, rev, commit))
         {
@@ -143,8 +143,8 @@ fn built(clone: &Path) -> BTreeSet<String> {
 // The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
 fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
     // the registry in the git common directory the resolver reads, in either layout (463 T017)
-    let trees = crate::shared::layout::common_dir(clone)
-        .map(|c| crate::shared::builder_pool::read(&c))
+    let trees = l7r_base::layout::common_dir(clone)
+        .map(|c| l7r_base::builder_pool::read(&c))
         .unwrap_or_default();
     let mut out = Vec::new();
     for c in TASK.captures_iter(line).map_while(Result::ok) {
@@ -174,7 +174,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
             }
             // the file its box stands in: a rolled-over part where one holds it (477 T330)
             let path = path.parent().map_or(path.clone(), |d| {
-                crate::shared::speckit::archive::tasks_parts::holding(d, &id)
+                l7r_records::speckit::archive::tasks_parts::holding(d, &id)
             });
             let file = path
                 .strip_prefix(clone)

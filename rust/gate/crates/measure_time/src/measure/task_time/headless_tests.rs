@@ -32,7 +32,7 @@ fn line(at: &str, ev: &str, tool: &str, id: &str) -> Value {
     v
 }
 
-fn world(first: &Value) -> (l7r_shared::tempdir::TempDir, String) {
+fn world(first: &Value) -> (l7r_base::tempdir::TempDir, String) {
     let d = crate::checks::scratch("task-time-headless");
     put(
         &d,

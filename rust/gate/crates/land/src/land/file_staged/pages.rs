@@ -33,9 +33,9 @@ use super::super::branches::{self, short, STAGING};
 use super::super::unfinished::{git, lines};
 use super::{common_dir, filing, ground, moved, must, refused, said, Door};
 
-// Whether `tree` is the pages role's tree of the layout its common directory `common` reads ([`l7r_shared::layout::Layout::role_tree`]).
+// Whether `tree` is the pages role's tree of the layout its common directory `common` reads ([`l7r_base::layout::Layout::role_tree`]).
 pub(super) fn is_pages_tree(tree: &Path, common: &Path) -> Result<bool, String> {
-    let role = l7r_shared::layout::Layout::from_common(common).role_tree("pages");
+    let role = l7r_base::layout::Layout::from_common(common).role_tree("pages");
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
     let real = |p: &Path| std::fs::canonicalize(p).ok();
     Ok(real(&role).is_some_and(|r| real(Path::new(&top)) == Some(r)))

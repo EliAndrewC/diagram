@@ -8,7 +8,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use super::{ask, built, left, put, shell, World, CHECK};
-use crate::shared::signal::{send, Target, SIGKILL, SIGTERM};
+use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
 
 // A tree whose check says `one`, waits for the gate, says `two` apart and ends red.
 fn gated(tag: &str) -> World {

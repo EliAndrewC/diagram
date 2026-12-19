@@ -17,7 +17,7 @@ const SESSION: &str =
 const SAID: &str = "ledger-owed: the hand-in of 449-x T1: 1 pass(es) tied to none of its tasks left to the session's own push, which refuses them (461 T124)\n";
 
 type World = (
-    l7r_shared::tempdir::Held<std::path::PathBuf>,
+    l7r_base::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 );
 

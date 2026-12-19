@@ -9,7 +9,7 @@
 // - THE BUILDERS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
 //   like to see something like 3 builder slots"; 470 T155, the GM the same day: "build", not "builder", read `<n> build slots`
 //   until 477 T417, the GM 2026-12-12: "instead of X build slots, it will say Y / X builders active"): `<Y> / <X> builders
-//   active` ([`slots`]) - X the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count,
+//   active` ([`slots`]) - X the count the system allows as `l7r_queue::builder_queue::builders` reads it (the recorded count,
 //   `make builders-set`, lowered to the living sampler's stepped one, `L7R_BUILDERS` over both; the sampler's liveness from its
 //   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
 //   holds whose holder wrote a line of the event log within 15 minutes - a dead builder's tree, still held, is none. A builder
@@ -82,7 +82,7 @@ use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review;
-use l7r_shared::builder_queue;
+use l7r_queue::builder_queue;
 use serde_json::Value;
 
 use crate::lines::gate_runs;
@@ -124,7 +124,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     let mut said = Said::default();
     let promotion = promotion(&lines, common, cwd, &mut said);
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
-    let validation = if l7r_shared::validation::off(common) {
+    let validation = if l7r_lane::validation::off(common) {
         switched_off(queued)
     } else {
         let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
@@ -142,7 +142,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     [head(common, cwd, &said), promotion, validation].join(SEP)
 }
 
-// VALIDATION SWITCHED OFF (489 T08, `l7r_shared::validation`): `validation off`, with `, <j> queued` where hand-ins wait.
+// VALIDATION SWITCHED OFF (489 T08, `l7r_lane::validation`): `validation off`, with `, <j> queued` where hand-ins wait.
 fn switched_off(queued: usize) -> String {
     match queued {
         0 => "validation off".to_owned(),
@@ -182,7 +182,7 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     if let Some(z) = zone {
         c.env("TZ", z);
     }
-    let done = l7r_shared::spawn::output(&mut c).ok()?;
+    let done = l7r_base::spawn::output(&mut c).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
 }
@@ -197,7 +197,7 @@ fn slots(active: &active::Active, n: usize, queued: usize) -> String {
 // list's tasks queued for one (489 T72, `builder_queue::policy::queued`), that read in the coordinator's tree, as the handout is;
 // no mark for a builder the phrases `said` name (489 T87).
 fn head(common: &Path, cwd: &Path, said: &Said) -> String {
-    let logs = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
+    let logs = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let active = active::count(
         &logs,
         Path::new("/proc"),
@@ -517,13 +517,13 @@ fn validating(
         match event {
             // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch: the rest gates again, as
             // `state_of` reads it
-            "stop" if x[l7r_shared::lane_log::OPEN_FIELD] == true => (r.gate, r.end) = (true, None),
+            "stop" if x[l7r_lane::lane_log::OPEN_FIELD] == true => (r.gate, r.end) = (true, None),
             "landed" | "stop" => return None,
             "carry" | "again" => (r.gate, r.end) = (true, None),
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),
             "taken" if x["why"] == "fixup" => r.fixup = false,
             "taken" => (r.review, r.check, r.gate, r.end) = (false, false, !r.recheck, None),
-            "owed" if x[l7r_shared::lane_log::REVIEW_FIELD].is_string() => {
+            "owed" if x[l7r_lane::lane_log::REVIEW_FIELD].is_string() => {
                 let open = !replied(x, replies);
                 if x["fixup"].is_string() {
                     r.check = open;
@@ -610,7 +610,7 @@ fn reply_red(id: &str, fates: &[Value], replies: &[Value]) -> bool {
         .iter()
         .filter(|x| x["event"] == "finding" && x["batch"] == id)
         .filter_map(|x| x["commit"].as_str())
-        .filter(|c| l7r_shared::lane_log::ejected(c, fates))
+        .filter(|c| l7r_lane::lane_log::ejected(c, fates))
         .map(str::to_owned)
         .collect();
     matches!(

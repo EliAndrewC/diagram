@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{cli, GM_MESSAGES, SECTIONS, SECTION_LINES};
-use l7r_shared::handover;
+use l7r_lane::handover;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -234,7 +234,7 @@ fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
             now,
         );
         assert_eq!(r.code, 0, "{}", r.stderr);
-        let name = format!("{}.md", l7r_shared::iso::utc(now).replace([':', '-'], ""));
+        let name = format!("{}.md", l7r_base::iso::utc(now).replace([':', '-'], ""));
         std::fs::read_to_string(handover::dir(&root.join(".git")).join(name)).unwrap()
     };
     let first = t.path().join("s1.jsonl");
@@ -298,7 +298,7 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
             now,
         );
         assert_eq!(r.code, 0, "{}", r.stderr);
-        let name = format!("{}.md", l7r_shared::iso::utc(now).replace([':', '-'], ""));
+        let name = format!("{}.md", l7r_base::iso::utc(now).replace([':', '-'], ""));
         std::fs::read_to_string(handover::dir(&root.join(".git")).join(name)).unwrap()
     };
     // s1 hands over at 2026-12-02T20:00:00Z, then the GM speaks to it again before /clear
@@ -384,7 +384,7 @@ fn a_resumed_session_whose_own_line_names_no_transcript_reads_from_its_own_hando
         now,
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let name = format!("{}.md", l7r_shared::iso::utc(now).replace([':', '-'], ""));
+    let name = format!("{}.md", l7r_base::iso::utc(now).replace([':', '-'], ""));
     let doc = std::fs::read_to_string(handover::dir(&common).join(name)).unwrap();
     assert!(doc.ends_with("(the first 1 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- after s2's handover\n"), "{doc}");
 }

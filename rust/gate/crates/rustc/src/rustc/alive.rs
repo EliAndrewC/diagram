@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_shared::layout::log_path_in;
+use l7r_base::layout::log_path_in;
 
 use super::{shown, World};
 
@@ -187,8 +187,8 @@ fn killed(proc: &Path, root: u32, ceiling: Duration, record: Option<&Path>) -> S
     let pids = tree(proc, root);
     let (threads, procs) = running(proc, &pids);
     for pid in &pids {
-        // the run's own program, or one under it this instant, through `l7r_shared::signal`: never pid 0 or 1 (468 T190)
-        l7r_shared::signal::send(l7r_shared::signal::Target::Process(*pid), SIGKILL);
+        // the run's own program, or one under it this instant, through `l7r_base::signal`: never pid 0 or 1 (468 T190)
+        l7r_base::signal::send(l7r_base::signal::Target::Process(*pid), SIGKILL);
     }
     let none = || "none named".to_owned();
     format!(

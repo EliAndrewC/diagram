@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::SystemTime;
 
-use crate::shared::builder_pool;
-use crate::shared::layout::{Layout, Shape, WORKTREES};
+use l7r_base::builder_pool;
+use l7r_base::layout::{Layout, Shape, WORKTREES};
 
 use super::{idle, worktrees, Config, Worktree};
 

@@ -44,7 +44,7 @@ fn common(at: &Path) -> PathBuf {
 
 // The tree's own git directory, where its record and its count of reds in a row live.
 fn own(at: &Path) -> PathBuf {
-    l7r_shared::layout::own_git_dir(at)
+    l7r_base::layout::own_git_dir(at)
 }
 
 fn ask(dir: &Path, args: &[&str]) -> crate::Reply {
@@ -56,7 +56,7 @@ fn ask(dir: &Path, args: &[&str]) -> crate::Reply {
 
 #[test]
 fn a_worktree_keeps_its_record_in_its_own_git_directory() {
-    let dir = l7r_shared::tempdir::TempDir::new("gate-state-wt");
+    let dir = l7r_base::tempdir::TempDir::new("gate-state-wt");
     let common = layout_world(&dir);
     let b1 = dir.join(".worktrees/b1");
     assert_eq!(
@@ -222,7 +222,7 @@ fn a_second_red_gate_names_the_landing_it_tripped() {
 mod lane {
     use std::path::{Path, PathBuf};
 
-    use l7r_shared::builder_pool::LANE;
+    use l7r_base::builder_pool::LANE;
 
     use super::{common, own, record, repo, Run, FAILED};
     use crate::layout_world::{hold, tree, Checkout};
@@ -320,7 +320,7 @@ mod lane {
         // the lock free: no runner lives, whatever pid the file holds
         std::fs::write(&lock, format!("{me}\n")).unwrap();
         assert!(owed_after_two_reds(&land, "b2", me));
-        let _held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+        let _held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
         // held by a pid that is no ancestor of this run, and by none the file can name
         let mut other = std::process::Command::new("sleep")
             .arg("5")
@@ -346,7 +346,7 @@ mod lane {
 // each a worktree whose `.git` FILE names its own git directory, whose `commondir` names the common one; the registry naming the
 // coordinator's tree and the lane's. The common directory, canonical, is the answer.
 fn layout_world(dir: &Path) -> PathBuf {
-    use l7r_shared::builder_pool::{self, Tree, COORDINATOR, LANE};
+    use l7r_base::builder_pool::{self, Tree, COORDINATOR, LANE};
     let common = dir.join(".git");
     for role in ["coordinator", "b1", "land"] {
         put(dir, &format!(".git/worktrees/{role}/commondir"), "../..\n");
@@ -377,7 +377,7 @@ fn layout_world(dir: &Path) -> PathBuf {
 // session clone's was - and so is a builder's (463 T93: owed in its own git directory, it was read by nobody).
 #[test]
 fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_directory() {
-    let dir = l7r_shared::tempdir::TempDir::new("gate-state-layout");
+    let dir = l7r_base::tempdir::TempDir::new("gate-state-layout");
     let common = layout_world(&dir);
     let coordinator = dir.join(".worktrees/coordinator");
     let b1 = dir.join(".worktrees/b1");
@@ -405,7 +405,7 @@ fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_dir
 // repository stands, is not.
 #[test]
 fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
-    let dir = l7r_shared::tempdir::TempDir::new("gate-state-layout-lane");
+    let dir = l7r_base::tempdir::TempDir::new("gate-state-layout-lane");
     let common = layout_world(&dir);
     put(
         &common,
@@ -418,17 +418,17 @@ fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
     };
     assert!(lane_run(&dir.join(".worktrees/land"), &run));
     assert!(!lane_run(&dir.join(".worktrees/b1"), &run));
-    let bare = l7r_shared::tempdir::TempDir::new("gate-state-no-repository");
+    let bare = l7r_base::tempdir::TempDir::new("gate-state-no-repository");
     assert!(!lane_run(&bare, &run));
 }
 
 // Feature 463 T91: step 9's move-in puts the clone's record where the coordinator's tree reads it - the layout resolver's home of a
-// [`TREE_RECORDS`](l7r_shared::layout::TREE_RECORDS) record, the coordinator's own git directory - and migration.md's step-9 line
+// [`TREE_RECORDS`](l7r_base::layout::TREE_RECORDS) record, the coordinator's own git directory - and migration.md's step-9 line
 // for each such record says so, so a doc that sends one into the common directory again is red.
 #[test]
 fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_reads_it() {
-    use l7r_shared::layout::{Layout, TREE_RECORDS};
-    let dir = l7r_shared::tempdir::TempDir::new("gate-state-move-in");
+    use l7r_base::layout::{Layout, TREE_RECORDS};
+    let dir = l7r_base::tempdir::TempDir::new("gate-state-move-in");
     let common = layout_world(&dir);
     let coordinator = dir.join(".worktrees/coordinator");
     let layout = Layout::of(&dir.join(".worktrees/b1")).unwrap();
@@ -465,7 +465,7 @@ fn a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
     record(&b1, FAILED, "done", &Run::default()).unwrap();
     assert!(!own.join("arbiter-owed.json").exists());
     // the coordinator's gate and the tree's are both held by the tree's second red
-    let held = |at: &Path| l7r_shared::checks::arbiter::blocking(at, "", true).len();
+    let held = |at: &Path| l7r_records::checks::arbiter::blocking(at, "", true).len();
     assert_eq!((held(&dir), held(&b1)), (1, 1));
     std::fs::remove_file(common.join("arbiter-owed.json")).unwrap();
     record(&dir, FAILED, "done", &Run::default()).unwrap();
@@ -476,7 +476,7 @@ fn a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
 // Feature 463 T93: where no repository stands above the tree, the row is owed in its own `.git` as before (the resolver's None).
 #[test]
 fn with_no_repository_a_second_red_gate_is_owed_in_the_tree_s_own_git_directory() {
-    let dir = l7r_shared::tempdir::TempDir::new("gate-state-t93-bare");
+    let dir = l7r_base::tempdir::TempDir::new("gate-state-t93-bare");
     std::fs::write(dir.join(".git"), "no gitdir here\n").unwrap();
     assert_eq!(super::owed_dir(&dir), dir.join(".git"));
 }

@@ -15,7 +15,7 @@ fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
     // outside a stand-in's run nothing is asked or written
     assert_eq!(own(&world, || 7), 7);
     assert!(!file.exists());
-    world.root = l7r_shared::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
     let said = || std::fs::read_to_string(&file).unwrap_or_default();
     // no script to ask: nothing is vouched for
     std::fs::write(&file, "x").unwrap();
@@ -56,7 +56,7 @@ fn the_builder_s_format_and_the_lint_s_fix_are_followed() {
         let mut world = world_with(&root, &fmt);
         fake_rustfmt(&world);
         let file = root.join("state");
-        world.root = l7r_shared::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+        world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
         let began = super::super::own_writes::state(&world);
         std::fs::write(&file, &began).unwrap();
         let args: Vec<String> = args.iter().map(|s| (*s).to_owned()).collect();

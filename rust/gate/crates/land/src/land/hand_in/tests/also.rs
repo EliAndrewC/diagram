@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::builder_pool::Base;
-use l7r_shared::builder_queue::policy::on_main::{self, At};
+use l7r_queue::builder_queue::policy::on_main::{self, At};
 use serde_json::Value;
 
 use super::super::super::tests::has;

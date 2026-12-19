@@ -9,8 +9,8 @@ use serde_json::json;
 use super::*;
 
 // A fresh directory for one test.
-pub(super) fn dir(name: &str) -> l7r_shared::tempdir::Held<std::path::PathBuf> {
-    let d = l7r_shared::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
+pub(super) fn dir(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
+    let d = l7r_base::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
     d.hold(root)
 }
@@ -86,7 +86,7 @@ pub(super) fn tools(root: &Path) {
 // A repository with one commit, `origin/main` at it, and the stubbed tools (untracked): two git calls, the identity written into the
 // repository's config and `origin/main` written as its ref file in process (feature 449 T167, FR-008: the shell and the three other
 // git calls were six of the eight starts every test of the crate paid for its repository).
-pub(super) fn repo(name: &str) -> l7r_shared::tempdir::Held<PathBuf> {
+pub(super) fn repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = dir(name);
     git_ok(&d, &["init", "-q"]);
     let config = d.join(".git/config");
@@ -190,7 +190,7 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
     use std::os::unix::fs::MetadataExt as _;
     let dir = root.join("pool").join(tier).join(name);
     // the tree's own git directory, a linked worktree's too (476 T47), as the stand-in launcher names it
-    let bin = l7r_shared::layout::own_git_dir(root).join("engine.bin");
+    let bin = l7r_base::layout::own_git_dir(root).join("engine.bin");
     std::fs::write(&bin, "a stand-in engine").unwrap();
     let spec = dir.join(format!("{name}{spec}"));
     let artifact = format!("{name}{artifact}");
@@ -203,7 +203,7 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
             path: spec.display().to_string(),
             stat: stat::stat(&spec),
             hashed: 0,
-            digest: l7r_shared::sha256::hex(&std::fs::read(&spec).unwrap()),
+            digest: l7r_base::sha256::hex(&std::fs::read(&spec).unwrap()),
         },
         artifacts: vec![entry::Artifact {
             name: artifact,
@@ -259,7 +259,7 @@ pub(super) fn started(root: &Path, feature: &str, task: &str) {
     // the tree's own mark, as `make task-start` writes it, and its only one (476 T47: the legacy `.git/active-task` is the session
     // clone's mark of its main worktree, which the develop branch layout's checkout is not)
     unstarted(root);
-    l7r_shared::speckit::marks::write(
+    l7r_records::speckit::marks::write(
         &root.join(".git"),
         root,
         json!({"feature": feature, "task": task}),
@@ -270,7 +270,7 @@ pub(super) fn started(root: &Path, feature: &str, task: &str) {
 
 // No task started in `root`: every mark gone.
 pub(super) fn unstarted(root: &Path) {
-    let marks = root.join(".git").join(l7r_shared::speckit::marks::DIR);
+    let marks = root.join(".git").join(l7r_records::speckit::marks::DIR);
     if marks.exists() {
         std::fs::remove_dir_all(marks).unwrap();
     }
@@ -278,7 +278,7 @@ pub(super) fn unstarted(root: &Path) {
 
 // The feature's event log: one event a row, `(seconds ago, ev, gm)`.
 pub(super) fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
-    let now = l7r_shared::iso::now();
+    let now = l7r_base::iso::now();
     let lines: String = rows
         .iter()
         .map(|(ago, ev, gm)| {
@@ -287,7 +287,7 @@ pub(super) fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
             let secs = int_of(at);
             #[expect(clippy::cast_sign_loss, reason = "past the epoch")]
             let (year, month, day, hour, minute, second) =
-                l7r_shared::log::civil(secs as u64);
+                l7r_base::log::civil(secs as u64);
             let mut e =
                 json!({"t": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z"), "ev": ev});
             if *gm {

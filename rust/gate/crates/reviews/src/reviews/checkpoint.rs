@@ -7,7 +7,7 @@
 //
 // `l7r-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
 
-use l7r_shared::env::Rooted;
+use l7r_base::env::Rooted;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -74,7 +74,7 @@ fn throw(root: &Path, state: &str, why: &str, at: f64) -> Result<Map<String, Val
     let person = named.as_deref().unwrap_or("unknown");
     let secs = int_of(at.floor());
     #[expect(clippy::cast_sign_loss, reason = "the clock is past the epoch")]
-    let (y, mo, d, h, mi, s) = l7r_shared::log::civil(secs as u64);
+    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs as u64);
     let mut sw = Map::new();
     sw.insert("state".to_owned(), json!(state));
     sw.insert("why".to_owned(), json!(why.trim()));
@@ -302,7 +302,7 @@ fn open_checkpoint(root: &Rooted, at: f64, exported: &str) -> Result<String, Str
     mine.insert("checkpoint_units".to_owned(), json!(units));
     mine.insert("units_since".to_owned(), json!(stamp));
     save(path.as_deref(), clock);
-    l7r_shared::checks::arbiter::try_trip_in(
+    l7r_records::checks::arbiter::try_trip_in(
         root,
         &trigger,
         "hour",
@@ -461,7 +461,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
     // the switch first (451 T491): off, the answer is "not due" whatever the clock says, and `state_in` would read the feature's whole
     // start (its event log, its reopening walk) to say so - 50 ms of every Agent call while the step-back has been off since 2026-10-21
-    let moved = l7r_shared::settings::missing(root, SWITCH);
+    let moved = l7r_base::settings::missing(root, SWITCH);
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_in(root, Some(at))
     } else {
@@ -469,7 +469,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64) -> String {
     };
     if st.get("due") != Some(&json!(true)) || !text(&st, "open").is_empty() {
         if let Some(m) = mark.as_deref().filter(|_| tool == "Agent") {
-            let _ = std::fs::write(m, format!("{}\n", l7r_shared::pyjson::py_float(at)));
+            let _ = std::fs::write(m, format!("{}\n", l7r_base::pyjson::py_float(at)));
         }
         return String::new();
     }
@@ -502,7 +502,7 @@ const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 // that is not a suspension: the switch reads on, and the refusal says the file is missing.
 fn own_build_suspends(root: &Rooted) -> bool {
     let script = root.join("scripts/gates/l7r-gate.sh");
-    let Some(bin) = l7r_shared::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
+    let Some(bin) = l7r_base::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
         .and_then(|b| b.canonicalize().ok())
     else {
         return false;
@@ -512,7 +512,7 @@ fn own_build_suspends(root: &Rooted) -> bool {
         return false;
     }
     let tree = root.to_string_lossy();
-    let said = l7r_shared::tool::ask_within(
+    let said = l7r_base::tool::ask_within(
         root,
         &bin.to_string_lossy(),
         &["reviews", "checkpoint", "status", "--root", &tree],
@@ -601,7 +601,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         ),
         "hold" => lines(hold_in(&root, None), 1),
         _ => reply(
-            l7r_shared::pyjson::dumps(&Value::Object(state_in(&root, None)), Some(1), true) + "\n",
+            l7r_base::pyjson::dumps(&Value::Object(state_in(&root, None)), Some(1), true) + "\n",
             String::new(),
             0,
         ),

@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::speckit::archive::{plan_parts, tasks_parts};
+use l7r_records::speckit::archive::{plan_parts, tasks_parts};
 
 use crate::closing_split::{claims, dirty_of, now, read_clone, World};
 use crate::{reply, Reply};

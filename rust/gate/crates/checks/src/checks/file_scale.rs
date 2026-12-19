@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout::WORKTREES;
+use l7r_base::layout::WORKTREES;
 
 use super::{git_z, Outcome};
 

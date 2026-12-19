@@ -26,10 +26,10 @@ use super::{blank, gate, matches_any, owed, re, short, Gate, Hit, Turn};
 use super::{CODE, FENCE, GAP, ON_THE_GM, QUOTED, TRIGGER};
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::Event;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::shlex;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::shlex;
+use l7r_base::state::field;
 
 // `I'm <a verb of work>` said of the present, the word of time before the verb, after it or before the `I`; `still` only before it
 // (2026-12-13 22:24Z: `I'm running the old lane-wait, which still wakes on every ...` says it of another thing).

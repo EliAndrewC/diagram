@@ -12,7 +12,7 @@ const TRIGGER: &str = "ask:sa-SOME_RULE-2026-12-07-1";
 
 // A closed run: two items the copies differ on (the second only the assessor's copy holds), one proposed item, the copies and the
 // figures beside them.
-fn closed(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn closed(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = repo(tag);
     put(
         &root,
@@ -62,7 +62,7 @@ fn say(root: &Path, by: &str, verdict: &str, why: &str) -> Result<String, String
 }
 
 // Two rounds, each side keeping its verdict: the dispute stands at the cap.
-fn at_cap(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn at_cap(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = closed(tag);
     for round in 1..=DISPUTE_CAP {
         say(
@@ -427,7 +427,7 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
 
 // A run at the cap in a repository holding the real Makefile, a stub gate running
 // [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`], and feature 999 active.
-fn real_arbiter(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn real_arbiter(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = at_cap(tag);
     let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
     std::fs::copy(&makefile, root.join("Makefile")).unwrap();
@@ -506,7 +506,7 @@ fn a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_rea
     }
     let doubled = bundle.contains("$$");
     assert!(!doubled, "{bundle}");
-    let owed = l7r_shared::checks::arbiter::owed(&root);
+    let owed = l7r_records::checks::arbiter::owed(&root);
     assert!(owed.contains_key(TRIGGER), "{owed:?}");
     assert_eq!(lines(&root).pop().unwrap()["kind"], "asked");
     put(

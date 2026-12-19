@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::{put, report, verb, words, world};
 use crate::measure::sampler::{host_diag, utc, work, DIR, PID};
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 // A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and
 // one busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait
@@ -50,7 +50,7 @@ fn the_loop_reads_the_others_steps_the_count_down_and_takes_its_step_away_at_its
     // the ceiling read from the tiers where no test names it: the coordinator's tree holds no record, so the default
     crate::layout_world::name_coordinator(&env.common, &dir.join("coordinator"));
     env.ceiling = None;
-    assert_eq!(env.ceiling(), l7r_shared::builder_queue::BUILDERS);
+    assert_eq!(env.ceiling(), l7r_queue::builder_queue::BUILDERS);
 }
 
 #[test]
@@ -113,7 +113,7 @@ fn status_names_the_stepped_count_and_the_report_shows_the_others_beneath_its_ta
     ];
     put(&env.samples(), &text.join("\n"));
     put(
-        &l7r_shared::lane_log::write::path(&env.common),
+        &l7r_lane::lane_log::write::path(&env.common),
         &[
             json!({"utc": "2026-11-26T12:00:10Z", "event": "knob", "knob": "builders-auto", "from": "4", "to": "3", "why": "busy"}).to_string(),
             json!({"utc": "2026-11-26T13:00:00Z", "event": "knob", "knob": "builders-auto", "from": "3", "to": "4", "why": "later"}).to_string(),

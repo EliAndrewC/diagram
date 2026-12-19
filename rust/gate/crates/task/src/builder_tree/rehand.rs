@@ -7,8 +7,8 @@
 // HEAD the base its start recorded, nothing changed in it - and is refused, untouched, where it does: that work is its builder's
 // to hand in or let go, never moved under it.
 
+use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
 
 use super::{git, holds, refused, release, start, text, Env, Pool};
 

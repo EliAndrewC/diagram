@@ -42,11 +42,11 @@
 use std::path::Path;
 use std::time::SystemTime;
 
+use l7r_base::layout::log_path_in;
 use l7r_gate_reviews::reviews::tier_review::{self, State};
-use l7r_shared::guards::event_log_hooks::now_stamp;
-use l7r_shared::lane_log;
-use l7r_shared::layout::log_path_in;
-use l7r_shared::tiers::ReviewTier;
+use l7r_lane::lane_log;
+use l7r_lane::tiers::ReviewTier;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::super::attempt::stopped_by;
@@ -91,7 +91,7 @@ pub(in crate::run) fn asked_here(common: &Path) -> bool {
 
 // The review tier of the clone: a record that does not read is `builder`, the review asked as before the amendment (and so not here).
 fn tier_review_at(common: &Path) -> ReviewTier {
-    l7r_shared::tiers::review_tier(common).unwrap_or(ReviewTier::Builder)
+    l7r_lane::tiers::review_tier(common).unwrap_or(ReviewTier::Builder)
 }
 
 // THE ASK (the module's doc) of attempt `n` of the snapshot `s` over `todo`: decided by [`step::next`] (491 T04), each call made by

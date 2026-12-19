@@ -56,7 +56,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let line = last_done(&root);
     assert!(line.contains("\"detail\":\"9001 T01\""), "{line}");
     assert!(line.contains("\"repair_of\":\"r1\""), "{line}");
-    let open = l7r_shared::builder_queue::repairs::open(&common_of(&root));
+    let open = l7r_queue::builder_queue::repairs::open(&common_of(&root));
     assert_eq!(open.len(), 1);
     assert_eq!(open[0].tasks, ["T02"]);
     let t01 = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
@@ -77,14 +77,14 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_shared::builder_pool::Tree::free));
+        .all(l7r_base::builder_pool::Tree::free));
     assert!(last_done(&root).contains("\"detail\":\"9001 T02\""));
     let t02 = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
     assert_eq!(
         git(&root, &["show", "--name-only", "--format=", &t02]),
         "scripts/m.py"
     );
-    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
 // A tree briefed for no repair still hands in its whole hold: a subset is refused as before.

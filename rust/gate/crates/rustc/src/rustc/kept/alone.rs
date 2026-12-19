@@ -37,7 +37,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_shared::sha256;
+use l7r_base::sha256;
 
 use super::super::{cargo, cargo_small, phase, shown, Ran, World};
 use super::{depended, rel_dir, relative, Kept, WORKSPACE};

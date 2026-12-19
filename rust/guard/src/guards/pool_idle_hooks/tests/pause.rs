@@ -14,9 +14,9 @@ use crate::protocol::{run, Event};
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn the_pools_pause_silences_the_stop() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let (_dir, clone) = world("pause", "T3 fix crates=rust/guard files=-\n");
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
     let ask = |input: Value| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -25,7 +25,7 @@ fn the_pools_pause_silences_the_stop() {
         run(&mut event, &[GUARD]).stdout
     };
     let common = clone.join(".git");
-    crate::shared::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    l7r_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     assert_eq!(ask(stop("done")), "");
     let mut sub = stop("done");
     sub["agent_id"] = json!("a1");
@@ -37,8 +37,8 @@ fn the_pools_pause_silences_the_stop() {
     let waits = lane.contains("watchdog") && !lane.contains("builder-brief");
     assert!(waits, "{lane}");
     // GUARD_EDIT_OK: feature 477 T633 - the resume holds no Stop over the pick: the pool rule's demand is retired
-    crate::shared::pool_hold::resume(&common).unwrap();
+    l7r_lane::pool_hold::resume(&common).unwrap();
     let resumed = ask(stop("done"));
     assert!(!resumed.contains("make builder-brief"), "{resumed}");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
 }

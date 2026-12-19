@@ -18,7 +18,7 @@
 // is held, at every review tier: a moved foreground call gives the builder its turn back at 180 s, so a plan section can still be
 // written beside it, and a headless builder's background run dies at 10 minutes at any tier. A call the confinement refuses is
 // refused first (its write is the decision); a call it lets through is rewritten. A mention (`echo make crate-checks`) runs no
-// target (`shared::make::invoked`).
+// target (`l7r_base::make::invoked`).
 // GUARD_EDIT_OK: 468 T263 - a builder's long make runs in the foreground
 // GUARD_EDIT_OK: 489 T68 - the notice corrected, no decision changed
 
@@ -26,8 +26,8 @@ use serde_json::Value;
 
 use crate::guards::last_run_hooks::SLOW;
 use crate::protocol::Answer;
-use crate::shared::make::invoked;
-use crate::shared::state::field;
+use l7r_base::make::invoked;
+use l7r_base::state::field;
 
 // The make targets a builder runs that can pass 10 minutes.
 pub(crate) const LONG: [&str; 4] = ["crate-checks", "lint-fix", "builder-checks", "rust-test"];

@@ -2,7 +2,7 @@
 // `lane-dispatch` knob is `runner`, a red batch's owed FIX-UP (the runner's `lane_batch/src/run/fixup.rs`, `owed`) is started by the runner
 // itself, as its tier-cycle agent is ([`super`]): the lane's lint head start made first (468 T73, `fixup/head.rs`), then the very
 // command the `owed` line names (`make builder-brief ... KIND=fixup [CRATE=] REPAIR=r<n>`) run in the coordinator's tree - which
-// takes the pool tree from the registry and prints the block, its first line the marker ([`l7r_shared::builder_brief::parse`]) -
+// takes the pool tree from the registry and prints the block, its first line the marker ([`l7r_lane::builder_brief::parse`]) -
 // and a headless `claude -p` started IN THAT TREE on the block and the task ([`prompt`]), the environment marker `L7R_LANE_AGENT`
 // (the batch's id) on it, so the coordinator-only hooks pass it (468 T81) and [`agent::lives`] reads its end. Its `owed` line is
 // written MOVED, the tree beside it ([`FIELD`]): no wake. WHY: before it the fix-up's builder waited for the coordinating session to
@@ -25,7 +25,7 @@
 // lane's tree) or the poll beside the review (`head::held`) takes it whole or briefs the builder.
 //
 // AFTER THE START (468 T92): the guards keyed on `agent_id` (the context cap, its band and handoff, the claims split, the
-// confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_shared::context::headless`);
+// confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_lane::context::headless`);
 // reds appended to its repair after it started ride its own line ([`ride`]) and wake no session, which cannot message it. A
 // builder at work is never stopped for them (468 T228): its hand-in names them (the land crate's `hand_in/fixup/later.rs`).
 // A lint red the head start fixes whole starts no builder at all: its commit is the fix-up's (468 T93, `fixup/head.rs`).
@@ -40,7 +40,7 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_lane::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Map, Value};
 
 use super::alone::Unstarted;
@@ -76,7 +76,7 @@ impl Built {
 }
 
 // The command the runner starts a builder by: `program` (`claude`) headless on the builder's defined agent
-// (`l7r_shared::builder_brief::AGENT`, 470 T103: its file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md),
+// (`l7r_lane::builder_brief::AGENT`, 470 T103: its file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md),
 // its permissions those every lane session runs under; [`send_as`] adds [`super::cache_flags`] (470 T109), the user CLAUDE.md
 // excluded but not appended (470 T115). Its prompt is no argument but its input (`super::alone::start`, 477 T586).
 #[must_use]
@@ -85,7 +85,7 @@ pub fn command(program: &str) -> Vec<String> {
         program,
         "-p",
         "--agent",
-        l7r_shared::builder_brief::AGENT,
+        l7r_lane::builder_brief::AGENT,
         "--permission-mode",
         "bypassPermissions",
     ]
@@ -216,7 +216,7 @@ pub fn brief_as(
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(brief)
-        .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
+        .current_dir(l7r_base::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
         .process_group(0);
     match marker {
@@ -238,7 +238,7 @@ pub fn brief_as(
             .unwrap_or("no output")
             .to_owned()
     };
-    match l7r_shared::builder_brief::parse(&block) {
+    match l7r_lane::builder_brief::parse(&block) {
         Some(m) if out.status.success() => Ok((block, m.tree)),
         _ => Err(said()),
     }
@@ -277,7 +277,7 @@ pub fn send_as(
     brief_cmd: &str,
     prompt: impl FnOnce(&str) -> String,
 ) -> Result<Built, Option<(PathBuf, Unstarted)>> {
-    if !l7r_shared::tiers::runner_dispatches(common) {
+    if !l7r_lane::tiers::runner_dispatches(common) {
         return Err(None);
     }
     let program = super::program(env, crate::gate::exe().is_none()).ok_or(None)?;
@@ -341,7 +341,7 @@ pub fn owe_with(
     let line = fields["line"].as_str().unwrap_or_default().to_owned();
     // 477 T751 (`wound.rs`): a wind-down starts no fix-up builder - its line written unmoved, saying so, and kept with its brief so
     // the runner's sweep briefs it once the hold is lifted
-    if let Some(why) = l7r_shared::lane_hold::winding(common) {
+    if let Some(why) = l7r_lane::lane_hold::winding(common) {
         fields["line"] = json!(format!("{line} - no builder started: {why}; the runner briefs it once make lane-release lifts the hold"));
         fields[wound::WOUND] = json!(brief_cmd);
         fields[wound::LINE] = json!(line);
@@ -388,7 +388,7 @@ pub fn owe_with(
 // so no session is woken.
 #[must_use]
 pub fn deferred(common: &Path, (batch, repair): (&str, &str)) -> bool {
-    l7r_shared::tiers::runner_dispatches(common) && !ended_for(&log::read(common), batch, repair)
+    l7r_lane::tiers::runner_dispatches(common) && !ended_for(&log::read(common), batch, repair)
 }
 
 // Whether `lines` (the lane's log) hold an `owed` line of batch `batch`'s repair `repair` not [`DEFERRED`]: the gate's end has
@@ -451,7 +451,7 @@ pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Ap
     let Some(last) = started(&lines, batch, repair) else {
         return Appended::Unowned;
     };
-    if !l7r_shared::tiers::runner_dispatches(common) || !nothing_arrived(common, &lines, batch) {
+    if !l7r_lane::tiers::runner_dispatches(common) || !nothing_arrived(common, &lines, batch) {
         return Appended::Rides;
     }
     let pid = last[PID].as_u64().and_then(|p| u32::try_from(p).ok());
@@ -545,7 +545,7 @@ pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
 // itself, no process started. WHY (468 T188): the `kill` program it started before failed to start where the container stood at its
 // process limit (`pids.max` 2,048, reached 587 times by 2026-12-05) - three starts in 150 ms, then nothing sent and nothing said -
 // so the builder at work ran on beside the one restarted in its tree (`lane_batch::run::tests::stream`'s restart test red at its
-// 5 s wait for the old builder's end, in a whole-crate run beside other builds). Each target is held by `l7r_shared::signal` to a
+// 5 s wait for the old builder's end, in a whole-crate run beside other builds). Each target is held by `l7r_base::signal` to a
 // pid above 1 (468 T190: a 1 first in the list was kill(-1), every process; a 0 the runner's own group).
 pub fn stop(pids: &[u32]) {
     signal(&stop_targets(pids), SIGTERM);
@@ -560,15 +560,15 @@ fn stop_targets(pids: &[u32]) -> Vec<Target> {
         .collect()
 }
 
-// Each of `targets` sent `sig` by `kill(2)` through `l7r_shared::signal`, never a `kill` program, which cannot start at the
+// Each of `targets` sent `sig` by `kill(2)` through `l7r_base::signal`, never a `kill` program, which cannot start at the
 // container's process limit (468 T188, [`stop`]), and never to pid 0, 1 or one past `i32` (468 T190: refused and said once); the
 // lane's other stops (`runner.rs`'s group, `stream.rs`'s gate) send through it too. A target gone reads ESRCH, ignored as the
 // program's failure was.
 pub fn signal(targets: &[Target], sig: i32) {
-    l7r_shared::signal::send_all(targets, sig);
+    l7r_base::signal::send_all(targets, sig);
 }
 
-pub use l7r_shared::signal::{Target, SIGKILL, SIGTERM};
+pub use l7r_base::signal::{Target, SIGKILL, SIGTERM};
 
 // REDS THAT RIDE THE RUNNER'S BUILDER'S LINE ([`Appended::Rides`], [`Appended::AtWork`]): `fields` - the appended reds' `owed`
 // line - carry the repair's last owed line's builder fields (moved, its pid, output and tree), so no session is woken; true
@@ -646,7 +646,7 @@ fn started_fixups(common: &Path) -> Vec<(log::Batch, Value)> {
                 .iter()
                 .rev()
                 // a line that owes nothing (`INFO`, the fix-up ceiling's builder at work, 468 T261) is passed over
-                .find(|x| x["event"] == "owed" && x[l7r_shared::lane_wake::INFO] != true)
+                .find(|x| x["event"] == "owed" && x[l7r_lane::lane_wake::INFO] != true)
                 .filter(|x| x[MOVED] == true && x[FIELD].is_string())
                 .cloned()?;
             Some((b, line))

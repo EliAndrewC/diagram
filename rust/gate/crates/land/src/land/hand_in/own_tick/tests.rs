@@ -53,7 +53,7 @@ fn a_task_named_twice_is_ticked_once() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
-    let dir = l7r_shared::tempdir::TempDir::new("own-tick-dirs");
+    let dir = l7r_base::tempdir::TempDir::new("own-tick-dirs");
     for d in ["specs/9001-a", "specs/9001-b", "specs/9002-c"] {
         std::fs::create_dir_all(dir.path().join(d)).unwrap();
     }
@@ -86,7 +86,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
-    let dir = l7r_shared::tempdir::TempDir::new("own-tick-report");
+    let dir = l7r_base::tempdir::TempDir::new("own-tick-report");
     let d = dir.path().join("specs/9001-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
@@ -110,7 +110,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_tick_refused_refuses_them_with_its_words() {
-    let dir = l7r_shared::tempdir::TempDir::new("own-tick-refused");
+    let dir = l7r_base::tempdir::TempDir::new("own-tick-refused");
     let d = dir.path().join("specs/9001-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();

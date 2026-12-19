@@ -16,7 +16,7 @@ covers: DEFAULT_CAP
 
 477 T401. `DEFAULT_CAP` (90) is not a setting of this project's: it is the cap the user's own hook, `~/.claude/hooks/usage_cap.py`,
 holds in force for an account `caps.json` names no cap for (its own `DEFAULT_CAP`), read here as the hook reads it so the pause
-lifts against the cap the hook itself enforces (`rust/guard/shared/src/soft_cap.rs`, `PROCESS: NONE`). Should the hook's
+lifts against the cap the hook itself enforces (`rust/guard/shared/base/src/soft_cap.rs`, `PROCESS: NONE`). Should the hook's
 default change, this copy must follow it. A pause made with `REASON=` alone (the GM's own stop) records no cap and never lifts
 itself. Weighed and not built: a `CAP=<pct>` the session types at the pause (a typed figure can be wrong; the hook's own state is
 the source), and lifting on the live figure rather than the figure the pause was made at (the task's literal rule; a live figure

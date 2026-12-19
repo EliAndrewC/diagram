@@ -12,8 +12,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_base::builder_pool::{self, Base};
 use l7r_gate_task::builder_done::Found;
-use l7r_shared::builder_pool::{self, Base};
 
 use super::{git, lines, must, staged};
 
@@ -50,9 +50,9 @@ fn others(f: &Found, tree: &Path) -> Result<Vec<String>, String> {
     let own: Vec<String> = f
         .tasks()
         .iter()
-        .map(|t| l7r_shared::lane_log::ref_name(f.feature(), t))
+        .map(|t| l7r_lane::lane_log::ref_name(f.feature(), t))
         .collect();
-    let mut kept: Vec<String> = l7r_shared::task_refs::read(tree)?
+    let mut kept: Vec<String> = l7r_lane::task_refs::read(tree)?
         .into_iter()
         .filter(|r| !own.contains(&r.name))
         .map(|r| r.commit)

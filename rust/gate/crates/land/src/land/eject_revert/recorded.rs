@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_log::write;
+use l7r_lane::lane_log::write;
 use serde_json::json;
 
 use super::super::branches;

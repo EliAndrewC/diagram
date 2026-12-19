@@ -94,9 +94,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::SystemTime;
 
+use l7r_base::layout::log_path_in;
 use l7r_gate_task::builder_done::held_by;
-use l7r_shared::guards::event_log_hooks::now_stamp;
-use l7r_shared::layout::log_path_in;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use crate::ask::{in_tree, outcome, ATTEMPTS};
@@ -121,11 +121,11 @@ pub struct Lane<'a> {
 }
 
 impl Lane<'_> {
-    // The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_shared::layout`): the registry's
+    // The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_base::layout`): the registry's
     // coordinator entry (where `specs/`, its rulings and its `origin/main` are read), never the common directory's parent, which
     // is the main checkout.
     fn coordinator_tree(&self) -> PathBuf {
-        l7r_shared::layout::Layout::from_common(self.common).coordinator()
+        l7r_base::layout::Layout::from_common(self.common).coordinator()
     }
 
     fn append(&self, event: &str, fields: &Value) -> Result<(), String> {
@@ -153,9 +153,9 @@ fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
 }
 
 // The hand-in refs' full names and commits, one a ref: the done refs and the task branches (463 T155,
-// [`l7r_shared::task_refs::read`]), none where the read failed, as before.
+// [`l7r_lane::task_refs::read`]), none where the read failed, as before.
 pub(crate) fn done_refs(common: &Path) -> Vec<(String, String)> {
-    let mut refs: Vec<(String, String)> = l7r_shared::task_refs::read(common)
+    let mut refs: Vec<(String, String)> = l7r_lane::task_refs::read(common)
         .unwrap_or_default()
         .into_iter()
         .map(|r| (r.refname, r.commit))
@@ -178,10 +178,10 @@ fn all_hand_ins(common: &Path) -> Vec<HandIn> {
 //
 // The run's own (the module's doc), a line that could not be written, or the lock's file that cannot be opened.
 pub fn step(l: &Lane) -> Result<bool, String> {
-    // 489 T08: validation switched off (`l7r_shared::validation`) - no batch formed, run or resumed, no fix-up's commit or tier
+    // 489 T08: validation switched off (`l7r_lane::validation`) - no batch formed, run or resumed, no fix-up's commit or tier
     // review's reply taken, and no `declines` line, whose `owed` line would wake the session over a deliberate stop; an open batch
     // is parked as it stands, the next step after the switch is `on` again taking it up
-    if l7r_shared::validation::off(l.common) {
+    if l7r_lane::validation::off(l.common) {
         return Ok(false);
     }
     // 477 T314: the runner's build asked against the tools' ref as the step begins ([`bring::current`]), and the state that
@@ -274,7 +274,7 @@ fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
         batches: &batches,
     };
     // 477 T175: each hand-in carried with the lane's changes it is built on, or the batch cut short of it ([`batch::chained`])
-    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
+    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
     let chain = batch::chained(
         &w,
         batch::form(&w, batch::LANE_MAX),
@@ -284,7 +284,7 @@ fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
                 .map(str::to_owned)
                 .collect()
         },
-        &l7r_shared::lane_log::moots(&pool),
+        &l7r_lane::lane_log::moots(&pool),
     );
     if let Some(wait) = &chain.wait {
         chain_waits(l, &lane, wait)?;
@@ -444,7 +444,7 @@ fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         })
         .collect::<Result<Vec<_>, _>>()?;
     // ... but one a later change of the batch is built on stays (477 T175: it was carried ahead of that change, [`batch::chained`])
-    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
+    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
     let kept = batch::carried_ahead(&changes, |c| crate::snapshot::waits::built_on(&pool, c));
     let changes: Vec<HandIn> = changes
         .into_iter()
@@ -774,7 +774,7 @@ fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
     let wanted: Vec<String> = shas.iter().map(|s| (*s).to_owned()).collect();
     let held = held_by(tree, "refs/remotes/origin/main", &wanted);
-    l7r_shared::lane_log::less_ejected(held, log).len() == wanted.len()
+    l7r_lane::lane_log::less_ejected(held, log).len() == wanted.len()
 }
 
 // The carry's own line where the lane's tree held unfinished work before it picked anything (`land/carry.rs`'s `carry: refused -

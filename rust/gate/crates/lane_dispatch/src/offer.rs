@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use l7r_shared::handout;
+use l7r_queue::handout;
 
 // What the wait asks for this wake, handed in so a test drives it.
 #[derive(Clone, Copy)]
@@ -89,10 +89,10 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 // ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
-        let in_flight = l7r_shared::builder_pool::read(common)
+        let in_flight = l7r_base::builder_pool::read(common)
             .iter()
             .any(|t| !t.free());
-        if in_flight || l7r_shared::pool_hold::paused(common).is_some() {
+        if in_flight || l7r_lane::pool_hold::paused(common).is_some() {
             return Vec::new();
         }
         // no builder in flight: no tree held, none counted
@@ -123,7 +123,7 @@ pub fn free_pick(common: &Path) -> Vec<String> {
 pub fn free_verdict(
     common: &Path,
     back: &dyn Fn(&handout::Pick) -> bool,
-) -> Option<l7r_shared::builder_queue::Verdict> {
+) -> Option<l7r_queue::builder_queue::Verdict> {
     free_walk(common, Some(back))
 }
 
@@ -131,15 +131,15 @@ pub fn free_verdict(
 fn free_walk(
     common: &Path,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
-) -> Option<l7r_shared::builder_queue::Verdict> {
-    let trees = l7r_shared::builder_pool::read(common);
+) -> Option<l7r_queue::builder_queue::Verdict> {
+    let trees = l7r_base::builder_pool::read(common);
     let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
-    if !free || l7r_shared::pool_hold::paused(common).is_some() {
+    if !free || l7r_lane::pool_hold::paused(common).is_some() {
         return None;
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
-    let count = |read: &l7r_shared::lane_wake::Reading, builders: usize| {
-        l7r_shared::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
+    let count = |read: &l7r_lane::lane_wake::Reading, builders: usize| {
+        l7r_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
     let walk = walked(common, &held, &count, runner);
     walk.refused.is_none().then_some(walk.verdict)
@@ -151,13 +151,13 @@ fn free_walk(
 // each pick it holds back refused as `Some(None)` (477 T453), a handout refusal `Some(Some(_))`.
 fn walked(
     common: &Path,
-    held: &[l7r_shared::builder_pool::Tree],
-    counted: &dyn Fn(&l7r_shared::lane_wake::Reading, usize) -> usize,
+    held: &[l7r_base::builder_pool::Tree],
+    counted: &dyn Fn(&l7r_lane::lane_wake::Reading, usize) -> usize,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
-) -> l7r_shared::builder_queue::Walk<Option<handout::Refusal>> {
+) -> l7r_queue::builder_queue::Walk<Option<handout::Refusal>> {
     let tree = crate::git::pool_tree(common);
-    let builders = l7r_shared::builder_queue::builders(Some(&tree));
-    let read = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
+    let builders = l7r_queue::builder_queue::builders(Some(&tree));
+    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let pool = handout::Pool {
         common,
         clone: &tree,
@@ -170,8 +170,7 @@ fn walked(
     let mut owed = None;
     let back = runner.unwrap_or(&|_| false);
     // 477 T602: a pick the brief refuses as built already is passed over, as `make builder-next` passes it (`offered.rs`)
-    let staged =
-        l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged);
+    let staged = l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
     let mut specs = std::collections::BTreeMap::new();
     let refused = |p: &handout::Pick| {
         let built = |specs: &mut _| {
@@ -185,9 +184,9 @@ fn walked(
         handout::refusal_in(&pool, p, &mut owed).map(Some)
     };
     if runner.is_some() {
-        l7r_shared::builder_queue::runner_walk_in(&tree, builders, &read, refused)
+        l7r_queue::builder_queue::runner_walk_in(&tree, builders, &read, refused)
     } else {
-        l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, refused)
+        l7r_queue::builder_queue::idle_walk_in(&tree, builders, "", &read, refused)
     }
 }
 
@@ -195,8 +194,8 @@ fn walked(
 // (`Idle::next`, 468 T185); none for any other verdict. A repair pick's `Idle::tasks` is decorated - `461 T13 (repair r3), a
 // FRESH builder` - while `Idle::next` names it bare, so the decoration is dropped and a repair moving between the next picks and
 // the pick reads as the one name it is (468 T187, the tier review of lane-193's f249).
-pub fn named(v: l7r_shared::builder_queue::Verdict) -> Vec<String> {
-    let l7r_shared::builder_queue::Verdict::Idle(i) = v else {
+pub fn named(v: l7r_queue::builder_queue::Verdict) -> Vec<String> {
+    let l7r_queue::builder_queue::Verdict::Idle(i) = v else {
         return Vec::new();
     };
     let pick = i.unlisted.first().map_or(i.tasks, |u| u.tasks.clone());

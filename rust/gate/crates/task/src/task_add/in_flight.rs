@@ -42,7 +42,7 @@ pub(crate) fn hold(tree: &Path) -> Result<Option<std::fs::File>, String> {
         return Ok(None);
     };
     let path = dir.join(LOCK);
-    let held = l7r_shared::tool::flock_within(&path, WAIT_S)
+    let held = l7r_base::tool::flock_within(&path, WAIT_S)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     // still held past the wait (900 s, so no test waits it out): said with its holder's command
     let still = format!("{} is still held after {WAIT_S} s: a make task-add or a make builder-done in this tree has not ended (its process: fuser -v {})", path.display(), path.display());
@@ -191,7 +191,7 @@ fn boxed_in(d: &Path, under: &str) -> PathBuf {
     if under.is_empty() {
         return d.join("tasks.md");
     }
-    l7r_shared::speckit::archive::tasks_parts::holding(d, under)
+    l7r_records::speckit::archive::tasks_parts::holding(d, under)
 }
 
 // `tree`'s live filings' text taken out of its working tree for a hand-in's run, the tree's lock held by the value.

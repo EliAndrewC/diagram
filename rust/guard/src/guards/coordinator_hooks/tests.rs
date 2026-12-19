@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 
 use super::{held, judge, now, permit, refusal, Rule, GUARD, PERMIT_FILE};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -44,7 +44,7 @@ fn event(tool: &str, input: &Value, cwd: &Path) -> Event {
 }
 
 fn ask(e: &Event, clone: &Path, at: f64) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     judge(e, &Session::from_input(&e.input), Some(clone), at)
 }
 
@@ -368,9 +368,9 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     let (_dir, clone) = world("decide");
     assert!((now(Some("12.5".to_owned())) - 12.5).abs() < f64::EPSILON);
     assert!(now(None) > 1.7e9 && now(Some("soon".to_owned())) > 1.7e9);
-    crate::shared::log::quiet();
-    crate::shared::env::set("COORDINATOR_ROOT", &clone);
-    crate::shared::env::set("L7R_PERMIT_NOW", "1000");
+    l7r_base::log::quiet();
+    l7r_base::env::set("COORDINATOR_ROOT", &clone);
+    l7r_base::env::set("L7R_PERMIT_NOW", "1000");
     let e = event(
         "Edit",
         &json!({"file_path": clone.join("scripts/x.sh")}),
@@ -836,7 +836,7 @@ fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     assert_eq!(session.clone_dir(), Some(coord.as_path()));
     let input = json!({"file_path": coord.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
     let e = event("Edit", &input, &coord);
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let got = judge(&e, &session, session.clone_dir(), 1000.0);
     assert!(refused(&got, "BLOCKED: rust/guard/src/lib.rs"));
     assert!(refused(
@@ -879,19 +879,19 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     assert_eq!(super::common_of(&bare), bare.join(".git"));
 }
 
-// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator,
+// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator,
 // as a subagent is not: its edit of code and its hand carry pass, where the main session's are refused.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     let (_dir, clone) = world("runner-agent");
     assert!(refused(&edit(&clone, "rust/guard/src/lib.rs"), "BLOCKED"));
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let (code, carry) = (
         edit(&clone, "rust/guard/src/lib.rs"),
         bash(&clone, "make carry FROM=/x"),
     );
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
+    l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(code.is_empty(), "{code:?}");
     assert!(carry.is_empty(), "{carry:?}");
 }

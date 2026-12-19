@@ -12,11 +12,11 @@
 // GUARD_EDIT_OK: feature 463 T157 - a new operation: a hand-made task/ branch refused, naming make builder-tree as its one maker
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tree;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_records::tree;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -32,7 +32,7 @@ const CREATES: [(&str, &[&str]); 2] = [
     ("switch", &["-c", "-C", "--create", "--force-create"]),
 ];
 
-// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`shared::tree::commands`), so a mover named
+// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`l7r_records::tree::commands`), so a mover named
 // inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
 fn creates(cmd: &str) -> bool {
     tree::commands(cmd).into_iter().any(|seg| {

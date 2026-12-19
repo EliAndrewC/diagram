@@ -1,10 +1,10 @@
-// THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended): at `start-base` = `develop` (`l7r_shared::tiers`), a
+// THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended): at `start-base` = `develop` (`l7r_lane::tiers`), a
 // handout's tree, held and out of the registry's turn, first takes main into `staging` (`land --take-main`: the coordinator's
 // pushed filings and the landing's own commits under `staging` before any hand-in onto it), then stands at `develop`'s tip and,
 // where `origin/main` holds commits `develop` lacks, merges `origin/main` there as the TREE'S OWN base (`land --merge-main`, the
 // taking's rules, no branch moved) - kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never
 // moves here: only the correctness tier moves it (D16). The registry's entry records the start and the base's sha at every
-// handout (`l7r_shared::builder_pool::Started`), `origin` too, so a hand-in follows its tree's start whatever the knob says later.
+// handout (`l7r_base::builder_pool::Started`), `origin` too, so a hand-in follows its tree's start whatever the knob says later.
 //
 // The land crate builds on this one, so its two doors are run as the gate binary's programs (`Env::land`), as the no-commit
 // carry's is. Read from the clone's refs as they stand, no fetch: D13's refusal, asked first, holds the clone's HEAD equal to
@@ -16,7 +16,7 @@ use std::process::Command;
 
 use l7r_gate_core::Reply;
 
-use l7r_shared::builder_pool::{self, Started};
+use l7r_base::builder_pool::{self, Started};
 
 use super::start::{Start, STAGING};
 use super::{git, lock, refused, text, Env, Pool};
@@ -49,7 +49,7 @@ fn tip_read(p: &Pool, name: &str) -> std::io::Result<std::process::Output> {
 }
 
 // A branch tip's read answered: the commit `git rev-parse` printed for `name` in `clone`, or the refusal - git did not start (its
-// tries spent, `l7r_shared::spawn`; before 462 T647 said as no such branch), or `so` and no such branch.
+// tries spent, `l7r_base::spawn`; before 462 T647 said as no such branch), or `so` and no such branch.
 pub(super) fn tip_of(
     read: std::io::Result<std::process::Output>,
     name: &str,
@@ -144,8 +144,8 @@ pub(super) fn develop(
         // 470 T108: a merge the rules cannot finish (exit 3) refuses every handout over the same pair of tips, so the pair is
         // recorded for the pool-idle Stop, which holds no stop over a free tree while it stands (a record unwritten costs one block)
         if code == 3 {
-            if let Some((develop, main)) = l7r_shared::base_refused::tips(&p.common) {
-                let _ = l7r_shared::base_refused::record(&p.common, &develop, &main, &err);
+            if let Some((develop, main)) = l7r_lane::base_refused::tips(&p.common) {
+                let _ = l7r_lane::base_refused::record(&p.common, &develop, &main, &err);
             }
             episode::refused(
                 p,
@@ -187,7 +187,7 @@ pub(super) mod episode {
     use serde_json::{json, Value};
 
     use super::super::{log_line, Env, Pool};
-    use l7r_shared::base_refused::tips;
+    use l7r_lane::base_refused::tips;
 
     // The tips as the line names them, empty where one cannot be read.
     fn pair(p: &Pool) -> (String, String) {

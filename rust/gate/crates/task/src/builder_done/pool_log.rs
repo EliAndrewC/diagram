@@ -114,7 +114,7 @@ pub(super) fn carry_command(p: &Pool, sha: &str) -> String {
 // `snapshot/waits.rs`). Read here because the base's ref goes at the release. `origin/main`, not `develop`: a change the
 // develop-to-main batch ejects was already on `develop`. Empty where the registry records no start, or the chain cannot be read.
 pub(super) fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
-    let Some(at) = l7r_shared::builder_pool::started(&p.common, tree) else {
+    let Some(at) = l7r_base::builder_pool::started(&p.common, tree) else {
         return Vec::new();
     };
     let range = format!("refs/remotes/origin/main..{}", at.base);

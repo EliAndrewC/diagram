@@ -37,9 +37,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::guards::event_log_hooks::{started, starts, Start};
-use l7r_shared::guards::set_down_hooks::builder_brief;
-use l7r_shared::layout::common_git_dir;
+use l7r_base::layout::common_git_dir;
+use l7r_queue::guards::event_log_hooks::{started, starts, Start};
+use l7r_queue::guards::set_down_hooks::builder_brief;
 use serde_json::Value;
 
 use super::super::settle::Transcripts;
@@ -195,7 +195,7 @@ impl<'a, 'b> Clues<'a, 'b> {
         let Some(f) = n.feature.as_deref() else {
             return n;
         };
-        let now = |t: &String| l7r_shared::speckit::moved::moved_to(self.repo, f, t);
+        let now = |t: &String| l7r_records::speckit::moved::moved_to(self.repo, f, t);
         let Some((to, _)) = n.tasks.first().and_then(now) else {
             return n;
         };
@@ -274,8 +274,9 @@ impl<'a, 'b> Clues<'a, 'b> {
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
         // read whole, a rolled-over tasks.md's parts too (477 T330)
-        let text =
-            l7r_shared::speckit::archive::tasks_parts::full(&self.repo.join("specs").join(feature));
+        let text = l7r_records::speckit::archive::tasks_parts::full(
+            &self.repo.join("specs").join(feature),
+        );
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
             .filter(|c| c[2].split('+').any(|s| s == step))

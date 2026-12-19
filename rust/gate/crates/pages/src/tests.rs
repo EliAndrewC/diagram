@@ -118,7 +118,7 @@ fn realpath_resolves_each_link_as_it_meets_it() {
 // `commondir` is `../..`, as git writes them); the registry names the coordinator's tree, the switch to the new shape (D3). The
 // checkout and the role's tree, canonical.
 pub(crate) fn layout_tree(d: &Path, role: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    use l7r_shared::builder_pool::{write, Tree, COORDINATOR};
+    use l7r_base::builder_pool::{write, Tree, COORDINATOR};
     let checkout = std::fs::canonicalize(d).unwrap().join("diagram");
     let common = checkout.join(".git");
     for name in [COORDINATOR, role] {

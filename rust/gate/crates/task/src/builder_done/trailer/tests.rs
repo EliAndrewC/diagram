@@ -64,7 +64,7 @@ fn a_model_the_session_names_is_written_by_its_name() {
 
 #[test]
 fn the_session_transcript_s_last_assistant_turn_names_the_model() {
-    let dir = l7r_shared::tempdir::TempDir::new("trailer-transcript");
+    let dir = l7r_base::tempdir::TempDir::new("trailer-transcript");
     let config = dir.path().join("config");
     let id = "c6fd72d1-0000";
     transcript(

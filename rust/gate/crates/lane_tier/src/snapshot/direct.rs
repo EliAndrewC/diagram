@@ -5,7 +5,7 @@
 //
 // 1. THE BLOCKING HAND-INS of the move: each commit of the first-parent chain `from`..`to` that a hand-in of the pool's log names
 //    (its `done` line, `handed_in`), whose feature's tasks as `to` holds them tag one of its tasks `[blocking]`
-//    (`l7r_shared::builder_queue::policy::blocking`, T228's tag). None: nothing is done and nothing written.
+//    (`l7r_queue::builder_queue::policy::blocking`, T228's tag). None: nothing is done and nothing written.
 // 2. `origin/main` FETCHED (a failure is no stop: the last fetched is read) and asked: already holding `to`, or holding every
 //    blocking change `develop` holds that it lacks, nothing is done; naming no commit, NO PUSH - a `direct` line with `pushed` false
 //    and its `why`, the batch landing it. Never forced, never a merge: main takes `develop`'s tip, a pick of the blocking changes
@@ -51,7 +51,7 @@ use std::process::Command;
 
 use l7r_gate_land::land::branches::{self, short, MAIN};
 use l7r_gate_land::land::pick_copy;
-use l7r_shared::builder_queue::policy::on_main;
+use l7r_queue::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
 use super::{chain, Tier};
@@ -107,14 +107,14 @@ pub(super) fn blocking(
         let mut any = false;
         for (f, t) in h.owned() {
             if !texts.iter().any(|(g, _)| *g == f) {
-                let text = l7r_shared::speckit::tasks::all_text_at(tree, to, &f);
+                let text = l7r_records::speckit::tasks::all_text_at(tree, to, &f);
                 texts.push((f.clone(), text));
             }
             let text = texts
                 .iter()
                 .find(|(g, _)| *g == f)
                 .map_or("", |(_, x)| x.as_str());
-            any |= l7r_shared::builder_queue::policy::blocking(title(text, &t));
+            any |= l7r_queue::builder_queue::policy::blocking(title(text, &t));
         }
         if any {
             out.push((format!("{} {}", h.feature, h.tasks.join(",")), c.clone()));
@@ -182,7 +182,7 @@ pub(super) fn on_chain<'h>(
         .filter(|h| !log::superseded(h, hand_ins))
         .collect();
     let commits = found.iter().map(|h| h.commit.clone()).collect();
-    let kept = l7r_shared::lane_log::less_ejected(commits, &log::read(common));
+    let kept = l7r_lane::lane_log::less_ejected(commits, &log::read(common));
     found
         .into_iter()
         .filter(|h| kept.contains(&h.commit))
@@ -202,7 +202,7 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
         let kept = l7r_gate_land::land::hand_in_completed(&h.feature, &h.tasks, &message);
         let inside = on_main::inside(&h.feature, &message);
         let built = |t: &String| {
-            let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
+            let (f, id) = l7r_base::names::own(&h.feature, t);
             inside.iter().any(|(g, u, _)| g == f && u == id)
         };
         // 477 T298: or left open only to rests the tree's HEAD holds closed (ticked, or withdrawn), read only when one is asked
@@ -215,9 +215,9 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
                 .contains(t)
         };
         let rest_closed = |t: &String| {
-            let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
+            let (f, id) = l7r_base::names::own(&h.feature, t);
             let own = (f.to_owned(), id.to_owned());
-            l7r_shared::builder_queue::policy::completes::closed_rests(
+            l7r_queue::builder_queue::policy::completes::closed_rests(
                 &h.feature, &own, &message, &is_open,
             )
             .is_some()
@@ -235,10 +235,10 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
 
 // The open task ids of feature `key` as `dir`'s HEAD holds them (477 T298): none where its directory is missing.
 fn open_ids(dir: &Path, key: &str) -> Vec<String> {
-    l7r_shared::speckit::tasks::all_text_at(dir, "HEAD", key)
+    l7r_records::speckit::tasks::all_text_at(dir, "HEAD", key)
         .lines()
         .filter(|l| l.starts_with("- [ ] "))
-        .filter_map(l7r_shared::speckit::tasks::line_id)
+        .filter_map(l7r_records::speckit::tasks::line_id)
         .map(str::to_owned)
         .collect()
 }
@@ -312,7 +312,7 @@ pub(super) fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<St
 //
 // A line that could not be written.
 pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Result<bool, String> {
-    let hand_ins = log::hand_ins(&log::lines_of(&t.common.join(l7r_shared::names::POOL_LOG)));
+    let hand_ins = log::hand_ins(&log::lines_of(&t.common.join(l7r_base::names::POOL_LOG)));
     let found = blocking(tree, to, &chain(tree, from, to), &hand_ins);
     if found.is_empty() {
         return Ok(false);

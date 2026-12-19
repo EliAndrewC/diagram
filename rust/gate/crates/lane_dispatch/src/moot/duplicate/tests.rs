@@ -1,8 +1,8 @@
 // 468 T141 on lane-147's shape: r197 (check-958), r198 (lane-147) and r199 (check-959), one failing test filed three times.
 
 use l7r_gate_core::ci::fixtures::{put, repo};
-use l7r_shared::builder_queue::repairs::open;
-use l7r_shared::lane_log::{lines_of, mooted};
+use l7r_lane::lane_log::{lines_of, mooted};
+use l7r_queue::builder_queue::repairs::open;
 
 use super::{owes_nothing, same_red, SAID};
 
@@ -46,7 +46,7 @@ fn a_red_merge_filed_while_an_earlier_one_is_open_is_mooted_as_its_duplicate() {
         same_red(&common, "r198", NOW).unwrap().as_deref(),
         Some("r197")
     );
-    let pool = lines_of(&common.join(l7r_shared::names::POOL_LOG));
+    let pool = lines_of(&common.join(l7r_base::names::POOL_LOG));
     assert_eq!(pool.len(), 1);
     assert_eq!(pool[0]["duplicate_of"], "r197");
     assert!(mooted(&pool, "r198").is_some_and(|m| m.contains("the same red as r197")));
@@ -57,7 +57,7 @@ fn a_red_merge_filed_while_an_earlier_one_is_open_is_mooted_as_its_duplicate() {
         same_red(&common, "r198", NOW).unwrap().as_deref(),
         Some("r197")
     );
-    assert_eq!(lines_of(&common.join(l7r_shared::names::POOL_LOG)).len(), 1);
+    assert_eq!(lines_of(&common.join(l7r_base::names::POOL_LOG)).len(), 1);
     // the first answered: a later red merge stands alone again
     put(
         &dir,
@@ -110,7 +110,7 @@ fn a_duplicate_whose_moot_line_cannot_be_written_says_so() {
     .join("\n");
     put(&dir, ".git/l7r-lane/repairs.jsonl", &format!("{entries}\n"));
     // the pool's log a directory: the moot line cannot be appended
-    std::fs::create_dir_all(common.join(l7r_shared::names::POOL_LOG)).unwrap();
+    std::fs::create_dir_all(common.join(l7r_base::names::POOL_LOG)).unwrap();
     let err = same_red(&common, "r198", NOW).unwrap_err();
     let said = err.starts_with("repair-moot: ") && !err.ends_with('\n');
     assert!(said, "{err}");

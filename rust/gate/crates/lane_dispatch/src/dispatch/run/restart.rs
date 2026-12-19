@@ -111,7 +111,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
     let tries = attempts(lines, d);
     let mark =
         super::marker(d["task"].as_str().unwrap_or_default()).replacen("run-", "restart-", 1);
-    let coordinator = l7r_shared::layout::Layout::from_common(at.common).coordinator();
+    let coordinator = l7r_base::layout::Layout::from_common(at.common).coordinator();
     let started = bundle(at, lines, &tries, &mark).and_then(|file| {
         let prompt = format!(
             "Read {} and reply as your instructions say.",
@@ -252,7 +252,7 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     }
     let mut out: Vec<String> = ids
         .split(',')
-        .filter_map(|i| l7r_shared::builder_queue::staging_start::task_line(&texts, i))
+        .filter_map(|i| l7r_queue::builder_queue::staging_start::task_line(&texts, i))
         .collect();
     if let Some(r) = super::repair_of(name) {
         let entries = log::lines_of(&common.join(log::DIR).join("repairs.jsonl"));
@@ -357,7 +357,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 // `owed` line that wakes the session before it. One still alive past its final message, or past [`REVIEW_S`], is ended first.
 fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     let lines = log::read(at.common);
-    let clock = l7r_shared::iso::parse(at.now).unwrap_or(0.0);
+    let clock = l7r_base::iso::parse(at.now).unwrap_or(0.0);
     let reaped: Vec<&Value> = lines.iter().filter(|l| is(l, reap::REAP)).collect();
     let bound = (at.env)("LANE_RESTART_REVIEW_S")
         .and_then(|v| v.trim().parse::<f64>().ok())
@@ -454,7 +454,7 @@ fn grants(at: At<'_>) -> Vec<Value> {
             Ok(n) => {
                 let line = format!("lane: {name} briefed again in its tree on {by} (resume {n})");
                 owed["line"] = json!(line);
-                owed[l7r_shared::lane_wake::INFO] = json!(true);
+                owed[l7r_lane::lane_wake::INFO] = json!(true);
             }
             Err(why) => {
                 let again = hand(g);
@@ -479,7 +479,7 @@ fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usiz
         .iter()
         .find(|l| is(l, DISPATCHED) && l["agent_log"] == g["of"])
         .ok_or("the lane's log holds no dispatch of it")?;
-    let run = l7r_shared::pool_hold::run::read(at.common).ok_or("no run list stands")?;
+    let run = l7r_lane::pool_hold::run::read(at.common).ok_or("no run list stands")?;
     let over = is(g, OVERRIDE);
     if !over && d["run"] != run.utc.as_str() {
         return Err("the run list was set again while it was reviewed".to_owned());

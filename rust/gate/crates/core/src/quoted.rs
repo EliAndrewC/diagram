@@ -99,13 +99,13 @@ fn heading(line: &str) -> Option<(usize, &str)> {
 // A split `request.md`'s `text` (483 T43) read whole as `make request-split` left it: the index to its end mark, each part its
 // index lists (`` - `request/<nn>-<slug>.md` ``, beside `path`) in order, then what was appended after the end mark - so a pointer
 // naming a heading that moved into a part still finds it, as the plan lint's GM-quote rules read the parts
-// (`l7r_shared::speckit::archive::request::full_with`); none where `text` is no split request.
+// (`l7r_records::speckit::archive::request::full_with`); none where `text` is no split request.
 fn unsplit(
     path: &str,
     text: &str,
     read: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Option<String>, String> {
-    use l7r_shared::speckit::archive::request::{DIR, END, MARK, REQUEST};
+    use l7r_records::speckit::archive::request::{DIR, END, MARK, REQUEST};
     let Some(dir) = path.strip_suffix(REQUEST) else {
         return Ok(None);
     };

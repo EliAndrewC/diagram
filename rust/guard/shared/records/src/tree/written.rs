@@ -1,0 +1,753 @@
+// The FILES a command writes (461 T129; the body was the event log's `bash_writes`, 451 T93 and T96, moved here so the log's
+// `writes` and the coordinator guard's Bash rule are one reading): what the tree guards' walk ([`super::walk_judged`]) says the
+// command wrote - a redirect, `sed -i` or `perl -pi`'s files, a file tool's (`cp`, `mv`, `tee`, `touch`, `rm` and the rest),
+// `dd of=` - each an absolute path, once, in the walk's order, and after a Python program's target the files its literals name
+// (`super::program`), each a regular file on disk. Left out: a program that only reads (`how` "read"), a target the walk cannot
+// place, and a path that is a directory (a `make`, a `git` subcommand or a Python program writes where the shell stands).
+// A GIT WRITE BY THE FILES IT NAMES (461 T148: the coordinating session's clone took 4 held files through git the guard never
+// saw, `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`): `checkout <rev> -- <paths>` (or `checkout <rev> <paths>`,
+// `--ours`/`--theirs` on paths, a sole `checkout <path>` that is on disk), `restore <paths>` (not `--staged` alone, the index),
+// `apply <patch>`'s `---`/`+++` files (not `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git
+// runs and kept even where it names a directory, since git writes the files under it; and `stash pop|apply`, and an `apply`
+// whose patch the hook cannot read or the same command writes first, whose files only git could read, as a write of where git
+// runs - but a patch the same command writes by a lone `git diff|show -- <files> > p` names those files from the repository's
+// top (461 T203, [`diffed`]: the round arbiter's ask:lane-24-fixup, a free file's diff-then-apply held as a write of the clone),
+// a word the shell would expand naming none; an applied patch's names are placed from the apply's own repository top, as git
+// places them, and an `apply --directory` is a write of where git runs (lane-39's f66, f67).
+// A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]). NOT READ (461 T203, measured
+// 2026-11-30 over the main session's 506 Bash calls since T148 landed: none wrote a held file - 4 `pull`s, all already up to
+// date, a `reset --keep` of 1 free file, a `git show | git apply` of a free file): `pull`, `reset`, `revert`, `clean`, a
+// whole-tree `checkout` and a patch on stdin; built when one does (the replay: `docs/records/measurements/2026-11-30/461-t203/`).
+// GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
+// GUARD_EDIT_OK: feature 461 T148 - the coordinator guard sees a git write of a held file
+// GUARD_EDIT_OK: feature 461 T203 - fixing a guard that fires on correct work: a free file's diff-then-apply
+
+use std::path::Path;
+
+// A git command's subcommand and its words past it, from a walk target's `head` (461 T148): its global options (`-C <dir>`, `-c
+// <x>`, any flag) read past, its redirects left out; None where the head runs no git.
+#[must_use]
+pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
+    let words = l7r_base::shape::shlex(head)
+        .unwrap_or_else(|| head.split_whitespace().map(str::to_owned).collect());
+    let mut it = words
+        .into_iter()
+        .skip_while(|w| l7r_base::spelled::name_of(w) != "git")
+        .skip(1);
+    let sub = loop {
+        let w = it.next()?;
+        if w == "-C" || w == "-c" {
+            it.next();
+        } else if !w.starts_with('-') {
+            break w;
+        }
+    };
+    let mut args = Vec::new();
+    while let Some(w) = it.next() {
+        let op = w.trim_start_matches(|c: char| c.is_ascii_digit() || c == '&');
+        if op.starts_with(['<', '>']) {
+            // a bare operator takes the next word as its file; `2>&1` and `>f` are whole
+            if op.trim_start_matches(['<', '>', '&']).is_empty() {
+                it.next();
+            }
+        } else {
+            args.push(w);
+        }
+    }
+    Some((sub, args))
+}
+
+// `args`' operands (all past a `--`) and its flags, `valued`'s taking the next word unless written `--name=value`.
+#[must_use]
+pub fn git_operands<'a>(args: &'a [String], valued: &[&str]) -> (Vec<&'a str>, Vec<&'a str>) {
+    let (mut ops, mut flags, mut dashed, mut it) = (Vec::new(), Vec::new(), false, args.iter());
+    while let Some(a) = it.next() {
+        if dashed || !a.starts_with('-') {
+            ops.push(a.as_str());
+        } else if a == "--" {
+            dashed = true;
+        } else {
+            if valued.contains(&a.as_str()) {
+                it.next();
+            }
+            flags.push(a.split('=').next().unwrap_or(a));
+        }
+    }
+    (ops, flags)
+}
+
+// The files a lone `git diff|show ... -- <files> > p` puts in its patch `p` (461 T203), each from its repository's top as the
+// patch's `a/` and `b/` names it: None where the redirect appends, the prefix or the paths' base is moved (`--relative`,
+// `--no-prefix`, `--src-prefix`, `--dst-prefix`, `--output`), no `--` names the files, or a file is a directory, a glob, a
+// pathspec magic, a variable or outside the repository whose top (its `.git`) the diff's place lies under.
+fn diffed(t: &super::Target) -> Option<Vec<String>> {
+    let (sub, args) = git_args(&t.head).filter(|_| t.redirect && !t.head.contains(">>"))?;
+    let moved = [
+        "--relative",
+        "--no-prefix",
+        "--src-prefix",
+        "--dst-prefix",
+        "--output",
+    ];
+    if !matches!(sub.as_str(), "diff" | "show")
+        || args
+            .iter()
+            .take_while(|a| *a != "--")
+            .any(|a| moved.iter().any(|m| a.starts_with(m)))
+    {
+        return None;
+    }
+    // where the diff runs: the shell's place, then each `-C` before the subcommand
+    let words = l7r_base::shape::shlex(&t.head)?;
+    let mut dir = t.at.clone().filter(|d| d.starts_with('/'))?;
+    let mut it = words
+        .iter()
+        .skip_while(|w| l7r_base::spelled::name_of(w) != "git")
+        .skip(1);
+    while let Some(w) = it.next().filter(|w| *w != &sub) {
+        if w == "-C" {
+            let to = it.next()?;
+            dir = super::normpath(&if to.starts_with('/') {
+                to.clone()
+            } else {
+                format!("{dir}/{to}")
+            });
+        }
+    }
+    let top = Path::new(&dir)
+        .ancestors()
+        .find(|a| a.join(".git").exists())?
+        .to_string_lossy()
+        .into_owned();
+    let files: Vec<&String> = args.iter().skip_while(|a| *a != "--").skip(1).collect();
+    let mut names = Vec::new();
+    for f in files {
+        // a glob, a variable, a brace, a command or a home the shell expands names files the hook cannot read (lane-39's f66)
+        if f.contains(['$', '*', '?', '[', '{', '}', '`', '~', '!', '\\']) || f.starts_with(':') {
+            return None;
+        }
+        let whole = super::normpath(&if f.starts_with('/') {
+            f.clone()
+        } else {
+            format!("{dir}/{f}")
+        });
+        if Path::new(&whole).is_dir() {
+            return None;
+        }
+        names.push(whole.strip_prefix(&format!("{top}/"))?.to_owned());
+    }
+    (!names.is_empty()).then_some(names)
+}
+
+// The files a git write names, relative to `at` where git runs (the module's head) - an applied patch's from the repository's
+// top - `earlier` each file the command's earlier targets write, with the files a lone diff into it names ([`diffed`]); empty
+// for every other git command.
+fn git_named(
+    sub: &str,
+    args: &[String],
+    at: &str,
+    earlier: &[(String, Option<Vec<String>>)],
+) -> Vec<String> {
+    let place_in = |base: &str, p: &str| {
+        (!p.contains('$')).then(|| {
+            if p.starts_with('/') {
+                super::normpath(p)
+            } else {
+                super::normpath(&format!("{base}/{p}"))
+            }
+        })
+    };
+    let place = |p: &str| place_in(at, p);
+    let has = |flags: &[&str], names: &[&str]| flags.iter().any(|f| names.contains(f));
+    match sub {
+        "checkout" => {
+            let (ops, flags) = git_operands(args, &["-b", "-B", "--orphan"]);
+            let paths: Vec<&str> = if args.iter().any(|a| a == "--") {
+                let after = args.iter().position(|a| a == "--").map_or(0, |k| k + 1);
+                args[after..].iter().map(String::as_str).collect()
+            } else if has(&flags, &["--ours", "--theirs"]) {
+                ops
+            } else if let [sole] = ops[..] {
+                // a sole operand naming a file or directory on disk where git runs is a path git discards to, as
+                // `checkout -- <path>` does; the hook reads the disk, not the refs, so a branch named like a file is the rare
+                // over-refusal (batch lane-24's review, f41)
+                place(sole)
+                    .filter(|p| Path::new(p).exists())
+                    .map(|_| vec![sole])
+                    .unwrap_or_default()
+            } else {
+                ops.into_iter().skip(1).collect()
+            };
+            paths.into_iter().filter_map(place).collect()
+        }
+        "restore" => {
+            let (ops, flags) = git_operands(args, &["-s", "--source", "--pathspec-from-file"]);
+            if has(&flags, &["--staged", "-S"]) && !has(&flags, &["--worktree", "-W"]) {
+                return Vec::new();
+            }
+            ops.into_iter().filter_map(place).collect()
+        }
+        "apply" => {
+            let (ops, flags) = git_operands(args, &["--directory", "--include", "--exclude"]);
+            let reads = has(&flags, &["--check", "--stat", "--numstat", "--summary"])
+                && !has(&flags, &["--apply"]);
+            if reads || has(&flags, &["--cached"]) {
+                return Vec::new();
+            }
+            // git applies a patch's names from the repository's top wherever in it git runs (lane-39's f67, run in a scratch
+            // repository: `cd specs && git apply ../p` wrote `<top>/specs/x/plan.md`); outside one, where it runs, as patch
+            // does. A root moved by `--directory` is one the hook does not follow: a write of where git runs
+            if has(&flags, &["--directory"]) {
+                return vec![at.to_owned()];
+            }
+            let top = Path::new(at)
+                .ancestors()
+                .find(|a| a.join(".git").exists())
+                .map(|a| a.to_string_lossy().into_owned());
+            let strip = flags
+                .iter()
+                .find_map(|f| f.strip_prefix("-p").and_then(|n| n.parse().ok()))
+                .unwrap_or(1);
+            // a patch the hook cannot read, or one an earlier target of the same command writes (`git diff > p; git apply
+            // p`, read at PreToolUse before the redirect runs), is held as a write of where git runs, as stash pop is
+            // (batch lane-24's review, f40) - unless that one earlier write is a lone `git diff|show -- <files> > p`, whose
+            // patch names those files from its repository's top (461 T203, the round arbiter's ask:lane-24-fixup)
+            let (mut texts, mut names) = (Vec::new(), Vec::new());
+            for op in ops {
+                let Some(p) = place(op) else {
+                    return vec![at.to_owned()];
+                };
+                let writers: Vec<&Option<Vec<String>>> = earlier
+                    .iter()
+                    .filter(|(w, _)| *w == p)
+                    .map(|(_, d)| d)
+                    .collect();
+                match (writers[..].first(), writers.len()) {
+                    (Some(Some(diffed)), 1) if strip == 1 && top.is_some() => {
+                        names.extend(diffed.iter().cloned());
+                    }
+                    (Some(_), _) => return vec![at.to_owned()],
+                    (None, _) => match std::fs::read_to_string(p) {
+                        Ok(text) => texts.push(text),
+                        Err(_) => return vec![at.to_owned()],
+                    },
+                }
+            }
+            texts
+                .iter()
+                .flat_map(|text| patched(text, strip))
+                .chain(names)
+                .filter_map(|p| place_in(top.as_deref().unwrap_or(at), &p))
+                .collect()
+        }
+        "stash" if matches!(args.first().map(String::as_str), Some("pop" | "apply")) => {
+            vec![at.to_owned()]
+        }
+        _ => Vec::new(),
+    }
+}
+
+// The files a patch's `---` and `+++` lines name, `strip` leading components dropped (git apply's `-p`), `/dev/null` left out.
+fn patched(text: &str, strip: usize) -> Vec<String> {
+    text.lines()
+        .filter_map(|l| l.strip_prefix("+++ ").or_else(|| l.strip_prefix("--- ")))
+        .map(|name| name.split('\t').next().unwrap_or(name).trim())
+        .filter(|name| *name != "/dev/null")
+        // a name of fewer components than `-p` strips is one git refuses
+        .filter_map(|name| name.splitn(strip + 1, '/').nth(strip).map(str::to_owned))
+        .collect()
+}
+
+// Whether a git write PUTS BACK the committed text (461 T260): `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, `restore`
+// from no source or HEAD - not a revision's text, a conflict's side (`--ours`, `--theirs`, `-m`) or a patch.
+fn discard(sub: &str, args: &[String]) -> bool {
+    let named = |f: &[&str]| args.iter().any(|a| f.contains(&a.as_str()));
+    match sub {
+        "checkout" if !named(&["--ours", "--theirs", "-m", "--merge", "--conflict"]) => {
+            let before = args
+                .iter()
+                .position(|a| a == "--")
+                .map_or(args, |k| &args[..k]);
+            let (ops, _) = git_operands(before, &["-b", "-B", "--orphan"]);
+            let dashed = before.len() < args.len();
+            match ops[..] {
+                [] => dashed,
+                ["HEAD"] => true,
+                [_] => !dashed,
+                _ => false,
+            }
+        }
+        "restore" => {
+            let mut source = None;
+            let mut it = args.iter();
+            while let Some(a) = it.next() {
+                if a == "-s" || a == "--source" {
+                    source = it.next().map(String::as_str);
+                } else if let Some(v) = a.strip_prefix("--source=").or_else(|| {
+                    a.strip_prefix("-s")
+                        .filter(|v| !v.is_empty() && !a.starts_with("--"))
+                }) {
+                    source = Some(v);
+                }
+            }
+            source.is_none_or(|s| s == "HEAD")
+        }
+        _ => false,
+    }
+}
+
+// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each marked whether every write of it is a git
+// DISCARD ([`discard`], 461 T260).
+fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
+    let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
+    let mut paths: Vec<(String, bool)> = Vec::new();
+    let mut add = |path: String, put_back: bool| match paths.iter_mut().find(|(p, _)| *p == path) {
+        Some(seen) => seen.1 &= put_back,
+        None => paths.push((path, put_back)),
+    };
+    // each write so far with the files a lone diff into it names (461 T203)
+    let mut writers: Vec<(String, Option<Vec<String>>)> = Vec::new();
+    for t in walk.targets.into_iter().filter(|t| t.how != "read") {
+        // a git write's own files where it runs (461 T148), a directory it names kept
+        let at = t
+            .path
+            .as_deref()
+            .filter(|d| !t.redirect && d.starts_with('/'));
+        let own = at
+            .zip(git_args(&t.head))
+            .map(|(dir, (sub, args))| (git_named(&sub, &args, dir, &writers), discard(&sub, &args)))
+            .unwrap_or_default();
+        if let Some(p) = t.path.as_deref().filter(|p| p.starts_with('/')) {
+            writers.push((p.to_owned(), diffed(&t)));
+        }
+        for path in own.0 {
+            add(path, own.1);
+        }
+        // a Python program's own files after where it stands (451 T96): its literals, resolved where it runs, each a file on disk
+        let named = t
+            .program
+            .as_deref()
+            .zip(t.path.as_deref().filter(|d| d.starts_with('/')))
+            .map(|(body, dir)| {
+                super::program::all_program_names(body, Some(dir), true, true, &|p| {
+                    Path::new(p).is_file()
+                })
+            })
+            .unwrap_or_default();
+        for path in t.path.into_iter().chain(named) {
+            if path.starts_with('/') && !Path::new(&path).is_dir() {
+                add(path, false);
+            }
+        }
+    }
+    paths
+}
+
+// The files `command`, run where `cwd` stands ("" for nowhere known), writes.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
+#[must_use]
+pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
+    writes(command, cwd, home)
+        .into_iter()
+        .map(|(p, _)| p)
+        .collect()
+}
+
+// The files `command` only DISCARDS (461 T260): every write of each a git discard, the committed text put back - the coordinator's
+// allow-list leaves them free (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`), since they bring no text the session wrote.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
+#[must_use]
+pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
+    writes(command, cwd, home)
+        .into_iter()
+        .filter_map(|(p, put_back)| put_back.then_some(p))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{discards, written};
+    use l7r_base::tempdir::TempDir;
+
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_commands_files_are_named_once_and_a_read_a_directory_and_an_unplaced_write_are_not() {
+        let dir = TempDir::new("written");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::write(dir.path().join("p.md"), "x").unwrap();
+        let got = written("echo a >> f.md; echo b >> f.md; cat g.md; make x", &d, "");
+        assert_eq!(got, [format!("{d}/f.md")]);
+        // a Python program's literal, a file on disk, after where it stands (a directory, left out)
+        let program = "python3 - <<'PY'\nopen('p.md','w').write('y')\nPY";
+        assert_eq!(written(program, &d, ""), [format!("{d}/p.md")]);
+        // nowhere known: a relative write is placed nowhere
+        assert!(written("echo a > f.md", "", "").is_empty());
+    }
+
+    // 467 T36 (467 T11's flaw in the shared reader): a path a program only quotes - a single-quoted path inside another string, a
+    // comment's - is no file it writes; the path it writes, and a plain literal beside such a string, still are.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_path_quoted_inside_a_programs_string_or_comment_is_not_written() {
+        let dir = TempDir::new("written-quoted");
+        let d = dir.path().to_string_lossy().into_owned();
+        for f in ["a.md", "Makefile", "out.md"] {
+            std::fs::write(dir.path().join(f), "x").unwrap();
+        }
+        let py = |body: &str| written(&format!("python3 - <<'PY'\n{body}\nPY"), &d, "");
+        let out = vec![format!("{d}/out.md")];
+        // each body and what it was read to write, kept where that is not `out` (no line runs only on a failure: r118)
+        let wrong: Vec<(&str, Vec<String>)> = [
+            "open('out.md','w').write(\"see open('a.md','w') and open('Makefile','w')\")",
+            "msg = \"x='Makefile'\"\nopen('out.md','w').write(msg)",
+            "open('out.md','w').write('x')  # not open('Makefile','w')",
+            "# open('a.md','w')\nopen('out.md','w').write('it\\'s \"Makefile\"')",
+        ]
+        .into_iter()
+        .map(|body| (body, py(body)))
+        .filter(|(_, got)| *got != out)
+        .collect();
+        assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+        // the path written stays named, whatever the strings beside it hold
+        let body = "open('a.md','w').write(\"see 'Makefile'\")";
+        assert_eq!(py(body), [format!("{d}/a.md")], "{body}");
+    }
+
+    // 467 T06 (451 T110's measurement, 2026-11-21, `toolu_01Lx6bv5ndC6P344KgUiTqyw`): a program's root bound once at its top from its
+    // shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_root_the_program_takes_from_its_argument_places_the_files_written_onto_it() {
+        let dir = TempDir::new("written-argv-root");
+        let d = dir.path().to_string_lossy().into_owned();
+        let crates = dir.path().join("c/rust/gate/crates");
+        std::fs::create_dir_all(crates.join("plan/src/plan")).unwrap();
+        std::fs::create_dir_all(dir.path().join("elsewhere")).unwrap();
+        for f in ["plan/src/plan/lint.rs", "plan/src/plan.rs"] {
+            std::fs::write(crates.join(f), "x").unwrap();
+        }
+        let body = "import sys, pathlib\nr = pathlib.Path(sys.argv[1])\ndef sub(rel, a, b):\n    p = r / rel\n    s = p.read_text()\n    p.write_text(s.replace(a, b))\nsub('plan/src/plan/lint.rs', 'x', 'y')\nsub('plan/src/plan.rs', 'x', 'y')\n";
+        let want = [
+            format!("{d}/c/rust/gate/crates/plan/src/plan/lint.rs"),
+            format!("{d}/c/rust/gate/crates/plan/src/plan.rs"),
+        ];
+        let named = |cmd: &str| -> Vec<String> {
+            written(cmd, &format!("{d}/elsewhere"), "")
+                .into_iter()
+                .filter(|p| p.contains("/crates/"))
+                .collect()
+        };
+        let finding = format!("C={d}/c/rust/gate/crates; python3 -I - $C <<'EOF'\n{body}EOF");
+        assert_eq!(named(&finding), want);
+        // the word as written, a relative one where the shell stands, and `-c`'s program the same
+        assert_eq!(
+            named(&format!(
+                "python3 - {d}/c/rust/gate/crates <<'EOF'\n{body}EOF"
+            )),
+            want
+        );
+        assert_eq!(
+            named(&format!(
+                "cd {d}/c && python3 - rust/gate/crates <<'EOF'\n{body}EOF"
+            )),
+            want
+        );
+        let bare = body
+            .replace("pathlib.Path(sys.argv[1])", "sys.argv[1]")
+            .replace("r / rel", "r + '/' + rel");
+        assert_eq!(
+            named(&format!(
+                "python3 - {d}/c/rust/gate/crates <<'EOF'\n{bare}EOF"
+            )),
+            want
+        );
+        assert_eq!(
+            named(&format!("python3 -c \"{body}\" {d}/c/rust/gate/crates")),
+            want
+        );
+        // an argument the walk cannot bind, or one past the words, places nothing
+        assert!(named(&format!("python3 - $UNSET_X <<'EOF'\n{body}EOF")).is_empty());
+        assert!(named(&format!("python3 - <<'EOF'\n{body}EOF")).is_empty());
+        // the reader's own forms: only a root's binding, a whole statement, its word a literal's text
+        let arg = |n: usize| (n == 1).then(|| "/r".to_owned());
+        let rooted = |b: &str| crate::tree::program::argv_rooted(b, &arg).into_owned();
+        assert_eq!(
+            rooted("import sys\nR = Path(sys.argv[1])\n"),
+            "import sys\nR = Path('/r')\n"
+        );
+        for kept in [
+            "R == sys.argv[1]\n",
+            "R = sys.argv[a]\n",
+            "R = sys.argv[2]\n",
+            "R = sys.argv[1] + 'x'\n",
+            "  R = sys.argv[1]\n",
+            "R = len(sys.argv)\n",
+        ] {
+            assert_eq!(rooted(kept), kept);
+        }
+        let blank = |_: usize| Some("/a b".to_owned());
+        assert_eq!(
+            crate::tree::program::argv_rooted("R = sys.argv[1]", &blank),
+            "R = sys.argv[1]"
+        );
+    }
+
+    // 467 T34: a stdin `-` behind a flag taking its own word (`-W x -`), and a one-line `-c` program binding its root after `;`,
+    // read the root from the program's argument as 467 T06's forms do.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_root_from_the_argument_is_read_past_a_flag_word_and_after_a_semicolon() {
+        let dir = TempDir::new("written-argv-root-t34");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::create_dir_all(dir.path().join("c")).unwrap();
+        std::fs::write(dir.path().join("c/a.rs"), "x").unwrap();
+        let named = |cmd: &str| -> Vec<String> {
+            written(cmd, &d, "")
+                .into_iter()
+                .filter(|p| p.contains("/c/"))
+                .collect()
+        };
+        let want = vec![format!("{d}/c/a.rs")];
+        let body = "import sys\nr = sys.argv[1]\nopen(r + '/a.rs', 'w').write('x')\n";
+        // a literal root after `;` is a root too (it was none: `Program::new` took one at a line's start alone)
+        let lit =
+            format!("import pathlib; r = pathlib.Path('{d}/c'); (r / 'a.rs').write_text('x')");
+        assert_eq!(named(&format!("python3 - <<'EOF'\n{lit}\nEOF")), want);
+        let block = format!("import pathlib\nif 1:\n    a = 1; r = pathlib.Path('{d}/c')\n(r / 'a.rs').write_text('x')\n");
+        assert!(named(&format!("python3 - <<'EOF'\n{block}EOF")).is_empty());
+        assert_eq!(
+            named(&format!("python3 -W x - {d}/c <<'EOF'\n{body}EOF")),
+            want
+        );
+        assert_eq!(
+            named(&format!("python3 -X dev -I - c <<'EOF'\n{body}EOF")),
+            want
+        );
+        let one =
+            "import sys, pathlib; r = pathlib.Path(sys.argv[1]); (r / 'a.rs').write_text('x')";
+        assert_eq!(named(&format!("python3 -c \"{one}\" {d}/c")), want);
+        // the reader's own forms: a statement after `;` on a top-level line, never one inside a block or a string
+        let arg = |n: usize| (n == 1).then(|| "/r".to_owned());
+        let rooted = |b: &str| crate::tree::program::argv_rooted(b, &arg).into_owned();
+        assert_eq!(
+            rooted("R = sys.argv[1]; open(R, 'w')\n"),
+            "R = '/r'; open(R, 'w')\n"
+        );
+        assert_eq!(
+            rooted("import sys; R = Path(sys.argv[1])"),
+            "import sys; R = Path('/r')"
+        );
+        for kept in [
+            "if x:\n    a = 1; R = sys.argv[1]\n",
+            "s = 'a; R = sys.argv[1]'\n",
+            "f(a); R == sys.argv[1]\n",
+        ] {
+            assert_eq!(rooted(kept), kept);
+        }
+    }
+
+    // 461 T148: a git write's files, where git runs; a directory it names kept; a merge, a switch and a read name none.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
+    #[test]
+    fn a_git_write_names_the_files_it_takes_where_git_runs() {
+        let dir = TempDir::new("written-git");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::create_dir_all(dir.path().join("sub")).unwrap();
+        let at = |cmd: &str| written(cmd, &d, "/home/u");
+        let both = [format!("{d}/a.md"), format!("{d}/b/c.md")];
+        assert_eq!(at("git checkout staging -- a.md b/c.md 2> /dev/null"), both);
+        assert_eq!(at("git checkout HEAD~1 a.md b/c.md"), both);
+        assert_eq!(
+            at("git checkout --theirs a.md  # a comment"),
+            [format!("{d}/a.md")]
+        );
+        assert_eq!(
+            at(&format!("git -c x=y -C {d}/sub restore -s HEAD ../a.md")),
+            [format!("{d}/a.md")]
+        );
+        assert_eq!(
+            at("git restore --staged --worktree sub"),
+            [format!("{d}/sub")]
+        );
+        assert_eq!(at("git stash apply"), [d.clone()]);
+        std::fs::write(
+            dir.path().join("p.patch"),
+            "--- /dev/null\n+++ b/new.md\t2026\n--- a/b/c.md\n+++ b/b/c.md\n",
+        )
+        .unwrap();
+        assert_eq!(
+            at("git apply --index p.patch"),
+            [format!("{d}/new.md"), format!("{d}/b/c.md")]
+        );
+        assert_eq!(at("git apply -p2 p.patch"), [format!("{d}/c.md")]);
+        assert_eq!(at("git apply --stat --apply p.patch").len(), 2);
+        // f40: a patch the hook cannot read, or one the same command writes first, is a write of where git runs
+        assert_eq!(at("git apply missing.patch"), [d.clone()]);
+        assert_eq!(at("git apply $p"), [d.clone()]);
+        let fresh = at("git diff -- a.md > p.patch; git apply p.patch");
+        assert!(fresh.contains(&d), "{fresh:?}");
+        // f41: a sole checkout operand on disk where git runs is a path, a file's or a directory's; one not on disk a branch
+        std::fs::write(dir.path().join("a.md"), "x").unwrap();
+        assert_eq!(at("git checkout a.md"), [format!("{d}/a.md")]);
+        assert_eq!(at("git checkout sub"), [format!("{d}/sub")]);
+        // an absolute path is placed as itself; a global flag before the subcommand is read past
+        assert_eq!(at("git checkout HEAD -- /x/../y.md"), ["/y.md".to_owned()]);
+        assert_eq!(
+            super::git_args("git --no-pager diff").map(|(s, _)| s),
+            Some("diff".to_owned())
+        );
+        for none in [
+            "git checkout main",
+            "git checkout -b x",
+            "git merge --no-edit staging",
+            "git restore -S a.md",
+            "git apply --check p.patch",
+            "git apply --cached p.patch",
+            "git stash",
+            "git checkout -- $f",
+            "git > out.txt",
+        ] {
+            assert!(at(none).iter().all(|p| p.ends_with("out.txt")), "{none}");
+        }
+        assert_eq!(super::git_args("echo git"), None);
+        assert_eq!(super::git_args("git -C"), None);
+        let (sub, args) = super::git_args("timeout 5 git -C /x merge 'a b' < in 2>&1 >f").unwrap();
+        assert_eq!((sub.as_str(), args), ("merge", vec!["a b".to_owned()]));
+        assert_eq!(
+            super::git_args("git log 'open").map(|(s, _)| s),
+            Some("log".to_owned())
+        );
+    }
+
+    // 461 T203: a patch the same command writes by a lone `git diff|show -- <files> > p` is read by those files, from the
+    // repository's top; any patch whose files the diff cannot vouch for stays a write of where git applies it.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
+    #[test]
+    fn a_patch_a_lone_diff_writes_names_the_diffs_files() {
+        let dir = TempDir::new("written-diffed");
+        let base = dir.path().canonicalize().unwrap();
+        let r = base.join("r");
+        std::fs::create_dir_all(r.join(".git")).unwrap();
+        std::fs::create_dir_all(r.join("sub")).unwrap();
+        let r = r.to_string_lossy().into_owned();
+        let at = |cmd: &str| written(cmd, &r, "/home/u");
+        let names = |cmd: &str| at(cmd).into_iter().filter(|p| !p.ends_with("p.patch"));
+        let x = format!("{r}/x.md");
+        let y = format!("{r}/sub/y.md");
+        assert!(names("git diff -- x.md > p.patch; git apply --3way p.patch").eq([x.clone()]));
+        assert!(names("git -C sub diff -- y.md > p.patch; git apply p.patch").eq([y.clone()]));
+        let show = format!("git -C / -C {r} show HEAD -- {r}/x.md > p.patch; git apply p.patch");
+        assert!(names(&show).eq([x.clone()]));
+        assert!(
+            names("git --no-pager -C sub diff -- y.md > p.patch; git apply p.patch")
+                .eq([y.clone()])
+        );
+        // f67 (lane-39): git applies a patch's names from the repository's top wherever it runs, so an apply from a
+        // subdirectory names the same files - a patch on disk's as a diff's
+        let up = "git diff -- sub/y.md > p.patch; cd sub && git apply ../p.patch";
+        assert!(names(up).eq([y.clone()]), "{up}");
+        std::fs::write(base.join("r/d.patch"), "--- a/sub/y.md\n+++ b/sub/y.md\n").unwrap();
+        assert_eq!(at("cd sub && git apply ../d.patch"), [y.clone()]);
+        for whole in [
+            "git diff -- x.md >> p.patch; git apply p.patch",
+            "git diff --relative -- x.md > p.patch; git apply p.patch",
+            "git diff -- sub > p.patch; git apply p.patch",
+            "git diff -- '*.md' > p.patch; git apply p.patch",
+            "git diff -- :x.md > p.patch; git apply p.patch",
+            "git diff x.md > p.patch; git apply p.patch",
+            "git diff -- ../out.md > p.patch; git apply p.patch",
+            "git -C .. diff -- x.md > p.patch; git apply p.patch",
+            "git diff -- x.md > p.patch; echo y > p.patch; git apply p.patch",
+            "git diff -- x.md > p.patch; git apply -p2 p.patch",
+            "git log -- x.md > p.patch; git apply p.patch",
+            // f66 (lane-39): a word the shell expands names files the hook cannot read
+            "git diff -- sub/{y,x}.md > p.patch; git apply p.patch",
+            "git diff -- `echo x.md` > p.patch; git apply p.patch",
+            "git diff -- ~/x.md > p.patch; git apply p.patch",
+            // f67: a moved root (`--directory`) puts the names somewhere the hook does not follow
+            "git diff -- x.md > p.patch; git apply --directory=sub p.patch",
+            "git diff -- x.md > p.patch; git apply --directory sub p.patch",
+        ] {
+            assert!(at(whole).contains(&r), "{whole}");
+        }
+        let sub = format!("{r}/sub");
+        assert_eq!(at("cd sub && git apply --directory=x ../d.patch"), [sub]);
+        // outside any repository git applies as patch does, where it runs; a diff there vouches for nothing
+        let outside = base.join("outside");
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::write(outside.join("d.patch"), "+++ b/z.md\n").unwrap();
+        let b = outside.to_string_lossy().into_owned();
+        assert_eq!(written("git apply d.patch", &b, ""), [format!("{b}/z.md")]);
+    }
+
+    // 463 T005 (FR-008): a patch's repository top is the nearest `.git`, a directory or a worktree's file, so in the develop
+    // branch layout a tree under the checkout's `.worktrees/` is its own top, never the checkout holding the common directory.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
+    #[test]
+    fn a_patchs_top_is_the_layout_tree_its_diff_runs_in() {
+        let dir = TempDir::new("written-layout");
+        let main = dir.path().canonicalize().unwrap().join("diagram");
+        let tree = main.join(".worktrees/b1");
+        std::fs::create_dir_all(main.join(".git/worktrees/b1")).unwrap();
+        std::fs::create_dir_all(tree.join("sub")).unwrap();
+        std::fs::write(tree.join(".git"), "gitdir: ../../.git/worktrees/b1\n").unwrap();
+        let t = tree.to_string_lossy().into_owned();
+        let got = written(
+            "git -C sub diff -- y.md > p.patch; git apply p.patch",
+            &t,
+            "",
+        );
+        assert_eq!(got, [format!("{t}/p.patch"), format!("{t}/sub/y.md")]);
+    }
+
+    // 461 T260, the replay of the main session's Bash calls: `tee -a a >> b` wrote a file named `>>` where the shell stood, the
+    // redirect's operator read as one of tee's files (4 calls of 2026-11-28 to 30, request.md appends among them).
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_redirect_beside_a_file_tools_operands_is_no_file_of_the_tool() {
+        let dir = TempDir::new("written-tee");
+        let d = dir.path().to_string_lossy().into_owned();
+        let both = [format!("{d}/a.md"), format!("{d}/b.md")];
+        assert_eq!(written("printf x | tee -a a.md >> b.md", &d, ""), both);
+        assert_eq!(written("echo x | tee a.md 2>b.md", &d, ""), both);
+        assert_eq!(written("cp x.md a.md > b.md", &d, ""), both);
+        // an input redirect's file is read, never written
+        assert_eq!(written("tee a.md < in.md > b.md", &d, ""), both);
+    }
+
+    // 461 T260: a git DISCARD - the committed text put back (`checkout [HEAD] -- <paths>`, a sole path on disk, `restore` from no
+    // source or HEAD) - is told from a write that brings other text (a revision, a side of a conflict, a patch); a path another
+    // write of the command also names is no discard.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_discards.
+    #[test]
+    fn a_git_discard_is_told_from_a_git_write_of_other_text() {
+        let dir = TempDir::new("written-discard");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::write(dir.path().join("a.md"), "x").unwrap();
+        let a = [format!("{d}/a.md")];
+        for put_back in [
+            "git checkout -- a.md",
+            "git checkout HEAD -- a.md",
+            "git checkout a.md",
+            "git restore a.md",
+            "git restore -s HEAD a.md",
+            "git restore -sHEAD a.md",
+            "git restore --source=HEAD --staged --worktree a.md",
+            "git checkout -- a.md 2>&1 | tail -1",
+        ] {
+            assert_eq!(discards(put_back, &d, ""), a, "{put_back}");
+        }
+        for other in [
+            "git checkout staging -- a.md",
+            "git checkout --theirs a.md",
+            "git checkout -m -- a.md",
+            "git restore --source=staging a.md",
+            "git restore -s HEAD~1 a.md",
+            "git restore -sstaging a.md",
+            "git checkout -- a.md; echo y >> a.md",
+            "echo y > a.md",
+        ] {
+            assert!(discards(other, &d, "").is_empty(), "{other}");
+        }
+    }
+}

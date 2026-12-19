@@ -14,7 +14,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_shared::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::Value;
 
 use super::Run;

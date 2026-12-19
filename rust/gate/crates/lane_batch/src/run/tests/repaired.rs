@@ -44,7 +44,7 @@ fn answered(w: &World, base: &str) -> String {
     git(&tree, &["commit", "-qm", "461 T01 repair r1 forward"]);
     let sha = git(&tree, &["rev-parse", "HEAD"]);
     let line = json!({"utc": "2026-11-28T00:00:02Z", "event": "done", "detail": "461 T01", "commit": sha, "repair_of": "r1", "base": "staged"});
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

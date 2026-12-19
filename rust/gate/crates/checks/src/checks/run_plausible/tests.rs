@@ -3,7 +3,7 @@
 use super::{baseline, check, cli, dry_run, floor_for, ABSOLUTE_MIN};
 use crate::checks::scratch;
 
-fn root() -> l7r_shared::tempdir::TempDir {
+fn root() -> l7r_base::tempdir::TempDir {
     let dir = scratch("plausible");
     std::fs::create_dir_all(dir.join("docs/settings")).unwrap();
     std::fs::write(dir.join("docs/settings/ratchets.json"), "{\"quick\": {\"baseline\": 11}, \"done\": {\"baseline\": 400}, \"zero\": {\"baseline\": 0}}").unwrap();
@@ -107,7 +107,7 @@ fn the_floor_catches_the_known_dry_runs_in_the_recorded_history() {
     // the recorded history is the clone's run records' store since 462 T595 (`make records-move` filled it; `make state-restore`
     // brings it to a fresh clone)
     walk(
-        &l7r_shared::records::log_dir(&repo, l7r_shared::records::RUN),
+        &l7r_records::records::log_dir(&repo, l7r_records::records::RUN),
         &mut rows,
     );
     // an incremental run is held only to ABSOLUTE_MIN, as `check` holds it: a gate whose every check reuses its kept result runs in

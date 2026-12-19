@@ -18,10 +18,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
+use l7r_base::py_text::strip;
+use l7r_base::pyjson::dumps;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::py_lines;
-use l7r_shared::py_text::strip;
-use l7r_shared::pyjson::dumps;
 use serde_json::Value;
 
 use super::events::{
@@ -210,7 +210,7 @@ pub fn transcript_inputs(
             let Ok(bytes) = std::fs::read(&path) else {
                 continue;
             };
-            let text = l7r_shared::guards::event_log_hooks::read::universal(
+            let text = l7r_queue::guards::event_log_hooks::read::universal(
                 &String::from_utf8_lossy(&bytes),
             );
             for line in text
@@ -590,7 +590,7 @@ fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Ra
     let common = strip(&common);
     let path = Path::new(if common.is_empty() { "." } else { common }).join("task-starts.jsonl");
     // a start and its `make task-unstart` read as no start (451 T359)
-    let text = l7r_shared::speckit::marks::live_starts(&super::events::text_if_file(&path)?);
+    let text = l7r_records::speckit::marks::live_starts(&super::events::text_if_file(&path)?);
     let mut out: Vec<(f64, String)> = Vec::new();
     let mut last_before: Option<(f64, String)> = None;
     for x in py_lines(&text).into_iter().filter(|x| !strip(x).is_empty()) {

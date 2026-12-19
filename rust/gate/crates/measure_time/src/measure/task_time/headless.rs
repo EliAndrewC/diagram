@@ -3,7 +3,7 @@
 // their lines under whatever feature the tree fell back to, with no task, and the breakdown booked them to no landed task (2026-12-17:
 // `SINCE=24h` named builder minutes for 2 of 52 landed tasks, while ten sampled runner builders carried ~716 min). Each such
 // session is known by its transcript's (`<projects>/<project>/<sid>.jsonl`) first prompt, whose first line is a brief's marker
-// (`BUILDER-BRIEF <feature> <task> ...`, `l7r_shared::builder_brief`): its lines are retagged with that feature and task and
+// (`BUILDER-BRIEF <feature> <task> ...`, `l7r_lane::builder_brief`): its lines are retagged with that feature and task and
 // marked [`MARK`], and the booking books its turns as a builder's (`builders: ...`) and its span as the task's builder minutes,
 // its blocking walked as a session's own.
 
@@ -56,7 +56,7 @@ pub fn briefed(sids: &[String], projects: &Path, features: &[String]) -> HashMap
         let marker = projects_in
             .iter()
             .find_map(|p| first_prompt(&projects.join(p).join(format!("{sid}.jsonl"))))
-            .and_then(|text| l7r_shared::builder_brief::parse(text.lines().next()?));
+            .and_then(|text| l7r_lane::builder_brief::parse(text.lines().next()?));
         if let Some(m) = marker {
             let feature = features
                 .iter()

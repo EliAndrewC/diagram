@@ -21,8 +21,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
 
 use super::base::door;
 use super::{git, refused, release, text, Env, Pool};
@@ -142,7 +142,7 @@ pub(super) fn conflict_kept(tree: &Path, sha: &str, env: &Env) -> Result<Vec<Str
 }
 
 // The unmerged paths of a `git diff --name-only --diff-filter=U` run, or, where git did not start (its tries spent,
-// `l7r_shared::spawn`), what to add to the refusal - 462 T650: it read as no path unmerged.
+// `l7r_base::spawn`), what to add to the refusal - 462 T650: it read as no path unmerged.
 pub(super) fn unmerged_of(
     read: std::io::Result<std::process::Output>,
 ) -> Result<Vec<String>, String> {

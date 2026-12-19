@@ -10,8 +10,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Tree};
 
 use super::{git, lock, note, refused, reply, save, text, Env, Pool};
 
@@ -25,14 +25,14 @@ pub(super) fn path_of(p: &Pool) -> PathBuf {
 }
 
 // Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held), or its
-// supervisor restarts it (486 T23: `l7r-lane/supervise-check.lock` held, `l7r_shared::lane_wake::check_restarting`).
+// supervisor restarts it (486 T23: `l7r-lane/supervise-check.lock` held, `l7r_lane::lane_wake::check_restarting`).
 pub(super) fn busy(common: &Path) -> Option<String> {
     let f = std::fs::File::open(common.join("l7r-lane").join(RUNNER_LOCK)).ok()?;
-    let free = l7r_shared::tool::flock(&f, "-n");
+    let free = l7r_base::tool::flock(&f, "-n");
     if free {
-        let _ = l7r_shared::tool::flock(&f, "-u");
+        let _ = l7r_base::tool::flock(&f, "-u");
         // 486 T23: its supervisor holding its lock restarts it within the grace, so the tree is still the runner's
-        return l7r_shared::lane_wake::check_restarting(common).then(|| {
+        return l7r_lane::lane_wake::check_restarting(common).then(|| {
             "the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop".to_owned()
         });
     }

@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 use super::process;
 use crate::guards::stall_watchdog_hooks::pass;
-use crate::shared::lane_wake;
+use l7r_lane::lane_wake;
 
 // GUARD_EDIT_OK: 477 T648 - fixing a slow Stop: the turn end reads a live starter at once, no decision changed but a lockless one's
 // PROCESS: NONE - The longest the turn end's check waits for a starting watchdog's lock, in seconds: none (477 T648). A starter alive

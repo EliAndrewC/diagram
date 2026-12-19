@@ -11,8 +11,8 @@ use super::{
     answer, classify, classify_printed, cli, diff, guard_named, refresh, verdicts, window_commands,
 };
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log::quiet;
-use crate::shared::session::Session;
+use l7r_base::log::quiet;
+use l7r_base::session::Session;
 
 fn center() -> String {
     ["cent", "re"].concat()
@@ -38,8 +38,8 @@ fn stub(name: &'static str) -> Guard {
     }
 }
 
-fn base(tag: &str) -> crate::shared::tempdir::TempDir {
-    let dir = crate::shared::tempdir::TempDir::new(&format!("guard-bench-{tag}"));
+fn base(tag: &str) -> l7r_base::tempdir::TempDir {
+    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-bench-{tag}"));
     std::fs::create_dir_all(dir.join("tests/hooks/fixtures")).unwrap();
     dir
 }
@@ -247,18 +247,23 @@ fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
         "// the guard\n",
     )
     .unwrap();
-    std::fs::create_dir_all(dir.join("rust/guard/shared/src/guards")).unwrap();
-    std::fs::write(
-        dir.join("rust/guard/shared/src/guards/y_hooks.rs"),
-        "// a guard the gate reads, in l7r_shared\n",
-    )
-    .unwrap();
+    // a guard the gate reads: in the one shared crate of an older ref, and in a piece it was split into (494 T40)
+    for (at, module) in [("", "y"), ("hooks/", "v"), ("queue/", "w")] {
+        let guards = dir.join(format!("rust/guard/shared/{at}src/guards"));
+        std::fs::create_dir_all(&guards).unwrap();
+        std::fs::write(guards.join(format!("{module}_hooks.rs")), "// a guard\n").unwrap();
+    }
     std::fs::write(dir.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
     git(&dir, &["add", "scripts", "rust"]);
     git(&dir, &["commit", "-q", "-m", "rust"]);
     git(&dir, &["tag", "rust"]);
     let cargo = exe(&dir.join("fake-cargo"), "mkdir -p \"$CARGO_TARGET_DIR/release\"; printf '#!/bin/bash\\ncat >/dev/null; echo told\\n' > \"$CARGO_TARGET_DIR/release/l7r-guard\"; chmod +x \"$CARGO_TARGET_DIR/release/l7r-guard\"");
-    let all = [stub("x-hooks"), stub("y-hooks")];
+    let all = [
+        stub("x-hooks"),
+        stub("y-hooks"),
+        stub("v-hooks"),
+        stub("w-hooks"),
+    ];
     let ask = |words: &[&str], cargo: &str| {
         answer(&dir, &strings(words), &all, &dir.join("projects"), cargo)
     };
@@ -266,9 +271,11 @@ fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
     assert!(
         rust.contains("its Rust guard built from that ref") && rust.contains("blocked -> silent")
     );
-    assert!(ask(&["y-hooks", "--against", "rust"], &cargo)
-        .stdout
-        .contains("its Rust guard built from that ref"));
+    for shared in ["y-hooks", "v-hooks", "w-hooks"] {
+        let out = ask(&[shared, "--against", "rust"], &cargo).stdout;
+        let built = out.contains("its Rust guard built from that ref");
+        assert!(built, "{shared}");
+    }
     assert!(ask(&["x", "--against", "rust"], "false")
         .stderr
         .contains("would not build"));

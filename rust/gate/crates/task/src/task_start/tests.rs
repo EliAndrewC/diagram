@@ -28,7 +28,7 @@ fn a_task_started_is_marked_named_and_logged() {
     assert_eq!(said.stdout, "task-start: 9001-x T01 is the active task - its checks need its decisions ruled first (make decide)\n");
     // the task's own mark, naming its tree (451 T254)
     let mark = std::fs::read_to_string(
-        l7r_shared::speckit::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
+        l7r_records::speckit::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
     )
     .unwrap();
     let tree = root.to_string_lossy();
@@ -384,7 +384,7 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     assert!(err.contains("parked-resumed.jsonl"), "{err}");
 }
 
-// 461 T104 (US6, FR-011): `make task-start` asks the scheduling policy's one reader (`l7r_shared::builder_queue::policy::ranked`):
+// 461 T104 (US6, FR-011): `make task-start` asks the scheduling policy's one reader (`l7r_queue::builder_queue::policy::ranked`):
 // a start whose work ranks below the policy's CLASS pick is refused naming it - a process bugfix (`[bugfix]`) as much as performance
 // work - and `SCHED_OK="<ground>"` passes it, recorded.
 #[test]

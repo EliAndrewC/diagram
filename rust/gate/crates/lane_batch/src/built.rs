@@ -20,7 +20,7 @@ pub const TOOLS: &str = "L7R_GATE_TOOLS";
 
 // The launcher `exe` run as `L7R_GATE_PRINT_FRESH=1 <exe>` and waited for ([`prebuild`]'s doc): it builds its tree's `l7r-gate`
 // where stale and prints the binary's path - or, with the tools from develop on (464 T62, [`TOOLS`]), waits for develop's
-// tools build and prints that. Its start is made again where it failed for a passing reason (`l7r_shared::spawn`, 468 T138): an
+// tools build and prints that. Its start is made again where it failed for a passing reason (`l7r_base::spawn`, 468 T138): an
 // EAGAIN at a full process table read as a failed build marked the tree's HEAD asked, and the runner stayed on its old build until
 // the HEAD moved again - the flake of `moved::tests::under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree`.
 pub fn build(exe: &Path) -> std::io::Result<std::process::Output> {
@@ -33,7 +33,7 @@ pub fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     }
     // the tools' build, not the tree's (464 T62, `TOOLS`), set after the strip
     c.env(TOOLS, "1");
-    l7r_shared::spawn::output(&mut c)
+    l7r_base::spawn::output(&mut c)
 }
 
 // THE BUILD BEFORE THE SPAWN (461 T51): where `exe` is the launcher ([`LAUNCHER`], the runner's `runner_exe`'s choice), it is run first as
@@ -183,7 +183,7 @@ pub fn tool_moved_said(
 // `hand-in-base` `staged`), `origin/main` otherwise.
 #[must_use]
 pub fn tools_ref(common: &Path) -> (&'static str, &'static str) {
-    if l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged) {
+    if l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
         ("develop", "refs/heads/develop")
     } else {
         ("origin/main", "origin/main")

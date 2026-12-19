@@ -14,7 +14,7 @@ const F: &str = "notes.md";
 fn world(
     tag: &str,
 ) -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     std::path::PathBuf,
     String,
     String,

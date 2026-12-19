@@ -11,7 +11,7 @@ use super::{common_of, env, run, words, world};
 const KEY: &str = "ff8983905809d86d";
 
 // The world with feature 9002 given every builder: T05 first, its line naming a guard message key the record holds PASS, T06 after.
-fn given(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+fn given(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = world(tag);
     put(
         &root,
@@ -66,27 +66,27 @@ fn a_pick_the_brief_refuses_as_built_is_passed_over_by_the_offer_and_the_departu
 fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() {
     let (dir, root) = given("offered-runner");
     let common = common_of(&root);
-    let names = l7r_shared::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
-    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_shared::tiers::By {
+    let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = l7r_lane::tiers::By {
         why: "477 T602's test",
         who: "test",
         utc: "2026-12-16T12:00:00Z",
     };
-    l7r_shared::tiers::set(&root, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_shared::names::lane_dir(&common);
+    l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the runner gave T06 back; T05 is still its own
     put(
         &lane,
-        l7r_shared::names::LANE_LOG,
+        l7r_base::names::LANE_LOG,
         &format!(
             "{}\n",
-            serde_json::json!({"utc": "t", "event": "move", "move": l7r_shared::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
+            serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
-    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
-    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let lock = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
     assert_eq!(
         first_brief(&next),
@@ -107,7 +107,7 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
     e.lane_agent = false;
     let taken = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
     assert_eq!(taken.code, 0, "{}", taken.stderr);
-    assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     drop(dir);
 }

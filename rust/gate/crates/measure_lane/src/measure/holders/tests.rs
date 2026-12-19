@@ -15,7 +15,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::cli;
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 
 const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:05:00.000Z","make":"done","clone":"/c/diagram-backlog","crates":["rust/gate","rust/gate/crates/arbiter","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"]}
 {"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:00:30.000Z","make":"done","clone":"/c/diagram-backlog"}
@@ -60,7 +60,7 @@ fn samples() -> String {
     for i in 0..=258_u32 {
         let t = epoch_iso("2026-12-01T09:59:00Z") + f64::from(i * 10);
         let (_, _, _, h, m, s) =
-            l7r_shared::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
+            l7r_base::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
         let key = if i == 258 { "t" } else { "utc" };
         let rustc = if (t - epoch_iso("2026-12-01T10:02:00Z")).abs() < 1.0 {
             3

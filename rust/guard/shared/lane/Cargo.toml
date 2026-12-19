@@ -1,0 +1,47 @@
+# One of the five crates `l7r_shared` was split into (494 T40, by 494 T16's module graph): the lane's log, wakes and holds, the tiers and switches, and the
+# pool's hold.
+# WHY FIVE: the one crate's test harness compiled at 1.45 GB, and a commit to it compiled 32 crates on average
+# (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
+# re-exporting them: one that did would be rebuilt by each of the five and rebuild every dependent in turn.
+[package]
+name = "l7r_lane"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "l7r_lane"
+
+[features]
+# the base's and the records' (`test-env`), and this crate's own counters, for what a dependent's test build reads here
+test-env = ["l7r_base/test-env", "l7r_records/test-env"]
+
+[dependencies]
+l7r_base = { path = "../base" }
+l7r_records = { path = "../records" }
+# the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
+serde = { version = "1", features = ["derive"] }
+# `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+# bytes searched by `memmem` (feature 451 T392); already built here as `serde_json`'s and `regex`'s dependency
+memchr = "2"
+
+# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
+# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+[dev-dependencies]
+l7r_base = { path = "../base", features = ["test-env"] }
+l7r_records = { path = "../records", features = ["test-env"] }
+l7r_lane = { path = ".", features = ["test-env"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

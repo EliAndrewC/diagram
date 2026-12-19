@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::super::{mem_use, slots_dir, work};
 use super::{put, world};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 #[test]
 fn a_sample_records_the_shared_reading_else_the_own_and_none_unread() {
@@ -43,7 +43,7 @@ fn the_sampler_writes_the_live_limit_beside_the_build_slots() {
     };
     work(&env, (77, 4242), &mut clock, &mut |_| ());
     assert_eq!(
-        std::fs::read_to_string(env.slots.join(l7r_shared::mem_limit::FILE)).unwrap(),
+        std::fs::read_to_string(env.slots.join(l7r_base::mem_limit::FILE)).unwrap(),
         "10737418240\n"
     );
     assert_eq!(

@@ -4,9 +4,9 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-use l7r_shared::lane_log::{lines_of, mooted};
-use l7r_shared::tempdir::TempDir;
+use l7r_lane::lane_log::{lines_of, mooted};
 use serde_json::{json, Value};
 
 use super::sweep;
@@ -68,7 +68,7 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
     }
 
     fn lane(&self) -> Vec<Value> {
@@ -186,7 +186,7 @@ fn lingering(batch: &str) -> std::process::Child {
     use std::os::unix::process::CommandExt as _;
     std::process::Command::new("sh")
         .args(["-c", "sleep 300 & wait"])
-        .env(l7r_shared::lane_wake::agent::ENV, batch)
+        .env(l7r_lane::lane_wake::agent::ENV, batch)
         .stdin(std::process::Stdio::null())
         .process_group(0)
         .spawn()
@@ -211,9 +211,9 @@ fn within_5s(done: impl Fn() -> bool) -> bool {
 // The lingering agent's group killed whether or not the sweep ended it (a no-op where it did), before its waiter is joined - one
 // line, so no arm of the test is left unreached while it passes (lane-242's r286).
 fn end_group(pid: u32) {
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(pid),
-        l7r_shared::signal::SIGKILL,
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Group(pid),
+        l7r_base::signal::SIGKILL,
     );
 }
 
@@ -237,7 +237,7 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
     let reply = json!({"utc": "2026-12-06T04:30:00Z", "event": "reviewed", "batch": "lane-224"});
     put(t.path(), ".git/l7r-lane/findings.jsonl", &lines(&[reply]));
     let alive =
-        |p: u32| l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-224");
+        |p: u32| l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-224");
     // its marker readable once the exec is done (read at once, it raced the spawn: 477 T09's run, red once)
     assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
@@ -268,7 +268,7 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
     ];
     put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
     let alive =
-        |p: u32| l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-225");
+        |p: u32| l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-225");
     // its marker readable before the sweep asks it (477 T09: read unforked, the sweep passed it over)
     assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");

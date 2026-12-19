@@ -13,7 +13,7 @@ use crate::record::testkit::{commit, git, put};
 // The fixture recorded, then a page, a section and three units changed, and the index and snapshots as a
 // triage reads them: (root, index, store).
 fn changed_everything() -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     Map<String, Value>,
     Map<String, Value>,
 ) {
@@ -265,7 +265,7 @@ fn a_drifted_line_without_its_fix_is_refused_with_the_form() {
 
 // The fixture recorded and committed as origin/main, the index's GAP row resting on no block: (root, index, store).
 fn recorded() -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     Map<String, Value>,
     Map<String, Value>,
 ) {
@@ -792,7 +792,7 @@ fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_not
 #[test]
 fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     use crate::record::units::digest;
-    let dir = l7r_shared::tempdir::TempDir::new("claims-section-words");
+    let dir = l7r_base::tempdir::TempDir::new("claims-section-words");
     let root = dir.path();
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let (a, b, c) = ("A row.", "B row.", "B row, regenerated.");

@@ -271,7 +271,7 @@ fn today() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, m, d, ..) = l7r_shared::log::civil(secs);
+    let (y, m, d, ..) = l7r_base::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}")
 }
 
@@ -362,7 +362,7 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     match judge(detect::items(root, &base, &Head::Tree), &entries, &unnamed) {
         Ok(n) => Outcome::out(format!("audit-register: {} entries well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
         Err(why) => match escape {
-            Some(reason) if l7r_shared::escape::enough(reason) => {
+            Some(reason) if l7r_base::escape::enough(reason) => {
                 record(log, "escaped", reason);
                 Outcome::out(format!("audit-register: ESCAPED ({ESCAPE}: {reason}) - it would have refused:\n{why}"))
             }
@@ -380,9 +380,9 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
 
 // A firing, recorded in the guard log.
 fn record(log: &Path, event: &str, detail: &str) {
-    let _ = l7r_shared::log::write_at(
+    let _ = l7r_base::log::write_at(
         log,
-        &l7r_shared::log::Entry {
+        &l7r_base::log::Entry {
             guard: "audit-register",
             event,
             detail,
@@ -430,6 +430,8 @@ fn selftest() -> Outcome {
         && detect::const_name("    const CAP_X: u64 = 3;").is_none()
         && detect::const_name("const NAME: &str = \"x\";").is_none()
         && detect::is_guard_module("rust/guard/src/guards/x_hooks.rs")
+        && detect::is_guard_module("rust/guard/shared/hooks/src/guards/x_hooks.rs")
+        && detect::is_guard_module("rust/guard/shared/queue/src/guards/x_hooks.rs")
         && !detect::is_guard_module("rust/guard/src/guards/x_hooks/part.rs")
         && reach.contains("_quick")
         && !reach.contains("other")
@@ -458,7 +460,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
         Some("--delta") => match args.get(1) {
-            Some(r) => delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_shared::log::dir()),
+            Some(r) => delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_base::log::dir()),
             None => Outcome::usage("usage: l7r-gate check audit-register --delta ROOT\n"),
         },
         Some("--range") => match (args.get(1), args.get(2)) {

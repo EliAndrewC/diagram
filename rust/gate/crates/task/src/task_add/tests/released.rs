@@ -16,7 +16,7 @@ fn pool(
     tasks: &[&str],
     base: &str,
     code: i32,
-) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, coordinator) = quick_repo(tag);
     put(
         &coordinator,
@@ -60,7 +60,7 @@ fn coordinator(b1: &Path) -> std::path::PathBuf {
 // The registry of `b1`'s pool: the coordinator's entry (the layout's switch), then `trees`.
 fn pool_json(b1: &Path, trees: &[serde_json::Value]) -> String {
     let mut all = vec![
-        serde_json::json!({"tree": coordinator(b1), "feature": "", "tasks": [l7r_shared::builder_pool::COORDINATOR], "since": "t"}),
+        serde_json::json!({"tree": coordinator(b1), "feature": "", "tasks": [l7r_base::builder_pool::COORDINATOR], "since": "t"}),
     ];
     all.extend_from_slice(trees);
     serde_json::json!({ "trees": all }).to_string()
@@ -491,7 +491,7 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alon
     assert!(!at_staged(&paper));
     crate::paperwork_tree::mark(&paper, "close-out", "t").unwrap();
     assert!(at_staged(&paper));
-    let nowhere = l7r_shared::tempdir::TempDir::new("at-staged-nowhere");
+    let nowhere = l7r_base::tempdir::TempDir::new("at-staged-nowhere");
     assert!(!at_staged(nowhere.path()));
     let (_dir, b1) = pool("at-origin", &[], "", 0);
     assert!(!at_staged(&coordinator(&b1)));

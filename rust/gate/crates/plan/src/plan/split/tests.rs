@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use serde_json::{json, Value};
 
 use super::super::tests::{current, feature_at, repo, run, write_json};
-use l7r_shared::speckit::archive;
+use l7r_records::speckit::archive;
 
 // A plan with a general block, a section whose heading names example ids (451 T18's form) and a task's section with an unreviewed
 // part B.

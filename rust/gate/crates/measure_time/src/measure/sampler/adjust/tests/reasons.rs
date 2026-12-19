@@ -9,7 +9,7 @@ use super::super::{
     decide, decide_owed, owed_of, Adjuster, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S,
     SLOT_DOWN_S, SLOT_LINE,
 };
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 // A row with the host's io between its lines (neither down nor up), another container quiet, memory roomy and the build-slot
 // waits under their line: only the slot waits' own reading is calm.
@@ -21,7 +21,7 @@ fn row(slot: f64) -> serde_json::Value {
 #[test]
 fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_whatever_the_host_reads(
 ) {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-reasons");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-reasons");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     // the record of 2026-12-02 13:15:21Z (before 470 T62: no owed reasons): its why names the slot waits, so one step is owed

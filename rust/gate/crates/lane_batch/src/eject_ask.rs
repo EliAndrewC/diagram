@@ -17,8 +17,8 @@
 
 use std::path::Path;
 
+use l7r_base::tool::{flock, flock_within};
 use l7r_gate_core::Reply;
-use l7r_shared::tool::{flock, flock_within};
 use serde_json::{json, Value};
 
 use crate::lines::{EVENT, MODE};
@@ -40,7 +40,7 @@ pub fn eject(
     let id = batch.map(str::trim).unwrap_or_default();
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if id.is_empty() || change.is_empty() || !l7r_shared::escape::enough(reason) {
+    if id.is_empty() || change.is_empty() || !l7r_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(trigger) = trigger_of(reason) else {
@@ -112,7 +112,7 @@ fn asked(
         );
     };
     let short = l7r_gate_land::land::branches::short(&sha);
-    if l7r_shared::lane_log::less_ejected([sha.clone()].into(), &lane).is_empty() {
+    if l7r_lane::lane_log::less_ejected([sha.clone()].into(), &lane).is_empty() {
         return refuse(
             format!("lane: {short} is already ejected from batch {id}\n"),
             1,

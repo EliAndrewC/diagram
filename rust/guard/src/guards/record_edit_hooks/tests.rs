@@ -4,8 +4,8 @@ use serde_json::{json, Value};
 
 use super::{judge, GUARD};
 use crate::protocol::{Answer, Event};
-use crate::shared::checks::testkit::{clone_at, dir};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
+use l7r_base::testkit::{clone_at, dir};
 
 fn event(cwd: Option<&Path>, tool: &str, ti: &Value) -> Event {
     let mut input = json!({"tool_name": tool, "tool_input": ti, "session_id": "s"});
@@ -32,7 +32,7 @@ fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
 
 #[test]
 fn a_plain_call_passes_and_a_frozen_page_is_refused() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let root = clone_at("freeze");
     gate(&root, "exit 1");
     assert!(call(
@@ -69,7 +69,7 @@ fn a_plain_call_passes_and_a_frozen_page_is_refused() {
 
 #[test]
 fn the_route_rewrites_or_refuses() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let root = dir("route");
     let page =
         json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});
@@ -105,7 +105,7 @@ fn the_route_rewrites_or_refuses() {
 // no shebang and no exec bit still answers.
 #[test]
 fn the_route_is_asked_of_the_launcher_by_bash_not_its_shebang() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let root = dir("route-bash");
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(

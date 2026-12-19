@@ -18,9 +18,9 @@
 // Under every setting a stop on a conflict writes ONE `hand-in-conflict` line on the pool's log ([`stopped`], D23), so the conflicts
 // met at hand-in can be counted against those returned later (`make tier-counts`, 461 T141).
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
-use l7r_shared::builder_pool::Base;
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::Applied;

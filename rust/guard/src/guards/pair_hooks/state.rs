@@ -1,6 +1,6 @@
 // The pairing's own state (plan T006 decision (c)): what `pair-hooks.sh` kept through inline Python, ported over the same files and
 // formats - the pairing state (`.git/pairing-state.json`), the review rounds (`.git/review-rounds.json`), the dispatch record, the
-// bypass log (the run records' `bypass-log/<YYYY-MM>/`, `shared::records`), the engine key's cache (`.git/pairing-key`) and the gate's freshness.
+// bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key's cache (`.git/pairing-key`) and the gate's freshness.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -8,9 +8,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Map, Value};
 
 use crate::guards::event_log_hooks::own_git_dir;
-use crate::shared::layout::common_git_dir;
-use crate::shared::sha256;
-use crate::shared::tool::{ask, ask_gate};
+use l7r_base::layout::common_git_dir;
+use l7r_base::sha256;
+use l7r_base::tool::{ask, ask_gate};
 
 // A JSON object read from `p`, or an empty one (`except Exception: d = {}`).
 fn object(p: &Path) -> Map<String, Value> {
@@ -55,8 +55,8 @@ pub fn now(clone: &Path) -> i64 {
     let c = clone.to_string_lossy();
     let fixture = c.contains("/test-") || c.contains("/tmp.") || c.starts_with("/tmp/");
     if fixture {
-        // `shared::env`: a test's own environment, so its seamed clock never reaches another test's (feature 451 T32)
-        if let Some(n) = crate::shared::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
+        // `l7r_base::env`: a test's own environment, so its seamed clock never reaches another test's (feature 451 T32)
+        if let Some(n) = l7r_base::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
             return n;
         }
     }
@@ -142,7 +142,7 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
             "--",
             &format!("{f}/tasks.md"),
             // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md's parts land with it
-            &format!("{f}/{}/", crate::shared::speckit::archive::tasks_parts::DIR),
+            &format!("{f}/{}/", l7r_records::speckit::archive::tasks_parts::DIR),
         ],
         "",
     )
@@ -199,12 +199,12 @@ pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
 // The override's reason, where `make audit` reads it (`log_bypass`): the run records' store (462 T595), only where the tree has a
 // git directory to keep it in.
 pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
-    if !crate::shared::checks::common_dir(clone).is_dir() {
+    if !l7r_records::checks::common_dir(clone).is_dir() {
         return;
     }
-    let dir = crate::shared::records::log_dir(clone, crate::shared::records::BYPASS);
+    let dir = l7r_records::records::log_dir(clone, l7r_records::records::BYPASS);
     let secs = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = crate::shared::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
     let dir = dir.join(format!("{y:04}-{mo:02}"));
     if std::fs::create_dir_all(&dir).is_err() {
         return;

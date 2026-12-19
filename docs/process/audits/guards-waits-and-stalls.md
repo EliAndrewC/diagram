@@ -15,7 +15,7 @@ covers: rust/guard/src/guards/agent_stall_hooks.rs
 covers: rust/guard/src/guards/stall_watchdog_hooks.rs
 covers: rust/guard/src/guards/wakeup_hooks.rs
 covers: rust/guard/src/guards/finished_run_hooks.rs
-covers: rust/guard/shared/src/guards/set_down_hooks.rs
+covers: rust/guard/shared/queue/src/guards/set_down_hooks.rs
 covers: rust/guard/src/guards/builder_stop_hooks.rs
 covers: rust/guard/src/guards/idle_tests_hooks.rs
 ---

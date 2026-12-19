@@ -31,7 +31,7 @@ fn make(
     std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
     let red = tree.join("crate_b/broken.rs").exists();
     if target == "rust-test" && red {
-        let at = l7r_shared::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
         let dir = w.common.join("l7r-events");
         std::fs::create_dir_all(&dir).unwrap();
         let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
@@ -121,7 +121,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
         .unwrap()
         .ends_with("check-1-develop.log"));
     // the queue offers it, held under main, briefed with its crate
-    let open = l7r_shared::builder_queue::repairs::open(&w.common);
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(
         (open[0].id.as_str(), open[0].why.as_str()),
@@ -151,7 +151,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
 
 // `repair`'s hand-in of `commit`: the pool log's `done` line.
 fn answered(w: &World, repair: &str, commit: &str) {
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     let line = serde_json::json!({"event": "done", "tree": "/x/b2", "detail": format!("main {repair}"), "commit": commit,
         "repair_of": repair, "base": "staged", "utc": l7r_gate_core::record::repo::utc_now()});

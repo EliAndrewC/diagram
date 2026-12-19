@@ -1,11 +1,11 @@
-// The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_shared::switches`, a missing or malformed entry reading `open`). Absent is the defaults, but in a tree of this project (477 T179) closes as malformed does, said MISSING; malformed closes: remote off, claims `clean`, the port at the last
+// The iteration switches (feature 132, from `l7r/diagram/switches.py`): `docs/settings/switches.json` holds `claims`, `port` and `research` (451 T244, its one reader `l7r_lane::switches`, a missing or malformed entry reading `open`). Absent is the defaults, but in a tree of this project (477 T179) closes as malformed does, said MISSING; malformed closes: remote off, claims `clean`, the port at the last
 // committed state. Unknown keys are ignored, on purpose (feature 185): only the named axes are read, so a leftover block from before a lock was retired is simply not looked at.
 
 use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_shared::layout::{self, Layout};
+use l7r_base::layout::{self, Layout};
 
 use serde_json::{json, Value};
 
@@ -131,9 +131,9 @@ fn axis(data: &Value, name: &str, allowed: &[&str; 2], default: &str) -> Result<
     })
 }
 
-// The research axis through its one reader (`l7r_shared::switches`), which the guard and the tick share.
+// The research axis through its one reader (`l7r_lane::switches`), which the guard and the tick share.
 fn research_axis(root: &Path) -> Axis {
-    let r = l7r_shared::switches::research(root);
+    let r = l7r_lane::switches::research(root);
     Axis {
         state: r.state,
         why: r.why,
@@ -145,7 +145,7 @@ fn research_axis(root: &Path) -> Axis {
 #[must_use]
 pub fn read(root: &Path) -> Switches {
     // a record missing from a tree of this project is no "never set" (477 T179, after T174): it closes as a malformed one does, and says so
-    if let Some(gone) = l7r_shared::settings::missing(root, FILE) {
+    if let Some(gone) = l7r_base::settings::missing(root, FILE) {
         return Switches {
             research: research_axis(root),
             ..closed("MISSING", &gone, root)
@@ -214,7 +214,7 @@ pub fn write(
     let allowed = match name {
         "claims" => CLAIMS_STATES,
         "port" => PORT_STATES,
-        "research" => l7r_shared::switches::RESEARCH_STATES,
+        "research" => l7r_lane::switches::RESEARCH_STATES,
         _ => ["", ""],
     };
     if state.is_empty() || !allowed.contains(&state) {
@@ -239,7 +239,7 @@ pub fn write(
     }
     let path = root.join(FILE);
     stated(std::fs::create_dir_all(root.join("docs/settings")), FILE)?;
-    // the tiers' knobs (461 T130, `l7r_shared::tiers`) are axes of this file with a reader and a setter of their own: a throw
+    // the tiers' knobs (461 T130, `l7r_lane::tiers`) are axes of this file with a reader and a setter of their own: a throw
     // here keeps each as it stands - before T130 it wrote the three axes alone, and would have reset every knob to its default
     let mut all = knobs(&path);
     all.insert("claims".to_owned(), out.claims.json());
@@ -257,7 +257,7 @@ pub fn write(
 fn knobs(path: &Path) -> serde_json::Map<String, Value> {
     let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default())
         .unwrap_or_default();
-    let named = |k: &String| l7r_shared::tiers::KNOBS.iter().any(|knob| knob.name == k);
+    let named = |k: &String| l7r_lane::tiers::KNOBS.iter().any(|knob| knob.name == k);
     let held = data.as_object().cloned().unwrap_or_default();
     held.into_iter().filter(|(k, _)| named(k)).collect()
 }
@@ -267,7 +267,7 @@ fn knobs(path: &Path) -> serde_json::Map<String, Value> {
 // `root`'s where no git directory stands above it.
 fn tiers(root: &Path) -> String {
     let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
-    l7r_shared::tiers::describe(&home)
+    l7r_lane::tiers::describe(&home)
 }
 
 fn described(name: &str, a: &Axis, default: &str) -> String {
@@ -372,8 +372,8 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
         ["state", "port"] => say(format!("{}\n", read(root).port.state), String::new(), 0),
         ["state", "research"] => say(format!("{}\n", read(root).research.state), String::new(), 0),
         // 477 T697: a map path's skip, its line said and 0 where the map work is off; 1, silent, where it runs
-        ["map-skip", what] if l7r_shared::map_work::off_at(root) => {
-            say(format!("{}\n", l7r_shared::map_work::skipped(what)), String::new(), 0)
+        ["map-skip", what] if l7r_lane::map_work::off_at(root) => {
+            say(format!("{}\n", l7r_lane::map_work::skipped(what)), String::new(), 0)
         }
         ["map-skip", _] => say(String::new(), String::new(), 1),
         ["idle"] => say(
@@ -398,7 +398,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
 }
 
 fn utc_of(secs: u64) -> String {
-    let (y, mo, d, h, mi, s) = l7r_shared::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 

@@ -4,7 +4,7 @@
 // blank heading whose items were bulleted under it (477 T477's report, 13:48:49Z) woke with the line `FOR THE SESSION:` and
 // nothing after it, so the session opened the report to learn what it owed.
 
-use l7r_shared::lane_wake::take_unread_split;
+use l7r_lane::lane_wake::take_unread_split;
 
 use super::super::{next, owes};
 use super::{repo, run_list, PROGRAM};

@@ -7,7 +7,7 @@ use serde_json::json;
 use super::super::{decide, dispatched, refusal, Said};
 use super::{brief, call, layout_world, marker, pool, T271};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 #[test]
 fn a_marked_builder_is_dispatched_as_the_builder_agent() {
@@ -53,8 +53,8 @@ fn the_type_refusal_names_the_builder_agent() {
 
 #[test]
 fn the_guard_refuses_a_general_purpose_builder() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-agent");
+    l7r_base::log::quiet();
+    let dir = l7r_base::tempdir::TempDir::new("builder-brief-agent");
     let (main, _, tree) = layout_world(&dir);
     let mut good = marker("fix", 1, "T334", T271);
     good.tree = tree;

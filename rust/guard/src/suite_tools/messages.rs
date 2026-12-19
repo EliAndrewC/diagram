@@ -38,7 +38,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::Reply;
-use crate::shared::sha256;
+use l7r_base::sha256;
 
 // THE BUDGETS, in characters, a GUESS (451 T170): a notice is read on the call it rides, often every call, a refusal or a block once
 // a fix. Set 2026-11-23 from the wordings `make hooks-test HOOKS_ALL=1` rendered after T170's cuts: the longest notice 838
@@ -95,7 +95,7 @@ struct Masks {
 
 impl Masks {
     fn new() -> Self {
-        let b = |p: &str| crate::shared::regex::build(p).expect("a fixed pattern");
+        let b = |p: &str| l7r_base::regex::build(p).expect("a fixed pattern");
         Self {
             ansi: b(r"\x1b\[[0-9;]*m"),
             path: b(r"(?<![\w.])(?:~|\.{1,2})?/(?:[\w.@+~-]+/)*[\w.@+~-]+/?"),
@@ -249,7 +249,7 @@ fn head(masks: &Masks, text: &str) -> String {
 }
 
 const CUT: &str = "shorten it - keep its fix command and escape in full; a list gives its first few items and `and N more: \
-<the command that prints them all>` (shared::listed)";
+<the command that prints them all>` (l7r_base::listed)";
 
 // Whether a review of `m` is a SECOND on its subject: `first`, the key of the wording `m` replaced, is a FAIL of the same guard and
 // kind that nothing renders now and no other second review has named; that FAIL's `by` where it is. 451 T177, the round arbiter's
@@ -700,7 +700,7 @@ fn worst_cases(record: &Path) -> BTreeMap<String, Message> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let top = crate::shared::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
+    let top = l7r_records::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
     if top.is_empty() {
         return BTreeMap::new();
     }

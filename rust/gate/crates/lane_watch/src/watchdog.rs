@@ -12,7 +12,7 @@
 // knobs are tuned from figures. A session rightly idle says why with `make watchdog-stop REASON=`, recorded; the running watchdog
 // ends at its next check. A held tree whose run-list builder ended with its report written and nothing left in it is freed by
 // the watch itself, a `release` line, and the watch goes on; one whose end owed the session is left to that end's own line
-// ([`heal`], 477 T547). One a clone: its lock ([`l7r_shared::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
+// ([`heal`], 477 T547). One a clone: its lock ([`l7r_lane::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle
 // Stop's unwoken rule (477 T385) reads the lock as a wake source.
 //
 // ONE WAKE-UP A SESSION (477 T548): the watch also steps `make lane-wait`'s own wait each [`crate::wake::WAIT_POLL_S`]
@@ -86,13 +86,13 @@ pub struct Watch<'a> {
 
 // The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
-    let log = l7r_shared::layout::log_path(&crate::git::pool_tree(common), "");
+    let log = l7r_base::layout::log_path(&crate::git::pool_tree(common), "");
     log.parent().unwrap_or(common).to_path_buf()
 }
 
 // The log's path under `common`.
 fn log_path(common: &Path) -> std::path::PathBuf {
-    l7r_shared::names::lane_dir(common).join(LOG)
+    l7r_base::names::lane_dir(common).join(LOG)
 }
 
 // One line appended to the log.
@@ -123,7 +123,7 @@ pub fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    l7r_shared::owed_due::stamp(t as u64)
+    l7r_lane::owed_due::stamp(t as u64)
 }
 
 // The reason of a stop recorded at or after `since`, where one is.
@@ -244,7 +244,7 @@ fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-// The head of the wait's step's one line summing the lines that owe nothing (`l7r_shared::lane_wake::wake_lines`, 485 T163).
+// The head of the wait's step's one line summing the lines that owe nothing (`l7r_lane::lane_wake::wake_lines`, 485 T163).
 pub const INFO_HEAD: &str = "lane: meanwhile, owing nothing: ";
 
 // The wake's last line: what the session does next.
@@ -282,8 +282,8 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         Ok(k) => k,
         Err(e) => return reply(String::new(), e, 2),
     };
-    let lock = l7r_shared::names::lane_dir(common).join(l7r_shared::lane_wake::WATCHDOG_LOCK);
-    let _held = match l7r_shared::tool::flock_within(&lock, 0.0) {
+    let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let _held = match l7r_base::tool::flock_within(&lock, 0.0) {
         Ok(Some(f)) => f,
         Ok(None) => {
             let why = format!(
@@ -315,11 +315,11 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         due: &|| live.due(now()),
         free_pick: &|| crate::offer::free_pick(common),
         dispatch: &|| live.dispatch(),
-        open: &|| l7r_shared::owed_due::open_ids(common),
+        open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
         // 477 T750: a recorded lane hold is a deliberate stop
-        held: &|| l7r_shared::deliberate::held(common),
+        held: &|| l7r_lane::deliberate::held(common),
         // 477 T617: the stalls the lane's records show, once and then hourly
         stalls: &|| {
             let at = now();
@@ -360,9 +360,9 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 
 // The tree `t` holds freed as `make builder-tree-release T=<its tasks> F=<its feature>` frees it, from `common`'s coordinator tree
 // (477 T547, [`heal`]).
-pub fn release(common: &Path, t: &l7r_shared::builder_pool::Tree) -> Reply {
+pub fn release(common: &Path, t: &l7r_base::builder_pool::Tree) -> Reply {
     let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
-    let coordinator = l7r_shared::layout::Layout::from_common(common).coordinator();
+    let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
     l7r_gate_task::builder_tree::cli(&args, &coordinator)
 }
 
@@ -386,7 +386,7 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn stop(common: &Path, reason: Option<&str>, now: f64) -> Reply {
     let why = reason.unwrap_or_default().trim();
-    if !l7r_shared::escape::enough(why) {
+    if !l7r_base::escape::enough(why) {
         let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\"\n";
         return reply(String::new(), said.to_owned(), 2);
     }

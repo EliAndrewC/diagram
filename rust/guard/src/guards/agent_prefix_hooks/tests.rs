@@ -6,11 +6,11 @@ use serde_json::json;
 
 use super::{decide, finding, judge, lines_kept, shared_runs, switches, verdict, Said, SHARED};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
-fn store(tag: &str) -> crate::shared::tempdir::TempDir {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-prefix-{tag}"));
+fn store(tag: &str) -> l7r_base::tempdir::TempDir {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-prefix-{tag}"));
     d
 }
 
@@ -210,8 +210,8 @@ fn a_prompt_of_blank_tail_shows_no_line() {
 
 #[test]
 fn inside_a_repository_the_decider_is_reached() {
-    let d = crate::shared::tempdir::TempDir::new("guard-decide-pref");
-    assert!(crate::shared::tool::ask(
+    let d = l7r_base::tempdir::TempDir::new("guard-decide-pref");
+    assert!(l7r_base::tool::ask(
         Path::new("/"),
         "git",
         &["init", "-q", &d.to_string_lossy()],

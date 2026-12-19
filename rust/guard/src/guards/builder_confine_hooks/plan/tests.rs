@@ -4,7 +4,7 @@
 use serde_json::json;
 
 use super::{is_plan, read, served};
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn bash(cmd: &str) -> Vec<String> {
     read("Bash", &json!({ "command": cmd }))
@@ -297,8 +297,8 @@ fn a_rolled_over_plan_s_part_is_a_plan_file_served_where_its_task_s_heading_stan
     };
     let list = format!(
         "# Plan\n\n{}\n- `plan/01-t01.md`\n{}\n\n### T09 (why)\n",
-        crate::shared::speckit::archive::plan_parts::MARK,
-        crate::shared::speckit::archive::plan_parts::END
+        l7r_records::speckit::archive::plan_parts::MARK,
+        l7r_records::speckit::archive::plan_parts::END
     );
     put("specs/477-x/plan.md", &list);
     put(

@@ -24,8 +24,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::super::{lock, refused, Env, Pool};
@@ -34,7 +34,7 @@ use crate::reply;
 
 // The checkout's git common directory, where its registry is: `<checkout>/.git` for the main checkout.
 pub(super) fn common_of(w: &World) -> PathBuf {
-    l7r_shared::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
+    l7r_base::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
 }
 
 // The registry's entry for `tree`, compared by path as written or canonical.
@@ -57,10 +57,10 @@ fn ran(dir: &Path, args: &[&str]) -> Result<(), String> {
 
 // The `layout` line on the lane's log; the line saying it could not be written where it could not.
 fn logged(w: &World, env: &Env, fields: &serde_json::Value) -> String {
-    match l7r_shared::lane_log::write::append(&w.common, &env.now, "layout", fields) {
+    match l7r_lane::lane_log::write::append(&w.common, &env.now, "layout", fields) {
         Ok(()) => format!(
             "a `layout` line written on the lane's log, {}\n",
-            l7r_shared::lane_log::write::path(&w.common).display()
+            l7r_lane::lane_log::write::path(&w.common).display()
         ),
         Err(e) => format!("the `layout` line could NOT be written: {e}\n"),
     }

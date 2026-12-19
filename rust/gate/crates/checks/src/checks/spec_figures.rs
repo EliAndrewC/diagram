@@ -35,7 +35,7 @@ const CHECK5_MARKS: [&str; 6] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
@@ -89,7 +89,7 @@ fn paragraphs_in_scope(spec_dir: &Path) -> Vec<(PathBuf, usize, String, &'static
     let mut out = Vec::new();
     for (name, whole_file) in [("spec.md", false), ("research.md", true)] {
         let path = spec_dir.join(name);
-        let Some(text) = l7r_shared::held::read(&path) else {
+        let Some(text) = l7r_base::held::read(&path) else {
             continue;
         };
         let mut blocks: Vec<&str> = Vec::new();
@@ -237,7 +237,7 @@ fn check_entries(spec_dir: &Path, recorded: &Value) -> Vec<String> {
 
 pub(super) fn check_measured_figures(spec_dir: &Path) -> Vec<String> {
     let path = spec_dir.join("measurements.json");
-    let recorded = match l7r_shared::held::read(&path) {
+    let recorded = match l7r_base::held::read(&path) {
         None => Value::Object(serde_json::Map::new()),
         Some(text) => match serde_json::from_str(&text) {
             Ok(value) => value,

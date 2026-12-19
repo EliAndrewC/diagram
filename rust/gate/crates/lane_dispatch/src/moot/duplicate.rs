@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs::{self, Repair, INTEGRATE};
+use l7r_queue::builder_queue::repairs::{self, Repair, INTEGRATE};
 use serde_json::json;
 
 // The words a line says of a duplicate mooted here, which the lane's batch end reads as owing the session nothing.
@@ -54,7 +54,7 @@ fn number(id: &str) -> u64 {
 pub fn same_red(common: &Path, repair: &str, now: &str) -> Result<Option<String>, String> {
     let pool = crate::log::pool(common);
     if let Some(first) = pool.iter().find_map(|l| {
-        (l["event"] == l7r_shared::lane_log::MOOT && l["repair_of"] == repair)
+        (l["event"] == l7r_lane::lane_log::MOOT && l["repair_of"] == repair)
             .then(|| l["duplicate_of"].as_str().map(str::to_owned))
             .flatten()
     }) {
@@ -75,7 +75,7 @@ pub fn same_red(common: &Path, repair: &str, now: &str) -> Result<Option<String>
     else {
         return Ok(None);
     };
-    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": repair, "moot": format!("the same red as {}, open and filed first: one repair a failure (468 T141)", first.id), "duplicate_of": first.id, "batch": own.batch, "units": own.units});
+    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": repair, "moot": format!("the same red as {}, open and filed first: one repair a failure (468 T141)", first.id), "duplicate_of": first.id, "batch": own.batch, "units": own.units});
     super::append(common, &line).map_err(|e| e.trim_end().to_owned())?;
     Ok(Some(first.id.clone()))
 }

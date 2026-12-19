@@ -135,7 +135,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
     assert!(super::pool_of(&root)
         .iter()
-        .all(l7r_shared::builder_pool::Tree::free));
+        .all(l7r_base::builder_pool::Tree::free));
 }
 
 // The same entry outside the staged setting is handed out as before: at the clone's HEAD, building on the task's done commits.

@@ -38,13 +38,11 @@ fn a_tag_goes_in_after_the_id_blocking_first() {
             .to_owned()
     };
     let out = with_tag(text, "T05", "[blocking]").unwrap().unwrap();
-    assert!(l7r_shared::builder_queue::policy::blocking(&line(
+    assert!(l7r_queue::builder_queue::policy::blocking(&line(
         &out, "T05"
     )));
     let out = with_tag(text, "T07", "[bugfix]").unwrap().unwrap();
-    assert!(l7r_shared::builder_queue::policy::bugfix(&line(
-        &out, "T07"
-    )));
+    assert!(l7r_queue::builder_queue::policy::bugfix(&line(&out, "T07")));
     // already carrying it: nothing to write
     assert_eq!(with_tag(text, "T07", "[blocking]").unwrap(), None);
     // a box with no title takes the tag at its end
@@ -153,8 +151,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let root = root_of(&dir);
     let path = root.join("specs/9001-x/tasks.md");
     let was = std::fs::read_to_string(&path).unwrap();
-    let held =
-        l7r_shared::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
+    let held = l7r_base::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
     let said = cli_with(
         &words(&["9001", "T02", "blocking"]),
         &root,

@@ -31,10 +31,10 @@ use crate::guards::agent_stall_hooks::last_record;
 use crate::guards::finished_run_hooks::runs::{owner, realpath, Procs};
 use crate::guards::pair_hooks::REVIEW_AGENTS;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::ask_gate;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::ask_gate;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -67,8 +67,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `shared::env`: a test's own environment (feature 451 T32)
-            stale: crate::shared::env::opt("AGENT_STALE_S")
+            // `l7r_base::env`: a test's own environment (feature 451 T32)
+            stale: l7r_base::env::opt("AGENT_STALE_S")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300),
             tree: std::env::var("L7R_GUARD_TREE")
@@ -101,7 +101,7 @@ pub(crate) struct Review {
 
 // The tree a review reads (451 T164): its dispatch prompt's `Review tree: <tree>, a worktree at <commit>` line, the first record of
 // its transcript; `None` where the prompt names none (a snapshot taken in the clone, a prompt not the tooling's) or the tree named is
-// not a worktree - no `.git` of its own, or one naming no git directory (463 T017, through `shared::layout`) - so that review holds
+// not a worktree - no `.git` of its own, or one naming no git directory (463 T017, through `l7r_base::layout`) - so that review holds
 // every tree, as before T175. The tree is `<clone>-review` today and `<checkout>/.worktrees/review` in the develop branch layout.
 fn review_tree(transcript: &Path) -> Option<PathBuf> {
     let file = std::fs::File::open(transcript).ok()?;
@@ -118,7 +118,7 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
             .0,
     );
     // a worktree in either layout (463 T017): its own `.git`, a directory or a file the resolver reads a git common directory from
-    let worktree = tree.join(".git").exists() && crate::shared::layout::common_dir(&tree).is_some();
+    let worktree = tree.join(".git").exists() && l7r_base::layout::common_dir(&tree).is_some();
     (tree.is_absolute() && worktree).then_some(tree)
 }
 

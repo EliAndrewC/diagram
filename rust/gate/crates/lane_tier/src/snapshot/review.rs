@@ -24,8 +24,8 @@ use std::path::Path;
 
 use l7r_gate_land::land::branches::{self, short, DEVELOP};
 use l7r_gate_reviews::reviews::tier_review::{self, State};
-use l7r_shared::lane_log::write;
-use l7r_shared::tiers::ReviewTier;
+use l7r_lane::lane_log::write;
+use l7r_lane::tiers::ReviewTier;
 use serde_json::{json, Value};
 
 use super::red::Snap;
@@ -33,8 +33,8 @@ use super::{Tier, RED};
 use crate::log;
 use crate::tier::{line, lines};
 
-// The `owed` line's field naming the review's bundle (the lane's own, `l7r_shared::lane_log::REVIEW_FIELD`).
-const FIELD: &str = l7r_shared::lane_log::REVIEW_FIELD;
+// The `owed` line's field naming the review's bundle (the lane's own, `l7r_lane::lane_log::REVIEW_FIELD`).
+const FIELD: &str = l7r_lane::lane_log::REVIEW_FIELD;
 // The event of a snapshot run green and held for its review.
 pub const HELD: &str = "review-held";
 // The event ending a hold its review turned red: its findings' changes ejected, or (`spent`) its one repair filed.
@@ -45,7 +45,7 @@ pub const WHY: &str = "review";
 // Whether the clone of `common` asks the review at the correctness tier: `review-tier` `staged-to-develop`. A record that does not
 // read is `builder`, the review asked of each builder (and so not here).
 pub(super) fn asked_here(common: &Path) -> bool {
-    l7r_shared::tiers::review_tier(common).unwrap_or(ReviewTier::Builder)
+    l7r_lane::tiers::review_tier(common).unwrap_or(ReviewTier::Builder)
         == ReviewTier::StagedToDevelop
 }
 
@@ -236,7 +236,7 @@ fn spent(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String> {
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: snap.id.to_owned(),
             why: WHY.to_owned(),

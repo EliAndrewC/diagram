@@ -1,5 +1,5 @@
 // THE OPEN DETECTION TASKS (477 T626; the GM 2026-12-16, 477 request.md 'a gap found by hand'): `make lane` lists each task filed
-// with `make task-add DETECTION=1` (its name and filing time in `l7r_shared::pool_hold::detection::FILE`) whose box `staging` does
+// with `make task-add DETECTION=1` (its name and filing time in `l7r_lane::pool_hold::detection::FILE`) whose box `staging` does
 // not show ticked, with its age, on one line - a gap found by hand is worked at once, and the session sees one that is not. A box
 // `staging` does not hold yet (a builder's filing before its hand-in, or a hand-in base that is no `staging`) is listed as open.
 
@@ -10,8 +10,8 @@ use std::path::Path;
 // (epoch seconds); empty with none.
 #[must_use]
 pub fn status_line(common: &Path, cwd: &Path, now: f64) -> String {
-    let filed = l7r_shared::pool_hold::detection::filed(common);
-    let mut texts = l7r_shared::speckit::tasks::TextsAt::new(cwd, "refs/heads/staging");
+    let filed = l7r_lane::pool_hold::detection::filed(common);
+    let mut texts = l7r_records::speckit::tasks::TextsAt::new(cwd, "refs/heads/staging");
     let keys: Vec<&str> = filed
         .keys()
         .filter_map(|n| n.split_once(' ').map(|(k, _)| k))
@@ -46,7 +46,7 @@ pub fn status_line(common: &Path, cwd: &Path, now: f64) -> String {
 
 // The age of a filing at `utc` at `now`: `<h> h <m> min`, `<m> min` under an hour, `age unread` where its time does not parse.
 fn age(utc: &str, now: f64) -> String {
-    let Some(at) = l7r_shared::iso::parse(utc) else {
+    let Some(at) = l7r_base::iso::parse(utc) else {
         return "age unread".to_owned();
     };
     #[expect(

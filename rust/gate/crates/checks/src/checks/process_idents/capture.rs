@@ -23,20 +23,19 @@ use super::{format, review, DIR};
 
 // A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b")
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
 // (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`; 485 T152), a closing hyphen the prose's.
 static RULING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
+    l7r_base::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The change marker of a task line (plan D16).
 static MARKER: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
+    l7r_base::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

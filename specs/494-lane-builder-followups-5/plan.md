@@ -132,3 +132,4 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: T40 to T40 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->

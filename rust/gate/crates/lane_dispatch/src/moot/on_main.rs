@@ -17,7 +17,7 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs::{self, staged};
+use l7r_queue::builder_queue::repairs::{self, staged};
 use serde_json::Value;
 
 use super::{moot, on_base, Closed, MAIN, ON_MAIN};
@@ -30,8 +30,8 @@ pub fn held_by_main(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     if open.is_empty() {
         return Vec::new();
     }
-    let lane = l7r_shared::lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
-    let held = l7r_shared::builder_pool::read(common);
+    let lane = l7r_lane::lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    let held = l7r_base::builder_pool::read(common);
     let mut out = Vec::new();
     for r in open {
         let ejected = lane

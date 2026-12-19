@@ -5,8 +5,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::{self as queue, State};
+use l7r_base::builder_pool;
+use l7r_queue::builder_queue::{self as queue, State};
 
 use super::word;
 use crate::builder_tree::Pool;
@@ -144,7 +144,7 @@ pub(super) fn amended(
             let _ = write!(line, " {name}={value}");
         }
     }
-    let path = dir.join(l7r_shared::names::QUEUE_FILE);
+    let path = dir.join(l7r_base::names::QUEUE_FILE);
     let old = std::fs::read_to_string(&path).unwrap_or_default();
     let mut text = String::new();
     for (i, l) in old.lines().enumerate() {

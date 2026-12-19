@@ -1,5 +1,5 @@
 // NO NEW TREE PAST THE PROCESS SLOTS' HARD LINE (463 T108): a handout that would give a tree to a task holding none is refused
-// while the container's `pids.current` is past `l7r_shared::pids::REFUSE_FRAC` of its `pids.max`. At 2026-12-01 17:24Z the
+// while the container's `pids.current` is past `l7r_base::pids::REFUSE_FRAC` of its `pids.max`. At 2026-12-01 17:24Z the
 // container reached its 2,048 limit: five hook suites failed to fork (EAGAIN) and an unbounded backup push then deadlocked the
 // correctness tier for 77 minutes. A builder's check run fans out to about 450 to 500 tasks (463 T069), so one more builder past
 // the line would reach the limit. The sampler's softer line (`DOWN_FRAC`) steps the builder count down first; this is the floor
@@ -9,7 +9,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_shared::pids;
+use l7r_base::pids;
 
 use super::{refused, Env};
 use crate::Reply;

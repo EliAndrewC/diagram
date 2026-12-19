@@ -28,12 +28,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::plan_text::{blocks, task_sections};
-use l7r_shared::sha256;
-use l7r_shared::speckit::archive::plan_parts;
-use l7r_shared::speckit::archive::request;
-use l7r_shared::speckit::tasks::{done_text, id_key};
-use l7r_shared::speckit::{moved, successors, TASK_CAP, TASK_FILL};
+use l7r_base::plan_text::{blocks, task_sections};
+use l7r_base::sha256;
+use l7r_records::speckit::archive::plan_parts;
+use l7r_records::speckit::archive::request;
+use l7r_records::speckit::tasks::{done_text, id_key};
+use l7r_records::speckit::{moved, successors, TASK_CAP, TASK_FILL};
 use serde_json::{json, Value};
 
 use super::id::{count, next_id, reserve};
@@ -60,8 +60,8 @@ pub(crate) struct Settings<'a> {
     pub cap: usize,
     pub date: String,
     pub common: Option<PathBuf>,
-    // The lane's open repair entries' ids (`l7r_shared::builder_queue::repairs::open`): those D10(a) renames.
-    pub open_repairs: Vec<l7r_shared::builder_queue::repairs::Repair>,
+    // The lane's open repair entries' ids (`l7r_queue::builder_queue::repairs::open`): those D10(a) renames.
+    pub open_repairs: Vec<l7r_queue::builder_queue::repairs::Repair>,
     pub claim: &'a dyn Fn(&str) -> Result<PathBuf, String>,
 }
 
@@ -127,8 +127,7 @@ fn queue_entries(d: &Path) -> Vec<(String, Vec<String>)> {
 
 // The run list's tasks of feature `num`, in order (`477 T241:2` gives `T241`).
 fn run_list(common: Option<&Path>, num: &str) -> Vec<String> {
-    let text =
-        common.and_then(|c| std::fs::read_to_string(c.join(l7r_shared::pool_hold::FILE)).ok());
+    let text = common.and_then(|c| std::fs::read_to_string(c.join(l7r_lane::pool_hold::FILE)).ok());
     let v: Value = text
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or(Value::Null);
@@ -357,7 +356,7 @@ pub(crate) fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result
     unqueued(d, &m.moved)?;
     let mut repaired = 0;
     if let Some(common) = &s.common {
-        let path = common.join(l7r_shared::pool_hold::FILE);
+        let path = common.join(l7r_lane::pool_hold::FILE);
         let holds = json_at(&path, Value::Null);
         if !holds.is_null() {
             write_file(
@@ -365,7 +364,7 @@ pub(crate) fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result
                 format!("{}\n", renamed(&holds, &m.closing, &m.moved)).as_bytes(),
             )?;
         }
-        l7r_shared::lane_log::write::edited(common, &mut |t: &str| {
+        l7r_lane::lane_log::write::edited(common, &mut |t: &str| {
             let (new, n) =
                 records::repairs_text(t, &dir_name(d), &s.open_repairs, &m.moved, &m.dirs);
             repaired = n;
@@ -500,7 +499,7 @@ fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<
         let new: String = text
             .split_inclusive('\n')
             .map(|l| {
-                let to = l7r_shared::speckit::tasks::line_id(l)
+                let to = l7r_records::speckit::tasks::line_id(l)
                     .filter(|_| l.starts_with("- [ ] "))
                     .and_then(|id| moved.get(&id_key(id)));
                 match to {
@@ -622,10 +621,10 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         }
     }
     let claim = |slug: &str| claim_in(&root, slug);
-    let common = l7r_shared::layout::common_dir(&root);
+    let common = l7r_base::layout::common_dir(&root);
     let open_repairs = common
         .as_deref()
-        .map_or_else(Vec::new, l7r_shared::builder_queue::repairs::open);
+        .map_or_else(Vec::new, l7r_queue::builder_queue::repairs::open);
     let s = Settings {
         fill: TASK_FILL,
         cap: TASK_CAP,

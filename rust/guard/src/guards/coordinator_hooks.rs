@@ -17,13 +17,13 @@
 //
 // WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):
 // a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
-// the lane's runner started (468 T81: its environment marker, `shared::lane_wake::agent`), in a clone
-// that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
+// the lane's runner started (468 T81: its environment marker, `l7r_lane::lane_wake::agent`), in a clone
+// that resolves and HAS A BUILDER POOL (`l7r_base::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
 // the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
 // common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
 // not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
 //
-// WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
+// WHAT A WRITE IS (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's, its limit the NOT SEEN below): an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `l7r_records::tree::written` reads them - the
 // event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
 // write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
 // under it, and `stash pop|apply` a write of the clone). And under `COORDINATOR_ONLY_ORCHESTRATES.carries` since 461 T148: `git merge <rev>` and `git cherry-pick
@@ -34,7 +34,7 @@
 // count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
 //
 // - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
-//   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_shared::coordinator`) - a
+//   Write or `NotebookEdit` of ANY file of the clone but those the coordinator keeps (`l7r_lane::coordinator`) - a
 //   feature's `tasks.md` and `request.md`, the reviewer notes (`docs/process/reviewer-notes.md`, 479 T01), their coverage ledger
 //   (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
 //   the review ledger's month files (`docs/records/review-ledger/`, 484 T04) - or its git directory is refused,
@@ -72,11 +72,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tree::realpath;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_records::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -142,12 +142,12 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
 }
 
 // Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
-// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_shared::coordinator`, which
+// reviewer notes, their coverage ledger and its rulings, the review ledger (the one list, `l7r_lane::coordinator`, which
 // `make file-staged` commits alone, 462 T626) - and its git directory, the records and reports its make targets write.
 // GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 fn kept(parts: &[&str]) -> bool {
-    matches!(parts, [".git", ..]) || crate::shared::coordinator::kept(parts)
+    matches!(parts, [".git", ..]) || l7r_lane::coordinator::kept(parts)
 }
 
 // The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a
@@ -169,14 +169,14 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
 
 // The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
 // rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
-// committed text put back, `shared::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
+// committed text put back, `l7r_records::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`) under that last rule, which brings no text the session wrote: the
 // replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `docs/records/guard-messages.tsv` and
 // `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
 // made it.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
-    use crate::shared::tree::written::{discards, written};
+    use l7r_records::tree::written::{discards, written};
     let paths = written(cmd, standing, home);
     if let Some(hit) = paths
         .iter()
@@ -228,10 +228,10 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
 // of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
 fn carry_of(head: &str) -> Option<&'static str> {
-    if crate::shared::make::targets(head).contains("carry") {
+    if l7r_base::make::targets(head).contains("carry") {
         return Some("make carry");
     }
-    let (sub, args) = crate::shared::tree::written::git_args(head)?;
+    let (sub, args) = l7r_records::tree::written::git_args(head)?;
     let valued = [
         "-m",
         "-F",
@@ -243,7 +243,7 @@ fn carry_of(head: &str) -> Option<&'static str> {
         "--into-name",
         "--cleanup",
     ];
-    let (ops, _) = crate::shared::tree::written::git_operands(&args, &valued);
+    let (ops, _) = l7r_records::tree::written::git_operands(&args, &valued);
     match sub.as_str() {
         "merge" if !ops.is_empty() => Some("git merge"),
         "cherry-pick" if !ops.is_empty() => Some("git cherry-pick"),
@@ -261,9 +261,9 @@ fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str>
     {
         return None;
     }
-    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
     let start = Some(standing).filter(|c| !c.is_empty());
-    let walk = crate::shared::tree::walk_judged(cmd, start, "", &home);
+    let walk = l7r_records::tree::walk_judged(cmd, start, "", &home);
     let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
     let carries: Vec<(&'static str, Option<&str>)> = walk
         .targets
@@ -293,7 +293,7 @@ fn now(seam: Option<String>) -> f64 {
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
         .filter(|c| c.join(".git").exists())
-        .and_then(crate::shared::layout::common_dir)
+        .and_then(l7r_base::layout::common_dir)
         .unwrap_or_else(|| clone.join(".git"))
 }
 
@@ -316,13 +316,13 @@ fn grant(clone: &Path, at: f64, why: &str) {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a suite names its clone; a session's is the one it resolves to (said eagerly, as pool-idle's)
-    let root = crate::shared::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
     judge(
         event,
         session,
         clone,
-        now(crate::shared::env::opt("L7R_PERMIT_NOW")),
+        now(l7r_base::env::opt("L7R_PERMIT_NOW")),
     )
 }
 
@@ -337,11 +337,11 @@ pub(crate) fn judge(
     at: f64,
 ) -> Vec<Answer> {
     // a builder or any subagent is not the coordinator, nor is a session the lane's runner started (468 T81: its environment marker,
-    // `shared::lane_wake::agent`); of a subagent only `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, an unbriefed builder's edit of the coordinator's tree, is judged ([`unbriefed`])
+    // `l7r_lane::lane_wake::agent`); of a subagent only `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, an unbriefed builder's edit of the coordinator's tree, is judged ([`unbriefed`])
     // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
     // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
-    if crate::shared::lane_wake::agent::started() {
+    if l7r_lane::lane_wake::agent::started() {
         return Vec::new();
     }
     if !field(&event.input, "agent_id").is_empty() {
@@ -374,7 +374,7 @@ pub(crate) fn judge(
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required`
     // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
     // develop branch layout's switch, D3) is no builder, while the lane's and the correctness tier's trees count, as they did
-    if !crate::shared::builder_pool::read_all(&common_of(clone))
+    if !l7r_base::builder_pool::read_all(&common_of(clone))
         .iter()
         .any(|t| !t.coordinator())
     {
@@ -418,10 +418,10 @@ pub(crate) fn judge(
         };
         return vec![Answer::Refuse(text)];
     }
-    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
     // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` 477 T451: an archive in a merge, ahead of every escape
-    let written = crate::shared::tree::written::written(cmd, standing, &home);
+    let written = l7r_records::tree::written::written(cmd, standing, &home);
     if let Some((rel, text)) = archive_merge::held(&written, clone) {
         record("blocked", &rel, "archive-merge");
         return vec![Answer::Refuse(text)];

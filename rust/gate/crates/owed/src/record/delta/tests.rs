@@ -268,7 +268,7 @@ fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     put(&root, "scripts/work.sh", "true\n");
     let owed = || {
         let all = ["--root".to_owned(), root.to_string_lossy().into_owned()];
-        crate::record::owed::cli_in(&all, &l7r_shared::env::Rooted::with(".", &[])).stdout
+        crate::record::owed::cli_in(&all, &l7r_base::env::Rooted::with(".", &[])).stdout
     };
     assert!(owed().contains("unit(s) owed"));
     let at = |f: &dyn Fn() -> String| l7r_gate_core::delta_base::with(&base, f);

@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 
 use super::{judge, GUARD};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 pub(crate) struct World {
     _dir: TempDir,
@@ -57,7 +57,7 @@ impl World {
     }
 
     fn ask(&self, agent: &str, tool: &str, input: &Value, cwd: &Path) -> Vec<Answer> {
-        crate::shared::log::quiet();
+        l7r_base::log::quiet();
         let mut payload = json!({"tool_name": tool, "tool_input": input, "cwd": cwd,
             "transcript_path": self.base.join("s.jsonl")});
         if !agent.is_empty() {
@@ -431,7 +431,7 @@ fn the_lane_runner_s_headless_builder_is_confined() {
             .collect::<String>(),
     );
     let ask = || {
-        crate::shared::log::quiet();
+        l7r_base::log::quiet();
         let input = json!({"file_path": w.clone.join("x.txt"), "content": "x"});
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -441,9 +441,9 @@ fn the_lane_runner_s_headless_builder_is_confined() {
         judge(&e, &Session::from_input(&e.input), &w.open(), "/home/x")
     };
     assert!(ask().is_empty());
-    crate::shared::env::set("L7R_LANE_AGENT", "lane-9");
+    l7r_base::env::set("L7R_LANE_AGENT", "lane-9");
     let refused = ask();
-    crate::shared::env::unset("L7R_LANE_AGENT");
+    l7r_base::env::unset("L7R_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
 }
 

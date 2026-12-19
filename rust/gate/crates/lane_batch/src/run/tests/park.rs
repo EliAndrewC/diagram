@@ -3,7 +3,7 @@
 // it from where it stood. A plain hold with no pause parks nothing (the batch finishes, as before). WHY: on 2026-12-17 a held
 // lane's runner went on to dispatch fix-up r605 about 10 minutes after the hold, and ran further gates, during the GM's cutover.
 
-use l7r_shared::lane_hold::{self, Hold};
+use l7r_lane::lane_hold::{self, Hold};
 
 use super::super::park::{parked, PARKED};
 use super::*;
@@ -61,14 +61,13 @@ fn a_plain_hold_parks_nothing_but_one_under_the_pool_s_pause_does_and_no_open_ba
     // a plain hold under the pool's pause winds the lane down too
     wound(&w, false);
     assert_eq!(super::super::park::before(&l, "a gate attempt"), Ok(()));
-    l7r_shared::pool_hold::pause(&w.common, "the GM's run stopped", "2026-12-17T16:00:00Z")
-        .unwrap();
+    l7r_lane::pool_hold::pause(&w.common, "the GM's run stopped", "2026-12-17T16:00:00Z").unwrap();
     let err = super::super::park::before(&l, "a gate attempt").unwrap_err();
     assert!(
         err.contains("under the pool's pause (the GM's run stopped)"),
         "{err}"
     );
-    l7r_shared::pool_hold::resume(&w.common).unwrap();
+    l7r_lane::pool_hold::resume(&w.common).unwrap();
     // a plain hold alone: the batch runs and lands, as it did before
     assert_eq!(step(&l), Ok(true));
     assert_eq!(w.lane().iter().filter(|x| x["event"] == "run").count(), 1);

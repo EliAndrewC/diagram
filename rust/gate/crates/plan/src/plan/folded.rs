@@ -7,7 +7,7 @@
 // WHERE: after the box's own lines (its `research:` line, a physical task's boxes, earlier notes), before a `verify:` line - `make
 // tick` keeps only box lines after its `verify:` line, so a note below one would be cut at the tick.
 
-use l7r_shared::speckit::tasks::{id_key, line_id};
+use l7r_records::speckit::tasks::{id_key, line_id};
 
 // What opens a folded finding's line under a box.
 pub const FOLDED: &str = "      folded in: ";

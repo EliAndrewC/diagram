@@ -9,11 +9,11 @@
 
 use std::path::Path;
 
+use l7r_base::builder_pool;
+use l7r_base::plan_text::task_sections;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::speckit::moved;
+use l7r_records::speckit::moved;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 
@@ -36,13 +36,13 @@ const SUBJECT: &str =
 // (SC-003's clone; kept, it is T07's own push, its old boxes ticked `Withdrawn`); the pool tree brought to that tip. Returns 900
 // T01's new (feature, task) and the commit before the move.
 fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the flow test asks the plan review",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::REVIEW_TIER, "builder", by).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
     let moving = w.root.parent().unwrap().join("moving");
     let at = moving.to_string_lossy().into_owned();
     git(
@@ -50,7 +50,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         &["worktree", "add", "-q", "--detach", &at, STAGING],
     );
     put(&moving, &format!("{SPEC}/plan.md"), PLAN);
-    let sha = l7r_shared::sha256::hex(task_sections(PLAN)["T01"].as_bytes());
+    let sha = l7r_base::sha256::hex(task_sections(PLAN)["T01"].as_bytes());
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01":
         {"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}}});
     put(
@@ -62,10 +62,10 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
     put(&moving, &format!("{TO}/tasks.md"), TO_TASKS);
     put(&moving, &format!("{TO}/plan.md"), TO_PLAN);
     // its blocks reviewed CLEAR, as a successor's are before a move goes into it
-    let blocks: serde_json::Map<String, serde_json::Value> = l7r_shared::plan_text::blocks(TO_PLAN)
+    let blocks: serde_json::Map<String, serde_json::Value> = l7r_base::plan_text::blocks(TO_PLAN)
         .into_iter()
         .map(|(key, body, _)| {
-            let sha = l7r_shared::sha256::hex(body.as_bytes());
+            let sha = l7r_base::sha256::hex(body.as_bytes());
             (
                 key,
                 serde_json::json!({"sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}),
@@ -163,9 +163,9 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     ));
     let tip = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{tip}^")), was);
-    let tasks = l7r_shared::speckit::tasks::all_text_at(&w.root, &tip, "901");
+    let tasks = l7r_records::speckit::tasks::all_text_at(&w.root, &tip, "901");
     assert!(
-        l7r_shared::speckit::tasks::archived(&tasks, &task),
+        l7r_records::speckit::tasks::archived(&tasks, &task),
         "{tasks}"
     );
     // the plan review's ledger row carried by the hand-in: the old slug's pass read as this task's own

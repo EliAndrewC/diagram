@@ -6,11 +6,11 @@ use serde_json::{json, Value};
 
 use super::{decide, judge, Config};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
-fn dir(tag: &str) -> crate::shared::tempdir::TempDir {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-batching-{tag}"));
+fn dir(tag: &str) -> l7r_base::tempdir::TempDir {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-batching-{tag}"));
     d
 }
 
@@ -189,8 +189,8 @@ fn each_session_keeps_its_own_window() {
         matches!(&got[..], [Answer::Print(t)] if t.contains("tool=unknown") && t.contains("a_b.state3"))
     );
     // the test thread's own environment (feature 451 T32): the process's, set here, stayed set for every later batching test
-    crate::shared::env::set("BATCH_THRESHOLD", "3");
-    crate::shared::env::set("BATCH_STATE_DIR", d.join("real"));
+    l7r_base::env::set("BATCH_THRESHOLD", "3");
+    l7r_base::env::set("BATCH_STATE_DIR", d.join("real"));
     let real = Event {
         name: "status".to_owned(),
         input: json!({}),

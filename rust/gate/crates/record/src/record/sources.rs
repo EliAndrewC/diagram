@@ -1,8 +1,8 @@
 // The sources-consulted ledger's and the attempts log's commands (`scripts/record/sources.py`'s and `attempts.py`'s `main`, features
 // 288 and 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record sources outcome | lookup |
 // mark-filled | import` (`make source-outcome`, `sources-consulted`, `record`'s fill pass, `sources-import`) and `l7r-gate record
-// attempts show | add | seed | seen` (`make attempts`). The ledger and the log are the guard's `shared::consulted` and
-// `shared::attempts`, the page cache the `research` crate's `pages`; the registry's pointer is `bundle`'s `url_of`. A page read that is
+// attempts show | add | seed | seen` (`make attempts`). The ledger and the log are the guard's `l7r_records::consulted` and
+// `l7r_records::attempts`, the page cache the `research` crate's `pages`; the registry's pointer is `bundle`'s `url_of`. A page read that is
 // cited is archived by the archive crate's `urls`, in process since feature 449 T147 (where `archive_ops.py urls` ran by path).
 
 use std::collections::{BTreeMap, HashSet};
@@ -11,13 +11,13 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::blocked::Fault;
+use l7r_base::html_text::unescape;
+use l7r_base::py_text::repr;
+use l7r_base::pyjson::{dumps, loads, py_str, truthy};
 use l7r_gate_research::pages::{cached, put, Stored};
-use l7r_shared::attempts::{self, Ask, More};
-use l7r_shared::blocked::Fault;
-use l7r_shared::consulted::{self, norm};
-use l7r_shared::html_text::unescape;
-use l7r_shared::py_text::repr;
-use l7r_shared::pyjson::{dumps, loads, py_str, truthy};
+use l7r_records::attempts::{self, Ask, More};
+use l7r_records::consulted::{self, norm};
 use serde_json::{json, Map, Value};
 
 use crate::record::args::{parse_with, Spec};
@@ -266,7 +266,7 @@ fn outcome(args: &[String], root: &Path, home: &Path) -> Reply {
         );
     }
     let (question, sought) = (p.text("--question", ""), p.text("--sought", ""));
-    let said = l7r_shared::py_text::strip(said);
+    let said = l7r_base::py_text::strip(said);
     let run = || -> Result<(String, String), (String, Fault)> {
         let ctx = consulted::context(root).map_err(early)?;
         let questions: Vec<String> = if question.is_empty() {
@@ -396,7 +396,7 @@ fn seed(per_url: &Path, root: &Path, home: &Path) -> Result<usize, Fault> {
         for ((feature, session), evs) in groups {
             let mut whys: Vec<String> = Vec::new();
             for e in evs.iter().filter(|e| e.get("why").is_some_and(truthy)) {
-                let w: String = l7r_shared::py_text::collapse(&py_str(&e["why"]))
+                let w: String = l7r_base::py_text::collapse(&py_str(&e["why"]))
                     .chars()
                     .take(200)
                     .collect();
@@ -500,7 +500,7 @@ fn import_saves(
         let text = String::from_utf8_lossy(&std::fs::read(&manifest).unwrap_or_default())
             .replace("\r\n", "\n");
         let dir = manifest.parent().unwrap_or(scratch).to_path_buf();
-        for row in l7r_shared::py_text::py_lines(&text).into_iter().skip(1) {
+        for row in l7r_base::py_text::py_lines(&text).into_iter().skip(1) {
             let mut cells = row.splitn(3, " | ");
             let (pointer, file, state) = (
                 cells.next().unwrap_or(""),
@@ -555,7 +555,7 @@ fn import_saves(
             clippy::cast_sign_loss,
             reason = "a file's modified time in whole seconds"
         )]
-        let (y, mo, d, h, mi, s) = l7r_shared::log::civil(*newest as u64);
+        let (y, mo, d, h, mi, s) = l7r_base::log::civil(*newest as u64);
         let fetched = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00");
         let origin = format!("import:{}", dir.display());
         let how = Stored {
@@ -583,11 +583,11 @@ fn import_saves(
 // `import`'s default log: in the `.worktrees/.tools/` of the layout resolver's main checkout of `root` (feature 463 T060, 476 T45),
 // [`PER_URL`] where no `.git` stands above it.
 fn per_url_of(root: &Path) -> PathBuf {
-    l7r_shared::layout::Layout::of(root).map_or_else(
+    l7r_base::layout::Layout::of(root).map_or_else(
         || PathBuf::from(PER_URL),
         |l| {
             l.main_checkout()
-                .join(l7r_shared::layout::WORKTREES)
+                .join(l7r_base::layout::WORKTREES)
                 .join(".tools")
                 .join(PER_URL_UNDER)
         },

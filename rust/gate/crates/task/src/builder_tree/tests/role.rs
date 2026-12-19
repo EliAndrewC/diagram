@@ -3,8 +3,8 @@
 // 2026-12-06T18:59:58Z `make builder-brief T=T65 F=476` was handed `.worktrees/review`, the map reviews' tree, and
 // `make builder-trees` counted 8 of 5.
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::git;
-use l7r_shared::builder_pool::{self, Tree};
 
 use super::{common_of, coordinator_entry, env, layout_world, pool_of, words};
 use crate::builder_tree::run;

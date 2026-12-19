@@ -1,0 +1,552 @@
+// 477 T344, red first: the GM (2026-12-10) asked for the pool to be handed a set of tasks to schedule "without just turning back on
+// and scheduling every open task"; until this only deny-lists existed (`make pool-pause`, `make pool-hold`). Under `make pool-run
+// TASKS=` the ranking offers only the listed tasks, in the order given, put forward whatever their feature's form; every other piece
+// of work is passed over said as off the list; a listed task's own repair stays; and once every listed task is ticked or handed in
+// the run is done, said by its line.
+
+use super::*;
+use l7r_lane::pool_hold::run as pool_run;
+use std::fmt::Write as _;
+
+// The run list `tasks` set in the clone's common directory, follow-ups off.
+fn run(clone: &Path, tasks: &str) {
+    let names = pool_run::parse(tasks).unwrap();
+    pool_run::set(
+        &clone.join(".git"),
+        &names,
+        ("the GM's chosen set", "2026-12-10T08:00:00Z"),
+        (false, 2, 10),
+    )
+    .unwrap();
+}
+
+fn why_of(r: &Ranking, name: &str) -> Option<String> {
+    r.passed
+        .iter()
+        .find(|p| p.name == name)
+        .map(|p| p.why.clone())
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn only_the_run_list_s_tasks_are_offered_in_the_gm_s_order() {
+    let (_dir, clone) = world("run-only", "");
+    // with no run, the default ranks the owed repair, the bugfix and perf work first; 461 T81 (a share feature) is not offered
+    let r = ranked(&clone, "");
+    assert!(r.run.is_none());
+    assert!(names(&r.work).iter().all(|n| n != "461 T81"));
+    // the run: 461 T81 first though its feature is not put forward, then 462's queue entry T533 (the owed repair r1 answered: a lane
+    // repair is never off the list, 477 T493's test below)
+    answered(&clone);
+    run(&clone, "461 T81 462 T533");
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["461 T81", "462 T533"]);
+    assert_eq!(r.work[0].why, "place 1 of the run list, make pool-run");
+    assert_eq!(why_of(&r, "461 T82").as_deref(), Some(run_mod::OFF));
+    // the GM's order, not the policy's: reversed, 462 T533 first
+    run(&clone, "462 T533 461 T81");
+    assert_eq!(names(&ranked(&clone, "").work), ["462 T533", "461 T81"]);
+    let s = ranked(&clone, "").run.unwrap();
+    assert_eq!(s.left, ["462 T533", "461 T81"]);
+    assert!(s.done().is_none());
+    assert!(s.standing().unwrap().contains("2 of 2 left"));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_listed_task_s_own_repair_stays_offered_first() {
+    let (_dir, clone) = world("run-repair", "");
+    run(&clone, "461 T81 462 T301");
+    let r = ranked(&clone, "");
+    // r1 repairs 462 T301, a listed task: an owed repair first, as ever, then the list's order
+    assert_eq!(names(&r.work), ["462 T301", "461 T81", "462 T301"]);
+    assert!(matches!(r.work[0].work.source, Source::Repair(_)));
+    // a repair listed by its id is offered too
+    run(&clone, "r1 461 T81");
+    assert_eq!(names(&ranked(&clone, "").work), ["462 T301", "461 T81"]);
+}
+
+// 477 T493, red first: on 2026-12-13 the lane's fix-up r499 (batch lane-447, its tasks on no run list) was passed over as off the
+// list from 14:56Z, so the runner's walk never named it and the count's pass (470 T66) did not read it as owed - refused at
+// 15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still for 4 h. A lane repair owed is the lane's own work,
+// never the run list's to confine: offered first, as an owed repair is with no run.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn an_owed_lane_repair_off_the_list_is_offered_first() {
+    let (_dir, clone) = world("run-lane-repair", "");
+    run(&clone, "461 T81 462 T533");
+    let r = ranked(&clone, "");
+    // r1 repairs 462 T301, which the run does not list: offered all the same, ahead of the list's order
+    assert_eq!(names(&r.work), ["462 T301", "461 T81", "462 T533"]);
+    assert!(matches!(r.work[0].work.source, Source::Repair(_)));
+    assert!(r.offered.ready.iter().any(|o| o.id == "r1"));
+    assert!(!r.offered.passed.iter().any(|(o, _)| o.id == "r1"));
+    // and the handout's owed repairs, which pass the count and take the memory line's yield, name it
+    let owed = crate::handout::owed(&clone.join(".git"), &[]);
+    assert!(owed.iter().any(|o| o.id == "r1"), "{owed:?}");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick() {
+    let (_dir, clone) = world("run-departs", "");
+    answered(&clone);
+    run(&clone, "461 T81 462 T533");
+    let r = ranked(&clone, "");
+    let departs = |key: &str, task: &str| departs(&r, &clone, key, &[task.to_owned()]).is_some();
+    assert!(!departs("461", "T81"));
+    assert!(departs("462", "T533"));
+    assert!(departs("461", "T82"));
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn the_run_is_done_once_every_listed_task_is_ticked_or_handed_in() {
+    let (_dir, clone) = world("run-done", "");
+    // the owed repair r1 answered: a lane repair is offered whatever the list (477 T493)
+    answered(&clone);
+    // T09 is ticked; T83 is handed in (its done ref); nothing of the run is left, and nothing else is offered
+    run(&clone, "461 T09 T83");
+    let r = ranked(&clone, "");
+    assert!(r.work.is_empty(), "{:?}", names(&r.work));
+    let s = r.run.unwrap();
+    assert!(s.left.is_empty());
+    let line = s.done().unwrap();
+    assert!(
+        line.starts_with("the run list is done (461 T09, 461 T83): nothing else is handed out"),
+        "{line}"
+    );
+    assert!(s.standing().is_none());
+    // the pool-idle Stop's walk says it, with a tree free
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
+    let read = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
+    let walk = crate::builder_queue::idle_walk_in(&clone, 3, "", &read, |_| None::<String>);
+    assert_eq!(walk.verdict, crate::builder_queue::Verdict::Quiet);
+    assert_eq!(walk.run_done, Some(line));
+    // its end returns the pool to the policy
+    pool_run::clear(&clone.join(".git")).unwrap();
+    assert!(!ranked(&clone, "").work.is_empty());
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_follow_up_past_the_cap_is_held_and_the_run_goes_on() {
+    let (_dir, clone) = world("run-capped", "");
+    answered(&clone);
+    let common = clone.join(".git");
+    let listed = pool_run::parse("461 T81").unwrap();
+    pool_run::set(&common, &listed, ("a set", "t"), (true, 2, 0)).unwrap();
+    let line = l7r_lane::pool_hold::hold_filed_by(
+        &common,
+        "461 T90",
+        "t",
+        (&["461 T81".to_owned()], None),
+    )
+    .unwrap()
+    .unwrap();
+    assert!(line.contains("is past the run's cap of 0"), "{line}");
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["461 T81"]);
+    assert!(r.run.unwrap().done().is_none());
+}
+
+use super::super::run as run_mod;
+
+// A plan review of 477 T344: `make pool-run` refuses a name with no open box, read as the ranking reads the boxes; a repair's id is
+// the lane's, always taken.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_listed_name_is_open_where_its_box_is() {
+    let (_dir, clone) = world("run-open", "");
+    assert!(pool_run_open(&clone, "461 T81"));
+    assert!(!pool_run_open(&clone, "461 T9999"));
+    assert!(!pool_run_open(&clone, "9999 T81"));
+    assert!(pool_run_open(&clone, "r224"));
+}
+
+fn pool_run_open(clone: &Path, name: &str) -> bool {
+    super::super::run::open(clone, name)
+}
+
+// 477 T424: `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose
+// directory the clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[test]
+fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_holds_too() {
+    use run_mod::{mark, Mark};
+    let (_dir, clone) = world("run-mark", "");
+    assert_eq!(mark(&clone, "461 T81"), Mark::Open);
+    assert_eq!(mark(&clone, "461 T09"), Mark::Ticked);
+    assert_eq!(mark(&clone, "461 T999"), Mark::Absent);
+    assert_eq!(mark(&clone, "r1"), Mark::Open);
+    // 477 T436: `make prioritize` reads a feature's open boxes where mark reads a box
+    let (open, _queue) = run_mod::feature(&clone, "461").unwrap();
+    assert!(open.iter().any(|(id, _)| id == "T81"), "{open:?}");
+    assert!(!open.iter().any(|(id, _)| id == "T09"));
+    // no staging: a feature the tree lacks is no feature
+    assert_eq!(mark(&clone, "9002 T01"), Mark::Absent);
+    assert!(run_mod::feature(&clone, "9002").is_none());
+    assert!(!run_mod::open(&clone, "9002 T01"));
+    // 9002 filed onto staging, its directory gone from the tree
+    put(
+        &clone.join("specs/9002-new/tasks.md"),
+        "- [ ] T01 filed onto staging\n- [x] T02 ticked\n",
+    );
+    let git = |args: &[&str]| {
+        let ran = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    git(&["add", "specs/9002-new/tasks.md"]);
+    git(&["commit", "-qm", "9002 filed onto staging"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    std::fs::remove_dir_all(clone.join("specs/9002-new")).unwrap();
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    );
+    assert_eq!(mark(&clone, "9002 T01"), Mark::Open);
+    assert_eq!(mark(&clone, "9002 T02"), Mark::Ticked);
+    assert!(run_mod::open(&clone, "9002 T01"));
+}
+
+// 477 T424: a listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left,
+// so the run never reads done while it waits; a ticked one is not.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
+    let (_dir, clone) = world("run-left", "");
+    run(&clone, "461 T09 461 T95");
+    let s = ranked(&clone, "").run.unwrap();
+    assert_eq!(s.left, ["461 T95"]);
+    assert!(s.done().is_none());
+    // a name whose feature neither the tree nor `staging` holds reads absent, so it is left too
+    run(&clone, "461 T09 9999 T01");
+    let s = ranked(&clone, "").run.unwrap();
+    assert_eq!(s.left, ["9999 T01"]);
+}
+
+// 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
+// picks the runner briefs itself within its poll - its lane repairs too since 477 T482, said `<name> (repair <id>)` - never a
+// piece that runner gave back (`run-refused` under this list); with the knob at `session`, or no runner living, every piece is
+// kept as before.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
+    let (_dir, clone) = world("run-runners", "");
+    let common = clone.join(".git");
+    run(&clone, "461 T81 462 T301");
+    let r = ranked(&clone, "");
+    let asked = || {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        let (kept, passed) = run_mod::runners(&read, r.run.as_ref(), r.work.iter().collect());
+        (names_of(&kept), passed)
+    };
+    // the owed repair r1 (of the listed 462 T301) first, then the list's order
+    let all: Vec<String> = ["462 T301", "461 T81", "462 T301"].map(String::from).into();
+    // the knob's default (session), the runner living: all kept
+    let lane = common.join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let held =
+        l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::RUNNER_LOCK), 1.0).unwrap();
+    let held = held.unwrap();
+    assert_eq!(asked(), (all.clone(), Vec::new()));
+    // runner, the runner living: the two listed tasks and the run's repair passed over (477 T482: the repair is the runner's too)
+    let by = l7r_lane::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let (kept, passed) = asked();
+    assert!(kept.is_empty(), "{kept:?}");
+    assert_eq!(passed, ["462 T301 (repair r1)", "461 T81", "462 T301"]);
+    // a task the runner gave back under this run list is the session's; one refused under another list is not
+    let utc = r.run.as_ref().unwrap().run.utc.clone();
+    put(
+        &lane.join("lane.jsonl"),
+        &format!(
+            "{}\n{}\n{}\n",
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "461 T81", "run": utc}),
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "462 T301", "run": "another"}),
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": "462 T301 (repair r1)", "run": utc}),
+        ),
+    );
+    // the repair given back by its own name, not its task's
+    let (kept, passed) = asked();
+    assert_eq!(kept, ["462 T301", "461 T81"]);
+    assert_eq!(passed, ["462 T301"]);
+    // no runner living: all kept
+    // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
+    assert!(l7r_base::tool::flock(&held, "-u"));
+    drop(held);
+    assert_eq!(asked(), (all.clone(), Vec::new()));
+    // 486 T23: a supervisor restarting the runner (its lock held, the runner's free): the runner's picks passed over as before
+    let sup = l7r_base::tool::flock_within(&lane.join("supervise-lane.lock"), 1.0).unwrap();
+    let sup = sup.unwrap();
+    let (kept, passed) = asked();
+    assert_eq!(
+        (kept, passed),
+        (
+            vec!["462 T301".to_owned(), "461 T81".to_owned()],
+            vec!["462 T301".to_owned()]
+        )
+    );
+    assert!(l7r_base::tool::flock(&sup, "-u"));
+    drop(sup);
+    assert_eq!(asked(), (all, Vec::new()));
+    // no run list standing: nothing asked, all kept
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let (kept, passed) = run_mod::runners(&read, None, r.work.iter().collect());
+    assert_eq!((kept.len(), passed.len()), (3, 0));
+}
+
+fn names_of(r: &[&Ranked]) -> Vec<String> {
+    r.iter().map(|r| r.work.name()).collect()
+}
+
+// 477 T419: the session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over -
+// quiet with a tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make
+// builder-next` says each one passed over.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names_them() {
+    use crate::builder_queue::{idle_walk_in, runner_walk_in, Verdict};
+    let (_dir, clone) = world("run-runner-walk", "");
+    answered(&clone);
+    let common = clone.join(".git");
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
+    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    run(&clone, "461 T81");
+    let by = l7r_lane::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let walks = || {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        let session = idle_walk_in(&clone, 3, "", &read, |_| None::<String>).verdict;
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        let runner = runner_walk_in(&clone, 3, &read, |_| None::<String>).verdict;
+        (session, runner)
+    };
+    let is_pick = |v: &Verdict| matches!(v, Verdict::Idle(i) if i.unlisted.first().is_some_and(|u| u.tasks == "461 T81"));
+    // no runner living: both walks name it
+    let (session, runner) = walks();
+    assert!(is_pick(&session) && is_pick(&runner), "{session:?}");
+    let held = l7r_base::tool::flock_within(
+        &common
+            .join("l7r-lane")
+            .join(l7r_lane::lane_wake::RUNNER_LOCK),
+        1.0,
+    )
+    .unwrap()
+    .unwrap();
+    let (session, runner) = walks();
+    assert_eq!(session, Verdict::Quiet);
+    assert!(is_pick(&runner), "{runner:?}");
+    let r = ranked(&clone, "");
+    let (kept, said) = run_mod::runners_said(&common, &r);
+    assert!(kept.is_empty());
+    assert_eq!(
+        said,
+        [format!("passed over: 461 T81 - {}", run_mod::RUNNER_TAKES)]
+    );
+    // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
+    assert!(l7r_base::tool::flock(&held, "-u"));
+    drop(held);
+}
+
+// GUARD_EDIT_OK: feature 477 T436 - merge with T419's tests, both kept
+// 477 T436: with no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's
+// order behind it, nothing passed over; cleared, the policy's order again.
+#[test]
+fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
+    let (_dir, clone) = world("run-priority", "");
+    let common = clone.join(".git");
+    let before = names(&ranked(&clone, "").work);
+    pool_run::write_priority(&common, &["462 T533".to_owned()], "u").unwrap();
+    let r = ranked(&clone, "");
+    let after = names(&r.work);
+    let at = after.iter().position(|n| n == "462 T533").unwrap();
+    assert!(
+        matches!(r.work[0].work.source, Source::Repair(_)),
+        "{after:?}"
+    );
+    assert_eq!(at, 1, "{after:?}");
+    assert_eq!(
+        r.work[at].why,
+        "place 1 of the priority, make prioritize - first after an owed repair"
+    );
+    // the rest keep the policy's order, nothing passed over
+    let rest: Vec<&String> = after.iter().filter(|n| *n != "462 T533").collect();
+    let was: Vec<&String> = before.iter().filter(|n| *n != "462 T533").collect();
+    assert_eq!(rest, was);
+    assert_eq!(pool_run::standing_priority(&common), ["462 T533"]);
+    pool_run::write_priority(&common, &[], "u").unwrap();
+    assert_eq!(names(&ranked(&clone, "").work), before);
+    assert!(pool_run::standing_priority(&common).is_empty());
+}
+
+// 477 T496, red first: a lane repair the session's offers pass over as the runner's (`make builder-next`'s `passed over: ... - the
+// lane's runner takes it`) is named by the runner's own walk at a full builder count too - the handout's own rule lets an owed
+// repair past the count (`handout::own`), and the runner's walk asks it of each pick as `make builder-next` does, never going
+// quiet at the count before asking. WHY: on 2026-12-13 16:21Z-16:51Z lane-447's repairs r500-r503 were said the runner's while
+// its walk stood quiet - the count 2, run builders in b2 and b3, b1 and b4 free - until the session briefed them by hand.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_full_count() {
+    use crate::builder_queue::{runner_walk_in, Verdict};
+    let (_dir, clone) = world("run-runner-count", "");
+    let common = clone.join(".git");
+    run(&clone, "461 T81 462 T301");
+    let by = l7r_lane::tiers::By {
+        why: "477 T496's test",
+        who: "test",
+        utc: "2026-12-13T17:00:00Z",
+    };
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    let held = l7r_base::tool::flock_within(
+        &common
+            .join("l7r-lane")
+            .join(l7r_lane::lane_wake::RUNNER_LOCK),
+        1.0,
+    )
+    .unwrap()
+    .unwrap();
+    // one builder counted, its tree held by a run-list task (no repair of the runners'), one tree free
+    let at = |b: &str| {
+        let p = clone.join(".worktrees").join(b);
+        std::fs::create_dir_all(&p).unwrap();
+        p.to_string_lossy().into_owned()
+    };
+    let busy = tree(&at("b2"), "461", &["T81"]);
+    l7r_base::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
+    // the session's offer passes the run's repair over as the runner's
+    let (_, said) = run_mod::runners_said(&common, &ranked(&clone, ""));
+    let repair = "462 T301 (repair r1)";
+    assert!(
+        said.contains(&format!(
+            "passed over: {repair} - {}",
+            run_mod::RUNNER_TAKES
+        )),
+        "{said:?}"
+    );
+    // the runner's walk at the count: the handout refuses every pick but the owed repair, which it lets past the count
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let count = |p: &crate::handout::Pick| (!p.repair).then(|| "count".to_owned());
+    let walk = runner_walk_in(&clone, 1, &read, count);
+    let named =
+        matches!(&walk.verdict, Verdict::Idle(i) if i.pick.repair && i.tasks.starts_with(repair));
+    assert!(named, "{:?}", walk.verdict);
+    assert!(l7r_base::tool::flock(&held, "-u"));
+    drop(held);
+}
+
+// 477 T594: a listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`, 485 T94's c0d2e7a01d ticking
+// 485 T92) is never offered, whatever the tree's own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging`
+// holds it - archived there - and its done ref passes it over while it stands and after the carry deletes it; a listed task
+// whose done ref stands, its box still open on `staging`, is passed over too.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
+    let (_dir, clone) = world("run-ticked-on-staging", "");
+    answered(&clone);
+    let git = |args: &[&str]| {
+        let ran = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    // staging: T81 ticked and archived by another task's hand-in, T82 open with a done ref of its own (a hand-in owed its carry)
+    let tasks = clone.join("specs/461-landing-lane/tasks.md");
+    let open = std::fs::read_to_string(&tasks).unwrap();
+    put(&tasks, &open.replace("- [ ] T81 phase 3, its policy\n", ""));
+    put(
+        &clone.join("specs/461-landing-lane/tasks-done.md"),
+        "- [x] T81 phase 3, its policy\n",
+    );
+    git(&["add", "specs"]);
+    git(&["commit", "-qm", "461 T83: T81 built here"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&["update-ref", "refs/l7r/done/461-T81", "HEAD"]);
+    git(&["update-ref", "refs/l7r/done/461-T82", "HEAD"]);
+    // the tree's own copy, taken before that hand-in, still reads both open
+    put(&tasks, &open);
+    std::fs::remove_file(clone.join("specs/461-landing-lane/tasks-done.md")).unwrap();
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    );
+    run(&clone, "461 T81 461 T82 462 T533");
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["462 T533"]);
+    assert_eq!(r.run.unwrap().left, ["462 T533"]);
+    // the carry deletes T81's done ref: its box, ticked on staging, still holds it back
+    git(&["update-ref", "-d", "refs/l7r/done/461-T81"]);
+    let r = ranked(&clone, "");
+    assert_eq!(names(&r.work), ["462 T533"]);
+    assert_eq!(r.run.unwrap().left, ["462 T533"]);
+}
+
+// 477 T640, red first: `make queue` took 37-46 s and `make builder-next` 76 s (2026-12-16); a git shim on PATH counted 2,969 `git
+// show` and 460 `git cat-file --batch` starts in one `make queue` (2026-12-17), each listed name of the run list the ranking did
+// not read open asking `mark`, which read its feature's tasks part by part and its archive afresh - 477's 23 parts 107 times. A
+// listed name is read from the ranking's own reads: the git starts a ranking makes do not grow with the run list's ticked names.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[test]
+fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
+    let (_dir, clone) = world("run-ticked-reads", "");
+    answered(&clone);
+    let git = |args: &[&str]| {
+        let ran = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    // staging: twelve of 461's boxes ticked and archived
+    let ticked: Vec<String> = (40..52).map(|n| format!("461 T{n}")).collect();
+    let done: String = (40..52).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "- [x] T{n} ticked");
+        folded
+    });
+    put(&clone.join("specs/461-landing-lane/tasks-done.md"), &done);
+    git(&["add", "specs"]);
+    git(&["commit", "-qm", "461's ticked boxes"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    put(
+        &clone.join("docs/settings/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    );
+    let starts = |list: &str| {
+        run(&clone, list);
+        let before = l7r_base::spawn::SPAWNED.get();
+        let r = ranked(&clone, "");
+        let n = l7r_base::spawn::SPAWNED.get() - before;
+        assert_eq!(r.run.unwrap().left, ["462 T533"], "{list}");
+        n
+    };
+    let two = starts(&format!("{} 462 T533", ticked[..2].join(" ")));
+    let twelve = starts(&format!("{} 462 T533", ticked.join(" ")));
+    assert_eq!(twelve, two);
+}

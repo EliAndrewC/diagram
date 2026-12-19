@@ -27,8 +27,8 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_shared::env::Rooted;
-use l7r_shared::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_base::env::Rooted;
+use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
 
 use super::Land;
@@ -243,10 +243,10 @@ fn row(
     row
 }
 
-// The landing's make target (plan D4's `make`, as T05's checks name theirs): `shared::make::outermost_goal` (moved there by 451 T153,
+// The landing's make target (plan D4's `make`, as T05's checks name theirs): `l7r_base::make::outermost_goal` (moved there by 451 T153,
 // every Phase writer's one reading); `land` where no `make` is above it or its command line names no goal.
 pub(super) fn run_target(proc_root: &Path, pid: u32) -> String {
-    l7r_shared::make::outermost_goal(proc_root, pid).unwrap_or_else(|| LAND.to_owned())
+    l7r_base::make::outermost_goal(proc_root, pid).unwrap_or_else(|| LAND.to_owned())
 }
 
 #[cfg(test)]

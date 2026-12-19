@@ -1,0 +1,219 @@
+// GUARD_EDIT_OK: feature 489 T04 - a new operation: the task map's reader (plan D5), no guard rule changes
+// THE TASK MAP'S READER (489 T04; plan D5, spec FR-004, FR-005): `specs/task-map.tsv`, outside every feature directory, holds one
+// line a moved task - the old reference, the new and the date, tab-separated (`477 T241	489 T07	2026-12-16`) - written by the move
+// tool (`make task-move`, 489 T05) when a closing feature's open tasks are carried into its successors. A reader of a task
+// reference asks [`resolve`], which follows the map until no line names the reference, so a task moved twice (closed into a
+// successor that is itself later closed) resolves through both moves. An unmoved task resolves to itself.
+//
+// Read once a process for each root ([`moves`]): a reader resolving many references reads the file once. A map that is absent (as
+// before the first move) moves nothing. A malformed line is [`read`]'s error, which the move tool's own check reads; [`resolve`]
+// reads such a map as moving nothing, the reference read as written (a reader never fails on the map). A loop, which the move
+// refuses to write ([`would_loop`]), stops [`follow`] where a reference first comes round again, never spinning.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, LazyLock, Mutex};
+
+// The map, relative to the repository root (plan D5: outside every feature directory, so no feature's close removes it).
+pub const MAP: &str = "specs/task-map.tsv";
+
+// A task as a reader names it across features: its feature's number and its id (`("477", "T241")`).
+pub type Reference = (String, String);
+
+// One line of the map: a task moved from `from` to `to` on `date`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Move {
+    pub from: Reference,
+    pub to: Reference,
+    pub date: String,
+}
+
+// `477 T241` read as a reference: a feature number and a task id, one space between.
+fn reference(text: &str) -> Option<Reference> {
+    let (feature, task) = text.split_once(' ')?;
+    let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
+    (digits && l7r_base::py_text::is_task(task)).then(|| (feature.to_owned(), task.to_owned()))
+}
+
+// The map's lines in order, a blank line passed over.
+//
+// # Errors
+// Each malformed line, one a line: `specs/task-map.tsv line <n>: <why>: <the line>`.
+pub fn parse(text: &str) -> Result<Vec<Move>, String> {
+    let (mut moves, mut errors) = (Vec::new(), Vec::new());
+    for (i, line) in text.lines().enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let read = match line.split('\t').collect::<Vec<_>>().as_slice() {
+            [from, to, date] => reference(from).zip(reference(to)).map(|(from, to)| Move {
+                from,
+                to,
+                date: (*date).to_owned(),
+            }),
+            _ => None,
+        };
+        match read {
+            Some(m) => moves.push(m),
+            None => errors.push(format!(
+                "{MAP} line {}: not `<feature> T<n><tab><feature> T<n><tab><date>`: {line}",
+                i + 1
+            )),
+        }
+    }
+    if errors.is_empty() {
+        Ok(moves)
+    } else {
+        Err(errors.join("\n"))
+    }
+}
+
+// The map under `root`, read now: none where the file is absent.
+//
+// # Errors
+// The file cannot be read for another reason, or holds a malformed line ([`parse`]'s).
+pub fn read(root: &Path) -> Result<Vec<Move>, String> {
+    match std::fs::read_to_string(root.join(MAP)) {
+        Ok(text) => parse(&text),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(format!("{MAP}: {e}")),
+    }
+}
+
+static MAPS: LazyLock<Mutex<BTreeMap<PathBuf, Arc<Vec<Move>>>>> =
+    LazyLock::new(|| Mutex::new(BTreeMap::new()));
+
+// The map under `root`, read once a process ([`read`]; one it cannot read moves nothing).
+#[must_use]
+pub fn moves(root: &Path) -> Arc<Vec<Move>> {
+    let mut maps = MAPS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    Arc::clone(
+        maps.entry(root.to_path_buf())
+            .or_insert_with(|| Arc::new(read(root).unwrap_or_default())),
+    )
+}
+
+// The references `start` passes through by `moves`, in turn, `start` first; the walk stops before a reference comes round again.
+fn walk<'a>(moves: &'a [Move], start: &'a Reference) -> Vec<&'a Reference> {
+    let next: BTreeMap<&Reference, &Reference> = moves.iter().map(|m| (&m.from, &m.to)).collect();
+    let (mut path, mut seen) = (vec![start], BTreeSet::from([start]));
+    while let Some(to) = next.get(path[path.len() - 1]) {
+        if !seen.insert(*to) {
+            break;
+        }
+        path.push(to);
+    }
+    path
+}
+
+// Where `from` stands after every move of `moves` that names it, in turn; `None` where no line moves it.
+#[must_use]
+pub fn follow(moves: &[Move], from: &Reference) -> Option<Reference> {
+    let path = walk(moves, from);
+    (path.len() > 1).then(|| path[path.len() - 1].clone())
+}
+
+// Whether a line moving `from` to `to` would close a loop in `moves`: `to` is `from`, or already leads back to it.
+#[must_use]
+pub fn would_loop(moves: &[Move], from: &Reference, to: &Reference) -> bool {
+    walk(moves, to).contains(&from)
+}
+
+// Where task `task` of feature `feature` (its number, `477`) stands now, by the map under `root`: itself where it never moved.
+#[must_use]
+pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
+    let from = (feature.to_owned(), task.to_owned());
+    follow(&moves(root), &from).unwrap_or(from)
+}
+
+// The number a feature argument names: `477` of `477`, `477-slug` or `specs/477-slug/`; none where it opens with no digit.
+fn number(feature: &str) -> Option<&str> {
+    let name = feature.trim().trim_end_matches('/').rsplit('/').next()?;
+    let end = name.bytes().take_while(u8::is_ascii_digit).count();
+    (end > 0).then(|| &name[..end])
+}
+
+// GUARD_EDIT_OK: feature 489 T27 - new operations: a state reader's (feature, task) pair and a trigger's feature read through the map
+// A STATE READER'S PAIR RESOLVED (489 T27, plan D10 (b)): where task `task` of the feature `feature` names - its number, its
+// directory's name or path - stands now by the map under `root`; `None` where the map never moved it, so a reader keeps its own
+// form of the reference (a slug, a path) wherever nothing moved.
+#[must_use]
+pub fn moved_to(root: &Path, feature: &str, task: &str) -> Option<Reference> {
+    moved_in(&moves(root), feature, task)
+}
+
+// [`moved_to`] by the map `moves` as given: one a rev holds (`tasks::TextsAt::moves`), not a tree's.
+#[must_use]
+pub fn moved_in(moves: &[Move], feature: &str, task: &str) -> Option<Reference> {
+    let from = (number(feature)?.to_owned(), task.to_owned());
+    follow(moves, &from)
+}
+
+// The feature number a text naming feature `number` and a task stands under now (489 T27): an arbiter trigger (`ask:477-T241-...`)
+// or a plan trigger (`round:plan-review|plan:477-slug#T241@3`) read by the first task id after the number, through the map under
+// `root`; `number` itself where the text names no task after it or the task never moved.
+#[must_use]
+pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
+    let after = text
+        .find(&format!("{number}-"))
+        .map_or("", |at| &text[at + number.len()..]);
+    after
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .find(|w| l7r_base::py_text::is_task(w))
+        .and_then(|t| moved_to(root, number, t))
+        .map_or_else(|| number.to_owned(), |(f, _)| f)
+}
+
+// A hand-in ref's name `<feature>-<task>` (`task_refs::names`) read where its task stands now (489 T06, plan D10 (b)): `477-T5`
+// as `489-T7` where the map under `root` moved it; any other name as written.
+#[must_use]
+pub fn resolve_name(root: &Path, name: &str) -> String {
+    match name.rsplit_once('-') {
+        Some((f, t)) if number(f) == Some(f) && l7r_base::py_text::is_task(t) => {
+            let (f, t) = resolve(root, f, t);
+            format!("{f}-{t}")
+        }
+        _ => name.to_owned(),
+    }
+}
+
+// MAKE'S ARGUMENTS RESOLVED (489 T06, plan D10 (b)): a feature argument (`F=`, `477` or its slug) and a task list (`T=`, commas or
+// spaces between, another feature's task as `<feature>:T<n>`) read where each task stands now by the map under `root` - the
+// feature of the first task, every other task bare where it shares that feature and `<feature>:T<n>` where it does not (the
+// hand-in's form, `l7r_base::names::own`). `None` where nothing moved, or where the arguments are not a feature and task ids alone
+// (`T=D10`, a step or a heading, a repair `r<n>`): the command then reads them as written.
+#[must_use]
+pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, String)> {
+    let given = number(feature)?;
+    let words: Vec<&str> = tasks
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let mut moved = false;
+    let mut now = Vec::new();
+    for w in &words {
+        let (f, t) = w.split_once(':').unwrap_or((given, w));
+        if number(f) != Some(f) || !l7r_base::py_text::is_task(t) {
+            return None;
+        }
+        let r = resolve(root, f, t);
+        moved |= r.0 != f || r.1 != t;
+        now.push(r);
+    }
+    let lead = now.first()?.0.clone();
+    let joined: Vec<String> = now
+        .into_iter()
+        .map(|(f, t)| if f == lead { t } else { format!("{f}:{t}") })
+        .collect();
+    moved.then(|| {
+        (
+            lead,
+            joined.join(if tasks.contains(',') { "," } else { " " }),
+        )
+    })
+}
+
+#[cfg(test)]
+mod tests;

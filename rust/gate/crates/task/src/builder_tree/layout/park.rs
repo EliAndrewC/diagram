@@ -36,9 +36,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_base::layout::{PARKED_PENDING, WORKTREES};
 use l7r_gate_core::Reply;
-use l7r_shared::layout::{PARKED_PENDING, WORKTREES};
-use l7r_shared::{builder_pool, lane_log};
+use l7r_lane::lane_log;
 use serde_json::{json, Value};
 
 use super::super::{lock, refused, Env, Pool};
@@ -411,7 +412,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
         "remove the clone's directory {}",
         park.clone.display()
     ));
-    let clones = w.checkout.join(l7r_shared::layout::CLONES);
+    let clones = w.checkout.join(l7r_base::layout::CLONES);
     let mut others: Vec<PathBuf> = std::fs::read_dir(&clones)
         .map(|d| {
             d.flatten()

@@ -16,7 +16,7 @@
 //
 // IT PASSES: a subagent's dispatch (a spec-cycle's own spec-amend: the payload carries `agent_id`), another agent type, a prompt
 // naming no feature, another feature's agent, a finished one. THE ESCAPE: `SPEC_CYCLE_OK: <why, two words or more>` in the prompt
-// (`shared::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
+// (`l7r_base::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
 // once, each transcript's mtime from its entry, and the meta and first line of the few moved within the window; a session's
 // `SendMessage` reads its target's meta, and the rest only where that names a drafter.
 // GUARD_EDIT_OK: feature 477 T295 - adding an operation, a second spec-cycle on a feature refused while one runs
@@ -32,10 +32,10 @@ use serde_json::Value;
 
 use super::re;
 use crate::protocol::{Answer, Event};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log::fire;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The escape token, in the dispatch's prompt.
 const TOKEN: &str = "SPEC_CYCLE_OK";

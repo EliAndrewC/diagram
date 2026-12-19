@@ -9,7 +9,7 @@ use super::{
     asking_gm, clone_of, host_pane, human, in_retry_wait, input_empty, judge, lane_works,
     live_sessions, now, resume_command, run_pass, unfinished, whole, Paths,
 };
-use crate::shared::tool::ask;
+use l7r_base::tool::ask;
 
 fn git(dir: &Path, args: &[&str]) {
     let d = dir.to_string_lossy();
@@ -30,14 +30,14 @@ fn git(dir: &Path, args: &[&str]) {
 }
 
 struct World {
-    root: crate::shared::tempdir::TempDir,
+    root: l7r_base::tempdir::TempDir,
     clone: PathBuf,
     p: Paths,
 }
 
 // A mirror on main, a clone of it, an empty registry and projects, a fake tmux and a fake `finished-run-hooks.sh`.
 fn world(tag: &str) -> World {
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
     let (mirror, clone) = (root.join("mirror"), root.join("clone"));
     for d in [
         &mirror,

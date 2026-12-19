@@ -12,7 +12,7 @@
 //   the landings' spans, each attempt's `land` `end` line, `t0` to `t1`): each second of a landing's span, the trees standing free
 //   from a holder's release to the tree's next handout or, with none logged, the window's end, at most the open builder places
 //   (each second the count the pool's latest handout line at or before it names - its `builders`, written since 461 T189 - and
-//   before any line names one `L7R_BUILDERS`, by default the pool's own settled count `l7r_shared::builder_queue::BUILDERS`; less
+//   before any line names one `L7R_BUILDERS`, by default the pool's own settled count `l7r_queue::builder_queue::BUILDERS`; less
 //   the trees held then. 461 T189: read from the knob at report time alone, the stretch at three builders of 2026-11-27 10:00Z to
 //   13:00Z read 81.6 min at the new default 4 against 16.9 at 3; the row names the counts it ran at - 461 T167: a copy of 3 here read 0.0 min at 3.95 trees held by construction, the night of
 //   2026-11-27 02:00Z to 07:00Z, so the row could not compare three builders with four). A span with no later handout counts to the window's end (461 T33): ended
@@ -54,7 +54,7 @@ use super::tiers::{Carry, Take};
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
 
 // The open builder places when `L7R_BUILDERS` names none: the pool's own settled count, read from it, never a copy (461 T167).
-pub const CAP: usize = l7r_shared::builder_queue::BUILDERS;
+pub const CAP: usize = l7r_queue::builder_queue::BUILDERS;
 
 // The figure and its sources, in seconds.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -363,7 +363,7 @@ pub fn measure_at(
 #[must_use]
 pub fn cap_of(env: Option<&str>, at: Option<&std::path::Path>) -> usize {
     env.and_then(|v| v.trim().parse().ok())
-        .unwrap_or_else(|| l7r_shared::builder_queue::recorded(at, CAP))
+        .unwrap_or_else(|| l7r_queue::builder_queue::recorded(at, CAP))
 }
 
 // The report's paragraph under the tasks' side.

@@ -232,7 +232,7 @@ pub(in crate::run) fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Opti
         .as_str()
         .map_or(Value::Null, |r| entry_of(l, r));
     let units = answered(line, &entry)?;
-    let partial = l7r_shared::tiers::fixup_partial(l.common);
+    let partial = l7r_lane::tiers::fixup_partial(l.common);
     kept(
         tree,
         (id, line, &units),

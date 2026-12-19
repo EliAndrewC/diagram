@@ -13,9 +13,9 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 pub(crate) mod runs;
 
@@ -46,9 +46,9 @@ impl Ctx {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `shared::env`: a test's own (feature 451 T32), so a test of the real table runs its own tree's `writer-alive.sh`, never
+            // `l7r_base::env`: a test's own (feature 451 T32), so a test of the real table runs its own tree's `writer-alive.sh`, never
             // the mirror's - whose wrapper, its guard stale, detached a build that outlived the test run (463 T145's repair r163)
-            tree: crate::shared::env::opt("L7R_GUARD_TREE")
+            tree: l7r_base::env::opt("L7R_GUARD_TREE")
                 .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -174,7 +174,7 @@ fn clone_of(dir: &str) -> Option<PathBuf> {
 // checkout's `.git` from a tree under `.worktrees/`, whose `.git` is a file. `tree` holds a `.git` (`clone_of`), so the resolver's
 // walk stops at it; where its `.git` file names no `gitdir:`, the `.git` itself, as before.
 fn common_of(tree: &Path) -> PathBuf {
-    crate::shared::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
+    l7r_base::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -193,8 +193,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     // Stop says the refusal in full
     if event.name == "SessionStart" {
         let git_dir = common_of(&clone);
-        let said = crate::shared::once::file(&git_dir, &event.input);
-        crate::shared::once::forget(said.as_deref(), field(&event.input, "source"));
+        let said = l7r_base::once::file(&git_dir, &event.input);
+        l7r_base::once::forget(said.as_deref(), field(&event.input, "source"));
         return Vec::new();
     }
     let stop = event.name == "Stop";
@@ -216,15 +216,15 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         let transcript = Path::new(field(&event.input, "transcript_path"));
         let me = field(&event.input, "session_id");
         // AN UNCHANGED REFUSAL IS SAID ONCE (451 T171): in full, then in one line until it changes or a Stop passes without it
-        let said = crate::shared::once::file(&common_of(&clone), &event.input);
+        let said = l7r_base::once::file(&common_of(&clone), &event.input);
         // A RUN THAT WILL WAKE THE SESSION ASKS NOTHING (468 T131): its pass is recorded, never said - its line rode on every other
         // hook's block, one a running wait, about 250 bytes each (2026-12-03)
         let mut waits = Vec::new();
         if let Some(refusal) = hold(&clone, c, (transcript, me), (&mut lines, &mut waits), &fire) {
-            let words = crate::shared::once::say(said.as_deref(), "finished-run", &refusal, c.now);
+            let words = l7r_base::once::say(said.as_deref(), "finished-run", &refusal, c.now);
             return vec![Answer::Refuse(words)];
         }
-        crate::shared::once::clear(said.as_deref(), "finished-run");
+        l7r_base::once::clear(said.as_deref(), "finished-run");
     }
     if lines.is_empty() {
         Vec::new()
@@ -360,7 +360,7 @@ fn hold(
         }
         return None;
     }
-    let logs = crate::shared::layout::log_path(clone, "_");
+    let logs = l7r_base::layout::log_path(clone, "_");
     let logs = logs.parent().unwrap_or(clone);
     let known = std::cell::RefCell::default();
     let roots = c
@@ -428,13 +428,13 @@ pub(crate) fn run_said(pid: u32, target: &str, detail: &str) -> String {
 }
 
 // The block over the runs said: the first few and the file holding them all (451 T170: the list grows two lines a run). Its first
-// eight words stand, since `shared::once`'s one-line repeat is made of them.
+// eight words stand, since `l7r_base::once`'s one-line repeat is made of them.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
         "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT:\n{}\n\
 Then REPORT WHAT IT SAID. (A run started with run_in_background needs NO loop.) Ending the turn on purpose: end it again.",
-        crate::shared::listed::capped_kept(runs, "  ", git_dir)
+        l7r_base::listed::capped_kept(runs, "  ", git_dir)
     )
 }
 

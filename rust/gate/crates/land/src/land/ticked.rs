@@ -10,8 +10,8 @@
 // (477 f398): since 477 T198 its boxes are ticked on `develop` at their promotion and the candidate carries
 // those tick commits, which `lane::log::landed_on` (reading `origin/main`'s) never sees, so a batch whose every task was promoted is
 // the normal case - refused, it would eject good work to repairs as lane-42/43 did. Read after the done commits are carried (`carry_done` reads the dropped task's done ref too), before the
-// first pass; a task is ticked as the lane reads one (`l7r_shared::speckit::tasks::archived`), in the text the tick
-// reads (`l7r_shared::speckit::tasks::all_text`: tasks.md, tasks-done.md and its archive parts). WHY (477 T229,
+// first pass; a task is ticked as the lane reads one (`l7r_records::speckit::tasks::archived`), in the text the tick
+// reads (`l7r_records::speckit::tasks::all_text`: tasks.md, tasks-done.md and its archive parts). WHY (477 T229,
 // ask:lane-ejects-develop-ticks): reading the root tasks.md and tasks-done.md alone missed boxes archived into
 // `archive/tasks-done/` parts, so a lane batch whose boxes stood ticked there was refused `<T> is already ticked` and ejected.
 // The lane's fix hold (`lane_batch/src/run/snapshot/pending.rs`, `ticked`) reads a box by the same text, so the hold and this
@@ -49,10 +49,10 @@ pub(super) fn drop_ticked(
 ) -> (Vec<Group>, Vec<String>) {
     let mut kept = Vec::new();
     let mut notes = Vec::new();
-    let mut at = snapshot.map(|(root, sha)| l7r_shared::speckit::tasks::TextsAt::new(root, sha));
+    let mut at = snapshot.map(|(root, sha)| l7r_records::speckit::tasks::TextsAt::new(root, sha));
     for g in groups {
         // the reader the tick uses: the open and archived text, archive parts included (477 T229)
-        let mut text = l7r_shared::speckit::tasks::all_text(&g.d).unwrap_or_default();
+        let mut text = l7r_records::speckit::tasks::all_text(&g.d).unwrap_or_default();
         // and the batch's snapshot's, where a promotion onto develop ticked the box (477 T480)
         if let Some(at) = at.as_mut() {
             text.push('\n');
@@ -62,7 +62,7 @@ pub(super) fn drop_ticked(
             .tasks
             .iter()
             .cloned()
-            .partition(|t| l7r_shared::speckit::tasks::archived(&text, t));
+            .partition(|t| l7r_records::speckit::tasks::archived(&text, t));
         notes.extend(ticked.iter().map(|t| {
             format!(
                 "land: {} is already ticked - dropped from this landing's tick, its change landed with the rest (461 T254)",

@@ -43,7 +43,7 @@ pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
 // The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
 pub const SUPERSEDED: &str = "superseded";
 // The `why` of the `owed` line of a fix-up owed past the ceiling.
-pub const UNBUILT: &str = l7r_shared::builder_queue::repairs::FIXUP_UNBUILT;
+pub const UNBUILT: &str = l7r_queue::builder_queue::repairs::FIXUP_UNBUILT;
 // The `why` of the `owed` line, owing nothing, of a fix-up past the ceiling whose dispatched builder still lives (468 T261).
 pub const AT_WORK: &str = "fixup-at-work";
 
@@ -68,7 +68,7 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
     };
     let at = brief.and_then(|b| b["tree"].as_str()).unwrap_or_default();
     let want: Vec<&str> = tasks.split(',').collect();
-    let held = l7r_shared::builder_pool::read_all(l.common)
+    let held = l7r_base::builder_pool::read_all(l.common)
         .into_iter()
         .any(|t| t.tree == Path::new(at) && t.feature == feature && t.tasks == want);
     if !held {
@@ -146,7 +146,7 @@ pub(in crate::run) fn superseded_after(
 
 // A line's `utc` in seconds since the epoch.
 fn at(line: &Value) -> Option<f64> {
-    l7r_shared::iso::parse(line["utc"].as_str()?)
+    l7r_base::iso::parse(line["utc"].as_str()?)
 }
 
 // The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash
@@ -187,7 +187,7 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bo
             && x["repair"] == repair
     })?;
     let pid = sent["pid"].as_u64().and_then(|p| u32::try_from(p).ok())?;
-    if !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), &b.id) {
+    if !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), &b.id) {
         return None;
     }
     let utc = sent["utc"].as_str().unwrap_or_default();
@@ -266,7 +266,7 @@ fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
         // owing nothing (`INFO`): `make lane-wait` shows it and ends on none (468 T261)
         return l.append(
             "owed",
-            &json!({"batch": b.id, "why": AT_WORK, "at": now, "line": words, l7r_shared::lane_wake::INFO: true}),
+            &json!({"batch": b.id, "why": AT_WORK, "at": now, "line": words, l7r_lane::lane_wake::INFO: true}),
         );
     }
     let when = match (&brief, briefed) {

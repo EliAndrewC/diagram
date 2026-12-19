@@ -10,9 +10,9 @@ use serde_json::json;
 use super::{starts_watchdog, watched};
 use crate::guards::pool_idle_hooks::autostart::{cli, GATE_VAR};
 use crate::guards::pool_idle_hooks::{judge_lane, process, Lane};
-use crate::shared::lane_wake::WATCHDOG_LOCK;
-use crate::shared::names::lane_dir;
-use crate::shared::tempdir::TempDir;
+use l7r_base::names::lane_dir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::WATCHDOG_LOCK;
 
 // A test's wait (`poll::until`): its bound and the time between looks
 const FIVE_S: Duration = Duration::from_secs(5);
@@ -127,19 +127,19 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     crate::guards::write_executable(&gate, &script);
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     // the wake: the watchdog's lines reach the session, and it exits
-    crate::shared::env::set(GATE_VAR, &gate);
+    l7r_base::env::set(GATE_VAR, &gate);
     let waking = cli(&stop.to_string());
     assert_eq!(waking.code, 2, "{waking:?}");
     // the turn's end: the Stop's restart and the lane rule side by side
     let (g, s) = (gate.clone(), stop.to_string());
     let restart = std::thread::spawn(move || {
-        crate::shared::env::set(GATE_VAR, &g);
+        l7r_base::env::set(GATE_VAR, &g);
         cli(&s)
     });
     let proc = Path::new("/proc");
     // no line of the wait rides on the race (r553, 477 T679's `poll::until`): a `while` body went unreached when the watchdog
     // was already up
-    let _ = crate::shared::poll::until(FIVE_S, TEN_MS, || {
+    let _ = l7r_base::poll::until(FIVE_S, TEN_MS, || {
         process(proc, &coord, &starts_watchdog).is_some()
     });
     let said = judge_lane(
@@ -148,7 +148,7 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
         proc,
     );
     let restarted = restart.join().unwrap();
-    crate::shared::env::unset(GATE_VAR);
+    l7r_base::env::unset(GATE_VAR);
     assert_eq!(said, Lane::Quiet);
     assert_eq!(restarted.code, 0, "{restarted:?}");
 }
@@ -188,20 +188,20 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
         .spawn()
         .unwrap();
     // every line covered whether or not the lock is held at the first look (477 T679's `poll::until`)
-    let _ = crate::shared::poll::until(FIVE_S, TEN_MS, || {
-        crate::shared::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
+    let _ = l7r_base::poll::until(FIVE_S, TEN_MS, || {
+        l7r_lane::lane_wake::lock_held(&coord.join(".git"), WATCHDOG_LOCK)
     });
     // the turn's end: the Stop's restart, the lock still held
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     let (g, s) = (gate.clone(), stop.to_string());
     let restart = std::thread::spawn(move || {
-        crate::shared::env::set(GATE_VAR, &g);
+        l7r_base::env::set(GATE_VAR, &g);
         cli(&s)
     });
     // the watchdog wakes and exits mid-Stop; the lane rule reads once the restart's gate is under way, or after its bound
     running.wait().unwrap();
     let proc = Path::new("/proc");
-    let _ = crate::shared::poll::until(FIVE_S, TEN_MS, || {
+    let _ = l7r_base::poll::until(FIVE_S, TEN_MS, || {
         process(proc, &coord, &starts_watchdog).is_some()
     });
     let said = judge_lane(
@@ -210,7 +210,7 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
         proc,
     );
     let restarted = restart.join().unwrap();
-    crate::shared::env::unset(GATE_VAR);
+    l7r_base::env::unset(GATE_VAR);
     assert_eq!(said, Lane::Quiet);
     assert!(ran.exists(), "{restarted:?}");
 }

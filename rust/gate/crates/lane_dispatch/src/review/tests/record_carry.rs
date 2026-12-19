@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{put, repo};
-use l7r_shared::tempdir::TempDir;
 use serde_json::json;
 
 use super::{hand_in, run};
@@ -38,7 +38,7 @@ impl World {
                 out
             },
         );
-        put(&root.join(".git"), l7r_shared::names::POOL_LOG, &pool);
+        put(&root.join(".git"), l7r_base::names::POOL_LOG, &pool);
         for id in ["lane-1", "lane-2", "lane-3", "lane-4"] {
             crate::log::append(
                 &root.join(".git"),

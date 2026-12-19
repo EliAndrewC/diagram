@@ -5,7 +5,7 @@
 
 use std::cell::RefCell;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 use super::*;
 use crate::log::BatchState;
@@ -16,7 +16,7 @@ fn no_env(_: &str) -> Option<String> {
 
 // Far past any ceiling of the lines below.
 fn late() -> f64 {
-    l7r_shared::iso::parse("2026-11-29T00:00:00Z").unwrap()
+    l7r_base::iso::parse("2026-11-29T00:00:00Z").unwrap()
 }
 
 fn lane_at(common: &Path) -> Lane<'_> {
@@ -113,7 +113,7 @@ fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and
     let said = owed(t.path());
     assert_eq!(said.len(), 1, "{said:?}");
     assert_eq!(said[0]["why"], AT_WORK);
-    assert_eq!(said[0][l7r_shared::lane_wake::INFO], true);
+    assert_eq!(said[0][l7r_lane::lane_wake::INFO], true);
     let line = said[0]["line"].as_str().unwrap();
     assert_eq!(line, "lane: batch lane-9's fix-up r9 is owed 1440 minutes with no commit on refs/l7r/batch/lane-9, but its builder is alive: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, running make lint-fix CRATE=lane - nothing owed; its end with nothing handed in wakes the session, and this is said again each 45-minute ceiling while it works");
     // said once a ceiling, as the unbuilt line is
@@ -149,7 +149,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
             fake(&proc, 4242, 1, e, "claude -p x");
         }
         let _ = std::fs::remove_file(
-            l7r_shared::names::lane_dir(t.path()).join(l7r_shared::names::LANE_LOG),
+            l7r_base::names::lane_dir(t.path()).join(l7r_base::names::LANE_LOG),
         );
         assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
         let said = owed(t.path());
@@ -192,7 +192,7 @@ fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
     let said = owed(t.path());
     assert_eq!(said.len(), 1, "{said:?}");
     assert_eq!(said[0]["why"], UNBUILT);
-    assert!(said[0].get(l7r_shared::lane_wake::INFO).is_none());
+    assert!(said[0].get(l7r_lane::lane_wake::INFO).is_none());
     let line = said[0]["line"].as_str().unwrap();
     let idle = line.contains("its builder is alive but idle: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, its only process its Stop hook's wait (memwatch-hook.sh wait) - its turn ended with nothing handed in;");
     assert!(idle, "{line}");

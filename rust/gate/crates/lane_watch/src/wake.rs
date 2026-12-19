@@ -2,7 +2,7 @@
 // coordinator runs with `run_in_background: true` and so is woken when it exits. It blocks until the lane writes a line owed to the
 // coordinator past the read mark - a landed batch's one status line, a repair entry naming the fresh agent to dispatch, an arbiter
 // owed - prints those lines, moves the mark and exits 0. It has no ceiling of its own: it wakes the session only for what FR-005
-// lists. The mark is `l7r_shared::lane_wake`'s, which the prompt hook (`clone-sync-hooks`) reads too, so a wait killed early loses
+// lists. The mark is `l7r_lane::lane_wake`'s, which the prompt hook (`clone-sync-hooks`) reads too, so a wait killed early loses
 // nothing and a line the prompt showed is not shown again.
 //
 // THE RUNNER DEAD has no writer of its own: a killed runner writes nothing, and a runner that stopped on an error (a stopped carry, a
@@ -14,7 +14,7 @@
 // waiting hand-ins with no runner (the coordinator lands them by hand), wake no one. Label: the easier route (D9's "the runner dead",
 // read as a stranded batch, the one case in which no other line will come).
 //
-// FROM PHASE 2'S BASE (`l7r_shared::lane_wake::serves_hand_ins`, 461 T56, T130: `origin` and `staged`) every hand-in starts the runner, so a WAITING hand-in no runner
+// FROM PHASE 2'S BASE (`l7r_lane::lane_wake::serves_hand_ins`, 461 T56, T130: `origin` and `staged`) every hand-in starts the runner, so a WAITING hand-in no runner
 // serves past the grace is a runner that died or never started (its start's `START_WAIT_S` passed, T51), and nothing else will
 // come - while the Stop rule keeps this wait armed over it (`lane_wake::holds`, 461 T64). So with no batch open the wait says it
 // once ([`unserved`]): one `owed` line, `"why": "runner"`, the hand-ins' commits under `unserved` (a key `log::mentions` does not
@@ -31,7 +31,7 @@
 // FR-005 does not list: the GM's words of 2026-11-28 ("things look like they've been idle since 3am ... sounds like our tooling needs
 // a fix for that!") ask it. Label: the easier route - the wait, which the Stop rule keeps armed over an open batch, rather than the
 // stall watchdog, which reads a session's processes and not the lane's log. A batch PARKED by the switch `validation` `off` (489
-// T08, `l7r_shared::validation`) is no stall, silent or awaiting its fix-up (489 T23): the runner writes none of its lines and takes
+// T08, `l7r_lane::validation`) is no stall, silent or awaiting its fix-up (489 T23): the runner writes none of its lines and takes
 // no fix-up while the switch stands - lane-571, parked, woke the session at 45 minutes - and once it is `on` the bounds read as ever.
 //
 // UNDER A HOLD (461 T152, `crate::hold`) no runner is no fault: with `l7r-lane/hold.json` standing the wait writes neither the
@@ -44,7 +44,7 @@
 // landing by hand (younger than the bound at that turn's Stop) would otherwise leave the hand-ins waiting with nothing to wake
 // the session - the "idle since 3am" failure the stall line above was built for.
 //
-// THE HEARTBEAT (464 T160, T158's part 3; `l7r_shared::lane_wake::heartbeat`): every line above is a runner's or a stall the
+// THE HEARTBEAT (464 T160, T158's part 3; `l7r_lane::lane_wake::heartbeat`): every line above is a runner's or a stall the
 // wait can name from the lane's log, and lane-43 held the lane 12 h (12:26Z 2026-11-30 to 00:56Z 2026-12-01) with none of them
 // said. So, past them all, once the lane's work has waited [`Wait::heartbeat_s`] to reach `develop` (`staging` ahead of it, a
 // batch open, a hand-in `develop` lacks; 477 T744 - `origin/main` unmoved before it, now a report line of `make lane`), the wait
@@ -58,7 +58,7 @@
 //
 // WAKES THAT OWE NOTHING (468 T129; the GM 2026-12-03: "That is sooooooo much output and so many turns!" - five wakes in 14
 // minutes after the morning report, each a landed batch or a fast-forward): an `owed` line written `info`
-// (`l7r_shared::lane_wake::INFO` - a batch landed in the landed line's own form, main fast-forwarded by filings, develop's own
+// (`l7r_lane::lane_wake::INFO` - a batch landed in the landed line's own form, main fast-forwarded by filings, develop's own
 // commits landed, a heartbeat while the lane's log still moves, [`moving`]) ends no wait. It stays past the mark and is printed,
 // summed up in ONE line, ahead of the next line that owes an action (`lane_wake::wake_lines`).
 //
@@ -84,10 +84,10 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
-use l7r_shared::base_refused::{self, Refused};
-use l7r_shared::lane_hold::Hold;
-use l7r_shared::lane_wake::{heartbeat, INFO};
-use l7r_shared::owed_due;
+use l7r_lane::base_refused::{self, Refused};
+use l7r_lane::lane_hold::Hold;
+use l7r_lane::lane_wake::{heartbeat, INFO};
+use l7r_lane::owed_due;
 use serde_json::json;
 
 use crate::git::pool_tree;
@@ -148,7 +148,7 @@ pub struct Wait<'a> {
     pub fixup_stall_s: f64,
     // `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the wait.
     pub hold_s: f64,
-    // `l7r_shared::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long the lane's work may wait
+    // `l7r_lane::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long the lane's work may wait
     // to reach `develop` (477 T744) before the wait says so - once a ceiling the stall lasts.
     pub heartbeat_s: f64,
     // [`SETTLE_S`], or its knob `LANE_APPEND_SETTLE_S` (468 T45).
@@ -160,7 +160,7 @@ pub struct Wait<'a> {
     pub alive: &'a dyn Fn() -> bool,
     // The hand-ins waiting ([`waiting_on`]), asked only from phase 2's base (461 T56): none in phase 1, whose hand-ins start no runner.
     pub waiting: Option<&'a dyn Fn() -> Vec<HandIn>>,
-    // Whether a builder could be handed work now - a pool tree free under the count and a pick (`l7r_shared::builder_queue::idle`,
+    // Whether a builder could be handed work now - a pool tree free under the count and a pick (`l7r_queue::builder_queue::idle`,
     // 470 T114) - asked only once a handout refusal this wait saw standing stands no more; none where the clone has no pool.
     pub pool_idle: Option<&'a dyn Fn() -> bool>,
     // The pick and next picks `make builder-next` would offer with no builder in flight and how long a new one must stand before
@@ -209,7 +209,7 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
 // end a healthy run (found at T107's repair, 2026-11-28, read from `lane_batch/src/run.rs`'s `resume`).
 #[must_use]
 pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
-    let at = |l: &serde_json::Value| l7r_shared::iso::parse(l["utc"].as_str()?);
+    let at = |l: &serde_json::Value| l7r_base::iso::parse(l["utc"].as_str()?);
     let open = log::batches(lane).pop().filter(Batch::open)?;
     // a batch awaiting its fix-up is waiting, not silent (461 T120): its own bound, [`awaiting`]
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
@@ -230,7 +230,7 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
 pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64, String)> {
     let open = log::batches(lane).pop()?;
     let asked = open.lines.iter().rposition(|l| l["event"] == "fixup")?;
-    let from = l7r_shared::iso::parse(open.lines[asked]["utc"].as_str()?)?;
+    let from = l7r_base::iso::parse(open.lines[asked]["utc"].as_str()?)?;
     let told = open.lines[asked..].iter().any(|l| l["why"] == STALLED);
     let repair = open.lines[asked]["repair"].as_str().unwrap_or_default();
     (open.state == log::BatchState::Fixing && now - from >= bound && !told)
@@ -413,7 +413,7 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
         .map(|l| {
             l["appended"]
                 .is_array()
-                .then(|| l7r_shared::iso::parse(l["utc"].as_str()?))
+                .then(|| l7r_base::iso::parse(l["utc"].as_str()?))
                 .flatten()
         })
         .collect::<Option<Vec<f64>>>()
@@ -424,11 +424,11 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
 // The unread `owed` lines past the read mark of `common` (`lane_wake`'s; read here, the mark not moved) that owe an action, as
 // [`settling`] and the quiet wait ([`quiet::owes`], 477 T446) read them: none where the lane has no log.
 fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
-    let d = l7r_shared::names::lane_dir(common);
-    let Ok(bytes) = std::fs::read(d.join(l7r_shared::names::LANE_LOG)) else {
+    let d = l7r_base::names::lane_dir(common);
+    let Ok(bytes) = std::fs::read(d.join(l7r_base::names::LANE_LOG)) else {
         return Vec::new();
     };
-    let from = std::fs::read_to_string(d.join(l7r_shared::lane_wake::MARK))
+    let from = std::fs::read_to_string(d.join(l7r_lane::lane_wake::MARK))
         .ok()
         .and_then(|t| t.trim().parse::<usize>().ok())
         .filter(|m| *m <= bytes.len())
@@ -443,7 +443,7 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
             l["event"] == "owed"
                 && l[heartbeat::SHOWN] != true
                 && l[INFO] != true
-                && l[l7r_shared::lane_wake::agent::MOVED] != true
+                && l[l7r_lane::lane_wake::agent::MOVED] != true
         })
         .collect()
 }
@@ -479,7 +479,7 @@ const MOVES: [&str; 14] = [
 fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
     lane.iter()
         .filter(|l| l["event"].as_str().is_some_and(|e| MOVES.contains(&e)))
-        .filter_map(|l| l7r_shared::iso::parse(l["utc"].as_str()?))
+        .filter_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
         .any(|t| now - t < bound)
 }
 
@@ -500,10 +500,10 @@ fn secs(now: f64) -> u64 {
 // coordinator stopped with `POOL_IDLE_OK`, no builder or agent ran, and this wait - the one thing armed - woke on nothing for 11
 // hours while develop moved and owed #158 came due. So each poll it also says, as its own lines and never written to the log:
 //
-// - AN OWED ITEM COME DUE: an open item of the owed list (`l7r_shared::owed_due`, the escalation guard's rule) due now that was not
+// - AN OWED ITEM COME DUE: an open item of the owed list (`l7r_lane::owed_due`, the escalation guard's rule) due now that was not
 //   due as the wait started (`due_before`) - said once, since a wait armed again starts with it due. One due at the start the
 //   session has seen, and the Stop rule names it each hold interval.
-// - A HANDOUT SERVED AGAIN: a handout refusal (`l7r_shared::base_refused`, 470 T108) this wait saw standing (`refused`) stands no
+// - A HANDOUT SERVED AGAIN: a handout refusal (`l7r_lane::base_refused`, 470 T108) this wait saw standing (`refused`) stands no
 //   more - `develop` or `origin/main` moved - and the pool is idle (`Wait::pool_idle`: a tree free under the count, a pick), asked
 //   once at that moment and the refusal then forgotten, so a builder freed later (which wakes the session itself) wakes nothing
 //   here. A record already stale when the wait starts is the pool-idle Stop's, never a wake of every wait armed after it.
@@ -656,11 +656,11 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     Ok(true)
 }
 
-// 477 T750: whether a deliberate stop stands under `common` - a recorded lane hold (`l7r_shared::deliberate::held`), which stops
+// 477 T750: whether a deliberate stop stands under `common` - a recorded lane hold (`l7r_lane::deliberate::held`), which stops
 // every runner: the heartbeat and the frozen tier's lines are then written [`INFO`], waking no one.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(crate) fn stopped(common: &Path) -> bool {
-    l7r_shared::deliberate::held(common)
+    l7r_lane::deliberate::held(common)
 }
 
 // Whether `full` (the lane's whole log, the tier's lines among it) holds the frozen tier's `owed` line ([`promotion::FROZEN`]) with
@@ -682,11 +682,11 @@ fn frozen_said(full: &[serde_json::Value]) -> bool {
 fn pool_idle(common: &Path) -> impl Fn() -> bool + '_ {
     move || {
         let tree = pool_tree(common);
-        let builders = l7r_shared::builder_queue::builders(Some(&tree));
-        l7r_shared::pool_hold::paused(common).is_none()
+        let builders = l7r_queue::builder_queue::builders(Some(&tree));
+        l7r_lane::pool_hold::paused(common).is_none()
             && matches!(
-                l7r_shared::builder_queue::idle(&tree, builders),
-                l7r_shared::builder_queue::Verdict::Idle(_)
+                l7r_queue::builder_queue::idle(&tree, builders),
+                l7r_queue::builder_queue::Verdict::Idle(_)
             )
     }
 }
@@ -697,7 +697,7 @@ fn pool_idle(common: &Path) -> impl Fn() -> bool + '_ {
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // 461 T130: the base is the clone's switch record's, and the variable that was the knob is refused where it is given
-    if let Some(why) = l7r_shared::tiers::env_refusal(env("HAND_IN_BASE").as_deref()) {
+    if let Some(why) = l7r_lane::tiers::env_refusal(env("HAND_IN_BASE").as_deref()) {
         return Reply {
             stdout: String::new(),
             stderr: format!("lane: {why}\n"),
@@ -738,7 +738,7 @@ pub fn live<R>(
             locks::knob(env, "LANE_DEAD_GRACE_S", DEAD_GRACE_S)?,
             locks::knob(env, "LANE_STALL_S", STALL_S)?,
             locks::knob(env, "LANE_FIXUP_STALL_S", FIXUP_STALL_S)?,
-            locks::knob(env, "LANE_HOLD_STALE_S", l7r_shared::lane_hold::STALE_S)?,
+            locks::knob(env, "LANE_HOLD_STALE_S", l7r_lane::lane_hold::STALE_S)?,
             locks::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
             locks::knob(env, "LANE_APPEND_SETTLE_S", SETTLE_S)?,
             locks::knob(env, "LANE_OFFER_GRACE_S", offer::GRACE_S)?,
@@ -777,7 +777,7 @@ pub fn live<R>(
     // 477 T104: the correctness tier's runner alive, and the repairs no builder holds
     let tier_alive = promotion::tier_alive_of(common);
     let unheld = promotion::unheld_of(common);
-    let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
+    let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(common));
     // 477 T446: the run list the runner's, only what the session owes ends the wait
     let working = || quiet::alive(common, Path::new("/proc"));
     let w = Wait {

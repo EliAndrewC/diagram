@@ -41,7 +41,7 @@ pub(super) fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
         return String::new();
     };
     let name = super::super::name_of(&dir);
-    let ledger = tree.join(l7r_shared::ledger::folder::DIR);
+    let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let ledger = ledger.to_string_lossy().into_owned();
     let ids = tasks.join(" ");
     let at = format!("specs/{name}/ (the records its hand-in wrote; make builder-done)");

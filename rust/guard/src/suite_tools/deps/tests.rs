@@ -10,8 +10,8 @@ fn put(root: &Path, file: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn tree(tag: &str) -> crate::shared::tempdir::TempDir {
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-deps-{tag}"));
+fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-deps-{tag}"));
     for (file, text) in [
         (
             "scripts/hooks/a-hooks.sh",

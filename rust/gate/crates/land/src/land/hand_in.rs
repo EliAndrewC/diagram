@@ -10,7 +10,7 @@
 //    commit, a guard file with no `GUARD=`, the task's earlier done commit not yet carried
 //    and not built on by the tree's handout, 461 T09), nothing done on any;
 // 2. the base is found FIRST - the knob `hand-in-base` (a GUESS knob, `docs/process/audits/hand-in-base.md`, read by [`base`] from the
-//    clone's switch record, `l7r_shared::tiers::hand_in_base`, 461 T22 and T130): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
+//    clone's switch record, `l7r_lane::tiers::hand_in_base`, 461 T22 and T130): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
 //    origin`, `clone` (phase 1) the clone's HEAD, `staged` `staging`'s tip (461 T133, plan D17: [`staged`], where a build half's
 //    base is its own tree's HEAD, kept off `staging`) - but a tree the registry records started at `develop` goes onto `staging`
 //    whatever the knob says ([`followed`], plan D18 and D24's way-back row) - so a fetch that fails refuses with nothing done (the
@@ -85,15 +85,15 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
 use l7r_gate_task::builder_tree;
 use l7r_gate_task::tick::Section;
-use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::builder_queue::repairs;
-use l7r_shared::guards::conflict_marker_hooks::has_conflict;
-use l7r_shared::lane_log::ref_name;
-use l7r_shared::tiers;
+use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
+use l7r_lane::lane_log::ref_name;
+use l7r_lane::tiers;
+use l7r_queue::builder_queue::repairs;
 
 use super::carry::apply::{apply, ended, verified, Applied};
 use super::carry::{resolve_all, Form};
@@ -262,7 +262,7 @@ pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<St
 }
 
 // THE BASE A HAND-IN LANDS ON (the knob `hand-in-base`; 461 T22, T130, plan D19): the land crate's one public reading, which the
-// binary's runner start asks through [`followed_base`] (464 T40). It is the CLONE'S switch record's value (`l7r_shared::tiers::hand_in_base`,
+// binary's runner start asks through [`followed_base`] (464 T40). It is the CLONE'S switch record's value (`l7r_lane::tiers::hand_in_base`,
 // found from the git common directory of `cwd`, so a builder's tree at an older commit reads what the coordinator set), an unset
 // knob `origin`; a `HAND_IN_BASE=` in the environment, the knob until T130, is refused naming `make tiers`.
 //
@@ -380,7 +380,7 @@ fn said(stderr: String, code: i32) -> Reply {
 
 // The git common directory of the tree holding `cwd`, by the layout resolver from the files (463 T048) - no git asked.
 fn common_of(cwd: &Path) -> Result<PathBuf, String> {
-    l7r_shared::layout::common_dir(cwd).ok_or_else(|| {
+    l7r_base::layout::common_dir(cwd).ok_or_else(|| {
         format!(
             "{} is in no git repository: the hand-in's base cannot be read",
             cwd.display()
@@ -412,7 +412,7 @@ fn log_feature(tree: &Path, feature: &str) -> String {
 // [`super::phase::HAND_IN`]).
 // The parts the step timed of itself (`Found::part`, 462 T604) go first, each its `<step>:<part>` line.
 fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
-    let root = l7r_shared::env::Rooted::process(f.tree());
+    let root = l7r_base::env::Rooted::process(f.tree());
     let feature = log_feature(f.tree(), f.feature());
     for part in f.parts() {
         let name = format!("{step}:{}", part.name);
@@ -448,7 +448,7 @@ pub fn lane_started(args: &[String], cwd: &Path, began: SystemTime, started: boo
                 .filter(|t| !t.is_empty())
                 .map(str::to_owned)
                 .collect();
-            let root = l7r_shared::env::Rooted::process(cwd);
+            let root = l7r_base::env::Rooted::process(cwd);
             let feature = log_feature(cwd, feature);
             super::phase::hand_in_line(&root, (&feature, &tasks), "lane-start", began, 0);
         }
@@ -737,7 +737,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::write(&message, f.message()))?;
     // 463 T158: a tree on its task branch detached first, its work kept, so the branch moves only by its hand-in's own commit
     let (_, on) = git(&hand.tree, &["symbolic-ref", "-q", "HEAD"])?;
-    if on.trim().starts_with(l7r_shared::task_refs::TASK_BRANCHES) {
+    if on.trim().starts_with(l7r_lane::task_refs::TASK_BRANCHES) {
         must(&hand.tree, &["checkout", "-q", "--detach"])?;
     }
     must(&hand.tree, &["add", "-A"])?;
@@ -886,7 +886,7 @@ fn rerun(hand: &Hand) -> String {
     // the coordinator's tree by the layout resolver (463 T048): the registry's entry in the develop branch layout - never the
     // common directory's parent, which there is the main checkout
     let top = if staged {
-        l7r_shared::layout::Layout::from_common(hand.f.common()).coordinator()
+        l7r_base::layout::Layout::from_common(hand.f.common()).coordinator()
     } else {
         hand.tree.clone()
     };

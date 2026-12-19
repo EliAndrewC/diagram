@@ -52,13 +52,13 @@ fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
         (t, own)
     };
     let trees = [tree("coordinator"), tree("b1")];
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: trees[0].0.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     trees
 }
 
@@ -222,8 +222,8 @@ fn in_the_new_layout_each_tree_keeps_its_own_record() {
     let [(coordinator, coordinators), (builder, builders)] = checkout(&root);
     let common = root.join(".git");
     assert_eq!(
-        l7r_shared::layout::Layout::of(&builder).map(|l| l.shape()),
-        Some(l7r_shared::layout::Shape::Layout)
+        l7r_base::layout::Layout::of(&builder).map(|l| l.shape()),
+        Some(l7r_base::layout::Shape::Layout)
     );
     assert_eq!(
         state_file(&coordinator),
@@ -331,7 +331,7 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
 // record, the coordinator's own git directory, never the common one a builder's tree shares.
 #[test]
 fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
-    use l7r_shared::layout::{Layout, TREE_RECORDS};
+    use l7r_base::layout::{Layout, TREE_RECORDS};
     let dir = fixture("maps-layout");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let common = root.join("diagram/.git");

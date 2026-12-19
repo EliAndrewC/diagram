@@ -8,9 +8,9 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::pages::read_page;
-use l7r_shared::pyjson::{dumps, sorted};
-use l7r_shared::sha256;
+use l7r_base::pyjson::{dumps, sorted};
+use l7r_base::sha256;
+use l7r_records::checks::pages::read_page;
 use serde_json::{Map, Value};
 
 use super::bundle::{cited_pages, follow_names, read_pages};
@@ -129,7 +129,7 @@ pub fn findings_of(page_text: &str) -> String {
 
 // [`findings_of`] of a page already read, so a reader that keeps its blocks reads it once (462 T620: [`page_blocks`] read each page
 // twice, once for the digest and once for the blocks).
-fn findings_of_page(page: &l7r_shared::checks::pages::Page) -> String {
+fn findings_of_page(page: &l7r_records::checks::pages::Page) -> String {
     let mut parts: Vec<&str> = vec![&page.heading];
     parts.extend(
         page.blocks
@@ -439,7 +439,7 @@ pub fn source_span(root: &Path, unit: &Unit) -> Result<Option<(usize, String)>, 
         && end < lines.len()
         && lstripped(&lines[end]).starts_with(['"', '\''])
     {
-        while end < lines.len() && !l7r_shared::py_text::strip(&lines[end]).is_empty() {
+        while end < lines.len() && !l7r_base::py_text::strip(&lines[end]).is_empty() {
             end += 1;
         }
     }
@@ -488,7 +488,7 @@ pub fn relabeled_only(was: &Value, row: &Row, root: &Path) -> Result<bool, Fail>
 // backing's first `: `; "" where it states none.
 fn account_of(line: &str) -> &str {
     let (_, _, rest) = super::grammar::partition(line, " - ");
-    l7r_shared::py_text::strip(super::grammar::partition(rest, ": ").2)
+    l7r_base::py_text::strip(super::grammar::partition(rest, ": ").2)
 }
 
 // `was.get("claim") not in (None, text)`.

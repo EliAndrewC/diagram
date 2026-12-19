@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, repo};
 use l7r_gate_core::Reply;
 use l7r_gate_land::land::HandHold as _;
-use l7r_shared::lane_hold::{self, Hold};
+use l7r_lane::lane_hold::{self, Hold};
 
 use super::super::{standing, Hand};
 use super::{hand_in, placed};

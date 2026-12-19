@@ -13,9 +13,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks;
-use l7r_shared::checks::arbiter as core;
-use l7r_shared::env::Rooted;
+use l7r_base::env::Rooted;
+use l7r_records::checks;
+use l7r_records::checks::arbiter as core;
 use serde_json::{Map, Value};
 
 use super::re;
@@ -250,9 +250,9 @@ pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String
 pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     let text = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
     let mut out = Map::new();
-    for line in l7r_shared::py_text::py_lines(&text) {
+    for line in l7r_base::py_text::py_lines(&text) {
         if let Ok(row) = serde_json::from_str::<Value>(line) {
-            if let Some(t) = row.get("trigger").map(l7r_shared::pyjson::py_text) {
+            if let Some(t) = row.get("trigger").map(l7r_base::pyjson::py_text) {
                 out.insert(t, row);
             }
         }

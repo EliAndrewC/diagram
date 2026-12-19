@@ -9,7 +9,7 @@
 // READ FROM THE LOCK FILE'S TEXT, never a try of the lock: a holder names itself there as it takes the lock and clears it as it lets
 // go (`tree_lock::Held`'s drop), so a name standing whose `pid` lives (`/proc/<pid>`) is a hold. A try every 15 s from each tree's
 // status line would take the lock from under a runner's own try, putting its batch step off a poll; and `/proc/locks` does not show
-// it - `l7r_shared::tool::flock` takes it through a `flock(1)` child that has exited, and the kernel leaves out a lock whose owner's
+// it - `l7r_base::tool::flock` takes it through a `flock(1)` child that has exited, and the kernel leaves out a lock whose owner's
 // pid it cannot translate (measured 2026-12-06: a lock so taken held, absent from `/proc/locks`). A holder killed before its drop
 // leaves its name, read as no hold once its pid is gone.
 

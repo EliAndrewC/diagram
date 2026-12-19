@@ -149,7 +149,7 @@ fn commits(common: &Path, batch: &str, named: &[String]) -> Result<Vec<String>, 
         l["event"] == "owed"
             && l["tier"] == crate::tier::TIER
             && l["batch"] == batch
-            && l[l7r_shared::lane_log::REVIEW_FIELD].is_string()
+            && l[l7r_lane::lane_log::REVIEW_FIELD].is_string()
     });
     if let Some(l) = asked {
         let listed = l["changes"].as_array().into_iter().flatten();
@@ -572,7 +572,7 @@ fn bundle(
 // T049) - with no registry entry the common directory's parent; in the develop branch layout the registry's entry, never the
 // main checkout holding `common`. The prompts name it `TREE=` (463 T182; `CLONE=` before).
 fn tree_of(common: &Path) -> PathBuf {
-    l7r_shared::layout::Layout::from_common(common).coordinator()
+    l7r_base::layout::Layout::from_common(common).coordinator()
 }
 
 // The batch review's ONE dispatch, as the command and the snapshot batch's ask both say it: the [`CYCLE`] agent on the bundle `file`.

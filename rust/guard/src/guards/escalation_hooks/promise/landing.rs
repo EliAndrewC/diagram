@@ -21,10 +21,10 @@ use fancy_regex::Regex;
 
 use super::{blank, gate, matches_any, owed, re, short, Gate, Hit, Turn, FENCE, QUOTED};
 use crate::protocol::Event;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::wait_for::{self, Cond};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::wait_for::{self, Cond};
 
 // A task as its feature and id (`490`, `T54`).
 type Task = (String, String);

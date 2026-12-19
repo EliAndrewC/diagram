@@ -1,10 +1,10 @@
 // A quiz run recorded (483 T16, spec SC-017): each agent's token counts, read off its transcript as `make review-cost` reads one
-// (`l7r_shared::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
+// (`l7r_records::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::ledger::cost::{cost, read_segments, transcript, Cost};
+use l7r_records::ledger::cost::{cost, read_segments, transcript, Cost};
 
 use super::form::{scenarios, Question, GRADES};
 use super::Reader;

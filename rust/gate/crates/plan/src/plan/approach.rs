@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use super::now_utc as rfc3339_now;
 use super::sections::re;
 use super::task::active_task;
-use l7r_shared::layout;
+use l7r_base::layout;
 
 // Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
@@ -379,7 +379,7 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
             "--",
             &dir.join("tasks.md").to_string_lossy(),
             // a tick of a task in a rolled-over part writes the part (477 T330)
-            &dir.join(l7r_shared::speckit::archive::tasks_parts::DIR)
+            &dir.join(l7r_records::speckit::archive::tasks_parts::DIR)
                 .to_string_lossy(),
         ],
     )
@@ -397,8 +397,9 @@ fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut out = vec![active.to_owned()];
     // a start and its `make task-unstart` read as no start (451 T359)
-    let starts =
-        l7r_shared::speckit::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default());
+    let starts = l7r_records::speckit::marks::live_starts(
+        &std::fs::read_to_string(path).unwrap_or_default(),
+    );
     for raw in starts.lines() {
         let row: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
         let task = row["task"].as_str().unwrap_or("");

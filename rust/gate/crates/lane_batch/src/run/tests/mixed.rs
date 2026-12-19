@@ -215,8 +215,8 @@ fn a_hand_in_s_task_of_another_feature_is_read_landed_by_its_own_feature_s_tick(
     }
     git(&w.clone, &["commit", "-qam", "ticked by hand"]);
     git(&w.clone, &["push", "-q", "origin", "HEAD:main"]);
-    let hand_ins = l7r_shared::lane_log::hand_ins(&l7r_shared::lane_log::lines_of(
-        &w.common.join(l7r_shared::names::POOL_LOG),
+    let hand_ins = l7r_lane::lane_log::hand_ins(&l7r_lane::lane_log::lines_of(
+        &w.common.join(l7r_base::names::POOL_LOG),
     ));
     git(&w.clone, &["fetch", "-q", "origin"]);
     let landed = log::landed_on(&w.clone, "origin/main", &hand_ins, &[]);

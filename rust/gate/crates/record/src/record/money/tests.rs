@@ -14,7 +14,7 @@ fn put(root: &Path, name: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn record(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn record(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     put(
         &root,
@@ -195,8 +195,8 @@ fn a_line_rolled_over_into_a_backfill_part_still_passes_its_amount_over() {
         &format!("{dir}/backfill.md"),
         &format!(
             "# Head\n\n## Each on its own line\n\n{}\n- `backfill/01-0001.md`\n{}\n\n- 0002-b | * | all of them\n",
-            l7r_shared::speckit::archive::backfill_parts::MARK,
-            l7r_shared::speckit::archive::backfill_parts::END
+            l7r_records::speckit::archive::backfill_parts::MARK,
+            l7r_records::speckit::archive::backfill_parts::END
         ),
     );
     put(

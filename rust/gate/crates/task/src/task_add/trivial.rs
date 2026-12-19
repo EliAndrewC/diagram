@@ -21,7 +21,7 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::escape::enough;
+use l7r_base::escape::enough;
 
 use crate::tick::text::re;
 use crate::tick::Env;

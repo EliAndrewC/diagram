@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_pool::Tree;
+use l7r_base::builder_pool::Tree;
 
 // GUESS knob (`LANE_WATCHDOG_ORPHAN_S`, 477 T487): how long a tree must have been held before a hold with no live builder is
 // said. Ten minutes: past the seconds between `make builder-brief` taking a tree and its builder's launch, short against r497's
@@ -35,7 +35,7 @@ pub fn orphaned(
     trees
         .iter()
         .filter(|t| !t.free())
-        .filter(|t| l7r_shared::iso::parse(&t.since).is_some_and(|s| now - s >= ceiling))
+        .filter(|t| l7r_base::iso::parse(&t.since).is_some_and(|s| now - s >= ceiling))
         .filter(|t| {
             let key = (t.tree.display().to_string(), t.since.clone());
             !said.contains(&key)

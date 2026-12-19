@@ -181,7 +181,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
         std::fs::read_to_string(cwd.join("docs/records/review-ledger/2026-10.md")).unwrap(),
         format!(
             "{}{row} 9 s | 0k in (0k cached) / 0.1k out |\n",
-            l7r_shared::ledger::folder::head("2026-10", 1)
+            l7r_records::ledger::folder::head("2026-10", 1)
         )
     );
 }

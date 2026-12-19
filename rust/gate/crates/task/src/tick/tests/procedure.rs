@@ -78,7 +78,7 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
     assert!(asked("x").contains("needs a REASON"));
     let got = asked("the close-out ran by hand already");
     assert!(got.is_empty(), "{got}");
-    let records = std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
+    let records = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
         .unwrap()
         .flatten()
         .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())

@@ -73,14 +73,14 @@ impl Land {
     // The tasks of `tasks` (of the feature directory named `feature`) handed in before 486 T09: each whose newest hand-in in the
     // pool's log names a commit standing in the repository whose message lacks the hand-in's mark (`hand_in/rows.rs`'s `MARK`).
     fn handed_in_earlier(&self, feature: &str, tasks: &[String]) -> Result<Vec<String>, String> {
-        use l7r_shared::lane_log;
+        use l7r_lane::lane_log;
         let common = super::take_main::common_dir(&self.root)?;
-        let pool = lane_log::lines_of(&common.join(l7r_shared::names::POOL_LOG));
+        let pool = lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
         let all = lane_log::hand_ins(&pool);
         let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
         let mut out = Vec::new();
         for task in tasks {
-            let (f, t) = lane_log::own(&key, task);
+            let (f, t) = l7r_base::names::own(&key, task);
             let newest = all
                 .iter()
                 .rev()
@@ -112,7 +112,7 @@ impl Land {
                 out.trim()
             ));
         }
-        let dir = l7r_shared::ledger::folder::DIR;
+        let dir = l7r_records::ledger::folder::DIR;
         let ledger = scratch.join(dir);
         let before = texts(&ledger)?;
         let (at_ledger, ticks) = (path(&ledger), earlier.join(" "));

@@ -32,14 +32,14 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     assert!(pool_of(&root).is_empty());
     // 477 T133: the refusal is every take's, recorded against staging's and origin/main's tips for the pool-idle Stop
     let common = common_of(&root);
-    let kept = l7r_shared::clone_refused::standing(&common).unwrap();
+    let kept = l7r_lane::clone_refused::standing(&common).unwrap();
     assert!(kept.said.contains("make file-staged"), "{kept:?}");
     // filed onto staging (as make file-staged leaves it): ahead of origin/main, and handed out all the same
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(said.code, 0, "{}", said.stderr);
     // the take that passed the check cleared the record
-    assert!(!l7r_shared::clone_refused::path(&common).exists());
+    assert!(!l7r_lane::clone_refused::path(&common).exists());
     // no staging to read
     git(&root, &["update-ref", "-d", STAGING]);
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);
@@ -446,7 +446,7 @@ fn split_world(
     name: &str,
     added: &str,
 ) -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     crate::builder_tree::Env,
     std::path::PathBuf,
 ) {
@@ -510,7 +510,7 @@ fn superseded_world(
     name: &str,
     staged: Option<&str>,
 ) -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     crate::builder_tree::Env,
     std::path::PathBuf,
 ) {

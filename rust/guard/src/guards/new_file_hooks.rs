@@ -13,11 +13,11 @@ use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::layout::Layout;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::layout::Layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -35,7 +35,7 @@ const KIND_OF: [(&str, &str); 3] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Registry prefixes passed 9990 on 2026-09-27, so a prefix is four OR five digits; the lookbehind keeps a five-digit name from being read as its

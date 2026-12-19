@@ -9,9 +9,9 @@
 // ref, so the staged setting re-points one name); ONE entry of `repairs.jsonl` for the whole batch (kind and `why` `fixup`,
 // `ejected` empty - so a resumed batch files it once, `repairs::file` - `tasks` every task of the set, `units` the reds, `attempt`
 // the attempt's file); one `fixup` line (`n`, `repair`, `base`, `ref`, `units`, `carried`), from which the batch reads `awaiting
-// its fix-up` (`l7r_shared::lane_log::BatchState::Fixing`); ONE `owed` line, FR-005's fix-up wake; and the batch's run ends there,
+// its fix-up` (`l7r_lane::lane_log::BatchState::Fixing`); ONE `owed` line, FR-005's fix-up wake; and the batch's run ends there,
 // the batch OPEN, no `landed` line. The `owed` line ends with the command that briefs that builder (461 T155: `make builder-brief
-// ... KIND=fixup REPAIR=r<n>`, the queue's own wording of it, `l7r_shared::builder_queue::repairs`), whose tree is handed out at
+// ... KIND=fixup REPAIR=r<n>`, the queue's own wording of it, `l7r_queue::builder_queue::repairs`), whose tree is handed out at
 // the ref and whose hand-in moves the ref onto its one commit (`land/hand_in/fixup.rs`). Nothing joins it meanwhile (the freeze, 461 T101: a step forms no batch beside an open one).
 //
 // THE FIX-UP'S COMMIT IS THE BATCH'S NEXT ATTEMPT, never a hand-in of the queue ([`arrived`]): ONE commit whose parent is the
@@ -81,7 +81,7 @@ pub use crate::batch_ref::{holds, REF};
 // The fix-up entry's kind and `why`.
 pub const KIND: &str = "fixup";
 // The fix-up entry's key holding its first-pass rows whole (462 T627), as the queue's reader takes it.
-const REFUSED: &str = l7r_shared::builder_queue::repairs::REFUSED;
+const REFUSED: &str = l7r_queue::builder_queue::repairs::REFUSED;
 // The reds the `owed` line names before "(+k more)": the line `make lane-wait` prints stays one line (a GUESS knob, a reading aid).
 const NAMED: usize = 5;
 
@@ -325,7 +325,7 @@ pub(super) fn ended(l: &Lane, id: &str) {
         let _ = l.append("owed", &json!({"batch": id, "line": words}));
     }
     let _ = git(l.common, &["update-ref", "-d", &format!("{REF}{id}")]);
-    let lint = l7r_shared::builder_queue::repairs::linted::KEPT;
+    let lint = l7r_queue::builder_queue::repairs::linted::KEPT;
     let _ = git(l.common, &["update-ref", "-d", &format!("{lint}{id}")]);
 }
 
@@ -646,8 +646,8 @@ fn ask(
         .filter_map(Value::as_str)
         .map(str::to_owned)
         .collect();
-    // the brief of its builder, as the queue offers the entry (461 T155: `l7r_shared`'s reader, one wording for both)
-    let brief = l7r_shared::builder_queue::repairs::Repair {
+    // the brief of its builder, as the queue offers the entry (461 T155: `l7r_queue`'s reader, one wording for both)
+    let brief = l7r_queue::builder_queue::repairs::Repair {
         id: r.clone(),
         key: entry
             .feature
@@ -715,7 +715,7 @@ pub(super) fn early(
         // 468 T206, T207, T227: the head start made now in a tree of its own and the builder started for what it leaves (the doc
         // above) - beside the review, whose gate makes none at its end, and wherever the runner starts the builder
         if let Some(lint) = beside {
-            let free = l7r_shared::tiers::runner_dispatches(l.common);
+            let free = l7r_lane::tiers::runner_dispatches(l.common);
             // else held (`free` takes none whole), its line deferred below, as `free` says the knob is `runner`
             if let head::Head::Words(words) = head::beside(l, (id, &r), (tree, lint), attempt, free)? {
                 let line = format!("{line}{words}");
@@ -840,7 +840,7 @@ pub(super) fn brief_of(l: &Lane, r: &str) -> String {
             .map(str::to_owned)
             .collect()
     };
-    l7r_shared::builder_queue::repairs::Repair {
+    l7r_queue::builder_queue::repairs::Repair {
         id: r.to_owned(),
         key: entry["feature"]
             .as_str()

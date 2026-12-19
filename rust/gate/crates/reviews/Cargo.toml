@@ -15,7 +15,11 @@ reads = [".claude/agents/", ".claude/workflows/close-out.js", "docs/guidance/map
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_pool = { path = "../pool" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_hooks = { path = "../../../guard/shared/hooks" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_queue = { path = "../../../guard/shared/queue" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

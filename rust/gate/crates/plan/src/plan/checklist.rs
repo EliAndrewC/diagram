@@ -85,7 +85,7 @@ fn unanswered(body: &str) -> Vec<String> {
         .filter(|n| {
             let said = answer(body, *n);
             said.starts_with('<')
-                || !l7r_shared::escape::enough(said)
+                || !l7r_base::escape::enough(said)
                 || (*n == ITEMS.len() - 1 && !LEFT.is_match(said).unwrap_or(false))
         })
         .map(|n| format!("item {} ({})", n + 1, ITEMS[n].0.trim_end_matches('.')))
@@ -140,7 +140,7 @@ fn prompt(n: usize) -> String {
 // Each answer missing or too short to be one, as the words that give it.
 pub fn as_filed(answers: &[String; 3]) -> Result<String, String> {
     let missing: Vec<String> = (0..GIVEN.len())
-        .filter(|n| answers[*n].starts_with('<') || !l7r_shared::escape::enough(&answers[*n]))
+        .filter(|n| answers[*n].starts_with('<') || !l7r_base::escape::enough(&answers[*n]))
         .map(|n| format!("{}=\"<{}>\"", GIVEN[n], ITEMS[n].1))
         .collect();
     if !missing.is_empty() {
@@ -208,10 +208,10 @@ fn changed(root: &Path) -> Vec<String> {
 
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.
 pub(super) fn builders(root: &Path) -> bool {
-    let Some(common) = l7r_shared::layout::common_dir(root) else {
+    let Some(common) = l7r_base::layout::common_dir(root) else {
         return false;
     };
-    l7r_shared::builder_pool::read(&common)
+    l7r_base::builder_pool::read(&common)
         .iter()
         .any(|t| t.tree == root)
 }

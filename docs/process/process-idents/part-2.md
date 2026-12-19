@@ -166,7 +166,7 @@ with none:
   (`FILES` in `research/src/fixture.rs`), test code to the reader.
 
 And the reader holds 2 the command misses, `CODECS` (`research/src/verbatim/codecs.rs`) and `TABLES`
-(`guard/shared/src/html_text.rs`): each a `LazyLock::new(|| { ... })` whose first `;` comes before its digits.
+(`guard/shared/base/src/html_text.rs`): each a `LazyLock::new(|| { ... })` whose first `;` comes before its digits.
 
 THE VALUE MATCH: an `ident.json` value whose `at` names a setting, `<file>:<NAME>` (an `impl`'s constant `<file>:<Type>.<NAME>`), is
 compared with that setting's literal, and a difference is refused. Where the initializer holds several literals, `at` names one as

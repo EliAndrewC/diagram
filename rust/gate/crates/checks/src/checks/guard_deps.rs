@@ -1,10 +1,10 @@
 // PROCESS: `GUARD_CRATE_NOT_DEPENDED_ON`
 //
 // No crate builds on the guard (feature 451 T66). T58 moved what the gate's crates, the Mode A engine, the browser and the embedder read
-// of the guard into `l7r_shared` (`rust/guard/shared`), so a hook edit rebuilds the guard alone: 1 crate where it rebuilt 32 (measured
+// of the guard into the shared crates (`rust/guard/shared/<piece>`, `l7r_shared` until 494 T40 split it), so a hook edit rebuilds the guard alone: 1 crate where it rebuilt 32 (measured
 // 2026-11-21, T58's `measure.sh`). A crate that named `l7r_guard` again would put the 32 back and fail nothing else, so every `Cargo.toml`
 // under `rust/` that names it in a dependency table - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the
-// workspace's, a `[*dependencies.l7r_guard]` table or a rename through `package` - is refused, naming `l7r_shared` and its path from that
+// workspace's, a `[*dependencies.l7r_guard]` table or a rename through `package` - is refused, naming the shared crates and their path from that
 // crate. The guard's own manifest alone is exempt: no other crate ships or tests the guard binary through a dependency (`l7r-guard.sh` and
 // `hookbench` build it with `-p l7r_guard`; no manifest under `rust/` but the guard's named it, measured 2026-11-21, `cargo tree -i
 // l7r_guard --workspace -e normal,dev,build`). The manifests are walked, not listed by git, because the workspace's `gate/crates/*` builds an
@@ -27,7 +27,7 @@ const OWN: &str = "rust/guard/Cargo.toml";
 
 // A rename onto the guard: `x = { package = "l7r_guard", ... }`, `x.package = ...`, or `package = ...` in `[dependencies.x]`.
 static RENAMED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r#"\bpackage\s*=\s*["']l7r[_-]guard["']"#)
+    l7r_base::regex::build(r#"\bpackage\s*=\s*["']l7r[_-]guard["']"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -132,7 +132,7 @@ fn guard_lines(text: &str) -> Vec<usize> {
     out
 }
 
-// `l7r_shared`'s path from the crate whose manifest is `rel` (relative to the tree), as its manifest would name it.
+// The shared crates' directory from the crate whose manifest is `rel` (relative to the tree), as its manifest would name it.
 fn shared_path(rel: &Path) -> String {
     let depth = rel.components().count().saturating_sub(2);
     format!("{}guard/shared", "../".repeat(depth))
@@ -172,9 +172,9 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     }
     let mut err = String::new();
     for (path, line, shared) in &bad {
-        let _ = writeln!(err, "guard-deps: {path}:{line}: names {GUARD} as a dependency - take `l7r_shared = {{ path = \"{shared}\" }}` instead");
+        let _ = writeln!(err, "guard-deps: {path}:{line}: names {GUARD} as a dependency - take the shared crate that holds the piece, as `l7r_base = {{ path = \"{shared}/base\" }}`, instead");
     }
-    let _ = writeln!(err, "guard-deps: what a crate reads of the guard is l7r_shared's (rust/guard/shared; the guard re-exports it as `shared`), so a hook edit rebuilds the guard alone, 1 crate where a dependent put back 32 (feature 451 T58); a piece only the guard holds moves into rust/guard/shared, as T58 moved the five guards the gate calls");
+    let _ = writeln!(err, "guard-deps: what a crate reads of the guard is in l7r_base, l7r_records, l7r_hooks, l7r_lane or l7r_queue (rust/guard/shared/<piece>), so a hook edit rebuilds the guard alone, 1 crate where a dependent put back 32 (feature 451 T58); a piece only the guard holds moves into one of them, as T58 moved the five guards the gate calls");
     Outcome::refuse(err)
 }
 

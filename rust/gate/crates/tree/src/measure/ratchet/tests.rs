@@ -191,7 +191,7 @@ fn warm_and_cold_are_separate_populations() {
     );
 }
 
-fn tree(table: &Value) -> l7r_shared::tempdir::TempDir {
+fn tree(table: &Value) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch("ratchet-cli");
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(root.join("docs/settings/ratchets.json"), table.to_string()).unwrap();

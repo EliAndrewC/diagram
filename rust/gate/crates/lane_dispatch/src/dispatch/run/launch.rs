@@ -22,7 +22,7 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_shared::lane_wake::agent;
+use l7r_lane::lane_wake::agent;
 
 use super::super::alone::Unstarted;
 use super::super::builder::SHELL;
@@ -79,7 +79,7 @@ pub fn own_hold(common: &Path, tree: &Path, u: &Unstarted) -> bool {
     let Unstarted::Worked(_, at) = u else {
         return false;
     };
-    l7r_shared::builder_pool::read(common)
+    l7r_base::builder_pool::read(common)
         .iter()
         .any(|t| t.tree == tree && !t.free() && *at >= t.since)
 }
@@ -100,7 +100,7 @@ pub fn kept(resume: bool, before: bool, own: bool) -> Option<&'static str> {
 // The trees `common`'s pool holds for some task now.
 #[must_use]
 pub fn held(common: &Path) -> Vec<PathBuf> {
-    l7r_shared::builder_pool::read(common)
+    l7r_base::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .map(|t| t.tree)
@@ -148,11 +148,11 @@ pub fn unlaunched(
 
 // The tasks (comma-joined) and feature holding `tree` in `common`'s pool, else the block's marker's.
 fn holder(common: &Path, block: &str, tree: &Path) -> (String, String) {
-    l7r_shared::builder_pool::read(common)
+    l7r_base::builder_pool::read(common)
         .into_iter()
         .find(|t| t.tree == tree && !t.tasks.is_empty())
         .map(|t| (t.tasks.join(","), t.feature))
-        .or_else(|| l7r_shared::builder_brief::parse(block).map(|m| (m.task, m.feature)))
+        .or_else(|| l7r_lane::builder_brief::parse(block).map(|m| (m.task, m.feature)))
         .unwrap_or_default()
 }
 
@@ -171,7 +171,7 @@ pub fn release(
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(format!("{hand} RELEASE_OK=\"{GROUND}\""))
-        .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
+        .current_dir(l7r_base::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
         .env_remove(agent::ENV)
         .process_group(0);

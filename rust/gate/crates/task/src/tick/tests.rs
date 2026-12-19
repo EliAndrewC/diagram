@@ -210,7 +210,7 @@ fn a_finished_section_is_archived_at_the_tick() {
     let d = root.join("specs/9001-x");
     // the plan reviewed CLEAR by the plan gate's own record, then T01's tick finishes its section
     let text = std::fs::read_to_string(d.join("plan.md")).unwrap();
-    let verdict = serde_json::json!({"plan_sha256": l7r_shared::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
+    let verdict = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let file = dir.join("verdict.json");
     std::fs::write(&file, verdict.to_string()).unwrap();
     let no_claims = |_: &[String]| crate::Reply {
@@ -312,7 +312,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     )
     .unwrap();
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 0);
-    l7r_shared::speckit::archive::fold(&d, true).unwrap();
+    l7r_records::speckit::archive::fold(&d, true).unwrap();
     let said = tick(&ask(&root, &d, "T01", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -324,7 +324,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     assert!(!d.join("tasks-done.md").exists());
     // 464 T81: the parts, the index and the note the fold wrote are staged (34 left untracked on 2026-11-29/30)
     assert_eq!(untracked(&root), "");
-    let done = l7r_shared::speckit::tasks::done_text(&d).unwrap();
+    let done = l7r_records::speckit::tasks::done_text(&d).unwrap();
     assert!(done.contains("- [x] T01 the first") && done.contains("- [x] T09 done"));
     // the parts' directory a file: the fold fails, the tick stands
     std::fs::remove_dir_all(d.join("archive/tasks-done")).unwrap();
@@ -531,10 +531,10 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
     put(&root, "specs/9001-x/plan.md", &plan);
     let tasks = "- [ ] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n";
     put(&root, "specs/9001-x/tasks.md", tasks);
-    let sec = l7r_shared::plan_text::task_sections(&plan)
+    let sec = l7r_base::plan_text::task_sections(&plan)
         .remove("T01")
         .unwrap();
-    let digest = l7r_shared::sha256::hex(sec.as_bytes());
+    let digest = l7r_base::sha256::hex(sec.as_bytes());
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
@@ -617,10 +617,10 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
         "specs/9001-x/tasks.md",
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
-    let sec = l7r_shared::plan_text::task_sections(host)
+    let sec = l7r_base::plan_text::task_sections(host)
         .remove("T01")
         .unwrap();
-    let digest = l7r_shared::sha256::hex(sec.as_bytes());
+    let digest = l7r_base::sha256::hex(sec.as_bytes());
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
@@ -640,10 +640,10 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let plan = format!("{host}{stub}");
     put(&root, "specs/9001-x/plan.md", &plan);
-    let sec = l7r_shared::plan_text::task_sections(&plan)
+    let sec = l7r_base::plan_text::task_sections(&plan)
         .remove("T01")
         .unwrap();
-    let digest = l7r_shared::sha256::hex(sec.as_bytes());
+    let digest = l7r_base::sha256::hex(sec.as_bytes());
     put(
         &root,
         "specs/9001-x/plan-review.json",
@@ -757,13 +757,13 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_shared::names::POOL_LOG);
+    let pool = common.join(l7r_base::names::POOL_LOG);
     let done = |sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
     };
     std::fs::write(&pool, done(a)).unwrap();
     let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
-    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -784,7 +784,7 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     three.push_str(&done(c));
     std::fs::write(&pool, &three).unwrap();
     let bare = serde_json::json!({"batch": "check-2", "change": c, "why": "red"});
-    l7r_shared::lane_log::write::append(&common, "2026-11-28T01:00:00Z", "eject", &bare).unwrap();
+    l7r_lane::lane_log::write::append(&common, "2026-11-28T01:00:00Z", "eject", &bare).unwrap();
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     // 464 T97: r3 answered moot does not answer the newer ejection, which names no repair
@@ -811,13 +811,13 @@ fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let b = "bbbbbbbbbb2222222222222222222222222222222";
-    let pool = common.join(l7r_shared::names::POOL_LOG);
+    let pool = common.join(l7r_base::names::POOL_LOG);
     let done = |detail: &str, sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
     };
     std::fs::write(&pool, done("9001 T03", a)).unwrap();
     let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
-    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     assert_eq!(tick(&ask(&root, &d, "T03", "n"), true, false).code, 2);
     std::fs::write(&pool, done("9001 T03", a) + &done("462 T621,9001:T03", b)).unwrap();
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
@@ -832,12 +832,12 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_shared::names::POOL_LOG);
+    let pool = common.join(l7r_base::names::POOL_LOG);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
     let moot = "{\"event\": \"moot\", \"repair_of\": \"r3\", \"moot\": \"its code is on main\"}\n";
     std::fs::write(&pool, done + moot).unwrap();
     let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
-    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
@@ -852,14 +852,14 @@ fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_shared::names::POOL_LOG);
+    let pool = common.join(l7r_base::names::POOL_LOG);
     let hand_in = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
     let repaired = |sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"repair_of\": \"r75\", \"base\": \"staged\"}}\n")
     };
     let eject =
         serde_json::json!({"batch": "lane-40", "change": a, "repair": "r75", "why": "revert"});
-    l7r_shared::lane_log::write::append(&common, "2026-11-30T10:11:51Z", "eject", &eject).unwrap();
+    l7r_lane::lane_log::write::append(&common, "2026-11-30T10:11:51Z", "eject", &eject).unwrap();
     // the repair's done line names a commit main does not hold: still refused
     let off = "cccccccccc3333333333333333333333333333333";
     std::fs::write(&pool, hand_in.clone() + &repaired(off)).unwrap();
@@ -888,7 +888,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let root = root_of(&dir);
     let d = root.join("specs/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
-    put(&root, l7r_shared::switches::FILE, &switches.to_string());
+    put(&root, l7r_lane::switches::FILE, &switches.to_string());
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -919,7 +919,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     // off staged a hand tick on main: ticked as before
     put(
         &root,
-        l7r_shared::switches::FILE,
+        l7r_lane::switches::FILE,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     let plain = tick(&ask(&root, &d, "T01", "n"), true, false);

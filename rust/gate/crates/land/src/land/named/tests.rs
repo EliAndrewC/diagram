@@ -64,7 +64,7 @@ fn a_tree_with_no_head_is_an_error() {
 #[test]
 fn an_occasions_line_names_its_files_by_full_and_short_paths() {
     let held = tree(&[
-        "rust/guard/shared/src/guards/set_down_hooks/tests/idle.rs",
+        "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs",
         "rust/gate/crates/land/src/land.rs",
         "scripts/take-tip.sh",
         "docs/x.rs",
@@ -132,8 +132,8 @@ fn the_refusal_names_each_file_and_is_empty_for_none() {
 // 477 T329: a plan rolled over into `plan/` parts (477 T238) - the file a task's section in a part names new is read there.
 #[test]
 fn a_section_in_a_rolled_over_part_is_read() {
-    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
-    let dir = l7r_shared::tempdir::TempDir::new("named-parts");
+    use l7r_records::speckit::archive::plan_parts::{END, MARK};
+    let dir = l7r_base::tempdir::TempDir::new("named-parts");
     let d = dir.path();
     std::fs::create_dir_all(d.join("plan")).unwrap();
     std::fs::write(

@@ -1,11 +1,11 @@
 // A REPAIR'S BRIEF (461 T155, 468 T60, 464 T03): a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged
 // integrate repairs lined and taken as filed. Split out of `tests.rs` at the 1,000-line bar (474 T31).
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
-use l7r_shared::builder_brief::parse;
-use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::repairs::Repair;
+use l7r_lane::builder_brief::parse;
+use l7r_queue::builder_queue::repairs::Repair;
 
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_tree::Env;
@@ -42,7 +42,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     // 462 T588: a fix-up's builder is fresh whatever builder-reuse says (461 T16)
     put(
         &root,
-        l7r_shared::switches::FILE,
+        l7r_lane::switches::FILE,
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let ask = |repair: &str| {
@@ -133,7 +133,7 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     );
     // 468 T60: a superseded fix-up folded in names its pick, each on a line of its own
     let folded = |repair: &str, batch: &str, commit: &str| {
-        l7r_shared::builder_queue::repairs::folded::Folded {
+        l7r_queue::builder_queue::repairs::folded::Folded {
             repair: repair.to_owned(),
             batch: batch.to_owned(),
             commit: commit.to_owned(),
@@ -151,7 +151,7 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     assert!(said.ends_with(picks), "{said}");
     // 468 T73: the lane's lint head start is named first, before any folded pick
     let linted = Repair {
-        linted: Some(l7r_shared::builder_queue::repairs::linted::Linted {
+        linted: Some(l7r_queue::builder_queue::repairs::linted::Linted {
             commit: "ccc".to_owned(),
             crates: vec!["rust/x".to_owned(), "rust/y".to_owned()],
         }),

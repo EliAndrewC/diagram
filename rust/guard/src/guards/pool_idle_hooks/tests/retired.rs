@@ -11,9 +11,9 @@ use crate::protocol::{run, Event};
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_free_tree_and_a_ready_pick_hold_no_stop_and_its_escapes_are_not_read() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let (_dir, clone) = world("retired", "T3 fix crates=rust/guard files=-\n");
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
     let ask = |message: &str| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -30,5 +30,5 @@ fn a_free_tree_and_a_ready_pick_hold_no_stop_and_its_escapes_are_not_read() {
     // an unlisted open task with no queue line, the policy's pick by its brief: nothing held either
     put(&clone.join("specs/451-x/queue.txt"), "");
     assert_eq!(ask("done"), "");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
+    l7r_base::env::unset("POOL_IDLE_ROOT");
 }

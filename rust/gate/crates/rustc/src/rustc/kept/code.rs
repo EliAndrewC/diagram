@@ -13,7 +13,7 @@
 // `SOURCES` names to reaching only std and the other files it names: no `super`, `crate` or other crate's path, no module file, no
 // cfg but the test module's, no compiled-in file outside the set.
 
-use l7r_shared::sha256;
+use l7r_base::sha256;
 
 // The files the views are computed from, compiled in, by their paths from the tree's root.
 const SOURCES: [(&str, &str); 2] = [
@@ -22,8 +22,8 @@ const SOURCES: [(&str, &str); 2] = [
         include_str!("code.rs"),
     ),
     (
-        "rust/guard/shared/src/sha256.rs",
-        include_str!("../../../../../../guard/shared/src/sha256.rs"),
+        "rust/guard/shared/base/src/sha256.rs",
+        include_str!("../../../../../../guard/shared/base/src/sha256.rs"),
     ),
 ];
 

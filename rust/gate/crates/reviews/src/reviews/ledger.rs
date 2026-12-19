@@ -1,6 +1,6 @@
 // `l7r-gate reviews ledger-lint`, `ledger-rows` and `review-cost` (feature 449 T83, `ask:449-T83-scope`): the command lines of
 // `scripts/reviews/ledger_lint.py` and `review_cost.py`, and the measured rows `review_census.py` read (its port, `census.rs`, reads them in process since feature 449 T136; the command form stays). The lint and the cost themselves
-// are the guard's `shared::ledger` (one implementation, FR-003): the guards call them in process, and the guard crate cannot reach these.
+// are the guard's `l7r_records::ledger` (one implementation, FR-003): the guards call them in process, and the guard crate cannot reach these.
 //
 // What the Python raised (an unreadable ledger or transcript, a cost the transcript cannot give) is answered with exit 1 and a
 // `Traceback` line, as T82's ports answer one; argparse's own usage text is not kept (`ask:449-usage-text`), its exit 2 is.
@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::ledger::cost::{cells, cost, read_segments, transcript};
-use l7r_shared::ledger::{measured_rows, problems, COLUMNS};
+use l7r_records::ledger::cost::{cells, cost, read_segments, transcript};
+use l7r_records::ledger::{measured_rows, problems, COLUMNS};
 use serde_json::json;
 
 use super::reply;
@@ -31,16 +31,17 @@ fn lint(ledger: &Path) -> std::io::Result<Vec<String>> {
     if !ledger.is_dir() {
         return std::fs::read_to_string(ledger).map(|t| problems(&t));
     }
-    l7r_shared::ledger::folder::problems(ledger)
+    l7r_records::ledger::folder::problems(ledger)
 }
 
 // `ledger_lint.py [LEDGER]`: each measured row short of a cell, exit 1 when one is. The default ledger is the tree's own (`tree`, the
 // directory the Python's `__file__` stood in).
 #[must_use]
 pub fn lint_cli(args: &[String], tree: &Path) -> Reply {
-    let ledger = args
-        .first()
-        .map_or_else(|| tree.join(l7r_shared::ledger::folder::DIR), PathBuf::from);
+    let ledger = args.first().map_or_else(
+        || tree.join(l7r_records::ledger::folder::DIR),
+        PathBuf::from,
+    );
     match lint(&ledger) {
         Ok(found) => {
             let out: String = found.iter().flat_map(|p| [p.as_str(), "\n"]).collect();

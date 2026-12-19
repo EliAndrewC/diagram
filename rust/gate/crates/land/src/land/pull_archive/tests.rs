@@ -20,7 +20,7 @@ fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
             "tasks-done.md",
             &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
         );
-        l7r_shared::speckit::archive::fold(&d, true).unwrap();
+        l7r_records::speckit::archive::fold(&d, true).unwrap();
     }
     for (rel, text) in files {
         put(root, rel, text);
@@ -33,7 +33,7 @@ fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
 fn stopped(
     tag: &str,
     ours_files: &[(&str, &str)],
-) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = repo(tag);
     tick(&root, &["T1"], &[]);
     git(&root, &["checkout", "-q", "-b", "ours"]);

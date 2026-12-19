@@ -145,7 +145,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             .map(|w| w[1].as_str())
     };
     let log = flag("--log").map_or_else(
-        || l7r_shared::records::log_dir(root, l7r_shared::records::COHORT),
+        || l7r_records::records::log_dir(root, l7r_records::records::COHORT),
         std::path::PathBuf::from,
     );
     let records = load(&log);

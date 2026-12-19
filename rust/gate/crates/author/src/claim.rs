@@ -38,20 +38,20 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::layout;
+use l7r_base::py_text::{fmt_g, py_float_text, repr, strip};
+use l7r_base::pyjson::{dumps, py_str};
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
 use l7r_gate_core::Reply;
-use l7r_shared::checks::resolved;
-use l7r_shared::layout;
-use l7r_shared::py_text::{fmt_g, py_float_text, repr, strip};
-use l7r_shared::pyjson::{dumps, py_str};
-use l7r_shared::speckit::{py_name, py_path, splitlines};
+use l7r_records::checks::resolved;
+use l7r_records::speckit::{py_name, py_path, splitlines};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply};
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Python's `$` also matches before a final newline, so `\n?\z` stands for it; `\d` read as ASCII digits (Python's would take any decimal
@@ -384,7 +384,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         err,
         "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (feature-approval-hooks.sh); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
         l7r_gate_core::record::bundle::today(),
-        l7r_shared::guards::feature_approval_hooks::overflow::FORM
+        l7r_hooks::guards::feature_approval_hooks::overflow::FORM
     );
     let _ = writeln!(err, "export SPECIFY_FEATURE={name}");
     let _ = writeln!(err, "export SPECIFY_FEATURE_DIRECTORY=specs/{name}");

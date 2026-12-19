@@ -7,7 +7,7 @@
       "value": 90,
       "date": "2026-09-30",
       "measurement": null,
-      "at": "rust/guard/shared/src/wait.rs:WAIT_CEILING_S#1"
+      "at": "rust/guard/shared/base/src/wait.rs:WAIT_CEILING_S#1"
     },
     {
       "name": "STALE",
@@ -26,23 +26,23 @@
   ],
   "triggers": [{"kind": "event", "case": "a live run read gone (outside why.md's stated limit), or a reader or a name read as a writer, in the span of more than 5% of the last 50 landed tasks (a bound from above: each such wait taken as a task of its own; a GUESS), a waiter on a dead producer unreported or a live one reported, or a refused pattern that could not have found its own shell"}],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks.rs adds the proof of life and the ceiling to a permitted wait and refuses a pattern that matches its own command (rust/guard/shared/src/wait.rs)"},
+    {"kind": "tool", "what": "rust/guard/src/guards/no_poll_hooks.rs adds the proof of life and the ceiling to a permitted wait and refuses a pattern that matches its own command (rust/guard/shared/base/src/wait.rs)"},
     {"kind": "tool", "what": "scripts/hooks/lib/writer-alive.sh answers whether a file's writer is alive"},
     {"kind": "tool", "what": "rust/guard/src/guards/finished_run_hooks.rs reports a waiter on a dead producer at the Stop (runs.rs)"}
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=no-poll and GUARD=finished-run count the proof-of-life, ceiling and self-match firings and the dead-producer reports since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
-    {"tests": "rust/guard/shared/src/guards/set_down_hooks/tests/idle.rs", "why": "the set-down idle check's own rulings and silences; it cites the card for its wait, and no rule of the card is what these assert"},
+    {"tests": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs", "why": "the set-down idle check's own rulings and silences; it cites the card for its wait, and no rule of the card is what these assert"},
     {"tests": "rust/guard/src/guards/finished_run_hooks/tests/runner.rs", "why": "whose run the lane runner's make is, FINISHED_RUN_REPORTED's; no rule of this card"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_sleep_inside_a_loop_is_one_and_before_it_is_not", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_loop_word_in_prose_holds_no_sleep_in_a_loop", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::the_permitted_wait_watches_a_file_and_nothing_else", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::backgrounding_is_read_as_python_reads_truth", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_literal_process_pattern_is_bracketed_and_a_make_wait_scoped", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_periodic_report_has_its_period", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::the_cron_keeps_the_period", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_loop_held_by_a_file_is_no_period", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
-    {"tests": "rust/guard/shared/src/wait/tests.rs::a_loop_whose_quote_nothing_closes_is_read_in_time", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::a_sleep_inside_a_loop_is_one_and_before_it_is_not", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::a_loop_word_in_prose_holds_no_sleep_in_a_loop", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::the_permitted_wait_watches_a_file_and_nothing_else", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::backgrounding_is_read_as_python_reads_truth", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::a_literal_process_pattern_is_bracketed_and_a_make_wait_scoped", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::a_periodic_report_has_its_period", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::the_cron_keeps_the_period", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::a_loop_held_by_a_file_is_no_period", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
+    {"tests": "rust/guard/shared/base/src/wait/tests.rs::a_loop_whose_quote_nothing_closes_is_read_in_time", "why": "the shared reader's NO_POLLING shapes (a sleep in a loop, a period, a file wait), cited there"},
     {"tests": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs::a_path_is_resolved_whether_or_not_it_exists", "why": "the finished-run guard's reading of a run (its paths, its target, its chain); FINISHED_RUN_REPORTED's, no rule of this card"},
     {"tests": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs::a_command_line_names_only_files_through_its_variables", "why": "the finished-run guard's reading of a run (its paths, its target, its chain); FINISHED_RUN_REPORTED's, no rule of this card"},
     {"tests": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs::a_text_writes_only_what_it_redirects_or_tees_into", "why": "the finished-run guard's reading of a run (its paths, its target, its chain); FINISHED_RUN_REPORTED's, no rule of this card"},

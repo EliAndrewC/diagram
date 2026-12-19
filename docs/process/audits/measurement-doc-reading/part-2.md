@@ -58,14 +58,14 @@ Part 2 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | E50 | 242-243 | message id, model, time, usage | HOLDS | spent.rs:19 | |
 | E51 | 243 | the one source of tokens and model calls | HOLDS | task_time/turns.rs:1-3 | |
 | E52 | 244 | read by turns.rs and spent.rs | HOLDS | both exist | |
-| E53 | 246 | the run log's path | HOLDS | rust/guard/shared/src/records.rs:4-27 | |
+| E53 | 246 | the run log's path | HOLDS | rust/guard/shared/records/src/records.rs:4-27 | |
 | E54 | 246-247 | elapsed seconds, scope, result, commit | CANNOT-TELL | rust/gate/crates/core/src/logs.rs:126-146 (`run_record`: target, scope, seconds, result, commit) | checked by this builder: HOLDS; no text change |
 | E55 | 247 | a bypass log | HOLDS | audit.rs:2 | |
-| E56 | 247 | the guard log's path | HOLDS | rust/guard/shared/src/log.rs:2 | |
+| E56 | 247 | the guard log's path | HOLDS | rust/guard/shared/base/src/log.rs:2 | |
 | E57 | 247-248 | block, rewrite, reminder, escape | HOLDS | log.rs:16 | |
-| E58 | 248 | the review ledger and its cost cells | HOLDS | rust/guard/shared/src/ledger.rs:1-4 | |
-| E59 | 248 | the lane's log | HOLDS | rust/guard/shared/src/lane_wake.rs:25 | |
-| E60 | 249 | the pool's log | HOLDS | rust/guard/shared/src/builder_queue.rs:94-95 | |
+| E58 | 248 | the review ledger and its cost cells | HOLDS | rust/guard/shared/records/src/ledger.rs:1-4 | |
+| E59 | 248 | the lane's log | HOLDS | rust/guard/shared/lane/src/lane_wake.rs:25 | |
+| E60 | 249 | the pool's log | HOLDS | rust/guard/shared/queue/src/builder_queue.rs:94-95 | |
 | E61 | 249 | the sampler's samples | HOLDS | sampler.rs:12 | |
 | E62 | 197 | four sources | HOLDS | docs/process/measurement.md:199-246 | |
 

@@ -11,11 +11,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::cited_url::url_id;
-use crate::shared::layout::Layout;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::cited_url::url_id;
+use l7r_base::layout::Layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -41,7 +41,7 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         None => root.to_path_buf(),
     };
     let store = store.map_or_else(|| mirror.join(".specify/source-archive"), PathBuf::from);
-    // the archive's own id (`shared::cited_url`, feature 449 T144: this guard had restated it with six entities of `html.unescape`)
+    // the archive's own id (`l7r_base::cited_url`, feature 449 T144: this guard had restated it with six entities of `html.unescape`)
     let uid = url_id(url);
     let row: Value = serde_json::from_str(
         &std::fs::read_to_string(

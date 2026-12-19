@@ -21,7 +21,7 @@
 //    [`super::filings::HELD`]'s keyed by D, so the tip is held - no batch formed again over it, said again once
 //    [`super::HOLD_WAIT_S`] has passed - until the repair reaches develop (465 T03, lane-48's f84: [`unfixed`]): a move of develop
 //    that does not carry its answer - a filing, a take-main merge - is held too, its new tip said once, never a second batch over
-//    the same code. The entry is the builders' queue's (`l7r_shared::builder_queue::repairs::alone`, f83: held under `main`, its
+//    the same code. The entry is the builders' queue's (`l7r_queue::builder_queue::repairs::alone`, f83: held under `main`, its
 //    id its task), its hand-in ONE commit on `staging` that the correctness tier carries onto develop; a red review's `attempt` is
 //    the tier review's findings log, where its units are read.
 //
@@ -31,10 +31,10 @@
 use std::path::Path;
 use std::time::SystemTime;
 
+use l7r_base::layout::log_path_in;
 use l7r_gate_land::land::branches::short;
 use l7r_gate_reviews::reviews::tier_review::{self, State};
-use l7r_shared::guards::event_log_hooks::now_stamp;
-use l7r_shared::layout::log_path_in;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::super::{
@@ -47,7 +47,7 @@ use crate::{attribute, batch, log};
 // THE HOLD AFTER A RED (465 T03, lane-48's f84): the last batch formed alone, where it ended with nothing landed and its repair
 // has not reached `d` - its id and why. Keyed to the exact tip before, so any move of develop - a plain filing, a take-main merge -
 // formed a new batch over the same unfixed code, owing another review and gate and filing a second entry for one red. Held now:
-// - while its repair entry is OPEN as the queue reads it (`l7r_shared::builder_queue::repairs::open`, the one rule: unanswered, and
+// - while its repair entry is OPEN as the queue reads it (`l7r_queue::builder_queue::repairs::open`, the one rule: unanswered, and
 //   `origin/main` lacking the snapshot);
 // - while it is ANSWERED by a hand-in whose commit `d` does not hold yet (the correctness tier has not promoted it);
 // - and, an entry no file holds, while `d` is the snapshot itself (the rule before).
@@ -77,21 +77,21 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
         let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair moves develop", b.id);
         return (snapshot == d).then_some((b.id, why));
     };
-    if l7r_shared::builder_queue::repairs::open(l.common)
+    if l7r_queue::builder_queue::repairs::open(l.common)
         .iter()
         .any(|x| x.id == r)
     {
         let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair {r} is unanswered, and no move of develop forms a batch over the same code until it is", b.id);
         return Some((b.id, why));
     }
-    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
+    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
     let answers: Vec<&Value> = pool
         .iter()
         .filter(|x| x["repair_of"] == r.as_str())
         .collect();
     let reached = answers.is_empty()
         || answers.iter().any(|x| {
-            x["event"] == l7r_shared::lane_log::MOOT
+            x["event"] == l7r_lane::lane_log::MOOT
                 || x["commit"]
                     .as_str()
                     .is_some_and(|c| super::holds(&coordinator, d, c))
@@ -164,7 +164,7 @@ fn feature(l: &Lane, tree: &Path, id: &str) -> String {
         .iter()
         .filter_map(|c| c.as_str().map(str::to_owned))
         .collect();
-    let pool = log::lines_of(&l.common.join(l7r_shared::names::POOL_LOG));
+    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
     let named = pool
         .iter()
         .filter(|x| x["event"] == "done" && x["repair_of"].is_string())
@@ -327,7 +327,7 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
         short(d)
     );
     // 468 T129: develop's own commits landed owe the session nothing
-    let info = l7r_shared::lane_wake::INFO;
+    let info = l7r_lane::lane_wake::INFO;
     l.append("owed", &json!({"batch": id, "line": line, info: true}))
 }
 
@@ -352,7 +352,7 @@ fn repair(
     let entry = crate::repairs::Entry {
         feature: feature(l, tree, id),
         tasks: Vec::new(),
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: id.to_owned(),
         why: why.to_owned(),

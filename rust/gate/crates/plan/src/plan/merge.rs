@@ -30,7 +30,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_shared::plan_text::leading_tasks;
+use l7r_base::plan_text::leading_tasks;
 use serde_json::{Map, Value};
 
 use super::pretty;

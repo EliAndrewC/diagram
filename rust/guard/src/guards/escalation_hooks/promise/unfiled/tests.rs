@@ -8,9 +8,9 @@ use serde_json::{json, Value};
 
 use crate::guards::escalation_hooks::judge;
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_pool::{self, Tree, COORDINATOR};
-use crate::shared::checks::git_stdout;
-use crate::shared::session::Session;
+use l7r_base::builder_pool::{self, Tree, COORDINATOR};
+use l7r_base::session::Session;
+use l7r_records::checks::git_stdout;
 
 const TASKS: &str = "specs/494-x/tasks.md";
 const SWITCHES: &str = "docs/settings/switches.json";
@@ -32,9 +32,9 @@ fn write(d: &Path, rel: &str, text: &str) {
 }
 
 // The checkout's coordinator's tree, detached at `staging`'s tip, with `hand-in-base` at `base`.
-fn world(tag: &str, base: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
+fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
@@ -166,10 +166,10 @@ fn a_running_filing_passes() {
     // another process's filing holds the tree's commit lock
     let own = git_stdout(&d, &["rev-parse", "--absolute-git-dir"]);
     let lock = Path::new(&own).join("l7r-clone-commit.lock");
-    let held = crate::shared::tool::flock_within(&lock, 5.0);
+    let held = l7r_base::tool::flock_within(&lock, 5.0);
     let held = held.unwrap().unwrap();
     assert_eq!(idle(&d), "");
-    assert!(crate::shared::tool::flock(&held, "-u"));
+    assert!(l7r_base::tool::flock(&held, "-u"));
     assert!(!idle(&d).is_empty());
 }
 

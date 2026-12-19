@@ -117,7 +117,7 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
     assert_eq!(w.lane().len(), before);
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     // the fix-up builder's brief names all three
-    let offered = l7r_shared::builder_queue::repairs::open(&w.common);
+    let offered = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(offered.len(), 1);
     assert_eq!(
         offered[0].units,
@@ -167,9 +167,7 @@ fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding
     assert!(killed.is_err());
     // the record's lock, dropped by the unwinding, free once no child another test's thread forked still holds its file
     let lock = w.common.join("l7r-lane/carrying/lane-1.lock");
-    assert!(l7r_shared::tool::flock_within(&lock, 10.0)
-        .unwrap()
-        .is_some());
+    assert!(l7r_base::tool::flock_within(&lock, 10.0).unwrap().is_some());
     assert_eq!(step(&l), Ok(false));
     let lines = w.lane();
     assert_eq!(lines.last().unwrap()["appended"], json!(["review f1 edge"]));

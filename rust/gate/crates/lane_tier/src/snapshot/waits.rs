@@ -23,7 +23,7 @@
 use std::path::Path;
 
 use l7r_gate_land::land::branches::STAGING;
-use l7r_shared::lane_log::{ejected, mooted, names, HandIn};
+use l7r_lane::lane_log::{ejected, mooted, names, HandIn};
 use serde_json::{json, Value};
 
 use super::chain;

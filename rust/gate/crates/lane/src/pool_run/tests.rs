@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use l7r_shared::pool_hold::run::set as set_list;
-use l7r_shared::tempdir::TempDir;
-use l7r_shared::tiers::{set, By, RUN_DISPATCH};
+use l7r_base::tempdir::TempDir;
+use l7r_lane::pool_hold::run::set as set_list;
+use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 
 const BY: By = By {
     why: "the trial of 477 T416",
@@ -22,7 +22,7 @@ fn run_list(common: &Path, names: &[&str], utc: &str) {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
-    use l7r_shared::tiers::HAND_IN_BASE;
+    use l7r_lane::tiers::HAND_IN_BASE;
     let t = l7r_gate_core::ci::fixtures::repo("t420-pool-run");
     let common = t.path().join(".git");
     let exe = t.path().join("fake-l7r-gate");
@@ -50,7 +50,7 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     assert!(crate::locks::holder(&common).is_none());
     set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
     // no run list standing (CLEAR=1): nothing to take
-    l7r_shared::pool_hold::run::clear(&common).unwrap();
+    l7r_lane::pool_hold::run::clear(&common).unwrap();
     assert_eq!(ask("pool-run", ok()), ok());
     assert!(crate::locks::holder(&common).is_none());
     // the list set: the runner started, its line after the verb's

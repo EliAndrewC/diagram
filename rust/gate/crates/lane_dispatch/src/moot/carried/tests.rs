@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-use l7r_shared::builder_queue::repairs::open;
-use l7r_shared::lane_log::{lines_of, mooted};
-use l7r_shared::tempdir::TempDir;
+use l7r_lane::lane_log::{lines_of, mooted};
+use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 use super::moot_by;
@@ -76,7 +76,7 @@ fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_shared::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
     }
 
     fn add(&self, rel: &str, l: &Value) {
@@ -202,7 +202,7 @@ fn a_hand_in_on_neither_base_is_refused() {
 fn an_unwritable_log_writes_nothing_and_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-by-unwritable", "2026-12-08T06:51:59Z", false);
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot_by(&w.common, Some("r359"), Some(REASON), &w.by, NOW);
     assert_eq!(r.code, 1);

@@ -21,7 +21,8 @@
 
 use std::path::Path;
 
-use l7r_shared::{builder_pool, checks};
+use l7r_base::builder_pool;
+use l7r_records::checks;
 
 use super::Landing;
 

@@ -8,7 +8,7 @@
 //
 // "THE CLONE" HERE IS THE GIT COMMON DIRECTORY, in both layouts (463 T068): the clone's `.git` today, `/diagram/.git` in the
 // develop branch layout, the one directory every tree shares, asked from any of them - the lane's home (`l7r-lane/` under it). No
-// parent is taken, so nothing here names a tree; a caller wanting one asks `l7r_shared::layout` with it. Git is asked, not the
+// parent is taken, so nothing here names a tree; a caller wanting one asks `l7r_base::layout` with it. Git is asked, not the
 // resolver's file read (`layout::common_dir`): the same answer, and git's own refusal words are what [`read`] tells no clone by.
 
 use std::fmt::Write as _;

@@ -18,13 +18,13 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::protocol::Reply;
-use crate::shared::escape::enough;
-use crate::shared::listed;
-use crate::shared::state::field;
-use crate::shared::tool::ask;
+use l7r_base::escape::enough;
+use l7r_base::listed;
+use l7r_base::state::field;
+use l7r_base::tool::ask;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUNDLE: LazyLock<Regex> =
@@ -37,7 +37,7 @@ const DROPPED: &str = "dropped-dispatches.jsonl";
 // T020; a worktree's `.git` is a file - the coordinator's tree in the develop branch layout - so it is never `<root>/.git` there),
 // and `<root>/.git` where no `.git` stands at or above it, as `git rev-parse --git-common-dir` answered before.
 fn gitdir(root: &Path) -> PathBuf {
-    crate::shared::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
+    l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
 
 fn key_of(input: &Value) -> String {
@@ -54,7 +54,7 @@ fn key_of(input: &Value) -> String {
 // read.
 fn rows_of(transcript: &Path) -> (Vec<Value>, u64) {
     let mut rows = Vec::new();
-    let read = crate::shared::transcript::backward::lines(transcript, &mut |raw| {
+    let read = l7r_base::transcript::backward::lines(transcript, &mut |raw| {
         let line = String::from_utf8_lossy(raw);
         let may = ["turn_duration", "\"Agent\"", "is_error"]
             .iter()

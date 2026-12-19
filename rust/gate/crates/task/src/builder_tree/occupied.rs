@@ -12,8 +12,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::{holds, log_line, refused, Env, Pool};
@@ -87,7 +87,7 @@ fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
 // no transcript is found or it cannot be read.
 fn briefs(env: &Env) -> Vec<String> {
     transcript(&env.config, &env.session)
-        .and_then(|t| l7r_shared::guards::set_down_hooks::running_briefs(&t).ok())
+        .and_then(|t| l7r_queue::guards::set_down_hooks::running_briefs(&t).ok())
         .unwrap_or_default()
 }
 
@@ -161,7 +161,7 @@ pub(super) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
         if work.is_empty() {
             continue;
         }
-        if !l7r_shared::escape::enough(&env.release_ok) {
+        if !l7r_base::escape::enough(&env.release_ok) {
             return refused(format!(
                 "builder-tree: refused - {} is held by {} and its builder reads as at work there: {work}. Freed now, its hand-in is refused (it holds no pool tree) and the next handout may take a tree in use (486 T17, 2026-12-15). Wait for its report; only where it is gone: make builder-tree-release T={} F={} RELEASE_OK=\"<why, two words or more>\"\n",
                 t.tree.display(),

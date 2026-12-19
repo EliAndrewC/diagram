@@ -1,10 +1,11 @@
 // The lane's two branches (feature 461 T132, plan D16): `staging` and `develop` are refs of the clone that only the tools move -
 // forward, by `git update-ref <ref> <new> <old>` inside `l7r-gate` - and that no tree ever checks out. A HAND command, typed in a
 // Bash tool call, that writes, deletes, renames, pushes or checks out either is refused here. Read per simple command
-// (`shared::tree::commands`: a quoted string or a heredoc's line is none), so a mention - `git log staging`, a commit message
+// (`l7r_records::tree::commands`: a quoted string or a heredoc's line is none), so a mention - `git log staging`, a commit message
 // naming `git branch -D develop` - is no invocation. The tools' own `git update-ref` runs inside `l7r-gate`, never through this hook.
 
-use crate::shared::{spelled, tree};
+use l7r_base::spelled;
+use l7r_records::tree;
 
 // What a refused command does to one of the two branches.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]

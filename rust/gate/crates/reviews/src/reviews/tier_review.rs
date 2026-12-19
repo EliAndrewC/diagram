@@ -1,5 +1,5 @@
 // THE TIER REVIEW'S FINDINGS LOG (feature 464 T06; FR-012 as amended 2026-11-28, late evening): at the tier `review-tier` names
-// (`l7r_shared::tiers::ReviewTier`, develop-to-main to start) ONE plan-review dispatch reads the `Decisions:` lists and the code of
+// (`l7r_lane::tiers::ReviewTier`, develop-to-main to start) ONE plan-review dispatch reads the `Decisions:` lists and the code of
 // every change the tier lands (the lane crate's `review` writes its bundle), and its reply is recorded here, in
 // `l7r-lane/findings.jsonl` of the git common directory, one JSON line a transition:
 //
@@ -186,7 +186,7 @@ impl State {
 // The log under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
-    common.join(l7r_shared::names::LANE_DIR).join(FILE)
+    common.join(l7r_base::names::LANE_DIR).join(FILE)
 }
 
 // Every line of the log; a line that does not parse is passed over, and the mark of a carry whose record ended before it did is
@@ -721,7 +721,7 @@ pub fn state(log: &[Value], batch: &str) -> State {
 // `lane batch lane-110 (tier-review-red)`, a row naming no change - the lane-41 stop again, for a held change (2026-12-02).
 #[must_use]
 pub fn standing(common: &Path, batch: &str) -> State {
-    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(common));
+    let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(common));
     let mut out = ejected_from(&lane, batch);
     out.extend(held_from(&lane, batch));
     state_less(&read(common), batch, &out)

@@ -37,11 +37,11 @@ use serde_json::Value;
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
 use super::{CODE, FENCE, FILTER, QUOTED};
 use crate::protocol::{Answer, Event};
-use crate::shared::escape::enough;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::sha1;
-use crate::shared::state::field;
+use l7r_base::escape::enough;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::sha1;
+use l7r_base::state::field;
 
 // The rest of a clause: anything up to a `.`, `!`, `?`, `;` or `:` that ends it (one before a blank or the line's end, so `report.md`
 // ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` (2026-11-26 16:02Z) names what is added, no trigger.

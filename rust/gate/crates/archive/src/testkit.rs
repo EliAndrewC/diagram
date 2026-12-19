@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 use crate::fetch::{Client, Fetched};
 use crate::store::Archive;
@@ -72,13 +72,13 @@ fn tree_of(m: &Path, tree: &Path) {
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join("commondir"), "../..\n").unwrap();
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: tree.to_path_buf(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
 }
 
 // Every file under `from` copied to the same place under `to`: a new repository's loose objects, each written once.

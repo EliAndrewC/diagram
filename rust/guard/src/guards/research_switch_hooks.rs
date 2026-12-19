@@ -1,7 +1,7 @@
 // PROCESS: `RESEARCH_WAITS_ON_SWITCH`
 // `research-switch-hooks` (feature 451 T244, the GM 2026-11-25: "I would like to essentially defer all of it until at least tomorrow
 // ... will our current procedures end up inadvertently kicking off a bunch of research tasks"): WHILE THE RESEARCH SWITCH IS `deferred`
-// (`docs/settings/switches.json`, read by `shared::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a
+// (`docs/settings/switches.json`, read by `l7r_lane::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a
 // `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session` invocation are refused, naming
 // the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While `open` the guard is silent.
 // The record MISSING from a tree of this project (477 T179) refuses the same starts, naming the file: whether the GM deferred
@@ -11,13 +11,13 @@
 use std::path::Path;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{self, escape_or_refuse, Escape};
-use crate::shared::layout::{Layout, Shape};
-use crate::shared::log;
-use crate::shared::make::targets;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::switches::{research, Research};
+use l7r_base::escape::{self, escape_or_refuse, Escape};
+use l7r_base::layout::{Layout, Shape};
+use l7r_base::log;
+use l7r_base::make::targets;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::switches::{research, Research};
 
 // The guard.
 pub const GUARD: Guard = Guard {

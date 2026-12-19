@@ -4,11 +4,11 @@
 use std::path::{Path, PathBuf};
 
 use crate::guards::escalation_hooks::owed::{cli, list};
-use crate::shared::state::field;
+use l7r_base::state::field;
 
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-owed-filing-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-owed-filing-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
@@ -105,8 +105,8 @@ fn what_truly_waits_is_owed() {
         let (said, code) = owe(&d, what, "", "2026-12-20", "");
         assert_eq!(code, 0, "{what}: {said}");
     }
-    crate::shared::env::set("L7R_WAIT_FOR_POLL_S", "1");
-    crate::shared::env::set("L7R_WAIT_FOR_CEILING_S", "1");
+    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
+    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
     let tick = "make tick F=490 T=T53";
     let (said, code) = owe(&d, tick, "", "landed:490 T51", "");
     assert_eq!(code, 1, "{said}");

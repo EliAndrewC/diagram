@@ -9,7 +9,7 @@
 //    the merges that took main among them). A hand-in that arrives during the run is not in S; it is in the next snapshot.
 // 3. The tree brought to S, and `check-tier-checks` run there, each `make --no-print-directory check-tier <target>`, every
 //    target's output in the attempt's ONE file (`l7r-lane/attempts/check-<n>.log`, never overwritten): the goal `check-tier`
-//    first, so the checks' own Phase lines carry `make=check-tier` (`l7r_shared::make::outermost_goal` reads a run's first
+//    first, so the checks' own Phase lines carry `make=check-tier` (`l7r_base::make::outermost_goal` reads a run's first
 //    goal), which T141 books as a category of its own; the goal itself does nothing. Every target runs, a red one too, so the
 //    `run` line names each red target.
 // 4. GREEN: `develop` moved to S by the swap (`branches::advance`, forward only: S holds `develop`, because nothing else writes
@@ -59,7 +59,7 @@ use std::time::SystemTime;
 use l7r_gate_land::land::branches::{self, DEVELOP, STAGING};
 use l7r_gate_land::land::fast_track::{promote, Unmoved};
 use l7r_gate_land::land::take_main::{take_main, Took};
-use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use crate::log;
@@ -361,7 +361,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
             branches::short(s),
             taken.join("; "),
             branches::short(d),
-            l7r_shared::layout::Layout::from_common(t.common)
+            l7r_base::layout::Layout::from_common(t.common)
                 .coordinator()
                 .display()
         );
@@ -501,7 +501,7 @@ pub fn command(tree: &Path, target: &str) -> std::process::Command {
 // "The clone" is the layout resolver's switch home (463 T068): today's clone, the coordinator's tree in the develop branch layout,
 // the tree whose `docs/settings/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
 pub fn tools(common: &Path) {
-    let clone = &l7r_shared::layout::Layout::from_common(common).switch_home();
+    let clone = &l7r_base::layout::Layout::from_common(common).switch_home();
     let null = std::process::Stdio::null;
     let _ = std::process::Command::new("bash")
         .arg(clone.join("scripts/hooks/lib/tool-source.sh"))
@@ -530,7 +530,7 @@ fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
     // the coordinator's tree (463 T068), as the lane runner's `coordinator_tree` asks the pool from (T050); the pool reads its common
     // directory from either
-    let clone = &l7r_shared::layout::Layout::from_common(common).coordinator();
+    let clone = &l7r_base::layout::Layout::from_common(common).coordinator();
     let mut args = vec!["check".to_owned()];
     if !commit.is_empty() {
         args.push(commit.to_owned());

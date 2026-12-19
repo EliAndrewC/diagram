@@ -138,7 +138,7 @@ fn world(
     base: &str,
     tip: &str,
     fix: &str,
-) -> (l7r_shared::tempdir::TempDir, String, String) {
+) -> (l7r_base::tempdir::TempDir, String, String) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     commit(p, "g.txt", "g\n");

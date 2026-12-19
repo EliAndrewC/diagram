@@ -323,7 +323,7 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let goes = std::thread::spawn(move || {
         // `poll::until`: every line covered whatever the timing (477 T679)
         let twenty = Duration::from_millis(20);
-        let _ = l7r_shared::poll::until(twenty * 1_000, twenty, || running(&cmdline) >= 2);
+        let _ = l7r_base::poll::until(twenty * 1_000, twenty, || running(&cmdline) >= 2);
         drop(w);
     });
     let reply = entry(

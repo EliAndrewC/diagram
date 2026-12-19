@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 
 use super::{commits, feature_of, judge, strays, Commit, GUARD};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
 
 fn git(dir: &str, args: &[&str]) {
     let all: Vec<&str> = [
@@ -28,9 +28,9 @@ fn git(dir: &str, args: &[&str]) {
 }
 
 // A clone with two features' specs and a code file, committed clean.
-fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
+fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
     for dir in [
         "specs/467-guard-hook-correctness",
         "specs/470-other",

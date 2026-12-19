@@ -5,7 +5,7 @@
 // then restored onto staging by hand (66103ae43e, on main by 08ad203da2); `make tick` refused their tasks "ejected by the lane ...
 // ticked only by its repair's hand-in landing", and no hand-in had anything to bring.
 //
-// WHAT IT WRITES: one `moot` line of the pool's log (`l7r_shared::lane_log::MOOT`) - `repair_of` the entry, `moot` the reason, the
+// WHAT IT WRITES: one `moot` line of the pool's log (`l7r_lane::lane_log::MOOT`) - `repair_of` the entry, `moot` the reason, the
 // changes and the evidence each was found on main by. The queue's reader (`builder_queue::repairs::open`) reads it as rule 2's
 // answer, every kind alike, so `make builder-next`, `make queue` and `make lane` stop offering it; the tick's ejected refusal and the
 // queue's ejected tasks (`lane_log::mooted`) pass its tasks. A `moot` line and not a `done` line, a DECISION: a `done` line is read
@@ -66,7 +66,7 @@ use std::process::{Command, Stdio};
 use l7r_gate_core::Reply;
 use l7r_gate_land::land::eject_revert::of_record;
 use l7r_gate_land::land::{ended_fixup, folded};
-use l7r_shared::builder_queue::repairs::{self, staged, Repair};
+use l7r_queue::builder_queue::repairs::{self, staged, Repair};
 use serde_json::{json, Value};
 
 // Where the repository last fetched main.
@@ -411,9 +411,9 @@ fn main_evidence(
     found: &mut Vec<Value>,
     missing: &mut Vec<String>,
 ) {
-    let lane = l7r_shared::lane_log::lines_of(
-        &dir.join(l7r_shared::names::LANE_DIR)
-            .join(l7r_shared::names::LANE_LOG),
+    let lane = l7r_lane::lane_log::lines_of(
+        &dir.join(l7r_base::names::LANE_DIR)
+            .join(l7r_base::names::LANE_LOG),
     );
     if lane
         .iter()
@@ -455,9 +455,9 @@ fn main_evidence(
 // The evidence a `why` `develop` entry `r`, filed at `filed`, is answered (477 T135, the module's doc): a green full correctness run
 // after the filing of a snapshot holding the red snapshot its batch names (the lane's `run` line of that id), else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
-    let lane = l7r_shared::lane_log::lines_of(
-        &dir.join(l7r_shared::names::LANE_DIR)
-            .join(l7r_shared::names::LANE_LOG),
+    let lane = l7r_lane::lane_log::lines_of(
+        &dir.join(l7r_base::names::LANE_DIR)
+            .join(l7r_base::names::LANE_LOG),
     );
     let Some(red) = lane
         .iter()
@@ -547,7 +547,7 @@ fn where_found(found: &[Value]) -> String {
 
 // One line appended to the pool's log under `common`: the error's words where it cannot be written.
 fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
-    let file = common.join(l7r_shared::names::POOL_LOG);
+    let file = common.join(l7r_base::names::POOL_LOG);
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -564,7 +564,7 @@ fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
 fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &str) -> Reply {
     let id = entry["repair"].as_str().unwrap_or_default();
     let pool = crate::log::pool(common);
-    if l7r_shared::lane_log::mooted(&pool, id).is_some() {
+    if l7r_lane::lane_log::mooted(&pool, id).is_some() {
         return refuse(
             format!("repair-moot: {id} is not open (answered moot already) - nothing to close\n"),
             1,
@@ -581,7 +581,7 @@ fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &st
         .iter()
         .flat_map(|c| folded::park(common, c, batch))
         .collect();
-    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": tasks.join(","), "batch": batch, "changes": commits, "parked": parked});
+    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": tasks.join(","), "batch": batch, "changes": commits, "parked": parked});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),
@@ -631,7 +631,7 @@ pub struct Closed {
 #[must_use]
 pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     // a done ref or a task branch (463 T156) keeps a commit standing; a read that failed none, as before
-    let standing = l7r_shared::task_refs::commits(common).unwrap_or_default();
+    let standing = l7r_lane::task_refs::commits(common).unwrap_or_default();
     if standing.is_empty() {
         return Vec::new();
     }
@@ -642,7 +642,7 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
         let commits = ended_fixup::commits(common, &id);
         if entry["kind"] != repairs::FIXUP
             || !commits.iter().any(|c| standing.contains(c))
-            || l7r_shared::lane_log::mooted(&pool, &id).is_some()
+            || l7r_lane::lane_log::mooted(&pool, &id).is_some()
         {
             continue;
         }
@@ -691,7 +691,7 @@ fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
 pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let id = id.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if id.is_empty() || !l7r_shared::escape::enough(reason) {
+    if id.is_empty() || !l7r_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(entry) = crate::repairs::read(common)
@@ -738,7 +738,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         }
     };
     let tasks = handed(common, &r);
-    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": found, "handed": tasks});
+    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": found, "handed": tasks});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),
@@ -768,10 +768,10 @@ const USAGE_C: &str = "repair-moot: make repair-moot C=<the ejected change's sha
 #[must_use]
 pub fn change_mooted(pool: &[Value], x: &str) -> bool {
     pool.iter().any(|l| {
-        l["event"] == l7r_shared::lane_log::MOOT
+        l["event"] == l7r_lane::lane_log::MOOT
             && l[CHANGE_OF]
                 .as_str()
-                .is_some_and(|c| l7r_shared::lane_log::names(x, c))
+                .is_some_and(|c| l7r_lane::lane_log::names(x, c))
             && l["moot"].as_str().is_some_and(|m| !m.trim().is_empty())
     })
 }
@@ -790,7 +790,7 @@ pub fn change_mooted(pool: &[Value], x: &str) -> bool {
 pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if change.is_empty() || !l7r_shared::escape::enough(reason) {
+    if change.is_empty() || !l7r_base::escape::enough(reason) {
         return refuse(USAGE_C.to_owned(), 2);
     }
     let spec = format!("{change}^{{commit}}");
@@ -801,12 +801,12 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
         );
     };
     let full = full.trim().to_owned();
-    let lane_lines = l7r_shared::lane_log::lines_of(
+    let lane_lines = l7r_lane::lane_log::lines_of(
         &common
-            .join(l7r_shared::names::LANE_DIR)
-            .join(l7r_shared::names::LANE_LOG),
+            .join(l7r_base::names::LANE_DIR)
+            .join(l7r_base::names::LANE_LOG),
     );
-    if !l7r_shared::lane_log::ejected(&full, &lane_lines) {
+    if !l7r_lane::lane_log::ejected(&full, &lane_lines) {
         return refuse(
             format!(
                 "repair-moot: {} is not ejected by the lane - nothing waits on it\n",
@@ -832,12 +832,12 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
             l["event"] == "eject"
                 && l["change"]
                     .as_str()
-                    .is_some_and(|c| l7r_shared::lane_log::names(&full, c))
+                    .is_some_and(|c| l7r_lane::lane_log::names(&full, c))
         })
         .and_then(|l| l["repair"].as_str())
         .unwrap_or_default()
         .to_owned();
-    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, CHANGE_OF: full, "moot": reason, "repair": repair});
+    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, CHANGE_OF: full, "moot": reason, "repair": repair});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),

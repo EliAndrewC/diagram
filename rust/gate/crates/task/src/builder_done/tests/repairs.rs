@@ -92,7 +92,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
         .unwrap();
     assert!(last.contains("\"repair_of\":\"r1\""), "{last}");
     assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
-    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
     assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
 }
 
@@ -210,7 +210,7 @@ fn a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit() {
         git(&root, &["show", "--name-only", "--format=", &a]),
         "scripts/m.py\nscripts/n.py"
     );
-    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
 // Found by 461 T96: a COLD handout - no pool tree free, a new one made - builds on its tasks' done commits as a warm one does;
@@ -335,7 +335,7 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     let fixed = done(&root, &e, "T01", "9001 T01: integrated", "");
     assert_eq!(fixed.code, 0, "{}", fixed.stderr);
     assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
-    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
 // 461 T193: a hand-in before the rest is applied is refused, nothing done - its done would supersede the rest's ref and drop its
@@ -456,7 +456,7 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     );
     assert_eq!(t01, t02);
     assert!(t01 != one && t01 != two);
-    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
     // the next handout of the tree clears the file: a stale one would name another repair's changes
     builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
     assert!(!rest.exists());

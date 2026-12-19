@@ -27,7 +27,7 @@ const STAMPED: &str = "#!/bin/sh\n\
 const OWN: &str = r#"{"commit": "aaaaaaaaaaaa1111", "dirty": {}}"#;
 
 pub(super) struct World {
-    _dir: l7r_shared::tempdir::TempDir,
+    _dir: l7r_base::tempdir::TempDir,
     pub(super) common: PathBuf,
     pub(super) land: PathBuf,
 }
@@ -65,13 +65,13 @@ pub(super) fn world(tag: &str) -> World {
         ],
     );
     let common = clone.join(".git");
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
         since: "2026-11-29T00:00:00Z".to_owned(),
     };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     let head = git(&land, &["rev-parse", "HEAD"]);
     std::fs::write(
         common.join("tool.build.json"),
@@ -204,15 +204,15 @@ fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
     assert!(outrun(&w.common, Some(Path::new("/nowhere")), Some(OWN), &mut seen).is_none());
     assert_eq!(seen, None);
     // a hold standing: not asked, and asked again once it is lifted
-    let standing = l7r_shared::lane_hold::Hold {
+    let standing = l7r_lane::lane_hold::Hold {
         utc: "2026-11-29T05:00:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the tree c".to_owned(),
         wind_down: false,
     };
-    l7r_shared::lane_hold::write(&w.common, &standing).unwrap();
+    l7r_lane::lane_hold::write(&w.common, &standing).unwrap();
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
-    l7r_shared::lane_hold::remove(&w.common).unwrap();
+    l7r_lane::lane_hold::remove(&w.common).unwrap();
     // the tree held by a batch: put off
     let batch = crate::tree_lock::take(&w.common, "a batch")
         .unwrap()

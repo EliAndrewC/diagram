@@ -1,5 +1,5 @@
 // A split plan's OPENING both sides changed, merged by its rolled lines (477 T427): the parts list a roll-over writes (`- `plan/<nn>-...`
-// `, `l7r_shared::speckit::archive::plan_parts`) and the archive markers a tick writes (`<!-- plan-archive: ... -->`) are each a
+// `, `l7r_records::speckit::archive::plan_parts`) and the archive markers a tick writes (`<!-- plan-archive: ... -->`) are each a
 // set - a line either side added kept, a line either side removed (the other leaving it) dropped - while every other line of the
 // opening is judged whole as [`super::chosen`] judges it: one side's change, or both the same.
 //

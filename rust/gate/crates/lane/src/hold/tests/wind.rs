@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::repo;
-use l7r_shared::lane_hold;
+use l7r_lane::lane_hold;
 use serde_json::json;
 
 use super::super::{hold, now, status_line};

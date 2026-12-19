@@ -1,16 +1,16 @@
 // The source archive, as the record build sees it (`record/archive.py`, feature 309; ported by feature 449 T144). The GM, 2026-10-02:
 // download a copy of every source the record cites into the PRIVATE `EliAndrewC/diagram-research`. WHAT IS CITED is derived, never listed:
 // every URL in a registry entry, its comments included, and every URL a footnote links, its comments excluded. THE MANIFEST is one JSON
-// file per URL, `research/archive/<id[:2]>/<id>.json`. A cited URL's id is the guard's `shared::cited_url` (FR-003).
+// file per URL, `research/archive/<id[:2]>/<id>.json`. A cited URL's id is the guard's `l7r_base::cited_url` (FR-003).
 
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-pub use l7r_shared::cited_url::{clean, url_id};
-use l7r_shared::html_text::escape;
-use l7r_shared::py_text::is_space;
-use l7r_shared::pyjson::{py_str, truthy};
+pub use l7r_base::cited_url::{clean, url_id};
+use l7r_base::html_text::escape;
+use l7r_base::py_text::is_space;
+use l7r_base::pyjson::{py_str, truthy};
 use serde_json::{Map, Value};
 
 use crate::record::questions::QUESTIONS;
@@ -196,7 +196,7 @@ fn iso_day(text: &str) -> Result<i64> {
             "ValueError",
             format!(
                 "Invalid isoformat string: {}",
-                l7r_shared::py_text::repr(text)
+                l7r_base::py_text::repr(text)
             ),
         )
     };

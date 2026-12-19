@@ -17,7 +17,7 @@ fn world(tag: &str) -> World {
 
 // A line appended to the pool's log.
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -64,7 +64,7 @@ fn a_snapshot_ejecting_two_unrelated_changes_files_one_repair_whose_brief_names_
     assert_eq!(filed.len(), 1, "{filed:?}");
     assert_eq!(filed[0]["repair"], r);
     // ONE builder: the entry offered once, its brief naming both tasks
-    let open = l7r_shared::builder_queue::repairs::open(&w.common);
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(open[0].tasks, ["T02", "T03"]);
     assert_eq!(open[0].changes, [one.clone(), two.clone()]);
@@ -81,11 +81,11 @@ fn a_snapshot_ejecting_two_unrelated_changes_files_one_repair_whose_brief_names_
     assert!(said.contains(&format!("joined repair {r}")), "{said}");
     // TWO HAND-INS: the first answers T02 alone, the entry open for T03; the second closes it
     repaired(&w, r, "T02");
-    let open = l7r_shared::builder_queue::repairs::open(&w.common);
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(open[0].tasks, ["T03"]);
     repaired(&w, r, "T03");
-    assert!(l7r_shared::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
     // a later ejection, the repair closed: a new repair opens
     let three = hand_in_as(&w, "T04", "bad.txt");
     assert!(step_by(&w, &m, &mut None));

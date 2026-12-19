@@ -10,8 +10,8 @@
 
 use std::path::Path;
 
-use crate::shared::guards::house_style_hooks::british_outside_quotes;
-use crate::shared::tool::ask_git_private;
+use l7r_base::tool::ask_git_private;
+use l7r_hooks::guards::house_style_hooks::british_outside_quotes;
 
 use super::{pathspecs, short_flag, Commit};
 

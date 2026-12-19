@@ -8,7 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 const SCRIPTS: [&str; 2] = [
     ".specify/scripts/bash/common.sh",

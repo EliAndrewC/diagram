@@ -68,8 +68,8 @@ pub(super) fn ended(tmp: &Path) -> Vec<String> {
         .filter(|p| first.contains(p))
         .collect();
     for (pid, _) in &left {
-        // one process the run's own tests started, through `l7r_shared::signal`: never pid 0 or 1 (468 T190)
-        l7r_shared::signal::send(l7r_shared::signal::Target::Process(*pid), SIGKILL);
+        // one process the run's own tests started, through `l7r_base::signal`: never pid 0 or 1 (468 T190)
+        l7r_base::signal::send(l7r_base::signal::Target::Process(*pid), SIGKILL);
     }
     left.into_iter().map(|p| p.1).collect()
 }

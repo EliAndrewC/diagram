@@ -32,7 +32,7 @@ const ENDS: [&str; 2] = [crate::lines::BESIDE, "run"];
 
 // Batch `b`'s early fix-up whose gate has ended with no builder briefed (the module's doc): its `fixup` line and repair.
 fn unbriefed<'a>(l: &Lane, b: &'a Batch) -> Option<(&'a Value, &'a str)> {
-    if !l7r_shared::tiers::runner_dispatches(l.common) {
+    if !l7r_lane::tiers::runner_dispatches(l.common) {
         return None;
     }
     let line = asked(&b.lines, &b.id).filter(|x| x[EARLY] == true)?;

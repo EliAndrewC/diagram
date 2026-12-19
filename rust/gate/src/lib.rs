@@ -55,7 +55,7 @@ fn diff_run(args: &[String]) -> Reply {
     l7r_gate_diffrun::cli(
         args,
         &l7r_gate_diffrun::Ctx {
-            log_dir: &l7r_shared::log::dir(),
+            log_dir: &l7r_base::log::dir(),
             session: std::env::var("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
             cwd: std::env::current_dir().unwrap_or_default(),
         },
@@ -82,9 +82,9 @@ fn linted_plan(
     let Some(dir) = words.get(1).and_then(|f| plan::resolve_feature(f, root)) else {
         return plan(words);
     };
-    // ONE READER BOTH (462 T564): the lint and the verb read through `l7r_shared::held`, so the tasks-done parts, the archive index
+    // ONE READER BOTH (462 T564): the lint and the verb read through `l7r_base::held`, so the tasks-done parts, the archive index
     // and tasks.md both read are read once a call; neither writes a file it reads
-    let (lint, done) = l7r_shared::held::held(|| {
+    let (lint, done) = l7r_base::held::held(|| {
         let lint = check(
             &[
                 "spec-lint".to_owned(),
@@ -157,8 +157,8 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     let base = land::hand_in_followed_base(args, &here());
     // a hand landing places and lifts the lane's hold itself (461 T160)
     let done = l7r_gate_lane::lane::land_held(args, &here(), &exe());
-    let serves = l7r_shared::lane_wake::serves_hand_ins(&base);
-    let staged = matches!(base, Ok(l7r_shared::builder_pool::Base::Staged));
+    let serves = l7r_lane::lane_wake::serves_hand_ins(&base);
+    let staged = matches!(base, Ok(l7r_base::builder_pool::Base::Staged));
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
     let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
     let reply = l7r_gate_lane_runner::runner::on_hand_in(args, done, serves, &here(), &exe());
@@ -181,7 +181,7 @@ fn cache_off(value: Option<&str>) -> bool {
 pub fn cli_os(args: &[std::ffi::OsString]) -> Reply {
     if let [verb, sub, rest @ ..] = args {
         if verb == "log" && sub == "guard" {
-            return logs::guard::cli(rest, &mut std::io::stdin(), &l7r_shared::log::dir());
+            return logs::guard::cli(rest, &mut std::io::stdin(), &l7r_base::log::dir());
         }
     }
     match args
@@ -233,7 +233,7 @@ fn cli_at(args: &[String], root: &Path) -> Reply {
 // The command line `args`, each subcommand run ([`cli`]'s, its task arguments already resolved).
 fn dispatch(args: &[String]) -> Reply {
     // the state rule's close check (477 T07): a feature whose only open box is the GM review reads closed only where it passes
-    l7r_shared::speckit::ask_close_check(close_owed);
+    l7r_records::speckit::ask_close_check(close_owed);
     match args.first().map(String::as_str) {
         Some("stamp") => stamp::cli(
             &args[1..],
@@ -307,7 +307,7 @@ fn dispatch(args: &[String]) -> Reply {
         Some("patch") => author::patch::cli(
             &args[1..],
             &mut std::io::stdin(),
-            &l7r_shared::tempdir::TempDir::new("gate-patch-selftest"),
+            &l7r_base::tempdir::TempDir::new("gate-patch-selftest"),
         ),
         // the page sessions' tools (feature 449 T137): the runner starts this binary again for its detached queue
         Some(verb @ ("page-session" | "brief-load" | "coord" | "research-claims")) => {
@@ -345,7 +345,7 @@ mod tests {
     // open box is the GM review and that owes its close check (here, its report) reads in progress through any subcommand.
     #[test]
     fn the_state_rule_asks_the_close_check_the_binary_hands_it() {
-        let root = l7r_shared::tempdir::TempDir::new("gate-close-owed");
+        let root = l7r_base::tempdir::TempDir::new("gate-close-owed");
         let d = root.join("specs/200-a");
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("spec.md"), "# A\n").unwrap();
@@ -383,7 +383,7 @@ mod tests {
     // there, the close doing nothing; another verb goes straight to the task crate.
     #[test]
     fn builder_next_asks_the_lane_s_close_first() {
-        let root = l7r_shared::tempdir::TempDir::new("gate-builder-next");
+        let root = l7r_base::tempdir::TempDir::new("gate-builder-next");
         let next = super::task_verb("builder-next", &[], root.path());
         let queue = super::task_verb("queue", &[], root.path());
         assert_eq!(
@@ -408,7 +408,7 @@ mod tests {
     // together; a red lint withholds the verb's dispatch prompt; another verb, or a feature that names no directory, asks no lint.
     #[test]
     fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
-        let root = l7r_shared::tempdir::TempDir::new("gate-linted-plan");
+        let root = l7r_base::tempdir::TempDir::new("gate-linted-plan");
         std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
         let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
         let asked = std::cell::RefCell::new(Vec::new());
@@ -464,24 +464,24 @@ mod tests {
     // 2026-11-28 and 2026-11-29, an `LD_PRELOAD` read counter on a copy of 451's records); the hold ends with the call.
     #[test]
     fn the_lint_and_the_plan_share_one_reader_a_call() {
-        let root = l7r_shared::tempdir::TempDir::new("gate-linted-held");
+        let root = l7r_base::tempdir::TempDir::new("gate-linted-held");
         std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
         let file = root.join("specs/200-a-feature/tasks.md");
         std::fs::write(&file, "# Tasks\n").unwrap();
         let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
         let lint = |_: &[String], _: &Path| {
-            let _ = l7r_shared::held::read(&file);
+            let _ = l7r_base::held::read(&file);
             said("", "", 0)
         };
         let plan = |_: &[String], _: &Path, _: &crate::plan::Claims| {
-            said(&l7r_shared::held::text(&file), "", 0)
+            said(&l7r_base::held::text(&file), "", 0)
         };
-        let _ = l7r_shared::held::reads();
+        let _ = l7r_base::held::reads();
         let r = super::linted_plan(&words(&["decide", "200", "T01"]), &root, &plan, &lint);
         assert_eq!((r.code, r.stdout.as_str()), (0, "# Tasks\n"));
-        assert_eq!(l7r_shared::held::reads().get(&file), Some(&1));
-        let _ = l7r_shared::held::read(&file);
-        assert_eq!(l7r_shared::held::reads().get(&file), Some(&1));
+        assert_eq!(l7r_base::held::reads().get(&file), Some(&1));
+        let _ = l7r_base::held::read(&file);
+        assert_eq!(l7r_base::held::reads().get(&file), Some(&1));
     }
 
     #[test]
@@ -566,7 +566,7 @@ mod tests {
             assert_eq!(ask(&[verb]).code, 2, "{verb}");
         }
         assert_eq!(ask(&["patch", "--selftest"]).code, 0);
-        let dir = l7r_shared::tempdir::TempDir::new("gate-cli-docs");
+        let dir = l7r_base::tempdir::TempDir::new("gate-cli-docs");
         assert_eq!(ask(&["make-docs", dir.to_str().unwrap()]).code, 2);
         assert!(super::gate_tree().is_absolute());
     }
@@ -605,7 +605,7 @@ mod tests {
 
     #[test]
     fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
-        let dir = l7r_shared::tempdir::TempDir::new("gate-cli");
+        let dir = l7r_base::tempdir::TempDir::new("gate-cli");
         std::fs::write(dir.join("a.txt"), "x\n").unwrap();
         std::fs::write(dir.join("b.py"), "y = 1\n").unwrap();
         let names = |n: &[&str]| n.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();

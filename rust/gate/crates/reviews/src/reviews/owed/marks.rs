@@ -227,7 +227,7 @@ pub(super) fn digest(m: &Marks, kind: &str) -> Option<String> {
             data.push('\n');
         }
     }
-    Some(l7r_shared::sha256::hex(data.as_bytes())[..16].to_owned())
+    Some(l7r_base::sha256::hex(data.as_bytes())[..16].to_owned())
 }
 
 #[cfg(test)]

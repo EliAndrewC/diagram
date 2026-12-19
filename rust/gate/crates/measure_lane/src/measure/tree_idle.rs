@@ -25,7 +25,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::events::re;
@@ -202,7 +202,7 @@ fn inside(spans: &[(f64, f64)], t: f64) -> bool {
     reason = "a window's epoch second, positive"
 )]
 fn civil(t: f64) -> (String, String) {
-    let (year, month, day, hour, min, sec) = l7r_shared::log::civil(t as u64);
+    let (year, month, day, hour, min, sec) = l7r_base::log::civil(t as u64);
     (
         format!("{hour:02}:{min:02}"),
         format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"),

@@ -4,8 +4,8 @@ use serde_json::json;
 
 use super::{decide, dirty, judge};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
 
 fn git(dir: &str, args: &[&str]) {
     let all: Vec<&str> = [
@@ -25,9 +25,9 @@ fn git(dir: &str, args: &[&str]) {
 }
 
 // A repository with one committed file left modified and one clean.
-fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-discard-{tag}"));
+fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-discard-{tag}"));
     std::fs::create_dir_all(d.join("sub")).unwrap();
     let at = d.to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
@@ -185,9 +185,9 @@ fn git_is_read_however_it_is_spelled() {
 
 // A repository with four worktrees under the new layout's `.worktrees/`: one with a modified file, one with only an untracked file,
 // one with only an ignored build directory, and one clean.
-fn trees(tag: &str) -> crate::shared::tempdir::Held<String> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-discard-wt-{tag}"));
+fn trees(tag: &str) -> l7r_base::tempdir::Held<String> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-discard-wt-{tag}"));
     let at = d.to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
     std::fs::write(d.join(".gitignore"), "target/\n.worktrees/\n").unwrap();

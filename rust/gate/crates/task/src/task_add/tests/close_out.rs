@@ -7,7 +7,7 @@ const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 
 
 #[test]
 fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
-    use l7r_shared::pool_hold;
+    use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-close-out");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
     landed(&root);

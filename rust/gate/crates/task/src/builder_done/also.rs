@@ -4,7 +4,7 @@
 // until T122 landed - a `SCHED_OK` each time. ALSO names each such task:
 //
 // 1. in the commit's message, a `Built here: T<n> - <what>` line ([`into_msg`]) - 451 T307's form, the one the ranking already
-//    reads off a hand-in's message (`l7r_shared::builder_queue::policy::on_main::inside`), so a hand-in on `staging`, `develop` or
+//    reads off a hand-in's message (`l7r_queue::builder_queue::policy::on_main::inside`), so a hand-in on `staging`, `develop` or
 //    `origin/main` passes the task over as handed in, owed its landing or its tick;
 // 2. a done ref of its own on the hand-in's commit and the `done` line's `also` list (`Found::kept`), so the ranking's done refs
 //    (`Reads::refs`) pass it over before its carry too, at a hand-in base off `staging`; and the lane's hand-in line names it.
@@ -12,7 +12,7 @@
 // The task's box is not ticked here: a hand-in ticks nothing, and the tick at its landing is the session's (`make tick`), as for
 // the held tasks.
 
-use l7r_shared::builder_queue::policy::on_main;
+use l7r_queue::builder_queue::policy::on_main;
 
 // What the `Built here:` line says was built.
 pub const BUILT: &str = "built in full by this hand-in (make builder-done ALSO=)";

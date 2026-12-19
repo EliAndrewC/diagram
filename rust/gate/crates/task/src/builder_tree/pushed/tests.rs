@@ -65,7 +65,7 @@ fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
     );
     let mut holders: Vec<String> = pool_of(&root)
         .iter()
-        .map(l7r_shared::builder_pool::Tree::holder)
+        .map(l7r_base::builder_pool::Tree::holder)
         .collect();
     holders.sort();
     assert_eq!(holders, ["9001 T01", "9001 T02", "9001 T03", "9001 T04"]);

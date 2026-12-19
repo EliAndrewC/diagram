@@ -35,8 +35,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::re;
-use crate::shared::builder_brief::MARKER;
-use crate::shared::escape::enough;
+use l7r_base::escape::enough;
+use l7r_lane::builder_brief::MARKER;
 
 // A sentence that names a coverage run: the word `coverage` alone, never inside a hyphenated or underscored name
 // (`check-process-coverage`, 477 T94), or a coverage step's name.

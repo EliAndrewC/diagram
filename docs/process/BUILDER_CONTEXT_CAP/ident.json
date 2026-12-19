@@ -6,7 +6,7 @@
       "value": 300000,
       "date": "2026-12-07",
       "measurement": 1,
-      "at": "rust/guard/shared/src/context.rs:CAP_TOKENS"
+      "at": "rust/guard/shared/lane/src/context.rs:CAP_TOKENS"
     },
     {
       "name": "CEILING_TOKENS",
@@ -29,7 +29,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/src/context.rs cites it at its knob constant(s)"
+      "what": "rust/guard/shared/lane/src/context.rs cites it at its knob constant(s)"
     },
     {
       "kind": "tool",

@@ -3,7 +3,7 @@
 // `review_prereq.py`), and the feature's hourly checkpoint (`checkpoint`, `checkpoint.py`), which the step-back bundle (`l7r-gate measure
 // step-back`) reads in process since feature 449 T120 removed its door (`reviews-door`). `hm_approval._state_at` is the guard's `feature_approval_hooks::at_rev`, reused.
 // The review ledger (feature 449 T83, `ask:449-T83-scope`): `ledger`, the command lines of `ledger_lint.py` and `review_cost.py` over the
-// guard's `shared::ledger`, and `ledger_passes`, `ledger_owed.py`'s port.
+// guard's `l7r_records::ledger`, and `ledger_passes`, `ledger_owed.py`'s port.
 // The GM-review queue (feature 449 T91, `ask:449-T82-claims`): `gm_review`, `scripts/gm_review.py`'s port behind `l7r-gate gm-review`, the one
 // writer of `gm-review.jsonl` and the GM's box, which the round arbiter and the claims tools call in process.
 // The reviewer's snapshot (feature 449 T132): `snapshot`, `scripts/reviews/review_snapshot.py`'s port behind `l7r-gate reviews snapshot`.
@@ -188,7 +188,7 @@ pub fn local_time(at: f64, fmt: &str) -> String {
 // The epoch seconds now, as `time.time()`.
 #[must_use]
 pub fn now() -> f64 {
-    l7r_shared::iso::now()
+    l7r_base::iso::now()
 }
 
 // `json.dumps(value, indent=1) + "\n"` written to `path`, as `Path.write_text` writes it.
@@ -197,7 +197,7 @@ pub fn now() -> f64 {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn write_json(path: &Path, value: &Value) -> std::io::Result<()> {
-    std::fs::write(path, l7r_shared::pyjson::dumps(value, Some(1), true) + "\n")
+    std::fs::write(path, l7r_base::pyjson::dumps(value, Some(1), true) + "\n")
 }
 
 // An ISO time's epoch seconds as `datetime.fromisoformat(str(t).replace("Z", "+00:00")).timestamp()` reads one, or None.

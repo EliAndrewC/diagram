@@ -7,7 +7,7 @@
 use serde_json::json;
 
 use super::super::{decide_rule, Adjuster, Deciding, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S};
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 // A row with every reading calm but the host's io full avg300, 13.6 (02:26Z's), no pool tree held.
 fn row() -> serde_json::Value {
@@ -16,15 +16,15 @@ fn row() -> serde_json::Value {
 }
 
 // The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
-fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
-    let dir = l7r_shared::tempdir::TempDir::new(name);
+fn world(name: &str, knob: Option<&str>) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+    let dir = l7r_base::tempdir::TempDir::new(name);
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     if let Some(state) = knob {
-        let home = l7r_shared::tiers::clone_of(&common);
+        let home = l7r_lane::tiers::clone_of(&common);
         std::fs::create_dir_all(home.join("docs/settings")).unwrap();
         std::fs::write(
-            home.join(l7r_shared::switches::FILE),
+            home.join(l7r_lane::switches::FILE),
             json!({"host-io-report-only": {"state": state, "why": "470 T118", "who": "E", "utc": "2026-12-05T03:00:00Z"}}).to_string(),
         )
         .unwrap();

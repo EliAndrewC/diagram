@@ -1,7 +1,7 @@
 // 486 T09: the session's plan reviews' rows written by `make file-staged` before its commit.
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::written;
@@ -28,7 +28,7 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
     );
     assert_eq!(written(&dir), "");
     let rows =
-        l7r_shared::ledger::folder::read(&dir.join(l7r_shared::ledger::folder::DIR)).unwrap();
+        l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();
     assert!(rows.contains("task T01"), "{rows}");
 }
 
@@ -37,7 +37,7 @@ fn a_write_that_cannot_run_is_said() {
     let dir = TempDir::new("file-staged-plan-rows-unread");
     git(&dir, &["init", "-q"]);
     std::fs::create_dir_all(dir.join("docs/records")).unwrap();
-    std::fs::write(dir.join(l7r_shared::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
+    std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
     let said = written(&dir);
     has(
         &said,

@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::mode_for;
 use crate::protocol::Event;
 
-fn world(tag: &str, guard: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-regate-{tag}"));
+fn world(tag: &str, guard: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-regate-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("scripts/hooks")).unwrap();
     std::fs::write(d.join("scripts/hooks/record-edit-hooks.sh"), guard).unwrap();

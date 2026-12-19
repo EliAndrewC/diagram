@@ -3,7 +3,7 @@
 // and the correctness tier is never held red in `reverts-develop` (T620's lane-554 eject c777b03d6a froze it from 16:19Z).
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP as ON_TOP;
+use l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP as ON_TOP;
 
 use super::super::super::branches::DEVELOP;
 use super::super::{eject, Ejected};

@@ -28,8 +28,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs;
-use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_lane::lane_wake::agent::{self, LOG, MOVED, PID};
+use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::{send_as, Built, CLAIMED, FIELD};
@@ -125,7 +125,7 @@ pub fn owe(
         }
         Join::Fresh => {}
     }
-    let cmd = (!repair.is_empty() && l7r_shared::tiers::runner_dispatches(common))
+    let cmd = (!repair.is_empty() && l7r_lane::tiers::runner_dispatches(common))
         .then(|| brief_of(common, &repair))
         .flatten();
     let sent = cmd.as_deref().map_or(Err(None), |c| {
@@ -225,7 +225,7 @@ pub const HANDED_IN: &str = "its hand-in is in";
 // the lane's runner (`crate::moves`) and the tier's own (`lane_runner/src/runner/check.rs`); the move lines written.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_shared::iso::parse(now) else {
+    let Some(clock) = l7r_base::iso::parse(now) else {
         return Vec::new();
     };
     let lane = log::read(common);
@@ -316,7 +316,7 @@ fn joined(common: &Path, proc: &Path, repair: &str) -> Join {
         .and_then(|p| u32::try_from(p).ok())
         .unwrap_or_default();
     let below = super::descendants(proc, pid);
-    if !l7r_shared::tiers::runner_dispatches(common) || super::handing_in(proc, &below) {
+    if !l7r_lane::tiers::runner_dispatches(common) || super::handing_in(proc, &below) {
         return Join::Rides(live);
     }
     Join::Restart(live, [vec![pid], below].concat())

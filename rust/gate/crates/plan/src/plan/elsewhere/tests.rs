@@ -15,7 +15,7 @@ fn refusal<T: std::fmt::Debug>(got: Result<T, Stop>) -> String {
 
 // The clone with its plan committed, and a worktree of it whose T05 section and a new block are a builder's.
 fn clone_and_worktree() -> (
-    l7r_shared::tempdir::TempDir,
+    l7r_base::tempdir::TempDir,
     std::path::PathBuf,
     std::path::PathBuf,
 ) {

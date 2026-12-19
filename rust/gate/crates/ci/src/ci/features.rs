@@ -1,5 +1,5 @@
 // FR-011: the gated route needs a named, complete spec-kit feature (from `ci/features.py`). Which open box holds a landing is the guard's
-// `shared::speckit::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of `speckit-todo.py` call
+// `l7r_records::speckit::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of `speckit-todo.py` call
 // it in process); a spec's fidelity verdict is the arbiter's `spec_verdict`.
 
 use std::path::Path;
@@ -86,7 +86,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let tasks = dir
         .join("tasks.md")
         .is_file()
-        .then(|| l7r_shared::speckit::tasks::open_text(&dir).ok())
+        .then(|| l7r_records::speckit::tasks::open_text(&dir).ok())
         .flatten();
     let Some(tasks) = tasks else {
         return FeatureStatus {
@@ -94,7 +94,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
             ..FeatureStatus::default()
         };
     };
-    let held = l7r_shared::speckit::holding(&dir).unwrap_or_default();
+    let held = l7r_records::speckit::holding(&dir).unwrap_or_default();
     let open_tasks = tasks
         .lines()
         .filter_map(|l| {

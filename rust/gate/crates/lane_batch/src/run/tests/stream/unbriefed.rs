@@ -12,11 +12,11 @@ use super::*;
 
 // The knob at `runner` in `w`, a brief's stand-in naming a pool tree and a `claude` that only echoes: the pool tree and the env.
 fn runner_dispatch(w: &World) -> (std::path::PathBuf, impl Fn(&str) -> Option<String>) {
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &w.clone,
-        l7r_shared::tiers::LANE_DISPATCH,
+        l7r_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_shared::tiers::By {
+        l7r_lane::tiers::By {
             why: "468 T97's test",
             who: "test",
             utc: "2026-12-03T12:00:00Z",
@@ -91,7 +91,7 @@ fn a_fix_up_owed_beside_the_review_starts_its_builder_while_that_gate_still_runs
     assert!(step(&l).is_ok());
     assert_eq!(dispatched(&w.lane(), "r1").len(), 1);
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
-    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
 }
 
 // Batch lane-1's log as a runner before 468 T206 left it: repair `r`'s early owed line moved and deferred, no builder started.

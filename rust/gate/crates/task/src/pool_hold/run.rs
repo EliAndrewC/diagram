@@ -1,5 +1,5 @@
 // `l7r-gate pool-run` - THE POOL'S RUN LIST (477 T344; the GM 2026-12-10): `make pool-run TASKS="<F> T<n>[:<depth>] ..."
-// [FOLLOW=1] [REASON=]` sets an allow-list over the guard's `l7r_shared::pool_hold::run` - the scheduling policy offers only those
+// [FOLLOW=1] [REASON=]` sets an allow-list over the guard's `l7r_lane::pool_hold::run` - the scheduling policy offers only those
 // tasks, in the order given, until every one is ticked or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make
 // pool-resume`; a bare `make pool-run` lists it. Setting it is the GM's go on what it names: the pause, if one stands, is lifted
 // (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no box at all is refused, but one
@@ -14,9 +14,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::{change_kind, Reply};
-use l7r_shared::pool_hold::{self, run::Run};
-use l7r_shared::speckit::tasks::id_key;
-use l7r_shared::tiers;
+use l7r_lane::pool_hold::{self, run::Run};
+use l7r_lane::tiers;
+use l7r_records::speckit::tasks::id_key;
 
 use crate::builder_tree::{pool, refused};
 use crate::reply;
@@ -187,8 +187,8 @@ fn sorted(
     was: Option<&Run>,
     out: &mut String,
 ) -> Result<Vec<(String, Option<u64>)>, String> {
-    use l7r_shared::builder_queue::policy::run::{mark, Mark};
-    let held: Vec<String> = l7r_shared::builder_pool::read_all(common)
+    use l7r_queue::builder_queue::policy::run::{mark, Mark};
+    let held: Vec<String> = l7r_base::builder_pool::read_all(common)
         .into_iter()
         .flat_map(|t| {
             t.tasks
@@ -207,7 +207,7 @@ fn sorted(
                 ticked.push(n.clone());
                 let (key, id) = n.split_once(' ').unwrap_or_default();
                 let open =
-                    repairs.get_or_insert_with(|| l7r_shared::builder_queue::repairs::open(common));
+                    repairs.get_or_insert_with(|| l7r_queue::builder_queue::repairs::open(common));
                 for r in open
                     .iter()
                     .filter(|r| r.key == key && r.tasks.iter().any(|t| t == id))
@@ -255,7 +255,7 @@ type Kinded = (Vec<(String, Option<u64>)>, BTreeMap<String, String>);
 
 // `make builder-next`'s line of the run list the ranking `r` read: what is left of it, or that it is done and nothing else is
 // handed out; empty where no run stands.
-pub(crate) fn next_line(r: &l7r_shared::builder_queue::policy::Ranking) -> String {
+pub(crate) fn next_line(r: &l7r_queue::builder_queue::policy::Ranking) -> String {
     r.run
         .as_ref()
         .and_then(|s| s.done().or_else(|| s.standing()))

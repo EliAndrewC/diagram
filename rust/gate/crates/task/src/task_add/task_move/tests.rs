@@ -4,9 +4,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::speckit::archive::request;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::plan_text::task_sections;
+use l7r_base::tempdir::TempDir;
+use l7r_records::speckit::archive::request;
 use serde_json::{json, Value};
 
 use super::fill::{assign, limit, units};
@@ -255,9 +255,9 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     );
     let plan = format!("# Plan\n\n{SECTION}");
     put(&d.join("plan.md"), &plan);
-    let sha = l7r_shared::sha256::hex(task_sections(&plan)["T02"].as_bytes());
-    let body = &l7r_shared::plan_text::blocks(&plan)[1].1;
-    let block = json!({"sha256": l7r_shared::sha256::hex(body.as_bytes()), "verdict": "CLEAR"});
+    let sha = l7r_base::sha256::hex(task_sections(&plan)["T02"].as_bytes());
+    let body = &l7r_base::plan_text::blocks(&plan)[1].1;
+    let block = json!({"sha256": l7r_base::sha256::hex(body.as_bytes()), "verdict": "CLEAR"});
     let blocks = json!({"# Plan": {"sha256": "x"}, "## T02 (why: after T01)": block});
     let tasks = json!({"T02": {"section_sha256": sha, "verdict": "CLEAR", "decisions": [{"id": "T02-D1"}]}});
     let review = json!({"feature": "9001-x", "tasks": tasks, "blocks": blocks});
@@ -330,16 +330,16 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let rec: Value = serde_json::from_str(&read(&to.join("plan-review.json"))).unwrap();
     assert_eq!(
         rec["tasks"]["T04"]["section_sha256"],
-        l7r_shared::sha256::hex(sec.as_bytes())
+        l7r_base::sha256::hex(sec.as_bytes())
     );
     assert_eq!(rec["tasks"]["T04"]["decisions"][0]["id"], "T04-D1");
     let block = &rec["blocks"]["## T04 (why: after 9001 T01)"];
-    let body = &l7r_shared::plan_text::blocks(&plan)
+    let body = &l7r_base::plan_text::blocks(&plan)
         .into_iter()
         .find(|b| b.0.starts_with("## T04"))
         .unwrap()
         .1;
-    assert_eq!(block["sha256"], l7r_shared::sha256::hex(body.as_bytes()));
+    assert_eq!(block["sha256"], l7r_base::sha256::hex(body.as_bytes()));
     assert_eq!(block["moved_from"]["task"], "9001 T02");
     // the request whole: the index and every part it names (489 T51)
     assert_eq!(read(&further.join("request.md")), REQUEST_INDEX);
@@ -691,7 +691,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         date: "2026-12-17".into(),
         common: Some(common.clone()),
         open_repairs: ["r1", "r3", "r4"]
-            .map(|id| l7r_shared::builder_queue::repairs::Repair {
+            .map(|id| l7r_queue::builder_queue::repairs::Repair {
                 id: id.into(),
                 ..Default::default()
             })

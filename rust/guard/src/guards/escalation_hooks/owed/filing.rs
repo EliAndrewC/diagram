@@ -15,7 +15,7 @@ use fancy_regex::Regex;
 
 use super::{landing, record, wait_for};
 use crate::guards::escalation_hooks::re;
-use crate::shared::escape::enough;
+use l7r_base::escape::enough;
 
 const TOKEN: &str = "FILING_WAITS_OK";
 const TICK: &str = "tick";

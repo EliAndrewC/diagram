@@ -6,13 +6,13 @@ use serde_json::json;
 
 use super::{cli, decide, judge, run, with, Config};
 use crate::protocol::Event;
-use crate::shared::session::Session;
-use crate::shared::tool::flock;
+use l7r_base::session::Session;
+use l7r_base::tool::flock;
 
 // A state directory and a fake library that records each pass and writes to stderr.
-fn world(tag: &str) -> (crate::shared::tempdir::TempDir, Config) {
-    crate::shared::log::quiet();
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-stall-dog-{tag}"));
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Config) {
+    l7r_base::log::quiet();
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-stall-dog-{tag}"));
     let lib = root.join("tree/scripts/hooks");
     std::fs::create_dir_all(&lib).unwrap();
     let passes = root.join("passes");
@@ -152,13 +152,13 @@ fn the_command_line_answers_each_mode() {
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let (root, c) = world("cli");
     // the test thread's own environment (feature 451 T32): the process's, set here, stayed set for every later test
-    crate::shared::env::set("STALL_SESSIONS_DIR", root.join("no-sessions"));
-    crate::shared::env::set("STALL_STATE_DIR", root.join("once-state"));
+    l7r_base::env::set("STALL_SESSIONS_DIR", root.join("no-sessions"));
+    l7r_base::env::set("STALL_STATE_DIR", root.join("once-state"));
     let once = with(&args(&["once"]), &c);
     assert!(once.code == 0 && once.stdout.is_empty());
     assert_eq!(with(&args(&["run"]), &c).code, 0);
     assert_eq!(cli(&args(&[])).code, 2);
     let e = event();
-    crate::shared::env::set("L7R_SELF_CHECK", "1");
+    l7r_base::env::set("L7R_SELF_CHECK", "1");
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }

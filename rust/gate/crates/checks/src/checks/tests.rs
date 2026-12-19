@@ -4,7 +4,7 @@ use std::process::Command;
 
 use super::cli;
 
-pub(super) fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
+pub(super) fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = super::scratch(tag);
     for args in [
         vec!["init", "-q", "-b", "main"],
@@ -142,9 +142,9 @@ fn a_refused_check_is_recorded_refused_and_a_failed_self_test_refuses() {
 }
 
 // T58's rebuild count pinned (feature 451 T66): a gate crate whose manifest names `l7r_guard` is refused, the refusal naming
-// `l7r_shared` and its path from that crate, and the real tree, where no crate but the guard names it, passes.
+// the shared crates and their path from that crate, and the real tree, where no crate but the guard names it, passes.
 #[test]
-fn a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passes() {
+fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tree_passes() {
     let dir = repo("guard-deps");
     let tree = super::scratch("guard-deps-tree");
     put(
@@ -154,8 +154,8 @@ fn a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passe
     );
     put(
         &tree,
-        "rust/guard/shared/Cargo.toml",
-        "[package]\nname = \"l7r_shared\"\n",
+        "rust/guard/shared/base/Cargo.toml",
+        "[package]\nname = \"l7r_base\"\n",
     );
     put(
         &tree,
@@ -171,7 +171,7 @@ fn a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passe
             .contains("rust/gate/crates/fixture/Cargo.toml:5")
             && refused
                 .stderr
-                .contains("l7r_shared = { path = \"../../../guard/shared\" }"),
+                .contains("l7r_base = { path = \"../../../guard/shared/base\" }"),
         "{}",
         refused.stderr
     );

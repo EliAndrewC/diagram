@@ -6,16 +6,16 @@
 // nobody's - on 2026-11-26, of the eleven landings after builders moved to worktrees, the one that took the dirty-clone path was the
 // mistaken T270 landing, whose "uncommitted, nobody's" work was the task's own code.
 //
-// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief` -
-// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`); and the lane runner's HEADLESS
-// builder (468 T92, `shared::context::headless`): a session with `L7R_LANE_AGENT` and no `agent_id`, the marker in its first
+// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `l7r_lane::context::brief` -
+// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`l7r_lane::builder_brief::parse`); and the lane runner's HEADLESS
+// builder (468 T92, `l7r_lane::context::headless`): a session with `L7R_LANE_AGENT` and no `agent_id`, the marker in its first
 // prompt. Its tree is the one the pool's
-// registry (`shared::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
+// registry (`l7r_base::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
 // tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
 // main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
 // marker whose tree resolves no git directory and a clone with no registry pass (a guard that cannot see the pool does not guess it).
 //
-// WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`shared::tree::written`, the coordinator
+// WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`l7r_records::tree::written`, the coordinator
 // guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal; and `stray.rs`, a directory a file
 // tool names, 490 T73), outside the places it may write:
 // its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
@@ -46,16 +46,16 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::builder_brief;
-use crate::shared::builder_pool;
-use crate::shared::context::{brief, builder_transcript};
-use crate::shared::escape::{enough, escape_or_refuse, Escape};
-use crate::shared::layout;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tree::realpath;
-use crate::shared::tree::written::written;
+use l7r_base::builder_pool;
+use l7r_base::escape::{enough, escape_or_refuse, Escape};
+use l7r_base::layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::builder_brief;
+use l7r_lane::context::{brief, builder_transcript};
+use l7r_records::tree::realpath;
+use l7r_records::tree::written::written;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -78,7 +78,7 @@ pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
 const OPEN: [&str; 3] = ["/tmp/claude-", "/tmp/l7r-check", "/dev/"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
     let open: Vec<String> = OPEN.iter().map(|p| (*p).to_owned()).collect();
     judge(event, session, &open, &home)
 }
@@ -104,7 +104,7 @@ struct Builder {
 // The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
     // a subagent's own transcript, or the lane runner's headless builder's session transcript (468 T92)
-    let (_, own) = builder_transcript(input, crate::shared::lane_wake::agent::started())?;
+    let (_, own) = builder_transcript(input, l7r_lane::lane_wake::agent::started())?;
     let text = brief(&own);
     let marker = builder_brief::parse(&text)?;
     let common = layout::common_dir(&marker.tree)?;
@@ -140,7 +140,7 @@ fn builder(input: &Value) -> Option<Builder> {
 // The pool tree the builder behind `input` holds, for a guard of its checks (489 T86, `last_run_hooks`): None for any other caller.
 // GUARD_EDIT_OK: 489 T86 - a builder's tree read by another guard, no decision changed
 pub(crate) fn tree_of(input: &Value) -> Option<PathBuf> {
-    if field(input, "agent_id").is_empty() && !crate::shared::lane_wake::agent::started() {
+    if field(input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::started() {
         return None;
     }
     builder(input)?.tree
@@ -311,7 +311,7 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
     let shell = event.tool() == "Bash";
     let cmd = field(input, "command");
     // the cheap screen: no subagent, and no session the lane's runner started (468 T92's headless builder), reads no file
-    if field(&event.input, "agent_id").is_empty() && !crate::shared::lane_wake::agent::started() {
+    if field(&event.input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::started() {
         return Vec::new();
     }
     let read = plan::read(event.tool(), input);

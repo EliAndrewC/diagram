@@ -12,7 +12,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_queue::repairs;
+use l7r_queue::builder_queue::repairs;
 
 use crate::builder_tree;
 

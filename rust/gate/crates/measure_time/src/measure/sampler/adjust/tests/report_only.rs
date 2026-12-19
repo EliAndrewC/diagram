@@ -10,7 +10,7 @@ use super::super::{
     decide_rule, Adjuster, Deciding, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S, SLOT_DOWN_S,
     SLOT_LINE,
 };
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 // The fixtures' 26.0 slot reading stands over the line, held at compile time (clippy's assertions_on_constants refuses it at run time).
 const _: () = assert!(SLOT_LINE < 26.0);
@@ -22,15 +22,15 @@ fn row() -> serde_json::Value {
 }
 
 // The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
-fn world(name: &str, knob: Option<&str>) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
-    let dir = l7r_shared::tempdir::TempDir::new(name);
+fn world(name: &str, knob: Option<&str>) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+    let dir = l7r_base::tempdir::TempDir::new(name);
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     if let Some(state) = knob {
-        let home = l7r_shared::tiers::clone_of(&common);
+        let home = l7r_lane::tiers::clone_of(&common);
         std::fs::create_dir_all(home.join("docs/settings")).unwrap();
         std::fs::write(
-            home.join(l7r_shared::switches::FILE),
+            home.join(l7r_lane::switches::FILE),
             json!({"slot-wait-report-only": {"state": state, "why": "the trial", "who": "E", "utc": "2026-12-04T13:00:00Z"}}).to_string(),
         )
         .unwrap();

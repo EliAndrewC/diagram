@@ -64,12 +64,12 @@ const LABELS: [&str; 5] = ["Weighed", "Taken", "Rejected", "Reopens", "Measureme
 
 // A clone-era word (US6 scenario 8).
 static CLONE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"(?i)\bclones?\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"(?i)\bclones?\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // An escape token (US7 scenario 4: the guards' 81 end so, observed 2026-12-11).
 static ESCAPE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"\b[A-Z][A-Z0-9_]*_OK\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"\b[A-Z][A-Z0-9_]*_OK\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A refusal's closing words, naming its rule.

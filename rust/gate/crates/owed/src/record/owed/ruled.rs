@@ -1,7 +1,7 @@
 // THE UNITS A QUEUE'S ARBITER RULINGS CLOSED, ANSWERED AT ITS END (477 T534): `record record-owed --ruled-since <epoch>`, run by a
 // page-session queue's end before its filing (`l7r_gate_pages`' `runner/work.rs`). Each ruling noted in the common directory's
 // `arbiter-ruled.jsonl` at or after `<epoch>` (the queue's start) is read from its feature's `arbiter.jsonl` - the tree's own and the
-// coordinator's, where a ruling is recorded whatever tree asked (`l7r_shared::checks::arbiter::rulings_at`) - and an ACCEPT closes:
+// coordinator's, where a ruling is recorded whatever tree asked (`l7r_records::checks::arbiter::rulings_at`) - and an ACCEPT closes:
 // a round's ruling its `<check>|q:<NNNN>` unit, an ask's each `round:<check>|q:<NNNN>@<n>` its words name in full. A closed unit is
 // answered as `make record-checked REASON=` answers one (`answers::answer`, the bypass log the reason's record) where it is still
 // owed, the ruled round read it - the latest batch of dispatches of the ruled check on its question between the queue's start and
@@ -19,9 +19,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::arbiter::{rulings_at, unit_of};
-use l7r_shared::iso::epoch;
-use l7r_shared::pyjson::py_text;
+use l7r_base::iso::epoch;
+use l7r_base::pyjson::py_text;
+use l7r_records::checks::arbiter::{rulings_at, unit_of};
 use serde_json::Value;
 
 use super::answers::{answer, bypass_log, unanswered_in, Named};
@@ -44,7 +44,7 @@ struct Closing {
 
 // The `(feature, trigger)` of each ruling noted at or after `since` in the common directory's `arbiter-ruled.jsonl`.
 fn noted(root: &Path, since: f64) -> Vec<(String, String)> {
-    let path = l7r_shared::checks::common_dir(root).join(l7r_shared::checks::RULED);
+    let path = l7r_records::checks::common_dir(root).join(l7r_records::checks::RULED);
     std::fs::read_to_string(path)
         .unwrap_or_default()
         .lines()
@@ -105,8 +105,8 @@ const ROUND_GAP_S: f64 = 600.0;
 // The units the ruled round read: the latest batch of dispatches of `check` on question `q` between `since` and `until` (the
 // common directory's dispatch log, `checks-open.json`, each dispatch's owed units), as [`ROUND_GAP_S`] joins them.
 fn covered(root: &Path, check: &str, q: &str, since: f64, until: f64) -> HashSet<String> {
-    let state = l7r_shared::checks::state_path(&root.to_string_lossy())
-        .map(|p| l7r_shared::checks::load(&p))
+    let state = l7r_records::checks::state_path(&root.to_string_lossy())
+        .map(|p| l7r_records::checks::load(&p))
         .unwrap_or_default();
     let subject = format!("q:{q}");
     let mut sent: Vec<(f64, &Value)> = state

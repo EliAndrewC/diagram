@@ -12,7 +12,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_shared::speckit::tasks::{id_key, line_id};
+use l7r_records::speckit::tasks::{id_key, line_id};
 
 // How many task lines of `text` carry each id, keyed by [`id_key`].
 fn counts(text: &str) -> BTreeMap<String, usize> {

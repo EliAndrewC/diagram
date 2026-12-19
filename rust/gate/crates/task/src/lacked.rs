@@ -20,7 +20,7 @@ use std::fs::File;
 use std::path::Path;
 use std::process::Stdio;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 // The branch the clone files onto.
 const STAGING: &str = "refs/heads/staging";
@@ -155,7 +155,7 @@ fn diffs(tree: &Path, asked: &[(String, Option<String>)]) -> Result<Vec<Vec<Stri
     let out = std::fs::write(&input, lines)
         .and_then(|()| File::open(&input))
         .and_then(|stdin| {
-            l7r_shared::spawn::spawn(
+            l7r_base::spawn::spawn(
                 crate::git_command()
                     .arg("-C")
                     .arg(tree)

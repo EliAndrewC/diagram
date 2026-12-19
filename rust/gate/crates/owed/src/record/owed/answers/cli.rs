@@ -59,7 +59,7 @@ fn outside(reply: &str) -> Vec<Note> {
         seen = true;
         let row = ROW.captures(line).ok().flatten().map(|r| {
             (
-                l7r_shared::py_text::strip(&r[1]).to_owned(),
+                l7r_base::py_text::strip(&r[1]).to_owned(),
                 r[2].to_owned(),
                 r[3].to_owned(),
             )
@@ -226,7 +226,7 @@ pub fn file_outside_home(
     let utc = utc_now();
     // the check's words in the house style a JSON record takes (feature 449 T242): found.jsonl is no prose file to the push's
     // delta check, so a straight-quoted word is corrected too; its file and block name things and are written as given
-    let style = l7r_shared::guards::house_style_hooks::americanize_record;
+    let style = l7r_hooks::guards::house_style_hooks::americanize_record;
     let units = if units.is_empty() {
         format!("{check}'s reply, no unit named")
     } else {

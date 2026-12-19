@@ -4,7 +4,7 @@
 // and the batch's one fix-up is asked ([`super::owed`]), the lane runs `make lint-fix CRATE=<dir>` (the rustc crate's
 // `lint/fix.rs`: every lint pass with clippy's `--fix`, then the format) over each crate of the attempt's red `lint` and `format`
 // lines, ONE CRATE A CALL, in the batch's own tree - the lane's, never a pool tree - at the base the fix-up's ref holds. What they
-// changed is kept as ONE commit on that base at `l7r_shared::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line
+// changed is kept as ONE commit on that base at `l7r_queue::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line
 // names it, the tree is put back at the base, and the `owed` line and the brief (`make builder-brief KIND=fixup`, 468 T60's head
 // start line) name `git cherry-pick -n <sha>` as the builder's first step: the builder is asked only for what is still red.
 //
@@ -46,7 +46,7 @@ use std::process::Command;
 
 use serde_json::json;
 
-use l7r_shared::builder_queue::repairs::linted::{EVENT, KEPT};
+use l7r_queue::builder_queue::repairs::linted::{EVENT, KEPT};
 
 use crate::attribute::Red;
 use crate::log;

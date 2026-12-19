@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::lane_wake::agent;
+use l7r_lane::lane_wake::agent;
 use serde_json::{json, Value};
 
 use super::{
@@ -36,7 +36,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 pub fn overrule(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
     let var = |k: &str| env(k).unwrap_or_default().trim().to_owned();
     let (task, feature, reason) = (var("T"), var("F"), var("REASON"));
-    if task.is_empty() || feature.is_empty() || !l7r_shared::escape::enough(&reason) {
+    if task.is_empty() || feature.is_empty() || !l7r_base::escape::enough(&reason) {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     match overruled(common, env, now, (&feature, &task, &reason)) {
@@ -92,8 +92,7 @@ fn overruled(
             "its tree {tree} is no longer its task's: brief it afresh"
         ));
     }
-    if !l7r_shared::tiers::run_dispatches(common)
-        || l7r_shared::pool_hold::run::read(common).is_none()
+    if !l7r_lane::tiers::run_dispatches(common) || l7r_lane::pool_hold::run::read(common).is_none()
     {
         return Err(
             "the runner serves no run list now (make pool-run lists it): brief it by hand"

@@ -15,7 +15,7 @@ readers = [
   "checks::decision_quiz::tests::agents::",
   "checks::documents::",
   "checks::guard_deps::feature_sets::",
-  "checks::tests::a_crate_naming_the_guard_is_refused_naming_l7r_shared_and_the_real_tree_passes",
+  "checks::tests::a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tree_passes",
   "checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths",
   "checks::md_size::tests::a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged",
   "checks::md_size::tests::the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over",
@@ -44,11 +44,14 @@ l7r_gate_downloads = { path = "../downloads" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
 l7r_gate_tree = { path = "../tree" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_hooks = { path = "../../../guard/shared/hooks" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+l7r_lane = { path = "../../../guard/shared/lane" }
 # the real `make arbiter-ask` and `make arbiter-ruled` a dispute's end-to-end test runs, the gate stood in for by the arbiter's own command line (479 T10)
 l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }

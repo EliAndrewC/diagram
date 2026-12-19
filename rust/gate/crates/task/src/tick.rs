@@ -25,10 +25,10 @@ pub mod text;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::py_text::strip;
+use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_shared::py_text::strip;
-use l7r_shared::pyjson::dumps;
-use l7r_shared::speckit::{py_path, tasks};
+use l7r_records::speckit::{py_path, tasks};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -143,7 +143,7 @@ pub fn checks_of(
 ) -> Raise<Vec<Checked>> {
     // the whole open tasks, a rolled-over part's too (477 T330)
     let text = crate::open_tasks::read(dir)?;
-    let deferred = l7r_shared::switches::research(root).deferred();
+    let deferred = l7r_lane::switches::research(root).deferred();
     // the plan judged once for the pass, on its first task to reach the gate (451 T464): nothing below writes what it reads
     let shared = l7r_gate_plan::plan::Shared::default();
     let mut out = Vec::new();
@@ -204,7 +204,7 @@ fn close_owed(
     batch: &[Ticked],
     rows: &mut [Checked],
 ) -> Raise<()> {
-    let open = l7r_shared::speckit::splitlines(text)
+    let open = l7r_records::speckit::splitlines(text)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
@@ -384,7 +384,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         Ok(done) => done,
         Err(why) => return raised("tick", out, &err, &why),
     };
-    let remaining = l7r_shared::speckit::splitlines(&new)
+    let remaining = l7r_records::speckit::splitlines(&new)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
@@ -438,7 +438,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let changed = archived(dir, "tick", true, &mut out, &mut err);
     // one step, the plan's archive and the tasks', recorded on every tick (before T142, only where a plan.md stood)
     let outcome = if changed { "changed" } else { "unchanged" };
-    l7r_shared::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
+    l7r_base::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
     reply(out, err, 0)
 }
 
@@ -480,7 +480,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     }
     // ...AND THE OPEN TASKS ROLLED OVER AT THE BAR (477 T330): a late note kept open as a box of its own grows tasks.md, so what is
     // left past the md-size bar after the archive moves its oldest tasks into `tasks/` parts, as task-add's filing does
-    match l7r_shared::speckit::archive::tasks_parts::write(dir) {
+    match l7r_records::speckit::archive::tasks_parts::write(dir) {
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(out, "{tool}: tasks.md ran past the md-size bar, so its oldest open tasks moved whole into {}", parts.join(", "));
         }
@@ -495,7 +495,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     // ...AND FOLDED INTO PARTS (451 T537, the GM 2026-11-27 on sessions "blowing through their own context windows"): where the
     // feature's records are split (`make archive-split`), what this tick archived joins the parts; a flat record past
     // `archive::TRIGGER` (the md-size bar, 20,000 bytes since 477 T201) is split here unasked (473 T01)
-    match l7r_shared::speckit::archive::fold(dir, false) {
+    match l7r_records::speckit::archive::fold(dir, false) {
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(
                 out,
@@ -511,7 +511,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     }
     // ...AND STAGED (464 T81): the parts, the index and a first flat tail are new files, which a filing of tracked changes (make
     // file-staged) never took - 34 left untracked on 2026-11-29/30 until named by hand
-    if let Err(why) = l7r_shared::speckit::archive::stage(dir) {
+    if let Err(why) = l7r_records::speckit::archive::stage(dir) {
         let _ = writeln!(
             err,
             "{tool}: the archive's new files stay unstaged - {why}; git add them before filing"
@@ -527,13 +527,13 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
 // unreviewed leaves the box to the GM, nothing said; an owed close check leaves it open, said - the task's tick stands either way.
 // What it says: `(ticked, the line)`, none where the box is not the one left open or a row waits.
 fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
-    let lines = l7r_shared::speckit::splitlines(&new);
+    let lines = l7r_records::speckit::splitlines(&new);
     let mut open = lines.iter().filter(|l| l.starts_with("- [ ] "));
     let gm = match (open.next(), open.next()) {
-        (Some(only), None) if l7r_shared::speckit::gm_box_open(only) => (*only).to_owned(),
+        (Some(only), None) if l7r_records::speckit::gm_box_open(only) => (*only).to_owned(),
         _ => return Ok((new, None)),
     };
-    if l7r_shared::speckit::gm_rows(ask.dir)? > 0 {
+    if l7r_records::speckit::gm_rows(ask.dir)? > 0 {
         return Ok((new, None));
     }
     let reasons = closing_reasons(ask)?;
@@ -575,7 +575,7 @@ fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> 
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut said = format!("tick: {task} closed built inside {}'s section", host.task);
     // the stub taken from the file holding it: plan.md or a rolled-over part (477 T238); a plan.md gone is an empty plan
-    for path in l7r_shared::speckit::archive::plan_parts::files(dir) {
+    for path in l7r_records::speckit::archive::plan_parts::files(dir) {
         let plan = path
             .is_file()
             .then(|| read_strict(&path))
@@ -589,14 +589,14 @@ fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> 
                 .display()
                 .to_string();
             let _ = write!(said, ", its unfilled plan stub removed from {name}/{rel}");
-            let _ = l7r_shared::speckit::archive::plan_parts::tidy(dir);
+            let _ = l7r_records::speckit::archive::plan_parts::tidy(dir);
             break;
         }
     }
     let row = json!({"ev": "TaskBuiltInside", "src": "tick", "task": task, "host": host.task, "what": host.what});
     let row = row.as_object().cloned().unwrap_or_default();
     if let Some(log) =
-        l7r_shared::guards::event_log_hooks::append_row_with(ask.root, Some(&name), row, ask.env)
+        l7r_queue::guards::event_log_hooks::append_row_with(ask.root, Some(&name), row, ask.env)
     {
         let _ = write!(said, "; recorded in {}", log.display());
     }
@@ -693,7 +693,7 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     }
     let ticks = env("L7R_LAND_TICKS").unwrap_or_default();
     // the plan review of 405 D24: `--landing` is `make land`'s alone
-    if landing && !l7r_shared::py_text::split(&ticks).contains(&task.as_str()) {
+    if landing && !l7r_base::py_text::split(&ticks).contains(&task.as_str()) {
         return reply(String::new(), format!("tick: refused - --landing is `make land`'s, for a task it names in L7R_LAND_TICKS; {task} is not one - make land F={feature} T={task}\n"), 2);
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing

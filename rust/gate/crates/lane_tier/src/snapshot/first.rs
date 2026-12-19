@@ -48,7 +48,7 @@ pub(super) fn blocking(
         .find_map(|(tasks, c)| {
             let at = chain.iter().position(|x| *x == c)?;
             let taken = at + 1 < chain.len()
-                && !l7r_shared::lane_log::ejected(&c, &lane)
+                && !l7r_lane::lane_log::ejected(&c, &lane)
                 && red::inside(&spans, at).is_empty()
                 && !ran_red(own, &c)
                 && kept::standing(own, &c).is_none()

@@ -8,8 +8,8 @@
 use std::path::Path;
 use std::sync::LazyLock;
 
-use l7r_shared::guards::event_log_hooks::read::universal;
-use l7r_shared::py_text::strip;
+use l7r_base::py_text::strip;
+use l7r_queue::guards::event_log_hooks::read::universal;
 use serde_json::Value;
 
 use memchr::memmem::Finder;

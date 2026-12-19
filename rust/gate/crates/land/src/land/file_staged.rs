@@ -10,7 +10,7 @@
 //    dispatch's tree, `make paperwork-tree`, files as the clone does, 477 T656), on unfinished work (`unfinished::refusals_sparing`,
 //    the tick's staged archive writes spared) or where `staging` does not exist;
 // 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
-//    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
+//    review ledger: `l7r_lane::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
 //    the boxes filed: `sections`, 462 T628; a feature's `report.md` and the `report/` parts it links, new or tracked: `report_path`,
 //    462 T630; a feature's `arbiter.jsonl` whose only change is done rows appended, a held home's landing wrote: `done_rows`, 477 T262),
 //    the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
@@ -60,10 +60,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::Base;
-use l7r_shared::coordinator;
-use l7r_shared::speckit::archive;
+use l7r_lane::coordinator;
+use l7r_records::speckit::archive;
 
 use super::branches::{self, short, Swap, STAGING};
 use super::take_main::{common_dir, TAKE_TRIES};
@@ -154,7 +154,7 @@ fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 // Whether a staged `path` is the tick's own archive write (464 T81 stages them; 464 T95): a feature directory's `plan-done.md`,
-// `tasks-done.md` or anything under its `archive/` ([`l7r_shared::speckit::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
+// `tasks-done.md` or anything under its `archive/` ([`l7r_records::speckit::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
 // tracked changes are, where any other staged path is a commit somebody began and refuses.
 fn the_tick_s(path: &str) -> bool {
     let mut parts = path.splitn(3, '/');
@@ -185,7 +185,7 @@ enum Door {
 // own takes no other tree.
 fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
-    match l7r_shared::tiers::hand_in_base(&common) {
+    match l7r_lane::tiers::hand_in_base(&common) {
         Ok(Base::Staged) => {}
         Ok(_) => return Ok(Some("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done (make tiers says the setting)".to_owned())),
         Err(why) => return Ok(Some(format!("the knob hand-in-base cannot be read ({why}) - make tiers"))),
@@ -230,8 +230,8 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
 // `ask:463-coordinator-filing-deadlock`): the cutover's coordinator files from `/diagram/.worktrees/coordinator`, a linked tree of
 // the main checkout, and before this every filing from it was refused. Any other linked tree - a builder's - is still refused.
 fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
-    let layout = l7r_shared::layout::Layout::from_common(common);
-    if layout.shape() != l7r_shared::layout::Shape::Layout {
+    let layout = l7r_base::layout::Layout::from_common(common);
+    if layout.shape() != l7r_base::layout::Shape::Layout {
         return Ok(false);
     }
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
@@ -288,7 +288,7 @@ fn already(tree: &Path, files: &[String]) -> Result<Vec<String>, String> {
     Ok(done)
 }
 
-// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_shared::coordinator::kept_path`]: a feature's
+// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_lane::coordinator::kept_path`]: a feature's
 // `tasks.md` and `request.md`, the reviewer notes, the review ledger; and a plan.md whose only change is the sections `make task-add`
 // wrote, [`sections`], 462 T628), the tick's staged archive writes and the paths `files`
 // names, committed on HEAD as `msg`; any other changed path left as it stands, named. Before 462 T626 a `git add -u` took every
@@ -330,14 +330,14 @@ fn committed(
             "-z",
             "--",
             "specs",
-            l7r_shared::ledger::folder::DIR,
+            l7r_records::ledger::folder::DIR,
         ],
     )?
     .1;
     // and a review ledger month file a write started (484 T04)
     mine.extend(
         new.split('\0')
-            .filter(|p| report_path(p) || l7r_shared::ledger::folder::is_ledger(p))
+            .filter(|p| report_path(p) || l7r_records::ledger::folder::is_ledger(p))
             .map(str::to_owned),
     );
     mine.sort();

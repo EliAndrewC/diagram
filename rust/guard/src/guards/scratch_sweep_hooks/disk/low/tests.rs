@@ -10,7 +10,7 @@ use serde_json::json;
 use super::{evict, note, trigger, EVERY};
 use crate::guards::scratch_sweep_hooks::{judge, Config};
 use crate::protocol::{Answer, Event};
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn put(top: &Path, path: &Path, h: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -27,7 +27,7 @@ fn put(top: &Path, path: &Path, h: u64) {
 }
 
 fn world() -> (TempDir, Config) {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let base = TempDir::new("guard-low-disk");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
@@ -139,7 +139,7 @@ fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune(
     // lock the eviction above let go can still be held by a child another test's thread forked meanwhile, until that child's exec
     // - and beside a busy disk an exec waits on its program's pages. 500 tries with no wait between were a clock of about 0.6 s
     // (641 ms timed 2026-11-28 at load 25), which that outlasted in 1 of T572's 4 coverage runs.
-    assert!(crate::shared::tool::flock(&lock, "-w60"));
+    assert!(l7r_base::tool::flock(&lock, "-w60"));
     assert!(evict(&c, now, false).stdout.contains("holds the lock"));
     // a disk df cannot read is never short
     c.space = None;

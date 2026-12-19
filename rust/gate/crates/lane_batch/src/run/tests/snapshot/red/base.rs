@@ -107,7 +107,7 @@ fn a_taking_of_main_open_holds_no_batch_whose_develop_merges_clean_with_it() {
     let one = w.on_develop("T01", "a.txt", "a\n");
     let main = on_main_alone(&w, "z.txt");
     // the tier's taking filed its conflict: the entry and its take-main line, as take_main's `filed` writes them
-    let e = l7r_shared::lane_log::write::Entry {
+    let e = l7r_lane::lane_log::write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
         kind: "integrate".to_owned(),
@@ -118,9 +118,9 @@ fn a_taking_of_main_open_holds_no_batch_whose_develop_merges_clean_with_it() {
         attempt: "git merge of origin/main into staging, aborted".to_owned(),
     };
     let now = "2026-12-09T14:35:33Z";
-    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let r = l7r_lane::lane_log::write::file(&w.common, now, &e).unwrap();
     let took = json!({"main": main, "conflict": ["c.txt"], "repair": r});
-    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    l7r_lane::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
     assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));

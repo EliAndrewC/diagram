@@ -213,7 +213,7 @@ fn owed_cmd(
 
 // `str.split()`'s word count.
 fn words(text: &str) -> usize {
-    l7r_shared::py_text::split(text).len()
+    l7r_base::py_text::split(text).len()
 }
 
 // The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read (477 T43): F='s
@@ -563,7 +563,7 @@ fn triaged_cmd(
         "nothing cleared",
         &mut o.err,
     )?;
-    if l7r_shared::py_text::strip(&reply).is_empty() {
+    if l7r_base::py_text::strip(&reply).is_empty() {
         return Ok(2);
     }
     let units = data["units"].as_object().cloned().unwrap_or_default();
@@ -696,7 +696,7 @@ fn carry_cmd(root: &Path, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
         } else {
             keys_text
                 .split(';')
-                .map(l7r_shared::py_text::strip)
+                .map(l7r_base::py_text::strip)
                 .filter(|k| !k.is_empty())
                 .map(str::to_owned)
                 .collect()

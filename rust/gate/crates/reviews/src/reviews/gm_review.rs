@@ -26,9 +26,9 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_shared::guards::house_style_hooks::americanize_record;
-use l7r_shared::py_text::split;
-use l7r_shared::pyjson::dumps;
+use l7r_base::py_text::split;
+use l7r_base::pyjson::dumps;
+use l7r_hooks::guards::house_style_hooks::americanize_record;
 use serde_json::{json, Map, Value};
 
 use self::py::{get, has, py_int, py_str, read_text, text, wrote};
@@ -63,7 +63,7 @@ struct Ctx<'a> {
 // A pattern the code itself writes (a feature's number is all it takes in), never one that fails to compile.
 #[must_use]
 fn re(p: &str) -> Regex {
-    l7r_shared::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
+    l7r_base::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
 // A feature's number: `int(d.name.split("-", 1)[0])`.
@@ -421,10 +421,10 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
         r"(?m)^- \[ \] GM review \(make gm-reviewed F={f}\)"
     ));
     // the open boxes counted whole, a rolled-over tasks.md's parts too (477 T330): the GM's box stays in tasks.md, written below
-    let whole = if l7r_shared::speckit::archive::tasks_parts::listed(&text).is_empty() {
+    let whole = if l7r_records::speckit::archive::tasks_parts::listed(&text).is_empty() {
         text.clone()
     } else {
-        l7r_shared::speckit::archive::tasks_parts::full(d)
+        l7r_records::speckit::archive::tasks_parts::full(d)
     };
     if last_box.is_match(&text).unwrap_or(false) && whole.matches("- [ ] ").count() == 1 {
         let why = close_reasons(ctx, d)?;
@@ -724,7 +724,7 @@ pub fn cli(args: &[String], impl_check: super::closing::ImplCheck) -> Reply {
         root: &root,
         tree: &tree,
         impl_check,
-        words: l7r_shared::py_text::strip(&words),
+        words: l7r_base::py_text::strip(&words),
         columns: &py::columns,
     };
     cli_in(args, &ctx)

@@ -46,16 +46,16 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     // the line as written is the form its readers know (the plan gate's scope asks it)
     let withdrawn = now
         .lines()
-        .filter(|l| l7r_shared::speckit::withdrawn_box(l));
+        .filter(|l| l7r_records::speckit::withdrawn_box(l));
     assert_eq!(withdrawn.count(), 3);
     // and the next tick's archive moves each, its line still that form in tasks-done.md
-    let (_, done, moved) = l7r_shared::speckit::tasks::archive_text(&now, "", "9001-x").unwrap();
+    let (_, done, moved) = l7r_records::speckit::tasks::archive_text(&now, "", "9001-x").unwrap();
     let all = ["T10", "T11", "T12"]
         .iter()
         .all(|t| moved.iter().any(|m| m == t));
     let archived = done
         .lines()
-        .filter(|l| l7r_shared::speckit::withdrawn_box(l));
+        .filter(|l| l7r_records::speckit::withdrawn_box(l));
     assert_eq!((all, archived.count()), (true, 3));
     let left = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
     assert_eq!(left, format!("{plan}## T99 - the close\n"));
@@ -203,8 +203,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // a file that cannot be read raises, and a held filing lock refuses
     std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, WHY, &env).code, 1);
-    let _held =
-        l7r_shared::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
+    let _held = l7r_base::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
     let at_once = env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
     let locked = cli_with(&words(&["9001", "T02"]), &root, WHY, &at_once);
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
@@ -219,13 +218,13 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let tree = root.to_string_lossy();
     let pool = |feature: &str, tasks: &[&str]| {
-        let tree = l7r_shared::builder_pool::Tree {
+        let tree = l7r_base::builder_pool::Tree {
             tree: root.join("pool-b1"),
             feature: feature.to_owned(),
             tasks: words(tasks),
             since: "2026-11-26T22:29:28Z".to_owned(),
         };
-        l7r_shared::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        l7r_base::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
     };
     pool("9001", &["T07", "T02"]);
     let held = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
@@ -251,13 +250,13 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
     let root = root_of(&dir);
     put(&root, "specs/9001-x/plan.md", &stub("T02", false));
-    let held = l7r_shared::builder_pool::Tree {
+    let held = l7r_base::builder_pool::Tree {
         tree: root.clone(),
         feature: "9001".to_owned(),
         tasks: words(&["T02"]),
         since: "2026-12-03T00:00:00Z".to_owned(),
     };
-    l7r_shared::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    l7r_base::builder_pool::write(&root.join(".git"), &[held]).unwrap();
     let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let started = crate::task_start::cli_with(&words(&["9001", "T02"]), &root, &start_env);
     assert_eq!(started.code, 0, "{}", started.stderr);
@@ -351,7 +350,7 @@ fn the_last_open_boxes_are_told_from_the_rest() {
 // section in a part refuses the withdrawal as one in plan.md does.
 #[test]
 fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses() {
-    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    use l7r_records::speckit::archive::plan_parts::{END, MARK};
     let dir = repo("withdraw-parts");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);

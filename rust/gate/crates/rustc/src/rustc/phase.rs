@@ -31,7 +31,7 @@ use std::time::SystemTime;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_shared::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_queue::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
 
 use super::{shown, slot, Ran, World};
@@ -78,10 +78,10 @@ pub(super) fn counted(mut ran: Ran) -> (Ran, Option<usize>) {
 // no goal, so the gate's own form stands.
 pub(super) fn run_target(run_what: &str, cmd: &str) -> String {
     let words: Vec<&str> = run_what.split('\'').step_by(2).collect();
-    l7r_shared::make::invoked(&words.join("QUOTED=1"))
+    l7r_base::make::invoked(&words.join("QUOTED=1"))
         .into_iter()
         .next()
-        .filter(|t| t != l7r_shared::make::DEFAULT_GOAL)
+        .filter(|t| t != l7r_base::make::DEFAULT_GOAL)
         .unwrap_or_else(|| format!("rust-{cmd}"))
 }
 

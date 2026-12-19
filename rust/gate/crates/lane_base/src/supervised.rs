@@ -25,10 +25,10 @@ pub enum Which {
 // The supervisor's own lock under the git common directory `common`.
 #[must_use]
 pub fn lock_path(common: &Path, which: Which) -> PathBuf {
-    // the names the guard's readers ask (486 T23, `l7r_shared::lane_wake::runner_restarting`)
+    // the names the guard's readers ask (486 T23, `l7r_lane::lane_wake::runner_restarting`)
     common.join(log::DIR).join(match which {
-        Which::Lane => l7r_shared::lane_wake::SUPERVISE_LOCK,
-        Which::Check => l7r_shared::lane_wake::SUPERVISE_CHECK_LOCK,
+        Which::Lane => l7r_lane::lane_wake::SUPERVISE_LOCK,
+        Which::Check => l7r_lane::lane_wake::SUPERVISE_CHECK_LOCK,
     })
 }
 

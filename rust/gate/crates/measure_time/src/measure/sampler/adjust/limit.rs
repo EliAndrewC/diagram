@@ -1,12 +1,12 @@
-// THE MEMORY LIMIT AS THE SAMPLER READS IT, AND ITS CHANGE SAID (489 T76; `l7r_shared::mem_limit` says what follows from it): the
+// THE MEMORY LIMIT AS THE SAMPLER READS IT, AND ITS CHANGE SAID (489 T76; `l7r_base::mem_limit` says what follows from it): the
 // container's own `memory.max` and the shared slice's, each kept as last read - a sample whose `host-diag` call failed names no slice,
 // and is no raised limit. A change writes one `owed` line of the lane's log, so `make lane-wait` wakes the coordinating session, which
 // tells the GM and does nothing else (`docs/process/container.md`, "The memory limit lowered while work runs").
 
 use std::path::Path;
 
-use l7r_shared::mem_limit::{self, TOKENS, WIDE};
-use l7r_shared::memuse::gib;
+use l7r_base::mem_limit::{self, TOKENS, WIDE};
+use l7r_base::memuse::gib;
 use serde_json::{json, Value};
 
 use super::STEP_GAP_S;
@@ -75,7 +75,7 @@ pub fn tell(
     );
     let utc = super::super::utc(at);
     let fields = json!({"why": WHY, "from": was, "to": now, "builders": [count, to], "line": line});
-    let logged = l7r_shared::lane_log::write::append(common, &utc, "owed", &fields)
+    let logged = l7r_lane::lane_log::write::append(common, &utc, "owed", &fields)
         .err()
         .map_or_else(String::new, |e| format!(" (the lane's log: {e})"));
     Some(format!("{utc} {line}{logged}"))

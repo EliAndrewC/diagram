@@ -6,7 +6,7 @@
 use serde_json::json;
 
 use super::super::{decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, SLOT_LINE};
-use l7r_shared::builder_auto;
+use l7r_lane::builder_auto;
 
 // The window the memory's up held for until 477 T631 (`MEM_UP_S`), the span these records' rows cover.
 const WINDOW_S: u64 = 600;
@@ -81,7 +81,7 @@ fn another_reading_s_step_is_owed_to_it_beside_a_memory_step_still_owed() {
 
 #[test]
 fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_why() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-mirror");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-mirror");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     // the stuck record of 2026-12-02 (no mem_owed): its why names the shared cap, so one step is owed
@@ -114,7 +114,7 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
 // shared cap does.
 #[test]
 fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-mirror-line");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-mirror-line");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let at0: u64 = 1_796_183_915;
@@ -135,7 +135,7 @@ fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
 
 #[test]
 fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
-    let dir = l7r_shared::tempdir::TempDir::new("adjust-seed");
+    let dir = l7r_base::tempdir::TempDir::new("adjust-seed");
     let file = dir.join("mem-samples.jsonl");
     let end: u64 = 1_796_200_000;
     let mut text = String::from("{\"utc\": \"a partial line\"\n");

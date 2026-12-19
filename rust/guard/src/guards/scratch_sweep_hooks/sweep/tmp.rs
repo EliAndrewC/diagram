@@ -140,7 +140,7 @@ pub(super) fn landed(
     now: SystemTime,
 ) -> (Vec<(PathBuf, &'static str)>, Vec<u64>) {
     // a start and its `make task-unstart` read as no start (451 T359)
-    let text = crate::shared::speckit::marks::live_starts(
+    let text = l7r_records::speckit::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
     );
     let since = now
@@ -158,7 +158,7 @@ pub(super) fn landed(
                 let other = v["feature"]
                     .as_str()
                     .is_some_and(|f| f != feature && !f.starts_with(&format!("{feature}-")));
-                let recent = crate::shared::iso::parse(v["utc"].as_str().unwrap_or(""))
+                let recent = l7r_base::iso::parse(v["utc"].as_str().unwrap_or(""))
                     .is_some_and(|t| t >= since);
                 other && recent && task.strip_prefix('T').and_then(|d| d.parse().ok()) == Some(*n)
             })

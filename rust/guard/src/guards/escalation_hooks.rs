@@ -26,11 +26,11 @@ use serde_json::{Map, Value};
 use crate::guards::agent_prefix_hooks::lines_kept;
 use crate::protocol::timing::part;
 use crate::protocol::{Answer, Event, Guard, Reply}; // GUARD_EDIT_OK: 477 T648 - the Stop's parts timed
-use crate::shared::ledger;
-use crate::shared::log::{self, civil};
-use crate::shared::session::Session;
-use crate::shared::sha1;
-use crate::shared::state::field;
+use l7r_base::log::{self, civil};
+use l7r_base::session::Session;
+use l7r_base::sha1;
+use l7r_base::state::field;
+use l7r_records::ledger;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -48,7 +48,7 @@ const FILTER: &str = "escalation-check";
 const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason>\".";
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)```.*?```"));
@@ -295,7 +295,7 @@ pub(crate) fn backward_where(
     keep: &dyn Fn(&[u8]) -> bool,
     visit: &mut dyn FnMut(&Value) -> bool,
 ) -> io::Result<()> {
-    crate::shared::transcript::backward::lines(Path::new(path), &mut |raw| {
+    l7r_base::transcript::backward::lines(Path::new(path), &mut |raw| {
         if !keep(raw) {
             return false;
         }
@@ -501,7 +501,7 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
 // The state's file: the session's, so every tree keeps it in the git common directory (451 T441) the resolver reads (463 T017) -
 // `<clone>/.git` today, the main checkout's `.git` in the develop branch layout; none where no `.git` stands above `clone`.
 fn state_path(clone: &Path) -> Option<PathBuf> {
-    crate::shared::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
+    l7r_base::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
 }
 
 fn read_state(clone: &Path) -> Map<String, Value> {
@@ -542,10 +542,10 @@ fn now_stamp() -> String {
 
 // The clone's review ledger, its month files joined (484 T04); none where it is missing or not UTF-8 (the Python's raise).
 fn ledger_text(clone: &Path) -> Option<String> {
-    crate::shared::ledger::folder::read(&clone.join(crate::shared::ledger::folder::DIR)).ok()
+    l7r_records::ledger::folder::read(&clone.join(l7r_records::ledger::folder::DIR)).ok()
 }
 
-// How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read. The lint is `shared::ledger`, in
+// How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read. The lint is `l7r_records::ledger`, in
 // process since feature 449 T83 (`ask:449-T83-scope`), where it was `ledger_lint.py` by path (T044 decision (b)).
 fn ledger_count(clone: &Path) -> String {
     ledger_text(clone).map_or_else(
@@ -605,7 +605,7 @@ fn returned(event: &Event, clone: &Path) {
             .map(Path::to_path_buf)
             .unwrap_or_default(),
     };
-    if crate::shared::guards::set_down_hooks::session_dispatched(&dir, id) {
+    if l7r_queue::guards::set_down_hooks::session_dispatched(&dir, id) {
         write_fields(clone, &[("out", String::new())]);
     }
 }
@@ -704,10 +704,10 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
 }
 
 pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer> {
-    // GUARD_EDIT_OK: feature 468 T81 - a session the lane's runner started (its environment marker, `shared::lane_wake::agent`)
+    // GUARD_EDIT_OK: feature 468 T81 - a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`)
     // shares the clone's state but is not the session that talks to the GM: it neither arms nor disarms, and its Stop neither is
     // refused for the coordinator's returned review nor spends that one refusal
-    if crate::shared::lane_wake::agent::started() {
+    if l7r_lane::lane_wake::agent::started() {
         return Vec::new();
     }
     let Some(clone) = top_of(here) else {

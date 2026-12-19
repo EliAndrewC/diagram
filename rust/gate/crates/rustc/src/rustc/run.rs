@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
 use super::{alive, drain, left, own, slot, test_args, World};
@@ -239,9 +239,9 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
 // closure in it is one function a caller, and coverage counts each caller whose run left nothing as a line no test reaches
 // (462 T565, batch 462-12's gate).
 fn leaked(n: &String) -> bool {
-    let subdir = l7r_shared::tempdir::SUBDIR;
+    let subdir = l7r_base::tempdir::SUBDIR;
     match n.split_once('/') {
-        None => n != l7r_shared::tempdir::SHARED && n != subdir,
+        None => n != l7r_base::tempdir::SHARED && n != subdir,
         Some((first, _)) => first == subdir,
     }
 }
@@ -286,7 +286,7 @@ pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path
         let _ = writeln!(
             done.stderr,
             "rust-checks: the tests left {} entr{} in their TMPDIR, which they must remove: {}\n  fix: hold the directory in an \
-             `l7r_shared::tempdir::TempDir` (`TempDir::new(tag)`, or `checks::scratch(tag)`) for as long as the test uses it, so \
+             `l7r_base::tempdir::TempDir` (`TempDir::new(tag)`, or `checks::scratch(tag)`) for as long as the test uses it, so \
              its Drop removes it on a return, a `?` or a panic",
             left.len(),
             if left.len() == 1 { "y" } else { "ies" },

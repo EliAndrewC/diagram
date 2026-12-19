@@ -20,8 +20,8 @@ use serde_json::{json, Value};
 
 use super::{common_of, PERMIT_SECONDS};
 use crate::protocol::Answer;
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::state::field;
 
 pub(super) const TOKEN: &str = "SCRATCH_READ_OK";
 pub(super) const PERMIT_FILE: &str = "l7r-scratch-read-permit.json";

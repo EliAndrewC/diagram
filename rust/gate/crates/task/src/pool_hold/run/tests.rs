@@ -2,7 +2,7 @@
 // `make pool-resume` (the tasks filed under it named, still held); setting it lifts a pause and the listed tasks' holds; refused
 // for a bad `FOLLOW=`, words naming no task, a knob that does not read, and outside a repository; unwritable, said.
 
-use l7r_shared::pool_hold;
+use l7r_lane::pool_hold;
 
 use super::{ended, run, Words};
 use crate::builder_tree::tests::{common_of, layout_world};
@@ -255,7 +255,7 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
         "{}",
         bad.stderr
     );
-    let none = l7r_shared::tempdir::TempDir::new("pool-run-none");
+    let none = l7r_base::tempdir::TempDir::new("pool-run-none");
     assert_eq!(run(&none, &Words::default(), "u").code, 2);
     // the binary's verb (no POOL_RUN_* in a test: the listing)
     assert_eq!(crate::cli("pool-run", &[], &root).code, 0);

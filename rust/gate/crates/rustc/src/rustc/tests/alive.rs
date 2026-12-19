@@ -57,7 +57,7 @@ fn lingering(dir: &Path) -> String {
 // The world with its bound shortened to `ms`.
 fn bounded(world: Held<World>, root: &Path, ms: &str) -> Held<World> {
     world.map(|w| World {
-        root: l7r_shared::env::Rooted::with(
+        root: l7r_base::env::Rooted::with(
             root,
             &[(KNOB, ms), (GATE_KNOB, &gate(root).display().to_string())],
         ),

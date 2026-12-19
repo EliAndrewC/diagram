@@ -5,8 +5,8 @@
 use std::collections::BTreeSet;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-use l7r_shared::lane_log::HandIn;
-use l7r_shared::speckit::tasks::TextsAt;
+use l7r_lane::lane_log::HandIn;
+use l7r_records::speckit::tasks::TextsAt;
 use serde_json::{json, Value};
 
 use super::line;
@@ -129,7 +129,7 @@ fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
         );
         let mut texts = TextsAt::new(&dir, "origin/main");
         let open: BTreeSet<String> =
-            l7r_shared::builder_queue::repairs::open_with(&common, &mut texts)
+            l7r_queue::builder_queue::repairs::open_with(&common, &mut texts)
                 .into_iter()
                 .map(|r| r.id)
                 .collect();

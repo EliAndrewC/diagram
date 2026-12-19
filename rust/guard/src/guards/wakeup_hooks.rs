@@ -14,9 +14,9 @@ use std::os::unix::fs::MetadataExt;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {

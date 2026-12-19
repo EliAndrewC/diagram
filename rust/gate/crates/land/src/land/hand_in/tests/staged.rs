@@ -7,10 +7,10 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use l7r_base::builder_pool::{self, Base};
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::tempdir::TempDir;
 use serde_json::Value;
 
 use super::super::super::tests::has;

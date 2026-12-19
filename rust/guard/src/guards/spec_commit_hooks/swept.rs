@@ -4,7 +4,7 @@
 // spec agents' own commits to their paths; nothing held the session's.
 //
 // HOW AN AGENT'S EDIT IS KNOWN TO STAND UNCOMMITTED: each Edit, Write or `NotebookEdit` of a `spec-cycle`, `spec-amend`,
-// `tier-cycle`, `close-out-runner` (485 T56, T133) or `verdict-apply` (485 T132; its payload's `agent_type`), and each file its Bash command writes (`shared::tree::written`), is recorded at the
+// `tier-cycle`, `close-out-runner` (485 T56, T133) or `verdict-apply` (485 T132; its payload's `agent_type`), and each file its Bash command writes (`l7r_records::tree::written`), is recorded at the
 // call in `<git common dir>/l7r-agent-edits.json` - the file, the agent, its id, the time and the file's blob at `HEAD` then. The
 // record holds while `HEAD` still has that blob (no commit has taken the file since: the agent's own commit spends it, as does any
 // later commit of the file) and the file still differs from `HEAD`: a record either fails is spent, dropped from the store at the
@@ -27,12 +27,12 @@ use serde_json::{json, Map, Value};
 
 use super::{calls, carried, quoted, Commit};
 use crate::protocol::{Answer, Event};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_git_private};
-use crate::shared::tree::realpath;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_git_private};
+use l7r_records::tree::realpath;
 
 // The agents whose edits are recorded: the two spec agents, the tier review's cycle and a procedure's close-out runner (485 T133),
 // each editing in the coordinator's tree, and the close-out's verdict-apply step (485 T132), which edits an ident's directory there.
@@ -122,8 +122,8 @@ fn edited(event: &Event, base: &str) -> Vec<PathBuf> {
         "Edit" | "Write" => vec![field(&ti, "file_path").to_owned()],
         "NotebookEdit" => vec![field(&ti, "notebook_path").to_owned()],
         "Bash" => {
-            let home = crate::shared::env::opt("HOME").unwrap_or_default();
-            crate::shared::tree::written::written(field(&ti, "command"), base, &home)
+            let home = l7r_base::env::opt("HOME").unwrap_or_default();
+            l7r_records::tree::written::written(field(&ti, "command"), base, &home)
         }
         _ => Vec::new(),
     };

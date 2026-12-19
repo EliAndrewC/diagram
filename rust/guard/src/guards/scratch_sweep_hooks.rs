@@ -19,9 +19,9 @@ use std::time::{Duration, SystemTime};
 use serde_json::{json, Value};
 
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::tool::flock;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::tool::flock;
 
 pub(crate) mod disk;
 pub(crate) mod sweep;
@@ -136,7 +136,7 @@ impl Config {
             cargo: set("SCRATCH_SWEEP_CARGO")
                 .map_or_else(|| home.join(".cache/l7r-cargo-target"), PathBuf::from),
             clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
-                || base("/diagram").join(crate::shared::layout::CLONES),
+                || base("/diagram").join(l7r_base::layout::CLONES),
                 PathBuf::from,
             ),
             mirror,
@@ -198,9 +198,9 @@ impl Config {
         self.space.or_else(|| disk::df(&self.cargo))
     }
 
-    // The configuration from the environment, through `shared::env` (a test's own, feature 451 T32).
+    // The configuration from the environment, through `l7r_base::env` (a test's own, feature 451 T32).
     fn read() -> Self {
-        Self::from_env(&crate::shared::env::opt, uid())
+        Self::from_env(&l7r_base::env::opt, uid())
     }
 
     fn stamp(&self) -> PathBuf {
@@ -352,7 +352,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
 // made. A second, not none: a process another thread forks inherits the lock's description until its exec, and a test's cleanup
 // that met that instant was refused (observed 2026-11-22, one run in about five of the disk tests).
 fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
-    let _lock = crate::shared::tool::flock_within(&c.state.join("lock"), 1.0).ok()??;
+    let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), 1.0).ok()??;
     Some(work())
 }
 

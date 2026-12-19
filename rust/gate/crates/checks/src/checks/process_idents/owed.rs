@@ -26,7 +26,7 @@ use crate::checks::git_text;
 
 // A landing's tick subject, as `land`'s `ticks.rs` writes it (`task`'s `closing_split.rs` reads the same form).
 static LANDED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
+    l7r_base::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -118,7 +118,7 @@ fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
     let target = words(t, "target");
     let pattern = words(t, "figure");
     let found = read(target).and_then(|out| {
-        let re = l7r_shared::regex::build(pattern).ok()?;
+        let re = l7r_base::regex::build(pattern).ok()?;
         let caps = re.captures(&out).ok().flatten()?;
         caps.get(1)?.as_str().trim().parse::<f64>().ok()
     });

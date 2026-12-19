@@ -10,8 +10,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::speckit::archive::tasks_parts;
-use l7r_shared::speckit::tasks::{id_key, line_id};
+use l7r_records::speckit::archive::tasks_parts;
+use l7r_records::speckit::tasks::{id_key, line_id};
 
 // One open box as it stands in one file: its id, its whole block (its column-0 line and the indented lines under it), the file by
 // its path under the feature directory, its 1-based line, and whether that file is tasks.md or a listed part.
@@ -95,7 +95,7 @@ pub(crate) fn gather(d: &Path, done: &str) -> Found {
         }
     }
     let gone = |key: &str, id: &str| {
-        ticked.iter().any(|t| t == key) || l7r_shared::speckit::tasks::archived(done, id)
+        ticked.iter().any(|t| t == key) || l7r_records::speckit::tasks::archived(done, id)
     };
     for b in all {
         let key = id_key(&b.id);

@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::py_text::{split, strip};
+use l7r_base::py_text::{split, strip};
 use serde_json::Value;
 
 use super::gm_review::name;
@@ -40,7 +40,7 @@ use super::gm_review::name;
 pub const GRANDFATHERED: &str = "scripts/gates/closed-before-375.txt";
 
 static CARRY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
+    l7r_base::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
         .unwrap_or_else(|_| unreachable!("the carry pattern compiles"))
 });
 
@@ -201,7 +201,7 @@ pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
 
 // [`open_fixes`] of an `arbiter.jsonl` read elsewhere: `make builder-brief` reads it at `staging` (468 T160); the builders' queue
 // reads it too, so it lives in the shared crate since 468 T163.
-pub use l7r_shared::checks::arbiter::open_fixes_in;
+pub use l7r_records::checks::arbiter::open_fixes_in;
 
 // Why feature `d` may not move on while an arbiter tooling fix is open, or "" (feature 379 FR-004).
 #[must_use]

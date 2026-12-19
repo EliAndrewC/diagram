@@ -36,7 +36,7 @@ tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
 # THE LAYOUT, READ AS THE RESOLVER READS IT (feature 463 T071, plan D2): every other script asks `l7r-gate.sh layout <name>`, but this
 # file IS that command's launcher - `l7r-gate.sh` sources it to choose the binary before any binary runs - so a call from here would
 # run the launcher again, here again, without end, and would add a process to every gate call, which reads this with none started.
-# So it reads the same files `l7r_shared::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
+# So it reads the same files `l7r_base::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
 # `l7r-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
 # `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `docs/settings/switches.json` and own gate calls
 # they follow: the registry's coordinator entry (`<common>/builder-pool.json`, a tree held by `coordinator` alone), else the common

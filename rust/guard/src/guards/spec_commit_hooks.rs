@@ -20,13 +20,13 @@
 use std::path::Path;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::{shlex, strip_heredocs};
-use crate::shared::spelled::{command_at, names};
-use crate::shared::state::field;
-use crate::shared::tool::ask_git_private;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::{shlex, strip_heredocs};
+use l7r_base::spelled::{command_at, names};
+use l7r_base::state::field;
+use l7r_base::tool::ask_git_private;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -42,7 +42,7 @@ const TOKEN: &str = "SPEC_COMMIT_OK";
 // task line in `tasks.md` is the feature's own; the review ledger's rows go by `make ledger-owed ... COMMIT=`, 467 T42).
 const HELD: [(&str, &[&str]); 2] = [("spec-amend", &[]), ("spec-cycle", &[])];
 // The review ledger's folder (484 T04), whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
-const LEDGER: &str = crate::shared::ledger::folder::DIR;
+const LEDGER: &str = l7r_records::ledger::folder::DIR;
 // One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Commit {
@@ -446,7 +446,7 @@ git -C <clone> commit -m \"<feature>: ...\" -- specs/<feature dir>/\n"
     let ledger = if agent == "spec-cycle"
         && bad
             .iter()
-            .any(|p| crate::shared::ledger::folder::is_ledger(p))
+            .any(|p| l7r_records::ledger::folder::is_ledger(p))
     {
         format!(
             "Your ledger rows alone (another cycle's rows in the tree stay its own):\n  \

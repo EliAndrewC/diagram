@@ -34,7 +34,7 @@ const USAGE: &str = "usage: l7r-gate reviews discharge [--root DIR] --ruling TRI
 // the files (463 T062: a worktree's `.git` is a file, so nothing joins `.git` onto a tree); None where no repository stands above.
 fn record_of(root: &Path, slug: &str) -> Option<PathBuf> {
     Some(
-        l7r_shared::layout::common_dir(root)?
+        l7r_base::layout::common_dir(root)?
             .join("review-verdicts")
             .join(format!("{slug}{SUFFIX}")),
     )
@@ -48,7 +48,7 @@ fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 // first of every feature's (an ask is filed under the feature the session was on, not always the one it names).
 fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, String)> {
     let dirs: Vec<PathBuf> = only.map_or_else(
-        || l7r_shared::checks::arbiter::spec_dirs(root, ""),
+        || l7r_records::checks::arbiter::spec_dirs(root, ""),
         |d| vec![root.join(d)],
     );
     for d in dirs {

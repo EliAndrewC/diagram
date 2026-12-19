@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
-use l7r_shared::tempdir::Held;
+use l7r_base::tempdir::Held;
 use serde_json::{json, Value};
 
 use super::answer;
@@ -34,7 +34,7 @@ pub(super) fn within() -> Value {
 pub(super) fn quiet_census() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_shared::tempdir::beside_binary("gate-plan-census");
+        let dir = l7r_base::tempdir::beside_binary("gate-plan-census");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     })
@@ -95,18 +95,18 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-pub(super) fn repo() -> l7r_shared::tempdir::TempDir {
+pub(super) fn repo() -> l7r_base::tempdir::TempDir {
     repo_at("builder")
 }
 
 // A repository whose clone record sets the review tier to `tier` (461 T173): `repo()` is the builder's, the process these tests
 // were written for.
-pub(super) fn repo_at(tier: &str) -> l7r_shared::tempdir::TempDir {
+pub(super) fn repo_at(tier: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let record = serde_json::json!({"review-tier": {"state": tier}});
-    std::fs::write(root.join(l7r_shared::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(root.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
     root
 }
 
@@ -599,7 +599,7 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
     assert!(ask(Some("x")).1.contains("needs a REASON"));
     let (ok, passed) = ask(Some("a superseded plan nobody implements"));
     assert!(ok && passed.contains("BYPASSED"));
-    let month = std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
+    let month = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
         .unwrap()
         .next()
         .unwrap()
@@ -621,7 +621,7 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
 // The bypass records of `root`, oldest first.
 fn bypass_records(root: &Path) -> Vec<Value> {
     let mut files: Vec<PathBuf> =
-        std::fs::read_dir(l7r_shared::records::log_dir(root, "bypass-log"))
+        std::fs::read_dir(l7r_records::records::log_dir(root, "bypass-log"))
             .into_iter()
             .flatten()
             .flatten()

@@ -17,7 +17,7 @@
 
 use std::path::Path;
 
-use l7r_shared::sha256;
+use l7r_base::sha256;
 
 use super::super::dependents::first_three;
 use super::stood::{keep_line, kept_lines, line, line_of, now, when};

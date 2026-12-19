@@ -4,14 +4,14 @@
 //
 // AT `staging`'S TIP (468 T49, 470 T34): at start-base `develop`, a `[blocking]` task, or one whose line names a commit or a task's
 // done commit `staging` holds and `develop` lacks, starts at `staging`'s tip ([`staging_start_waiting`]), main taken in first
-// as at `develop` (`base.rs`). The rule is the shared crate's (`l7r_shared::builder_queue::staging_start`, moved there by 468
+// as at `develop` (`base.rs`). The rule is the shared crate's (`l7r_queue::builder_queue::staging_start`, moved there by 468
 // T186), so the ranking passes over a task whose line `develop` lacks only where its tree would start at `develop`.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
+use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::Tree;
 
 use super::{git, landed, refused, text, Env, Pool};
 
@@ -39,7 +39,7 @@ pub(super) const STAGING: &str = "refs/heads/staging";
 
 // Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the shared rule the ranking asks too (468 T186), with
 // a brief's `WAITS=` beside a queue entry's `waits=` (477 T169).
-pub(crate) use l7r_shared::builder_queue::staging_start::staging_start_waiting;
+pub(crate) use l7r_queue::builder_queue::staging_start::staging_start_waiting;
 
 // The start `at` asks for `tasks` of `feature`: for none, `develop`'s tip where the knob says so - `staging`'s where
 // [`staging_start_waiting`] gives a reason (the brief's `WAITS=` read too) - else the clone's HEAD; else the commit that ref names

@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-use l7r_shared::checks::pages::read_page;
+use l7r_records::checks::pages::read_page;
 
 use super::super::owed::answers;
 use super::super::repo::{fail, read_text, Fail};

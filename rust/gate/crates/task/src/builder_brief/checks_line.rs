@@ -2,7 +2,7 @@
 // that changes source runs - the crates, a lint repair's `BUILDER_LINT=1`, a fix's coverage-repair note - and the wait a long run
 // or a plan review is given, which a fix-up's own CHECKS line takes too.
 
-use l7r_shared::builder_queue::repairs::Repair;
+use l7r_queue::builder_queue::repairs::Repair;
 
 // The first tier's CHECKS line for a block of `kind` over `crates`, its review tier the builder's where `at_builder`, the repair it
 // mends `fixing`; and the long run's wait every other CHECKS line that runs a check ends with.

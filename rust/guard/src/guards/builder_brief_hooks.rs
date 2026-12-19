@@ -7,11 +7,11 @@
 // times with nothing refusing (T285, T298, T316, T308: several jobs, or a measurement and a build, in one brief, each reaching the
 // 300k cap; T315: "one job" that was seven crates and eight levers, ended at 308k). `make builder-brief`
 // (`rust/gate/crates/task/src/builder_brief.rs`) now sizes the brief, takes the pool tree and prints the standing block, whose first
-// line is the marker (`shared::builder_brief`); this guard holds a dispatch to it.
+// line is the marker (`l7r_lane::builder_brief`); this guard holds a dispatch to it.
 //
 // A BUILDER DISPATCH: an `Agent` call of an ad-hoc type that can build (`BUILDERS`: none named, `general-purpose`, `claude`) whose
-// prompt names a pool tree - a path some clone's registry holds (`shared::builder_pool`), never a name's shape - or carries a marker
-// line, or holds a line opening `STOP POINT` (`shared::builder_brief::stop_point`; 451 T353: a builder briefed by hand into the
+// prompt names a pool tree - a path some clone's registry holds (`l7r_base::builder_pool`), never a name's shape - or carries a marker
+// line, or holds a line opening `STOP POINT` (`l7r_lane::builder_brief::stop_point`; 451 T353: a builder briefed by hand into the
 // session clone names no pool tree - over 2026-11-20..27, 23 dispatches carried the line and named none, every one an Edit/Write
 // into the clone, and none of the 107 that wrote nothing carried it; the 334 in-clone builders before the line existed, 2026-11-25,
 // carried neither and would not be seen). A defined agent (a check) is never one, and neither is the claims round's own dispatch (its prompt opens `Run the claims
@@ -35,7 +35,7 @@
 //   every kind but a batch gate's coverage repair): the GM ruled on 2026-11-26 that a builder runs none, and on 2026-12-07 the
 //   session asked it under four closing halves' blocks; `COVERAGE_ASK_OK: <reason>` on a notes line escapes, recorded;
 // - a marker whose tree the lane's runner's builder works (477 T611, `runner_works`): its launch record
-//   (`shared::lane_wake::launched`) names the tree and that builder still lives - on 2026-12-16 a hand-dispatched builder of 485
+//   (`l7r_lane::lane_wake::launched`) names the tree and that builder still lives - on 2026-12-16 a hand-dispatched builder of 485
 //   T126 found the runner's `claude -p` builder's edits appearing in b2 mid-run;
 // - a `KIND=measurement` brief with a line that orders a source edit. This one is NARROW (`EDITS`): a line opening `Job <n>`,
 //   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
@@ -55,7 +55,7 @@
 // GUARD_EDIT_OK: feature 470 T10 - comments only, the gap a brief in a file opens recorded
 //
 // A BRIEF SENT TO A BUILDER THAT HAS REPORTED (470 T15, from 462 T616): a `SendMessage` whose `message` carries a marker line is a
-// builder kept warm, which the knob `builder-reuse` of `make tiers` allows at `warm` alone (462 T588; `shared::tiers`). At `fresh`,
+// builder kept warm, which the knob `builder-reuse` of `make tiers` allows at `warm` alone (462 T588; `l7r_lane::tiers`). At `fresh`,
 // the default, it is refused, naming a fresh dispatch of the block; at `warm` its marker is held as a dispatch's is (kind, jobs,
 // the pool's tree, a measurement's edit). Before this the knob was held by `scripts/container/builder-brief.md` alone, as this
 // guard read `Agent` calls only. The knob is read from the call's `cwd` - the coordinating session's tree - as `make builder-brief`
@@ -73,15 +73,15 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::builder_brief::{self, Marker, JOBS_MAX, KINDS};
-use crate::shared::builder_pool::{self, Tree};
-use crate::shared::escape::enough;
-use crate::shared::lane_wake::launched::{self, Launch};
-use crate::shared::layout;
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tiers::{self, Reuse};
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::escape::enough;
+use l7r_base::layout;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::builder_brief::{self, Marker, JOBS_MAX, KINDS};
+use l7r_lane::lane_wake::launched::{self, Launch};
+use l7r_lane::tiers::{self, Reuse};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -99,7 +99,7 @@ const BUILDERS: [&str; 4] = ["", "general-purpose", "claude", builder_brief::AGE
 const TOKEN: &str = "BUILDER_BRIEF_OK";
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The escape on a line of its own, its reason captured.

@@ -1,14 +1,14 @@
 // ONE TIER-CYCLE A BATCH (477 T216): an `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
 // `PreToolUse` where the lane already has that batch's review or fix-up check in hand - the batch's last `owed` line carrying a
 // bundle (the prompt's `BUNDLE=` where it names one, so a review and its fix-up's check are told apart) was MOVED by the lane's
-// runner and its agent still lives (`shared::lane_wake::agent::lives`), or its reply is recorded (`owed::replied`). The refusal
+// runner and its agent still lives (`l7r_lane::lane_wake::agent::lives`), or its reply is recorded (`owed::replied`). The refusal
 // names the runner's agent (pid and output) or the record. WHY: on 2026-12-08 the runner's tier-cycle for lane-331 (17:56:14Z,
 // spec-fidelity 870 s) and the session's own (993 s, 6.95M tokens in) both reviewed the batch and recorded it (findings.jsonl
 // 18:11:01Z f398-f403, 18:18:15Z f404), the second overwriting `lane-331.reply.md`.
 //
 // IT PASSES: an ended runner agent with no reply recorded (the runner's sweep writes the line again unmoved, which wakes the session:
 // its dispatch is then the one asked), a line the runner did not move, another agent type, a prompt naming no batch or one with no
-// bundle line. THE ESCAPE: `TIER_CYCLE_OK: <why, two words or more>` in the prompt (`shared::escape`), recorded.
+// bundle line. THE ESCAPE: `TIER_CYCLE_OK: <why, two words or more>` in the prompt (`l7r_base::escape`), recorded.
 // GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
 
 use std::path::Path;
@@ -19,14 +19,14 @@ use serde_json::Value;
 
 use super::{common_of, re};
 use crate::protocol::{Answer, Event};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::lane_log::{batches, lines_of, REVIEW_FIELD};
-use crate::shared::lane_wake::{agent, owed};
-use crate::shared::log::fire;
-use crate::shared::names::lane_dir;
-use crate::shared::names::LANE_LOG;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::names::lane_dir;
+use l7r_base::names::LANE_LOG;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::lane_log::{batches, lines_of, REVIEW_FIELD};
+use l7r_lane::lane_wake::{agent, owed};
 
 // The escape token, in the dispatch's prompt.
 const TOKEN: &str = "TIER_CYCLE_OK";
@@ -93,7 +93,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let Some(batch) = named(&BATCH, prompt) else {
         return Vec::new();
     };
-    let proc = crate::shared::env::opt("POOL_IDLE_PROC");
+    let proc = l7r_base::env::opt("POOL_IDLE_PROC");
     let bundle = named(&BUNDLE, prompt);
     let Some((hold, work)) = held(
         &common_of(clone),

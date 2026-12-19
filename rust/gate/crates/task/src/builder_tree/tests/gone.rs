@@ -1,8 +1,8 @@
 // A tree git cannot name (lane-74's fix-up r118): its credential file not copied, its store of rendered messages not emptied, its
 // pre-warm not started, and its work never read as landed - each said or passed over, nothing failing the handout.
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
-use l7r_shared::builder_pool;
 
 use super::{common_of, coordinator_entry, env, layout_world, words};
 use crate::builder_tree::{credentials, empty_messages, run, tree_git_dir};

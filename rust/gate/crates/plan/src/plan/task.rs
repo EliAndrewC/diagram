@@ -36,7 +36,7 @@ pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     if named.is_empty() || !dir.join("tasks.md").is_file() {
         return (None, String::new());
     }
-    let mark: Value = l7r_shared::speckit::marks::of_tree(root).unwrap_or(Value::Null);
+    let mark: Value = l7r_records::speckit::marks::of_tree(root).unwrap_or(Value::Null);
     let tasks = read(&dir.join("tasks.md"));
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     if let Some(task) = mark["task"]
@@ -133,7 +133,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
 // The feature's ticked tasks: a task archived in tasks-done.md is ticked (feature 449 T142), so its section may move once its review
 // turns CLEAR after the task did.
 fn ticked(dir: &Path) -> BTreeSet<String> {
-    let tasks = l7r_shared::speckit::tasks::all_text(dir).unwrap_or_default();
+    let tasks = l7r_records::speckit::tasks::all_text(dir).unwrap_or_default();
     re(r"(?m)^- \[[xX]\] (T\d+[a-z]?)\b")
         .captures_iter(&tasks)
         .map_while(Result::ok)
@@ -282,7 +282,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     let mut moved: Vec<(String, Vec<String>)> = Vec::new();
     // each file a section may stand in, plan.md and its rolled-over parts (477 T238), edited where the section stands: the
     // sections were found in the whole plan, and a part's are taken from the part
-    for file in l7r_shared::speckit::archive::plan_parts::files(dir) {
+    for file in l7r_records::speckit::archive::plan_parts::files(dir) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let (out, here) = take(&text, &sections, &open_bundle, &day);
         if !here.is_empty() {
@@ -293,7 +293,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     if moved.is_empty() {
         return Vec::new();
     }
-    let _ = l7r_shared::speckit::archive::plan_parts::tidy(dir);
+    let _ = l7r_records::speckit::archive::plan_parts::tidy(dir);
     let done = dir.join("plan-done.md");
     let head = if done.is_file() {
         String::new()
@@ -439,10 +439,10 @@ pub(super) fn push_held(
                 .map(|b| String::from_utf8_lossy(&b).into_owned())
         };
         let archived =
-            l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE);
+            l7r_records::speckit::archive::text(&at, l7r_records::speckit::archive::TASKS_DONE);
         // the open tasks at the reference read whole, a rolled-over tasks.md's parts too (477 T330)
-        let open = l7r_shared::speckit::archive::tasks_parts::full_with(&at);
-        let tasks = l7r_shared::speckit::tasks::joined(&open, &archived);
+        let open = l7r_records::speckit::archive::tasks_parts::full_with(&at);
+        let tasks = l7r_records::speckit::tasks::joined(&open, &archived);
         if !has_ticked(&tasks) {
             continue;
         }
@@ -450,8 +450,9 @@ pub(super) fn push_held(
             .map(|r| String::from_utf8_lossy(&r).into_owned());
         // the whole plan at the reference, its rolled-over parts too (477 T238); None where it has no plan.md
         let plan = show(root, reference, &format!("{feature}/plan.md"))
-            .map(|_| l7r_shared::speckit::archive::plan_parts::full_with(&at).into_bytes());
-        let done = l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::PLAN_DONE);
+            .map(|_| l7r_records::speckit::archive::plan_parts::full_with(&at).into_bytes());
+        let done =
+            l7r_records::speckit::archive::text(&at, l7r_records::speckit::archive::PLAN_DONE);
         let history = History::new(&root.join(&feature).join("plan.md"), reference);
         // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
         // leaves as it was (477 T317, `push_scope`): the tasks and the plan at the range's base read beside the reference's
@@ -460,13 +461,16 @@ pub(super) fn push_held(
                 show(root, b, &format!("{feature}/{rel}"))
                     .map(|t| String::from_utf8_lossy(&t).into_owned())
             };
-            let tasks = l7r_shared::speckit::tasks::joined(
-                &l7r_shared::speckit::archive::tasks_parts::full_with(&at),
-                &l7r_shared::speckit::archive::text(&at, l7r_shared::speckit::archive::TASKS_DONE),
+            let tasks = l7r_records::speckit::tasks::joined(
+                &l7r_records::speckit::archive::tasks_parts::full_with(&at),
+                &l7r_records::speckit::archive::text(
+                    &at,
+                    l7r_records::speckit::archive::TASKS_DONE,
+                ),
             );
             (
                 tasks,
-                l7r_shared::speckit::archive::plan_parts::full_with(&at),
+                l7r_records::speckit::archive::plan_parts::full_with(&at),
             )
         });
         let text = String::from_utf8_lossy(plan.as_deref().unwrap_or_default());
@@ -483,12 +487,12 @@ pub(super) fn push_held(
         scope.procedures = super::procedure::replacing(root, &tasks, number);
         // a task the task map at the reference moves out (`make task-move`, 489 T27, plan D4) took its section to its successor,
         // whose own review answers for it: no block of it is this feature's push's
-        let map = show(root, reference, l7r_shared::speckit::moved::MAP).unwrap_or_default();
+        let map = show(root, reference, l7r_records::speckit::moved::MAP).unwrap_or_default();
         let moves =
-            l7r_shared::speckit::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
+            l7r_records::speckit::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
         scope
             .tasks
-            .retain(|t| l7r_shared::speckit::moved::moved_in(&moves, number, t).is_none());
+            .retain(|t| l7r_records::speckit::moved::moved_in(&moves, number, t).is_none());
         if let Some((rule, reason, blocks)) = judge_held(
             plan.as_deref(),
             review.as_deref(),

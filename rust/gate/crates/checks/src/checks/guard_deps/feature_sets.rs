@@ -20,9 +20,14 @@ use std::path::Path;
 use super::{manifests, uncommented};
 
 // A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are
-// held to it. `l7r_shared`'s `test-env` makes `env` read a test thread's own map (feature 451 T32, T58): the guard's tests need
+// held to it. the shared crates' `test-env` (`l7r_queue` has none, 494 T40) makes `env` read a test thread's own map (feature 451 T32, T58): the guard's tests need
 // it, and a gate crate's tests read the process's environment, so only the guard's family is held to one set.
-const APART: [(&str, &str, &str); 1] = [("l7r_shared", "test-env", "rust/guard")];
+const APART: [(&str, &str, &str); 4] = [
+    ("l7r_base", "test-env", "rust/guard"),
+    ("l7r_records", "test-env", "rust/guard"),
+    ("l7r_hooks", "test-env", "rust/guard"),
+    ("l7r_lane", "test-env", "rust/guard"),
+];
 
 // What a manifest says of its crate.
 #[derive(Default)]
@@ -254,11 +259,11 @@ fn a_root_that_gets_fewer_features_is_told_its_line() {
 
 #[test]
 fn a_feature_held_apart_is_one_set_in_its_own_family_alone() {
-    let shared = "[package]\nname = \"l7r_shared\"\n[features]\ntest-env = []\n";
-    let guard = "[package]\nname = \"l7r_guard\"\n[dev-dependencies]\nl7r_shared = { path = \"shared\", features = [\"test-env\"] }\n";
-    let gate = "[package]\nname = \"l7r_gate\"\n[dependencies]\nl7r_shared = { path = \"../guard/shared\" }\n";
+    let shared = "[package]\nname = \"l7r_base\"\n[features]\ntest-env = []\n";
+    let guard = "[package]\nname = \"l7r_guard\"\n[dev-dependencies]\nl7r_base = { path = \"shared/base\", features = [\"test-env\"] }\n";
+    let gate = "[package]\nname = \"l7r_gate\"\n[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n";
     let crates: BTreeMap<String, Crate> = [
-        ("rust/guard/shared", shared),
+        ("rust/guard/shared/base", shared),
         ("rust/guard", guard),
         ("rust/gate", gate),
     ]
@@ -268,6 +273,6 @@ fn a_feature_held_apart_is_one_set_in_its_own_family_alone() {
     let got = problems(&crates);
     assert_eq!(got.len(), 1, "{got:#?}");
     assert!(got[0].starts_with(
-        "rust/guard/shared/Cargo.toml: its test build compiles l7r_shared without `test-env`"
+        "rust/guard/shared/base/Cargo.toml: its test build compiles l7r_base without `test-env`"
     ));
 }

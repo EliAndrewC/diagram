@@ -5,8 +5,8 @@ use std::path::Path;
 
 use super::{pids, refusal, KILL};
 
-fn proc(tag: &str) -> crate::shared::tempdir::TempDir {
-    let dir = crate::shared::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
+fn proc(tag: &str) -> l7r_base::tempdir::TempDir {
+    let dir = l7r_base::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
     for (pid, argv, comm) in [
         (
             "100",
@@ -98,10 +98,10 @@ fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     use serde_json::json;
 
     use crate::protocol::{Answer, Event};
-    use crate::shared::session::Session;
-    crate::shared::log::quiet();
+    use l7r_base::session::Session;
+    l7r_base::log::quiet();
     let p = proc("decide");
-    crate::shared::env::set("BUILDER_POOL_PROC", &*p);
+    l7r_base::env::set("BUILDER_POOL_PROC", &*p);
     let run = |cmd: &str| {
         let input = json!({"cwd": "/", "tool_input": {"command": cmd}});
         let s = Session::from_input(&input);

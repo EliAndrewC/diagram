@@ -141,7 +141,7 @@ fn a_split_or_a_stop_wakes_the_session_with_the_reasons_its_tree_held() {
         ] {
             assert!(w[0].contains(said), "{said}: {}", w[0]);
         }
-        assert!(!l7r_shared::builder_pool::read(&h.common)[0].free());
+        assert!(!l7r_base::builder_pool::read(&h.common)[0].free());
         // said once
         let _ = reviewed(&h, "");
         assert!(woke(&h.common).is_empty());
@@ -244,11 +244,11 @@ fn a_continue_that_cannot_be_carried_out_wakes_the_session_with_why() {
     let set_again: &dyn Fn(&mut Held) =
         &|h| run_list(&h.common, &["477 T16"], "2026-12-14T08:30:00Z");
     let gone: &dyn Fn(&mut Held) =
-        &|h| std::fs::remove_file(l7r_shared::pool_hold::path(&h.common)).unwrap();
+        &|h| std::fs::remove_file(l7r_lane::pool_hold::path(&h.common)).unwrap();
     let freed: &dyn Fn(&mut Held) = &|h| pool(&h.common, &h.tree, &[]);
     let by_hand: &dyn Fn(&mut Held) = &|h| {
         let l = json!({"utc": "2026-12-14T09:00:30Z", "event": "brief", "tree": h.tree});
-        std::fs::write(h.common.join(l7r_shared::names::POOL_LOG), format!("{l}\n")).unwrap();
+        std::fs::write(h.common.join(l7r_base::names::POOL_LOG), format!("{l}\n")).unwrap();
     };
     for (change, why) in [
         (
@@ -388,7 +388,7 @@ fn an_override_is_refused_where_there_is_nothing_for_it_to_restart() {
 }
 
 // A reviewer past its bound, or held alive after its final message, is ended by the runner: the first gives no verdict, the second
-// its own. The process is this test's own child, its signals sent through `l7r_shared::signal`.
+// its own. The process is this test's own child, its signals sent through `l7r_base::signal`.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_reviewer_that_does_not_end_is_ended_and_its_reply_read() {

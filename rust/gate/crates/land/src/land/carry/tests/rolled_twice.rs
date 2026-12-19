@@ -3,7 +3,7 @@
 // `plan/50-t450-to-t453.md` (the clone's roll, 1a034f1684) and the start of `plan/51-t453-to-t442.md` (staging's, ce5dbdd847),
 // both listed by the filing's merge f1580214d7 on 2026-12-13. The resolution keeps one copy, the first in the plan's reading order.
 
-use l7r_shared::speckit::archive::plan_parts::{self, END, MARK};
+use l7r_records::speckit::archive::plan_parts::{self, END, MARK};
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::tests::repo;

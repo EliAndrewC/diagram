@@ -23,7 +23,7 @@ pub struct Waits {
 }
 
 fn epoch(v: &Value, key: &str) -> Option<f64> {
-    let t = l7r_shared::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
+    let t = l7r_records::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
     (t > 0.0).then_some(t)
 }
 
@@ -36,7 +36,7 @@ fn name(path: &Path) -> String {
 impl Waits {
     // The lines written since the last scan read, under the clone whose git common directory is `common`.
     pub fn scan(&mut self, common: &Path) {
-        let trees: BTreeSet<String> = l7r_shared::builder_pool::read(common)
+        let trees: BTreeSet<String> = l7r_base::builder_pool::read(common)
             .iter()
             .map(|t| name(&t.tree))
             .collect();

@@ -4,8 +4,8 @@
 
 use std::cell::Cell;
 
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::json;
 
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
@@ -88,7 +88,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
         clippy::cast_sign_loss,
         reason = "a commit's time, positive and far inside u64"
     )]
-    let (year, month, day, hour, minute, second) = l7r_shared::log::civil((start - 60.0) as u64);
+    let (year, month, day, hour, minute, second) = l7r_base::log::civil((start - 60.0) as u64);
     let utc = format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z");
     log::append(&common, &utc, event, &json!({"tip": "x"})).unwrap();
     let clock = Cell::new(start);
@@ -169,7 +169,7 @@ fn an_owing_line_another_reader_holds_is_waited_for() {
     let tmp = TempDir::new("lane-wake-info-locked");
     let common = tmp.path();
     owed(common, "lane: one");
-    let lock = l7r_shared::names::lane_dir(common).join(l7r_shared::lane_wake::MARK_LOCK);
+    let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::MARK_LOCK);
     std::fs::create_dir_all(&lock).unwrap();
     let (got, sleeps) = run(common, false, &|n| {
         if n == 2 {

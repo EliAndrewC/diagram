@@ -106,5 +106,5 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
     }
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_shared::builder_pool::Tree::free));
+        .all(l7r_base::builder_pool::Tree::free));
 }

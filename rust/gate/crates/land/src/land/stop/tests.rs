@@ -161,7 +161,7 @@ fn term_stops_every_held_group_and_exits_143() {
         hold(sleeper.id());
         catch_term();
         // an in-process call's first scratch directory, after the catch (the replaced-handler fault the differential found)
-        let _scratch = l7r_shared::tempdir::TempDir::new("land-stop-scratch");
+        let _scratch = l7r_base::tempdir::TempDir::new("land-stop-scratch");
         std::fs::write(&note, format!("{}\n", sleeper.id())).unwrap();
         std::thread::sleep(Duration::from_secs(30));
         return;
@@ -260,9 +260,9 @@ fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
         std::thread::sleep(Duration::from_millis(25));
         dir.join("held").exists()
     }));
-    assert!(l7r_shared::signal::send(
-        l7r_shared::signal::Target::Process(child.id()),
-        l7r_shared::signal::SIGTERM
+    assert!(l7r_base::signal::send(
+        l7r_base::signal::Target::Process(child.id()),
+        l7r_base::signal::SIGTERM
     ));
     let ended = (0..400).find_map(|_| {
         std::thread::sleep(Duration::from_millis(25));
@@ -280,9 +280,9 @@ fn a_held_member_the_first_term_missed_is_ended_with_the_landing() {
         ended_or_zombie(member)
     });
     // the test's own member, never left running whatever the outcome
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Process(member),
-        l7r_shared::signal::SIGKILL,
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Process(member),
+        l7r_base::signal::SIGKILL,
     );
     assert!(gone);
 }

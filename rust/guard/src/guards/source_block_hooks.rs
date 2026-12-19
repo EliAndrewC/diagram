@@ -9,10 +9,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{enough, reason};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::escape::{enough, reason};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -25,13 +25,11 @@ pub const GUARD: Guard = Guard {
 const TOKEN: &str = "SOURCE_EDIT_OK";
 
 static OPENING: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"(?i)<!--\s*SOURCE: GM NOTES")
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"(?i)<!--\s*SOURCE: GM NOTES").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 static CLOSING: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r"(?i)<!--\s*END SOURCE\s*-->")
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"(?i)<!--\s*END SOURCE\s*-->").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The first match of `re` in `disk` at or after `from`, as its start and end.

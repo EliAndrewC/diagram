@@ -11,12 +11,12 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard, Reply};
-use crate::shared::escape::{enough, reason};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::shape::executing_backticks;
-use crate::shared::state::field;
-use crate::shared::tool::ask;
+use l7r_base::escape::{enough, reason};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::shape::executing_backticks;
+use l7r_base::state::field;
+use l7r_base::tool::ask;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -31,7 +31,7 @@ const TOKEN: &str = "GUARD_EDIT_OK";
 const PERMIT_SECONDS: f64 = 3600.0;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -95,7 +95,7 @@ pub fn cli(args: &[String]) -> Reply {
     }
     let (real, at) = (
         real_path(file),
-        now_from(crate::shared::env::opt("L7R_PERMIT_NOW")),
+        now_from(l7r_base::env::opt("L7R_PERMIT_NOW")),
     );
     let usage =
         "Usage: make guard-edit FILE=<guard file> WHY=\"<why this edit to a guard is legitimate>\"";
@@ -225,8 +225,8 @@ pub(crate) fn held(file: &str) -> bool {
     named(file) && !scratch(file)
 }
 
-// A guard file by its name alone, wherever it stands - the whole of `held` before 451 T87; the rule is `l7r_shared`'s (467 T23).
-pub(crate) use crate::shared::guard_files::named;
+// A guard file by its name alone, wherever it stands - the whole of `held` before 451 T87; the rule is `l7r_base`'s (467 T23).
+pub(crate) use l7r_base::guard_files::named;
 
 // The project's trees (451 T87): the mirror with its clones and the l7r mount; `CLONE_MAIN`, the mirror's seam, adds a test's world.
 const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
@@ -240,13 +240,13 @@ const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 // guard file's name under `/tmp` alone; of guard-file's 180, 11 named one under `/tmp` and 2 `~/.claude/settings.json`. A git
 // worktree in scratch of a project repository is a project tree (`project_worktree`): 43 of those 110 wrote into one.
 fn scratch(file: &str) -> bool {
-    use crate::shared::tree::realpath;
+    use l7r_records::tree::realpath;
     if !file.starts_with('/') {
         return false;
     }
     let real = realpath(Path::new(file));
-    let home = crate::shared::env::var("HOME");
-    let temp = crate::shared::env::opt("TMPDIR")
+    let home = l7r_base::env::var("HOME");
+    let temp = l7r_base::env::opt("TMPDIR")
         .filter(|t| t.starts_with('/'))
         .map(|t| realpath(Path::new(&t)))
         .filter(|t| t.as_path() != Path::new("/") && !Path::new(&home).starts_with(t));
@@ -254,7 +254,7 @@ fn scratch(file: &str) -> bool {
     let trees: Vec<PathBuf> = TREES
         .iter()
         .map(|t| (*t).to_owned())
-        .chain(crate::shared::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
+        .chain(l7r_base::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
         .map(|t| realpath(Path::new(&t)))
         .collect();
     roots.find(|r| real.starts_with(r)).is_some_and(|root| {
@@ -276,13 +276,13 @@ fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
     else {
         return false;
     };
-    crate::shared::layout::common_dir(top).is_some_and(|common| {
-        let common = crate::shared::tree::realpath(&common);
+    l7r_base::layout::common_dir(top).is_some_and(|common| {
+        let common = l7r_records::tree::realpath(&common);
         trees.iter().any(|t| common.starts_with(t))
     })
 }
 
-// The time a permit is granted and judged at: `L7R_PERMIT_NOW`, read through `shared::env` (a test's own environment, never a
+// The time a permit is granted and judged at: `L7R_PERMIT_NOW`, read through `l7r_base::env` (a test's own environment, never a
 // session's export, feature 451 T32), else the clock.
 fn now_from(env: Option<String>) -> f64 {
     let seam = env.and_then(|n| n.parse().ok());
@@ -406,7 +406,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        now_from(crate::shared::env::opt("L7R_PERMIT_NOW")),
+        now_from(l7r_base::env::opt("L7R_PERMIT_NOW")),
     )
 }
 

@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_shared::log::civil;
-use l7r_shared::pyjson::dumps;
-use l7r_shared::sha256;
+use l7r_base::log::civil;
+use l7r_base::pyjson::dumps;
+use l7r_base::sha256;
 use serde_json::{json, Map, Value};
 
 use crate::cohort::git;
@@ -90,9 +90,9 @@ fn head(root: &Path) -> String {
         .to_owned()
 }
 
-// A record under the store's `<log>/<month>/` (`l7r_shared::records`, 462 T595), named by its time and this process; its path.
+// A record under the store's `<log>/<month>/` (`l7r_records::records`, 462 T595), named by its time and this process; its path.
 fn write_dated(root: &Path, log: &str, now: &Now, record: &Value) -> Result<PathBuf, String> {
-    let dir = l7r_shared::records::log_dir(root, log).join(now.month());
+    let dir = l7r_records::records::log_dir(root, log).join(now.month());
     std::fs::create_dir_all(&dir).map_err(crate::measure::text_err)?;
     let file = dir.join(format!(
         "{}{:06}-{}.json",
@@ -159,7 +159,12 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
         }
     }
     // the gate's run record feeds the task time breakdown (`make task-time`, 451 T243)
-    let file = write_dated(root, l7r_shared::records::RUN, &now, &Value::Object(record))?;
+    let file = write_dated(
+        root,
+        l7r_records::records::RUN,
+        &now,
+        &Value::Object(record),
+    )?;
     let git_dir = git(root, &["rev-parse", "--absolute-git-dir"]).1;
     let whole = std::fs::canonicalize(&file).map_err(crate::measure::text_err)?;
     std::fs::write(
@@ -176,7 +181,7 @@ fn bypass(args: &[String], root: &Path) -> Result<(), String> {
     };
     let now = Now::read();
     let record = json!({"utc": now.utc(), "target": target, "commit": head(root), "outcome": outcome, "why": why});
-    write_dated(root, l7r_shared::records::BYPASS, &now, &record).map(|_| ())
+    write_dated(root, l7r_records::records::BYPASS, &now, &record).map(|_| ())
 }
 
 // `log gate-bypass <gate> <dir> <why>`: a push gate's escape, which ships with the push and which `make audit` lists.
@@ -208,12 +213,12 @@ fn land_tooling(args: &[String], root: &Path) -> Result<(), String> {
         return Err("usage: l7r-gate log land-tooling <git-dir> <files> <outcome>".to_owned());
     };
     let dir = Path::new(git_dir);
-    let top = l7r_shared::speckit::marks::places(root).map(|(_, top)| top);
+    let top = l7r_records::speckit::marks::places(root).map(|(_, top)| top);
     let ours = |row: &Value| match (row["tree"].as_str(), &top) {
-        (Some(tree), Some(top)) => l7r_shared::speckit::marks::same_tree(Path::new(tree), top),
+        (Some(tree), Some(top)) => l7r_records::speckit::marks::same_tree(Path::new(tree), top),
         _ => true,
     };
-    let starts = l7r_shared::speckit::marks::starts_text(dir);
+    let starts = l7r_records::speckit::marks::starts_text(dir);
     let last: Value = starts
         .lines()
         .rev()

@@ -480,8 +480,8 @@ fn git_in(at: &Path, args: &[&str]) {
 
 // The develop branch layout (463 T041; step 11's only shape since 476 T26): the main checkout `<tmp>/m` holds the common
 // directory, and the coordinator's tree `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) is the one the registry names.
-fn checkout(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
-    let base = l7r_shared::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
+fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
+    let base = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
     let top = std::fs::canonicalize(&base).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
@@ -511,13 +511,13 @@ fn checkout(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf)
         ],
     );
     let coord = m.join(".worktrees/coordinator");
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     (base.hold(top), m, coord)
 }
 
@@ -548,7 +548,7 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
 // popped from its own owed file alone.
 #[test]
 fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
-    let d = l7r_shared::tempdir::TempDir::new("arbiter-home-lone");
+    let d = l7r_base::tempdir::TempDir::new("arbiter-home-lone");
     let root = d.path().join("lone");
     std::fs::create_dir_all(&root).unwrap();
     assert_eq!(
@@ -561,12 +561,7 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
 // `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
 pub(super) fn coordinator_and_check(
     tag: &str,
-) -> (
-    l7r_shared::tempdir::Held<PathBuf>,
-    PathBuf,
-    PathBuf,
-    PathBuf,
-) {
+) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
     let (held, m, coord) = checkout(tag);
     git_in(
         &m,
@@ -655,7 +650,7 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         );
         record_ruling(&own(tree), &trigger, &w, "round-arbiter", None, false).unwrap();
         assert!(
-            l7r_shared::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
+            l7r_records::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
                 .contains_key(&trigger),
             "{subject}: ruled in the coordinator's 463"
         );
@@ -690,7 +685,7 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
 fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
     let (_held, m, coord, check) = coordinator_and_check("t36-lane");
     let w = json!({"ruling": "continue", "why": "w", "what": "file the repair"});
-    let lane = format!("{}-lane", l7r_shared::checks::arbiter::LANE_FEATURE);
+    let lane = format!("{}-lane", l7r_records::checks::arbiter::LANE_FEATURE);
     for tree in [&coord, &check] {
         std::fs::create_dir_all(tree.join("specs").join(&lane)).unwrap();
     }
@@ -713,12 +708,12 @@ fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
     )
     .unwrap();
     assert!(
-        l7r_shared::checks::arbiter::rulings_of(&coord.join("specs").join(&lane))
+        l7r_records::checks::arbiter::rulings_of(&coord.join("specs").join(&lane))
             .contains_key("ask:lane-254-closing")
     );
     assert!(!coord.join("specs/474-docs/arbiter.jsonl").exists());
     assert!(
-        l7r_shared::checks::arbiter::rulings_at(&check, &check.join("specs").join(&lane))
+        l7r_records::checks::arbiter::rulings_at(&check, &check.join("specs").join(&lane))
             .contains_key("ask:lane-254-closing")
     );
 }
@@ -749,17 +744,18 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
         false,
     )
     .unwrap();
-    let home = l7r_shared::checks::arbiter::rulings_of(&coord.join("specs/451-home"));
+    let home = l7r_records::checks::arbiter::rulings_of(&coord.join("specs/451-home"));
     assert!(home.contains_key("round:record-format|q:0097@3"));
     assert_eq!(
-        l7r_shared::checks::arbiter::continues_of(&home, "round:record-format|q:0097@", 0),
+        l7r_records::checks::arbiter::continues_of(&home, "round:record-format|q:0097@", 0),
         1
     );
     assert!(!coord.join("specs/474-docs/arbiter.jsonl").exists());
     assert!(!check.join("specs/451-home/arbiter.jsonl").exists());
-    let from_check = l7r_shared::checks::arbiter::rulings_at(&check, &check.join("specs/451-home"));
+    let from_check =
+        l7r_records::checks::arbiter::rulings_at(&check, &check.join("specs/451-home"));
     assert_eq!(
-        l7r_shared::checks::arbiter::continues_of(&from_check, "round:record-format|q:0097@", 0),
+        l7r_records::checks::arbiter::continues_of(&from_check, "round:record-format|q:0097@", 0),
         1
     );
 }
@@ -825,7 +821,7 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
             said.stdout
         );
         assert!(
-            l7r_shared::checks::arbiter::rulings_of(&check.join("specs/463-layout"))
+            l7r_records::checks::arbiter::rulings_of(&check.join("specs/463-layout"))
                 .contains_key(t),
             "{t}: ruled in the builder's tree"
         );
@@ -862,7 +858,7 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
     )
     .unwrap();
     assert!(
-        l7r_shared::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
+        l7r_records::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
             .contains_key("ask:lane-463-T05")
     );
 }

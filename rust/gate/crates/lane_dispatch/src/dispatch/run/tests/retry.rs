@@ -2,7 +2,7 @@
 // session, a repeat writes its `run-refused` move alone - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
 // 477 T446) starts its builder with no re-set of the list.
 
-use l7r_shared::lane_wake::take_unread;
+use l7r_lane::lane_wake::take_unread;
 
 use super::super::{next, REFUSED};
 use super::{moves_named, repo, run_list, PROGRAM};
@@ -38,7 +38,7 @@ fn refusal(task: &str, run: &str, utc: &str, heads: &str) -> serde_json::Value {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refused_task_is_held_back_a_minute_or_until_the_heads_move() {
-    let at = |utc: &str| l7r_shared::iso::parse(utc).unwrap();
+    let at = |utc: &str| l7r_base::iso::parse(utc).unwrap();
     let lines = vec![
         refusal("477 T446", "r", "2026-12-13T04:39:29Z", "a b"),
         refusal("483 T59", "r", "2026-12-13T04:38:00Z", "a b"),
@@ -127,13 +127,7 @@ fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
 #[test]
 fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     let (t, common) = repo("t453-beside");
-    l7r_shared::tiers::set(
-        t.path(),
-        l7r_shared::tiers::RUN_DISPATCH,
-        "runner",
-        super::BY,
-    )
-    .unwrap();
+    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::RUN_DISPATCH, "runner", super::BY).unwrap();
     let mv = serde_json::json!({"move": super::super::DISPATCHED, "task": "477 T1", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-x"});
     crate::log::append(&common, "2026-12-13T05:00:00Z", crate::moves::MOVE, &mv).unwrap();
     // its sweep reads the ended builder within a poll, while the work runs; the work's own end returned once the thread stops
@@ -149,7 +143,7 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {
-    use l7r_shared::handout::Pick;
+    use l7r_queue::handout::Pick;
     let pick = |tasks: &[&str], repair: bool| Pick {
         key: "477".to_owned(),
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),

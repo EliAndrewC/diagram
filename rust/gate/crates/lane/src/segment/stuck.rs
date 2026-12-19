@@ -32,7 +32,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_shared::builder_pool;
+use l7r_base::builder_pool;
 use serde_json::Value;
 
 // The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
@@ -131,9 +131,9 @@ impl<'a> Repairs<'a> {
         let cause = match self.why(repair)?.as_str() {
             "main" => "main merge red",
             w if w == crate::tier::DEVELOP_RED => "develop red",
-            w if w == l7r_shared::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
+            w if w == l7r_queue::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
             NO_REVERT => "revert failed",
-            w if w == l7r_shared::builder_queue::repairs::staged::WHY_ON_TOP => {
+            w if w == l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP => {
                 "revert too wide, fix on top"
             }
             _ => return None,

@@ -21,7 +21,7 @@ fn ask(verb: &str, args: &[&str], root: &Path) -> Reply {
 }
 
 // The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
-fn queued(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
+fn queued(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
@@ -54,7 +54,7 @@ fn the_queue_is_listed_with_each_state_computed() {
     assert_eq!(ask("queue", &[], &tree).stdout, want);
     assert_eq!(ask("queue", &[""], &root).stdout, want);
     // an entry whose make builder-done commit is on the pool's log reads built, its landing owed
-    let log = common_of(&root).join(l7r_shared::names::POOL_LOG);
+    let log = common_of(&root).join(l7r_base::names::POOL_LOG);
     let mut lines = std::fs::read_to_string(&log).unwrap();
     lines.push_str("{\"event\":\"done\",\"detail\":\"9001 T02\"}\n");
     std::fs::write(&log, lines).unwrap();
@@ -95,14 +95,14 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     // 470 T61: the living sampler's stepped count holding the pool under the recorded one is said, with its reading and age
     let common = common_of(&root);
     let pid = std::process::id();
-    let start = l7r_shared::builder_auto::began(Path::new("/proc"), pid).unwrap();
+    let start = l7r_lane::builder_auto::began(Path::new("/proc"), pid).unwrap();
     std::fs::write(
-        common.join(l7r_shared::builder_auto::SAMPLER_PID),
+        common.join(l7r_lane::builder_auto::SAMPLER_PID),
         format!("{pid} {start}"),
     )
     .unwrap();
     std::fs::write(
-        common.join(l7r_shared::builder_auto::FILE),
+        common.join(l7r_lane::builder_auto::FILE),
         r#"{"count": 1, "at": 1, "utc": "1970-01-01T00:00:01Z", "why": "the containers' shared memory cap"}"#,
     )
     .unwrap();
@@ -179,7 +179,7 @@ fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
         .stderr
         .contains("specs/9001-x/queue.txt line 3: 2 field(s) found, at least 3 expected"));
     // outside a repository
-    let out = l7r_shared::tempdir::TempDir::new("task-queue-nowhere");
+    let out = l7r_base::tempdir::TempDir::new("task-queue-nowhere");
     assert_eq!(
         ask("queue", &[], &out).stderr,
         "queue: not in a git repository\n"
@@ -354,7 +354,7 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
 }
 
 // The started feature 9001 with an open `[perf]` task T06 on top of [`queued`]'s fixture.
-fn with_perf(tag: &str, queue: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env) {
+fn with_perf(tag: &str, queue: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env) {
     let (dir, root, e, _tree) = queued(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
@@ -559,7 +559,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let quiet = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     assert!(!quiet.stderr.contains("NOTICE"), "{}", quiet.stderr);
     builder_tree::run(&words(&["release", "T23", "9001"]), &root, &e);
-    l7r_shared::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
+    l7r_base::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
     let took = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     let notice = format!(
         "builder-tree: NOTICE - 9001 T23's task line overlaps 9001 T24 in flight at docs ({}): ",
@@ -571,7 +571,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
 
 // The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
 // `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
-fn mechanisms(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+fn mechanisms(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let (dir, root) = layout_world(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
@@ -781,7 +781,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let answered = ["r1", "r2", "r3", "r4"]
         .map(|r| format!("{{\"event\":\"moot\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
-    let log = common_of(&root).join(l7r_shared::names::POOL_LOG);
+    let log = common_of(&root).join(l7r_base::names::POOL_LOG);
     let logged = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, logged + &answered).unwrap();
     let quiet = ask("builder-next", &["9001"], &root).stdout;

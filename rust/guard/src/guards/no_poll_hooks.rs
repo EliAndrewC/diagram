@@ -12,7 +12,7 @@
 // `NO_POLLING.periodic_reports`, `NO_POLLING.untracked_runs` (`detach`), `NO_POLLING.slow_waits` (`pace.rs`) and
 // `NO_POLLING.every_session` (the sanitized `scan`); the proof of life and the ceiling, `NO_POLLING.producer_elsewhere`.
 //
-// Plan T009's decisions: (a) `hm_shape.py`'s wait half is `shared::wait`; (b) the cron's minute is local, asked of `date +%M` on
+// Plan T009's decisions: (a) `hm_shape.py`'s wait half is `l7r_base::wait`; (b) the cron's minute is local, asked of `date +%M` on
 // that branch alone; (c) a command's own process pattern is compiled by `fancy-regex`.
 //
 // A RUN THE HARNESS CANNOT TRACK (feature 451 T15, D12, FR-008): a make or cargo job detached by a lone `&` that no `wait` covers,
@@ -31,14 +31,14 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log::fire;
-use crate::shared::make::{invoked, POS};
-use crate::shared::session::Session;
-use crate::shared::shape::{strip_heredocs, strip_quotes};
-use crate::shared::state::field;
-use crate::shared::tool::ask;
-use crate::shared::wait::{
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::make::{invoked, POS};
+use l7r_base::session::Session;
+use l7r_base::shape::{strip_heredocs, strip_quotes};
+use l7r_base::state::field;
+use l7r_base::tool::ask;
+use l7r_base::wait::{
     add_ceiling, bracket_pattern, cron_for, file_watching_loop, file_watching_wait, periodic,
     poll_reason, proof_of_life, scope_make_waits, self_matching, sleep_in_loop, WAIT_CEILING_S,
 };
@@ -53,8 +53,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern)
-        .unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 static LOOP_WORD: LazyLock<Regex> =
@@ -199,7 +198,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     if let Some(done) = waiter::backgrounded(cx, &ti) {
         return done;
     }
-    if crate::shared::wait::background(&ti) {
+    if l7r_base::wait::background(&ti) {
         match escape_or_refuse(&cx.cmd, "CRON_OK") {
             Escape::Refused(text) => {
                 cx.log("blocked", "CRON_OK-no-reason");
@@ -757,7 +756,7 @@ fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
 }
 
 // A refusal naming what to do instead. 451 T177 (message-check): the fix names the Bash parameter and the escape its form, a reason
-// of two words or more (`shared::escape`); the why each caller passed is cut, so none takes one.
+// of two words or more (`l7r_base::escape`); the why each caller passed is cut, so none takes one.
 fn block(cx: &Ctx, reason: &str, rule: &str) -> Vec<Answer> {
     cx.log("blocked", rule);
     vec![Answer::Refuse(format!(

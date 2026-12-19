@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use super::{onto, Ended, STAGING, TRIES};
 
 // A repository with `staging` at its first commit and the fix-up one commit past it.
-fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, Ended) {
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     commit(dir.path(), "rust/a.rs", "a\n");
     git(dir.path(), &["update-ref", STAGING, "HEAD"]);
@@ -200,7 +200,7 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
 // A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
 // it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
 // carried tree's `make rust-compiles` as `rule` gives it: the repository and the fix-up.
-fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_shared::tempdir::TempDir, Ended) {
+fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_base::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");

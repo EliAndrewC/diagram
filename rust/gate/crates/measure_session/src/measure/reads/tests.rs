@@ -20,7 +20,7 @@ fn git_ok(dir: &Path, args: &[&str]) {
     assert!(done.status.success(), "{err}");
 }
 
-fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
     std::fs::write(root.join("specs/1-x/plan.md"), format!("{PLAN}{GONE}\n")).unwrap();
@@ -464,7 +464,7 @@ fn builder_transcript(day: &str) -> [String; 4] {
 
 // A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
 // builder), one after it and one of another project; and a root holding the files they read.
-fn rank_fixture(tag: &str) -> (l7r_shared::tempdir::TempDir, l7r_shared::tempdir::TempDir) {
+fn rank_fixture(tag: &str) -> (l7r_base::tempdir::TempDir, l7r_base::tempdir::TempDir) {
     let root = crate::checks::scratch(&format!("{tag}-root"));
     std::fs::create_dir_all(root.join("docs")).unwrap();
     std::fs::create_dir_all(root.join("specs/1-x")).unwrap();

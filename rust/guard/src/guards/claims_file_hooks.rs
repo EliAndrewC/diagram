@@ -10,9 +10,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -25,7 +25,7 @@ pub const GUARD: Guard = Guard {
 const SHEET: &str = "RESEARCH-CLAIMS";
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static PATH: LazyLock<Regex> =
@@ -36,10 +36,10 @@ static VERB: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-// Whether the piece runs `make lines` or `make append` (`shared::make::invoked`, 467 T03): the words alone read a script quoting
+// Whether the piece runs `make lines` or `make append` (`l7r_base::make::invoked`, 467 T03): the words alone read a script quoting
 // the Makefile's old example (`old='e.g. make lines FILE=.../RESEARCH-CLAIMS.md ...'`) as a touch.
 fn makes_a_touch(piece: &str) -> bool {
-    crate::shared::make::invoked(piece)
+    l7r_base::make::invoked(piece)
         .iter()
         .any(|t| t == "lines" || t == "append")
 }
@@ -59,7 +59,7 @@ fn piece_touches(piece: &str) -> bool {
     }
     let rest = PATH.replace_all(&text, " ");
     PATH.is_match(&text).unwrap_or(false)
-        && crate::shared::spelled::program_of(piece) != "git"
+        && l7r_base::spelled::program_of(piece) != "git"
         && (VERB.is_match(&rest).unwrap_or(false) || makes_a_touch(piece))
 }
 
@@ -68,7 +68,7 @@ fn piece_touches(piece: &str) -> bool {
 // lone word (`cat "<the sheet>"`) is still an argument, a quoted script is read ([`a_script`]), and so is a double quote holding `$(`
 // or a backtick, which runs a command (`echo "$(cat <the sheet>)"`): all three are kept.
 fn unquoted(piece: &str) -> String {
-    let spans = crate::shared::shape::quoted_spans(piece);
+    let spans = l7r_base::shape::quoted_spans(piece);
     let mut masked = piece.as_bytes().to_vec();
     for &(at, end) in &spans {
         masked[at + 1..end].fill(b' ');
@@ -103,7 +103,7 @@ fn a_script(before: &[u8]) -> bool {
     let last = words.last().copied().unwrap_or("");
     words
         .iter()
-        .any(|w| SCRIPTED.contains(&crate::shared::spelled::name_of(w)))
+        .any(|w| SCRIPTED.contains(&l7r_base::spelled::name_of(w)))
         || last == "-e"
         || (last.len() > 1
             && last.starts_with('-')

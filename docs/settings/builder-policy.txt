@@ -1,5 +1,5 @@
 # THE BUILDERS' SCHEDULING POLICY (feature 461 FR-011, T81): who gets a free builder, read by one function,
-# rust/guard/shared/src/builder_queue/policy.rs (`ranked`), which every handout path asks. Only the GM's words set it: each line
+# rust/guard/shared/queue/src/builder_queue/policy.rs (`ranked`), which every handout path asks. Only the GM's words set it: each line
 # carries them after note=, dated. A change he directs changes this file, never an escape.
 #
 #   class measurement note=<his words>  a measurement - KIND=measurement, a [measurement] or [measure] box - right after the showstoppers;

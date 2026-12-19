@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool::Base;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::take_main::common_dir;
@@ -33,7 +33,7 @@ pub fn file_from(tree: &Path, sha: &str) -> Reply {
 
 fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     let common = common_dir(tree)?;
-    if l7r_shared::tiers::hand_in_base(&common) != Ok(Base::Staged) {
+    if l7r_lane::tiers::hand_in_base(&common) != Ok(Base::Staged) {
         return Ok(refused("hand-in-base is not staged, so the clone's commits are not filed onto staging (make tiers says the setting)"));
     }
     let mut open = refusals_sparing(tree, &|_| false)?;
@@ -66,7 +66,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             0,
         ));
     }
-    let clone = l7r_shared::layout::Layout::from_common(&common).coordinator();
+    let clone = l7r_base::layout::Layout::from_common(&common).coordinator();
     // the clone's HEAD beside its last held filing, by ref, as make file-staged files it (477 T394)
     let filing = kept_ref::of_clone(&clone, &head)?;
     // a clone whose own commits the filing replayed (477 T591): nothing of its own left to file

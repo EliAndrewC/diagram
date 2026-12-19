@@ -17,7 +17,7 @@ Part 1 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | A9 | 28-31 | landing, gate, lane, first and second tier | HOLDS | Makefile:799; docs/process/process-decisions.md:170 | |
 | A10 | 30 | process-decisions.md has "Two tiers of checking" | HOLDS | docs/process/process-decisions.md:170 | |
 | A11 | 32-33 | the hooks are the guard, rust/guard/ | HOLDS | rust/guard/ | |
-| A12 | 33 | one hook writes the event log (section 5) | HOLDS | rust/guard/shared/src/guards/event_log_hooks.rs | |
+| A12 | 33 | one hook writes the event log (section 5) | HOLDS | rust/guard/shared/queue/src/guards/event_log_hooks.rs | |
 | A13 | 34 | make task-time and make land are root Makefile targets | HOLDS | Makefile:653,799 | |
 | A14 | 34-35 | targets run l7r-gate through scripts/gates/l7r-gate.sh | HOLDS | Makefile:30-42 | |
 | A15 | 36-37 | every clone shares /diagram/.git | HOLDS | /diagram/.git | |
@@ -61,7 +61,7 @@ Part 1 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | B25 | 94 | the model is `message.model` | HOLDS | spent.rs:163 | |
 | B26 | 94 | two other readers read tokens outside the measure crate | WRONG | trials subagent_cache.rs, model_trial.rs also read usage | now "other readers ... among them" review-cost, agent-census (via `model_trial::fold_usage`) and subagent-cache; re-read HOLDS (model_trial.rs:290; Makefile:1437) |
 | B27 | 94-95 | make review-cost: one review agent's tokens for the ledger | HOLDS | Makefile:1404-1406 | |
-| B28 | 95 | the review-cost reader is reviews/ledger.rs | WRONG | ledger.rs:1-3 is the command; the reading is rust/guard/shared/src/ledger/cost.rs | now names both; re-read HOLDS (ledger.rs:73-125; cost.rs:1-8) |
+| B28 | 95 | the review-cost reader is reviews/ledger.rs | WRONG | ledger.rs:1-3 is the command; the reading is rust/guard/shared/records/src/ledger/cost.rs | now names both; re-read HOLDS (ledger.rs:73-125; cost.rs:1-8) |
 | B29 | 95-96 | make agent-census: each subagent check's cost by type | HOLDS | Makefile:1104-1107; agent_census.rs:3-7 | |
 | B30 | 96 | agent-census is trials/src/record/agent_census.rs | HOLDS | agent_census.rs | |
 | B31 | 97 | a Bash call's first make target is `make` | HOLDS | where_time/columns.rs:115,637 | |

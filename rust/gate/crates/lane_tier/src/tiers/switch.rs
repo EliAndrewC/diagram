@@ -2,7 +2,7 @@
 //
 // `make tiers-staged REASON=` (`l7r-gate lane tiers staged --why <reason>`, [`staged`]) sets `hand-in-base` to `staged` and
 // `start-base` to `develop`, in that order (the set refuses `start-base` develop beside `hand-in-base` origin,
-// `l7r_shared::tiers`'s `clash`), and `make tiers-staged` commits the record once: one commit of the switch record. It is
+// `l7r_lane::tiers`'s `clash`), and `make tiers-staged` commits the record once: one commit of the switch record. It is
 // REFUSED, nothing written, unless every ground of D24 stands, and every ground that does not is named at once, each with its
 // fix ([`blockers`]): both branches exist and hold `origin/main` as the clone last fetched it (`make tiers-init` makes them; the
 // correctness tier takes main into `staging` and moves `develop` on green), the tier's tree is in the pool, and both runners
@@ -27,10 +27,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::builder_pool;
+use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_pool;
-use l7r_shared::layout::Layout;
-use l7r_shared::tiers::{self, By, HAND_IN_BASE, START_BASE};
+use l7r_lane::tiers::{self, By, HAND_IN_BASE, START_BASE};
 
 use super::{changed, in_clone, logged, reply, user};
 use crate::git::git;

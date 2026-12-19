@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
-use l7r_shared::builder_pool;
 
 use crate::builder_tree::Env;
 use crate::tests::{repo, root_of};
@@ -53,7 +53,7 @@ pub(crate) fn env(dir: &Path) -> Env {
 }
 
 // The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
-pub(crate) fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+pub(crate) fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
     std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
@@ -69,7 +69,7 @@ pub(crate) fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
 // [`world`] in the develop branch layout (476 T48, step 11 unit R-T23): the coordinator's tree `<checkout>/.worktrees/coordinator`
 // made on `main` and named in the registry, the checkout detached, `.worktrees/` kept out of its status. Answers the coordinator's
 // tree, where a case commits, lands and asks as it did in today's clone; a pool tree is `.worktrees/<role>` beside it.
-pub(crate) fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+pub(crate) fn layout_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let (dir, checkout) = world(tag);
     (dir, into_layout(&checkout))
 }
@@ -106,7 +106,7 @@ pub(crate) fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
 
 // The git common directory of the tree `root`, read from its files as the layout resolver reads it.
 pub(crate) fn common_of(root: &Path) -> PathBuf {
-    l7r_shared::layout::common_dir(root).unwrap()
+    l7r_base::layout::common_dir(root).unwrap()
 }
 
 pub(crate) fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {

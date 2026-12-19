@@ -9,20 +9,20 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::py_text::strip;
 use l7r_gate_bundle::arbiter::bundle::marks::reply_of;
-use l7r_shared::checks::reply::{categorized, factual};
-use l7r_shared::checks::{load, state_path};
-use l7r_shared::py_text::strip;
+use l7r_records::checks::reply::{categorized, factual};
+use l7r_records::checks::{load, state_path};
 use serde_json::Value;
 
 use super::{resolve, Block, Edit};
 use crate::record::owed;
 
 static REVERSES: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"(?i)\bREVERSES round \d+:").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"(?i)\bREVERSES round \d+:").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static EVIDENCE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r#"(?i)\bevidence:[^\n]*?(?:["\u{201c}\u{300c}][^"\u{201d}\u{300d}\n]{4,}["\u{201d}\u{300d}]|research/\S+)"#)
+    l7r_base::regex::build(r#"(?i)\bevidence:[^\n]*?(?:["\u{201c}\u{300c}][^"\u{201d}\u{300d}\n]{4,}["\u{201d}\u{300d}]|research/\S+)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -121,7 +121,7 @@ pub(super) fn refusals(
                 (e.n, format!(
                     "REFUSED - it puts back the words an earlier {} round's EDIT replaced ({}), a settled choice (451 T190): only a factual finding reverses one - open it `REVERSES round <n>: <the factual error>` with `evidence: <the page or source and its words, quoted>`; a wording finding never does",
                     x.check,
-                    l7r_shared::py_text::repr(l7r_gate_core::record::bundle::head(&x.old, 80))
+                    l7r_base::py_text::repr(l7r_gate_core::record::bundle::head(&x.old, 80))
                 ))
             })
         })

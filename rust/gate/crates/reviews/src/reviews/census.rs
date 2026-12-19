@@ -5,7 +5,7 @@
 //
 // The rows before feature 294 carry no class, so they are classified once, as data (`docs/records/review-ledger-r0.json`); the measured table's
 // rows carry their class and cost in the row. The Python read the measured rows by running `reviews ledger-rows`; here they are the
-// guard's `shared::ledger::measured_rows`, asked in process (one implementation, FR-003).
+// guard's `l7r_records::ledger::measured_rows`, asked in process (one implementation, FR-003).
 //
 // Where the Python raised (a missing or undecodable ledger, an r0 file that is not JSON or not a list of objects, a figure `float()`
 // refuses, a measured row with an empty wall cell) the reply is exit 1 and a `Traceback` line, nothing on stdout, as `ledger::raised`
@@ -17,9 +17,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::ledger::{cell, clean, measured_rows, COLUMNS};
-use l7r_shared::py_text::{py_float_of, split};
-use l7r_shared::pyjson::py_str;
+use l7r_base::py_text::{py_float_of, split};
+use l7r_base::pyjson::py_str;
+use l7r_records::ledger::{cell, clean, measured_rows, COLUMNS};
 use serde_json::Value;
 
 use super::ledger::raised;
@@ -31,12 +31,11 @@ use crate::Reply;
 // The finding classes, in the report's column order.
 pub const CLASSES: [&str; 4] = ["geometric", "judgment", "paperwork", "nothing"];
 // `_TOK`: the thousands of input tokens a tokens cell opens with (`\d` any script's decimal digit, as Python's `re` reads it).
-static TOK: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}"))
-});
+static TOK: LazyLock<Regex> =
+    LazyLock::new(|| l7r_base::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}")));
 // One decimal digit of any script (Unicode `Nd`), as Python's `\d` and `float()` read one.
 static ND: LazyLock<Regex> =
-    LazyLock::new(|| l7r_shared::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| l7r_base::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
 
 fn is_nd(c: char) -> bool {
     ND.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false)
@@ -285,8 +284,8 @@ pub fn census(root: &Path) -> Result<String, String> {
         Value::Array(Vec::new())
     };
     // the month files joined (484 T04)
-    let ledger = root.join(l7r_shared::ledger::folder::DIR);
-    let text = l7r_shared::ledger::folder::read(&ledger)
+    let ledger = root.join(l7r_records::ledger::folder::DIR);
+    let text = l7r_records::ledger::folder::read(&ledger)
         .map_err(|e| format!("{}: {e}", ledger.display()))?;
     Ok(report(&tally(&r0, &universal(&text))?))
 }

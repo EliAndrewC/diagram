@@ -353,7 +353,7 @@ fn the_command_line_answers_a_crate_nothing_builds_on_with_no_run() {
 // The world a test's `part` gives: the named filters over a fresh test world (the recording `then` runs nothing).
 pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
     move |only| World {
-        root: l7r_shared::env::Rooted::with(root, &[]),
+        root: l7r_base::env::Rooted::with(root, &[]),
         cargo: "cargo".to_owned(),
         path_dir: PathBuf::new(),
         target_override: None,

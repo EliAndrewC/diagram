@@ -26,7 +26,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::shared::state::field;
+use l7r_base::state::field;
 
 // The most lines either side of a small doc edit may hold: the live case was a three-line note on its anchor line (four), with
 // room for a sentence rewrapped. A GUESS knob, moved by the falsifier in the decision's `why.md`.

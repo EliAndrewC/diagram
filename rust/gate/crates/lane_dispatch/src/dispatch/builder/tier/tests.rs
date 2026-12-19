@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
-use l7r_shared::lane_log::write::{file, Entry};
-use l7r_shared::lane_wake::take_unread;
-use l7r_shared::tempdir::TempDir;
-use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_log::write::{file, Entry};
+use l7r_lane::lane_wake::take_unread;
+use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::{json, Value};
 
 use super::{brief_of, marker, owe, prompt, stranded, wake, BRIEF};
@@ -215,7 +215,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert!(wake(&common, "2026-12-03T11:01:00Z", proc).is_empty());
     // a second builder whose hand-in answered the entry wakes none
     let _ = owe(&common, &env, &fields).unwrap().unwrap();
-    let pool = common.join(l7r_shared::names::POOL_LOG);
+    let pool = common.join(l7r_base::names::POOL_LOG);
     let done =
         json!({"event": "done", "repair_of": "r1", "commit": "def", "utc": "2026-12-03T11:02:00Z"});
     std::fs::write(&pool, format!("{done}\n")).unwrap();
@@ -250,7 +250,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert_ne!(again.sent.pid, built.sent.pid);
     assert_eq!(again.tree, tree);
     // the builder briefed before the join stopped (its pid the one this test's owe spawned)
-    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+    assert!(within(|| !l7r_lane::lane_wake::agent::lives(
         proc,
         u64::from(built.sent.pid),
         "check-7-r1"
@@ -368,7 +368,7 @@ fn pool(common: &Path, lines: &[serde_json::Value]) {
     let text = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    std::fs::write(common.join(l7r_shared::names::POOL_LOG), text).unwrap();
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), text).unwrap();
 }
 
 // Its hand-in of 468 T5, answering repair r1.
@@ -384,7 +384,7 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
     let alive =
-        || l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), "check-7-r1");
+        || l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), "check-7-r1");
     assert!(alive());
     pool(&common, &[handed_in()]);
     let made = crate::moves::sweep(&common, "2099-01-01T00:00:00Z");
@@ -456,7 +456,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let now = l7r_gate_core::record::repo::utc_now();
     assert!(super::reap(&common, &now, proc, 600.0).is_empty());
     let made = super::reap(&common, late, proc, 600.0);
-    let ended = within(|| !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
+    let ended = within(|| !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -474,7 +474,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
 #[test]
 fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     let (_t, common) = repo("t09-handed-in");
-    let open = l7r_shared::builder_queue::repairs::open(&common);
+    let open = l7r_queue::builder_queue::repairs::open(&common);
     let line = |brief: &str| json!({"repair": "r1", BRIEF: brief});
     let briefed = line("make builder-brief T=T5 F=468 KIND=fix REPAIR=r1");
     // no repair named; a task its brief names open; a brief naming no task while its entry is open
@@ -491,10 +491,10 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
             json!({"utc": "2026-12-03T11:05:00Z", "event": "done", "repair_of": "r2"}),
         ],
     );
-    let at = l7r_shared::iso::parse("2026-12-03T11:00:00Z");
+    let at = l7r_base::iso::parse("2026-12-03T11:00:00Z");
     assert_eq!(super::handed_in(&common, &briefed, &[]), at);
     // only a joined task left open: its own are in
-    let joined = l7r_shared::builder_queue::repairs::Repair {
+    let joined = l7r_queue::builder_queue::repairs::Repair {
         id: "r1".to_owned(),
         tasks: vec!["T6".to_owned()],
         ..Default::default()
@@ -515,14 +515,14 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     assert!(within(|| std::fs::metadata(&err).is_ok_and(|m| m.len() > 0)));
     assert_eq!(std::fs::metadata(&built.sent.log).unwrap().len(), 0);
     assert!(super::reap(&common, "2099-01-01T00:00:00Z", proc, 0.0).is_empty());
-    assert!(l7r_shared::lane_wake::agent::lives(
+    assert!(l7r_lane::lane_wake::agent::lives(
         proc,
         u64::from(pid),
         "check-7-r1"
     ));
     std::fs::write(&built.sent.log, "nothing handed in\n").unwrap();
     let made = super::reap(&common, "2099-01-01T00:00:00Z", proc, 600.0);
-    let ended = within(|| !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
+    let ended = within(|| !l7r_lane::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -552,15 +552,15 @@ fn living(dir: &Path) -> String {
 fn run_list_pick(common: &Path) -> (String, String) {
     let names = [("468 T5".to_owned(), None)];
     let at = "2026-12-18T08:54:32Z";
-    l7r_shared::pool_hold::run::set(common, &names, ("the run", at), (false, 2, 10)).unwrap();
+    l7r_lane::pool_hold::run::set(common, &names, ("the run", at), (false, 2, 10)).unwrap();
     let cmd = brief_of(common, "r1").unwrap();
     ("468 T5 (repair r1)".to_owned(), cmd)
 }
 
 // A started builder's group killed (a pid its own spawn returned, fix.md's 468 T190).
 fn kill(pid: u32) {
-    let group = l7r_shared::signal::Target::Group(pid);
-    l7r_shared::signal::send(group, l7r_shared::signal::SIGKILL);
+    let group = l7r_base::signal::Target::Group(pid);
+    l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
 }
 
 // RED FIRST (489 T60): the run list's pick of a repair, read before the correctness tier started its builder, is dispatched by
@@ -615,7 +615,7 @@ fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
     assert_eq!(owed, Ok(None));
     assert!(!asked.exists());
     let last = log::read(&common).to_vec().pop().unwrap();
-    assert_eq!(last[l7r_shared::lane_wake::INFO], true, "{last}");
+    assert_eq!(last[l7r_lane::lane_wake::INFO], true, "{last}");
     let line = last["line"].as_str().unwrap();
     let want =
         format!("lane: check-3124 red - the run list's builder run-468-r1 (pid {pid}, output ");

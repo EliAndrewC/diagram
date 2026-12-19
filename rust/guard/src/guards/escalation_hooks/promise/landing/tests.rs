@@ -8,20 +8,20 @@ use serde_json::json;
 use super::super::{owed, stop};
 use super::{waited, waits};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // The two lines the session ended on before the stall (13:29:11Z, 13:35:44Z).
 const FILED: &str = "The workflow fix is filed as 490 T54, and the runner is briefing it to a builder itself. Once it lands, I'll resume the close-out at the triage step; the earlier steps' results are cached.";
 const WAITING: &str = "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out.";
 
 // A clone with no git behind its `.git`: a landing is read from the lane's `landed` lines alone.
-fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-landing-{tag}"));
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-landing-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
-    crate::shared::env::set("L7R_OWED_NOW", "1000000");
-    crate::shared::env::set("L7R_WAIT_FOR_POLL_S", "1");
-    crate::shared::env::set("L7R_WAIT_FOR_CEILING_S", "1");
+    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
+    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }
@@ -30,13 +30,13 @@ fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
 fn hand_in(d: &Path, id: &str, commit: &str, landed: bool) {
     let common = d.join(".git");
     let done = json!({"event": "done", "handed_in": true, "detail": format!("490 {id}"), "commit": commit, "utc": "2026-12-18T13:38:47Z"});
-    let log = common.join(crate::shared::names::POOL_LOG);
+    let log = common.join(l7r_base::names::POOL_LOG);
     std::fs::write(log, format!("{done}\n")).unwrap();
-    let lane = crate::shared::names::lane_dir(&common);
+    let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let on = if landed { vec![commit] } else { vec![] };
     let line = json!({"event": "landed", "batch": "lane-584", "landed": on, "ejected": []});
-    let log = lane.join(crate::shared::names::LANE_LOG);
+    let log = lane.join(l7r_base::names::LANE_LOG);
     std::fs::write(log, format!("{line}\n")).unwrap();
 }
 

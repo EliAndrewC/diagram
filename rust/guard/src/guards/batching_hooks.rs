@@ -12,9 +12,9 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::log;
-use crate::shared::session::Session;
-use crate::shared::state::field;
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -163,8 +163,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        // `shared::env`: a test's own environment (feature 451 T32)
-        &Config::from_env(&crate::shared::env::opt, now_ms),
+        // `l7r_base::env`: a test's own environment (feature 451 T32)
+        &Config::from_env(&l7r_base::env::opt, now_ms),
     )
 }
 

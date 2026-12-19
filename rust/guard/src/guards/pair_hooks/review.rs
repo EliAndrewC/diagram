@@ -12,19 +12,19 @@ use fancy_regex::Regex;
 
 use super::{gate, reviews, state, Ctx};
 use crate::protocol::Answer;
-use crate::shared::checks;
-use crate::shared::escape::enough;
+use l7r_base::escape::enough;
+use l7r_records::checks;
 
 static DECIDE_OK: LazyLock<Regex> =
-    LazyLock::new(|| crate::shared::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_base::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
 static GLYPH_DUE_OK: LazyLock<Regex> =
-    LazyLock::new(|| crate::shared::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_base::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
 static GATE_RED_OK: LazyLock<Regex> =
-    LazyLock::new(|| crate::shared::regex::build(r#"GATE_RED_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_base::regex::build(r#"GATE_RED_OK="([^"]*)""#).unwrap());
 static PREREQ_REASON: LazyLock<Regex> =
-    LazyLock::new(|| crate::shared::regex::build(r#"REVIEW_PREREQ_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_base::regex::build(r#"REVIEW_PREREQ_OK="([^"]*)""#).unwrap());
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
-    crate::shared::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/l7r-check/[^ `")]*"#).unwrap()
+    l7r_base::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/l7r-check/[^ `")]*"#).unwrap()
 });
 
 // The first capture of `re` in `text`, or "".
@@ -77,7 +77,7 @@ fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
         named.len()
     );
     for m in named {
-        let pf = crate::shared::layout::common_git_dir(&cx.clone)
+        let pf = l7r_base::layout::common_git_dir(&cx.clone)
             .join("review-snapshot")
             .join(m)
             .join("dispatch.md");
@@ -391,7 +391,7 @@ fn prerequisites(
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub(crate) fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     let items: Vec<String> = problems.lines().map(|l| format!("  - {l}")).collect();
-    let listed = crate::shared::listed::capped_kept(&items, "  ", git_dir) + "\n";
+    let listed = l7r_base::listed::capped_kept(&items, "  ", git_dir) + "\n";
     format!(
         "\n\x1b[1mBLOCKED: this {atype} would spend its round on work that has not been verified.\x1b[0m\n\
          A review round costs minutes; each item below costs seconds to fix (feature 240):\n\n{listed}\n\

@@ -5,8 +5,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_shared::builder_pool::{self, Tree};
 
 use super::ROLES;
 use crate::builder_tree::run;
@@ -144,9 +144,9 @@ fn the_four_places_are_shown_as_they_stand() {
     put(&lane.join("attempts"), "lane-2.beside-1.log", "");
     std::fs::create_dir_all(lane.join("attempts/not-a-file")).unwrap();
     put(&lane, "other.jsonl", "{}\n");
-    let sum = l7r_shared::sha256::hex(b"{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
-    let mark = l7r_shared::sha256::hex(b"1234\n");
-    let attempt = l7r_shared::sha256::hex(b"red\ngreen\n");
+    let sum = l7r_base::sha256::hex(b"{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
+    let mark = l7r_base::sha256::hex(b"1234\n");
+    let attempt = l7r_base::sha256::hex(b"red\ngreen\n");
     let held = dir.join("repo-b1");
     let path = held.to_string_lossy();
     git(&root, &["worktree", "add", "-q", "--detach", &path, "HEAD"]);

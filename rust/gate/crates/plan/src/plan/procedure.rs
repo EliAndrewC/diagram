@@ -1,5 +1,5 @@
 // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (feature 485 T04, plan D5 and D6; spec US1 scenario 4, FR-004): its line tags a
-// procedure (`[procedure: <name>]`, [`l7r_shared::procedure`]) whose file says `replaces: plan review`. Its plan review is judged on
+// procedure (`[procedure: <name>]`, [`l7r_records::procedure`]) whose file says `replaces: plan review`. Its plan review is judged on
 // its close-out record, the row `make procedure-close` writes into `plan-review.json` (`"as": "procedure"`), never on a CLEAR verdict:
 // the plan crate's judgment ([`super::status`]) holds the tick, the push and the landing's first pass (`l7r-gate plan decided`) until
 // that row is written, and leaves the task's own section out of every block it owes (`make plan-delta` bundles none of it). The
@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_shared::procedure::{self, Replaces};
+use l7r_records::procedure::{self, Replaces};
 use serde_json::Value;
 
 use super::status::text_of;
@@ -64,9 +64,9 @@ pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
 
 // [`replacing`] of a feature's directory: its tasks.md and tasks-done.md read whole, the procedures under its tree.
 pub(super) fn replacing_in(spec_dir: &Path) -> Replacing {
-    let tasks = l7r_shared::speckit::tasks::joined(
+    let tasks = l7r_records::speckit::tasks::joined(
         &super::once::tasks(spec_dir),
-        &l7r_shared::speckit::tasks::done_text(spec_dir).unwrap_or_default(),
+        &l7r_records::speckit::tasks::done_text(spec_dir).unwrap_or_default(),
     );
     let dir = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     replacing(
@@ -119,7 +119,7 @@ pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) 
     let Some(why) = escaped else {
         return (false, why_held);
     };
-    if !l7r_shared::escape::enough(why.trim()) {
+    if !l7r_base::escape::enough(why.trim()) {
         super::guard_log("blocked", why, "PLAN_REVIEW_OK-no-reason");
         return (false, "tick: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.".to_owned());
     }
@@ -145,7 +145,7 @@ pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
 // `procedure-close-owed` rows are asked beside it (485 T82).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, String)> {
-    let tier = l7r_shared::tiers::review_tier_at(root);
+    let tier = l7r_lane::tiers::review_tier_at(root);
     let owed = super::task::push_owed(root, range, "HEAD");
     if tier.at_builder() {
         return owed;

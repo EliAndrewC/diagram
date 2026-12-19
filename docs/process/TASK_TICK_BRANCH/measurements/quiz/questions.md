@@ -45,9 +45,9 @@ sources:
 - rust/gate/crates/lane/src/snapshot/promoted.rs
 - rust/gate/crates/measure/src/measure/task_time/ticked.rs
 - rust/gate/crates/task/src/builder_queue.rs
-- rust/guard/shared/src/builder_queue/facts.rs
-- rust/guard/shared/src/builder_queue/policy.rs
-- rust/guard/shared/src/builder_queue/policy/on_main.rs
+- rust/guard/shared/queue/src/builder_queue/facts.rs
+- rust/guard/shared/queue/src/builder_queue/policy.rs
+- rust/guard/shared/queue/src/builder_queue/policy/on_main.rs
 
 ## Q1
 kind: scenario
@@ -65,13 +65,13 @@ source: rust/gate/crates/land/src/land/hand_in/own_tick.rs, the refusal at line 
 kind: scenario
 question: A lane batch's `make land` is landing a hand-in made before 486 T05, and its task's box is still open. Does the landing tick it? What is owed, and by whom?
 answer: No. A landing ticks nothing. It prints that the task is "not ticked - a landing ticks nothing (486 T07, plan D3)", because a box ticks inside the hand-in that carries its work. A task handed in before that is owed its tick, which the session makes with `make tick F= T= NOTE=`. In the clone that tick is committed and filed onto staging, never onto main or develop. `make builder-next` lists such a task as owed its tick and does not offer it to a builder.
-source: rust/gate/crates/land/src/land/ticks.rs, the not-ticked message at line 34 (citation line 32); 486 T07 (plan D3), 486 T13; rust/guard/shared/src/builder_queue/policy/on_main.rs lines 28-31
+source: rust/gate/crates/land/src/land/ticks.rs, the not-ticked message at line 34 (citation line 32); 486 T07 (plan D3), 486 T13; rust/guard/shared/queue/src/builder_queue/policy/on_main.rs lines 28-31
 
 ## Q4
 kind: scenario
 question: Task A's queue line says `waits=` task B. B was handed in, so its box is ticked on staging, but the correctness tier has not promoted it onto develop yet. Does `make builder-next` offer A? Is B offered again?
 answer: A is not offered. A wait's box is read on develop, from its tasks and archive, and develop does not hold B ticked yet. Once B is promoted, A is offered. B is not offered again either, because the open boxes the queue offers are still read at staging, where B's box is ticked. If develop cannot be read, every wait stays unmet, which is the safe side.
-source: rust/guard/shared/src/builder_queue/facts.rs, `promoted` at line 474 (citation line 465, doc lines 466-473); 486 T04 (plan D6; spec US1 scenario 6, FR-006, SC-006)
+source: rust/guard/shared/queue/src/builder_queue/facts.rs, `promoted` at line 474 (citation line 465, doc lines 466-473); 486 T04 (plan D6; spec US1 scenario 6, FR-006, SC-006)
 
 ## Q5
 kind: scenario

@@ -213,19 +213,19 @@ pub(super) struct End {
 const KILLED: i32 = 137;
 
 // SIGKILL to the process group `pid` leads (cargo's own), so the rustc under it goes too, and to `pid` itself, should it lead none -
-// by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program it started before cannot start at
+// by kill(2) through `l7r_base::signal` (468 T189, T193), no process started: the `kill` program it started before cannot start at
 // the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and a hung build then ran on, holding its slot,
 // with nothing said. A pid that is not a child's - 0 (this process's own group), 1 (init; its group the whole container's) or one no
 // `i32` holds - the shared guard sends nothing and says so once: the old program read 4294967295 as -1 and sent KILL to every process,
 // which ended the container twice on 2026-12-05. A target gone reads ESRCH, ignored as the program's failure was.
 pub(super) fn kill_group(pid: u32) {
-    l7r_shared::signal::send_all(&kill_targets(pid), l7r_shared::signal::SIGKILL);
+    l7r_base::signal::send_all(&kill_targets(pid), l7r_base::signal::SIGKILL);
 }
 
 // What [`kill_group`] signals for `pid`: its group, then itself - kept apart so a test reads the shared guard's refusal of each
-// (`l7r_shared::signal::arg`) without a signal sent (a wrong answer here, sent, is kill(0) or kill(-1) from the test run).
-pub(super) fn kill_targets(pid: u32) -> [l7r_shared::signal::Target; 2] {
-    use l7r_shared::signal::Target;
+// (`l7r_base::signal::arg`) without a signal sent (a wrong answer here, sent, is kill(0) or kill(-1) from the test run).
+pub(super) fn kill_targets(pid: u32) -> [l7r_base::signal::Target; 2] {
+    use l7r_base::signal::Target;
     [Target::Group(pid), Target::Process(pid)]
 }
 
@@ -327,7 +327,7 @@ fn moved(world: &World, changed: &[&BTreeSet<String>]) -> (Vec<Vec<PathBuf>>, Ke
     let all = crates(&world.root, &[]);
     let kept = Kept::read(world, "test", Reads::Source, &all);
     // the map crates left out while the map work is off (477 T697)
-    let off = l7r_shared::map_work::off_at(&world.root);
+    let off = l7r_lane::map_work::off_at(&world.root);
     let lists = changed
         .iter()
         .map(|files| {
@@ -920,7 +920,7 @@ type Spare = (Option<slot::Hold>, Option<std::fs::File>);
 fn turn(lock: &Path, knobs: &Knobs) -> Option<std::fs::File> {
     let until = Instant::now() + Duration::from_secs_f64(knobs.lock_s.max(0.0));
     loop {
-        if let Ok(Some(held)) = l7r_shared::tool::flock_within(lock, 0.0) {
+        if let Ok(Some(held)) = l7r_base::tool::flock_within(lock, 0.0) {
             return Some(held);
         }
         if Instant::now() >= until {

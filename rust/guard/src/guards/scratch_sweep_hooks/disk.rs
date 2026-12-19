@@ -261,7 +261,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
         .filter(|t| t.starts_with('T'))
         .map(str::to_owned)
         .collect();
-    crate::shared::speckit::marks::remove(git, feature, &ids);
+    l7r_records::speckit::marks::remove(git, feature, &ids);
     let removed: Vec<Item> = gone
         .into_iter()
         .chain(sweep::landed_leftovers(c, git, &ours))

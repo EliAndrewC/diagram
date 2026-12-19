@@ -7,18 +7,18 @@ use serde_json::json;
 use super::runs::Procs;
 use super::{cli, decide, hold, human, judge, report, with, Ctx};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // A clone with a `.git`, and an empty stand-in process table.
 pub(super) struct World {
-    pub root: crate::shared::tempdir::TempDir,
+    pub root: l7r_base::tempdir::TempDir,
     pub clone: PathBuf,
     pub proc: PathBuf,
 }
 
 pub(super) fn world(tag: &str) -> World {
-    crate::shared::log::quiet();
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-finished-{tag}"));
+    l7r_base::log::quiet();
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-finished-{tag}"));
     let clone = root.join("clone");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     std::fs::create_dir_all(root.join("proc")).unwrap();
@@ -88,7 +88,7 @@ impl World {
     }
 
     fn record(&self, name: &str, utc: &str, result: &str) {
-        let log = crate::shared::records::log_dir(&self.clone, "run-log").join("2026-11");
+        let log = l7r_records::records::log_dir(&self.clone, "run-log").join("2026-11");
         std::fs::create_dir_all(&log).unwrap();
         std::fs::write(
             log.join(name),
@@ -155,7 +155,7 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
     assert!(w.run("UserPromptSubmit").is_empty());
     w.record("a.json", "2001-09-09T01:46:40Z", "failed");
     std::fs::write(
-        crate::shared::records::log_dir(&w.clone, "run-log").join("2026-11/note.txt"),
+        l7r_records::records::log_dir(&w.clone, "run-log").join("2026-11/note.txt"),
         "",
     )
     .unwrap();
@@ -739,10 +739,10 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     );
     // one store for the clone and its trees (462 T595): the clone's newer run, a record of its own, is not the tree's - the tree's
     // gate named its own last run in the tree's git dir
-    let log = crate::shared::records::log_dir(&clone, "run-log").join("2026-11");
+    let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
     assert_eq!(
         log,
-        crate::shared::records::log_dir(&tree, "run-log").join("2026-11")
+        l7r_records::records::log_dir(&tree, "run-log").join("2026-11")
     );
     std::fs::write(
         own.join("last-run-record"),
@@ -784,7 +784,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
     let (clone, tree) = crate::guards::linked_worktree(&w.root.join("git"));
-    let log = crate::shared::records::log_dir(&clone, "run-log").join("2026-11");
+    let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
     std::fs::create_dir_all(&log).unwrap();
     std::fs::write(
         log.join("other.json"),
@@ -799,8 +799,8 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
 // `<base>/.worktrees/` - the coordinator's (the registry's reserved entry, which makes the shape `Layout`) and the lane's - each a
 // `.git` FILE. The main checkout, the coordinator's tree and the lane's.
 pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
-    use crate::shared::builder_pool::{write, Tree, COORDINATOR};
-    use crate::shared::tool::ask;
+    use l7r_base::builder_pool::{write, Tree, COORDINATOR};
+    use l7r_base::tool::ask;
     std::fs::create_dir_all(base).unwrap();
     let main = base.canonicalize().unwrap();
     let m = main.display().to_string();
@@ -820,7 +820,7 @@ pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
         "base",
     ]);
     let tree = |role: &str| {
-        let t = main.join(crate::shared::layout::WORKTREES).join(role);
+        let t = main.join(l7r_base::layout::WORKTREES).join(role);
         git(&[
             "-C",
             &m,
@@ -848,7 +848,7 @@ pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
 // own marks stay in its own git dir - as today's clone and its `-land` tree have them.
 #[test]
 fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
-    use crate::shared::layout::{Layout, Shape};
+    use l7r_base::layout::{Layout, Shape};
     let mut w = world("layout");
     let (main, coordinator, land) = layout_trees(&w.root.join("diagram"));
     assert_eq!(Layout::of(&coordinator).unwrap().shape(), Shape::Layout);
@@ -900,9 +900,9 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
 // mirror's guard was stale its wrapper detached a build that outlived the run - the leak pin's red on rust/guard.
 #[test]
 fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
-    crate::shared::env::set("L7R_GUARD_TREE", "/t145-tree");
+    l7r_base::env::set("L7R_GUARD_TREE", "/t145-tree");
     let tree = Ctx::real().tree;
-    crate::shared::env::unset("L7R_GUARD_TREE");
+    l7r_base::env::unset("L7R_GUARD_TREE");
     assert_eq!(tree, Path::new("/t145-tree"));
     assert_eq!(Ctx::real().tree, Path::new("/diagram"));
 }

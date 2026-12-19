@@ -33,7 +33,7 @@ pub(super) fn set(clone: &Path) {
 }
 
 // Is `value` owed a write, by the `git config --get` run that read the setting: where git did not start (its tries spent,
-// `l7r_shared::spawn`) it is left to the next handout, as a failed write is - 462 T649: it read as unset and was written again.
+// `l7r_base::spawn`) it is left to the next handout, as a failed write is - 462 T649: it read as unset and was written again.
 pub(super) fn owed(read: std::io::Result<std::process::Output>, value: &str) -> bool {
     read.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() != value)
 }

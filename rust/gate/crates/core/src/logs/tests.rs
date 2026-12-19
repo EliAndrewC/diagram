@@ -10,7 +10,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     for args in [
         &["init", "-q"][..],
@@ -30,7 +30,7 @@ fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
 }
 
 fn one_record(root: &Path, log: &str) -> Value {
-    let months: Vec<_> = std::fs::read_dir(l7r_shared::records::log_dir(root, log))
+    let months: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(root, log))
         .unwrap()
         .flatten()
         .collect();
@@ -118,7 +118,7 @@ fn a_malformed_run_is_refused() {
 fn a_run_or_a_bypass_that_cannot_be_written_says_so() {
     let root = repo("logs-nowrite");
     std::fs::write(
-        l7r_shared::records::store(&root),
+        l7r_records::records::store(&root),
         "a file where the store goes",
     )
     .unwrap();
@@ -250,7 +250,7 @@ fn a_landing_names_the_task_last_started() {
 #[test]
 fn a_landing_names_its_own_trees_last_start_not_another_worktrees() {
     let root = repo("logs-land-tree");
-    let top = l7r_shared::speckit::marks::places(&root).unwrap().1;
+    let top = l7r_records::speckit::marks::places(&root).unwrap().1;
     let other = root.join("elsewhere");
     std::fs::write(
         root.join("task-starts.jsonl"),
@@ -332,7 +332,7 @@ fn a_float_is_written_as_python_writes_it() {
         (-2.5e-7, "-2.5e-07"),
         (1e100, "1e+100"),
     ] {
-        assert_eq!(l7r_shared::pyjson::py_float(f), want);
+        assert_eq!(l7r_base::pyjson::py_float(f), want);
     }
 }
 
@@ -349,7 +349,7 @@ fn every_value_is_written_in_its_python_form() {
 
 #[test]
 fn the_json_corners_are_pythons() {
-    assert_eq!(l7r_shared::pyjson::py_float(-0.0), "-0.0");
+    assert_eq!(l7r_base::pyjson::py_float(-0.0), "-0.0");
     // DEL escaped, as Python's `ensure_ascii` escapes it (feature 449 T143: this line pinned it bare, which no Python wrote)
     assert_eq!(super::one_line(&json!("del\u{7f}")), "\"del\\u007f\"");
     assert_eq!(super::one_line_utf8(&json!("del\u{7f}")), "\"del\u{7f}\"");

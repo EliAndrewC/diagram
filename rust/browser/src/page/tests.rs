@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{lifecycle, Browser, Options};

@@ -4,14 +4,14 @@ use serde_json::{json, Value};
 
 use super::{decide, hit};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 // The tree the cases are judged against, and a clone of it.
 const MAIN: &str = "/repo";
 const CLONE: &str = "/repo/.clones/c";
 
 fn event(tool: &str, input: &Value) -> Event {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input}),
@@ -559,12 +559,11 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
 
 // 451 T113: the program's text without its triple-quoted strings is what the pattern it replaced (`TRIPLE`, built here) left with
 // `replace_all`, on every text of up to 5 pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline
-// and a character of two bytes (37,449 texts); the spans themselves are held to the pattern in `shared::shape`'s tests.
+// and a character of two bytes (37,449 texts); the spans themselves are held to the pattern in `l7r_base::shape`'s tests.
 #[test]
 fn the_text_without_its_triples_is_the_patterns() {
     let pattern =
-        crate::shared::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#)
-            .unwrap();
+        l7r_base::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
     let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
     for text in crate::guards::texts_of(&pieces, 5) {
         let without = super::without_triples(&text);
@@ -608,13 +607,13 @@ fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree
     .unwrap();
     std::fs::create_dir_all(root.join("scratch/.git")).unwrap();
     let main = p("main");
-    let entry = crate::shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: root.join("main/.worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    crate::shared::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
+    l7r_base::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
     let at = |cmd: &str, standing: &str| {
         let mut e = event("Bash", &json!({"command": cmd}));
         e.input["cwd"] = json!(standing);

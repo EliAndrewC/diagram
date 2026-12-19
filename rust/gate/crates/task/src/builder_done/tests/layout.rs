@@ -5,8 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_shared::builder_pool;
 use serde_json::json;
 
 use super::done;
@@ -25,7 +25,7 @@ fn entry(tree: &Path, feature: &str, tasks: &[&str]) -> builder_pool::Tree {
 
 // The new layout ([`layout_world`]: the main checkout, the coordinator's tree the registry names) and a builder's tree `b1` held by
 // 9001 T01 beside it under `.worktrees/`; and the environment.
-fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf, PathBuf, Env) {
+fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, PathBuf, Env) {
     let (dir, coord) = layout_world(tag);
     commit(&coord, ".gitignore", "*.profraw\n");
     let m = common_of(&coord).parent().unwrap().to_path_buf();
@@ -99,7 +99,7 @@ fn in_the_develop_branch_layout_the_done_lines_and_the_lane_s_log_are_read_from_
         .unwrap()
         .is_empty());
     let eject = json!({"batch": "check-1", "change": sha, "repair": "r1", "why": "red"});
-    l7r_shared::lane_log::write::append(&common_of(&m), "2026-11-28T00:00:00Z", "eject", &eject)
+    l7r_lane::lane_log::write::append(&common_of(&m), "2026-11-28T00:00:00Z", "eject", &eject)
         .unwrap();
     assert_eq!(
         super::super::to_carry(&coord, "9001", &tasks)

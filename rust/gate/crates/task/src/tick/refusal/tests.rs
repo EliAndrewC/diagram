@@ -171,7 +171,7 @@ fn a_landed_note_over_work_off_main_refuses() {
 
 // The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start (feature
 // 449 T167: each `landed` reading fetches `origin`, and the one test that read them all took over FR-008's tenth of a second).
-fn worked(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+fn worked(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
     put(&root, "scripts/a.py", "x = 2\n");
@@ -328,7 +328,7 @@ fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_ki
     put(&root, ".git/builder-pool.log", &done);
     put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r3\", \"why\": \"red\"}}\n"));
     put(&root, ".git/l7r-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"repair\": \"r3\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"a.log\"}}\n"));
-    assert!(l7r_shared::builder_queue::repairs::open(&common)
+    assert!(l7r_queue::builder_queue::repairs::open(&common)
         .iter()
         .any(|r| r.id == "r3"));
     let d = root.join("specs/9001-x");

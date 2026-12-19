@@ -33,9 +33,9 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs::{self, Repair};
-use l7r_shared::lane_wake::Reading;
+use l7r_base::builder_pool::Tree;
+use l7r_lane::lane_wake::Reading;
+use l7r_queue::builder_queue::repairs::{self, Repair};
 use serde_json::Value;
 
 // GUESS knob: how recent a holder's last event-log line must be for its tree to count as a builder active - 900 s, past the
@@ -100,7 +100,7 @@ pub(super) fn count(
     named: &BTreeSet<String>,
 ) -> Active {
     let common = logs.common();
-    let mut held: Vec<Tree> = l7r_shared::builder_pool::read(common)
+    let mut held: Vec<Tree> = l7r_base::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
@@ -143,7 +143,7 @@ fn cwds(proc: &Path) -> Vec<PathBuf> {
 
 // The event log's directory: `L7R_EVENTS_DIR` over `<common>/l7r-events`, as its writer reads it (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> PathBuf {
-    Some(l7r_shared::env::var("L7R_EVENTS_DIR"))
+    Some(l7r_base::env::var("L7R_EVENTS_DIR"))
         .filter(|e| !e.is_empty())
         .map_or_else(|| common.join("l7r-events"), PathBuf::from)
 }
@@ -172,7 +172,7 @@ fn recent_lines(dir: &Path, since: SystemTime) -> Vec<Recent> {
             let Ok(v) = serde_json::from_str::<Value>(line) else {
                 continue;
             };
-            let stamped = v["t"].as_str().and_then(l7r_shared::iso::parse);
+            let stamped = v["t"].as_str().and_then(l7r_base::iso::parse);
             if stamped.is_some_and(|t| t >= at) {
                 out.push(Recent {
                     stem: stem.clone(),

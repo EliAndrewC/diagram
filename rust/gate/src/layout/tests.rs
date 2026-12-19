@@ -1,6 +1,6 @@
 use super::cli;
-use l7r_shared::builder_pool::{Tree, COORDINATOR};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::{Tree, COORDINATOR};
+use l7r_base::tempdir::TempDir;
 use std::path::{Path, PathBuf};
 
 // A worktree at `tree` of the repository whose common directory is `common`, as git writes one (`gitdir:` naming
@@ -88,7 +88,7 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
         tasks: vec![COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
     for at in [checkout.clone(), coord.clone(), b1.clone()] {
         assert_eq!(path(&["common"], &at), common);
         assert_eq!(path(&["main-checkout"], &at), checkout);

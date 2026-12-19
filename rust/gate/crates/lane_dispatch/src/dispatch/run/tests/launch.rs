@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_wake::take_unread;
+use l7r_lane::lane_wake::take_unread;
 use serde_json::Value;
 
 use super::super::{next, REFUSED};
@@ -110,13 +110,13 @@ fn a_tree_its_task_held_before_the_brief_is_kept_and_said_so() {
     let (t, common) = repo("t613-held");
     let tree = t.path().join("b6");
     std::fs::create_dir_all(&tree).unwrap();
-    let held = l7r_shared::builder_pool::Tree {
+    let held = l7r_base::builder_pool::Tree {
         tree: tree.clone(),
         feature: "485".to_owned(),
         tasks: vec!["T147".to_owned()],
         since: "2026-12-16T08:00:00Z".to_owned(),
     };
-    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    l7r_base::builder_pool::write(&common, &[held]).unwrap();
     let shell = logging_shell(t.path());
     let env = |k: &str| match k {
         PROGRAM => Some("/no/such/claude".to_owned()),
@@ -195,14 +195,14 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     let worker =
         crate::dispatch::alone::start(&common, &tree, "check-3124-r621", &cmd, "").unwrap();
     // the registry as the other path's take leaves it, set in place by the brief: not held before it
-    let taken = l7r_shared::builder_pool::Tree {
+    let taken = l7r_base::builder_pool::Tree {
         tree: tree.clone(),
         feature: "main".to_owned(),
         tasks: vec!["r621".to_owned()],
         since: since.to_owned(),
     };
-    l7r_shared::builder_pool::write(&common, &[taken]).unwrap();
-    let registry = common.join(l7r_shared::builder_pool::FILE);
+    l7r_base::builder_pool::write(&common, &[taken]).unwrap();
+    let registry = common.join(l7r_base::builder_pool::FILE);
     let aside = t.path().join("taken.json");
     std::fs::rename(&registry, &aside).unwrap();
     let shell = logging_shell(t.path());
@@ -220,9 +220,9 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     );
     let pick = Some(("main r621 (repair r621)".to_owned(), brief));
     let made = next(&common, &env, "2026-12-18T15:10:10Z", pick);
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(worker.pid),
-        l7r_shared::signal::SIGKILL,
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Group(worker.pid),
+        l7r_base::signal::SIGKILL,
     );
     let released = commands(t.path())
         .into_iter()

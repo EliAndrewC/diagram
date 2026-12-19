@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{decide, GUARD, SLOW};
 use crate::guards::builder_confine_hooks::tests::{put, world, World};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const CHECK: &str = "make builder-checks CRATE=a";
 
@@ -29,7 +29,7 @@ fn built(tag: &str) -> World {
 }
 
 fn ask(w: &World, name: &str, agent: &str, cmd: &str) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let mut input = json!({"tool_name": "Bash", "tool_use_id": "toolu_1-", "cwd": w.tree,
         "tool_input": {"command": cmd, "timeout": 9}, "transcript_path": w.base.join("s.jsonl")});
     if !agent.is_empty() {

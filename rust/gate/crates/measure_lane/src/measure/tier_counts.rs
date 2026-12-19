@@ -39,9 +39,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::layout::common_git_dir;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::git;
-use l7r_shared::layout::common_git_dir;
 use serde_json::Value;
 
 use super::events::{fixed, ts};

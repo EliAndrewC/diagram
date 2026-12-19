@@ -16,7 +16,7 @@ impl Drop for Lock {
         if let Some((path, file)) = self.0.take() {
             HELD.with(|h| h.borrow_mut().remove(&path));
             // let go by `flock -u`, not by the close alone: a child another thread forked before its exec holds a copy a moment
-            let _ = l7r_shared::tool::flock(&file, "-u");
+            let _ = l7r_base::tool::flock(&file, "-u");
         }
     }
 }
@@ -33,7 +33,7 @@ std::thread_local! {
 // registry kept their trees held for 1-2.7 hours.
 #[must_use]
 pub fn lock(common: &Path, tries: u32) -> Lock {
-    lock_by(common, tries, l7r_shared::tool::flock_within)
+    lock_by(common, tries, l7r_base::tool::flock_within)
 }
 
 // [`lock`] by `take` (`flock_within`), so a test can make its first wait one in which no `flock` could be started.

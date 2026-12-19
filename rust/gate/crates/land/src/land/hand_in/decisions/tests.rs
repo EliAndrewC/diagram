@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 use super::{listed, refusal, Asked};
 
@@ -15,11 +15,7 @@ fn tree(tier: Option<&str>) -> TempDir {
     if let Some(tier) = tier {
         std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
         let record = serde_json::json!({"review-tier": {"state": tier}});
-        std::fs::write(
-            t.path().join(l7r_shared::switches::FILE),
-            record.to_string(),
-        )
-        .unwrap();
+        std::fs::write(t.path().join(l7r_lane::switches::FILE), record.to_string()).unwrap();
     }
     t
 }
@@ -119,7 +115,7 @@ fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
     let mut wrong = Vec::new();
     for (in_force, owes, owes_none) in cases {
         let t = tree(Some(in_force));
-        let pool = t.path().join(".git").join(l7r_shared::names::POOL_LOG);
+        let pool = t.path().join(".git").join(l7r_base::names::POOL_LOG);
         std::fs::write(&pool, format!("{log}\n")).unwrap();
         let judged = owes
             .iter()

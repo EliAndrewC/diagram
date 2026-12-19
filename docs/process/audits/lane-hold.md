@@ -15,7 +15,7 @@ covers: STALE_S
 covers: REMIND_S
 ---
 
-461 T152 (`rust/guard/shared/src/lane_hold.rs`, `rust/gate/crates/lane/src/hold.rs`, `rust/guard/src/guards/pool_idle_hooks.rs`).
+461 T152 (`rust/guard/shared/lane/src/lane_hold.rs`, `rust/gate/crates/lane/src/hold.rs`, `rust/guard/src/guards/pool_idle_hooks.rs`).
 STALE_S = 1800 s (the knob `LANE_HOLD_STALE_S`) is a GUESS: the lane's own gate attempts of 2026-11-28 ran 0.3 to 28.5 minutes (the
 `run` lines of its log, as `wake.rs`'s STALL_S records them) and a landing by hand runs that gate once, so a hold past 30 minutes
 with hand-ins queued behind it is more likely forgotten than in use. No record states the figure: it is a knob to move, never a
@@ -49,7 +49,7 @@ Decided and recorded, each with what was weighed:
   it would refuse the landing it was placed to protect. The coordinator places it before and releases it after; the Stop rule
   catches one forgotten. Having the hand landing place and release it itself is filed, not built here.
 
-477 T750 (`rust/guard/shared/src/deliberate.rs`): a recorded hold is a deliberate stop - the lane's stall is not asked under it - and the
+477 T750 (`rust/guard/shared/lane/src/deliberate.rs`): a recorded hold is a deliberate stop - the lane's stall is not asked under it - and the
 stale-hold Stop is said ONCE a hold, its `LANE_HOLD_OK` escape retired. REMIND_S = 7200 s (the knob `DELIBERATE_STOP_REMIND_S`) is
 a GUESS: past it a hold nothing waits under is reminded once too, well past a hand landing's one gate run (0.3 to 28.5 minutes
 above). The falsifier above reads now as: a reminder for a hold still in use, or a forgotten hold left standing after its reminder.

@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_shared::speckit::tasks::POINTER;
+use l7r_records::speckit::tasks::POINTER;
 
 use super::{boxes, keep_both, merge_file, once, Kind};
 
@@ -26,7 +26,7 @@ use super::{boxes, keep_both, merge_file, once, Kind};
 pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let sides = pointed_sides(vec![base.to_owned(), ours.to_owned(), theirs.to_owned()]);
     let (base, ours, theirs) = (sides[0].as_str(), sides[1].as_str(), sides[2].as_str());
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-tasks-union");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-land-tasks-union");
     let mut files = Vec::new();
     for (name, text) in [("1", base), ("2", ours), ("3", theirs)] {
         let file = dir.path().join(name);
@@ -49,7 +49,7 @@ pub(in crate::land) fn pointed_sides(sides: Vec<String>) -> Vec<String> {
 }
 
 // `text` with tasks.md's pointer line under its title (or at its top) and a blank after it, once - where the tick lays it
-// (`l7r_shared`'s `speckit::tasks::archive_text`).
+// (`l7r_records`'s `speckit::tasks::archive_text`).
 pub(super) fn pointed(text: &str) -> String {
     if text.lines().any(|l| l == POINTER) {
         return text.to_owned();

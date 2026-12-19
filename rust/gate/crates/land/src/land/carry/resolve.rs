@@ -47,7 +47,7 @@ pub(super) fn resolve_parts(
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
     // a feature's archive index and note first, by the archive's merge rule (464 T133: two ticks' parts numbered alike)
-    let archived = match l7r_shared::speckit::archive::merge::resolve(root, unmerged) {
+    let archived = match l7r_records::speckit::archive::merge::resolve(root, unmerged) {
         Ok(archived) => archived,
         Err(why) => return Ok((Vec::new(), Err(vec![why]))),
     };
@@ -124,7 +124,7 @@ pub(super) fn resolve_parts(
 
 // THE PLAN READ ONCE (477 T465): each feature whose plan.md or plan part a rule resolved, its sections both sides rolled over from
 // one base into parts of different names - both parts listed once its opening was merged as sets (477 T427) - kept once, the first
-// in its reading order (`l7r_shared`'s `archive::plan_parts::once`), staged; each file so changed. WHY: the filing's merge
+// in its reading order (`l7r_records`'s `archive::plan_parts::once`), staged; each file so changed. WHY: the filing's merge
 // f1580214d7 (2026-12-13) listed the clone's `plan/50-t450-to-t453.md` beside staging's `plan/50-t450-to-t451.md` and
 // `plan/51-t453-to-t442.md`, and 477 T453's stub was read twice.
 fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
@@ -136,7 +136,7 @@ fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     dirs.dedup();
     let mut done = Vec::new();
     for dir in dirs {
-        let changed = l7r_shared::speckit::archive::plan_parts::once(&root.join(&dir))?;
+        let changed = l7r_records::speckit::archive::plan_parts::once(&root.join(&dir))?;
         done.extend(
             changed.iter().map(|f| {
                 format!("{dir}{f} (a section both sides rolled over kept once, 477 T465)")

@@ -10,8 +10,8 @@ use super::{
 };
 use crate::guards::event_log_hooks;
 use crate::protocol::{run, Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tempdir::TempDir;
+use l7r_base::session::Session;
+use l7r_base::tempdir::TempDir;
 
 const F: &str = "451-x";
 
@@ -399,7 +399,7 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
     std::fs::write(d.join("rust/b/src/lib.rs"), "// changed\n").unwrap();
     assert_eq!(delta_crates(&d), ["rust/a", "rust/b"]);
     // a stale entry: the delta's read leaves the tree's index as it was (451 T446)
-    crate::shared::tool::stale(&d.join("docs.md"));
+    l7r_base::tool::stale(&d.join("docs.md"));
     let index = || std::fs::read(d.join(".git/index")).unwrap();
     let before = index();
     assert_eq!(delta_crates(&d), ["rust/a", "rust/b"]);
@@ -410,7 +410,7 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
 // checks the refusal names pass every guard that reads a Bash command.
 #[test]
 fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let d = clone(
         "chain",
         &[("T06", "2026-11-20T10:00:00Z")],
@@ -608,7 +608,7 @@ fn a_closing_checks_run_is_a_static_run_and_a_call_of_it_is_counted() {
 
 #[test]
 fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_recorded() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let d = clone("order", &[("T06", "2026-11-20T10:00:00Z")], &[]);
     let path = d.join("rust/guard/src/x.rs").to_string_lossy().into_owned();
     write_log(
@@ -650,7 +650,7 @@ fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_re
 // own `T=` (a bundle's too), another target, a mention and a `T=` in a heredoc's body are judged as the count's tests say.
 #[test]
 fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let d = clone("bare", &[("T06", "2026-11-20T10:00:00Z")], &[]);
     let at = |cmd: &str| {
         let e = Event {
@@ -694,7 +694,7 @@ fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
 // once; each rule is escaped only by its own token.
 #[test]
 fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let at = |v: Value| {
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -844,7 +844,7 @@ fn an_unstart_and_a_new_start_restart_no_count() {
 // lane's marker the same session is the main session's.
 #[test]
 fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let d = clone("headless", &[("T06", "2026-11-20T10:00:00Z")], &[]);
     let brief = format!(
         "BUILDER-BRIEF 451 T06 KIND=fixup JOBS=1 TREE={}\nSTOP POINT (fixup)",

@@ -278,15 +278,15 @@
       "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {
-      "tests": "rust/guard/shared/src/builder_pool.rs::a_held_tree_s_start_and_crates_last_while_its_hold_does",
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_held_tree_s_start_and_crates_last_while_its_hold_does",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/src/builder_pool.rs::a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held",
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     }
   ]

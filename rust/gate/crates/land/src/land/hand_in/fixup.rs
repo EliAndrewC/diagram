@@ -7,7 +7,7 @@
 // lane's next attempt carries the batch again and this commit on top), no done ref is written (the tasks' done refs are the
 // batch's own changes), and no `handed_in` line (the lane would batch it). What it does:
 //
-// 1. the entry must still be OPEN as the queue reads it (`l7r_shared::builder_queue::repairs::open`: unanswered, its batch
+// 1. the entry must still be OPEN as the queue reads it (`l7r_queue::builder_queue::repairs::open`: unanswered, its batch
 //    `awaiting its fix-up`, the ref still at the `fixup` line's base), and the tree's HEAD that base - else refused, nothing done;
 // 2. the tree's own refusals (`Found::unfit`: an unfinished operation, an unmerged path, a conflict's markers, nothing to commit,
 //    a guard file with no `GUARD=`) - not the tasks' done commits not yet carried, which are the batch's and wait on the lane;
@@ -39,7 +39,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
-use l7r_shared::builder_queue::repairs;
+use l7r_queue::builder_queue::repairs;
 
 use super::super::unfinished::{git, git_dir};
 use super::{io, lined, must, pass, said, stepped, Asked, FirstPass, Hand};

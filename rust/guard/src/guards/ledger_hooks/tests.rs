@@ -1,4 +1,4 @@
-// The decider over a real tree: the lint and the cost run in process (`shared::ledger`), the gate's `reviews ledger-owed` is a `bash`
+// The decider over a real tree: the lint and the cost run in process (`l7r_records::ledger`), the gate's `reviews ledger-owed` is a `bash`
 // stand-in printing a file's words (`tests/hooks/test-ledger-hooks.sh`, replayed through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
@@ -7,8 +7,8 @@ use serde_json::json;
 
 use super::{commit_root, decide, judge, stages_ledger, Ctx};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
-use crate::shared::tool::ask;
+use l7r_base::session::Session;
+use l7r_base::tool::ask;
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 const GOOD: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - | 412 s | 3100k in (2900k cached) / 4.2k out |";
@@ -36,9 +36,9 @@ fn git(dir: &str, args: &[&str]) {
 
 // A repository with a whole ledger, a tree whose gate wrapper prints a file's words as the owed report, and a projects directory where
 // agent `a1` has a transcript.
-fn world(tag: &str) -> (crate::shared::tempdir::TempDir, String, PathBuf) {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, String, PathBuf) {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
     let repo = d.join("repo");
     let gates = d.join("tree/scripts/gates");
     let subagents = d.join("projects/p/s/subagents");
@@ -286,7 +286,7 @@ fn a_commit_is_read_however_git_is_spelled() {
 #[test]
 fn what_a_commit_stages_is_read_without_rewriting_the_index() {
     let (_d, at, tree) = world("stale");
-    crate::shared::tool::stale(&Path::new(&at).join("other.md"));
+    l7r_base::tool::stale(&Path::new(&at).join("other.md"));
     std::fs::write(
         format!("{at}/docs/records/review-ledger/2026-10.md"),
         format!("{HEAD}{GOOD}\n{GOOD}\n"),

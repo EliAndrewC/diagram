@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 use serde_json::json;
 
 use super::{reap, restart_fixups, BRIEF, ENDED_SILENT, SILENT};
@@ -23,7 +23,7 @@ impl Hung {
         use std::os::unix::process::CommandExt as _;
         let mut child = Command::new("sh")
             .args(["-c", "sleep 300 & wait"])
-            .env(l7r_shared::lane_wake::agent::ENV, mark)
+            .env(l7r_lane::lane_wake::agent::ENV, mark)
             .stdin(std::process::Stdio::null())
             .process_group(0)
             .spawn()
@@ -40,9 +40,9 @@ impl Hung {
 impl Drop for Hung {
     fn drop(&mut self) {
         // the test's own child's group, its pid above 1
-        l7r_shared::signal::send(
-            l7r_shared::signal::Target::Group(self.0),
-            l7r_shared::signal::SIGKILL,
+        l7r_base::signal::send(
+            l7r_base::signal::Target::Group(self.0),
+            l7r_base::signal::SIGKILL,
         );
         if let Some(w) = self.1.take() {
             let _ = w.join();
@@ -51,7 +51,7 @@ impl Drop for Hung {
 }
 
 fn alive(pid: u32, mark: &str) -> bool {
-    l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+    l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
 }
 
 fn within(done: impl Fn() -> bool) -> bool {
@@ -200,7 +200,7 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
 }
 
 // The bound's growth (477 T515's plan review): a hand-in under the builder adds [`super::HANDING_IN_S`] - bounded, never "never
-// ended" - another `make` [`l7r_shared::lane_wake::silent::MAKING_S`], nothing none; read from stand-ins the test started.
+// ended" - another `make` [`l7r_lane::lane_wake::silent::MAKING_S`], nothing none; read from stand-ins the test started.
 #[test]
 fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob() {
     let proc = Path::new("/proc");
@@ -228,7 +228,7 @@ fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob(
     let _ = (hand.kill(), make.kill(), hand.wait(), make.wait());
     let want = (
         super::HANDING_IN_S,
-        l7r_shared::lane_wake::silent::MAKING_S,
+        l7r_lane::lane_wake::silent::MAKING_S,
         0.0,
     );
     assert_eq!(got, want);

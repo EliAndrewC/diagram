@@ -99,7 +99,7 @@
 - **Weighed**: a reviewer note's hold unknown to the policy, against read as a pool hold (477 T283).
 - **Rejected**: unknown: 477 T31, held in a note, was briefed on 2026-12-09 and its builder stopped on the hold, ~100k tokens
   spent (477 T283).
-- **Taken**: each in `decision_clears`, the repair held by its id (the head of `rust/guard/shared/src/pool_hold.rs`).
+- **Taken**: each in `decision_clears`, the repair held by its id (the head of `rust/guard/shared/lane/src/pool_hold.rs`).
 - **Reopens**: a pick held past its condition, or briefed while it stood.
 
 ## When a wait ends: the carry and the line, or the tree and the task's own clauses (2026-11-27 to 12-14, 461 T48, T136; 477 T61, T526; 486 T04)

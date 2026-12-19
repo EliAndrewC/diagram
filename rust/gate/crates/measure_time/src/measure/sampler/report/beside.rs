@@ -79,7 +79,7 @@ fn name(path: &str) -> String {
 }
 
 fn at(v: &Value, key: &str) -> Option<f64> {
-    let t = l7r_shared::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
+    let t = l7r_records::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
     (t > 0.0).then_some(t)
 }
 
@@ -87,8 +87,7 @@ fn at(v: &Value, key: &str) -> Option<f64> {
 #[must_use]
 pub fn read(common: &Path, from: f64) -> Beside {
     let mut out = Beside::default();
-    let pool =
-        std::fs::read_to_string(common.join(l7r_shared::names::POOL_LOG)).unwrap_or_default();
+    let pool = std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
     let mut trees = BTreeSet::new();
     for v in pool
         .lines()

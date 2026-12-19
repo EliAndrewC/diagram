@@ -2,14 +2,14 @@
 // (477 T440) into b4 a second time while its first builder (`a10d640d6a839a86a`, briefed 14:01:04Z) still wrote its transcript, to
 // 14:48Z - `make builder-status` had said nothing was live - so two builders worked one tree. A brief whose tasks a pool tree
 // already holds is refused where a builder of the asking session (`CLAUDE_CODE_SESSION_ID`) whose brief names that tree moved its
-// transcript within `l7r_shared::builder_brief::live::LIVE_SECS`; `HOLDER_OK` its escape. The lane's runner's own brief is no hand
+// transcript within `l7r_lane::builder_brief::live::LIVE_SECS`; `HOLDER_OK` its escape. The lane's runner's own brief is no hand
 // brief (477 T484 holds the session's brief over the runner's builder).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_shared::builder_brief::live::{live, session_dir, LIVE_SECS};
-use l7r_shared::builder_pool;
+use l7r_base::builder_pool;
+use l7r_lane::builder_brief::live::{live, session_dir, LIVE_SECS};
 
 use crate::builder_tree::Env;
 
@@ -37,7 +37,7 @@ pub(super) fn holder(
     let Some(b) = found.iter().find(|b| b.marker.tree == held.tree) else {
         return Ok(String::new());
     };
-    if l7r_shared::escape::enough(&env.holder_ok) {
+    if l7r_base::escape::enough(&env.holder_ok) {
         return Ok(format!(
             "builder-brief: {} is held by a live builder of this session, {}; briefed again on HOLDER_OK: {}\n",
             held.tree.display(),

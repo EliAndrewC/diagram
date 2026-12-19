@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime};
 
 use super::{plan, variant_of};
 use crate::guards::scratch_sweep_hooks::Config;
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 const DAY: u64 = 86_400;
 
@@ -56,14 +56,14 @@ fn world() -> (TempDir, Config) {
     for leftover in [".tools", ".session-clones"] {
         std::fs::create_dir_all(c.clones.join(leftover)).unwrap();
     }
-    let coordinator = crate::shared::builder_pool::Tree {
+    let coordinator = l7r_base::builder_pool::Tree {
         tree: c.mirror.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
     std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
-    crate::shared::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
+    l7r_base::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
     tree(&c, "b1");
     (base, c)
 }
@@ -437,7 +437,7 @@ fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole(
     let k = c.cargo.clone();
     c.clones = base.join("no-clones");
     built_from(&k, &k.join("dead"), &base.join("nowhere/dead"), 9);
-    crate::shared::builder_pool::write(&c.mirror.join(".git"), &[]).unwrap();
+    l7r_base::builder_pool::write(&c.mirror.join(".git"), &[]).unwrap();
     assert!(names(&plan(&c, cutoff(), &[], within()), &c).is_empty());
 }
 

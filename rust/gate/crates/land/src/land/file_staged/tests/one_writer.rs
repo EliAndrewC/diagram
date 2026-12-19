@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::speckit::archive::MD_BOUND;
+use l7r_records::speckit::archive::MD_BOUND;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

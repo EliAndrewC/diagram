@@ -44,7 +44,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
-use crate::shared::layout::Layout;
+use l7r_base::layout::Layout;
 
 use super::{children, idle, Config};
 
@@ -211,7 +211,7 @@ pub(crate) fn carries_verdict(git: &Path, snap: &Path) -> bool {
     let read = |ext: &str| {
         std::fs::read(snap.join("clone").join(format!("{on}.{ext}"))).unwrap_or_default()
     };
-    let copy = crate::shared::sha256::sheet_key(on, &read("svg"), &read("notes.md"));
+    let copy = l7r_base::sha256::sheet_key(on, &read("svg"), &read("notes.md"));
     let scoped = v.get("scoped").cloned().unwrap_or_default();
     at == copy
         || (scoped.get("clean") == Some(&serde_json::Value::Bool(true))
@@ -335,7 +335,7 @@ fn open_box(line: &str) -> Option<u64> {
 // (`scratchpad/t550-measure2.py`): of 451's 537 numbers 184 are held so, of 461's 70 56, of 462's 113 14; with ticked boxes
 // holding too, all 70 of 461's and 94 of 462's would be held and the take all but gone.
 pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> Vec<u64> {
-    let text = crate::shared::speckit::marks::live_starts(
+    let text = l7r_records::speckit::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
     );
     // the coordinator's tree, the layout resolver's word on the git directory holding `starts` (463 T023): today the common
@@ -352,7 +352,7 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
         .flat_map(|(d, _, _)| {
             // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
             [
-                crate::shared::speckit::tasks::open_text(d).unwrap_or_default(),
+                l7r_records::speckit::tasks::open_text(d).unwrap_or_default(),
                 std::fs::read_to_string(d.join("tasks-done.md")).unwrap_or_default(),
             ]
         })

@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use l7r_shared::py_text::strip;
+use l7r_base::py_text::strip;
 
 use super::{Fail, TOUCHES};
 

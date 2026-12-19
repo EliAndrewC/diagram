@@ -23,7 +23,7 @@
 //    flow back; the landed changes' done refs are deleted and the `landed` line and its ONE `owed` line written (`ended_batch`).
 //
 // THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
-// of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_shared::speckit::holding_for`), so
+// of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_records::speckit::holding_for`), so
 // a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
 // (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T176 for a task's or a filing's,
 // T164's ordering wait gone with 486 T20, [`out`]): the candidate is formed again on `origin/main` without them - each later
@@ -62,9 +62,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_land::land::branches::{self, short, DEVELOP};
 use l7r_gate_land::land::take_main::take_main;
-use l7r_shared::builder_pool::Base;
 use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Attempt, Lane};
@@ -102,7 +102,7 @@ pub const WHY_HOLD: &str = "hold";
 // the develop-to-main tier. A record that cannot be read is the step's refusal, never `origin` (477 T176: one the layout moved
 // past the runner's build batched staged hand-ins one at a time as `origin` ones).
 pub(super) fn staged(common: &Path) -> Result<bool, String> {
-    l7r_shared::tiers::hand_in_base(common).map(|b| b == Base::Staged)
+    l7r_lane::tiers::hand_in_base(common).map(|b| b == Base::Staged)
 }
 
 // Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).
@@ -163,7 +163,7 @@ fn of_snapshot(
         &["--topo-order", "--reverse", &format!("origin/main..{d}")],
     );
     let commits = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let kept = l7r_shared::lane_log::less_ejected(commits, lane);
+    let kept = l7r_lane::lane_log::less_ejected(commits, lane);
     let mut out: Vec<(usize, HandIn)> = hand_ins
         .iter()
         .filter(|h| kept.contains(&h.commit) && !on_main.contains(&h.commit))
@@ -252,7 +252,7 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     // take-main line gives it (a red's repair has none) and holds nothing here: `main_in_flight` (468 T136, T150) holds a `d` that
     // does not merge clean with main, and one that does forms at once (r430 held the step 13.4 min on 2026-12-09 so)
     let base = format!("main-{main}");
-    l7r_shared::builder_queue::repairs::open(l.common)
+    l7r_queue::builder_queue::repairs::open(l.common)
         .iter()
         .find(|r| r.batch == base && r.main.is_empty())
         .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
@@ -280,7 +280,7 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> 
     let main = main.trim();
     // 477 T136: a taking of ANY tip of main open (r337, main since moved): the tier takes the new tip next, so r339 was filed behind it
     let taking = || {
-        l7r_shared::builder_queue::repairs::open(common)
+        l7r_queue::builder_queue::repairs::open(common)
             .iter()
             .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
     };

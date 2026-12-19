@@ -1,6 +1,6 @@
-// A shared module as a guard's own source (feature 467 T38): 467 T36 changed `shared::tree::program`, which the make-only, readme,
+// A shared module as a guard's own source (feature 467 T38): 467 T36 changed `l7r_records::tree::program`, which the make-only, readme,
 // gate-write and event-log guards read, and `make hooks-changed` ran none of their suites (147, 87, 47 and 25 cases, green by
-// hand 2026-12-01) - their keys moved, their hooks did not. A changed file of a shared module (`rust/guard/shared/src/<m>.rs` or
+// hand 2026-12-01) - their keys moved, their hooks did not. A changed file of a shared module (`rust/guard/shared/<piece>/src/<m>.rs` or
 // under `<m>/`, its tests left out) names `m`, and a guard is selected where its own module's code reads `m` - read at the top
 // module (`tree`, not `tree::program`), comments and tests left out: a doubt runs the suite, the safe side.
 //
@@ -16,18 +16,19 @@
 
 use std::path::Path;
 
-// The shared crate's sources.
-const SHARED: &str = "rust/guard/shared/src/";
+// The shared crates' directory, each crate a piece of it (494 T40).
+const SHARED: &str = "rust/guard/shared/";
 
 // A module's tests: a `tests` directory or a `tests.rs` below its top.
 fn is_test(parts: &[&str]) -> bool {
     parts.iter().any(|p| *p == "tests" || *p == "tests.rs")
 }
 
-// The top module a changed path of the shared crate belongs to: none for the crate root, its guards (`module_of` selects those by
+// The top module a changed path of a shared crate belongs to: none for the crate root, its guards (`module_of` selects those by
 // name), a module's tests, or a file that is no Rust.
 fn module(path: &str) -> Option<&str> {
-    let rest = path.strip_prefix(SHARED)?;
+    let (_, inside) = path.strip_prefix(SHARED)?.split_once('/')?;
+    let rest = inside.strip_prefix("src/")?;
     let parts: Vec<&str> = rest.split('/').collect();
     let top = parts[0].strip_suffix(".rs").unwrap_or(parts[0]);
     let kept = std::path::Path::new(rest)
@@ -77,7 +78,7 @@ pub(super) fn named(changed: &[String]) -> Vec<String> {
 }
 
 // The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
-// shared crate: `crate::m` (a guard of the shared crate), `shared::m`, `l7r_shared::m`, or a `{...}` group naming it.
+// shared crates: `crate::m` (a guard of a shared crate), `l7r_<piece>::m`, or a `{...}` group naming it.
 #[must_use]
 pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool {
     if names.is_empty() {
@@ -92,6 +93,8 @@ pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool
         .map(|n| fancy_regex::escape(n).into_owned())
         .collect();
     let alt = alt.join("|");
-    let pattern = format!(r"\b(?:crate|shared|l7r_shared)::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)");
-    crate::shared::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
+    let pattern = format!(
+        r"\b(?:crate|l7r_(?:base|records|hooks|lane|queue))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
+    );
+    l7r_base::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
 }

@@ -26,9 +26,9 @@
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::tier_review;
-use l7r_shared::builder_queue::repairs::Repair;
-use l7r_shared::lane_log::lines_of;
-use l7r_shared::lane_wake;
+use l7r_lane::lane_log::lines_of;
+use l7r_lane::lane_wake;
+use l7r_queue::builder_queue::repairs::Repair;
 use serde_json::Value;
 
 // The file of the tree's git directory holding the units its refusals named.
@@ -83,7 +83,7 @@ fn log_ended(at: &str) -> bool {
 // 2026-12-16) - is no sign the attempt runs: no line of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
     let named =
-        std::fs::read_to_string(l7r_shared::names::lane_dir(common).join(lane_wake::RUNNER_LOCK))
+        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(lane_wake::RUNNER_LOCK))
             .ok()
             .and_then(|t| t.trim().parse::<u64>().ok());
     named == Some(pid)
@@ -144,7 +144,7 @@ pub(super) fn held(
     r: &Repair,
     briefed: Option<&str>,
 ) -> Result<Option<String>, String> {
-    let lane = lines_of(&l7r_shared::names::lane_dir(common).join(l7r_shared::names::LANE_LOG));
+    let lane = lines_of(&l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG));
     let lines: Vec<&Value> = lane
         .iter()
         .filter(|l| l["batch"] == r.batch.as_str())

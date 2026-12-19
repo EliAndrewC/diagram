@@ -2,9 +2,9 @@
 
 use std::path::PathBuf;
 
-use l7r_shared::builder_pool::{self, Tree};
-use l7r_shared::builder_queue::{Idle, Unlisted, Verdict};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::tempdir::TempDir;
+use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
 
 use super::{free_pick, named, pick};
 
@@ -28,7 +28,7 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
             })
             .collect(),
         next: next.iter().map(|n| (*n).to_owned()).collect(),
-        pick: l7r_shared::handout::Pick::default(),
+        pick: l7r_queue::handout::Pick::default(),
         passed: Vec::new(),
         owed: Vec::new(),
     })
@@ -66,7 +66,7 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     // no pool, no queue: nothing offered
     assert!(pick(&common)().is_empty());
     // a pause of the GM's
-    l7r_shared::pool_hold::pause(&common, "the GM's pause", "2026-12-05T12:00:00Z").unwrap();
+    l7r_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-05T12:00:00Z").unwrap();
     assert!(pick(&common)().is_empty());
     // a builder in flight
     let held = Tree {
@@ -86,7 +86,7 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
 #[test]
 fn over_a_refused_base_the_pick_starting_at_stagings_tip_below_the_first_is_offered() {
     use l7r_gate_core::ci::fixtures::{git, put};
-    use l7r_shared::base_refused::{record, DEVELOP, MAIN};
+    use l7r_lane::base_refused::{record, DEVELOP, MAIN};
     let t = TempDir::new("lane-wake-offer-walk");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
@@ -138,7 +138,7 @@ fn over_a_refused_base_the_pick_starting_at_stagings_tip_below_the_first_is_offe
     assert_eq!(pick(&common)(), ["451 T4"]);
 }
 
-// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
+// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`, 477
 // T133) every take is refused until `staging` or `origin/main` moves, yet the offer named the ranking's first. It now offers
 // nothing while the refusal stands, and the pick again once `staging` moves.
 #[test]
@@ -179,12 +179,12 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     };
     builder_pool::write(&common, &[free]).unwrap();
     assert_eq!(pick(&common)(), ["451 T3"]);
-    l7r_shared::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     assert!(pick(&common)().is_empty());
     // staging moved: the record holds nothing
     put(
         &common,
-        l7r_shared::clone_refused::STAGING,
+        l7r_lane::clone_refused::STAGING,
         "4444444444444444444444444444444444444444\n",
     );
     assert_eq!(pick(&common)(), ["451 T3"]);
@@ -241,27 +241,27 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     builder_pool::write(&common, &[tree("repo-b1", &[]), tree("repo-b2", &["T5"])]).unwrap();
     assert!(pick(&common)().is_empty());
     assert_eq!(free_pick(&common), ["451 T3"]);
-    l7r_shared::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     assert!(free_pick(&common).is_empty());
-    std::fs::remove_file(common.join(l7r_shared::clone_refused::FILE)).unwrap();
-    l7r_shared::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
+    std::fs::remove_file(common.join(l7r_lane::clone_refused::FILE)).unwrap();
+    l7r_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
     // 477 T419: a run list the lane's runner takes (run-dispatch=runner, its lock held) - the watchdog's free tree is offered
     // nothing, where the runner's own walk (free_verdict) names the pick it briefs
-    l7r_shared::pool_hold::resume(&common).unwrap();
-    let names = l7r_shared::pool_hold::run::parse("451 T3").unwrap();
-    l7r_shared::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_shared::tiers::By {
+    l7r_lane::pool_hold::resume(&common).unwrap();
+    let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = l7r_lane::tiers::By {
         why: "477 T419's test",
         who: "test",
         utc: "2026-12-12T12:00:00Z",
     };
-    l7r_shared::tiers::set(&repo, l7r_shared::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    l7r_lane::tiers::set(&repo, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     assert_eq!(free_pick(&common), ["451 T3"]);
-    let lane = l7r_shared::names::lane_dir(&common);
+    let lane = l7r_base::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(l7r_shared::lane_wake::RUNNER_LOCK);
-    let held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap();
+    let lock = lane.join(l7r_lane::lane_wake::RUNNER_LOCK);
+    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
     assert_eq!(
@@ -271,14 +271,14 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
         ["451 T3"]
     );
     // 477 T453: a pick the runner holds back is passed over as a refused one; the only one held, none is named
-    let back = |p: &l7r_shared::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
+    let back = |p: &l7r_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
     assert_eq!(super::free_verdict(&common, &back), None);
     assert!(crate::dispatch::run::pick(&common, &["451 T3".to_owned()]).is_none());
     assert_eq!(
         crate::dispatch::run::pick(&common, &["451 T9".to_owned()]).map(|(n, _)| n),
         Some("451 T3".to_owned())
     );
-    assert!(l7r_shared::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
 }
 

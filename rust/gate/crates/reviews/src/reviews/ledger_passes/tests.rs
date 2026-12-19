@@ -51,7 +51,7 @@ pub(super) fn pass(check: &str, agent: &str, subject: &str, extra: &serde_json::
 
 // The scratch world: `<d>/repo` (a repository with its ledger, the feature's records and the pass log), `<d>/tree` (the gate's tree,
 // a repository), `<d>/home/.claude/projects` (the transcripts).
-pub(super) fn world(tag: &str, log: &[String]) -> (l7r_shared::tempdir::Held<PathBuf>, Env) {
+pub(super) fn world(tag: &str, log: &[String]) -> (l7r_base::tempdir::Held<PathBuf>, Env) {
     let d = dir(&format!("ledger-{tag}"));
     let (repo, tree) = (d.join("repo"), d.join("tree"));
     for r in [&repo, &tree] {
@@ -729,7 +729,7 @@ fn the_default_ledger_is_the_folder_of_month_files() {
     assert_eq!(got.code, 0, "{}", got.stderr);
     let month = env.cwd.join("docs/records/review-ledger/2026-11.md");
     let text = std::fs::read_to_string(&month).unwrap();
-    let opened = text.starts_with(&l7r_shared::ledger::folder::head("2026-11", 1));
+    let opened = text.starts_with(&l7r_records::ledger::folder::head("2026-11", 1));
     assert!(opened, "{text}");
     assert!(text.contains("| applied or filed as the folder"), "{text}");
     let again = cli(&args(&["--refuse"]), &env);

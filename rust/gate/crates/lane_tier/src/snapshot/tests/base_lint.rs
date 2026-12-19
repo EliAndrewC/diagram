@@ -20,7 +20,7 @@ fn world(tag: &str) -> World {
 
 // A red Phase line of `step` over `crate_dir`, appended to the clone's event log.
 fn phase(w: &World, tree: &Path, step_name: &str, crate_dir: &str) {
-    let at = l7r_shared::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let at = l7r_queue::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
     let dir = w.common.join("l7r-events");
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("_unassigned.jsonl");

@@ -21,7 +21,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::json;
 
 use super::super::{shown, World};

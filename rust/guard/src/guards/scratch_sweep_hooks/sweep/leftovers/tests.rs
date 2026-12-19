@@ -10,7 +10,7 @@ use super::{
     open_elsewhere, scratchpad, snapshots, CREDENTIALS,
 };
 use crate::guards::scratch_sweep_hooks::Config;
-use crate::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 const DAY: u64 = 86_400;
 
@@ -103,7 +103,7 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
 // the formula rather than calling the code it checks.
 fn sheet_key(sheet: &str, svg: &str, notes: &str) -> String {
     let data = format!("{sheet}.svg\0{svg}\0{sheet}.notes.md\0{notes}\0");
-    crate::shared::sha256::hex(data.as_bytes())[..16].to_owned()
+    l7r_base::sha256::hex(data.as_bytes())[..16].to_owned()
 }
 
 // A review tree's snapshot of `unit` on sheet `s` (its copy's drawing and notes both `x`), `days` idle, and its verdict where given.
@@ -498,12 +498,12 @@ fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
 
 // The coordinator's entry in the registry of the common directory `common`: the develop branch layout's switch (463 D3).
 fn name_coordinator(common: &Path, tree: &Path) {
-    crate::shared::builder_pool::write(
+    l7r_base::builder_pool::write(
         common,
-        &[crate::shared::builder_pool::Tree {
+        &[l7r_base::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -566,6 +566,6 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     std::fs::write(&starts, "").unwrap();
     assert_eq!(open_elsewhere(&starts, "451", &[163]), [163]);
     // today's shape, no coordinator's entry: the common directory's parent, as before
-    std::fs::remove_file(git.join(crate::shared::builder_pool::FILE)).unwrap();
+    std::fs::remove_file(git.join(l7r_base::builder_pool::FILE)).unwrap();
     assert!(open_elsewhere(&starts, "451", &[163]).is_empty());
 }

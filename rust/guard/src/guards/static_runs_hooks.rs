@@ -36,15 +36,15 @@ use serde_json::Value;
 use crate::guards::event_log_hooks::read::read_jsonl;
 use crate::guards::event_log_hooks::{filed_at, own_task};
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::checks::git_stdout;
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::layout::common_git_dir;
-use crate::shared::log::fire;
-use crate::shared::make::invoked;
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::ask_git_private;
-use crate::shared::tree::walk;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::layout::common_git_dir;
+use l7r_base::log::fire;
+use l7r_base::make::invoked;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::ask_git_private;
+use l7r_records::checks::git_stdout;
+use l7r_records::tree::walk;
 
 mod order;
 
@@ -201,14 +201,13 @@ fn order_answer(
         let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
         let home = env("HOME").unwrap_or_default();
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
-        crate::shared::tiers::review_tier_at(&tree).at_builder()
+        l7r_lane::tiers::review_tier_at(&tree).at_builder()
     };
     // a builder, dispatched or the lane runner's headless one (468 T268): a headless session's transcript read only when asked
     let builder = || {
-        let lane = crate::shared::lane_wake::agent::started_by(
-            env(crate::shared::lane_wake::agent::ENV).as_deref(),
-        );
-        crate::shared::context::builder_transcript(input, lane).is_some()
+        let lane =
+            l7r_lane::lane_wake::agent::started_by(env(l7r_lane::lane_wake::agent::ENV).as_deref());
+        l7r_lane::context::builder_transcript(input, lane).is_some()
     };
     match order::told(input, &root, &read, &caller, &beside, &builder)? {
         order::Told::Decide(text) => {
@@ -318,7 +317,7 @@ fn judge(
     // (`marks::live_starts`) would date the count from the start made after the undo, an escape with no reason recorded. An
     // `unstart` row names its feature and task under `unstart`, so `runs` reads it as no start of any task.
     let starts =
-        std::fs::read_to_string(common_git_dir(&root).join(crate::shared::speckit::marks::STARTS))
+        std::fs::read_to_string(common_git_dir(&root).join(l7r_records::speckit::marks::STARTS))
             .unwrap_or_default();
     let runs = runs(
         &lines,

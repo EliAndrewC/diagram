@@ -33,7 +33,7 @@ fn ledger_owed(root: &Path, vars: &[&str]) -> (Option<i32>, Vec<String>) {
 
 #[test]
 fn make_ledger_owed_hands_the_gate_the_ledger_folder_and_write_as_separate_words() {
-    let dir = l7r_shared::tempdir::TempDir::new("ledger-owed-recipe");
+    let dir = l7r_base::tempdir::TempDir::new("ledger-owed-recipe");
     let root = dir.path();
     git(root, &["init", "-q", "."]);
     let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");

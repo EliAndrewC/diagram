@@ -166,7 +166,7 @@ fn record_world(
     log: &[String],
     metas: &[(&str, &str, serde_json::Value)],
 ) -> (
-    l7r_shared::tempdir::Held<std::path::PathBuf>,
+    l7r_base::tempdir::Held<std::path::PathBuf>,
     super::super::Env,
 ) {
     let (d, env) = world(tag, log);
@@ -695,7 +695,7 @@ fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
     put(&env.cwd, ".git/task-starts.jsonl", &format!("{start}\n"));
     let map =
         "300 T9\t449 T2\t2026-12-17\n300 T8\t449 T3\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n";
-    put(&env.cwd, l7r_shared::speckit::moved::MAP, map);
+    put(&env.cwd, l7r_records::speckit::moved::MAP, map);
     let got = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     assert!(got.stdout.contains("left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 449-x T3"), "{}", got.stdout);
     assert_eq!(got.code, 1);

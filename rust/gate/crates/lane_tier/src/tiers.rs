@@ -1,20 +1,20 @@
 // `l7r-gate lane tiers` (`make tiers`; feature 461 T130, plan D19): the knobs of the three branches shown, and one SET - the one
-// place a knob changes. The record and its reader are `l7r_shared::tiers` (the clone's `docs/settings/switches.json`, read by every tree,
+// place a knob changes. The record and its reader are `l7r_lane::tiers` (the clone's `docs/settings/switches.json`, read by every tree,
 // the guard's Stop rule too); this is the command over it, in the lane's crate because a set also writes a `knob` line on the
 // lane's log (data-model.md's row: `knob`, `from`, `to`, `why`, `who`), so every count can be cut at the change (plan D23).
 //
 // A SET IS REFUSED OUTSIDE THE CLONE: it writes the clone's file and `make tiers` commits it there, and a commit made in a pool
 // tree or the lane's tree would record that tree's copy, which no reader reads. `staged` and `develop` are set like any value,
 // both built (461 T133, T134) - the set's note that `staged` was not yet built went when T133 landed (464 T05) - and `develop`
-// refused at the set beside `hand-in-base` origin (`l7r_shared::tiers::set`).
+// refused at the set beside `hand-in-base` origin (`l7r_lane::tiers::set`).
 //
 // THE SWITCH (464 T05, 461 plan D24) is `switch.rs`: `make tiers-staged` and `make tiers-origin`, the two bases set together.
 
 use std::path::Path;
 
+use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
-use l7r_shared::layout::Layout;
-use l7r_shared::tiers::{self, By};
+use l7r_lane::tiers::{self, By};
 use serde_json::json;
 
 use crate::git::git;

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, repo, scratch};
 use l7r_gate_core::Reply;
-use l7r_shared::lane_hold::{self, Hold};
+use l7r_lane::lane_hold::{self, Hold};
 use serde_json::json;
 
 use super::{hold, now, release, standing, status_line};
@@ -386,7 +386,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!(ask("hold", &env).code, 0);
     let h = standing(&common).unwrap();
     assert_eq!(
-        status_line(&common, l7r_shared::iso::parse(&h.utc).unwrap() + 754.0),
+        status_line(&common, l7r_base::iso::parse(&h.utc).unwrap() + 754.0),
         "lane: HELD (12 min, by the coordinator: the hand landing of T101) - no lane runner starts and make lane-start starts only the correctness tier's until make lane-release\n"
     );
     let status = ask("status", &none).stdout;

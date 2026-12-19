@@ -1,8 +1,8 @@
 // The arbiter bundle's sections, each on a scratch repository.
 
 // A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
-fn own(root: &std::path::Path) -> l7r_shared::env::Rooted {
-    l7r_shared::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
+    l7r_base::env::Rooted::with(root.to_path_buf(), &[])
 }
 
 use serde_json::{json, Value};
@@ -183,7 +183,7 @@ fn the_cascade_and_the_oscillation() {
         .map(|e| e.to_string() + "\n")
         .collect::<String>()
         + "not json\n\n";
-    let path = l7r_shared::layout::log_path_in(&root, "500-f", own(&root).reader());
+    let path = l7r_base::layout::log_path_in(&root, "500-f", own(&root).reader());
     put(
         &root,
         &path.strip_prefix(&root).unwrap().to_string_lossy(),
@@ -221,7 +221,7 @@ fn the_round_counters() {
         &root,
         &json!({"rounds": {"quote-check|q:0094": 3, "record-format|q:0094": 2}, "rebased": {"quote-check|q:0094": {"n": 1}}}),
     );
-    assert!(round_counter(&root, "quote-check|q:0094")[0].contains("3 round(s) counted; a new change rebased the count at round 1 (`rust/guard/shared/src/checks/rounds.rs`, the cap ROUND_CAP = 2"));
+    assert!(round_counter(&root, "quote-check|q:0094")[0].contains("3 round(s) counted; a new change rebased the count at round 1 (`rust/guard/shared/records/src/checks/rounds.rs`, the cap ROUND_CAP = 2"));
     assert!(!round_counter(&root, "record-format|q:0094")[0].contains("rebased"));
     put(&root, ".git/checks-open.json", "not json");
     assert!(round_counter(&root, "quote-check|q:0094").is_empty());

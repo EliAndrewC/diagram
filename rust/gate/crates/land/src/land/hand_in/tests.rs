@@ -5,10 +5,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::{write_executable, Reply};
-use l7r_shared::builder_pool;
-use l7r_shared::tempdir::TempDir;
 use serde_json::Value;
 
 use super::super::tests::{fx, has, key, push_call, tool, Fx};
@@ -96,13 +96,12 @@ fn handed_out(root: &Path, tree: &Path) {
 }
 
 // Phase 1's base, the clone's HEAD: these worlds' landings stand in the clone.
-const CLONE: Result<l7r_shared::builder_pool::Base, String> =
-    Ok(l7r_shared::builder_pool::Base::Clone);
+const CLONE: Result<l7r_base::builder_pool::Base, String> = Ok(l7r_base::builder_pool::Base::Clone);
 
 // `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
 fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_shared::builder_pool::hand_in_base(Some(knob));
+    let base = l7r_base::builder_pool::hand_in_base(Some(knob));
     run(&args, tree, ("9001 T01: the work", "", ""), &base, first)
 }
 
@@ -792,7 +791,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
 // The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` (477 T309) and `utc` as `make
 // builder-brief` writes them, which the hand-in's tier reads (477 T313).
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
-    let tier = l7r_shared::tiers::review_tier_at(&fx.root).word();
+    let tier = l7r_lane::tiers::review_tier_at(&fx.root).word();
     let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }
@@ -927,7 +926,7 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
 // where a `HAND_IN_BASE=` is refused naming `make tiers`.
 #[test]
 fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_environment() {
-    use l7r_shared::builder_pool::Base;
+    use l7r_base::builder_pool::Base;
     let (dir, root, tree) = pool("hand-in-knob");
     let record = |at: &Path, base: &str| {
         let entry = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");

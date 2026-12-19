@@ -18,9 +18,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::py_text::strip;
 use l7r_gate_core::Reply;
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::splitlines;
+use l7r_records::speckit::splitlines;
 
 use crate::{raised, read_strict, reply};
 
@@ -148,8 +148,8 @@ fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> 
         }
     }
     // the request whole, its parts too where it is split (477 T294)
-    if !l7r_shared::speckit::archive::request::parts(feature).is_empty() {
-        let whole = l7r_shared::speckit::archive::request::full(feature);
+    if !l7r_records::speckit::archive::request::parts(feature).is_empty() {
+        let whole = l7r_records::speckit::archive::request::full(feature);
         std::fs::write(out.join("request.md"), whole).map_err(fail)?;
     }
     // A RECORDED OUTPUT RIDES WITH ITS NOTES: trial 447's tables came from JSON its scripts wrote beside them, and a bundle of the
@@ -208,7 +208,7 @@ pub fn review_cli(args: &[String], tree: &Path, check_dir: &Path) -> Reply {
             "",
             &format!(
                 "ValueError: invalid literal for int() with base 10: {}",
-                l7r_shared::py_text::repr(odd)
+                l7r_base::py_text::repr(odd)
             ),
         );
     }

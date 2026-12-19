@@ -38,7 +38,7 @@ fn sh(cwd: &Path, line: &str) -> String {
 // `diagram/.worktrees/coordinator` of the main checkout `diagram`, whose `.git` is the common directory, and the pool's registry
 // names it the coordinator's (D3), where sync-in runs the take; the origin is named by its absolute path, which a linked tree's
 // fetch reads from where it stands.
-fn world(tag: &str, base: &[(&str, &str)]) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
+fn world(tag: &str, base: &[(&str, &str)]) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = l7r_gate_core::ci::fixtures::scratch(tag);
     let (m, o) = (dir.join("diagram"), dir.join("o"));
     let c = m.join(".worktrees/coordinator");

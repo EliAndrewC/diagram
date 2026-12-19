@@ -24,13 +24,13 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_base::escape::enough;
+use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::template::without_stub;
-use l7r_shared::builder_pool;
-use l7r_shared::escape::enough;
-use l7r_shared::guards::event_log_hooks::append_row_with;
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::archive::{plan_parts, tasks_parts};
-use l7r_shared::speckit::{marks, tasks as archive};
+use l7r_queue::guards::event_log_hooks::append_row_with;
+use l7r_records::speckit::archive::{plan_parts, tasks_parts};
+use l7r_records::speckit::{marks, tasks as archive};
 use serde_json::{json, Value};
 
 use crate::tick::text::task_line;
@@ -76,7 +76,7 @@ fn code_subjects(log: &str) -> String {
     let record = |p: &str| {
         p.starts_with("specs/")
             || p.starts_with("docs/process/audits/")
-            || l7r_shared::ledger::folder::is_ledger(p)
+            || l7r_records::ledger::folder::is_ledger(p)
     };
     log.split('\u{1}')
         .filter_map(|commit| {

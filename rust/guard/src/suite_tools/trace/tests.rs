@@ -16,8 +16,8 @@ fn git(root: &Path, args: &[&str]) {
         .success());
 }
 
-fn world(tag: &str) -> (crate::shared::tempdir::TempDir, PathBuf, PathBuf) {
-    let base = crate::shared::tempdir::TempDir::new(&format!("guard-trace-{tag}"));
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
+    let base = l7r_base::tempdir::TempDir::new(&format!("guard-trace-{tag}"));
     let (root, gitdir) = (base.join("repo"), base.join("gitdir"));
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q"]);

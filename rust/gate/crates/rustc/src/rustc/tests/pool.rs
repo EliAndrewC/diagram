@@ -10,7 +10,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use l7r_shared::poll::until;
+use l7r_base::poll::until;
 
 use super::alone::{fixture, since};
 use super::slot::{quick, quiet};

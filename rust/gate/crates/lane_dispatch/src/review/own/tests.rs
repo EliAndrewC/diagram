@@ -28,7 +28,7 @@ fn checked(common: &Path) -> std::path::PathBuf {
 }
 
 // A tree holding feature 461's tasks.md and plan.md, committed (461, not 468: 477 T02 files 468's findings into 477).
-fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
+fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "specs/461-x/tasks.md", TASKS);
     put(&dir, "specs/461-x/plan.md", "## T01 a\n");

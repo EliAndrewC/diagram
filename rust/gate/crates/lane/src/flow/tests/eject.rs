@@ -102,7 +102,7 @@ fn an_eject_whose_revert_reaches_past_its_files_is_fixed_on_top_nothing_reverted
     let ejected = eject(&lane, "2026-12-15T00:00:00Z", &e).unwrap();
     assert!(matches!(ejected, Ejected::Cannot { .. }), "{ejected:?}");
     assert_eq!(w.tip(STAGING), swept);
-    let entries = l7r_shared::lane_log::write::repairs(&w.common);
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["why"], "on-top");
     assert_eq!(entries[0]["units"][0], "notes/flow.txt");
@@ -144,7 +144,7 @@ fn an_eject_of_a_change_develop_holds_reverts_nothing_on_staging_and_is_fixed_on
     let held = git(&w.root, &["show", &format!("{change}:{WORK}")]);
     assert_eq!(work, held);
     assert!(w.ticked_at(STAGING, "T01"));
-    let entries = l7r_shared::lane_log::write::repairs(&w.common);
+    let entries = l7r_lane::lane_log::write::repairs(&w.common);
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["why"], "on-top");
     assert_eq!(entries[0]["kind"], "integrate");

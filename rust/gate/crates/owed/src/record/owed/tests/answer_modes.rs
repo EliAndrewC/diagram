@@ -59,7 +59,7 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
     );
     assert!(!root.join("dev/bypass-log").exists());
     assert!(
-        std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
+        std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
             .unwrap()
             .next()
             .is_some()

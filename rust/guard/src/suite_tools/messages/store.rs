@@ -29,7 +29,7 @@ use crate::protocol::Reply;
 // The store of the tree holding `dir`: `hooks-test/messages` under the tree's OWN git directory; none outside a repository.
 #[must_use]
 pub fn store(dir: &Path) -> Option<PathBuf> {
-    let own = crate::shared::checks::git_stdout(dir, &["rev-parse", "--absolute-git-dir"]);
+    let own = l7r_records::checks::git_stdout(dir, &["rev-parse", "--absolute-git-dir"]);
     (!own.is_empty()).then(|| Path::new(&own).join("hooks-test/messages"))
 }
 
@@ -37,7 +37,7 @@ pub fn store(dir: &Path) -> Option<PathBuf> {
 // tree's green suites at their keys; none outside a repository (474 T33).
 #[must_use]
 pub fn rendered(dir: &Path) -> Option<PathBuf> {
-    let common = crate::shared::checks::git_stdout(
+    let common = l7r_records::checks::git_stdout(
         dir,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     );

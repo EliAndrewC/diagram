@@ -22,7 +22,7 @@
 // binary key's build falls through to) and the coverage build (`cover.rs`, its family's build directory named, `healed_under`,
 // tried once a family: the crate-by-crate builds after a failed heal heal nothing again). The two launchers heal their own builds
 // in shell, the tools' (`scripts/gates/l7r-gate.sh`, feature 451 T142) and the guard's (`scripts/hooks/l7r-guard.sh`, 451 T449),
-// and cannot reach this code: each builds the binary that would hold it, in the tool profile whose `l7r_shared` is what fails to
+// and cannot reach this code: each builds the binary that would hold it, in the tool profile whose shared crate is what fails to
 // link, and the guard's hooks never wait on the gate's tool.
 
 use std::collections::BTreeSet;
@@ -152,7 +152,7 @@ pub(super) fn healed_under(
     let held: Vec<_> = found
         .profiles
         .iter()
-        .filter_map(|p| l7r_shared::tool::flock_within(&p.join(".cargo-lock"), lock_s).ok()?)
+        .filter_map(|p| l7r_base::tool::flock_within(&p.join(".cargo-lock"), lock_s).ok()?)
         .collect();
     if found.sessions.is_empty() || held.len() < found.profiles.len() {
         let _ = writeln!(note, "; nothing was dropped (the linker names no crate with an incremental directory under this tree's target directory, or another cargo held the build directory for {lock_s} s). The repair: remove the crate's directories under <target>/debug/incremental/ (<crate>-*) and run again. The link's own words:");

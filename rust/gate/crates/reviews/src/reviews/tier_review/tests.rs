@@ -549,7 +549,7 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_by_the_ejection() {
     let eject = |batch: &str, change: &str| {
         let fields =
             serde_json::json!({"batch": batch, "change": change, "repair": "r1", "why": "red"});
-        l7r_shared::lane_log::write::append(common, "u", "eject", &fields).unwrap();
+        l7r_lane::lane_log::write::append(common, "u", "eject", &fields).unwrap();
     };
     assert_eq!(standing(common, "464-1"), State::Owed);
     record(common, "t", "464-1", &three(), REPLY).unwrap();
@@ -586,7 +586,7 @@ fn a_finding_on_a_change_the_latest_snapshot_holds_out_is_answered_by_the_hold()
     let snapshot = |batch: &str, held: &[&str]| {
         let fields =
             serde_json::json!({"batch": batch, "snapshot": "ddd444", "held": held, "at": 1.0});
-        l7r_shared::lane_log::write::append(common, "u", "snapshot", &fields).unwrap();
+        l7r_lane::lane_log::write::append(common, "u", "snapshot", &fields).unwrap();
     };
     record(common, "t", "464-1", &three(), REPLY).unwrap();
     let log = read(common);
@@ -740,9 +740,9 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     let (_, hold) = record_carrying(common, "v", "464-3", &three(), "VERDICT: CLEAR\n").unwrap();
     assert_eq!(uncarried(&read(common)), ["464-1 f1", "464-2 f3"]);
     // a second record of a batch whose lock is held: refused past the wait, nothing written
-    let locked = l7r_shared::tool::flock_within(
+    let locked = l7r_base::tool::flock_within(
         &common
-            .join(l7r_shared::names::LANE_DIR)
+            .join(l7r_base::names::LANE_DIR)
             .join(carrying::FIELD)
             .join("464-4.lock"),
         0.0,
@@ -789,7 +789,7 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
     use super::{carrying, record_carrying};
     let dir = scratch("tier-review-carrying-unlockable");
     let common = dir.path();
-    let lane = common.join(l7r_shared::names::LANE_DIR);
+    let lane = common.join(l7r_base::names::LANE_DIR);
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(lane.join(carrying::FIELD), "").unwrap();
     let refused = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap_err();
@@ -807,10 +807,10 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
 // thread forked holds its file (as `land`'s `backup.rs` says of its own).
 fn freed(common: &std::path::Path, batch: &str) {
     let at = common
-        .join(l7r_shared::names::LANE_DIR)
+        .join(l7r_base::names::LANE_DIR)
         .join(super::carrying::FIELD)
         .join(format!("{batch}.lock"));
-    assert!(l7r_shared::tool::flock_within(&at, 10.0).unwrap().is_some());
+    assert!(l7r_base::tool::flock_within(&at, 10.0).unwrap().is_some());
 }
 
 // 477 T140: lane-286's f363 ended `did not cite in:`, its four rows on the lines below, which the parse dropped.

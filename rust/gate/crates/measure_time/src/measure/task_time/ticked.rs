@@ -49,7 +49,7 @@ fn feature_of(path: &str) -> Option<(&str, bool)> {
     let (feature, file) = rest.split_once('/')?;
     Some((
         feature,
-        file == "tasks.md" || l7r_shared::speckit::archive::tasks_parts::is_part(path),
+        file == "tasks.md" || l7r_records::speckit::archive::tasks_parts::is_part(path),
     ))
 }
 

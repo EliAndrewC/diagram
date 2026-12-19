@@ -29,7 +29,7 @@
 // log's chain reads moves between them, and no two builders share a file. The Read is let through so a handoff once written can be
 // overwritten (the Write tool refuses a file it has not read). A Write there passed the live guard chain from a background builder
 // (observed 2026-11-20, method: this task's builder writing `.git/l7r-handoffs/probe-<its id>.md` in its clone, then removing it).
-// The git dir, the task's starts and the permit are the SESSION's clone's (`shared::session`'s resolve, as `clone_sync_hooks` routes
+// The git dir, the task's starts and the permit are the SESSION's clone's (`l7r_base::session`'s resolve, as `clone_sync_hooks` routes
 // an edit), the call's cwd's tree only where that resolves no work tree (451 T60): a builder whose shell was reset to the mirror wrote
 // its handoff in the mirror's `.git` (2026-11-21, T10's and T55's).
 //
@@ -57,16 +57,16 @@ use crate::guards::event_log_hooks::filed_at;
 use crate::guards::event_log_hooks::read::read_jsonl;
 use crate::guards::guard_file_hooks::permit_reason;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::context::{builder_transcript, context, own_transcript};
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::layout::common_git_dir;
+use l7r_base::log::fire;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_lane::context::{builder_transcript, context, own_transcript};
 #[cfg(test)]
-use crate::shared::context::{usage_of, TAIL_BYTES};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::lane_wake::agent::{started_by, ENV as LANE_ENV};
-use crate::shared::layout::common_git_dir;
-use crate::shared::log::fire;
-use crate::shared::session::Session;
-use crate::shared::speckit::tasks::{all_text, archived};
-use crate::shared::state::field;
+use l7r_lane::context::{usage_of, TAIL_BYTES};
+use l7r_lane::lane_wake::agent::{started_by, ENV as LANE_ENV};
+use l7r_records::speckit::tasks::{all_text, archived};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -76,10 +76,10 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The context, in tokens, past which a builder's next tool call is refused: the shared crate's [`crate::shared::context::CAP_TOKENS`]
+// The context, in tokens, past which a builder's next tool call is refused: the shared crate's [`l7r_lane::context::CAP_TOKENS`]
 // (moved there by 451 T193, whose idle check tells a capped builder's wake from a stalled one's).
 // PROCESS: `BUILDER_CONTEXT_CAP`
-pub const CONTEXT_CAP_TOKENS: u64 = crate::shared::context::CAP_TOKENS;
+pub const CONTEXT_CAP_TOKENS: u64 = l7r_lane::context::CAP_TOKENS;
 
 const TOKEN: &str = "CONTEXT_OK";
 
@@ -317,7 +317,7 @@ struct Builder {
 
 // The builder behind a call (D8): None for the main session (no `agent_id`), an id no path can take, a call in no tree, or a defined
 // agent (its type names a file of the tree's `.claude/agents/`, a stat and no read). A HEADLESS BUILDER (468 T92,
-// `shared::context::headless`) is one too: a session the lane's runner started (`L7R_LANE_AGENT` in `env`) with no `agent_id`, whose
+// `l7r_lane::context::headless`) is one too: a session the lane's runner started (`L7R_LANE_AGENT` in `env`) with no `agent_id`, whose
 // first prompt holds the `BUILDER-BRIEF` marker - its id the session's, its own transcript the session's. WHY: the runner's fix-up
 // builder (468 T87) is a top-level `claude -p`, which carries no `agent_id`, so the cap, its band and exit and the split never saw
 // it. Only such a session's transcript is read before the agent type is asked; the main session returns with nothing read.
@@ -332,7 +332,7 @@ fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) 
         c => PathBuf::from(c),
     })?;
     let kind = field(input, "agent_type");
-    let defined = plain(kind) && crate::shared::builder_brief::defined_check(&tree, kind);
+    let defined = plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind);
     (!defined).then_some(Builder { tree, agent, own })
 }
 
@@ -441,7 +441,7 @@ fn resume(
         return Some(Said::ResumeNoMeta(to.to_owned()));
     };
     let kind = field(&meta, "agentType");
-    if plain(kind) && crate::shared::builder_brief::defined_check(&tree, kind) {
+    if plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind) {
         return None;
     }
     let past = context(&own).filter(|&n| n > cap);
@@ -499,7 +499,7 @@ fn task_landed(
     let in_force = || {
         let d = dispatch.as_deref()?;
         // a start and its `make task-unstart` read as no start (451 T359)
-        crate::shared::speckit::marks::starts_text(&common_of(root))
+        l7r_records::speckit::marks::starts_text(&common_of(root))
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
             .filter(|e| {
@@ -508,7 +508,7 @@ fn task_landed(
                     && stamp(text(e, "utc")).as_str() <= d
                     // this tree's start, not another worktree's builder's (451 T254); a row naming no tree is from before
                     && e.get("tree").and_then(Value::as_str).is_none_or(|t| {
-                        crate::shared::speckit::marks::same_tree(Path::new(t), root)
+                        l7r_records::speckit::marks::same_tree(Path::new(t), root)
                     })
             })
             .next_back()
@@ -612,7 +612,7 @@ fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> Path
 fn common_of(root: &Path) -> PathBuf {
     Some(root)
         .filter(|r| r.join(".git").exists())
-        .and_then(crate::shared::layout::common_dir)
+        .and_then(l7r_base::layout::common_dir)
         .unwrap_or_else(|| common_git_dir(root))
 }
 
@@ -632,7 +632,7 @@ fn tree_of(cwd: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// The tree a builder's handoff, its task's starts and its permit are read in (451 T60): the session's clone (`shared::session`'s
+// The tree a builder's handoff, its task's starts and its permit are read in (451 T60): the session's clone (`l7r_base::session`'s
 // resolve - the claim map, else the session's name - as `clone_sync_hooks` routes an edit) where it is a work tree, else `tree`,
 // the one the call's cwd stands in. WHY: a builder whose shell was reset to the mirror was named its handoff under the MIRROR's `.git`,
 // and wrote it there (2026-11-21: T10's and T55's handoffs at /diagram/.git/l7r-handoffs/, the mirror being no workspace), its

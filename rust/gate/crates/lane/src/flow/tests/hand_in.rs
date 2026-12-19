@@ -30,13 +30,13 @@ fn a_hand_in_puts_its_work_its_ticked_box_and_its_archive_move_on_staging_in_one
 #[test]
 fn a_hand_in_whose_task_has_no_clear_plan_review_is_refused_and_staging_is_unchanged() {
     let w = World::new("flow-hand-in-refused");
-    let by = l7r_shared::tiers::By {
+    let by = l7r_lane::tiers::By {
         why: "the flow test asks the plan review",
         who: "t",
         utc: "2026-12-14T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::REVIEW_TIER, "builder", by).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
     let section = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n\n### T01 (the flow's first task)\n\n- **Approach**: the flow's work, written and never reviewed.\n";
     put(&w.tree, &format!("{SPEC}/plan.md"), section);
     let was = w.tip(STAGING);
@@ -101,22 +101,22 @@ fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
     // the work touches the naming file and carries the refs.json out of date
     put(&w.tree, "docs/named.md", "under FLOW_RULE, again\n");
     put(&w.tree, refs, &base.replace("named.md", "stale.md"));
-    let by = || l7r_shared::tiers::By {
+    let by = || l7r_lane::tiers::By {
         why: "the flow test asks the plan review",
         who: "t",
         utc: "2026-12-15T00:00:00Z",
     };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::REVIEW_TIER, "builder", by()).unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by()).unwrap();
     let section = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n\n### T01 (the flow's first task)\n\n- **Approach**: the flow's work.\n";
     put(&w.tree, &format!("{SPEC}/plan.md"), section);
     let said = w.hand_in();
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert_eq!(std::fs::read_to_string(w.tree.join(refs)).unwrap(), base);
     // answered: the tier set back, the tick asks no plan review
-    l7r_shared::tiers::set(
+    l7r_lane::tiers::set(
         &clone,
-        l7r_shared::tiers::REVIEW_TIER,
+        l7r_lane::tiers::REVIEW_TIER,
         "develop-to-main",
         by(),
     )
@@ -221,11 +221,11 @@ fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
     git(&w.root, &["commit", "-qm", "901 opened"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    let mut trees = l7r_shared::builder_pool::read_all(&w.common);
+    let mut trees = l7r_base::builder_pool::read_all(&w.common);
     for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
         t.tasks = vec!["T01".to_owned(), "901:T03".to_owned()];
     }
-    l7r_shared::builder_pool::write(&w.common, &trees).unwrap();
+    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
     let was = w.tip(STAGING);
     put(&w.tree, WORK, "the flow's work\n");
     let args = ["T01,901:T03".to_owned(), super::FEATURE.to_owned()];
@@ -237,9 +237,9 @@ fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
     let tip = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{tip}^")), was);
     assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
-    let theirs = l7r_shared::speckit::tasks::all_text_at(&w.root, &tip, "901");
+    let theirs = l7r_records::speckit::tasks::all_text_at(&w.root, &tip, "901");
     assert!(
-        l7r_shared::speckit::tasks::archived(&theirs, "T03"),
+        l7r_records::speckit::tasks::archived(&theirs, "T03"),
         "{theirs}"
     );
     let kept = git(&w.root, &["for-each-ref", "refs/l7r/hand-in/"]);

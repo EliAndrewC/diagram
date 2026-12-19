@@ -11,7 +11,7 @@ use std::path::Path;
 // written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
 const LEDGER_READERS: &[(&str, &str)] = &[
     (
-        "rust/guard/shared/src/ledger/folder.rs",
+        "rust/guard/shared/records/src/ledger/folder.rs",
         "the folder itself (484 T04): a row appended to its month's file, the month files joined and linted as rows - passes, not tasks",
     ),
     (
@@ -19,7 +19,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "no row read: a month file a write started filed with the coordinator's own files (484 T04)",
     ),
     (
-        "rust/guard/shared/src/builder_queue/repairs/staged.rs",
+        "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
         "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)",
     ),
     (
@@ -27,7 +27,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
     ),
     (
-        "rust/guard/shared/src/speckit/touch.rs",
+        "rust/guard/shared/records/src/speckit/touch.rs",
         "the started tasks whose edits a delta carries: the ledger a rider no task owns",
     ),
     (
@@ -43,7 +43,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
     ),
     (
-        "rust/guard/shared/src/coordinator.rs",
+        "rust/guard/shared/lane/src/coordinator.rs",
         "no row read: the ledger named in the coordinator's kept files, which make file-staged commits alone (462 T626)",
     ),
     (
@@ -180,7 +180,7 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
                 continue;
             }
             let text = std::fs::read_to_string(&path).unwrap_or_default();
-            // 484 T04: the ledger is a folder, which a reader finds through `l7r_shared::ledger::folder`
+            // 484 T04: the ledger is a folder, which a reader finds through `l7r_records::ledger::folder`
             if text.contains("review-ledger") || text.contains("ledger::folder") {
                 let rel = path
                     .strip_prefix(&root)

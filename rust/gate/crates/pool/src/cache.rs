@@ -112,7 +112,7 @@ impl Options {
             skip_render: matches!(std::env::var("DIAGRAM_SKIP_RENDER").as_deref(), Ok("1")),
             lock_wait: 3600.0,
             font_roots: fonts::system_roots(),
-            env: l7r_shared::env::opt,
+            env: l7r_base::env::opt,
         }
     }
 }
@@ -162,7 +162,7 @@ fn digest(path: &Path) -> (String, u64) {
         |_| ("-".to_owned(), 0),
         |b| {
             (
-                l7r_shared::sha256::hex(&b),
+                l7r_base::sha256::hex(&b),
                 (b.len() as u64).div_ceil(engine::BLOCK),
             )
         },
@@ -281,7 +281,7 @@ pub fn run(
     let io = at(&dir);
     std::fs::create_dir_all(&dir).map_err(&io)?;
     let wait = opts.lock_wait;
-    let lock = l7r_shared::tool::flock_within(&dir.join(LOCK), wait)
+    let lock = l7r_base::tool::flock_within(&dir.join(LOCK), wait)
         .map_err(&io)?
         .ok_or_else(|| {
             format!(
@@ -305,7 +305,7 @@ pub fn run(
         }
     };
     let mut r = Run {
-        make: l7r_shared::make::outermost_goal(Path::new("/proc"), std::process::id())
+        make: l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id())
             .unwrap_or_default(),
         root,
         dir: dir.clone(),
@@ -407,7 +407,7 @@ impl Run<'_> {
                 let _ = writeln!(t, "{p}\t{}", r.stat.cells().join("\t"));
                 t
             });
-        l7r_shared::sha256::hex(text.as_bytes())
+        l7r_base::sha256::hex(text.as_bytes())
     }
 
     // The rows of a read set, kept for the map `id`: each row added or refreshed, a row whose digest moves first removing every other

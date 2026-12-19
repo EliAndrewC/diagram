@@ -13,9 +13,9 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::plan_text::task_sections;
-use l7r_shared::pyjson::dumps;
-use l7r_shared::speckit::{py_parent, py_path};
+use l7r_base::plan_text::task_sections;
+use l7r_base::pyjson::dumps;
+use l7r_records::speckit::{py_parent, py_path};
 use serde_json::json;
 
 use super::{perf_first, task_block, write, Holds};
@@ -46,7 +46,7 @@ pub(super) fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise
     // THE TASK'S OWN MARK, in the tree that started it (451 T254): no start moves another task's or another worktree's
     let top = py_parent(&py_parent(d));
     let utc = utc_text(now_secs());
-    l7r_shared::speckit::marks::write(common, &top, value, &utc)?;
+    l7r_records::speckit::marks::write(common, &top, value, &utc)?;
     // ...AND THE FEATURE NAMED where `active_task` reads it (405 T106): a mark naming another feature than `.specify/feature.json` is
     // ignored, so a session that started 405's task with 415 still named there had the cohort and `claims-carry` charge 405's work to 415
     let specify = top.join(".specify");
@@ -66,7 +66,7 @@ pub(super) fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise
     )?;
     // ...AND WHEN, for the report's per-task split (feature 385 T02, plan D10): a bundle's other members first, its first task last
     // ...each row naming its tree, so a reader asking for this tree's task in force reads only its own (451 T254)
-    let starts = common.join(l7r_shared::speckit::marks::STARTS);
+    let starts = common.join(l7r_records::speckit::marks::STARTS);
     let mut rows = String::new();
     let tree = top.to_string_lossy();
     for t in tasks.iter().skip(1).chain(tasks.first()) {
@@ -116,8 +116,8 @@ pub(super) fn start(
     read("tasks.md")?;
     // the whole plan, a rolled-over part's sections too (477 T238; left by T329, swept by T330)
     read("plan.md")?;
-    let plan = l7r_shared::speckit::archive::plan_parts::full(&d);
-    let text = l7r_shared::speckit::tasks::open_text(&d)?;
+    let plan = l7r_records::speckit::archive::plan_parts::full(&d);
+    let text = l7r_records::speckit::tasks::open_text(&d)?;
     let sections = task_sections(&plan);
     let name = d
         .file_name()

@@ -24,7 +24,7 @@ fn status(common: &Path) -> String {
 }
 
 struct World {
-    _dir: l7r_shared::tempdir::TempDir,
+    _dir: l7r_base::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
 }
@@ -41,7 +41,7 @@ impl Drop for World {
 
 // A clone one directory down; with `branches`, `staging`, `develop` and `origin/main` at its one commit.
 fn world(tag: &str, branches: bool) -> World {
-    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    let dir = l7r_base::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -271,8 +271,8 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
     );
     // its tree was made by the pool under the reserved holder
     assert!(w.root.with_file_name("clone-check").is_dir());
-    let pool = l7r_shared::builder_pool::read_all(&w.common);
-    assert!(pool.iter().any(l7r_shared::builder_pool::Tree::check));
+    let pool = l7r_base::builder_pool::read_all(&w.common);
+    assert!(pool.iter().any(l7r_base::builder_pool::Tree::check));
     assert!(!super::super::held_at(&lock_path(&w.common)));
     // a knob that is no number, a directory that is none
     let bad = |k: &str| (k == "LANE_POLL_S").then(|| "soon".to_owned());
@@ -296,7 +296,7 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
 fn the_detached_runner_adopts_the_lock_handed_down() {
     use std::os::fd::IntoRawFd as _;
     let w = world("check-runner-adopt", true);
-    let fd = l7r_shared::tool::flock_within(&lock_path(&w.common), 1.0)
+    let fd = l7r_base::tool::flock_within(&lock_path(&w.common), 1.0)
         .unwrap()
         .unwrap()
         .into_raw_fd()
@@ -439,7 +439,7 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
 // runner does not idle out under it - it is there to wake the coordinator if the builder ends with nothing handed in.
 #[test]
 fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
-    use l7r_shared::lane_wake::agent::{ENV, LOG, MOVED, PID};
+    use l7r_lane::lane_wake::agent::{ENV, LOG, MOVED, PID};
     let w = world("check-runner-builder", true);
     let mut builder = std::process::Command::new("sleep")
         .arg("2.5")

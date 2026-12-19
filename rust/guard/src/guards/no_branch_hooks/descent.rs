@@ -34,7 +34,9 @@
 use std::path::{Path, PathBuf};
 
 use super::tiers::{branch, git_sub, BRANCHES};
-use crate::shared::{spelled, tool, tree};
+use l7r_base::spelled;
+use l7r_base::tool;
+use l7r_records::tree;
 
 // The escape for a move that drops the tip on purpose.
 pub const TOKEN: &str = "NO_BRANCH_REWIND_OK";
@@ -71,7 +73,7 @@ pub enum How {
 // be read, the shell standing in `standing`.
 #[must_use]
 pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
-    let home = crate::shared::env::var("HOME");
+    let home = l7r_base::env::var("HOME");
     let mut dir = absolute(standing);
     tree::fed(cmd).iter().find_map(|(seg, feeder)| {
         let words: Vec<&str> = seg.split_whitespace().collect();

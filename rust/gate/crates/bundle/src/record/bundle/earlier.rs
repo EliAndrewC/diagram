@@ -5,11 +5,11 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::arbiter as core;
-use l7r_shared::checks::rounds::{notes_of_manifest, subjects_of_manifest, PAGE_CHECKS};
-use l7r_shared::checks::{load, reply, state_path};
-use l7r_shared::env::Rooted;
-use l7r_shared::guards::event_log_hooks::verdict_of;
+use l7r_base::env::Rooted;
+use l7r_queue::guards::event_log_hooks::verdict_of;
+use l7r_records::checks::arbiter as core;
+use l7r_records::checks::rounds::{notes_of_manifest, subjects_of_manifest, PAGE_CHECKS};
+use l7r_records::checks::{load, reply, state_path};
 use serde_json::Value;
 
 use crate::arbiter::bundle::marks::{last_edits, mark_rounds, reply_of, subject_files};
@@ -123,20 +123,17 @@ fn ruling_lines(
         .into_iter()
         .filter(|(t, _)| t.starts_with(&prefix))
         .map(|(t, r)| {
-            let text = |k: &str| r.get(k).map(l7r_shared::pyjson::py_text);
+            let text = |k: &str| r.get(k).map(l7r_base::pyjson::py_text);
             let mut line = format!(
                 "- the round arbiter on `{t}`: **{}** - {}",
                 text("ruling").unwrap_or_else(|| "?".to_owned()),
                 text("why").unwrap_or_else(|| "(no reason recorded)".to_owned())
             );
-            if let Some(what) = r
-                .get("what")
-                .filter(|w| !l7r_shared::pyjson::falsy(Some(w)))
-            {
+            if let Some(what) = r.get("what").filter(|w| !l7r_base::pyjson::falsy(Some(w))) {
                 let _ = write!(
                     line,
                     " | what the next round looks at: {}",
-                    l7r_shared::pyjson::py_text(what)
+                    l7r_base::pyjson::py_text(what)
                 );
             }
             line

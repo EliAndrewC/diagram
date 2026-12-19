@@ -12,10 +12,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool::{self, Started, Tree};
+use l7r_base::layout::{Layout, Shape, WORKTREES};
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::builder_pool::{self, Started, Tree};
-use l7r_shared::layout::{Layout, Shape, WORKTREES};
-use l7r_shared::tiers::{self, Start};
+use l7r_lane::tiers::{self, Start};
 
 use super::switch::{handed_in, holds_main};
 use super::*;
@@ -234,7 +234,7 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     assert_eq!(on(&b1), "task/461-T01");
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
     assert_eq!(git(&w.clone, &["rev-parse", branch]), develop);
-    assert_eq!(l7r_shared::task_refs::read(&w.common), Ok(Vec::new()));
+    assert_eq!(l7r_lane::task_refs::read(&w.common), Ok(Vec::new()));
     assert_eq!(done_refs(&w.common), Vec::new());
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(false));

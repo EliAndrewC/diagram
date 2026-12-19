@@ -1,7 +1,7 @@
 // `l7r-gate queue`, `queue-add` and `builder-next` (feature 451 T313, with T395 and the first half of T297; the GM, 2026-11-26:
 // "what you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to
 // remember to keep our tasks in flight"): THE BUILDERS' QUEUE LISTED, WRITTEN AND ASKED FOR ITS NEXT TASK. The format, each
-// state, the overlap rule and the next entry are `l7r_shared::builder_queue`'s, which the Stop guard reads too
+// state, the overlap rule and the next entry are `l7r_queue::builder_queue`'s, which the Stop guard reads too
 // (`rust/guard/src/guards/pool_idle_hooks.rs`); this module is the three commands over it and `make builder-done`'s first line.
 //
 // - `make queue [F=<feature>]` lists `specs/<feature>/queue.txt` (every queue of this repository where no feature is named), each
@@ -13,7 +13,7 @@
 //   every command reads is the clone's file, whatever tree asks). With `WAITS=` on an entry already open - its own tasks and
 //   kind - it adds those waits to that line in place (`open.rs`, 477 T604), and with `FILES="+<path> -<path>"` adds and drops
 //   paths of its `files=` (490 T60), since the coordinator guard refuses a plain edit.
-// - `make builder-next [F=<feature>]` prints THE SCHEDULING POLICY'S PICK (461 T82, FR-011: `l7r_shared::builder_queue::policy`'s
+// - `make builder-next [F=<feature>]` prints THE SCHEDULING POLICY'S PICK (461 T82, FR-011: `l7r_queue::builder_queue::policy`'s
 //   `ranked` over every queue, lane repair and unlisted task of the clone, `F=` its preferred feature, split by `policy::handout`
 //   as the pool-idle Stop guard splits it): the READY entry, repair or - since 461 T178, FR-012's builder tier queuing nothing -
 //   open task no queue line names to hand out, with its exact `make builder-brief` command (an unlisted pick followed by the other
@@ -23,7 +23,7 @@
 //   are gone), so none names a brief `make builder-brief`'s departure refusal turns away.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1, where a placeholder stood while the queue was prose (451 T394).
 // - A fix entry `make builder-brief` would refuse - one of its tasks' lines names a new mechanism by the brief's own test,
-//   `l7r_shared::builder_brief::mechanism` - is FLAGGED by each of the four (`l7r_shared::builder_queue::flag`, 451 T412, which the
+//   `l7r_lane::builder_brief::mechanism` - is FLAGGED by each of the four (`l7r_queue::builder_queue::flag`, 451 T412, which the
 //   pool-idle Stop block says too, 451 T481), never skipped: see there.
 // - With no feature named, a `queue.txt` that does not parse is PASSED OVER, a line on stderr each (451 T418): another feature may
 //   hold a file of that name in another form (the page sessions' queues of features 269 and 280), as the Stop guard's walk passes it.
@@ -32,23 +32,23 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
-use l7r_shared::builder_brief::targets;
-use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::{self as queue, flag, flagged, policy, Board, State};
-use l7r_shared::handout;
+use l7r_lane::builder_brief::targets;
+use l7r_queue::builder_queue::{self as queue, flag, flagged, policy, Board, State};
+use l7r_queue::handout;
 
 use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
 const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits, with FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits, with FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/queue/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 // `dir` as a reader names it: its path under the clone.
 fn under(p: &Pool, dir: &Path) -> String {
-    let file = dir.join(l7r_shared::names::QUEUE_FILE);
+    let file = dir.join(l7r_base::names::QUEUE_FILE);
     file.strip_prefix(&p.clone)
         .unwrap_or(&file)
         .display()
@@ -80,7 +80,7 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
 // was refused "no specs/<key>-* directory" by `make queue-add` and `make queue F=` until main held it.
 fn dir_of(p: &Pool, key: &str) -> Option<PathBuf> {
     feature_dir(&p.clone, key).or_else(|| {
-        if l7r_shared::tiers::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged) {
+        if l7r_lane::tiers::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged) {
             return None;
         }
         let listed = crate::git_out(
@@ -140,16 +140,16 @@ fn boards(
 // each named.
 fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -> (usize, String) {
     let free = trees.iter().filter(|t| t.free()).count();
-    let outside = l7r_shared::builder_queue::repairs::runner_held(common, trees).len();
+    let outside = l7r_queue::builder_queue::repairs::runner_held(common, trees).len();
     let mut beside = if outside == 0 {
         String::new()
     } else {
         format!(" (+{outside} the lane's runners started, outside the count)")
     };
     let proc = Path::new("/proc");
-    let idle = l7r_shared::handout::idle::held_idle_in(common, proc, trees);
+    let idle = l7r_queue::handout::idle::held_idle_in(common, proc, trees);
     if !idle.is_empty() {
-        let said = l7r_shared::handout::idle::said(&idle);
+        let said = l7r_queue::handout::idle::said(&idle);
         let _ = write!(
             beside,
             " (+{} held idle, outside the count: {said})",
@@ -275,7 +275,7 @@ struct Said {
     more: String,
     pick: Option<Pick>,
     rest: String,
-    // 477 T134: every take refused for the clone's own commits (`l7r_shared::clone_refused`), said in place of any pick.
+    // 477 T134: every take refused for the clone's own commits (`l7r_lane::clone_refused`), said in place of any pick.
     refused: Option<String>,
 }
 
@@ -384,8 +384,8 @@ fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -
     }
 }
 
-// 470 T164: the ranking WALKED as the pool-idle Stop walks it (470 T160, `l7r_shared::builder_queue::served`) - each pick asked of
-// the handout's own refusal (`l7r_shared::handout::refusal`: the count, the refused base at `develop`'s start) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
+// 470 T164: the ranking WALKED as the pool-idle Stop walks it (470 T160, `l7r_queue::builder_queue::served`) - each pick asked of
+// the handout's own refusal (`l7r_queue::handout::refusal`: the count, the refused base at `develop`'s start) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
 // first. WHY: `make builder-next` named the ranking's first unasked, so where the handout refused it a lower pick it would serve
 // went unnamed.
 fn walked<'a>(
@@ -687,7 +687,7 @@ fn unmet_waits(
     if let Some(t) = entry.waits.iter().find(|t| !boxed(t) && !archived(t)) {
         return Some(format!(
             "waits={t}: {t} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant",
-            at.replace(l7r_shared::names::QUEUE_FILE, "tasks.md")
+            at.replace(l7r_base::names::QUEUE_FILE, "tasks.md")
         ));
     }
     // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
@@ -696,10 +696,10 @@ fn unmet_waits(
     }
     // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
     // 477 T280: `resolve` takes the batches formed once (477 T265), not the log's lines
-    let batches = l7r_shared::lane_log::batches(&l7r_shared::lane_log::lines_of(
-        &l7r_shared::lane_log::write::path(&p.common),
+    let batches = l7r_lane::lane_log::batches(&l7r_lane::lane_log::lines_of(
+        &l7r_lane::lane_log::write::path(&p.common),
     ));
-    let repairs = l7r_shared::lane_log::write::repairs(&p.common);
+    let repairs = l7r_lane::lane_log::write::repairs(&p.common);
     let id = entry
         .lane
         .iter()
@@ -713,9 +713,9 @@ fn unmet_waits(
 // could not be queued from the coordinator's tree, which syncs from main alone, until the batch reached main.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     // the whole open tasks, a rolled-over part's too (477 T330), here and on `staging`
-    let mut open = l7r_shared::speckit::tasks::open_text(dir).unwrap_or_default();
-    let mut done = l7r_shared::speckit::tasks::done_text(dir).unwrap_or_default();
-    if l7r_shared::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
+    let mut open = l7r_records::speckit::tasks::open_text(dir).unwrap_or_default();
+    let mut done = l7r_records::speckit::tasks::done_text(dir).unwrap_or_default();
+    if l7r_lane::tiers::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec = format!("specs/{name}");
         let show = |rel: &str| {
@@ -723,11 +723,11 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
             let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
             Some(String::from_utf8_lossy(&shown.stdout).into_owned())
         };
-        let staged = l7r_shared::speckit::archive::tasks_parts::full_with(&show);
-        open = l7r_shared::speckit::tasks::joined(&open, &staged);
-        done = l7r_shared::speckit::tasks::joined(
+        let staged = l7r_records::speckit::archive::tasks_parts::full_with(&show);
+        open = l7r_records::speckit::tasks::joined(&open, &staged);
+        done = l7r_records::speckit::tasks::joined(
             &done,
-            &l7r_shared::speckit::tasks::done_text_at(
+            &l7r_records::speckit::tasks::done_text_at(
                 &p.clone,
                 crate::builder_brief::STAGING,
                 &spec,
@@ -790,7 +790,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if let Some(t) = entry.tasks.iter().find(|t| !boxed(t)) {
         return no(format!(
             "{t} has no box in {}: file it first (make task-add)",
-            at.replace(l7r_shared::names::QUEUE_FILE, "tasks.md")
+            at.replace(l7r_base::names::QUEUE_FILE, "tasks.md")
         ));
     }
     if let Some(why) = unmet_waits(p, &done, &key, &at, &entry, &boxed) {
@@ -801,7 +801,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         Ok(name) => entry.procedure = name,
         Err(why) => return no(why),
     }
-    let path = dir.join(l7r_shared::names::QUEUE_FILE);
+    let path = dir.join(l7r_base::names::QUEUE_FILE);
     // 477 T604, 490 T60: WAITS= or signed FILES= on an open entry
     match open::amended(p, &dir, &at, &entry) {
         Some(Ok((text, said))) => return written(&dir, &at, &text, said),
@@ -847,7 +847,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
 // (477 T164); an existing one is left as it is.
 fn written(dir: &Path, at: &str, text: &str, said: String) -> Reply {
     match std::fs::create_dir_all(dir)
-        .and_then(|()| std::fs::write(dir.join(l7r_shared::names::QUEUE_FILE), text))
+        .and_then(|()| std::fs::write(dir.join(l7r_base::names::QUEUE_FILE), text))
     {
         Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(String::new(), format!("queue-add: {at}: {e}\n"), 1),
@@ -938,18 +938,18 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         out += &line;
         // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
         // 477 T240: each SCHED_OK set-aside kept over an hour, whatever the pick - 477 T193, T197 and T206 sat unnamed ~12 hours
-        let sched = l7r_shared::sched_pass::read(&p.common);
+        let sched = l7r_queue::sched_pass::read(&p.common);
         let at = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         // 477 T247: only a pass the ranking still sets its pick aside by (its pick's state unchanged, as `held_over` and the repairs'
         // offer read it) - one whose pick changed stood in sched-pass.json until its lapse, said set aside beside the offered pick
-        let stands = |s: &l7r_shared::sched_pass::Pass| {
+        let stands = |s: &l7r_queue::sched_pass::Pass| {
             let said = s.said();
             r.passed.iter().any(|q| q.why == said)
                 || r.offered.passed.iter().any(|(_, why)| *why == said)
         };
-        for s in l7r_shared::sched_pass::stale(&sched, at)
+        for s in l7r_queue::sched_pass::stale(&sched, at)
             .into_iter()
             .filter(|s| stands(s))
         {
@@ -968,9 +968,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         if let Some(held) = (builders < recorded)
-            .then(|| {
-                l7r_shared::builder_auto::holding(&p.common, Path::new("/proc"), recorded, now)
-            })
+            .then(|| l7r_lane::builder_auto::holding(&p.common, Path::new("/proc"), recorded, now))
             .flatten()
         {
             let _ = write!(out, "builder-next: {held}");

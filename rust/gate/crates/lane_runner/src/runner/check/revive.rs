@@ -4,7 +4,7 @@
 // meanwhile. So the lane's runner, before each of its steps ([`with`]), looks for a tier's runner that was KILLED - its lock not
 // held ([`super::lock_path`]) and its last line on the lane's log not a `stop` (every end the tier or its stopper writes is one:
 // `idle`, `make lane-stop`, `NOW=1`, an error, a move) - and restarts it through [`super::start`] once the memory in use is under the
-// handout's line (`l7r_shared::memuse::reading` against `Use::handout_line(memuse::reserve(..))`, 470 T25, T38, T41: the line
+// handout's line (`l7r_base::memuse::reading` against `Use::handout_line(memuse::reserve(..))`, 470 T25, T38, T41: the line
 // reserves the tier's peak while it is not running, so the restart lands where a new tree would). Only at the `staged` base, where a
 // hand-in would start it (`on_hand_in_check_tier`).
 //
@@ -18,8 +18,8 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::memuse;
 use l7r_gate_core::Reply;
-use l7r_shared::memuse;
 use serde_json::{json, Value};
 
 // The event of the line this writes.
@@ -186,7 +186,7 @@ pub fn with<'a>(
     let exe = std::env::current_exe().unwrap_or_default();
     move || {
         let staged =
-            l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged);
+            l7r_lane::tiers::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
         let start = live_start(common, &exe);
         let ask = Ask {
             common,

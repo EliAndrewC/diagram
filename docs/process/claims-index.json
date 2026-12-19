@@ -137,9 +137,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -350,9 +350,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -583,15 +583,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -647,15 +647,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -711,15 +711,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -775,15 +775,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -839,15 +839,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -903,15 +903,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -967,15 +967,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -1031,15 +1031,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -3142,15 +3142,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -6026,15 +6026,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -6090,15 +6090,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -6706,7 +6706,7 @@
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->",
   "code": "301cc650799456a5",
-  "note": "line 65 \"a list gives its count, its first row and the command that prints the rest\" where CLAUDE.md decided \"shows `SHOWN` items (2 ...; 1 in ledger-owed's and blocked-fetch's notices)\", and the guide leaves out \"whole where the cap saves nothing\" and the fix-command-argument exception; fix: code (the guide text); effect: a guard writer who caps a list by hand instead of calling `shared::listed` shows one item where the rule is two",
+  "note": "line 65 \"a list gives its count, its first row and the command that prints the rest\" where CLAUDE.md decided \"shows `SHOWN` items (2 ...; 1 in ledger-owed's and blocked-fetch's notices)\", and the guide leaves out \"whole where the cap saves nothing\" and the fix-command-argument exception; fix: code (the guide text); effect: a guard writer who caps a list by hand instead of calling `l7r_base::listed` shows one item where the rule is two",
   "pages": {
    "GUARD_MESSAGE_TERSE": {
     "blocks": [
@@ -6727,22 +6727,22 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/base_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/lane/src/base_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -6791,7 +6791,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_brief.rs::tick_only#TASK_TICK_BRANCH": {
+ "rust/guard/shared/lane/src/builder_brief.rs::tick_only#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
   "code": "68108446cf587999",
@@ -6822,7 +6822,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_pool.rs::pools_all#BUILDER_TREES_FROM_POOL": {
+ "rust/guard/shared/base/src/builder_pool.rs::pools_all#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
   "code": "dfd49de2e6403d11",
@@ -6851,22 +6851,22 @@
   "research": "12a2d3628ef4b5b9",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/queue/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -6915,22 +6915,22 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
+ "rust/guard/shared/queue/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -6979,7 +6979,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue.rs::Facts#TASK_TICK_BRANCH": {
+ "rust/guard/shared/queue/src/builder_queue.rs::Facts#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop",
   "code": "b8f4c9b6faa0875c",
@@ -7010,7 +7010,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/facts.rs::promoted#TASK_TICK_BRANCH": {
+ "rust/guard/shared/queue/src/builder_queue/facts.rs::promoted#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.waits_read_develop",
   "code": "e1569b0dd638b205",
@@ -7041,7 +7041,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/idle.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/queue/src/builder_queue/idle.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.idle_pick`",
   "code": "57d342411bbfd2c9",
@@ -7082,7 +7082,7 @@
   "research": "2395f3ff0a47bf38",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record",
   "code": "90d4ac7d59528929",
@@ -7116,7 +7116,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy.rs::(file)#BUILDER_SCHEDULING_POLICY@2": {
+ "rust/guard/shared/queue/src/builder_queue/policy.rs::(file)#BUILDER_SCHEDULING_POLICY@2": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order",
   "code": "90d4ac7d59528929",
@@ -7150,7 +7150,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/builder_queue/policy.rs::tick_command#TASK_TICK_BRANCH": {
+ "rust/guard/shared/queue/src/builder_queue/policy.rs::tick_command#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
   "code": "c08a5665cc98699f",
@@ -7181,7 +7181,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy/benefit.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/benefit.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit",
   "code": "bb27e7f515dd9470",
@@ -7215,7 +7215,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy/bundle.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/bundle.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY",
   "code": "02dfa091d25e386b",
@@ -7249,7 +7249,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "MISLABELED"
  },
- "rust/guard/shared/src/builder_queue/policy/departure.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/departure.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused",
   "code": "fbddad202a73cddd",
@@ -7283,7 +7283,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/builder_queue/policy/on_main.rs::(file)#TASK_TICK_BRANCH": {
+ "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
   "code": "d03b98ec986f3dd6",
@@ -7314,7 +7314,7 @@
   "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy/passed.rs::held_over#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/passed.rs::held_over#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
   "code": "4d1f84a61c0a8f35",
@@ -7348,7 +7348,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy/ranked.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking",
   "code": "4131976198674368",
@@ -7382,22 +7382,22 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -7446,7 +7446,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/policy/stopped.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking",
   "code": "edefcfd8a3dbdf17",
@@ -7480,7 +7480,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/builder_queue/remember.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/remember.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
   "code": "c52fcbf983795617",
@@ -7514,7 +7514,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/builder_queue/repairs/set_aside.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
   "code": "515030fd4104513e",
@@ -7548,7 +7548,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/change_kind.rs::KINDS#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/base/src/change_kind.rs::KINDS#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "7694b7a6abb8a260",
@@ -7582,7 +7582,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "CANNOT-TELL"
  },
- "rust/guard/shared/src/change_kind.rs::Kind#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/base/src/change_kind.rs::Kind#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "9d8d4ca000a74fad",
@@ -7616,7 +7616,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/change_kind.rs::Kind#BUILDER_SCHEDULING_POLICY@2": {
+ "rust/guard/shared/base/src/change_kind.rs::Kind#BUILDER_SCHEDULING_POLICY@2": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "9d8d4ca000a74fad",
@@ -7650,7 +7650,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/checks/arbiter.rs::CASCADE_MIN#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/arbiter.rs::CASCADE_MIN#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped",
   "code": "23c49446b21a9764",
@@ -7687,7 +7687,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/arbiter.rs::CASCADE_RATIO#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/arbiter.rs::CASCADE_RATIO#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped",
   "code": "556697388845fc19",
@@ -7724,7 +7724,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/arbiter.rs::holds_who#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/arbiter.rs::holds_who#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "f7e72fd63de438ab",
@@ -7761,7 +7761,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/arbiter.rs::named#GUARD_MESSAGE_TERSE": {
+ "rust/guard/shared/records/src/checks/arbiter.rs::named#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "cbede55643f6799f",
@@ -7786,7 +7786,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/arbiter.rs::said#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/arbiter.rs::said#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds",
   "code": "8d42d607952e1c15",
@@ -7823,7 +7823,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/arbiter/ended.rs::ENDED_S#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/arbiter/ended.rs::ENDED_S#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "73cad9bc467f8e40",
@@ -7860,7 +7860,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/budget.rs::ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/budget.rs::ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "193ee0bb937da66e",
@@ -7897,7 +7897,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/fixloop.rs::HOLD_AT#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/fixloop.rs::HOLD_AT#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held",
   "code": "98b68b8ec6966860",
@@ -7934,7 +7934,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/handle.rs::batch_said#GUARD_MESSAGE_TERSE": {
+ "rust/guard/shared/records/src/checks/handle.rs::batch_said#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "63d7fc371587d6fe",
@@ -7959,7 +7959,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/handle.rs::cascade_check#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/handle.rs::cascade_check#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped",
   "code": "d7f627e3ca7d9148",
@@ -7996,7 +7996,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/handle.rs::edit_mode#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/handle.rs::edit_mode#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held",
   "code": "7ca5b863fe483dab",
@@ -8033,7 +8033,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/handle.rs::versions#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/handle.rs::versions#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "5b7c45ec7fb7090b",
@@ -8070,7 +8070,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/rounds.rs::ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/rounds.rs::ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "7227989ce5d3eead",
@@ -8107,7 +8107,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/rounds.rs::SIMILAR#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/rounds.rs::SIMILAR#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "9ea48eb43ca4c893",
@@ -8144,7 +8144,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/checks/rounds/cap.rs::cap_refusal#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/records/src/checks/rounds/cap.rs::cap_refusal#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "9d517d73c2002c2b",
@@ -8181,22 +8181,22 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/clone_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/lane/src/clone_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -8245,7 +8245,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/coordinator.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/shared/lane/src/coordinator.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "917fdbd6b96ad2bd",
@@ -8300,7 +8300,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/coordinator.rs::kept_path#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/shared/lane/src/coordinator.rs::kept_path#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "4bc733305409284a",
@@ -8355,7 +8355,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/queue/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "a99358bb2ec7dd3f",
@@ -8392,7 +8392,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
+ "rust/guard/shared/queue/src/guards/event_log_hooks.rs::append#ROUND_ARBITER_RULES_AT_TRIPWIRE@2": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "a99358bb2ec7dd3f",
@@ -8429,7 +8429,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/event_log_hooks/reversal.rs::CHUNK#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/queue/src/guards/event_log_hooks/reversal.rs::CHUNK#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "84ad8265cb27f0c6",
@@ -8466,7 +8466,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs::STALE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs::STALE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "9fef89c1f461f609",
@@ -8503,7 +8503,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs::SWEEP_AGE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs::SWEEP_AGE#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "9f40a36b01698457",
@@ -8540,7 +8540,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs::WINDOW#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/shared/queue/src/guards/event_log_hooks/reversal/index.rs::WINDOW#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped",
   "code": "b541d5d4d67ad6b4",
@@ -8577,7 +8577,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/set_down_hooks.rs::Pick#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/guards/set_down_hooks.rs::Pick#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking",
   "code": "ff1af4cfaf457e75",
@@ -8611,7 +8611,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
   "code": "3adc6e5f35e9ccb7",
@@ -8639,7 +8639,7 @@
   "research": "48045f4f63601c9a",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/handout.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/queue/src/handout.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
   "code": "569931934f919bf4",
@@ -8680,7 +8680,7 @@
   "research": "2395f3ff0a47bf38",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "70cf8d441be45e00",
@@ -8715,7 +8715,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/shared/lane/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "70cf8d441be45e00",
@@ -8750,7 +8750,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake.rs::holds_at#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/lane_wake.rs::holds_at#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "b1046d923f3cfe18",
@@ -8785,15 +8785,15 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake/agent.rs::started#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/shared/lane/src/lane_wake/agent.rs::started#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -8857,7 +8857,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake/heartbeat.rs::stall_in#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/lane_wake/heartbeat.rs::stall_in#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "277cdfbca0749762",
@@ -8892,7 +8892,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake/owed.rs::dispatch_owed_in#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/lane_wake/owed.rs::dispatch_owed_in#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "693e4a30413a6bcc",
@@ -8927,7 +8927,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake/owed.rs::dispatched#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/lane_wake/owed.rs::dispatched#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "da559fc0795e35be",
@@ -8962,7 +8962,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/lane_wake/owed.rs::logged#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/lane_wake/owed.rs::logged#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "090f33aaa0444746",
@@ -8997,7 +8997,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/listed.rs::SHOWN#GUARD_MESSAGE_TERSE": {
+ "rust/guard/shared/base/src/listed.rs::SHOWN#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "04e2422c03b4bd82",
@@ -9022,7 +9022,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/listed.rs::capped_n#GUARD_MESSAGE_TERSE": {
+ "rust/guard/shared/base/src/listed.rs::capped_n#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "9e6bb59db88a7c7a",
@@ -9047,7 +9047,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/owed_due.rs::open_ids#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/owed_due.rs::open_ids#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "5b171acb911d1c61",
@@ -9082,22 +9082,22 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/pool_hold.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/lane/src/pool_hold.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -9146,22 +9146,22 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/pool_hold.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
+ "rust/guard/shared/lane/src/pool_hold.rs::(file)#POOL_TREES_KEPT_BUSY@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -9210,7 +9210,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/pool_hold/detection.rs::detected#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/lane/src/pool_hold/detection.rs::detected#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "037263de5179dbe5",
@@ -9244,7 +9244,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/pool_hold/run.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/lane/src/pool_hold/run.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "c6d08a4fcf424d45",
@@ -9278,22 +9278,22 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/pool_hold/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/lane/src/pool_hold/run.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -9342,7 +9342,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/procedure.rs::RECORDER#PLAN_REVIEWED_BEFORE_TICK": {
+ "rust/guard/shared/records/src/procedure.rs::RECORDER#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`",
   "code": "d2e127cd163ed6f1",
@@ -9384,7 +9384,7 @@
   "triaged": "2026-12-16",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/protocol.rs::keep#GUARD_MESSAGE_TERSE": {
+ "rust/guard/shared/hooks/src/protocol.rs::keep#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
   "code": "8d8b7204909cf3dc",
@@ -9409,7 +9409,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/sched_pass.rs::(file)#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/queue/src/sched_pass.rs::(file)#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept",
   "code": "3a36cb454d546af8",
@@ -9443,22 +9443,22 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/tiers.rs::RUN_DISPATCH#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/shared/lane/src/tiers.rs::RUN_DISPATCH#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -9507,7 +9507,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/tiers.rs::RUN_FOLLOW_CAP#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/lane/src/tiers.rs::RUN_FOLLOW_CAP#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "5ad7050ed20dc0e2",
@@ -9541,7 +9541,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/tiers.rs::RUN_FOLLOW_DEPTH#BUILDER_SCHEDULING_POLICY": {
+ "rust/guard/shared/lane/src/tiers.rs::RUN_FOLLOW_DEPTH#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind",
   "code": "e41c62b5e1f8a680",
@@ -9575,7 +9575,7 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/tree/git.rs::GIT_WRITES#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/shared/records/src/tree/git.rs::GIT_WRITES#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
   "code": "7d7aff778beb8d27",
@@ -9608,7 +9608,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/tree/unsure.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/shared/records/src/tree/unsure.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
   "code": "ce057938f0cc13e1",
@@ -9640,7 +9640,7 @@
   "research": "7d0b2fa8889a2a3e",
   "verdict": "DRIFTED"
  },
- "rust/guard/shared/src/tree/written.rs::discards#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/shared/records/src/tree/written.rs::discards#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "8fd6d28fee23853d",
@@ -9695,7 +9695,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/tree/written.rs::written#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/shared/records/src/tree/written.rs::written#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "d4ac370d969636e1",
@@ -9750,14 +9750,14 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/wait.rs::WAIT_CEILING_S#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/shared/base/src/wait.rs::WAIT_CEILING_S#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -9791,14 +9791,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/wait.rs::add_ceiling#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/shared/base/src/wait.rs::add_ceiling#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -9832,14 +9832,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/wait.rs::proof_of_life#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/shared/base/src/wait.rs::proof_of_life#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -9873,14 +9873,14 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/wait.rs::self_matching#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/shared/base/src/wait.rs::self_matching#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -9914,7 +9914,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/wait_for.rs::holds#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/wait_for.rs::holds#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "1aee419f276cb0a5",
@@ -9949,7 +9949,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/src/wait_for.rs::wait#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/shared/lane/src/wait_for.rs::wait#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "730200c3b58ddad2",
@@ -10325,9 +10325,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -10562,9 +10562,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -10689,9 +10689,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11036,9 +11036,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11108,9 +11108,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11345,9 +11345,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11417,9 +11417,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11489,9 +11489,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11561,9 +11561,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11688,9 +11688,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -11870,9 +11870,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -12052,9 +12052,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -12124,9 +12124,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -12581,9 +12581,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -12653,9 +12653,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -12780,9 +12780,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -12907,9 +12907,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -13034,9 +13034,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -13106,9 +13106,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -13178,9 +13178,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -13250,9 +13250,9 @@
    "dirty": {
     "rust/gate/crates/land/src/land/file_staged.rs": "2717705d8740b45c4b24e928491fe189933e83b8",
     "rust/gate/crates/land/src/land/file_staged/archive_stop.rs": "4aee393150e27eeeb0e09550eaf3a6009bdebacf",
-    "rust/guard/shared/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
-    "rust/guard/shared/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
-    "rust/guard/shared/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
+    "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
+    "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
+    "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
     "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
     "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
     "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
@@ -13375,7 +13375,7 @@
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "6ab9daf76fe1e2fc",
-  "note": "capped through shared::listed with `git status --short",
+  "note": "capped through l7r_base::listed with `git status --short",
   "pages": {
    "GUARD_MESSAGE_TERSE": {
     "blocks": [
@@ -13524,9 +13524,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13590,9 +13590,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13717,9 +13717,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13758,9 +13758,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13799,9 +13799,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13840,9 +13840,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13881,9 +13881,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13922,9 +13922,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -13963,9 +13963,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -14004,9 +14004,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -14045,9 +14045,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -14086,9 +14086,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
@@ -14391,15 +14391,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -15015,15 +15015,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -15603,15 +15603,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -15667,15 +15667,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -15731,15 +15731,15 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
     "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
     "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
     "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
@@ -16013,9 +16013,9 @@
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/tree/src/lock.rs": "1c403870de0f0358c060ba72f78be22f208fb266",
-    "rust/guard/shared/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/shared/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
-    "rust/guard/shared/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
+    "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
+    "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
+    "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
     "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
     "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"

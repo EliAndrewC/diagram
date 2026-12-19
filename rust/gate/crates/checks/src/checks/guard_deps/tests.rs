@@ -54,7 +54,7 @@ fn a_name_a_comment_a_feature_or_another_crate_is_no_dependency() {
         "[package]\nname = \"l7r_guard\"\n\n[lib]\nname = \"l7r_guard\"\n\n[[bin]]\nname = \"l7r-guard\"\n",
         "# the guard (`l7r-guard`) depends on it\n[dependencies]\n# l7r_guard = { path = \"../guard\" }\nserde = \"1\" # not l7r_guard\n",
         "[features]\nl7r_guard = []\n",
-        "[dependencies]\nl7r_shared = { path = \"../guard/shared\" }\n\n[dependencies.serde]\nversion = \"1\"\n",
+        "[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n\n[dependencies.serde]\nversion = \"1\"\n",
         "[dependencies]\nnote = \"a#b\"\n",
     ] {
         assert!(guard_lines(text).is_empty(), "{text}");
@@ -122,7 +122,7 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
             && refused
                 .stderr
                 .contains("rust/Cargo.toml:2: names l7r_guard")
-            && refused.stderr.contains("path = \"guard/shared\""),
+            && refused.stderr.contains("path = \"guard/shared/base\""),
         "{}",
         refused.stderr
     );

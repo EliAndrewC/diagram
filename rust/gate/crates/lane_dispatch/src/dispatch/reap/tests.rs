@@ -6,10 +6,10 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use l7r_base::signal::{send, Target, SIGKILL};
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
-use l7r_shared::lane_wake::agent::{lives, ENV};
-use l7r_shared::signal::{send, Target, SIGKILL};
-use l7r_shared::tempdir::TempDir;
+use l7r_lane::lane_wake::agent::{lives, ENV};
 use serde_json::{json, Value};
 
 use super::{grace, reap, KILL_S, REAP_S};

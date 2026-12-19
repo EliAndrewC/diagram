@@ -88,7 +88,7 @@ pub(super) const ASK: &str = concat!(
     "\n"
 );
 
-// The world in the develop branch layout (`l7r_shared::layout`, [`Shape::Layout`](l7r_shared::layout::Shape::Layout); 476 T35, step
+// The world in the develop branch layout (`l7r_base::layout`, [`Shape::Layout`](l7r_base::layout::Shape::Layout); 476 T35, step
 // 11's unit R-T10): the main checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's
 // registry beside the lane's tree, so the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The
 // coordinator's tree is `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left (476 T37, in place
@@ -142,7 +142,7 @@ pub(super) fn world(tag: &str) -> World {
     );
     git(&clone, &["push", "-q", "origin", "main"]);
     git(&clone, &["fetch", "-q", "origin"]);
-    let land = clone.join(l7r_shared::layout::WORKTREES).join("land");
+    let land = clone.join(l7r_base::layout::WORKTREES).join("land");
     git(
         &clone,
         &[
@@ -167,7 +167,7 @@ pub(super) fn world(tag: &str) -> World {
     let clone = l7r_gate_core::ci::layout_world::coordinator_tree(&checkout);
     git(&clone, &["checkout", "-q", "main"]);
     assert_eq!(
-        l7r_shared::layout::Layout::from_common(&common).coordinator(),
+        l7r_base::layout::Layout::from_common(&common).coordinator(),
         clone
     );
     World {

@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_shared::builder_pool;
-use l7r_shared::builder_queue::policy;
+use l7r_base::builder_pool;
+use l7r_queue::builder_queue::policy;
 
 use super::offered;
 use crate::builder_tree::Env;
@@ -33,7 +33,7 @@ fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
                 .min()?;
             Some(format!(
                 "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of specs/{dir}/{}, before any ` note=` (a note is the rest of its line)",
-                l7r_shared::names::QUEUE_FILE
+                l7r_base::names::QUEUE_FILE
             ))
         }
         policy::Source::Repair(_) => None,
@@ -68,7 +68,7 @@ pub(super) fn departure(
     else {
         return Ok(None);
     };
-    if l7r_shared::escape::enough(ground) {
+    if l7r_base::escape::enough(ground) {
         return Ok(Some(pick.work.name()));
     }
     // an unlisted pick's command is its own brief (461 T178), so every pick is briefed instead

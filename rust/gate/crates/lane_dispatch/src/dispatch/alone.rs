@@ -16,13 +16,13 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_shared::lane_wake::launched;
+use l7r_lane::lane_wake::launched;
 use serde_json::json;
 
 use super::Sent;
 
 // The runner's record of the builders it launched into pool trees, one JSON line a launch, in the agents' directory (its reader
-// `l7r_shared::lane_wake::launched`, which `make builder-brief` and the builder dispatch guard ask too, 477 T611).
+// `l7r_lane::lane_wake::launched`, which `make builder-brief` and the builder dispatch guard ask too, 477 T611).
 pub const FILE: &str = launched::FILE;
 
 // GUESS knob: the tenths of a second a launch waits for the pool's turn before it says it waits (it waits on, `turn::lock`).

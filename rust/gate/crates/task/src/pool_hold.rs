@@ -1,6 +1,6 @@
 // `l7r-gate pool-hold` - `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]" REASON="<why>"`, `make pool-hold CLEAR=1 [TASKS=...]` and a bare `make
 // pool-hold` that lists the hold (468 T130): the picks the session holds for the GM's go, recorded once in the git common directory
-// (`l7r_shared::pool_hold`), which the scheduling policy passes over - `make builder-next` and the pool-idle Stop - until they are
+// (`l7r_lane::pool_hold`), which the scheduling policy passes over - `make builder-next` and the pool-idle Stop - until they are
 // lifted here or a builder's tree is taken for one ([`go`], the GM's go acted on). WHY: the pool-idle Stop asked the same
 // `POOL_IDLE_OK` line at every freed tree while 468 T108 waited on the GM's go (2026-12-03 ~11:10Z).
 
@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::pool_hold;
+use l7r_lane::pool_hold;
 
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
@@ -60,9 +60,9 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     if clear {
         let mut lifted = pool_hold::clear(&p.common, &names);
         // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
-        // 470 T158: a SCHED_OK's pass (l7r_shared::sched_pass, its own record) ends here too
+        // 470 T158: a SCHED_OK's pass (l7r_queue::sched_pass, its own record) ends here too
         lifted.extend(
-            l7r_shared::sched_pass::clear(&p.common, &names)
+            l7r_queue::sched_pass::clear(&p.common, &names)
                 .into_iter()
                 .map(|n| format!("{n} (a SCHED_OK's pass)")),
         );
@@ -102,7 +102,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
             );
         }
         // 470 T158: the picks a SCHED_OK passed over, kept apart from the hold and said as no hold
-        for s in l7r_shared::sched_pass::read(&p.common) {
+        for s in l7r_queue::sched_pass::read(&p.common) {
             let _ = writeln!(
                 out,
                 "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes or it lapses at its bound, no hold - {}",
@@ -114,7 +114,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         }
         return reply(out, String::new(), 0);
     }
-    if !l7r_shared::escape::enough(reason.trim()) {
+    if !l7r_base::escape::enough(reason.trim()) {
         return refused("pool-hold: a hold states why - make pool-hold TASKS=\"<F> T<n> [T<n> ...] [<F> T<n> ...]\" REASON=\"<why it waits, two words or more>\"\n".to_owned());
     }
     if let Err(e) = pool_hold::set(&p.common, &names, reason.trim(), utc) {
@@ -130,7 +130,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     )
 }
 
-// THE HOLD ON FILING (468 T146, `l7r_shared::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task
+// THE HOLD ON FILING (468 T146, `l7r_lane::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task
 // `make task-add` files as it is filed while handouts run, until `FILINGS=off`; refused without a reason of two words or more, or a
 // word neither `on` nor `off`.
 #[must_use]
@@ -141,7 +141,7 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
     };
     match word.trim() {
         "on" => {
-            if !l7r_shared::escape::enough(reason.trim()) {
+            if !l7r_base::escape::enough(reason.trim()) {
                 return refused("pool-hold: a hold on filing states why - make pool-hold FILINGS=on REASON=\"<why each filing waits, two words or more>\"\n".to_owned());
             }
             if let Err(e) = pool_hold::filings_on(&p.common, reason.trim(), utc) {
@@ -189,7 +189,7 @@ pub fn pause_cli(cwd: &Path) -> Reply {
     )
 }
 
-// THE POOL PAUSED (468 T140, `l7r_shared::pool_hold::pause`): the pool-idle Stop names no handout (its wake rules still hold, 477
+// THE POOL PAUSED (468 T140, `l7r_lane::pool_hold::pause`): the pool-idle Stop names no handout (its wake rules still hold, 477
 // T400) and each task filed is held as it is filed, until `make pool-resume`; refused without a reason of two words or more.
 #[must_use]
 pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
@@ -199,7 +199,7 @@ pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
 // The environment's reader [`pause_with`] takes for a soft cap's pause.
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_shared::soft_cap`): the session's reading
+// [`pause`], or with `soft` the weekly soft cap's pause (477 T401, `l7r_base::soft_cap`): the session's reading
 // (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap
 // recorded with it, so the pause lifts itself once that cap is above the figure; its reason, where none is given, says so. Refused
 // where the session has no live reading, or its figure is under the cap (no soft cap stops the run: a pause for another reason is
@@ -218,13 +218,13 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
     } else {
         (reason.trim().to_owned(), None)
     };
-    if !l7r_shared::escape::enough(&reason) {
+    if !l7r_base::escape::enough(&reason) {
         return refused("pool-pause: a pause states why - make pool-pause REASON=\"<why the run is stopped, two words or more>\"\n".to_owned());
     }
     let lifts = soft_cap.as_ref().map_or(String::new(), |s| {
         format!(
             "; it lifts itself once the soft cap is above {}%",
-            l7r_shared::soft_cap::pct(s.usage)
+            l7r_base::soft_cap::pct(s.usage)
         )
     });
     let z = pool_hold::Pause {
@@ -246,25 +246,25 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
 fn soft_cap(
     reason: &str,
     env: &dyn Fn(&str) -> Option<String>,
-) -> Result<(String, Option<l7r_shared::soft_cap::SoftCap>), String> {
+) -> Result<(String, Option<l7r_base::soft_cap::SoftCap>), String> {
     let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
     #[expect(
         clippy::cast_precision_loss,
         reason = "epoch seconds as the hook's float clock"
     )]
     let now = crate::now_secs() as f64;
-    let reading = l7r_shared::soft_cap::cap_dir(env)
+    let reading = l7r_base::soft_cap::cap_dir(env)
         .filter(|_| !sid.is_empty())
-        .and_then(|dir| Some((l7r_shared::soft_cap::reading(&dir, &sid, now)?, dir)));
+        .and_then(|dir| Some((l7r_base::soft_cap::reading(&dir, &sid, now)?, dir)));
     let Some((r, dir)) = reading else {
         return Err("SOFT_CAP=1 reads this session's usage, and it has no live reading (CLAUDE_CODE_SESSION_ID's latest-<session>.json under ~/.claude/usage-cap, its week not reset) - make pool-pause REASON=\"<why>\" pauses it without".to_owned());
     };
-    let cap = l7r_shared::soft_cap::cap_in_force(&dir, &r.account);
+    let cap = l7r_base::soft_cap::cap_in_force(&dir, &r.account);
     if r.usage < cap {
         return Err(format!(
             "SOFT_CAP=1, but the weekly soft cap ({}%) is not reached: the 7-day figure is {}% - make pool-pause REASON=\"<why>\" pauses for another reason",
-            l7r_shared::soft_cap::pct(cap),
-            l7r_shared::soft_cap::pct(r.usage)
+            l7r_base::soft_cap::pct(cap),
+            l7r_base::soft_cap::pct(r.usage)
         ));
     }
     let who = if r.name.is_empty() {
@@ -275,16 +275,16 @@ fn soft_cap(
     let told = if reason.trim().is_empty() {
         format!(
             "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
-            l7r_shared::soft_cap::pct(cap),
-            l7r_shared::soft_cap::pct(r.usage),
-            l7r_shared::soft_cap::pct(r.usage)
+            l7r_base::soft_cap::pct(cap),
+            l7r_base::soft_cap::pct(r.usage),
+            l7r_base::soft_cap::pct(r.usage)
         )
     } else {
         reason.trim().to_owned()
     };
     Ok((
         told,
-        Some(l7r_shared::soft_cap::SoftCap {
+        Some(l7r_base::soft_cap::SoftCap {
             account: r.account,
             usage: r.usage,
             cap,

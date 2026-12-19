@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::decide;
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 fn bash(cmd: &str) -> Event {
     Event {
@@ -14,7 +14,7 @@ fn bash(cmd: &str) -> Event {
 }
 
 fn run(e: &Event) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     decide(e, &Session::from_input(&json!({})))
 }
 

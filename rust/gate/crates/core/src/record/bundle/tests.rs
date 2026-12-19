@@ -11,7 +11,7 @@ use crate::record::testkit::{put, record};
 
 // The testkit's record with the style guide, the variant index, and the knob registry and choices table the modal
 // bundles read in process (feature 449 T149, where the runner answered `knobs` and `knob_table`).
-pub fn scratch(tag: &str) -> l7r_shared::tempdir::TempDir {
+pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = record(tag);
     put(&root, "research/STYLE.md", "# Style\n");
     put(

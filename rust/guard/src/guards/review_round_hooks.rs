@@ -15,14 +15,14 @@ use serde_json::{json, Value};
 
 use crate::guards::agent_prefix_hooks::lines_kept;
 use crate::protocol::{Answer, Event, Guard, OnPass, Reply};
-use crate::shared::checks;
-use crate::shared::difflib::unified;
-use crate::shared::escape::{enough, reason};
-use crate::shared::layout;
-use crate::shared::log::{self, civil};
-use crate::shared::session::Session;
-use crate::shared::state::field;
-use crate::shared::tool::{ask, ask_gate};
+use l7r_base::difflib::unified;
+use l7r_base::escape::{enough, reason};
+use l7r_base::layout;
+use l7r_base::log::{self, civil};
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_base::tool::{ask, ask_gate};
+use l7r_records::checks;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -50,7 +50,7 @@ const SNAP_SUFFIXES: [&str; 6] = ["md", "json", "txt", "py", "html", "csv"];
 const SNAP_MAX_BYTES: u64 = 2_000_000;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {

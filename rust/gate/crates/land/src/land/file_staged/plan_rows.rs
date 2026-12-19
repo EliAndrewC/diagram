@@ -11,7 +11,7 @@ use std::path::Path;
 // The recorded plan reviews' rows no hand-in owns written into `tree`'s ledger; "" where the write ran, else its line.
 pub(super) fn written(tree: &Path) -> String {
     use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
-    let ledger = tree.join(l7r_shared::ledger::folder::DIR);
+    let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let args = [
         "--write-plan-reviews".to_owned(),
         "--ledger".to_owned(),

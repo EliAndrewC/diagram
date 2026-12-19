@@ -8,7 +8,7 @@
 // escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
 // `docs/process/<IDENT>/` directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN (490 T72): that directory, each file citing
 // `PROCESS: <IDENT>` and those files' tests (`l7r_gate_core::ident_scope`), beside the conversion's own records (485 T10, T15:
-// `l7r_shared::procedure::conversion_records`) - never taken from the queue entry's `files=`, a list written at filing that a later
+// `l7r_records::procedure::conversion_records`) - never taken from the queue entry's `files=`, a list written at filing that a later
 // change made stale, so 490 T02's and T03's first briefs were refused over it (2026-12-18). An entry's path outside the scope is
 // refused as a wider task's, but one the scope held when it was listed ([`once_held`]) is stale: said on stderr, held to nothing. A diff reaching past the scope is the close-out's record's to refuse (D6), which builds the same
 // one at the diff's commit (`procedure/close/scope.rs`). A lane repair's brief does not run
@@ -17,7 +17,7 @@
 // The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
 // `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
 //
-// THE ONE READER (485 T07): the tag and the file are read by 485 T02's `l7r_shared::procedure`, as `make task-add` and `make
+// THE ONE READER (485 T07): the tag and the file are read by 485 T02's `l7r_records::procedure`, as `make task-add` and `make
 // quick` read them, so a tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file
 // `make quick` refuses are refused here too. The file is read at the tree's base (`staging`'s at `staged`), so by
 // [`procedure::parse`] over that text rather than [`procedure::find`], which reads the clone's own.
@@ -26,8 +26,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ident_scope;
-use l7r_shared::checks::arbiter::iso_seconds;
-use l7r_shared::{builder_queue, procedure};
+use l7r_queue::builder_queue;
+use l7r_records::checks::arbiter::iso_seconds;
+use l7r_records::procedure;
 
 use super::STAGING;
 
@@ -259,7 +260,7 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
         .clone
         .join("specs")
         .join(o.name)
-        .join(l7r_shared::names::QUEUE_FILE);
+        .join(l7r_base::names::QUEUE_FILE);
     let entries = builder_queue::parse(&std::fs::read_to_string(queue).unwrap_or_default())
         .unwrap_or_default();
     let base = if o.staged { STAGING } else { "HEAD" };
@@ -289,7 +290,7 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
 // there as a wider scope, which the opening check refuses (485 FR-006, SC-001).
 fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> bool {
     let pick = format!("-S{file}");
-    let queues = format!(":(glob)specs/*/{}", l7r_shared::names::QUEUE_FILE);
+    let queues = format!(":(glob)specs/*/{}", l7r_base::names::QUEUE_FILE);
     let args = ["log", "--format=%H", &pick, base, "--", &queues];
     crate::git_out(clone, &args).is_ok_and(|out| {
         String::from_utf8_lossy(&out.stdout)

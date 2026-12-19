@@ -10,7 +10,7 @@ threshold: back to four on one OOM kill, one sample over 9.0 GiB or a minute ove
 cost: a fifth tree's build cache (2.7 GB the hour it was made, 7 to 13 GB once warm) and its first cold checks (166 to 198 s, 451 T520); a fifth builder's tokens, not yet read at five
 last-audited: 2026-11-28
 cadence-days: 7
-covers: rust/guard/shared/src/builder_queue.rs
+covers: rust/guard/shared/queue/src/builder_queue.rs
 covers: BUILDERS
 ---
 

@@ -25,7 +25,7 @@ name = "l7r_browser"
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_shared = { path = "../guard/shared" }
+l7r_base = { path = "../guard/shared/base" }
 
 [[bin]]
 name = "l7r-browser"

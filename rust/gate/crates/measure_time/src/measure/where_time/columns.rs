@@ -36,8 +36,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::guards::event_log_hooks::bucket_of;
-use l7r_shared::make::DEFAULT_GOAL;
+use l7r_base::make::DEFAULT_GOAL;
+use l7r_queue::guards::event_log_hooks::bucket_of;
 use serde_json::Value;
 
 use super::super::events::{
@@ -82,7 +82,7 @@ pub fn cat_bucket(cat: &str) -> &'static str {
     }
 }
 
-// A line's make target, a goal-less make (`shared::make::invoked`'s `.DEFAULT_GOAL`, since T15) read as the Makefile's default goal.
+// A line's make target, a goal-less make (`l7r_base::make::invoked`'s `.DEFAULT_GOAL`, since T15) read as the Makefile's default goal.
 #[must_use]
 pub fn target<'a>(make: &'a str, goal: &'a str) -> &'a str {
     if make == DEFAULT_GOAL && !goal.is_empty() {

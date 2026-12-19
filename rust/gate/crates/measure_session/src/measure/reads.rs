@@ -506,8 +506,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     if p.on("--rank") {
         return rank::cli(&p, &projects, usage);
     }
-    let build =
-        |s: &str| l7r_shared::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
+    let build = |s: &str| l7r_base::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
     let names: Result<Vec<Regex>, String> = p.all("--name").into_iter().map(build).collect();
     let also = p
         .has("--also")

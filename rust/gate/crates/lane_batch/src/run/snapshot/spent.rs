@@ -38,8 +38,8 @@ mod step;
 
 use step::{Desc, Do, Finding, Outcome};
 
-// The `why` of the repair entry ([`l7r_shared::builder_queue::repairs::staged::WHY_SPENT`], which the queue reads).
-pub const WHY: &str = l7r_shared::builder_queue::repairs::staged::WHY_SPENT;
+// The `why` of the repair entry ([`l7r_queue::builder_queue::repairs::staged::WHY_SPENT`], which the queue reads).
+pub const WHY: &str = l7r_queue::builder_queue::repairs::staged::WHY_SPENT;
 // The lane log's event of such an end: `batch`, `snapshot` (the tip it froze), `repair`.
 pub const EVENT: &str = "spent";
 
@@ -99,7 +99,7 @@ fn read(l: &Lane, id: &str, d: &str, found: &[(String, Class)]) -> Desc {
         found: found.iter().map(finding).collect(),
         kept: (!carry.is_empty()).then_some((kept, carry)),
         apart,
-        dispatches: l7r_shared::tiers::runner_dispatches(l.common),
+        dispatches: l7r_lane::tiers::runner_dispatches(l.common),
     }
 }
 
@@ -111,7 +111,7 @@ fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<O
             let entry = crate::repairs::Entry {
                 feature: spec_of(tree, id, feature)?,
                 tasks: Vec::new(),
-                kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+                kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
                 ejected: Vec::new(),
                 batch: key(id),
                 why: WHY.to_owned(),
@@ -149,7 +149,7 @@ pub(super) fn waits(common: &Path, clone: &Path, lane: &[Value], d: &str) -> boo
         .find(|x| x["event"] == "done" && x["repair_of"] == repair)
         .and_then(|x| x["commit"].as_str())
         .map(|c| super::holds(clone, d, c));
-    let open = || l7r_shared::builder_queue::repairs::open(common);
+    let open = || l7r_queue::builder_queue::repairs::open(common);
     step::holds(answered, || open().iter().any(|r| r.id == repair))
 }
 

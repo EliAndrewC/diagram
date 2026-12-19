@@ -157,7 +157,11 @@ pub const RECORD: &[&str] = &[
     "rust/gate/crates/registry",
     "rust/gate/crates/research",
     "rust/gate/src",
-    "rust/guard/shared",
+    "rust/guard/shared/base",
+    "rust/guard/shared/hooks",
+    "rust/guard/shared/lane",
+    "rust/guard/shared/queue",
+    "rust/guard/shared/records",
 ];
 // The crates [`RECORD`] is the path-dependency closure of; what it holds beside that closure is [`RECORD_BESIDE`].
 pub const RECORD_ROOTS: &[&str] = &["rust/gate/crates/bundle", "rust/gate/crates/owed"];
@@ -178,7 +182,11 @@ pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/reviews",
     "rust/gate/crates/tree",
     "rust/gate/src",
-    "rust/guard/shared",
+    "rust/guard/shared/base",
+    "rust/guard/shared/hooks",
+    "rust/guard/shared/lane",
+    "rust/guard/shared/queue",
+    "rust/guard/shared/records",
 ];
 // The crate [`CLAIMS`] is the path-dependency closure of.
 pub const CLAIMS_ROOTS: &[&str] = &["rust/gate/crates/claims"];
@@ -593,7 +601,7 @@ mod tests {
             ("rust/gate/crates/tree/src/delta.rs", false, true),
             ("rust/gate/crates/corex/src/lib.rs", false, false),
             ("rust/gate/src/lib.rs", true, true),
-            ("rust/guard/shared/src/difflib.rs", true, true),
+            ("rust/guard/shared/base/src/difflib.rs", true, true),
             ("rust/guard/src/main.rs", false, false),
             ("rust/gate/crates/claims/Cargo.toml", true, true),
             ("rust/guard/Cargo.toml", true, true),

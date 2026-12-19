@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::{file_named, own_args};
 use super::{refused, world};
-use crate::shared::tool::ask;
+use l7r_base::tool::ask;
 
 // 451 T33: a SHELL write into the tree is refused while its gate runs, as an Edit and a commit are - on 2026-11-20 a builder's
 // `git apply` and `cp` of guard files under T34's `make land` put unfinished code under its gate - asked of the same tree check;

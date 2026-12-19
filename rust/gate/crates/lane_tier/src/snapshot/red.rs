@@ -65,7 +65,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_land::land::branches::{self, short, DEVELOP, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, stop_list, Ejected, Ejection};
 use l7r_gate_land::land::fast_track::{promote, Unmoved};
-use l7r_shared::lane_log::{ejected, write};
+use l7r_lane::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
 use super::{Tier, RED, REPORTED, REPORTED_STEPS};
@@ -366,7 +366,7 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: snap.id.to_owned(),
             why: DEVELOP_RED.to_owned(),
@@ -669,7 +669,7 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: format!("main-{merge}"),
             why: "main".to_owned(),
@@ -846,7 +846,7 @@ pub(super) fn one(
 // and the ejection files a new one. DECISION (the easier route): joined while the entry is OPEN, whether or not its builder runs,
 // since one not yet briefed, or ended with the entry open, is briefed on the entry as it then stands.
 fn joinable(common: &Path) -> Option<String> {
-    l7r_shared::builder_queue::repairs::open(common)
+    l7r_queue::builder_queue::repairs::open(common)
         .into_iter()
         .rev()
         .find(|r| r.kind == "fix" && r.why == "red" && r.batch.starts_with("check-"))

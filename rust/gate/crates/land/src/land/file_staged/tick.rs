@@ -15,10 +15,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task::tick::{self, Env};
-use l7r_shared::builder_pool::{self, Base};
-use l7r_shared::speckit::archive;
+use l7r_records::speckit::archive;
 
 use super::{common_dir, git, ground, lines, must, said, Door};
 
@@ -68,7 +68,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     if let Some(why) = pool_tree(&root, &common, feature, task) {
         return Ok(said(String::new(), format!("{why}\n"), 2));
     }
-    if l7r_shared::tiers::hand_in_base(&common) != Ok(Base::Staged) {
+    if l7r_lane::tiers::hand_in_base(&common) != Ok(Base::Staged) {
         return Ok(tick::cli_with(words, cwd, env));
     }
     if let Some(why) = ground(&root, Door::Clone)? {

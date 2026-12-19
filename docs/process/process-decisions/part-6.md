@@ -47,7 +47,7 @@ count briefs nothing new rather than queueing.
 
 ## make hooks-changed keeps a shared module's direct readers; the closure is declined (467 T49, decided by its builder, 2026-12-02)
 
-467 T38 made a changed shared module (`rust/guard/shared/src/<m>`) select the guards whose own module reads `m` directly
+467 T38 made a changed shared module (`rust/guard/shared/<piece>/src/<m>`) select the guards whose own module reads `m` directly
 (`rust/guard/src/suite_tools/deps/own/readers.rs`), leaving a guard that reaches `m` only through another shared module to the crates'
 tests and the develop-to-main promotion's full `make hooks-test`. T49 asked whether a regression ever slipped through such an indirect
 reader before widening. MEASURED 2026-12-02 over the lane's `l7r-lane/lane.jsonl` (every batch `run` event, its `red` list) and

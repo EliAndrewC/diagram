@@ -13,10 +13,10 @@ use super::{json_files, median, reply};
 const RECENT: usize = 25;
 
 // What this tree's run log holds, the green runs of `target` in the class asked, oldest first. Every tree's log is the store of the
-// git common directory it shares with the main checkout (`l7r_shared::records`), so one log holds them all: the main checkout's
+// git common directory it shares with the main checkout (`l7r_records::records`), so one log holds them all: the main checkout's
 // second store that a session clone read beside its own went with the old shape (476 T40).
 fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> Vec<Value> {
-    let log = l7r_shared::records::log_dir(root, l7r_shared::records::RUN);
+    let log = l7r_records::records::log_dir(root, l7r_records::records::RUN);
     let mut all: Vec<Value> = json_files(&log)
         .iter()
         .filter_map(|path| {

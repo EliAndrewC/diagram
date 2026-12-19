@@ -4,14 +4,14 @@ use serde_json::{json, Value};
 
 use super::{decide, report};
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 const BLOCK: &str =
     "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->\nThe color of the sky.\n<!-- END SOURCE -->";
 
-fn file(tag: &str, text: &str) -> crate::shared::tempdir::Held<String> {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new(&format!("guard-source-{tag}"));
+fn file(tag: &str, text: &str) -> l7r_base::tempdir::Held<String> {
+    l7r_base::log::quiet();
+    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-source-{tag}"));
     let path = dir.join("doc.md");
     std::fs::write(&path, text).unwrap();
     let held = path.to_string_lossy().into_owned();

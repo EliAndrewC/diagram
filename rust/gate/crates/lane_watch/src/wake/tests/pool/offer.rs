@@ -6,9 +6,9 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_shared::owed_due;
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
+use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use l7r_lane::owed_due;
 use serde_json::json;
 
 use super::super::super::offer::{Offer, GRACE_S};
@@ -180,7 +180,7 @@ fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
 // Ended by an owed item, so the test does not spin.
 #[test]
 fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
-    use l7r_shared::builder_queue::{Idle, Verdict};
+    use l7r_queue::builder_queue::{Idle, Verdict};
 
     use super::super::super::offer::named;
     let t = TempDir::new("lane-wake-offer-repair");
@@ -197,7 +197,7 @@ fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
             why: String::new(),
             unlisted: Vec::new(),
             next: next.iter().map(|n| (*n).to_owned()).collect(),
-            pick: l7r_shared::handout::Pick::default(),
+            pick: l7r_queue::handout::Pick::default(),
             passed: Vec::new(),
             owed: Vec::new(),
         })

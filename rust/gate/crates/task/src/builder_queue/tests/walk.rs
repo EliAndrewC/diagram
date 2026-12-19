@@ -4,7 +4,7 @@
 // pick the handout serves, briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::base_refused::{record, DEVELOP, MAIN};
+use l7r_lane::base_refused::{record, DEVELOP, MAIN};
 
 use super::ask;
 use crate::builder_tree::tests::{common_of, layout_world};
@@ -81,7 +81,7 @@ fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_belo
     assert!(!said.contains("SCHED_OK"), "{said}");
 }
 
-// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_shared::clone_refused`, 477
+// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`, 477
 // T133) every take is refused, a repair's too, until `staging` or `origin/main` moves; `make builder-next` and `make
 // builder-done`'s next dispatch still named the ranking's first as the pick. They now name no pick and say the refusal and its
 // route in its place; once `staging` moves the pick is named again.
@@ -100,7 +100,7 @@ fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     git(&root, &["commit", "-qm", "tasks"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD~1"]);
     let common = common_of(&root);
-    l7r_shared::clone_refused::record(
+    l7r_lane::clone_refused::record(
         &common,
         "builder-tree: refused - file them: make file-staged MSG=\"<subject>\"\n",
     )

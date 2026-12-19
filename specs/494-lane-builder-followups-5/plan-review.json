@@ -377,6 +377,80 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "7007780abada1531c782cd58f161fc6e7275f6419f24b281f83c2e129d637539",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "l7r_shared is cut into five crates (base, records, hooks, lane, queue) by T16's module lists, layered with no cycle",
+     "class": "within",
+     "why": "The task line's own five-way cut; it answers the GM's question why only in half (2026-12-17) with the pieces a measurement chose."
+    },
+    {
+     "id": "1",
+     "summary": "No facade: l7r_shared and the guard's shared re-export are removed, each manifest names the pieces it uses",
+     "class": "within",
+     "why": "The task line asks for exactly this."
+    },
+    {
+     "id": "2",
+     "summary": "The tests' setup moves to l7r_base::testkit under test-env; tests naming a higher piece move up into the queue",
+     "class": "within",
+     "why": "Tests are moved, none dropped; a consequence of the layering the task asks for."
+    },
+    {
+     "id": "3",
+     "summary": "The guard-file holds are re-pathed to each new piece's src/ and Cargo.toml, the old path stays held",
+     "class": "within",
+     "why": "Keeps the existing hold on the same files after they move; its reach is the moved files, and tests stay free as before."
+    },
+    {
+     "id": "4",
+     "summary": "Every place that holds the crate's path names the pieces",
+     "class": "within",
+     "why": "Required for the split to work without a facade."
+    },
+    {
+     "id": "5",
+     "summary": "An old task line's shared::<m> is read as the piece holding <m>.rs",
+     "class": "within",
+     "why": "Keeps existing task lines working after the rename."
+    },
+    {
+     "id": "6",
+     "summary": "mem_limit, added after T16's lists, goes in the base",
+     "class": "within",
+     "why": "Places a module the lists could not name, where its dependencies and readers allow."
+    },
+    {
+     "id": "7",
+     "summary": "The process-citation baseline keeps the old path",
+     "class": "within",
+     "why": "Its own rule carries a moved setting by its old line; nothing asked for is left out."
+    },
+    {
+     "id": "8",
+     "summary": "Conflicts with newer staging work take that work's text, re-pathed to the pieces",
+     "class": "within",
+     "why": "Preserves landed work; the split still covers it."
+    },
+    {
+     "id": "9",
+     "summary": "Live docs name the pieces; history, dated measurements and records stay as written",
+     "class": "within",
+     "why": "The task asks for a code split; records of the past are not its subject."
+    },
+    {
+     "id": "After-measurement",
+     "summary": "The after figures are taken by the record's run.sh and replay.py and saved under 494-t40-after-split",
+     "class": "within",
+     "why": "The task line asks for measurement after by run.sh."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -494,6 +568,18 @@
   },
   "### T43 Approach (checklist part A)": {
    "sha256": "0a487926b15bf99a6ee53c953070a138036ff1712fcd7c3f0b829c9fc6d373e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 (494 T16 found l7r_shared's test harness the largest compile of the workspace, and 494 T39 opened the import cycle that barred its split)": {
+   "sha256": "44cca48e03a360a317cad65925116337b8e2f3156d3f689876e558ab92b45ce8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "17e3d306db40155a24c77f5010178800ec9ae78566842abea81088d20c79a07c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1059,6 +1145,83 @@
      "summary": "No BUILDER_SCHEDULING_POLICY rule changes; its history and the audit record the retirement",
      "class": "within",
      "why": "The plan states that no rule covers the bundle, and the record is updated with the change, as the GM asked of procedure changes (2026-12-16)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T40 (494 T16 found l7r_shared's test harness the largest compile of the workspace, and 494 T39 opened the import cycle that barred its split)",
+    "### T40 Approach (checklist part A)",
+    "### T40 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "l7r_shared is cut into five crates (base, records, hooks, lane, queue) by T16's module lists, layered with no cycle",
+     "class": "within",
+     "why": "The task line's own five-way cut; it answers the GM's question why only in half (2026-12-17) with the pieces a measurement chose."
+    },
+    {
+     "id": "1",
+     "summary": "No facade: l7r_shared and the guard's shared re-export are removed, each manifest names the pieces it uses",
+     "class": "within",
+     "why": "The task line asks for exactly this."
+    },
+    {
+     "id": "2",
+     "summary": "The tests' setup moves to l7r_base::testkit under test-env; tests naming a higher piece move up into the queue",
+     "class": "within",
+     "why": "Tests are moved, none dropped; a consequence of the layering the task asks for."
+    },
+    {
+     "id": "3",
+     "summary": "The guard-file holds are re-pathed to each new piece's src/ and Cargo.toml, the old path stays held",
+     "class": "within",
+     "why": "Keeps the existing hold on the same files after they move; its reach is the moved files, and tests stay free as before."
+    },
+    {
+     "id": "4",
+     "summary": "Every place that holds the crate's path names the pieces",
+     "class": "within",
+     "why": "Required for the split to work without a facade."
+    },
+    {
+     "id": "5",
+     "summary": "An old task line's shared::<m> is read as the piece holding <m>.rs",
+     "class": "within",
+     "why": "Keeps existing task lines working after the rename."
+    },
+    {
+     "id": "6",
+     "summary": "mem_limit, added after T16's lists, goes in the base",
+     "class": "within",
+     "why": "Places a module the lists could not name, where its dependencies and readers allow."
+    },
+    {
+     "id": "7",
+     "summary": "The process-citation baseline keeps the old path",
+     "class": "within",
+     "why": "Its own rule carries a moved setting by its old line; nothing asked for is left out."
+    },
+    {
+     "id": "8",
+     "summary": "Conflicts with newer staging work take that work's text, re-pathed to the pieces",
+     "class": "within",
+     "why": "Preserves landed work; the split still covers it."
+    },
+    {
+     "id": "9",
+     "summary": "Live docs name the pieces; history, dated measurements and records stay as written",
+     "class": "within",
+     "why": "The task asks for a code split; records of the past are not its subject."
+    },
+    {
+     "id": "After-measurement",
+     "summary": "The after figures are taken by the record's run.sh and replay.py and saved under 494-t40-after-split",
+     "class": "within",
+     "why": "The task line asks for measurement after by run.sh."
     }
    ]
   }

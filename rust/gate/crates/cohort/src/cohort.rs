@@ -41,7 +41,7 @@ pub const ENGINE_PATHS: [&str; 2] = ["l7r", "pool"];
 // live pool `.notes.md` since 449 T223 (the pool sweep reads the notes: a hand sheet's typed counts, a hamlet's census block), and the
 // building types' declaration since 449 T231 (every compound is drawn from it).
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/.*\.gen\.py|pool/.*\.json|pool/.*\.svg|pool/.*\.notes\.md|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
+    l7r_base::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/.*\.gen\.py|pool/.*\.json|pool/.*\.svg|pool/.*\.notes\.md|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -359,9 +359,9 @@ impl<'a> Repo<'a> {
 // Every cohort record, oldest first; a record that does not parse is skipped.
 #[must_use]
 pub fn records(root: &Path) -> Vec<Value> {
-    let mut names: Vec<_> = std::fs::read_dir(l7r_shared::records::log_dir(
+    let mut names: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(
         root,
-        l7r_shared::records::COHORT,
+        l7r_records::records::COHORT,
     ))
     .into_iter()
     .flatten()
@@ -457,9 +457,9 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
     }
     let key = repo.engine_key(None);
     // the records live in the run records' store since 484 T12, never the tree
-    let mut names: Vec<_> = std::fs::read_dir(l7r_shared::records::log_dir(
+    let mut names: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(
         repo.root,
-        l7r_shared::records::RUST_GATE,
+        l7r_records::records::RUST_GATE,
     ))
     .into_iter()
     .flatten()

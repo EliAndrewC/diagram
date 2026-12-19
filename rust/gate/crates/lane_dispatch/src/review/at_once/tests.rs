@@ -13,7 +13,7 @@ const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
 
 // A repository holding feature 461's tasks.md and plan.md, committed; a draft line of another writer appended to plan.md,
 // uncommitted; then the filing's box and stub written, and what it wrote. A stand-in gate binary exiting `code` beside it.
-fn world(tag: &str, code: i32) -> (l7r_shared::tempdir::TempDir, Wrote, PathBuf) {
+fn world(tag: &str, code: i32) -> (l7r_base::tempdir::TempDir, Wrote, PathBuf) {
     let dir = repo(tag);
     put(
         &dir,

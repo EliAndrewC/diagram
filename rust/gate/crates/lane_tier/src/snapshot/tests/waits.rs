@@ -46,7 +46,7 @@ fn keyed(
     if !built_on.is_empty() {
         line["built_on"] = serde_json::json!(built_on);
     }
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -153,7 +153,7 @@ fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wa
     assert!(step_once(&w));
     assert_eq!(w.tip(DEVELOP), e);
     // T58's repair answered moot (make repair-moot): T62 no longer waits, and runs - red here, so ejected as before
-    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let log = w.common.join(l7r_base::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap();
     text.push_str("{\"event\":\"moot\",\"repair_of\":\"r1\",\"moot\":\"withdrawn by hand\"}\n");
     std::fs::write(&log, text).unwrap();

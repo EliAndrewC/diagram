@@ -13,7 +13,7 @@ use super::super::events::read_text;
 use super::Ran;
 
 static HOOKS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_shared::regex::build(r"([\w-]+-hooks)\.sh").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(r"([\w-]+-hooks)\.sh").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 fn load(path: &Path) -> Result<Value, String> {
@@ -33,7 +33,7 @@ pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
     };
     let open: Vec<&Value> = rows
         .iter()
-        .filter(|x| l7r_shared::pyjson::falsy(x.get("wave")) && !is(x, "scope", "deferred"))
+        .filter(|x| l7r_base::pyjson::falsy(x.get("wave")) && !is(x, "scope", "deferred"))
         .collect();
     let drifted = open
         .iter()

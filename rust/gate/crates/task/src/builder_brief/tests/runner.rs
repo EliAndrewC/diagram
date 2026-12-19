@@ -22,7 +22,7 @@ fn owned(root: &std::path::Path) {
     );
     put(
         root,
-        l7r_shared::switches::FILE,
+        l7r_lane::switches::FILE,
         "{\"lane-dispatch\": {\"state\": \"runner\"}}",
     );
 }

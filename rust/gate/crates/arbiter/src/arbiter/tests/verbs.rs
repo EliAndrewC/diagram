@@ -322,7 +322,7 @@ fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
 // it is refused, naming the section.
 #[test]
 fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
-    use l7r_shared::speckit::archive::plan_parts::{END, MARK};
+    use l7r_records::speckit::archive::plan_parts::{END, MARK};
     let root = clone_at("nit-plan");
     python_tools(&root);
     let d = root.join("specs/483-p");

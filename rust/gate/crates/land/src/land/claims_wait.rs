@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_shared::py_text::strip;
-use l7r_shared::speckit::splitlines;
+use l7r_base::py_text::strip;
+use l7r_records::speckit::splitlines;
 
 use super::{head, Land};
 

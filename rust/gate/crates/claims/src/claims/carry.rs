@@ -40,7 +40,7 @@ fn canon(p: &Path) -> PathBuf {
 fn git_lines(root: &Path, args: &[&str]) -> Vec<String> {
     git(root, args)
         .lines()
-        .map(|l| l7r_shared::py_text::strip(l).to_owned())
+        .map(|l| l7r_base::py_text::strip(l).to_owned())
         .filter(|l| !l.is_empty())
         .collect()
 }
@@ -83,10 +83,10 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     let text = read_or_empty(&d.join("tasks.md"))?;
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = if l7r_shared::speckit::archive::tasks_parts::listed(&text).is_empty() {
+    let text = if l7r_records::speckit::archive::tasks_parts::listed(&text).is_empty() {
         text
     } else {
-        l7r_shared::speckit::archive::tasks_parts::full(d)
+        l7r_records::speckit::archive::tasks_parts::full(d)
     };
     Ok(open_in(&text))
 }
@@ -108,7 +108,7 @@ pub fn rows(d: &Path) -> Result<Vec<Value>, Fail> {
 // The rows of a carry record's `text`.
 fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
     text.lines()
-        .filter(|l| !l7r_shared::py_text::strip(l).is_empty())
+        .filter(|l| !l7r_base::py_text::strip(l).is_empty())
         .map(|l| serde_json::from_str(l).map_err(|e| format!("json.decoder.JSONDecodeError: {e}")))
         .collect()
 }
@@ -194,7 +194,7 @@ fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String
 // A new open box for the carried keys, its id one past every id of the feature's - `done` the ticked tasks archived in tasks-done.md,
 // whose ids are taken (feature 449 T142).
 fn new_box(text: &str, done: &str, keys: &[String], ruling: &str) -> (String, String) {
-    let all = l7r_shared::speckit::tasks::joined(text, done);
+    let all = l7r_records::speckit::tasks::joined(text, done);
     let top = BOX
         .captures_iter(&all)
         .map_while(Result::ok)
@@ -256,7 +256,7 @@ pub fn carry(
         return Err("the claims switch is at report: a carried finding is a row of `make claims-report`, filed nowhere (feature 445); `make claims-clean REASON=` when the claims are closed out".to_owned());
     }
     // a task the map moved is read where it stands now (489 T27, plan D10 (b))
-    let moved = l7r_shared::speckit::moved::moved_to(root, feature, task);
+    let moved = l7r_records::speckit::moved::moved_to(root, feature, task);
     let (feature, task) = moved
         .as_ref()
         .map_or((feature, task), |(f, t)| (f.as_str(), t.as_str()));
@@ -315,7 +315,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     let tasks = if task.is_empty() {
         d.join("tasks.md")
     } else {
-        l7r_shared::speckit::archive::tasks_parts::holding(d, task)
+        l7r_records::speckit::archive::tasks_parts::holding(d, task)
     };
     let text = read_text(&tasks)?;
     let by = if ruling.is_empty() {
@@ -323,15 +323,15 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
     } else {
         format!("the round arbiter's ruling {ruling}")
     };
-    let done = l7r_shared::speckit::tasks::done_text(d)?;
+    let done = l7r_records::speckit::tasks::done_text(d)?;
     let (text, task) = if task.is_empty() {
         // the next id over every task, a rolled-over part's too
-        let ids = l7r_shared::speckit::tasks::joined(
-            &l7r_shared::speckit::archive::tasks_parts::full(d),
+        let ids = l7r_records::speckit::tasks::joined(
+            &l7r_records::speckit::archive::tasks_parts::full(d),
             &done,
         );
         new_box(&text, &ids, keys, ruling)
-    } else if l7r_shared::speckit::tasks::archived(&done, task) {
+    } else if l7r_records::speckit::tasks::archived(&done, task) {
         // a ticked task archived in tasks-done.md is ticked, not missing (feature 449 T142)
         return Err(format!(
             "{task} is ticked; file into an open task, or leave T= off for a new one"
@@ -361,7 +361,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
 // The claim key a classified line (`f"{verdict:<14} {key} - {note}"`) names.
 pub fn key_of(line: &str) -> String {
     let rest: String = line.chars().skip(14).collect();
-    l7r_shared::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
+    l7r_base::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
 }
 
 // key -> `<feature> <task>` for every DRIFTED claim whose text names an open task row naming its unit, and every DRIFTED claim the arbiter accepted.
@@ -406,7 +406,7 @@ pub fn known_drifts(
                     read_text(p)?;
                     // read whole, a rolled-over tasks.md's parts too (477 T330)
                     let text =
-                        l7r_shared::speckit::archive::tasks_parts::full(p.parent().unwrap_or(p));
+                        l7r_records::speckit::archive::tasks_parts::full(p.parent().unwrap_or(p));
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))
                         .find(&text)
                         .ok()
@@ -506,10 +506,10 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     // at a hand-in, the base it names (461 T34): a finding on another task's staged code below it is not the work's
     let hand_in = l7r_gate_core::delta_base::named(root);
     let mut mb = hand_in.clone().unwrap_or_else(|| {
-        l7r_shared::py_text::strip(&git(root, &["merge-base", "HEAD", "origin/main"])).to_owned()
+        l7r_base::py_text::strip(&git(root, &["merge-base", "HEAD", "origin/main"])).to_owned()
     });
     if mb.is_empty() {
-        l7r_shared::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
+        l7r_base::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
     }
     let base_index = if mb.is_empty() {
         Index::new()
@@ -690,10 +690,7 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
         .filter_map(|l| KNOWN_LINE.captures(l).ok().flatten());
     for m in found {
         let (key, feat, task) = (key_of(&m[1]), m[2].to_owned(), m[3].to_owned());
-        let finding: String = l7r_shared::py_text::strip(&m[1])
-            .chars()
-            .take(400)
-            .collect();
+        let finding: String = l7r_base::py_text::strip(&m[1]).chars().take(400).collect();
         for spec in spec_glob(root, &feat, None).into_iter().take(1) {
             let row = json!({"kind": KNOWN_KIND, "claim": key, "task": task, "finding": finding, "utc": crate::record::repo::utc_now()});
             crate::reviews::gm_review::add_row(&spec, &row)

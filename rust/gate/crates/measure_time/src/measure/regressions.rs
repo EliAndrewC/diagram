@@ -19,7 +19,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::regresses::{self, Target};
-use l7r_shared::builder_queue::policy::bugfix;
+use l7r_queue::builder_queue::policy::bugfix;
 
 use super::events::{git, Raised};
 
@@ -217,8 +217,8 @@ fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
 // Is task `id` ticked in `d` (its tasks.md or its done lines)?
 fn ticked_in(d: &Path, id: &str) -> bool {
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_shared::speckit::archive::tasks_parts::full(d)
-        + &l7r_shared::speckit::tasks::done_text(d).unwrap_or_default();
+    let text = l7r_records::speckit::archive::tasks_parts::full(d)
+        + &l7r_records::speckit::tasks::done_text(d).unwrap_or_default();
     let head = format!("- [x] {id} ");
     text.lines().any(|l| l.trim_start().starts_with(&head))
 }
@@ -365,8 +365,8 @@ pub fn feature(root: &Path, d: &Path, done: usize) -> Result<String, Raised> {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     super::events::text_if_file(&d.join("tasks.md"))?;
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_shared::speckit::archive::tasks_parts::full(d)
-        + &l7r_shared::speckit::tasks::done_text(d)?;
+    let text = l7r_records::speckit::archive::tasks_parts::full(d)
+        + &l7r_records::speckit::tasks::done_text(d)?;
     let filed: Vec<Filed> = text
         .lines()
         .filter_map(|l| boxed(l, true))

@@ -100,13 +100,13 @@ repository root; a test is in its module's `tests.rs` or the `*_tests.rs` file n
 |---|---|---|
 | an actor's time booked by category, every second once | `rust/gate/crates/measure_time/src/measure/task_time/book.rs` | `every_second_of_the_day_is_booked_by_what_it_was` (`task_time/book/tests.rs`) |
 | a model turn's category by its tool; a review agent's kind | `rust/gate/crates/measure_time/src/measure/task_time/book/cats.rs` | `the_kinds_and_the_runs_are_named` (`task_time/book/tests.rs`) |
-| a run's category by its make target (`BUCKETS`) | `rust/guard/shared/src/guards/event_log_hooks/buckets.rs` | `the_category_table_books_a_target_by_its_bucket` (`event_log_hooks/tests.rs`) |
+| a run's category by its make target (`BUCKETS`) | `rust/guard/shared/queue/src/guards/event_log_hooks/buckets.rs` | `the_category_table_books_a_target_by_its_bucket` (`event_log_hooks/tests.rs`) |
 | a run with no make target, by its program | `rust/gate/crates/measure_time/src/measure/task_time/program.rs` | `each_measured_kind_is_named` (in `program.rs`) |
 | the summary groups | `rust/gate/crates/measure_time/src/measure/task_time/beside.rs` | `every_category_has_its_group` (`task_time/sized_tests.rs`) |
 | the per-feature buckets and the gap's task | `rust/gate/crates/measure_time/src/measure/where_time.rs` | `categories_go_to_buckets_and_gaps_to_tasks` (`where_time/tests.rs`) |
 | the blocking clue and the defaults | `rust/gate/crates/measure_time/src/measure/task_time/book/clue.rs` | `blocking_follows_each_default_and_each_clue` (`task_time/book/blocking_tests.rs`) |
 | a page session blocks only the task its brief names; working at once | `rust/gate/crates/measure_time/src/measure/task_time/book/window.rs` | `a_page_session_blocks_only_the_task_its_brief_names` (`task_time/book/blocking_tests.rs`) |
-| the clue carried on a dispatch's or a command's line (`blocks`) | `rust/guard/shared/src/guards/event_log_hooks/fields.rs` | `a_dispatch_or_a_command_carries_its_blocks_clue` (`event_log_hooks/tests.rs`) |
+| the clue carried on a dispatch's or a command's line (`blocks`) | `rust/guard/shared/queue/src/guards/event_log_hooks/fields.rs` | `a_dispatch_or_a_command_carries_its_blocks_clue` (`event_log_hooks/tests.rs`) |
 | waiting on the GM out of every other percentage | `rust/gate/crates/measure_time/src/measure/task_time.rs` | `waiting_on_the_gm_is_out_of_every_other_percentage` (`task_time/tests.rs`) |
 | the tasks' side and the landings' side, each its own denominator | `rust/gate/crates/measure_time/src/measure/task_time/cross.rs` | `the_window_s_table_is_in_two_parts_each_its_own_denominator` (`task_time/cross_tests.rs`) |
 | the cross-blocking and its two sources | `rust/gate/crates/measure_time/src/measure/task_time/cross.rs` | `a_task_s_wait_on_a_landing_names_each_source` (`task_time/cross_tests.rs`) |
@@ -117,7 +117,7 @@ repository root; a test is in its module's `tests.rs` or the `*_tests.rs` file n
 | a turn as a reply after a tool result, against its context | `rust/gate/crates/measure_session/src/measure/turn_time.rs` | `a_turn_is_a_reply_after_a_tool_result` (`turn_time/tests.rs`) |
 | a review agent's cost from its transcript | `rust/gate/crates/reviews/src/reviews/ledger.rs` | `a_reviews_cost_is_its_transcripts_one_line_a_return` (`reviews/ledger/tests.rs`) |
 | each subagent check's cost by agent type | `rust/gate/crates/trials/src/record/agent_census.rs` | `the_census_renders_each_agent_with_its_means_and_the_adhoc_block` (`agent_census/tests.rs`) |
-| the event-log line, appended and never refused | `rust/gate/crates/measure_session/src/measure/event_log.rs` (the line itself: `rust/guard/shared/src/guards/event_log_hooks.rs`) | `a_hook_payload_is_appended_and_never_refused` (`event_log/tests.rs`) |
+| the event-log line, appended and never refused | `rust/gate/crates/measure_session/src/measure/event_log.rs` (the line itself: `rust/guard/shared/queue/src/guards/event_log_hooks.rs`) | `a_hook_payload_is_appended_and_never_refused` (`event_log/tests.rs`) |
 | a Phase line, one a timed step | `rust/gate/crates/measure_session/src/measure/event_log/phase.rs` | `each_span_writes_its_phase_line` (`event_log/phase/tests.rs`) |
 | the event log read back, deduplicated and in time order | `rust/gate/crates/measure_time/src/measure/events.rs` | `events_load_deduplicated_and_in_time_order` (`events/tests.rs`) |
 | a transcript or log row read by its few fields | `rust/gate/crates/measure_time/src/measure/lean.rs` | `a_usage_row_takes_the_message_fields_and_content_only_where_asked` (`lean/tests.rs`) |

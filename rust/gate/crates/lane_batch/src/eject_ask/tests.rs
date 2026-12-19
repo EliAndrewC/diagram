@@ -3,9 +3,9 @@
 // eject. Asked: one `eject-asked` line naming the change whole, its ruling and units, nothing else written. Each refusal writes
 // nothing.
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 use l7r_gate_core::Reply;
-use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{eject, EVENT};
@@ -40,7 +40,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": task, "commit": sha, "base": "staged", "utc": "2026-12-07T22:00:00Z"});
     std::fs::write(
-        common.join(l7r_shared::names::POOL_LOG),
+        common.join(l7r_base::names::POOL_LOG),
         format!(
             "{}\n{}\n{}\n",
             done(&a, "454 T15"),
@@ -158,7 +158,7 @@ fn a_ruling_unrecorded_or_naming_another_batch_or_not_the_change_s_task_is_refus
 fn a_ruling_ejecting_the_task_of_another_feature_is_refused() {
     // 477 T156: the ruling ejects 454 T17, not 999 T17, though its bare task id matches
     let s = lane292("lane-eject-feature", "snapshot");
-    let pool = s.common.join(l7r_shared::names::POOL_LOG);
+    let pool = s.common.join(l7r_base::names::POOL_LOG);
     let text = std::fs::read_to_string(&pool).unwrap();
     std::fs::write(&pool, text.replace("454 T17", "999 T17")).unwrap();
     s.refused(("lane-292", &s.b, REASON), 1, "(999 T17)");
@@ -216,11 +216,11 @@ fn a_lane_log_that_cannot_be_written_refuses_the_ask_naming_it() {
 #[test]
 fn a_live_runner_refuses_the_ask() {
     let s = lane292("lane-eject-live", "snapshot");
-    let lock = l7r_shared::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
+    let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
         .unwrap()
         .unwrap();
     s.refused(("lane-292", &s.b, REASON), 1, "make lane-stop NOW=1");
-    let _ = l7r_shared::tool::flock(&lock, "-u");
+    let _ = l7r_base::tool::flock(&lock, "-u");
 }
 
 #[test]

@@ -1,4 +1,4 @@
-// 462 T647: a git start whose tries are spent (`l7r_shared::spawn`) is never read as an empty answer where that answer steers a
+// 462 T647: a git start whose tries are spent (`l7r_base::spawn`) is never read as an empty answer where that answer steers a
 // write - a tree's held paths, the pre-warm's "nothing moved", a branch's tip.
 
 use std::io;
@@ -139,7 +139,7 @@ fn a_config_setting_git_could_not_read_is_left_never_rewritten() {
 #[test]
 fn a_git_directory_git_could_not_start_to_name_is_said_never_guessed() {
     // 475 T06: the crate's git given as a program that cannot start ([`crate::with_git`])
-    let dir = l7r_shared::tempdir::TempDir::new("gate-task-no-git");
+    let dir = l7r_base::tempdir::TempDir::new("gate-task-no-git");
     let named = crate::with_git(dir.path().join("no-such-git"), || {
         super::super::tree_git_dir(dir.path())
     });

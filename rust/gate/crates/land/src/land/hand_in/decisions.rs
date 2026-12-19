@@ -1,11 +1,11 @@
 // A HAND-IN'S DECISIONS LIST (feature 461 T171; FR-012 as amended 2026-11-28, late evening): at a review tier past the builder's
-// (`l7r_shared::tiers::ReviewTier`, the knob `review-tier` of `make tiers`) no builder writes a plan section or has it reviewed,
+// (`l7r_lane::tiers::ReviewTier`, the knob `review-tier` of `make tiers`) no builder writes a plan section or has it reviewed,
 // so the commit's message carries what the batched review reads in its place - a `Decisions:` line, then each choice the task line
 // and the plan did not dictate, one item a line with its why (`Decisions: none` where there was no such choice). At `builder` the
 // plan section and its review are owed as before and no list is asked. A fix-up's commit is the batch's, not a task's: none asked.
 
-use l7r_shared::builder_queue::repairs;
-use l7r_shared::tiers;
+use l7r_lane::tiers;
+use l7r_queue::builder_queue::repairs;
 
 use super::{git, io, must, Asked, Hand};
 

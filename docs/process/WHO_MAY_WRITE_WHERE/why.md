@@ -30,7 +30,7 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   that subshell alone and stops nothing. It reads no `if`, loop or `case` as a whole, so a write in one after `cd X &&`, or
   after `if ! cd X; then exit 1; fi`, is placed in the coordinator's tree too though the command stops there: the safe write
   is refused, a gap filed to be closed, and the sure `cd` below passes. A git write here is one of these subcommands
-  (`rust/guard/shared/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,
+  (`rust/guard/shared/records/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,
   `rm`, `mv`, `apply`, `am`, `stash` but its `list` and `show`, `cherry-pick`, `push`, `pull`, `clean`, `tag`, and a `branch`
   that writes; `worktree`, `init`, `switch`, `bisect`, `sparse-checkout`, `submodule`, `config` and the one that copies a
   repository are judged by their own arguments, where their form writes a tree or a file outside `.git`; `fetch`, `notes`, `update-ref` and

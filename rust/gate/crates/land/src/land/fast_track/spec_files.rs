@@ -35,7 +35,7 @@ use super::super::unfinished::{git, lines};
 
 // `git -C tree args` against the scratch index `index`: its stdout, or why not.
 fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
-    let out = l7r_shared::spawn::output(
+    let out = l7r_base::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(tree)
@@ -180,7 +180,7 @@ fn written(
     files: &[(String, String, String)],
     gone: &[String],
 ) -> Result<String, String> {
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-under-staging");
+    let dir = l7r_base::tempdir::TempDir::new("l7r-land-under-staging");
     let index = dir.path().join("index");
     indexed(tree, &index, &["read-tree", of])?;
     for (mode, path, text) in files {

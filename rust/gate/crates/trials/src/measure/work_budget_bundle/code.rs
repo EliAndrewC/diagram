@@ -249,7 +249,7 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     Ok(out)
 }
 
-// The stage's section of the newest kept call-chain report (the run records' `perf-log/*-fanout-*.txt`, `l7r_shared::records`, written by the Python engine's `perf-fanout`),
+// The stage's section of the newest kept call-chain report (the run records' `perf-log/*-fanout-*.txt`, `l7r_records::records`, written by the Python engine's `perf-fanout`),
 // or why there is none. Nothing writes one now (feature 449 T225), so an old report is read as history and never refused.
 //
 // # Errors
@@ -257,7 +257,7 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
 // A report or a source that does not read.
 pub(super) fn fanout_section(root: &Path, phase: &str) -> R<String> {
     let Some(newest) = glob(
-        &l7r_shared::records::log_dir(root, l7r_shared::records::PERF),
+        &l7r_records::records::log_dir(root, l7r_records::records::PERF),
         "",
         ".txt",
     )

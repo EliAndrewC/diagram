@@ -487,8 +487,7 @@ pub fn report(t: &Tally, w: &Window, root: &Path, over: usize, top: usize) -> St
 // `measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR]`, over `projects`.
 pub fn cli(p: &Parsed, projects: &Path, usage: impl Fn(&str) -> Reply) -> Reply {
     let (since, until) = (p.text("--since", ""), p.text("--until", ""));
-    let Some(from) =
-        l7r_shared::iso::parse(since).filter(|_| l7r_shared::iso::parse(until).is_some())
+    let Some(from) = l7r_base::iso::parse(since).filter(|_| l7r_base::iso::parse(until).is_some())
     else {
         return usage("--rank takes --since and --until, ISO times");
     };

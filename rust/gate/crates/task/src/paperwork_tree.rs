@@ -23,7 +23,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout::{own_git_dir, Layout, Shape};
+use l7r_base::layout::{own_git_dir, Layout, Shape};
 use serde_json::json;
 
 use crate::{reply, Reply};

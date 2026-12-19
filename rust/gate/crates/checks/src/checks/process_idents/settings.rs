@@ -46,7 +46,7 @@ const SCRIPTS: &str = "scripts";
 const FORMS: &str = "PROCESS: <IDENT>, PROCESS: GUESS (no ident stands yet) or PROCESS: NONE (no process decision lies behind it)";
 
 fn build(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A test file, which holds no setting (D13's first command's filter).

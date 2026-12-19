@@ -1,7 +1,7 @@
 // `l7r-gate layout <name>` (feature 463 T076, step 4's unit S0): THE LAYOUT RESOLVER FOR THE SHELL SCRIPTS. A shell script cannot
-// call the Rust resolver (`l7r_shared::layout`, T002), so step 4's six units (T069 to T074) ask this command where something is in
+// call the Rust resolver (`l7r_base::layout`, T002), so step 4's six units (T069 to T074) ask this command where something is in
 // place of their own `${x%/.clones/*}`, `"$clone-land"` and `$(git rev-parse --git-common-dir)/..` derivations. It reads through
-// `l7r_shared::layout` alone and derives nothing itself, so both shapes answer as the guards and the gate crates do.
+// `l7r_base::layout` alone and derives nothing itself, so both shapes answer as the guards and the gate crates do.
 //
 // THE CONTRACT (the six units call it so): asked in any directory of any tree (the working directory, which the wrapper keeps),
 // it prints one path and a newline, exit 0:
@@ -17,8 +17,8 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::layout::{Layout, Shape};
 use l7r_gate_core::Reply;
-use l7r_shared::layout::{Layout, Shape};
 
 const USAGE: &str = "usage: l7r-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role> - one path (shape: clone or layout) for the tree the working directory stands in\n";
 

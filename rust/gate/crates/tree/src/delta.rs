@@ -7,7 +7,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_shared::sha256;
+use l7r_base::sha256;
 use serde_json::json;
 
 use crate::codeid::{self, stated, Cache};

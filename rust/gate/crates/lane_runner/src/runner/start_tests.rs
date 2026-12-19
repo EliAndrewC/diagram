@@ -117,7 +117,7 @@ const BUILDS_FROM_RUST: &str = "#!/bin/sh\n\
 // (`.worktrees/land` and `.worktrees/coordinator`, the new shape, 476 T34), whose `rust/x.rs` a hand-in's commit (the returned
 // sha) changed another way: picked onto the tree it stops in conflict, as a stopped carry leaves it.
 struct Stopped {
-    _dir: l7r_shared::tempdir::TempDir,
+    _dir: l7r_base::tempdir::TempDir,
     checkout: PathBuf,
     common: PathBuf,
     land: PathBuf,
@@ -165,7 +165,7 @@ fn stopped_world(tag: &str) -> Stopped {
     git(&checkout, &["fetch", "-q", "origin"]);
     // the develop branch layout (476 T34): the trees under `<checkout>/.worktrees/`, which the checkout's own status passes over
     put(&checkout, ".git/info/exclude", "/.worktrees/\n");
-    let trees = checkout.join(l7r_shared::layout::WORKTREES);
+    let trees = checkout.join(l7r_base::layout::WORKTREES);
     let [land, coordinator] = ["land", "coordinator"].map(|role| {
         let tree = trees.join(role);
         let at = tree.to_string_lossy().into_owned();
@@ -176,13 +176,13 @@ fn stopped_world(tag: &str) -> Stopped {
         tree
     });
     let common = checkout.join(".git");
-    let held = l7r_shared::builder_pool::Tree {
+    let held = l7r_base::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    l7r_base::builder_pool::write(&common, &[held]).unwrap();
     l7r_gate_core::ci::layout_world::name_coordinator(&common, &coordinator);
     let w = Stopped {
         _dir: dir,
@@ -769,7 +769,7 @@ fn a_runner_adopts_the_lock_handed_down_and_takes_its_own_for_any_other_value() 
         }
     };
     // the lock held by this process's descriptor, as the image before the exec leaves it
-    let lock = l7r_shared::tool::flock_within(&path, 1.0).unwrap().unwrap();
+    let lock = l7r_base::tool::flock_within(&path, 1.0).unwrap().unwrap();
     let fd = lock.into_raw_fd();
     let done = super::work_cli(&common, &idle(fd.to_string()));
     assert_eq!(done.stdout, "lane: the runner stopped (idle)\n");

@@ -10,9 +10,9 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
-use l7r_shared::builder_pool::{self, Tree};
-use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{resume, step, Lane};
@@ -37,9 +37,7 @@ struct World {
 impl World {
     // The lane's tree, `<checkout>/.worktrees/land`, where the pool's registry names it (476 T35).
     fn land(&self) -> PathBuf {
-        self.checkout
-            .join(l7r_shared::layout::WORKTREES)
-            .join("land")
+        self.checkout.join(l7r_base::layout::WORKTREES).join("land")
     }
 
     // A builder's hand-in of `task` from a pool tree of its own on `origin/main`: `file` written, committed, kept under its done ref
@@ -79,14 +77,14 @@ impl World {
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`, 464 T129) under its own feature's
         for t in task.split(',') {
-            let (f, t) = l7r_shared::lane_log::own(feature, t);
+            let (f, t) = l7r_base::names::own(feature, t);
             git(
                 &self.clone,
                 &["update-ref", &format!("refs/l7r/done/{f}-{t}"), &sha],
             );
         }
         let line = json!({"utc": "2026-11-28T00:00:01Z", "event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha});
-        let log = self.common.join(l7r_shared::names::POOL_LOG);
+        let log = self.common.join(l7r_base::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();
@@ -407,8 +405,8 @@ fn a_kill_between_a_repair_entry_and_its_eject_lines_resumes_what_the_log_has_no
 // naming another feature, lands in the log the attribution reads - the registry's lane tree is no pool tree, so no holder files it.
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
-    use l7r_shared::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
-    use l7r_shared::layout::log_path_in;
+    use l7r_base::layout::log_path_in;
+    use l7r_queue::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
     let w = world("lane-run-filed");
     let land = w.land();
     put(&land, "specs/999-other/tasks.md", "- [ ] T01 x\n");

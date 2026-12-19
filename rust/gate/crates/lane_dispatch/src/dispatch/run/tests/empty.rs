@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_shared::lane_wake::take_unread_split;
+use l7r_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
 use super::super::{ended, outlived, DISPATCHED, ENDED};
@@ -82,7 +82,7 @@ fn a_report_written_before_its_builder_started_is_none_of_its_own() {
     assert!(made.is_empty(), "{made:?}");
     let pid = u64::from(c.0);
     drop(c);
-    assert!(super::within(|| !l7r_shared::lane_wake::agent::lives(
+    assert!(super::within(|| !l7r_lane::lane_wake::agent::lives(
         Path::new("/proc"),
         pid,
         "run-486-r526"

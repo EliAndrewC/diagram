@@ -27,5 +27,5 @@ pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
 // (`Layout::coordinator`), which the pool-idle Stop reads through the session's clone, as `dispatch::send` does - never the common
 // directory's parent, the main checkout, whose `tasks.md` lags the coordinator's filings.
 pub fn pool_tree(common: &Path) -> std::path::PathBuf {
-    l7r_shared::layout::Layout::from_common(common).coordinator()
+    l7r_base::layout::Layout::from_common(common).coordinator()
 }

@@ -19,8 +19,8 @@ const ROSTER: [&str; 5] = [
     "parts.sh",
 ];
 
-fn tree(tag: &str) -> crate::shared::tempdir::TempDir {
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-own-{tag}"));
+fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
+    let root = l7r_base::tempdir::TempDir::new(&format!("guard-own-{tag}"));
     for (file, text) in [
         (
             "tests/hooks/test-pool-idle-hooks.sh",
@@ -59,7 +59,8 @@ fn a_guards_module_its_shim_and_its_suite_select_it_alone() {
     for own in [
         "rust/guard/src/guards/pool_idle_hooks.rs",
         "rust/guard/src/guards/pool_idle_hooks/rules.rs",
-        "rust/guard/shared/src/guards/pool_idle_hooks.rs",
+        "rust/guard/shared/hooks/src/guards/pool_idle_hooks.rs",
+        "rust/guard/shared/queue/src/guards/pool_idle_hooks.rs",
         "rust/guard/src/guards/pool_idle_rule.txt",
         "tests/hooks/pool-idle-hooks.sh",
         "tests/hooks/test-pool-idle-hooks.sh",
@@ -104,7 +105,7 @@ fn the_harness_selects_every_suite_and_a_stranger_none() {
     for stranger in [
         "rust/gate/crates/lane_runner/src/runner/check.rs",
         "rust/guard/src/guards.rs",
-        "rust/guard/shared/src/tiers.rs",
+        "rust/guard/shared/lane/src/tiers.rs",
         "Makefile",
         "specs/461-landing-lane/tasks.md",
         "tests/hooks/test-unknown-hooks.sh",
@@ -192,70 +193,76 @@ fn a_change_to_a_source_the_suites_key_holds_selects_it() {
 
 #[test]
 fn a_shared_module_selects_the_guards_whose_modules_read_it() {
-    // 467 T38: 467 T36 changed shared::tree::program, which make-only, readme, gate-write and the event log read, and the tier ran
+    // 467 T38: 467 T36 changed l7r_records::tree::program, which make-only, readme, gate-write and the event log read, and the tier ran
     // none of their suites - a shared module counts as the own source of every guard whose module reads it directly; a reader
     // through another shared module is the crates' tests' (the closure selected 55 of 60 guard modules, measured 2026-12-01)
     let root = tree("shared");
     for (file, text) in [
         (
             "rust/guard/src/guards/pool_idle_hooks.rs",
-            "use crate::shared::tree::program::{bound_literals};\n",
+            "use l7r_records::tree::program::{bound_literals};\n",
         ),
         (
             "rust/guard/src/guards/gate_hooks/run.rs",
-            "use crate::shared::{self, spawn};\n",
+            "use l7r_base::{env, spawn};\n",
         ),
         (
-            "rust/guard/shared/src/guards/parts.rs",
-            "let p = crate::layout::root();\n",
+            "rust/guard/shared/queue/src/guards/parts.rs",
+            "let p = crate::handout::root();\n",
         ),
         (
             "rust/guard/src/guards/entry_gate.rs",
-            "// shared::tree, a mention in a comment\nuse crate::shared::tiers;\n",
+            "// l7r_records::tree, a mention in a comment\nuse l7r_lane::tiers;\n",
         ),
-        ("rust/guard/shared/src/tree.rs", "pub mod program;\n"),
         (
-            "rust/guard/shared/src/tree/program.rs",
+            "rust/guard/shared/records/src/tree.rs",
+            "pub mod program;\n",
+        ),
+        (
+            "rust/guard/shared/records/src/tree/program.rs",
             "use crate::spelled::words;\n",
         ),
-        ("rust/guard/shared/src/spelled.rs", "use super::x;\n"),
-        ("rust/guard/shared/src/layout.rs", "pub fn root() {}\n"),
+        ("rust/guard/shared/base/src/spelled.rs", "use super::x;\n"),
+        (
+            "rust/guard/shared/queue/src/handout.rs",
+            "pub fn root() {}\n",
+        ),
         (
             "rust/guard/src/guards/pool_idle_hooks/tests.rs",
-            "use crate::shared::usage;\n",
+            "use l7r_base::usage;\n",
         ),
         // a file of a guard's directory that is no Rust is not read (lane-74's fix-up r118)
         (
             "rust/guard/src/guards/pool_idle_hooks/notes.md",
-            "use crate::shared::spelled;\n",
+            "use l7r_base::spelled;\n",
         ),
     ] {
         put(&root, file, text);
     }
     assert_eq!(
-        ask(&root, &["rust/guard/shared/src/tree/program.rs"]),
+        ask(&root, &["rust/guard/shared/records/src/tree/program.rs"]),
         ["pool-idle-hooks.sh"]
     );
     assert_eq!(
-        ask(&root, &["rust/guard/shared/src/spawn/run.rs"]),
+        ask(&root, &["rust/guard/shared/base/src/spawn/run.rs"]),
         ["gate-hooks.sh"]
     );
-    // a guard of the shared crate reads it as crate::
+    // a guard of one of the shared crates reads its own crate's module as crate::
     assert_eq!(
-        ask(&root, &["rust/guard/shared/src/layout.rs"]),
+        ask(&root, &["rust/guard/shared/queue/src/handout.rs"]),
         ["parts.sh"]
     );
     assert_eq!(
-        ask(&root, &["rust/guard/shared/src/tiers.rs"]),
+        ask(&root, &["rust/guard/shared/lane/src/tiers.rs"]),
         ["entry-gate.sh"]
     );
     // a module's own tests, the crate's root, a module reached only through another, and a read in a guard's tests select none
     for stranger in [
-        "rust/guard/shared/src/spelled.rs",
-        "rust/guard/shared/src/tree/tests.rs",
-        "rust/guard/shared/src/tree/tests/commands.rs",
-        "rust/guard/shared/src/lib.rs",
-        "rust/guard/shared/src/usage.rs",
+        "rust/guard/shared/base/src/spelled.rs",
+        "rust/guard/shared/records/src/tree/tests.rs",
+        "rust/guard/shared/records/src/tree/tests/commands.rs",
+        "rust/guard/shared/base/src/lib.rs",
+        "rust/guard/shared/base/src/usage.rs",
     ] {
         assert!(ask(&root, &[stranger]).is_empty(), "{stranger}");
     }

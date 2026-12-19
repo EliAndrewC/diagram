@@ -70,8 +70,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_shared::speckit::archive::plan_parts;
-use l7r_shared::speckit::marks;
+use l7r_records::speckit::archive::plan_parts;
+use l7r_records::speckit::marks;
 
 use super::unfinished::{git, git_dir, lines, refusals};
 
@@ -393,11 +393,8 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
 
 // The hand-in refs at the full sha `sha` in `root` - done refs and task branches, each name a ref stands for
 // ([`task_refs::read`], 463 T153): the carry's, its owner's ([`overlap::owner`]) and a parked fix-up's ([`super::folded::park`]).
-pub(super) fn kept_at(
-    root: &Path,
-    sha: &str,
-) -> Result<Vec<l7r_shared::task_refs::TaskRef>, String> {
-    Ok(l7r_shared::task_refs::read(root)?
+pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs::TaskRef>, String> {
+    Ok(l7r_lane::task_refs::read(root)?
         .into_iter()
         .filter(|r| r.commit == sha)
         .collect())
@@ -479,7 +476,7 @@ fn ruled(
     }
     if union {
         let by_row = Some(path)
-            .filter(|p| l7r_shared::ledger::folder::is_ledger(p))
+            .filter(|p| l7r_records::ledger::folder::is_ledger(p))
             .and_then(|_| ledger::merged(&sides[0], &sides[1], &sides[2]).ok());
         return Ok(match by_row {
             Some(text) => (text, ledger::BY_ROW),
@@ -739,7 +736,7 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
     if refs.is_empty() {
         return Ok(String::new());
     }
-    let clone = l7r_shared::layout::Layout::of(root).map(|l| l.carry_tree());
+    let clone = l7r_base::layout::Layout::of(root).map(|l| l.carry_tree());
     // 468 T62 (lane-78's r124): a fix-up whose batch the lane ended waits on no carry into the clone - none will come - so its carry
     // from any tree closes it, the commit parked off the done refs
     let common = git(

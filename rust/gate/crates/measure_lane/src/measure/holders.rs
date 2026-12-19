@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::args::{parse, Spec};
-use l7r_shared::checks::arbiter::epoch_iso;
+use l7r_records::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::reply;
@@ -309,7 +309,7 @@ fn is_jsonl(name: &str) -> bool {
     reason = "a window's end, a positive epoch second"
 )]
 fn stamp(at: f64) -> String {
-    let (y, mo, d, h, mi, s) = l7r_shared::log::civil(at as u64);
+    let (y, mo, d, h, mi, s) = l7r_base::log::civil(at as u64);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 

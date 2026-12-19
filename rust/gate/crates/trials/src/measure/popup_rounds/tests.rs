@@ -60,7 +60,7 @@ fn a_tie_rounds_as_python_rounds() {
 // The develop branch layout (463 T067): a main checkout holding the common directory and its open checks' state, with one commit,
 // and the coordinator's tree at `<checkout>/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the
 // registry naming it. The count is asked of that tree.
-fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let root = crate::checks::scratch(tag);
     let tree = root.join(".worktrees/coordinator");
     let to = tree.display().to_string();
@@ -92,16 +92,16 @@ fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
         json!({"feature": "375-x", "dispatches": dispatches()}).to_string(),
     )
     .unwrap();
-    let entry = l7r_shared::builder_pool::Tree {
+    let entry = l7r_base::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    l7r_base::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
     assert!(tree.join(".git").is_file());
-    let layout = l7r_shared::layout::Layout::of(&tree).unwrap();
-    assert_eq!(layout.shape(), l7r_shared::layout::Shape::Layout);
+    let layout = l7r_base::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
     (root, tree)
 }
 

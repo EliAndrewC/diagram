@@ -1,16 +1,16 @@
 // The develop branch layout for the tree crate's test worlds (feature 476 T51, step 11's unit R-T26; the lane crate's
 // `layout_world` of 476 T34 and the measure crate's of T40, which this crate cannot reach): a real repository whose main checkout
 // holds the git common directory, every tree a linked worktree under `<checkout>/.worktrees/<role>`, and the registry naming the
-// coordinator's tree - the world the resolver reads as [`Shape::Layout`] (`l7r_shared::layout`). A world with no such entry is the
+// coordinator's tree - the world the resolver reads as [`Shape::Layout`] (`l7r_base::layout`). A world with no such entry is the
 // session clone's old shape, whose answers step 11's R0 deletes.
 
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
-use l7r_shared::layout::{Layout, Shape, WORKTREES};
-use l7r_shared::tempdir::TempDir;
+use l7r_base::builder_pool::{self, Tree, COORDINATOR};
+use l7r_base::layout::{Layout, Shape, WORKTREES};
+use l7r_base::tempdir::TempDir;
 
 // A main checkout in a scratch directory and its coordinator's tree, which the value derefs to: the tree a test runs in.
 pub(crate) struct Checkout {
@@ -68,7 +68,7 @@ fn role_tree(checkout: &Path, role: &str) -> PathBuf {
 
 // The git common directory of the repository holding `at`, canonical: the main checkout's `.git`.
 pub(crate) fn common(at: &Path) -> PathBuf {
-    std::fs::canonicalize(l7r_shared::layout::common_dir(at).unwrap()).unwrap()
+    std::fs::canonicalize(l7r_base::layout::common_dir(at).unwrap()).unwrap()
 }
 
 // `tree` held by `holder` (the coordinator, the lane) in the registry of the common directory `common`, the holder's earlier entry

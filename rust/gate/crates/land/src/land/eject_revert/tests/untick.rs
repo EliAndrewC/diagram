@@ -350,7 +350,7 @@ fn git_status(w: &World) -> String {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_write_that_fails_is_named_with_its_path() {
-    let dir = l7r_shared::tempdir::TempDir::new("eject-untick-put");
+    let dir = l7r_base::tempdir::TempDir::new("eject-untick-put");
     let why = put(dir.path(), "no/such/dir/tasks.md", "x").unwrap_err();
     assert!(why.starts_with("no/such/dir/tasks.md: "), "{why}");
 }
@@ -368,7 +368,7 @@ fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
         &[
             (MOVED, open),
             (
-                l7r_shared::speckit::moved::MAP,
+                l7r_records::speckit::moved::MAP,
                 "451 T2\t452 T7\t2026-12-17\n",
             ),
         ],

@@ -81,7 +81,7 @@ fn a_withdrawal_and_its_open_copy_stand_once_withdrawn_whichever_side_added_whic
 #[test]
 fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
     // 468 T70: only a closed box's unfilled stub goes; an open box's stub stands, and a closed box with no stub drops nothing
-    let dir = l7r_shared::tempdir::TempDir::new("taken-unstubbed");
+    let dir = l7r_base::tempdir::TempDir::new("taken-unstubbed");
     let plan = l7r_gate_plan::plan::template::TEMPLATE.replace("{T}", "T1");
     std::fs::write(dir.path().join("plan.md"), &plan).unwrap();
     let boxes = "- [ ] T1 one\n- [x] T2 two\n";

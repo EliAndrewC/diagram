@@ -13,8 +13,8 @@ use serde_json::Value;
 
 use crate::guards::set_down_hooks::still_running;
 use crate::guards::stall_watchdog_hooks::pass;
-use crate::shared::shape::shlex;
-use crate::shared::transcript::grown::{self, Kept}; // GUARD_EDIT_OK: 477 T373 - the newest calls kept by the transcript's growth
+use l7r_base::shape::shlex;
+use l7r_base::transcript::grown::{self, Kept}; // GUARD_EDIT_OK: 477 T373 - the newest calls kept by the transcript's growth
 
 // A request blob re-emits the history sent to the model, a call's copy among it: not read (as `set_down_hooks` reads none).
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
@@ -238,7 +238,7 @@ pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
         .nth(19)?
         .parse()
         .ok()?;
-    let (y, mo, d, h, mi, s) = crate::shared::log::civil(boot + ticks / 100);
+    let (y, mo, d, h, mi, s) = l7r_base::log::civil(boot + ticks / 100);
     Some(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}"))
 }
 

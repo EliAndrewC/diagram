@@ -1,8 +1,8 @@
 // THE DEPARTURE REFUSAL (461 T82, US6, FR-011): a brief below the scheduling policy's pick is refused naming the pick; a bundle is
 // asked member by member (461 T114); and the refusal names the queue line that quiets a pick that waits (461 T201).
 
+use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::put;
-use l7r_shared::builder_pool;
 
 use super::{common_of, env, pool_of, run, words, world};
 use crate::builder_tree::Env;

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::tests::repo;

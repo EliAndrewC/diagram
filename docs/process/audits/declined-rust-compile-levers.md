@@ -38,6 +38,10 @@ modules, 83% of its lines, are one import cycle, opened by moving constants and 
 projected to peak at 0.63 GB, and a commit to compile 27.8 crates against 32.0, so the split is for memory, not rebuilds. Two halves
 would save 0.15 GB and no rebuild. l7r_guard parts by family, projected at 0.70 GB. The splits are filed as 494 T39, T40 and T41.
 
+That split, measured after by 494 T40 (`docs/records/measurements/2026-12-18/494-t40-after-split/results.md`, 2026-12-18): the largest of
+the five harnesses peaks at 0.66 GB against 1.45. One body edit of the queue recompiles 25 workspace units against 36. A commit
+compiles 27.9 crates on average against 32.
+
 The lane's and measure's splits, measured by 494 T35 (`docs/records/measurements/2026-12-18/494-t35-lane-measure-split/results.md`,
 2026-12-18): l7r_gate_lane (87.5k lines) into seven crates and l7r_gate_measure (33.2k) into three, cut by their module graphs. The
 largest test build peaks at 0.59 GB against 1.20, and measure's at 0.38 against 0.64. A commit recompiles 51.9k lines of them on

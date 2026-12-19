@@ -23,8 +23,8 @@ use crate::cohort::truthy;
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::bundle::{head, py_repr, py_str};
 use crate::Reply;
+use l7r_base::layout::common_git_dir;
 use l7r_gate_pool::{walk, Walk, LIVE};
-use l7r_shared::layout::common_git_dir;
 
 const VERDICTS: [&str; 3] = ["PASS", "NEEDS-WORK", "NOT-REVIEWABLE"];
 const ARTIFACTS: [&str; 4] = [".json", ".svg", ".png", ".html"];
@@ -32,7 +32,7 @@ const GATE_TARGETS: [&str; 4] = ["done", "verify", "maps", "test-full"];
 const NR: &str = "NOT-REVIEWABLE";
 
 fn re(pattern: &str) -> Regex {
-    l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BACKTICKS: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
@@ -300,7 +300,7 @@ pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
     let pattern = String::from_utf8_lossy(&done.stdout)
         .trim()
         .replace(r"\w", r"\w\p{N}");
-    l7r_shared::regex::build(&pattern).map_err(|e| e.to_string())
+    l7r_base::regex::build(&pattern).map_err(|e| e.to_string())
 }
 
 // Each measured figure in the dispatch that no record backs, by feature 239's convention (FR-006): the spec lint's own pattern.
@@ -659,10 +659,10 @@ fn folder_key(folder: &Path, sheet: &str) -> String {
 }
 
 // [`content_key`] of a sheet whose drawing and notes are these bytes (an absent file's are none), wherever they were read from: the
-// folder, or a version in git history (451 T214, `scoped::recover`). The formula is `l7r_shared`'s, which the scratch sweep reads too
+// folder, or a version in git history (451 T214, `scoped::recover`). The formula is `l7r_base`'s, which the scratch sweep reads too
 // (473 T09).
 fn files_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
-    l7r_shared::sha256::sheet_key(sheet, svg, notes)
+    l7r_base::sha256::sheet_key(sheet, svg, notes)
 }
 
 // A unit's content key, its sheet looked up (`content-key`): what the review gate and the round arbiter ask.

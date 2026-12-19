@@ -13,7 +13,8 @@ l7r_gate_lane_batch = { path = "../lane_batch" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_lane_tier = { path = "../lane_tier" }
 l7r_gate_task = { path = "../task" }
-l7r_shared = { path = "../../../guard/shared" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_lane = { path = "../../../guard/shared/lane" }
 serde_json = { workspace = true }
 
 [dev-dependencies]

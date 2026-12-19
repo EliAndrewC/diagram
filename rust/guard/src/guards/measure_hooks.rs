@@ -15,17 +15,17 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::escape::{escape_or_refuse, Escape};
-use crate::shared::log::fire;
-use crate::shared::session::Session;
-use crate::shared::shape::{strip_heredocs, strip_quotes};
-use crate::shared::state::{field, session_file};
-use crate::shared::tool::ask_gate;
+use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::log::fire;
+use l7r_base::session::Session;
+use l7r_base::shape::{strip_heredocs, strip_quotes};
+use l7r_base::state::{field, session_file};
+use l7r_base::tool::ask_gate;
 
 // A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
 // among its words (`make -C /diagram -n done`; it read `make -n` and `make --dry-run` alone before 467 T03).
 static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    crate::shared::regex::build(
+    l7r_base::regex::build(
         r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -143,9 +143,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     let has = |a: &str| scan.contains(a);
     // the gate is a `make done` the command RUNS (467 T03: a comment naming it and `make done-precheck` were read as one, `make
     // --no-print-directory done` was not), a dry run of it none
-    let gate = crate::shared::make::invoked(cmd)
-        .iter()
-        .any(|t| t == "done");
+    let gate = l7r_base::make::invoked(cmd).iter().any(|t| t == "done");
     if !DRY_RUN.is_match(&scan).unwrap_or(false) && gate {
         if let Some(refused) = cadence(event, s, &log) {
             return vec![refused];
@@ -177,9 +175,9 @@ fn greedy_command(input: &Value) -> String {
 
 // The last full gate's end, result and record, in the run records' store of the tree the hook stands in (its clone's, 462 T595).
 fn last_gate(root: &Path) -> Option<(i64, String, String)> {
-    let months = std::fs::read_dir(crate::shared::records::log_dir(
+    let months = std::fs::read_dir(l7r_records::records::log_dir(
         root,
-        crate::shared::records::RUN,
+        l7r_records::records::RUN,
     ))
     .ok()?;
     let mut best: Option<(i64, String, String)> = None;

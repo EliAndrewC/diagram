@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
-use l7r_shared::builder_queue::repairs::{Repair, FIXUP};
-use l7r_shared::task_refs::TASK_BRANCHES;
+use l7r_lane::task_refs::TASK_BRANCHES;
+use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
 
 use crate::dispatch::run::restart::over;
 use crate::git::{common_dir, git};
@@ -81,8 +81,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             )
         }),
         ["release"] => in_clone(&|c| {
-            let origin =
-                l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(c));
+            let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c));
             hold::release(c, origin, &|| {
                 runner::start(
                     c,
@@ -197,7 +196,7 @@ fn held_by(
     let start = || in_lane(common.as_deref(), cwd, exe);
     let hand = hold::Hand {
         serve: common.as_deref().is_some_and(|c| {
-            l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(c))
+            l7r_lane::lane_wake::serves_hand_ins(&l7r_lane::tiers::hand_in_base(c))
         }),
         common: common.clone(),
         cwd: cwd.to_path_buf(),
@@ -282,7 +281,7 @@ fn status(cwd: &Path) -> Reply {
         Err(refused) => return refused,
     };
     let mut r = Reading::read(cwd, &common);
-    let repairs = l7r_shared::builder_queue::repairs::open_with(&common, &mut r.texts);
+    let repairs = l7r_queue::builder_queue::repairs::open_with(&common, &mut r.texts);
     // a standing hold first (461 T152), with its age and reason
     let held = hold::status_line(&common, hold::now());
     // 489 T08: the validation switch off, said beside the hold - a deliberate stop, main not moving no stall
@@ -302,7 +301,7 @@ fn status(cwd: &Path) -> Reply {
     // 477 T626: the open detection tasks with their age, after the hold
     let detection = crate::detection::status_line(&common, cwd, hold::now());
     // 477 T744: origin/main unmoved behind develop, a plain report line - no stall, no wake
-    let main = l7r_shared::lane_wake::heartbeat::main_report(&common, hold::now())
+    let main = l7r_lane::lane_wake::heartbeat::main_report(&common, hold::now())
         .map(|l| l + "\n")
         .unwrap_or_default();
     reply(
@@ -335,7 +334,7 @@ struct Reading {
     batches: Vec<log::Batch>,
     subjects: BTreeMap<String, String>,
     // origin/main's tasks read once a feature, shared by the landed reading and the repairs' (470 T97).
-    texts: l7r_shared::speckit::tasks::TextsAt,
+    texts: l7r_records::speckit::tasks::TextsAt,
 }
 
 impl Reading {
@@ -378,7 +377,7 @@ impl Reading {
             .into_iter()
             .filter(|h| !repaired.contains_key(&h.commit))
             .collect();
-        let mut texts = l7r_shared::speckit::tasks::TextsAt::new(cwd, "origin/main");
+        let mut texts = l7r_records::speckit::tasks::TextsAt::new(cwd, "origin/main");
         let on_main = log::landed_given(&held, &mut texts, &hand_ins, &lane);
         let batches = log::batches(&lane);
         Self {
@@ -444,7 +443,7 @@ impl Tips {
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0
             .iter()
-            .filter(|(r, _)| !l7r_shared::task_refs::names(r).is_empty())
+            .filter(|(r, _)| !l7r_lane::task_refs::names(r).is_empty())
             .map(|(_, o)| o.clone())
             .collect()
     }

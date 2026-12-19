@@ -23,8 +23,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::layout;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_shared::layout;
 use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
@@ -109,7 +109,7 @@ pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
     for (_, common) in repos(root) {
         let p = common.join("task-starts.jsonl");
         // a start and its `make task-unstart` read as no start (451 T359)
-        let text = l7r_shared::speckit::marks::live_starts(
+        let text = l7r_records::speckit::marks::live_starts(
             &std::fs::read_to_string(&p).unwrap_or_default(),
         );
         for v in text
@@ -157,7 +157,7 @@ pub fn iso_of(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "seconds since the epoch, after it"
     )]
-    let (y, mo, d, h, mi, sec) = l7r_shared::log::civil(t.max(0.0) as u64);
+    let (y, mo, d, h, mi, sec) = l7r_base::log::civil(t.max(0.0) as u64);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
 }
 

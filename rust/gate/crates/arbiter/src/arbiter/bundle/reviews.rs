@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks::reply;
+use l7r_records::checks::reply;
 use serde_json::{json, Map, Value};
 
 use super::marks::mark_rounds;
@@ -89,7 +89,7 @@ pub fn plan_rounds(d: &Path) -> (Vec<String>, PathBuf) {
                     field(x, "summary", ""),
                     field(x, "why", "")
                 );
-                s.trim_end_matches(l7r_shared::py_text::is_space).to_owned()
+                s.trim_end_matches(l7r_base::py_text::is_space).to_owned()
             })
             .collect();
         if found.is_empty() {
@@ -145,7 +145,7 @@ fn first_prompt(transcript: &Path) -> String {
 
 // The feature a review's dispatch REVIEWS (413-money-tooltip-on-the-record#1@6).
 fn reviewed_feature(prompt: &str) -> String {
-    let p = prompt.trim_start_matches(l7r_shared::py_text::is_space);
+    let p = prompt.trim_start_matches(l7r_base::py_text::is_space);
     REVIEWS
         .captures(p)
         .ok()
@@ -266,7 +266,7 @@ fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail
     let mark = format!("| {check} |");
     // the folder's month files (484 T04), each read as the one file was
     let mut text = String::new();
-    for f in l7r_shared::ledger::folder::files(&root.join(l7r_shared::ledger::folder::DIR)) {
+    for f in l7r_records::ledger::folder::files(&root.join(l7r_records::ledger::folder::DIR)) {
         text.push_str(&read_text(&f)?);
         text.push('\n');
     }
@@ -348,7 +348,7 @@ fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fa
 // The record and its dispositions are the clone's, in its common git directory, where the review wrote them (451 T275): a builder's
 // tree's own directory holds none, and read there the unit's earlier rounds were passed over.
 pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<String>, Fail> {
-    let git_dir = l7r_shared::layout::common_git_dir(root);
+    let git_dir = l7r_base::layout::common_git_dir(root);
     let rec = git_dir
         .join("review-verdicts")
         .join(format!("{subject}.json"));
@@ -436,7 +436,7 @@ pub fn feature_section(
         // the request whole, its parts too where it is split (477 T294)
         let dir = src.parent().unwrap_or(root);
         let text = if name == "request.md" {
-            l7r_shared::speckit::archive::request::full(dir)
+            l7r_records::speckit::archive::request::full(dir)
         } else {
             std::fs::read_to_string(&src).map_err(fail)?
         };

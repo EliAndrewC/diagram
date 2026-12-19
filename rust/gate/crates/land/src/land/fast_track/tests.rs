@@ -23,7 +23,7 @@ type Shape = (
 );
 
 // A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
-fn tiers(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+fn tiers(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = repo(tag);
     put(
         &root,

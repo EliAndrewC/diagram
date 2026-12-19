@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use l7r_guard::shared::tempdir::TempDir;
+use l7r_base::tempdir::TempDir;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

@@ -6,9 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::lane_wake::agent::lives;
-use l7r_shared::lane_wake::take_unread;
-use l7r_shared::tiers::{set, LANE_DISPATCH};
+use l7r_lane::lane_wake::agent::lives;
+use l7r_lane::lane_wake::take_unread;
+use l7r_lane::tiers::{set, LANE_DISPATCH};
 
 use super::{moves_named, repo, run_list, BY};
 use crate::dispatch::builder::{owe, send, CLAIMED};
@@ -36,9 +36,9 @@ fn stub(t: &Path) -> String {
 
 // The test's own started builder's group killed (fix.md, 468 T190: a pid its own spawn returned, above 1).
 fn kill(pid: u32) {
-    l7r_shared::signal::send(
-        l7r_shared::signal::Target::Group(pid),
-        l7r_shared::signal::SIGKILL,
+    l7r_base::signal::send(
+        l7r_base::signal::Target::Group(pid),
+        l7r_base::signal::SIGKILL,
     );
 }
 
@@ -146,7 +146,7 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     let last = log::read(&common).to_vec().pop().unwrap();
     let unclaimed = last.get(CLAIMED).is_none() && last.get("moved").is_none();
     assert!(unclaimed, "{last}");
-    assert_eq!(last[l7r_shared::lane_wake::INFO], true);
+    assert_eq!(last[l7r_lane::lane_wake::INFO], true);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

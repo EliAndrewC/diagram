@@ -8,11 +8,11 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::Event;
-use crate::shared::checks;
-use crate::shared::state::field;
+use l7r_base::state::field;
+use l7r_records::checks;
 
 fn re(pattern: &str) -> Regex {
-    crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The files `hm_checks.subject_of_path` freezes and `hm_record.page_dir_for` re-aims.
@@ -45,7 +45,7 @@ pub(crate) fn mode_for(event: &Event, from: &Path) -> Option<&'static str> {
         return (holding(from)
             || cmd.contains("apply-edits")
             // the gate as `checks::handle` reads it, through the one make detector (feature 451 D1): the arbiter's holds refuse it
-            || (cmd.contains("done") && crate::shared::make::invoked(cmd).iter().any(|t| t == "done")))
+            || (cmd.contains("done") && l7r_base::make::invoked(cmd).iter().any(|t| t == "done")))
         .then_some("pretool-bash");
     }
     let file = field(input, "file_path");

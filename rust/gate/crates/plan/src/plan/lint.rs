@@ -485,11 +485,11 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
                 .collect::<Vec<_>>()
         })
         .collect();
-    let headed: Vec<&str> = l7r_shared::plan_text::HEAD
+    let headed: Vec<&str> = l7r_base::plan_text::HEAD
         .captures_iter(&joined)
         .map_while(Result::ok)
         .filter_map(|c| c.get(2))
-        .flat_map(|t| l7r_shared::plan_text::leading_tasks(t.as_str()))
+        .flat_map(|t| l7r_base::plan_text::leading_tasks(t.as_str()))
         .collect();
     // a task whose procedure replaces the plan review writes no Approach block (485 T03, plan D3; 483 T60)
     let replaced = super::procedure::replacing_in(spec_dir).tasks;
@@ -507,7 +507,7 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
 // earlier label rule found the very same span, since the one label clears both; a span inside a longer one stays, its own label owed.
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
     // the whole request, its parts too where it is split (477 T294)
-    let req = l7r_shared::speckit::archive::request::full_with(spec_dir, super::once::text);
+    let req = l7r_records::speckit::archive::request::full_with(spec_dir, super::once::text);
     let mut out: Vec<Finding> = gm_quotes_missing(section, &req)
         .into_iter()
         .map(|(at, q)| Finding {
@@ -642,7 +642,7 @@ fn block_task(body: &str) -> String {
         .unwrap_or("")
         .trim_start_matches('#')
         .trim();
-    l7r_shared::plan_text::leading_task(title)
+    l7r_base::plan_text::leading_task(title)
         .unwrap_or("")
         .to_owned()
 }
@@ -739,8 +739,8 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
 // `plan.md:<line>`, or a rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the
 // parts' list - never the line it has in the whole plan read with its parts inlined.
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
-    let read = |rel: &str| l7r_shared::held::read(&spec_dir.join(rel));
-    match l7r_shared::speckit::archive::plan_parts::place_with(&read, at) {
+    let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
+    match l7r_records::speckit::archive::plan_parts::place_with(&read, at) {
         Some((file, line)) => format!("{file}:{line}"),
         None => format!("plan.md:{}", line_at(plan, at)),
     }

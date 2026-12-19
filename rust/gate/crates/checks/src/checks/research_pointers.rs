@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use fancy_regex::{Captures, Regex};
-use l7r_shared::layout::WORKTREES;
+use l7r_base::layout::WORKTREES;
 use serde_json::Value;
 
 use super::{git_text, py_lines, Outcome};
@@ -63,14 +63,14 @@ const FIXTURES: [&str; 22] = [
     "rust/gate/crates/trials/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository (feature 449 T88)
     "rust/guard/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
     "rust/guard/src/guards/record_edit_hooks/",
-    "rust/guard/shared/src/checks/", // the check state's tests name fixture records
+    "rust/guard/shared/records/src/checks/", // the check state's tests name fixture records
     // the pages tree filing's tests commit a fixture page in a scratch repository (feature 477 T88)
     "rust/gate/crates/land/src/land/file_staged/tests/pages.rs",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_shared::regex::build(text).unwrap()
+    l7r_base::regex::build(text).unwrap()
 }
 
 // The forms every line is asked about.

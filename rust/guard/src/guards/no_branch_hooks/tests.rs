@@ -4,10 +4,10 @@ use serde_json::json;
 
 use super::decide;
 use crate::protocol::{Answer, Event};
-use crate::shared::session::Session;
+use l7r_base::session::Session;
 
 fn run(cmd: &str) -> Vec<Answer> {
-    crate::shared::log::quiet();
+    l7r_base::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_input": {"command": cmd}}),
@@ -161,8 +161,8 @@ fn the_checkout_route_does_not_repeat_the_opening() {
 
 // A repository whose `staging` stands at `b`, with `a` its parent, `c` a sibling of `b` on `a`, and `d` a child of `b`: the
 // incident's shape (464 T35), where a commit made on the old tip was swapped over a hand-in's.
-fn lane() -> (crate::shared::tempdir::TempDir, String, [String; 4]) {
-    let dir = crate::shared::tempdir::TempDir::new("no-branch-descent");
+fn lane() -> (l7r_base::tempdir::TempDir, String, [String; 4]) {
+    let dir = l7r_base::tempdir::TempDir::new("no-branch-descent");
     let repo = dir.path().to_string_lossy().into_owned();
     let git = |args: &[&str]| {
         let out = std::process::Command::new("git")
@@ -252,7 +252,7 @@ fn a_new_value_the_guard_cannot_read_is_refused_and_the_rewind_escape_needs_a_re
 fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
     let (dir, repo, [_, _, c, _]) = lane();
     // a home with no clone in it: `~/clone` is read there (464 T54), and no repository stands at it
-    crate::shared::env::set("HOME", dir.path().join("home"));
+    l7r_base::env::set("HOME", dir.path().join("home"));
     for cmd in [
         format!(
             "NO_BRANCH_OK=\"a hand repair\" git -C \"$CLONE\" update-ref refs/heads/staging {c}"
@@ -270,7 +270,7 @@ fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
         "NO_BRANCH_OK=\"a hand repair\" git -C \"{repo}\" update-ref refs/heads/staging {c}"
     ));
     assert!(refused(&named, "does not descend from"), "{named:?}");
-    crate::shared::env::unset("HOME");
+    l7r_base::env::unset("HOME");
 }
 
 // Review f27 of batch lane-21: a `-d` of a ref with a tip drops the whole tip, so it is refused unless the rewind escape names it.
@@ -378,7 +378,7 @@ fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
     let (_dir, repo, [_, _, c, _]) = lane();
     let path = std::path::Path::new(&repo);
     let name = path.file_name().unwrap().to_string_lossy().into_owned();
-    crate::shared::env::set("HOME", path.parent().unwrap());
+    l7r_base::env::set("HOME", path.parent().unwrap());
     for cmd in [
         format!("cd ~/{name} && git update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
         format!("cd ~ && git -C {name} update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
@@ -398,7 +398,7 @@ fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
         let got = run(&cmd);
         assert!(refused(&got, "cannot read a repository at"), "{cmd}: {got:?}");
     }
-    crate::shared::env::unset("HOME");
+    l7r_base::env::unset("HOME");
 }
 
 // 464 T70: the hook reads the tip before the command runs, and a hand-in can move it between (2026-11-29 ~22:30Z, 464 T61's
@@ -542,7 +542,7 @@ fn an_update_ref_from_an_input_the_guard_cannot_read_is_refused() {
         let got = run(&cmd);
         assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
     }
-    let bare = crate::shared::tempdir::TempDir::new("no-branch-bare");
+    let bare = l7r_base::tempdir::TempDir::new("no-branch-bare");
     let empty = bare.path().to_string_lossy().into_owned();
     let init = std::process::Command::new("git")
         .args(["init", "-q", &empty])
@@ -633,7 +633,7 @@ fn every_refusal_spells_its_escape_whole() {
         format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin <<< \"update refs/heads/staging {a}\""),
         format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref refs/heads/staging {b}"),
     ];
-    crate::shared::env::set("HOME", dir.path().join("home"));
+    l7r_base::env::set("HOME", dir.path().join("home"));
     shapes.push(format!(
         "NO_BRANCH_OK=\"a hand repair\" git -C \"$CLONE\" update-ref refs/heads/staging {c}"
     ));
@@ -643,13 +643,13 @@ fn every_refusal_spells_its_escape_whole() {
             matches!(got.as_slice(), [Answer::Refuse(t)] if !t.contains("NO_BRANCH_OK=\"<why>\"") && !t.contains("its swap"))
         );
     }
-    crate::shared::env::unset("HOME");
+    l7r_base::env::unset("HOME");
     let unread = run(&shapes[4]);
     let whole = format!("NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/staging <commit id> {tip}");
     assert!(refused(&unread, &whole), "{unread:?}");
-    crate::shared::env::set("HOME", dir.path().join("home"));
+    l7r_base::env::set("HOME", dir.path().join("home"));
     let norepo = run(&shapes[8]);
-    crate::shared::env::unset("HOME");
+    l7r_base::env::unset("HOME");
     let whole = "NO_BRANCH_OK=\"<why, two words or more>\" git -C /the/clone update-ref refs/heads/staging <new> <old>";
     assert!(refused(&norepo, whole), "{norepo:?}");
 }

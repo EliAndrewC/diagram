@@ -93,7 +93,7 @@ pub fn diff_lines(root: &Path, shas: &[&str]) -> Result<u64, Raised> {
     Ok(total)
 }
 
-// Every `*.json` under the run records' `run-log/` (`l7r_shared::records`), a symlinked directory not walked (`rglob`).
+// Every `*.json` under the run records' `run-log/` (`l7r_records::records`), a symlinked directory not walked (`rglob`).
 fn json_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for name in super::super::events::names(dir) {
         let p = dir.join(&name);
@@ -120,7 +120,7 @@ fn runs(
 ) -> Result<Vec<(String, Value)>, Raised> {
     let mut files = Vec::new();
     json_files(
-        &l7r_shared::records::log_dir(root, l7r_shared::records::RUN),
+        &l7r_records::records::log_dir(root, l7r_records::records::RUN),
         &mut files,
     );
     let mut out = Vec::new();
@@ -208,7 +208,7 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
             .find_map(|p| p.captures(line).ok().flatten());
         if let Some(c) = hit {
             out.add(
-                &c[1].trim_matches(l7r_shared::py_text::is_space).to_owned(),
+                &c[1].trim_matches(l7r_base::py_text::is_space).to_owned(),
                 1.0,
             );
         }
@@ -244,9 +244,9 @@ pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usiz
 pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
     super::super::events::text_if_file(&d.join("tasks.md"))?;
     // the open tasks read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_shared::speckit::tasks::joined(
-        &l7r_shared::speckit::archive::tasks_parts::full(d),
-        &l7r_shared::speckit::tasks::done_text(d)?,
+    let text = l7r_records::speckit::tasks::joined(
+        &l7r_records::speckit::archive::tasks_parts::full(d),
+        &l7r_records::speckit::tasks::done_text(d)?,
     );
     Ok((
         DONE.find_iter(&text).map_while(Result::ok).count(),
@@ -264,14 +264,15 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     )?;
-    let common = l7r_shared::py_text::strip(&common);
+    let common = l7r_base::py_text::strip(&common);
     let mut out: Vec<(String, f64)> = Vec::new();
     if common.is_empty() {
         return Ok(out);
     }
     let path = Path::new(common).join("task-starts.jsonl");
     // a start and its `make task-unstart` read as no start (451 T359)
-    let text = l7r_shared::speckit::marks::live_starts(&super::super::events::text_if_file(&path)?);
+    let text =
+        l7r_records::speckit::marks::live_starts(&super::super::events::text_if_file(&path)?);
     for raw in py_lines(&text) {
         let Ok(row) = serde_json::from_str::<Value>(raw) else {
             continue;

@@ -4,10 +4,10 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::{write_executable, Reply};
-use l7r_shared::builder_queue::repairs;
-use l7r_shared::tempdir::TempDir;
+use l7r_queue::builder_queue::repairs;
 
 use super::phases::{named, steps};
 use super::{
@@ -493,7 +493,7 @@ fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, Strin
         std::process::id().to_string(),
     )
     .unwrap();
-    assert!(l7r_shared::tool::flock(&lock, "-x"));
+    assert!(l7r_base::tool::flock(&lock, "-x"));
     (dir, root, tree, base, lock)
 }
 
@@ -554,7 +554,7 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     let (_dir, root, tree, base) = awaiting("fixup-closes");
     put(&tree, REACH, "fn reach() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let at = l7r_shared::builder_pool::hand_in_base(Some("origin"));
+    let at = l7r_base::builder_pool::hand_in_base(Some("origin"));
     for (msg, claim) in [
         (
             "lane-125 fix-up r1: lint; closes 472 T36's warning",
