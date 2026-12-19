@@ -109,12 +109,17 @@ order (2026-12-12)").
    should achieve 2-3 conversions in a row where afterward there were no obvious problems or improvements afterwards" (~04:45Z,
    the trials' words); the session aims for three, its choice within his two or three. A trial's cost is read against its
    decision's own size, with no fixed bar: "some process decision conversions might be inherently more work" (the same). The
-   trials end at that run or at the tenth, and the rollout then waits for the GM: "I still want you to stop and wait for my
-   go-ahead before running, like, a big rollout" (the GM, 2026-12-18, `request.md`, "2026-12-18: the conversion trials go first,
-   and the rollout waits for his go"). Between trials the session does not stop for him: "if you do see improvements, then go
-   ahead and make the improvements and then do trial four and so on" (the same), his later word than the stop he asked for after
-   the first (485 T138, now 490 T01). Trials 1 to 5 are 490's tasks and those from 6 on are filed in 495 (US6); this scenario and
-   FR-008 hold them all, whichever feature files them.
+   trials end at that run or at the tenth; the session then presents their numbers to the GM, "in terms of, like, what it spent
+   its time and tokens on and turns, and then I'll decide whether to proceed" (the GM, 2026-12-18, request.md, "2026-12-18: the
+   conversion trials go first, and the rollout waits for his go"), and he looks at them before he gives or withholds the rollout's
+   go-ahead: "I will look at the final thing before giving the go-ahead" (the same). The rollout waits for that: "I still want you
+   to stop and wait for my go-ahead before running, like, a big rollout" (the same). Between trials the session may report but
+   does not stop for him: "if you do see improvements, then go ahead and make the improvements and then do trial four and so on"
+   (the same), his later word than the stop he asked for after the first (485 T138, now 490 T01). While the trials run, a
+   conversion trial has the highest priority for a builder: "I want you to prioritize the trial", since "if you give them the
+   highest priority, then that will make sure that the trial can proceed without really significantly impacting our other work"
+   (the GM, 2026-12-18, the same section); how is the plan's. Trials 1 to 5 are 490's tasks and those from 6 on are filed in 495
+   (US6); this scenario and FR-008 hold them all, whichever feature files them.
 
 ### User Story 3 - The kinds named, and how they relate to the categories a task carries (Priority: P2)
 
@@ -205,8 +210,10 @@ the move or the cap.
 - **FR-008**: Conversions run one at a time until the process is nailed down, as the GM judges: at most ten trials, with fixes
   between, ending at a run of successful ones - the GM's two or three in a row, the session aiming for three (its choice) - each
   leaving "no obvious problems or improvements afterwards"; a trial's cost is read against its decision's own size, with no fixed
-  bar; the rollout waits for the GM's go-ahead. This holds every trial, 490's 1 to 5 and those from 6 on, which 495 files (495
-  FR-004) (US2 scenario 5).
+  bar. When the trials end, at that run or at the tenth, the session presents their numbers to the GM - what their time, turns and
+  tokens were spent on - and he looks at them before giving or withholding the rollout's go-ahead, which the rollout waits for.
+  While the trials run, a conversion trial has the highest priority for a builder. This holds every trial, 490's 1 to 5 and those
+  from 6 on, which 495 files (495 FR-004) (US2 scenario 5).
 - **FR-009**: The verdict-apply kind has its procedure under FR-001; a conversion's format fix round is applied under it by the
   `verdict-apply` agent the close-out dispatches, and no verdict-apply task is filed (485 T132; US4).
 - **FR-010**: The conversion's close-out sequence runs as a script in place of the close-out-cycle agent; the `process-format`
@@ -230,13 +237,14 @@ the move or the cap.
 - **SC-006** (FR-005, FR-008, FR-010): each conversion trial after the format review's changes, at most ten counting those filed
   in 495, is measured for its time, turns and token spend as the first five were (the GM: "do 5 more process conversions with the
   new system and measure its token spend", 2026-12-16 ~05:20Z, 485's request.md; the five "extended to 10", the trials' words),
-  its figures set beside its decision's size; the trials end as FR-008 says, and no conversion past them runs before the GM's
-  go-ahead; no target is set.
+  its figures set beside its decision's size; when the trials end as FR-008 says, the figures, with what the time, turns and
+  tokens were spent on, are presented to the GM, and no conversion past the trials runs before his go-ahead; no target is set.
 
 ## Review history
 
 - 2026-12-16, round 1: CHANGES REQUIRED, 3 items (FR-008 keeps GM's limits; verdict-apply runs as agent, untasked; open count 65, measured), applied.
 - 2026-12-16, round 2: FAITHFUL.
+- 2026-12-19, round 1 (of the amendment): CHANGES REQUIRED, 2 items (trials' numbers presented to GM; trials' highest builder priority), applied.
 
 ## Assumptions
 
