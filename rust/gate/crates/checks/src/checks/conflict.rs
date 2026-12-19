@@ -52,6 +52,7 @@ fn declared(path: &Path) -> Option<String> {
     text.lines().take(HEAD_LINES).find_map(exemption_reason)
 }
 
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
 fn list(root: &str) -> Outcome {
     let top = Path::new(root);
     let mut taken: Vec<(String, String)> = tracked(top)
@@ -81,6 +82,7 @@ fn list(root: &str) -> Outcome {
     Outcome::out(out)
 }
 
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
 fn tracked_check(root: &str) -> Outcome {
     let top = Path::new(root);
     let files = tracked(top);
@@ -234,6 +236,7 @@ fn command_shapes() -> Vec<&'static str> {
     bad
 }
 
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
 fn selftest() -> Outcome {
     let all = cases();
     let mut bad = wrong_cases(&all);

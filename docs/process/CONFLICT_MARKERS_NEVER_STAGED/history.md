@@ -1,15 +1,85 @@
-# CONFLICT_MARKERS_NEVER_STAGED: history
+## The merge state or the file's content (2026-09-13, 241 T01, 241 T02)
 
-Append-only: one dated entry a change.
+- **Weighed**: refusing `git add -A` while a merge is open, the proposal the GM first approved, against refusing a file that holds
+  a conflict's markers; from two conflicted merges committed on 2026-09-12 and 2026-09-13 (241 research.md, R1).
+- **Taken**: the content, as `conflict_refused`, a departure the GM approved as built (241 spec.md, D1; his words in
+  241 request.md).
+- **Rejected**: the merge state: it refuses the end of every resolved merge, `git add -A` with `MERGE_HEAD` present, and misses a
+  marker that came by `git am`, a patch script or a typo (241 research.md, R2).
+- **Rejected**: a fenced block passed as an example: 7 of the second incident's 23 files were Markdown or HTML (241 research.md, R4).
+- **Rejected**: staging the resolved files in the refused command's place: the guard cannot tell which they are (241 spec.md, D3).
+- **Reopens**: an unresolved merge committed in a form the content does not show.
 
-## 2026-12-07
+## The guard's own reading of a command's paths, or git's (2026-09-13, 241 T02)
 
-Made by feature 481 T13 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/07-guard-table.md` at 9446630e5e, its relative links rewritten for this directory: the row opening "**a merge is never committed with its markers in it** (GM 20" (line 6). Cited by `rust/guard/shared/src/guards/conflict_marker_hooks.rs`.
+- **Weighed**: the guard reading `-A`, `.` and named paths itself, against asking git's dry run with the command's own arguments.
+- **Rejected**: its own reading: it passed the second incident's command, `CL=<tree>; git -C $CL add -A`, and would have refused
+  `git add .` in a clean subdirectory (241 research.md, R4).
+- **Taken**: git's answer, `asked_of_git`.
+- **Reopens**: a form of `git add` whose dry run does not say what it stages.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## A conflict that leaves no markers (2026-09-13, 241)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 32 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-32: cited.
+- **Weighed**: accepting that a binary or a delete/modify conflict is unseen, against two ways to see it (241 spec.md, D5).
+- **Rejected**: refusing while any path is unmerged: a correctly resolved file is unmerged until the add registers it.
+- **Rejected**: a notice, not a refusal, naming such a path from `git ls-files -u`: more than the GM asked, so put to him and not
+  built.
+- **Taken**: the limit accepted; the GM approved the build on being told it (241 spec.md, D1).
+- **Reopens**: a binary or delete/modify conflict committed unresolved.
 
-| guard | what it does | escape |
-|---|---|---|
-| `conflict_marker_hooks.rs` | a `git add` or commit that would stage conflict markers | `CONFLICT_MARKERS_OK` |
+## Where a file says it must show a conflict (2026-09-13, 241 T01)
+
+- **Weighed**: the token anywhere in a file's first `HEAD_LINES` lines, against the token opening its line with a real reason.
+- **Rejected**: anywhere: the first listing of exempt files named the detector itself, whose header only described the token
+  (241 research.md, R4).
+- **Taken**: the declaration as `file_declares` holds it, its place in the file that of `FILE_SIZE_OK` (241 spec.md, FR-004).
+- **Reopens**: a file that declares it and is committed with a real conflict.
+
+## The check behind the guard: the static checks alone, or the push too (2026-09-13, 241 T03)
+
+- **Weighed**: a scan of every tracked file at the static checks alone, against one at the push as well.
+- **Taken**: both, as `tracked_scanned`; of the second incident's 23 files 15 were manifests, notes and research pages, which run
+  no gate (241 research.md, R5).
+- **Reopens**: every landing running the static checks, when the push's scan repeats them.
+
+## Which spellings of git the guard reads (2026-11-26, 451 T295)
+
+- **Weighed**: `git` by its bare name, against one reader of a program's name shared with the guards that read trees.
+- **Taken**: the shared reader, so git by its path or behind a backslash is read by `asked_of_git` (commit fad80877be).
+- **Reopens**: 490 T94, the five forms found passing since.
+
+## The commands that commit for a builder (2026-11-26 and -27, 451 T394, 461 T07)
+
+- **Weighed**: in no source found. 451 T394's plan lists a conflict's markers among what `make builder-done` refuses, and 461's
+  plan does so for the hand-in; neither gives another option.
+- **Taken**: both ask the guard's own detector, `tool_commits`.
+- **Reopens**: another command that commits a session's files without asking it.
+
+## Git asked while another process holds the index (2026-11-27, 451 T446)
+
+- **Weighed**: git asked in the tree itself, against git asked on a private copy of its index.
+- **Rejected**: in the tree: `git add --dry-run` exits 128 with the lock held, so the guard read an empty add and passed the
+  conflict (451 T446's plan).
+- **Taken**: the private copy, in `asked_of_git` (commit 4bcfca99fa).
+- **Reopens**: the copy costing a call more time than the lock did harm.
+
+## A conflict half removed, and the index a commit takes (2026-12-15, 477 T578)
+
+- **Weighed**: all three markers in order and the files on disk alone, as from 2026-09-13, against any two in order and a commit's
+  staged copies as well; from 1ca33c1dc9, a merge's commit of a plan with two openers, a middle and no closer.
+- **Rejected**: all three: neither the add, the commit nor the push could see that file (477 T578's plan).
+- **Taken**: any two in order in `conflict_refused`, and the staged copies in `asked_of_git` (commits c313ee0f7f and 1f050df5ec). A
+  `git commit -i` was left out, beyond the task's three cases, and filed: 493 T21.
+- **Reopens**: a tracked file rightly holding two markers in order at column 0 and no declaration.
+
+## What the guard's refusals are of (2026-12-19, 490 T92)
+
+- **Weighed**: the guard changed in the decision's rewrite, for what its log and a trial of it showed, against the rules written
+  as the code stands and each fault filed.
+- **Rejected**: the change here: a rewrite of the text changes no guard's behavior.
+- **Taken**: the faults filed: 490 T93, the refusal of a command that resolves a file and then adds it, and 490 T94, the forms of
+  `git add` that pass.
+- **Reopens**: 490 T93's fix or 490 T94's.
+- **Measurements**:
+  - `results/2026-12-19T05-28-13Z/` - 193 refusals and one escape from 2026-11-18 to 2026-12-19, 188 of them of a command that wrote a file
+    before its last `git add` or `git commit`, and 4 refusals over the last 50 landed tasks; nine forms of the command tried.

@@ -378,6 +378,7 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
     if paths.is_empty() {
         return Some(format!("builder-done: refused - nothing to commit in {at}: the builder's work is not there (committed already, or in another tree); make builder-tree-release T={} F={} frees the tree\n", a.tasks.join(","), a.feature));
     }
+    // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits
     let marked =
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
     if let Some((_, path)) = paths.iter().find(|(_, path)| marked(path)) {

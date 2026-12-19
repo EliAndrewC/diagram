@@ -7,6 +7,7 @@ fn owned(args: &[&str]) -> Vec<String> {
     args.iter().map(|s| (*s).to_owned()).collect()
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned`.
 #[test]
 fn every_content_case_and_command_shape_holds() {
     assert_eq!(cases().len(), 12);
@@ -25,6 +26,7 @@ fn triple() -> String {
     )
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned`.
 #[test]
 fn a_tracked_conflict_is_named_and_a_clean_tree_counted() {
     let dir = repo("tracked");
@@ -46,6 +48,7 @@ fn a_tracked_conflict_is_named_and_a_clean_tree_counted() {
     );
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.file_declares`.
 #[test]
 fn the_list_names_each_declaring_file() {
     let dir = repo("list");

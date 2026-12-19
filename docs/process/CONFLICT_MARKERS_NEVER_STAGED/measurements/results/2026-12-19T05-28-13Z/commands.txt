@@ -1,0 +1,7 @@
+A=~/.claude/guard-log/archive    # 2026-11-18 to 2026-12-17, all 30 archives; each read ended 0
+for f in $A/*.tar.gz; do tar -xzOf "$f" | jq -c 'select(.guard=="conflict-marker")' || echo "FAILED $f" >&2; done
+find $HOME/.claude/guard-log -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -c 'select(.guard=="conflict-marker")' || echo "FAILED live" >&2
+python3 -I class.py fire.jsonl    # fire.jsonl: the output of the two reads above, 194 lines, not kept (it holds whole commands)
+git log main --format='%cI %s' | grep -E "^\S+ [0-9]{3} T[0-9]+:" | sed -n '1p;50p'    # 2026-12-18T13:49:28-05:00 to 2026-12-18T20:26:22-05:00
+bash probe.sh <a scratch repository, its one tracked file conflicted> <a scratch log directory>
+scripts/gates/l7r-gate.sh check conflict --list .

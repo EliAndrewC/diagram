@@ -66,6 +66,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
 #[test]
 fn only_the_triple_in_order_at_column_zero_is_a_conflict() {
     let t = triple();
@@ -83,6 +84,7 @@ fn only_the_triple_in_order_at_column_zero_is_a_conflict() {
     assert!(!has_conflict(&indented) && !has_conflict(&format!("{close} x\n{mid}\n{open} y\n")));
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.file_declares`.
 #[test]
 fn a_file_exempts_itself_only_with_a_real_declaration_near_its_top() {
     let t = triple();
@@ -106,6 +108,7 @@ fn a_file_exempts_itself_only_with_a_real_declaration_near_its_top() {
     assert!(!declares_exemption("nothing here"));
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn a_commands_assignments_expand_into_its_paths() {
     let vars = assignments("CL=/x; D=\"/y\" git add ; CL=/z");
@@ -119,6 +122,8 @@ fn a_commands_assignments_expand_into_its_paths() {
     assert_eq!(expand("$CL/a ${D}/b $E", &vars), "/z/a /y/b $E");
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn git_is_asked_what_would_be_staged() {
     let at = repo("add");
@@ -142,6 +147,8 @@ fn git_is_asked_what_would_be_staged() {
     assert!(refused(&got, "a.md") && refused(&got, "b.md"));
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn a_commit_is_judged_by_what_it_carries() {
     let at = repo("commit");
@@ -155,6 +162,7 @@ fn a_commit_is_judged_by_what_it_carries() {
     assert!(run("git commit -m wip -- sub/ok.md", &at).is_empty());
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn only_a_real_add_or_commit_is_read() {
     let at = repo("shapes");
@@ -182,6 +190,7 @@ fn only_a_real_add_or_commit_is_read() {
     .is_empty());
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
 #[test]
 fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     let at = repo("esc");
@@ -206,6 +215,7 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
 
 // 451 T446: what an add or a commit stages is read on a private index - with another's `index.lock` standing, the dry run no longer
 // dies and leaves a conflicted file unseen, and with a stale entry the tree's index is left as it was.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
     let r = repo("locked");
@@ -224,6 +234,7 @@ fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
 
 // 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
 // and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
 #[test]
 fn a_half_removed_conflict_is_still_one() {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
@@ -238,6 +249,7 @@ fn a_half_removed_conflict_is_still_one() {
 
 // 477 T578: a commit is judged by what its index holds - a conflict staged and then mended in the work tree alone still refuses,
 // and a merge's `git commit --no-edit` over a half-resolved file staged by hand is refused.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn a_commit_reads_the_index() {
     let r = repo("index");
@@ -257,6 +269,8 @@ fn a_commit_reads_the_index() {
     assert!(refused(&run("git commit -am x", at), "a.md"));
 }
 
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn a_merges_commit_over_a_half_resolved_file_is_refused() {
     let r = repo("merge");
@@ -292,6 +306,7 @@ fn a_merges_commit_over_a_half_resolved_file_is_refused() {
 
 // 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named
 // `x` as a pathspec, so the commit's index went unread.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn a_clusters_message_is_not_a_path() {
     let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();

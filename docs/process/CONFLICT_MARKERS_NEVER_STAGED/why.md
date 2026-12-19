@@ -1,0 +1,41 @@
+Twice in two days a conflicted merge was committed with its markers still in it, the second time across 23 files. The harm was
+the commit, not the staging: history here is never rewritten, so a marker that lands stays, and that merge was redone from its
+base, about an hour's work. `git add -A` says nothing of what it swept up, so a guard reads the files before git takes them.
+
+- **`conflict_refused`: the content is the harm.** A marker is refused however it arrived - a merge, a patch, a typo - and
+  the end of a resolved merge, `git add -A` with the merge still open, passes.
+  - Two markers of the three are enough because a hand resolution that deletes only the closer leaves the other two. One alone
+    passes: seven `=` underline a Markdown heading, and prose about merges names the others. Out of order they pass too, as
+    git never writes them so.
+  - Column 0 tells a conflict from prose, because git writes each marker at the start of a line wherever the conflict falls,
+    inside a fenced block as well. So an indented or inline example passes and a fenced one at column 0 is refused.
+  - It does not see a conflict that leaves no markers, a binary file's or a file deleted on one side: an accepted limit. The
+    tracked scan sees none either.
+  - It reads the files before the command runs, so a command that resolves a file and then adds it is refused with the
+    resolution not run. No source gives a reason for that line; 188 of the 193 refusals logged from 2026-11-18 to 2026-12-19
+    were of a command that wrote a file first. It is filed to be weighed.
+- **`asked_of_git`: git alone knows what its arguments mean.** `-A`, `.`, `-u`, a directory and a glob are answered by
+  `git add --dry-run`, so `git add .` in a clean directory passes while a conflict stands elsewhere. The command's `cd`, `-C`
+  and assignments are followed so that git is asked where the command would run it.
+  - A commit takes the index, so its staged copies are read beside the files on disk: a file staged with its markers and then
+    mended on disk alone is refused. Under `-a`, or with paths named, the copy on disk is what lands, and that one is read.
+    `git commit -i <paths>` commits the other staged files too and is not read so: a gap, filed to be closed.
+  - Git is asked on a private copy of the index, so another process holding the index lock hides no conflict.
+  - A file that is not text, or is gone, is skipped, and so is a command git cannot answer.
+  - It reads a command's `git add` and `git commit` alone. `git stage`, a git call on a later line than another, one with an
+    option other than `-C` or `-c` before its verb, one in a subshell and one a shell runs from its string all pass: gaps,
+    filed to be closed.
+- **`tool_commits`: a commit made inside a program is no tool call**, so the guard never reads it. Builders' work reaches
+  history that way, so both commands ask the detector themselves. They take no escape; a file that must show a conflict
+  declares it.
+- **`tracked_scanned`: the guard can be escaped, and a marker can come by a commit no hook saw.** It runs at the push as
+  well as in `make static` because what lands a marker is a merge, whose files may be notes and records alone, and such a
+  landing runs no static checks. Each place runs the detector's self-test too, so a detector that has stopped firing fails
+  there. It has no escape but `file_declares`.
+- **`file_declares`: the exemption is argued in the file and can be listed.** It must open its line with a real reason, not
+  the `<reason>` a document writes as a placeholder, so a file that only mentions the token is still checked. The whole file
+  is then unseen by every check here, a real conflict in it included, which is why `make audit` lists each one. The first 40
+  lines are the place `FILE_SIZE_OK` is read in, taken for likeness and not measured.
+- **The escape** is for the one command that must stage a file with its markers in: a fixture that holds them, or a scratch
+  repository. A file that will keep its markers takes the declaration instead, since the tracked scan takes no command's
+  escape. The two-word, eight-character floor is `GUARD_ESCAPE_STATES_REASON`'s.

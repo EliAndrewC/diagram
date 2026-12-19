@@ -30,6 +30,7 @@ pub(super) fn committed(
         &hand.tree,
         &["diff", "--cached", "--name-only", "HEAD"],
     )?);
+    // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits
     let marked = |path: &&String| {
         std::fs::read_to_string(hand.tree.join(path)).is_ok_and(|t| has_conflict(&t))
     };

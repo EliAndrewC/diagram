@@ -1,0 +1,10 @@
+exit	command
+2	git\ add\ -A
+0	$'git status\ngit add -A'
+2	$'echo hi\ngit add -A'
+2	printf\ ok\ \>\ a.md\ \&\&\ git\ add\ a.md
+0	git\ stage\ a.md
+0	\(git\ add\ -A\)
+0	git\ --no-pager\ add\ -A
+0	bash\ -c\ \'git\ add\ -A\'
+0	git\ add\ -A\ CONFLICT_MARKERS_OK=\"a\ real\ fixture\"

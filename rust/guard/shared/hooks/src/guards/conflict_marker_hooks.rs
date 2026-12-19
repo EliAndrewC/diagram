@@ -1,4 +1,4 @@
-// PROCESS: `CONFLICT_MARKERS_NEVER_STAGED`
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
 //
 // `conflict-marker-hooks` (feature 241; ported from the shell of the same name, feature 449 T023): A `git add` OR `git commit` THAT WOULD
 // STAGE AN UNRESOLVED MERGE CONFLICT IS REFUSED. Twice in one day a conflicted merge was committed with its markers in it (the GM,
@@ -37,8 +37,10 @@ pub const GUARD: Guard = Guard {
 };
 
 // The file-level exemption's marker.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
 pub const EXEMPT: &str = "CONFLICT_MARKERS_OK:";
 // How far down a file the exemption may stand.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
 pub const HEAD_LINES: usize = 40;
 
 static ASSIGNMENT: LazyLock<Regex> = LazyLock::new(|| {
@@ -52,6 +54,7 @@ pub(crate) fn declares_exemption(line: &str) -> bool {
 }
 
 // The reason a real file-level exemption states, or None.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
 #[must_use]
 pub fn exemption_reason(line: &str) -> Option<String> {
     let start = line.trim_start_matches(|c: char| c.is_whitespace() || "#*:/;-".contains(c));
@@ -62,6 +65,7 @@ pub fn exemption_reason(line: &str) -> Option<String> {
 // Two of the triple's three markers, in their order, at column 0, unless the file claims its exemption: the whole triple, or
 // what a hand resolution left of it - an opener and the middle with the closer deleted (1ca33c1dc9's plan.md, 477 T578), an
 // opener and a closer, or the middle and a closer. A lone marker is prose, and a lone middle a Markdown underline.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
 #[must_use]
 pub fn has_conflict(text: &str) -> bool {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
@@ -201,6 +205,7 @@ fn committed(repo: &str, args: &[String]) -> Vec<String> {
 }
 
 // The files a `git add` or `git commit` in this command would stage, asked of git.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 #[must_use]
 pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
@@ -214,6 +219,7 @@ pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
 
 // The files a `git commit` in this command would commit whose STAGED copy carries a conflict (477 T578): the index is what a commit
 // takes, so a file mended in the work tree alone, or a merge's commit over a file staged half-resolved, is read as it is staged.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 #[must_use]
 pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
@@ -243,6 +249,7 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
 }
 
 // Each `git <sub> <args>` of a command with the repository it runs in: `cd`, `-C` and the command's own assignments followed.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 fn each_git(cmd: &str, base: &str, mut found: impl FnMut(&str, &str, &[String])) {
     let vars = assignments(cmd);
     let mut here = base.to_owned();

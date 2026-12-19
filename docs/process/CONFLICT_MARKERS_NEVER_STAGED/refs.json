@@ -1,0 +1,309 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/committed.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_done.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/checks/src/checks/conflict.rs",
+    "rust/gate/crates/checks/src/checks/conflict/tests.rs",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land/src/land/hand_in/committed.rs",
+    "rust/gate/crates/task/src/builder_done.rs",
+    "rust/gate/crates/task/src/builder_done/tests.rs",
+    "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+    "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
+    "scripts/gates/static-run.sh",
+    "specs/477-lane-builder-followups/archive/plan-done/409-T578-T578.md",
+    "specs/477-lane-builder-followups/plan-review.json",
+    "specs/490-task-procedures-by-kind-2/queue.txt",
+    "specs/490-task-procedures-by-kind-2/tasks.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/CLAUDE.md",
+      "name": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "241 T01"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "241 T02"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "241 T03"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "451 T394"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "451 T446"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "461 T07"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "477 T578"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "490 T92"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "490 T93"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "490 T94"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "493 T21"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/conflict.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/conflict/tests.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/cohort/src/push.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/land/src/land/hand_in/committed.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/agents.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/at_base.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/branch.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/build_on.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/delta.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/ejected.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/found.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/gone.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/layout.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/marks.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/repair_held.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/repairs.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/subset.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/unread.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests/whole.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "scripts/gates/static-run.sh"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/measurements/results/2026-12-19T05-28-13Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict/tests.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/conflict/tests.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/committed.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_done.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_done/tests.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    }
+  ]
+}

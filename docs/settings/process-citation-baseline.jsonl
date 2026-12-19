@@ -374,7 +374,6 @@
 {"file":"rust/guard/shared/src/context.rs","name":"PREAMBLE_ROWS","kind":"rust","init":"16"}
 {"file":"rust/guard/shared/src/escape.rs","name":"REASON_WORDS","kind":"rust","init":"2"}
 {"file":"rust/guard/shared/src/escape.rs","name":"REASON_CHARS","kind":"rust","init":"8"}
-{"file":"rust/guard/shared/src/guards/conflict_marker_hooks.rs","name":"HEAD_LINES","kind":"rust","init":"40"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/dispatches.rs","name":"WINDOW_S","kind":"rust","init":"300.0"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/dispatches.rs","name":"TAIL","kind":"rust","init":"64 * 1024"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/fields.rs","name":"REPLY_WAIT","kind":"rust","init":"Duration::from_millis(1000)"}

@@ -1,0 +1,6 @@
+source	case	all	last 50 landed tasks
+guard-log	blocked/staged-conflict	193	4
+guard-log	escaped/conflict-markers-ok	1	0
+guard-log	blocked, the command writes a file before its last git add or commit	188	-
+guard-log	blocked, no such write found	5	-
+check conflict --list	files that declare a conflict	0	-
