@@ -257,6 +257,7 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LANE_HOLD_RELEASED/decision.md",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
