@@ -81,11 +81,8 @@ fn act(l: &Lane, was: &Batch, fresh: &mut Option<Batch>, a: Do) -> Result<bool, 
     match a {
         Do::Adopt => orphan::adopt(l, b, std::process::id()),
         Do::Settle => {
-            let wrote = late::settle(l, b)?;
-            if wrote {
-                *fresh = late::reread(l, &was.id);
-            }
-            Ok(!wrote || fresh.is_some())
+            *fresh = late::fresh(l, b)?;
+            Ok(fresh.is_some())
         }
         Do::Reply => {
             let units = snapshot::review::reply_units(l.common, b);

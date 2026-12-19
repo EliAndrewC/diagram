@@ -138,6 +138,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T07 (plan D1, D6: the running gate's readings on T03's seam)": {
+   "sha256": "f04cc76ed8cdb786c6c0d391386ec6289a235db92f4cacbf4e6625178e829cb0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "574d9f48d6096e15377af7fb08c794fc8a59b86e029fa8fb586830122e61ba97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "d1e20ef12038f7a702dfdb65b44b8ad1c49852941382074d027088899053ecdb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -742,6 +760,95 @@
      "summary": "The census after is left to T10; T06 records its own before and after",
      "class": "within",
      "why": "FR-005 and FR-006 measure a module, and runner::run is one module over several tasks; the measurement is assigned, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T07 (plan D1, D6: the running gate's readings on T03's seam)",
+    "### T07 Approach (checklist part A)",
+    "### T07 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "seam",
+     "summary": "The running gate's readings become run/stream/step.rs and run/fixup/head/step.rs deciders over a description, outcomes stamped on a clock starting at 0",
+     "class": "within",
+     "why": "D1's reader/decider/actor and the task line's clock held by the description; FR-001."
+    },
+    {
+     "id": "partial-splits",
+     "summary": "Late reply, early owed line and killed runner's attempt are split at the point where ref, tree or lock has been read (late::arrived_at, late::fresh, fixup::owe_early, orphan::take) rather than in the one next loop",
+     "class": "within",
+     "why": "Each still decides on values already read, which is what FR-001 asks; D1's loop is the form, not a thing given up."
+    },
+    {
+     "id": "test-count",
+     "summary": "44 tests in the group, 43 removed and 1 kept, against the task line's 35",
+     "class": "within",
+     "why": "Broader than the task line, not narrower; FR-004's map is kept by plan/map-runner-run.tsv."
+    },
+    {
+     "id": "order",
+     "summary": "After T06, before T05 and T08",
+     "class": "within",
+     "why": "Order inside one module; FR-005 orders modules, not a module's groups."
+    },
+    {
+     "id": "no-coverage-run",
+     "summary": "Tests to cut chosen by reading, no coverage run by the task; an unreached line is the landing tier's red and the batch's fix-up",
+     "class": "within",
+     "why": "FR-002 is named as a constraint and its measurement is placed at the landing tier, not given up. The block says 'line' where FR-002 and SC-001 say 'every branch': read as not relaxing them, so branch coverage is still owed for the module."
+    },
+    {
+     "id": "kept-slot",
+     "summary": "One kept test, run::tests::stream::e2e, takes the module's fifth and last KEPT_E2E slot; T05 and T08 keep none unless one is given up",
+     "class": "within",
+     "why": "Inside FR-003's and D4's cap, with its reason given; the e2e:: filter still selects it."
+    },
+    {
+     "id": "kept-two-batches",
+     "summary": "The kept test runs two batches in one world, also covering a resume adopting a killed runner's gate and one stopping on an unreadable log; 2.07 to 2.61 s against 1.2 s",
+     "class": "within",
+     "why": "Covers more in one kept test; FR-003 bounds the count, not the seconds, and the gain in time is stated."
+    },
+    {
+     "id": "kept-leaves-wake",
+     "summary": "The kept test leaves out whether a later red's wake restarts the builder; fixup/tests/wake.rs decides it",
+     "class": "within",
+     "why": "The decision keeps a test on a description, as FR-001 and FR-004 ask."
+    },
+    {
+     "id": "late-fresh",
+     "summary": "late::fresh replaces the settle-and-read-again written twice; the resume's stop unchanged",
+     "class": "within",
+     "why": "One function for two copies on the code being split; behavior stated unchanged (FR-004)."
+    },
+    {
+     "id": "adoption-lock-read",
+     "summary": "An adoption reads the tree's lock whether or not the attempt's file shows an end",
+     "class": "within",
+     "why": "D1's reader reads before the decider decides; one more read, nothing written, and no changed outcome is stated. Judged from the block's wording, not the code."
+    },
+    {
+     "id": "moved-whole",
+     "summary": "Four of the 43 used no git and are moved whole; a fifth is rewritten on its module's fixture",
+     "class": "within",
+     "why": "They already meet FR-001; their checks are kept."
+    },
+    {
+     "id": "t13-rows",
+     "summary": "T13's 'left' map rows now decided by the stream's decider are left for T13 to settle",
+     "class": "within",
+     "why": "The deciding test exists and is named; only the map rows' bookkeeping stays with the task that owns it."
+    },
+    {
+     "id": "census-after",
+     "summary": "The census after is T10's",
+     "class": "within",
+     "why": "FR-006 measures each module's landing; the module's after-census has its own task, and T07 records its own before and after."
     }
    ]
   }

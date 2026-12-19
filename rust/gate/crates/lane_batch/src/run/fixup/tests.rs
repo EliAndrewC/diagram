@@ -3,6 +3,7 @@
 // `specs/491-fast-tests/plan/map-runner-run.tsv`.
 
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 
 use l7r_base::tempdir::TempDir;
 
@@ -224,3 +225,78 @@ fn a_carry_that_stops_drops_the_fix_up_and_one_on_the_lane_s_own_tree_stops_the_
         .collect();
     assert_eq!(codes, [1, 0]);
 }
+
+// Repair r1 over T01 of batch lane-9, its units `units`: its id.
+pub(in crate::run) fn entry(common: &Path, units: &[&str]) -> String {
+    let entry = repairs::Entry {
+        feature: "461-x".to_owned(),
+        tasks: strings(&["T01"]),
+        kind: KIND.to_owned(),
+        ejected: Vec::new(),
+        batch: ID.to_owned(),
+        why: KIND.to_owned(),
+        units: strings(units),
+        attempt: String::new(),
+    };
+    repairs::file_with(common, "2026-11-28T00:00:00Z", &entry, &[]).unwrap()
+}
+
+// A scratch clone at the knob `lane-dispatch` `runner`, no repository in it: its common directory, the pool tree its brief's
+// stand-in names, and its `claude`.
+pub(in crate::run) struct Dispatching {
+    _dir: TempDir,
+    pub common: PathBuf,
+    pub pool: PathBuf,
+    shell: String,
+    claude: String,
+}
+
+pub(in crate::run) fn dispatching(tag: &str, claude: &str) -> Dispatching {
+    let dir = TempDir::new(tag);
+    let common = dir.path().join("repo/.git");
+    let pool = dir.path().join("pool-t1");
+    std::fs::create_dir_all(&common).unwrap();
+    std::fs::create_dir_all(&pool).unwrap();
+    let by = l7r_lane::tiers::By {
+        why: "491 T07's test",
+        who: "test",
+        utc: "2026-12-03T12:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
+    let program = |name: &str, script: &str| {
+        let at = dir.path().join(name);
+        l7r_gate_core::write_executable(&at, script);
+        at.to_string_lossy().into_owned()
+    };
+    let block = format!(
+        "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\n",
+        pool.display()
+    );
+    Dispatching {
+        shell: program("shell", &block),
+        claude: program("claude", claude),
+        _dir: dir,
+        common,
+        pool,
+    }
+}
+
+impl Dispatching {
+    pub(in crate::run) fn env(&self) -> impl Fn(&str) -> Option<String> + '_ {
+        |k| match k {
+            builder::SHELL => Some(self.shell.clone()),
+            crate::dispatch::PROGRAM => Some(self.claude.clone()),
+            _ => None,
+        }
+    }
+
+    pub(in crate::run) fn lane<'a>(&'a self, env: &'a dyn Fn(&str) -> Option<String>) -> Lane<'a> {
+        Lane {
+            env,
+            ..lane(&self.common)
+        }
+    }
+}
+
+mod wake;

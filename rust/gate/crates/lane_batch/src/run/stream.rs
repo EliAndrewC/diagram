@@ -5,7 +5,7 @@
 // WHILE `make land` RUNS ([`wait`]) the lane reads the attempt every [`EVERY_S`] seconds (the environment's [`KNOB`] over it): the
 // attempt's output so far and the red Phase lines the gate's units have written to the event log since the attempt began - the
 // very record [`crate::attribute::reds`] reads at its end, each unit's line written as it finishes. At the FIRST red that one pass
-// fixes ([`early`]: a crate's red `lint` or `format` line, or a file the cover step lists - never a first-pass row or an owed guard
+// fixes ([`step::owing`]: a crate's red `lint` or `format` line, or a file the cover step lists - never a first-pass row or an owed guard
 // message, which the attempt's end routes by rules of their own), placed on a change of the set, no halving under way and the
 // batch's one fix-up not yet asked, the fix-up is owed AT ONCE ([`super::fixup::early`]): its ref, its one entry, a `fixup` line
 // (`"early": true`) and one `owed` line, so the session briefs its builder while the tests still run - at `lane-dispatch` `runner`
@@ -54,16 +54,17 @@ use std::path::Path;
 use std::process::{Child, ExitStatus};
 use std::time::{Duration, Instant, SystemTime};
 
+use super::seam::drive;
+use super::{change_of, fixup, HandIn, Lane};
 use l7r_base::layout::log_path_in;
 use l7r_queue::guards::event_log_hooks::now_stamp;
-use serde_json::Value;
-
-use super::{change_of, fixup, HandIn, Lane};
 
 mod root;
-use crate::attribute::{self, Change, Red, Verdict};
+mod step;
+use crate::attribute::{self, Change, Red};
 use crate::log;
 use crate::place::Place;
+use step::{Desc, Do, Held, Outcome, What};
 
 // The environment's knob: the seconds between two readings of a running gate.
 pub const KNOB: &str = "L7R_LANE_STREAM_S";
@@ -80,10 +81,6 @@ pub const MAIN_KNOB: &str = "L7R_LANE_MAIN_S";
 // Its default (a GUESS knob: a reading is one `git fetch` of main and one `git log` over the batch's changes, about a second; the
 // four beside gates main overtook ran on 2.3 to 11.2 minutes past its move, 468 T162's report, so 30 s keeps nearly all of that).
 pub const MAIN_S: f64 = 30.0;
-// A later reading's words for a red read while the gate runs.
-const RUNNING: &str = "its gate still running";
-// Its words for a red read at the gate's end.
-const AT_END: &str = "read at its gate's end";
 // How often the running `make` is asked whether it ended (the attempt's end is read at most this late).
 const TICK: Duration = Duration::from_millis(100);
 
@@ -115,137 +112,78 @@ fn seconds(l: &Lane, knob: &str, default: f64) -> f64 {
         .unwrap_or(default)
 }
 
-// THE WAKE HELD (468 T37, the module's doc): the reds appended to repair `repair` since its last wake, `how` the last came, and
-// when the last was added.
-#[derive(Default)]
-struct Held {
-    repair: String,
-    units: Vec<String>,
-    how: &'static str,
-    last: Option<Instant>,
-}
-
-impl Held {
-    // `added` to repair `r`, read `how`, held from now.
-    fn add(&mut self, (r, added): (String, Vec<String>), how: &'static str) {
-        if added.is_empty() {
-            return;
-        }
-        self.repair = r;
-        self.units.extend(added);
-        self.how = how;
-        self.last = Some(Instant::now());
-    }
-
-    // Whether no red has joined for `wait` seconds.
-    fn quiet(&self, wait: f64) -> bool {
-        self.last.is_some_and(|t| t.elapsed().as_secs_f64() >= wait)
-    }
-
-    // The held wake said, as one `owed` line (`fixup::wake`), with the likely root of the entry's red crates in `tree`; nothing
-    // where nothing is held. Emptied either way.
-    fn say(&mut self, l: &Lane, w: &Watch) -> Result<(), String> {
-        let held = std::mem::take(self);
-        if held.units.is_empty() {
-            return Ok(());
-        }
-        let entry = fixup::entry_of(l, &held.repair);
-        let units: Vec<String> = entry["units"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(str::to_owned)
-            .collect();
-        let root = root::of(w.tree, &units);
-        fixup::wake(
-            l,
-            w.id,
-            &held.repair,
-            (&held.units, held.how),
-            root.as_deref(),
-        )
-    }
-}
-
-// Where a reading of the running attempt stands.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Reading {
-    // No fix-up owed yet: each reading asks [`early`].
-    Watching,
-    // This attempt's fix-up owed: each reading, and one more at the gate's end, appends its later reds ([`later`], 468 T20).
-    Appending,
-    // Nothing more to read: a halving, a fix-up spent before this attempt, or a line the lane could not write.
-    Done,
-}
-
-// `child` (the attempt's `make land`) waited for, the attempt read as it runs (the module's doc): its exit status.
+// `child` (the attempt's `make land`) waited for, the attempt read as it runs (the module's doc): its exit status. The order is
+// the decider's ([`step::next`], 491 T07), the calls [`act`]'s.
 //
 // # Errors
 //
 // The wait's own.
 pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<ExitStatus> {
-    let every = seconds(l, KNOB, EVERY_S);
-    let hold = seconds(l, WAKE_KNOB, WAKE_S);
-    let mut at = if w.halving || fixup::Fix::read(l, w.id).spent {
-        Reading::Done
-    } else {
-        Reading::Watching
-    };
-    let mut pending = Held::default();
-    let mut last = Instant::now();
-    // a gate beside the review read against `origin/main` (468 T166): none other is
-    let main_every = if w.beside {
-        seconds(l, MAIN_KNOB, MAIN_S)
-    } else {
-        f64::INFINITY
-    };
-    let mut main_last = Instant::now();
+    let began = Instant::now();
+    drive(&described(l, w), step::next, |a| {
+        let what = act(l, w, (&mut child, began), a)?;
+        let at = began.elapsed().as_secs_f64();
+        Ok(Outcome { at, what })
+    })
+    .map_err(std::io::Error::other)?;
+    // reaped already: its status again
+    child.wait()
+}
+
+// THE READER: what the decider reads before the gate is waited on ([`Desc`]). Only a gate beside the review is read against
+// `origin/main` (468 T166).
+fn described(l: &Lane, w: &Watch) -> Desc {
+    let main = w.beside.then(|| seconds(l, MAIN_KNOB, MAIN_S));
+    Desc {
+        every: seconds(l, KNOB, EVERY_S),
+        hold: seconds(l, WAKE_KNOB, WAKE_S),
+        main: main.unwrap_or(f64::INFINITY),
+        reads: !w.halving && !fixup::Fix::read(l, w.id).spent,
+    }
+}
+
+// THE ACTOR: one call of `a` over the gate `child`, the clock at 0 at `began`; a line that could not be written is an outcome, the
+// decider's to read, and only the gate's own wait is an error.
+fn act(l: &Lane, w: &Watch, (child, began): (&mut Child, Instant), a: Do) -> Result<What, String> {
+    Ok(match a {
+        Do::Watch(until) => watched(child, began, until)?,
+        Do::Main => What::Main(overtaken(l, w.todo, Some(w.tree))),
+        // main took every change while the gate beside the review ran: its batch's end is the caller's (468 T166)
+        Do::Stop => {
+            stop(child.id());
+            child.wait().map_err(|e| e.to_string())?;
+            What::Stopped
+        }
+        Do::Say(held) => What::Said(say(l, w, &held).is_ok()),
+        Do::Early => early(l, w).map_or(What::Failed, What::Owed),
+        Do::Later => later(l, w).map_or(What::Failed, |(r, added)| What::Added(r, added)),
+    })
+}
+
+// The gate `child` waited on until it ends or the clock begun at `began` reads `until`, asked every [`TICK`].
+fn watched(child: &mut Child, began: Instant, until: f64) -> Result<What, String> {
     loop {
-        if let Some(status) = child.try_wait()? {
-            // the reds written between the last reading and the gate's end (468 T20), said with any held (468 T37)
-            if at == Reading::Appending {
-                if let Ok(added) = later(l, w) {
-                    pending.add(added, AT_END);
-                }
-            }
-            let _ = pending.say(l, w);
-            return Ok(status);
+        if child.try_wait().map_err(|e| e.to_string())?.is_some() {
+            return Ok(What::Ended);
         }
         std::thread::sleep(TICK);
-        // main took every change while the gate beside the review ran: the gate stopped, its batch's end the caller's (468 T166)
-        if main_last.elapsed().as_secs_f64() >= main_every {
-            main_last = Instant::now();
-            if overtaken(l, w.todo, Some(w.tree)) {
-                stop(child.id());
-                let status = child.wait()?;
-                let _ = pending.say(l, w);
-                return Ok(status);
-            }
+        if began.elapsed().as_secs_f64() >= until {
+            return Ok(What::Due);
         }
-        // the held wake said once no red has joined it for `hold` seconds (468 T37)
-        if pending.quiet(hold) {
-            at = pending.say(l, w).map_or(Reading::Done, |()| at);
-        }
-        if at == Reading::Done || last.elapsed().as_secs_f64() < every {
-            continue;
-        }
-        last = Instant::now();
-        // a line the lane could not write stops the reading, never the gate: the attempt's end asks as before
-        at = match at {
-            Reading::Watching => early(l, w).map_or(Reading::Done, |owed| {
-                if owed {
-                    Reading::Appending
-                } else {
-                    Reading::Watching
-                }
-            }),
-            _ => later(l, w).map_or(Reading::Done, |added| {
-                pending.add(added, RUNNING);
-                Reading::Appending
-            }),
-        };
     }
+}
+
+// The wake `held` said, as one `owed` line (`fixup::wake`), with the likely root of the entry's red crates in the watched tree.
+fn say(l: &Lane, w: &Watch, held: &Held) -> Result<(), String> {
+    let units = fixup::units_of(&fixup::entry_of(l, &held.repair));
+    let root = root::of(w.tree, &units);
+    fixup::wake(
+        l,
+        w.id,
+        &held.repair,
+        (&held.units, held.how),
+        root.as_deref(),
+    )
 }
 
 // MAIN OVERTOOK THE GATE (468 T166; 468 T162's report: lane-72, -73, -100 and -103's gates beside their reviews ran on 2.3 to 11.2
@@ -259,7 +197,7 @@ pub(super) fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> boo
     }
     let commits: Vec<String> = todo.iter().map(|h| h.commit.clone()).collect();
     let held = l7r_gate_task::builder_done::held_by(&l.coordinator_tree(), "origin/main", &commits);
-    !commits.is_empty() && commits.iter().all(|c| held.contains(c))
+    step::takes_all(&commits, &held)
 }
 
 // The gate `pid` stopped: it and every process under it sent TERM (`dispatch::builder::descendants`), never its process group,
@@ -273,14 +211,6 @@ fn stop(pid: u32) {
         .collect();
     // by kill(2), no `kill` program to fail at the process limit (468 T188), never to pid 0 or 1 (468 T190)
     signal(&pids, SIGTERM);
-}
-
-// Whether `r` is a red the fix-up is owed for while the gate runs (the module's doc), read against `changes`.
-fn owes(r: &Red, changes: &[Change]) -> bool {
-    r.one_pass()
-        && !r.is_row()
-        && !r.rides()
-        && attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced
 }
 
 // EACH `make static` STEP ITS OWN UNIT (468 T29; the GM 2026-12-01: "is it better than having them report in parallel?"): the text
@@ -330,15 +260,10 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     // the reds so far as the head start reads them, for a gate beside the review (468 T207, `fixup::early`) and, where the runner
     // starts the builder, for every gate (468 T227: its builder started at this early red, the head start made beside it)
     let lint = fixup::head::of(&reds);
-    let mut units: Vec<String> = reds
-        .into_iter()
-        .filter(|r| owes(r, &changes))
-        .map(|r| r.unit)
-        .collect();
+    let units = step::owing(&reds, &changes, w.also);
     if units.is_empty() {
         return Ok(false);
     }
-    units.extend(w.also.iter().cloned());
     let at = w.attempt.to_string_lossy();
     let side = w.beside || l7r_lane::tiers::runner_dispatches(l.common);
     fixup::early(
@@ -354,17 +279,11 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
 
 // A LATER READING OF AN ATTEMPT WHOSE FIX-UP IS OWED (468 T20): every red one pass fixes that its repair lacks - placed or not, an
 // owed guard message too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - amended into it
-// (`fixup::amend`): the repair's id and the units added, whose wake [`Held`] says (468 T37). Never a first-pass row: its whole
-// text, which its unit cuts, is the brief's only at the asking (462 T627), and the attempt's end routes it to the fix-up already
-// (`read_refusal`).
+// (`fixup::amend`): the repair's id and the units added ([`step::joining`]), whose wake [`Held`] says (468 T37).
 fn later(l: &Lane, w: &Watch) -> Result<(String, Vec<String>), String> {
     let at = w.attempt.to_string_lossy();
     let (reds, _) = so_far(l, w);
-    let units: Vec<String> = reds
-        .into_iter()
-        .filter(|r| r.one_pass() && !r.is_row())
-        .map(|r| r.unit)
-        .collect();
+    let units = step::joining(&reds);
     // asked only while this attempt's fix-up is owed, an early one (`early` wrote it) and with a red to add
     let asked = fixup::early_at(l.common, w.id, w.n, &at).filter(|_| !units.is_empty());
     asked.map_or(Ok((String::new(), Vec::new())), |asked| {
@@ -372,3 +291,6 @@ fn later(l: &Lane, w: &Watch) -> Result<(String, Vec<String>), String> {
         fixup::amend(l, &asked, &units).map(|added| (r, added))
     })
 }
+
+#[cfg(test)]
+mod tests;

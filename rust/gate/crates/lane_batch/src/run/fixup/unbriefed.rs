@@ -22,7 +22,7 @@
 
 use serde_json::Value;
 
-use super::{asked, brief_of, entry_of, shown, EARLY, FOLDED};
+use super::{asked, brief_of, entry_of, shown, units_of, EARLY, FOLDED};
 use crate::dispatch::builder;
 use crate::log::Batch;
 use crate::run::Lane;
@@ -49,13 +49,7 @@ pub(in crate::run) fn brief(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some((line, r)) = unbriefed(l, b) else {
         return Ok(false);
     };
-    let units: Vec<String> = entry_of(l, r)["units"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .map(str::to_owned)
-        .collect();
+    let units = units_of(&entry_of(l, r));
     let id = &b.id;
     let brief = brief_of(l, r);
     let said = format!(
@@ -78,3 +72,6 @@ pub(super) fn ended(lines: &[Value], early: &Value) -> bool {
                 && x["attempt"] == early["attempt"]
         })
 }
+
+#[cfg(test)]
+mod tests;

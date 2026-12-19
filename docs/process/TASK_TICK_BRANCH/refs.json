@@ -570,23 +570,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/stream.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/head.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/orphan.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/reply.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/unbriefed.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/stream/e2e.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

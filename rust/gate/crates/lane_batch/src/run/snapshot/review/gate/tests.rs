@@ -213,3 +213,13 @@ fn a_red_review_s_units_go_out_by_change() {
     let want = [(0, vec!["review f1 scope".to_owned()]), (1, two)];
     assert_eq!(first_out(&r), want);
 }
+
+// 468 T224 (found by 468 T205): the gate beside a fix-up's check is attempt `n` again, its file its own, so the red gate's log its
+// `fixup` line names is never written over.
+#[test]
+fn the_gate_beside_a_fix_up_s_check_keeps_a_file_of_its_own() {
+    let first = super::super::beside_name("lane-1", 1, None);
+    let second = super::super::beside_name("lane-1", 1, Some("abcdef0123456789"));
+    assert_ne!(first, second);
+    assert!(second.contains("abcdef0123"), "{second}");
+}
