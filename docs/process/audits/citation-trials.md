@@ -20,5 +20,6 @@ The second round's trials 1-3 (490; figures: `docs/records/measurements/2026-12-
 a time, at most five, the rollout waiting on the GM's go. Trial 3's conversion alone took 54 min and 5.3M agent tokens; its close-out
 was the cost, so 490 T68, T72, T77, T79 and T80 changed it before trial 4 (490 T81). Trial 4 costing more than that reopens it.
 
-Trial 4 (490 T81, BUILDER_TREES_FROM_POOL; figures: `docs/records/measurements/2026-12-19/citation-trials/`) - **left for more data**:
-it cost more than trial 3's conversion, so the decision above is open until its time and tokens are split by step.
+Trial 4 (490 T81, BUILDER_TREES_FROM_POOL; figures: `docs/records/measurements/2026-12-19/citation-trials/`, its `-detail.md` the right
+ones) - **adopted**: one more trial, after two fixes. It took 80.8 working min, 183 turns and 12.3M tokens, more than trial 3. Tests run
+for two saved data files took 21 min, and two drift fix rounds by builders 22 min and 2.6M tokens; a 490 task each ends them.
