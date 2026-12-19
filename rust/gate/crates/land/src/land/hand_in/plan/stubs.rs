@@ -9,11 +9,21 @@
 // BESIDE another section headed by the task has the stub dropped, staged, and said. A stub that is its task's only section (a build
 // half hands in with its section still to come) is kept, and a section filled in is never touched: the one stub test is
 // `plan::template::stubs`, byte for byte.
+//
+// A STUB THE BASE HAS DONE WITH COMES BACK BY NO ROAD (494 T68, [`brought_back`]). `carry/sections.rs` drops from plan.md a stub the
+// base archived and the builder left alone, but a filing in the builder's tree rolls the plan over (`plan_parts::write_room`), which
+// moves the stub into a new `plan/` part: a file the base never held, applied with no conflict and no rule. On 2026-12-19 496 T11's
+// hand-in (7dad9b153a, its tree having filed T33) brought T31's stub back so, in `plan/17-t31.md`, and its tick archived a block of
+// it beside T31's own section. So after the apply every feature whose plan the work changes loses the unfilled stub of each task the
+// base holds closed and holds no open section of (`carry::stale_stubs`, the pulls' own rule, 468 T74), with each part that empties.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_records::features::archive::plan_parts;
+
+use super::super::super::carry::{feature_dir, held_at, plan_file, stale_stubs};
+use super::super::super::unfinished::{git, lines};
 
 // `plan` without each block of `task`'s unfilled stub (a heading headed by the task and its text to the next heading, the template's
 // block byte for byte, `template::stub_block`) where a block of the task that is no stub's stands in `plan` or in `rest` (the plan's
@@ -88,6 +98,50 @@ pub(super) fn dropped(tree: &Path, dir: &Path, tasks: &[String]) -> Result<Strin
                 "hand-in: {rel}: {task}'s unfilled stub dropped - its filled section takes its place (477 T542)"
             );
         }
+    }
+    Ok(said)
+}
+
+// The unfilled stubs of tasks the base (`tree`'s HEAD) has closed, dropped from every plan the applied work changes, staged (the
+// module's doc); a line for each file that held one.
+pub(super) fn brought_back(tree: &Path) -> Result<String, String> {
+    let ask = ["diff", "--cached", "--name-only", "HEAD", "--", "specs"];
+    let changed = lines(&super::super::must(tree, &ask)?);
+    let mut dirs: Vec<String> = changed
+        .iter()
+        .filter(|p| plan_file(p))
+        .map(|p| feature_dir(p))
+        .collect();
+    dirs.dedup();
+    let mut said = String::new();
+    for dir in dirs {
+        let show = |rel: &str| {
+            let (rc, text) = git(tree, &["show", &format!("HEAD:{dir}{rel}")]).ok()?;
+            (rc == 0).then_some(text)
+        };
+        let (plan, tasks) = (plan_parts::full_with(&show), held_at(tree, "HEAD", &dir));
+        let at = tree.join(&dir);
+        for file in plan_parts::files(&at) {
+            let text = std::fs::read_to_string(&file).unwrap_or_default();
+            let (left, ids) = stale_stubs(&text, &[(&plan, &tasks)]);
+            if ids.is_empty() {
+                continue;
+            }
+            let rel = file
+                .strip_prefix(tree)
+                .unwrap_or(&file)
+                .display()
+                .to_string();
+            std::fs::write(&file, left).map_err(|e| format!("{rel}: {e}"))?;
+            super::super::must(tree, &["add", "--", &rel])?;
+            let _ = writeln!(
+                said,
+                "hand-in: {rel}: the unfilled stub of {} dropped - the base has closed it and holds no open section of it (494 T68)",
+                ids.join(", ")
+            );
+        }
+        // a part the drop emptied leaves the list, staged
+        plan_parts::tidy(&at)?;
     }
     Ok(said)
 }

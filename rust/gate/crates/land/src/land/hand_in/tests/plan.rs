@@ -303,3 +303,70 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
     let told = "hand-in: specs/9001-x/plan.md: T01's unfilled stub dropped - its filled section takes its place (477 T542)";
     assert!(said.stdout.contains(told), "{}", said.stdout);
 }
+
+// 494 T68, RED FIRST: the builder's tree rolled a plan over while the base ticked T02 (a filing's room made, 496 T11's T33), so T02's
+// unfilled stub came in a part file the base never held, past the section merge that drops it from plan.md (496 T31's stub,
+// 7dad9b153a). The hand-in drops it, in its own feature's plan and in another's it changed, with the part it empties; the stub of a
+// task still open stands, and the archived section is untouched.
+#[test]
+fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhile() {
+    use l7r_records::features::archive::plan_parts::{END, MARK};
+    let (_dir, root, tree) = pool("hand-in-stub-back");
+    let stub = |t: &str| l7r_gate_plan::plan::template::stubs(t)[1].clone();
+    let head = "# Plan\n\n## Task sections\n\n";
+    let dirs = ["specs/9001-x", "specs/9002-y"];
+    let commit_all = |subject: &str, files: &[(&str, &str)]| {
+        for (name, text) in files {
+            for d in dirs {
+                put(&root, &format!("{d}/{name}"), text);
+            }
+        }
+        commit(&root, subject, &[]);
+    };
+    let plan = format!("{head}{}\n{}", stub("T02"), stub("T03"));
+    let open = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
+    commit_all("the stubs filed", &[("plan.md", &plan), ("tasks.md", open)]);
+    handed_out(&root, &tree);
+    // the base ticks T02: its built section archived, its stub gone from the plan
+    let built = "# Plan, done\n\n### T02 (the fix)\n\nBuilt.\n";
+    commit_all(
+        "T02 built and ticked",
+        &[
+            ("plan.md", &format!("{head}{}", stub("T03"))),
+            ("tasks.md", "- [ ] T01 one\n- [ ] T03 three\n"),
+            ("tasks-done.md", "# Tasks, done\n\n- [x] T02 two\n"),
+            ("plan-done.md", built),
+        ],
+    );
+    // the tree's roll-over of the same plan, a part for each stub
+    let listed = format!("{head}{MARK}\n- `plan/01-t02.md`\n- `plan/02-t03.md`\n{END}\n");
+    for d in dirs {
+        put(&tree, &format!("{d}/plan.md"), &listed);
+        for (name, t) in [("01-t02", "T02"), ("02-t03", "T03")] {
+            let part = format!("<!-- Part of {d}/plan.md -->\n\n{}", stub(t));
+            put(&tree, &format!("{d}/plan/{name}.md"), &part);
+        }
+    }
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    landed(&said);
+    for d in dirs {
+        let show = |rel: &str| git(&root, &["show", &format!("{DONE}:{d}/{rel}")]) + "\n";
+        let whole = plan_parts::full_with(&|rel: &str| Some(show(rel)));
+        assert!(
+            !whole.contains("### T02"),
+            "{d}: T02's stub is back: {whole}"
+        );
+        assert!(whole.contains("### T03 Approach"), "{d}: {whole}");
+        let parts = git(
+            &root,
+            &["ls-tree", "--name-only", DONE, &format!("{d}/plan/")],
+        );
+        assert_eq!(parts, format!("{d}/plan/02-t03.md"));
+        assert_eq!(plan_parts::listed(&show("plan.md")), ["plan/02-t03.md"]);
+        let done = show("plan-done.md");
+        assert_eq!(done.matches("### T02").count(), 1, "{done}");
+        let told = format!("hand-in: {d}/plan/01-t02.md: the unfilled stub of T02 dropped - the base has closed it and holds no open section of it (494 T68)");
+        assert!(said.stdout.contains(&told), "{}", said.stdout);
+    }
+}

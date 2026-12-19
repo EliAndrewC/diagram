@@ -79,7 +79,7 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
             Ok((show(r, path)?, taken::held_at(root, r, dir)))
         };
         let ((op, ot), (tp, tt)) = (side(&ours)?, side(&theirs)?);
-        let (kept, ids) = taken::stale_stubs(&show("HEAD", path)?, [(&op, &ot), (&tp, &tt)]);
+        let (kept, ids) = taken::stale_stubs(&show("HEAD", path)?, &[(&op, &ot), (&tp, &tt)]);
         if ids.is_empty() {
             continue;
         }

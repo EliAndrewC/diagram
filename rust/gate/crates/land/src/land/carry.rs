@@ -99,6 +99,7 @@ pub(super) mod sections;
 mod settled;
 mod taken;
 pub use taken::pick_copy;
+pub(super) use taken::{held_at, stale_stubs};
 mod words;
 
 use resolve::resolve_parts;

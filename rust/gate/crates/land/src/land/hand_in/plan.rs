@@ -14,12 +14,15 @@ use super::Hand;
 // The roll-over of `hand`'s feature's plan in its tree; what the hand-in says of it, "" where it stood within the bar (or the tree
 // holds no spec directory of the feature).
 pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
+    // 494 T68: no stub of a task the base closed meanwhile comes back with the work
+    let back = stubs::brought_back(&hand.tree)?;
     // 477 T542: a filled section takes the place of its task's stub filed meanwhile, before the plan's size is read
     let stubs = match l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature()) {
         Some(dir) => stubs::dropped(&hand.tree, &dir, hand.f.tasks())?,
         None => String::new(),
     };
-    Ok(stubs
+    Ok(back
+        + &stubs
         + &plan_rolled(hand)?
         + &tasks_rolled(hand)?
         + &request_rolled(hand)?

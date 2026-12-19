@@ -1359,6 +1359,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T68 (a ticked task's unfilled stub comes back in a part of the plan the base never held)": {
+   "sha256": "224d6cbdfc0bc8b380ead36abeac717289b56b1e760a0f88a7591b7f3094b8a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "47c09c4e2ef1c705406be4394f9fc575cd201cd6742abcab62e42b0f61375ef6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4166,6 +4178,52 @@
      "summary": "Exits, one-landing budget, and the done test: the moved file deleted by the base is held; with a line of code changed, or still standing in the base, it is refused.",
      "class": "within",
      "why": "The done test enforces both halves of the task line, red first as it asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T68 (a ticked task's unfilled stub comes back in a part of the plan the base never held)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T68-1",
+     "summary": "The drop runs in the hand-in, after the apply and before its roll-over, in the step a clean apply and a resume both pass",
+     "class": "within",
+     "why": "The task line asks that make builder-done drop the stub when it applies the tree; standing before the roll-over and tick also keeps the stub out of the archive, the second half of the observed fault."
+    },
+    {
+     "id": "T68-2",
+     "summary": "The condition is 'the base holds the task closed and holds no open section of it', asked of the base alone, where the task line says 'whose own section the base has archived'",
+     "class": "within",
+     "why": "Covers every case the task line names (a ticked task whose section is archived is closed with no open section) and reuses the existing pull rule of 468 T74; it leaves none of the asked cases out."
+    },
+    {
+     "id": "T68-3",
+     "summary": "It looks in plan.md and every plan part of each feature the work changes; an emptied part goes with its list line, and each drop is said",
+     "class": "within",
+     "why": "The observed shape is a new part plus its line in plan.md; both are removed."
+    },
+    {
+     "id": "T68-4",
+     "summary": "Never touched: a filled-in section, and the stub of a task still open",
+     "class": "within",
+     "why": "The task line asks only for the unfilled stub of a task ticked meanwhile; neither case is one."
+    },
+    {
+     "id": "T68-5",
+     "summary": "Never touched: a stub the base itself still holds beside a closed box",
+     "class": "within",
+     "why": "Such a stub was not brought back by the hand-in, which is the fault the task names; the base already holds it."
+    },
+    {
+     "id": "T68-6",
+     "summary": "Done is two cases red on the base's code (the land crate's and the flow test's) passing, with both crates' other tests holding",
+     "class": "within",
+     "why": "The task line asks for red-first on that shape; the flow case enforces the same behavior."
     }
    ]
   }

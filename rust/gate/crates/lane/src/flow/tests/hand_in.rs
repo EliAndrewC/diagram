@@ -556,3 +556,52 @@ fn a_hand_in_that_moved_a_file_staging_deleted_is_handed_in_without_it() {
     );
     assert_eq!(held, "");
 }
+
+// 494 T68: a task ticked on `staging` while this tree was held comes back by no road - its unfilled stub, which the tree's own
+// roll-over had moved into a new part of the plan, is in neither the open plan nor the archive. Red on d8e8df374a's code: the part
+// came in whole, as 496 T31's did on T11's hand-in (7dad9b153a).
+#[test]
+fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub() {
+    use l7r_records::features::archive::plan_parts::{END, MARK};
+    let w = World::new("flow-hand-in-stub-back");
+    let stub = l7r_gate_plan::plan::template::stubs("T02")[1].clone();
+    let plan = format!("{SPEC}/plan.md");
+    let head = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n\n";
+    let other = w.root.parent().unwrap().join("other");
+    let at = other.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    let staged = |subject: &str| {
+        git(&other, &["add", "-A"]);
+        git(&other, &["commit", "-qm", subject]);
+        let sha = git(&other, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &sha]);
+    };
+    put(&other, &plan, &format!("{head}{stub}"));
+    staged("900 T02 filed");
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    // T02 built and ticked on `staging`: its box and its filled section archived
+    let tasks = std::fs::read_to_string(other.join(SPEC).join("tasks.md")).unwrap();
+    let boxed = tasks.lines().find(|l| l.contains("T02 ")).unwrap();
+    let done = boxed.replace("- [ ]", "- [x]");
+    let left = tasks.replace(&format!("{boxed}\n"), "");
+    put(&other, &format!("{SPEC}/tasks.md"), &left);
+    let archived = format!("# Done\n\n{done}\n");
+    put(&other, &format!("{SPEC}/tasks-done.md"), &archived);
+    put(&other, &plan, head);
+    let built = "# Plan, done\n\n### T02 (the fix)\n\nBuilt.\n";
+    put(&other, &format!("{SPEC}/plan-done.md"), built);
+    staged("900 T02 built and ticked");
+    // T01's tree, at the older tip, rolled the plan over
+    let listed = format!("{head}{MARK}\n- `plan/01-t02.md`\n{END}\n");
+    put(&w.tree, &plan, &listed);
+    let part = format!("{SPEC}/plan/01-t02.md");
+    put(&w.tree, &part, &format!("<!-- Part 1 -->\n\n{stub}"));
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let held = git(&w.root, &["grep", "-h", "### T02", &tip, "--", SPEC]);
+    assert_eq!(held, "### T02 (the fix)");
+    assert!(!w.changed(&tip).contains(&part));
+}

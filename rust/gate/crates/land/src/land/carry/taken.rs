@@ -264,7 +264,7 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
 }
 
 // `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.
-pub(super) fn held_at(root: &Path, rev: &str, dir: &str) -> String {
+pub(in crate::land) fn held_at(root: &Path, rev: &str, dir: &str) -> String {
     let read = |rel: &str| {
         git(root, &["show", &format!("{rev}:{dir}{rel}")])
             .ok()
@@ -290,8 +290,9 @@ fn closed(boxes: &str, id: &str) -> bool {
 // (468 T74); the ids dropped. `sides` is each merged side's plan.md and tasks. WHY: a withdrawal removes its task's stub and a tick
 // never leaves one unfilled, as [`unstubbed`] holds on a carry and a hand-in (468 T70); a pull merged plan.md as text, so a side
 // that filed a task open kept its stub beside the other side's withdrawal of it. A section a side filled in, or a stub a side holds
-// beside its own closed box, is left - the first for the plan review, the second that side's own.
-pub(super) fn stale_stubs(merged: &str, sides: [(&str, &str); 2]) -> (String, Vec<String>) {
+// beside its own closed box, is left - the first for the plan review, the second that side's own. The hand-in asks it of its base
+// alone (494 T68, `hand_in/plan/stubs.rs`'s `brought_back`).
+pub(in crate::land) fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>) {
     let headed: Vec<&str> = merged
         .lines()
         .filter(|l| l.starts_with("##"))
@@ -303,7 +304,7 @@ pub(super) fn stale_stubs(merged: &str, sides: [(&str, &str); 2]) -> (String, Ve
         .collect();
     let (mut out, mut ids) = (merged.to_owned(), Vec::new());
     // a stub dropped once is no section any more: the other side's pass finds nothing of it
-    for (plan, tasks) in sides {
+    for &(plan, tasks) in sides {
         for id in headed.iter().filter(|id| closed(tasks, id)) {
             if let (Ok(None), Ok(Some(left))) = (without_stub(plan, id), without_stub(&out, id)) {
                 out = left;
