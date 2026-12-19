@@ -670,6 +670,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T61 (a gate stopped at the disk floor while free builder trees held the space)": {
+   "sha256": "e25c9fe425ff54b38037ef51d68269000e0b701ac28ccabaaeb8f8b67e0d392d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "a037b1c11ba00e1f43cfed53a769853e51bd8e2003c07b42d04bd2b40403717e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1609,6 +1621,70 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The tree's own binary is what is being built, so it cannot be asked, and a build without the word cannot answer. The gap is physical and ends once develop's good build carries the rule. Unchanged from round 1's ruling."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T61 (a gate stopped at the disk floor while free builder trees held the space)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61-1",
+     "summary": "One pool rule (shed.rs) drops free, clean trees past the builder count with their caches; release runs it each time a tree comes free",
+     "class": "within",
+     "why": "The task line's first trigger and its conditions, carried whole; the GM's request limits none of it."
+    },
+    {
+     "id": "T61-2",
+     "summary": "At the floor's refusal the runner drops, writes an `again` line naming the trees, gates again, and stops only with nothing left to drop; landing, reviewed gate, gate alone and bisection prefix share the function",
+     "class": "within",
+     "why": "The task line's drop, ask again, only then stop, at every place the refusal is answered."
+    },
+    {
+     "id": "T61-3",
+     "summary": "Past the count means past the first N builders' trees on disk in registry order, held or free, N the recorded count with L7R_BUILDER_POOL over it; the sampler's stepped count is not read",
+     "class": "within",
+     "why": "Defines a term the task line leaves open by the order the pool already uses; it drops trees past the count and no others."
+    },
+    {
+     "id": "T61-4",
+     "summary": "A tree its own builder releases has that builder's shell in it, so it goes at the next release or at the floor",
+     "class": "within",
+     "why": "Follows from the task line's own `no process` condition; the tree is still dropped later by either trigger."
+    },
+    {
+     "id": "T61-5",
+     "summary": "The idle pre-warm starts after the drop is decided; a repair's re-handout drops and pre-warms nothing between its free and its take",
+     "class": "within",
+     "why": "Ordering that lets the drop work; a re-handed tree is taken in the same step and never comes free."
+    },
+    {
+     "id": "T61-6",
+     "summary": "git worktree remove runs without --force: a locked or just-changed tree stays with its cache",
+     "class": "within",
+     "why": "Carries the task line's `no change` condition through to the removal."
+    },
+    {
+     "id": "T61-7",
+     "summary": "The runner reads the cache root from its own environment and drops nothing where that names none",
+     "class": "within",
+     "why": "Keeps a test's b9 off the machine's caches and narrows nothing for a runner whose environment names the root. Not shown by the block: which variable that is. On 2026-12-19 a live landing process (read from /proc) carried HOME but no CARGO_TARGET_DIR and no L7R_ cache variable, so the rule must resolve the root from HOME or it would drop nothing at a real floor; the session confirms this before the tick."
+    },
+    {
+     "id": "T61-8",
+     "summary": "make builder-tree-drop takes the bare name TREE=b9",
+     "class": "within",
+     "why": "The task line's second item, word for word."
+    },
+    {
+     "id": "T61-9",
+     "summary": "The floor, the cache budget and the count are left as they are; a repair's builder past the count may take a cold tree",
+     "class": "within",
+     "why": "The task line asks for no change to the constants, and the cold tree is the cost of the drop it asks for."
     }
    ]
   }

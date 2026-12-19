@@ -10,7 +10,7 @@
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
 
-use super::{git, holds, refused, release, start, text, Env, Pool};
+use super::{freed, git, holds, refused, start, text, Env, Pool};
 
 // The starts a take with no `at` records (`base.rs`'s `based`): `develop`'s tip, or `staging`'s in its place (468 T49).
 const PLAIN: [&str; 2] = ["develop", "staging"];
@@ -48,8 +48,8 @@ pub(super) fn stale(
         return Err(refused(format!("builder-tree: refused - {shown} is held by {} from a plain handout at {}'s tip, and it carries work ({how}): a repair's handout stands at {at} with its ejected changes applied, so it is not handed back as it stands nor moved under that work - hand it in (make builder-done) or let it go (make builder-tree-release T={} F={}), then brief the repair again (477 T491)\n", t.holder(), started.start, t.tasks.join(","), t.feature)));
     }
     // a release whose registry could not be saved leaves the hold, which the take then hands back as before, its failure said
-    let freed = release(p, tasks, feature, env);
-    Ok(format!("builder-tree: {shown} was held by {} from a plain handout at {}'s tip ({}), carrying no work: released, and handed out again as the repair's at {at} (477 T491)\n{}{}", t.holder(), started.start, short(&started.base), freed.stdout, freed.stderr))
+    let (said, _) = freed(p, tasks, feature, env);
+    Ok(format!("builder-tree: {shown} was held by {} from a plain handout at {}'s tip ({}), carrying no work: released, and handed out again as the repair's at {at} (477 T491)\n{}{}", t.holder(), started.start, short(&started.base), said.stdout, said.stderr))
 }
 
 // A commit's first ten characters.

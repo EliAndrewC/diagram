@@ -653,12 +653,14 @@ fn gate(
         super::super::gate_lock::wait(l, id, n, tree, line, &attempt.to_string_lossy())?;
         return gate(l, id, tree, todo, inside, prefix, (k, n), fixed);
     }
-    // and so is the disk floor's (477 T755, as 477 T664 r604 reads it at the landing): the runner stopped, the batch open
+    // and so is the disk floor's (477 T755, as 477 T664 r604 reads it at the landing): gated again where free trees past the builder
+    // count gave space (494 T61), else the runner stopped, the batch open
     if let Some(line) = (code != 0)
         .then(|| super::super::disk_floor::refusal(&output))
         .flatten()
     {
-        return super::super::disk_floor::stop(l, id, n, line, &attempt.to_string_lossy());
+        super::super::disk_floor::freed(l, id, n, line, &attempt.to_string_lossy())?;
+        return gate(l, id, tree, todo, inside, prefix, (k, n), fixed);
     }
     Ok(code == 0 || super::super::fixup::fixed::only(fixed, &red))
 }

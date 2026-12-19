@@ -161,8 +161,8 @@ pub(super) fn stop_of(output: &str) -> Option<Stop<'_>> {
     gate_lock::refusal(output).map(Stop::Lock).or_else(floor)
 }
 
-// Attempt `n` (its file `at`) of batch `id` so refused: the lock's holder waited out, the attempt run again; or the floor's stop of
-// the runner, the batch open.
+// Attempt `n` (its file `at`) of batch `id` so refused: the lock's holder waited out, the attempt run again; at the floor, run
+// again where free trees past the builder count gave space (494 T61), else the runner stopped, the batch open.
 pub(super) fn stopped_by(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -172,7 +172,7 @@ pub(super) fn stopped_by(
 ) -> Result<Attempt, String> {
     match stop {
         Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at).map(|()| Attempt::Waited),
-        Stop::Floor(line) => disk_floor::stop(l, id, n, line, at),
+        Stop::Floor(line) => disk_floor::freed(l, id, n, line, at).map(|()| Attempt::Waited),
     }
 }
 

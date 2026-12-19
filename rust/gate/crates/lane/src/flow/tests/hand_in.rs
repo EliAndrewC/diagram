@@ -245,3 +245,45 @@ fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
     let kept = git(&w.root, &["for-each-ref", "refs/l7r/hand-in/"]);
     assert_eq!(kept, "");
 }
+
+// 494 T61: T01's work handed in, its tree's release drops the free clean trees past the builder count - their build caches held the
+// disk the next gate's floor asks for (batch lane-604, 2026-12-19) - and T01's own tree, within the count, stays warm in the pool.
+#[test]
+fn a_hand_in_s_release_drops_the_free_trees_past_the_builder_count() {
+    use l7r_base::builder_pool::{self, Tree};
+    let w = World::new("flow-shed");
+    let beside = |name: &str| w.root.parent().unwrap().join(name);
+    let mut trees = builder_pool::read_all(&w.common);
+    // T01's tree and more at work than any count recorded (a command reads its own directory's, here this repository's); the last
+    // is free, clean, at `staging`'s tip
+    for n in 10..60 {
+        let tree = beside(&format!("flow-at-work-{n}"));
+        std::fs::create_dir_all(&tree).unwrap();
+        trees.push(Tree {
+            tree,
+            feature: super::FEATURE.to_owned(),
+            tasks: vec![format!("T{n}")],
+            since: String::new(),
+        });
+    }
+    let spare = beside("flow-spare-494-t61");
+    let at = spare.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    trees.push(Tree {
+        tree: spare.clone(),
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let said = w.hand_in();
+    handed(&said);
+    assert!(!spare.exists(), "{}", said.stdout);
+    assert!(w.tree.is_dir());
+    let pool = builder_pool::read(&w.common);
+    assert!(pool.iter().all(|t| t.tree != spare));
+    assert!(pool.iter().any(|t| t.tree == w.tree && t.free()));
+}

@@ -737,6 +737,7 @@ mod prewarm_idle;
 mod rehand;
 mod repair;
 mod role;
+mod shed;
 mod staging_start;
 mod turn;
 mod unstarted;

@@ -38,6 +38,10 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
+      "file": "rust/gate/crates/task/src/builder_tree/shed.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
       "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
@@ -88,10 +92,12 @@
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task/src/builder_brief.rs",
     "rust/gate/crates/task/src/builder_tree.rs",
+    "rust/gate/crates/task/src/builder_tree/shed.rs",
     "rust/gate/crates/task/src/builder_tree/standing.rs",
     "rust/gate/crates/task/src/builder_tree/tests.rs",
     "rust/gate/crates/task/src/builder_tree/tests/check.rs",
     "rust/gate/crates/task/src/builder_tree/tests/lane.rs",
+    "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
     "rust/guard/shared/base/src/builder_pool.rs",
     "rust/guard/src/guards/builder_pool_hooks.rs",
     "rust/guard/src/guards/builder_pool_hooks/tests.rs",
@@ -112,7 +118,8 @@
     "specs/490-task-procedures-by-kind-2/plan-review.json",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
-    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
+    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
+    "specs/494-lane-builder-followups-5/plan/20-t60-to-t61.md"
   ],
   "names": [
     {
@@ -194,6 +201,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "490 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "494 T61"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -442,6 +453,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
+      "file": "rust/gate/crates/task/src/builder_tree/shed.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
       "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
@@ -459,6 +474,10 @@
     },
     {
       "file": "rust/gate/crates/task/src/builder_tree/tests/lane.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {

@@ -774,13 +774,29 @@ fn make_cold(
     reply(format!("{tree_text}\n"), notes, 0)
 }
 
+// The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the builder count dropped (494 T61,
+// `shed.rs`).
 pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
+    let (mut r, idle) = freed(p, tasks, feature, env);
+    if r.code == 0 {
+        r.stdout.push_str(&shed::shed(p, env).0);
+    }
+    // 468 T240: each still in the pool warmed while it is idle - after the drop, whose own pre-warm would hold it there
+    for tree in idle.iter().filter(|t| t.is_dir()) {
+        r.stdout.push_str(&prewarm::idle(p, tree, env));
+    }
+    r
+}
+
+// The release itself: what it said, and the trees freed with nothing of a builder's under them.
+fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<PathBuf>) {
     if reserved(tasks) {
-        return refused(RESERVED.to_owned());
+        return (refused(RESERVED.to_owned()), Vec::new());
     }
     let _turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     let mut said = String::new();
+    let mut idle = Vec::new();
     for t in trees.iter_mut().filter(|t| holds(t, tasks, feature)) {
         let was = t.holder();
         let held = (t.feature.clone(), t.tasks.clone());
@@ -812,21 +828,17 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
             )
         };
         let _ = writeln!(said, "builder-tree: {} is free ({was} released), the tree and its build cache left in place, {state}", t.tree.display());
-        // 468 T240: warmed while it is idle, where it stands at a commit with nothing of a builder's under it
         if !gone && lost.is_empty() {
-            said.push_str(&prewarm::idle(p, &t.tree, env));
+            idle.push(t.tree.clone());
         }
     }
     if said.is_empty() {
-        return reply(
-            format!("builder-tree: {} holds no pool tree\n", tasks.join(",")),
-            String::new(),
-            0,
-        );
+        let none = format!("builder-tree: {} holds no pool tree\n", tasks.join(","));
+        return (reply(none, String::new(), 0), idle);
     }
     let failed = save(p, &trees);
     let code = i32::from(!failed.is_empty());
-    reply(said, failed, code)
+    (reply(said, failed, code), idle)
 }
 
 // `l7r-gate builder-tree <args>` from `cwd`.
@@ -944,6 +956,7 @@ mod pushed;
 mod rehand;
 mod rehold;
 mod settled;
+pub mod shed;
 mod standing;
 mod start;
 pub mod task_branch;
