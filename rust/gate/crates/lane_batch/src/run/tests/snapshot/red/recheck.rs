@@ -116,3 +116,91 @@ fn no_re_check_where_staging_s_tip_is_the_snapshot() {
     assert!(!w.common.join("rechecked").exists());
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
 }
+
+// [`RECHECK`] that, once it has read its tree, moves `staging` to the first commit the common directory's `next` lists, taken off it.
+const MOVING: &str = concat!(
+    "rust-recheck:\n\t",
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); test -f lib/two/fixed.rs; code=$$?; if [ -s "$$c/next" ]; then git update-ref refs/heads/staging $$(head -1 "$$c/next"); sed -i 1d "$$c/next"; fi; echo "read $$code"; exit $$code"#,
+    "\n"
+);
+
+// LANE-587'S SHAPE (489 T77): its red's one re-check read `staging`'s tip at 2026-12-18T15:30:13Z, red; r621's fix reached
+// `staging` 8 s later, and after an hour's bisection r623 was filed for a red that tip no longer had. T01 (writing `one`) and T02
+// on `develop`, T02 red in `lib/two`; `staging` at T03, and each re-check, once read, moves it to the next hand-in, each writing one
+// of `later`. The world, T01's commit, T02's, and the later ones'.
+fn lane587(tag: &str, one: &str, later: &[&str]) -> (World, String, String, Vec<String>) {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(&w.clone, "Makefile", &format!("{makefile}{MOVING}"));
+    git(&w.clone, &["commit", "-qam", "the re-check's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    let one = w.on_develop("T01", one, "a\n");
+    let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    let next: Vec<String> = later
+        .iter()
+        .zip(4..)
+        .map(|(path, n)| w.on_develop(&format!("T0{n}"), path, "later\n"))
+        .collect();
+    git(&w.clone, &["update-ref", "refs/heads/develop", &two]);
+    git(&w.clone, &["update-ref", "refs/heads/staging", &three]);
+    std::fs::write(w.common.join("phase-T02"), TEST).unwrap();
+    std::fs::write(w.common.join("next"), next.join("\n") + "\n").unwrap();
+    (w, one, two, next)
+}
+
+// The last of `n` re-checks green on `fix`, the tip `staging` moved to, each one before it red: nothing ejected or filed, the batch's
+// end line saying so, each re-check's output kept in a file of its own.
+fn mended_meanwhile(w: &World, n: usize, fix: &str) {
+    assert!(of(w, "eject").is_empty(), "{:?}", of(w, "eject"));
+    assert!(repairs::read(&w.common).is_empty());
+    let rechecks = of(w, "recheck");
+    assert_eq!(rechecks.len(), n, "{rechecks:?}");
+    let read: Vec<String> = rechecks
+        .iter()
+        .map(|x| std::fs::read_to_string(x["attempt"].as_str().unwrap()).unwrap())
+        .collect();
+    assert!(read[n - 1].contains("read 0"), "{read:?}");
+    assert!(
+        read[..n - 1].iter().all(|x| x.contains("read 1")),
+        "{read:?}"
+    );
+    assert_eq!(rechecks[n - 1]["code"], 0);
+    assert_eq!(rechecks[n - 1]["staging"], json!(fix));
+    let said = w.owed().join("\n");
+    assert!(said.contains("repair dropped"), "{said}");
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), fix);
+}
+
+#[test]
+fn a_placed_red_mended_on_staging_since_its_re_check_is_not_ejected() {
+    let (w, _, _, next) = lane587("lane-recheck-at-eject", "a.txt", &["lib/two/fixed.rs"]);
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    mended_meanwhile(&w, 2, &next[0]);
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([]));
+}
+
+// Both changes in `lib/two`: the record names two candidates, so the red is bisected, T01's prefix green and pushed; the fix reaches
+// `staging` after the re-check the bisection starts from.
+#[test]
+fn a_red_mended_on_staging_during_its_bisection_is_not_ejected_and_the_green_prefix_lands() {
+    let (w, one, _, next) = lane587(
+        "lane-recheck-after-bisect",
+        "lib/two/w.rs",
+        &["d.txt", "lib/two/fixed.rs"],
+    );
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    mended_meanwhile(&w, 3, &next[1]);
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
+}
+
+#[test]
+fn a_red_staging_s_moved_tip_still_has_is_ejected() {
+    let (w, _, two, _) = lane587("lane-recheck-still-red", "a.txt", &["d.txt"]);
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    assert_eq!(of(&w, "eject")[0]["change"], json!(two));
+    let codes: Vec<bool> = of(&w, "recheck").iter().map(|x| x["code"] == 0).collect();
+    assert_eq!(codes, [false, false]);
+}

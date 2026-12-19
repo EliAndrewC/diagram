@@ -5,13 +5,15 @@
 // hand-in that land the repair, and `T=<the repair> F=main` names the tree that holds it. Red on staging's 0977d3d99a: every hand-in
 // refused "T01 was ejected by the lane ... it is ticked only by its repair <r>'s hand-in landing", as r576's four were.
 
+use std::path::Path;
+
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
 use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
 use l7r_shared::builder_pool;
 use serde_json::json;
 
-use super::{handed, World, FEATURE, STAGING};
+use super::{handed, World, DEVELOP, FEATURE, STAGING};
 
 // T01 handed in and ejected from `staging` by a revert: the repair the ejection filed.
 pub(super) fn ejected(w: &World) -> String {
@@ -41,23 +43,29 @@ pub(super) fn ejected(w: &World) -> String {
 
 // The pool tree held again as 900 T01 at `staging`'s tip, its last brief naming `repair` (none: a brief with no `REPAIR=`).
 fn held_as_task(w: &World, repair: Option<&str>) {
+    held_as(w, (FEATURE, "T01"), repair);
+}
+
+// The pool tree held again as `feature`'s `task` at `staging`'s tip, its last brief naming `repair`.
+fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&str>) {
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
     let mut trees = builder_pool::read_all(&w.common);
     trees.retain(|t| t.tree != w.tree);
     trees.push(builder_pool::Tree {
         tree: w.tree.clone(),
-        feature: FEATURE.to_owned(),
-        tasks: vec!["T01".to_owned()],
+        feature: feature.to_owned(),
+        tasks: vec![task.to_owned()],
         since: String::new(),
     });
     builder_pool::write(&w.common, &trees).unwrap();
     let tree = w.tree.to_string_lossy();
-    let mut brief = json!({"utc": "2026-12-16T16:28:31Z", "event": "brief", "tree": tree, "detail": "900 T01", "kind": "fix"});
+    let detail = format!("{feature} {task}");
+    let mut brief = json!({"utc": "2026-12-16T16:28:31Z", "event": "brief", "tree": tree, "detail": detail, "kind": "fix"});
     if let Some(r) = repair {
         brief["repair"] = json!(r);
     }
     let take =
-        json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": "900 T01"});
+        json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": detail});
     let log = w.common.join(l7r_shared::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{take}\n{brief}\n")).unwrap();
@@ -72,6 +80,72 @@ fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
         _ => String::new(),
     };
     l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+}
+
+// The file whose lack turns the crate `notes` red in CASE 8b.
+const MENDED: &str = "notes/mended.txt";
+
+// `file` committed on `staging`'s tip: a later hand-in.
+fn onto_staging(w: &World, file: &str) {
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    l7r_gate_core::ci::fixtures::put(&lane, file, "later\n");
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", &format!("900: {file}")]);
+    let tip = git(&lane, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+}
+
+// The exit of a check of `notes` in `tree`: red while it lacks [`MENDED`], the snapshot's run writing its red Phase line.
+fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
+    if tree.join(MENDED).exists() {
+        return 0;
+    }
+    if target == "rust-test" {
+        let at = l7r_shared::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let line = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
+            "clone": tree.to_string_lossy(), "crates": ["notes"]});
+        l7r_gate_core::ci::fixtures::put(
+            &w.common,
+            "l7r-events/_unassigned.jsonl",
+            &format!("{line}\n"),
+        );
+    }
+    2
+}
+
+// The pool tree held as `main <repair>` at `staging`'s tip, its work [`MENDED`], handed in.
+fn repair_handed_in(w: &World, repair: &str) {
+    held_as(w, ("main", repair), Some(repair));
+    l7r_gate_core::ci::fixtures::put(&w.tree, MENDED, "mended\n");
+    handed(&hand_in_as(w, repair, "main"));
+}
+
+// CASE 8b, DEVELOP'S REPAIR HANDED IN WHILE A LATER SNAPSHOT'S SAME RED IS READ (489 T77; r621 and r622, 2026-12-18): the tier's red,
+// `develop`'s own, files r1; during the next snapshot's red r1's hand-in reaches `staging`, so the red joins it - no second repair -
+// and the snapshot after that, which holds the hand-in, is green and moves `develop`.
+#[test]
+fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next_snapshot_is_green()
+{
+    let w = World::new("flow-repair-since");
+    handed(&w.hand_in());
+    assert!(w.promote());
+    onto_staging(&w, "notes/one.txt");
+    assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));
+    let repairs = || l7r_shared::lane_log::write::repairs(&w.common);
+    assert_eq!(repairs().len(), 1, "{:?}", repairs());
+    assert_eq!(repairs()[0]["why"], "develop");
+    onto_staging(&w, "notes/two.txt");
+    assert!(w.promote_by(&|tree, target| {
+        if target != "rust-test" {
+            repair_handed_in(&w, "r1");
+        }
+        notes_red(&w, tree, target)
+    }));
+    assert_eq!(repairs().len(), 1, "{:?}", repairs());
+    assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    git(&w.root, &["cat-file", "-e", &format!("{DEVELOP}:{MENDED}")]);
 }
 
 #[test]

@@ -41,10 +41,21 @@ impl Suites {
 }
 
 fn step_with(w: &World, m: &Suites) -> bool {
+    step_while(w, m, &|| {})
+}
+
+// [`step_with`], `meanwhile` run once as the snapshot's first check starts: after it is cut, before its red is owed.
+fn step_while(w: &World, m: &Suites, meanwhile: &dyn Fn()) -> bool {
     let checks = checks();
     let clock = || 100.0;
     let t = |c: &str| tree(&w.common, c);
-    let make = |tree: &Path, target: &str, attempt: &Path| m.run(tree, target, attempt);
+    let ran = std::cell::Cell::new(false);
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        if !ran.replace(true) {
+            meanwhile();
+        }
+        m.run(tree, target, attempt)
+    };
     let tier = Tier {
         common: &w.common,
         now: &clock,
@@ -156,6 +167,28 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
     let last = of(&w, "owed").pop().unwrap();
     assert_eq!(last["info"], true, "{last}");
     assert!(last["line"].as_str().unwrap().contains(id), "{last}");
+}
+
+// 489 T77: the hand-ins' repair handed in on `staging` while a later snapshot's same red is read - joined, as develop's is.
+#[test]
+fn a_red_whose_hand_ins_repair_was_handed_in_since_the_snapshot_joins_it() {
+    let w = World::new("check-hand-ins-since");
+    merged_first(&w, &["a.txt", SUITE]);
+    assert!(step_with(&w, &suites(SUITE)));
+    let id = entries(&w, HAND_INS)[0]["repair"].clone();
+    w.hand_in("c.txt");
+    let meanwhile = || {
+        done(
+            &w,
+            &serde_json::json!({"event": "done", "tree": "/x/b4", "detail": "main", "commit": w.hand_in("d.txt"),
+                "repair_of": id, "utc": l7r_gate_core::record::repo::utc_now()}),
+        );
+    };
+    assert!(step_while(&w, &suites(SUITE), &meanwhile));
+    let ours = entries(&w, HAND_INS);
+    assert_eq!(ours.len(), 1, "{ours:?}");
+    let last = of(&w, "owed").pop().unwrap();
+    assert_eq!((&last["repair"], &last["info"]), (&id, &Value::from(true)));
 }
 
 #[test]

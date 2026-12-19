@@ -150,12 +150,17 @@ impl World {
 
     // One step of the correctness tier, its checks passing and its wait none: the promotion of `staging` onto `develop`.
     pub fn promote(&self) -> bool {
+        self.promote_by(&|_, _| 0)
+    }
+
+    // [`World::promote`], each check's exit `code`'s of the tier's tree and the target (489 T77: a red, and what happens during it).
+    pub fn promote_by(&self, code: &dyn Fn(&Path, &str) -> i32) -> bool {
         let checks = vec!["rust-test".to_owned()];
         let tree = |c: &str| snapshot::tree(&self.common, c);
-        let make = |_: &Path, target: &str, attempt: &Path| {
+        let make = |tree: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();
             std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
-            0
+            code(tree, target)
         };
         let tier = Tier {
             common: &self.common,

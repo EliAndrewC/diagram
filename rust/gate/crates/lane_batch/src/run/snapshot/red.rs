@@ -523,6 +523,12 @@ pub(in crate::run) fn bisect(
                 }),
         }
     })?;
+    // a red `staging` no longer has by the bisection's end (489 T77, `recheck`): nothing ejected or filed, the green prefixes landed
+    clean(s.tree);
+    out.end = super::recheck::dropped(l, s.id, s.d, s.tree, todo, r)?;
+    if out.end.is_some() {
+        return Ok(out);
+    }
     // A RED THE BASE BRINGS (477 T30): the first change's prefix red, the base the search took for green is asked alone first
     if found == 0 {
         if let Some(end) = base_red(l, s, todo, r, runs, &fixed)? {

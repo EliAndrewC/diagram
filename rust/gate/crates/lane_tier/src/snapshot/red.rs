@@ -266,11 +266,11 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     bisect(t, snap, &lane, &hand_ins, &repairs)
 }
 
-// A red found on `develop` alone (step 4): its units, the probe's output, and the open `develop` repair it attaches to.
+// A red found on `develop` alone (step 4): its units, the probe's output, and the `develop` repair it attaches to ([`stands`]).
 struct Own {
     units: Vec<String>,
     attempt: String,
-    repair: Option<String>,
+    stands: Option<stands::Stands>,
 }
 
 // STEP 4's PROBE: the red `test` units of the snapshot whose every crate is red on `develop` alone too (468 T156: asked before
@@ -321,21 +321,18 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
     if units.is_empty() {
         return Ok(None);
     }
-    let repair = l7r_shared::builder_queue::repairs::open(t.common)
-        .into_iter()
-        .find(|r| r.why == DEVELOP_RED && r.units.iter().any(|u| units.contains(u)))
-        .map(|r| r.id);
+    let stands = stands::on(t.common, snap.tree, snap.s, DEVELOP_RED, &units);
     Ok(Some(Own {
         units,
         attempt: at,
-        repair,
+        stands,
     }))
 }
 
 // STEP 4's REPAIR (468 T156): develop's own red `own` owed as its ONE repair - an `integrate` entry `why` `develop`, no change
 // ejected, held under `main` by the queue (`staged::main_open`), its builder handing in one ordinary commit on `staging` - filed
-// with its owed line, its builder started by the runner (468 T98); where an open `develop` repair already names one of its units,
-// a line that owes nothing (`info`), no second builder.
+// with its owed line, its builder started by the runner (468 T98); where a `develop` repair open, or handed in since the snapshot was
+// cut (489 T77, [`stands`]), already names one of its units, a line that owes nothing (`info`), no second builder.
 fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
     let head = format!(
         "lane: the correctness tier's snapshot {} ({}) is red in {} - and develop {} is red there alone (develop's own red, {}): nothing ejected, nothing bisected",
@@ -345,15 +342,16 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
         short(snap.d),
         own.attempt
     );
-    if let Some(r) = &own.repair {
+    if let Some(r) = &own.stands {
         let said = format!(
-            "{head} - the red stands on develop's open repair {r}, whose hand-in the next snapshot holds with every staging change; its output {}",
+            "{head} - the red stands on develop's {}, whose hand-in the next snapshot holds with every staging change; its output {}",
+            r.said,
             snap.attempt.display()
         );
         return line(
             t.common,
             "owed",
-            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": r, "line": said, "info": true}),
+            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": r.id, "line": said, "info": true}),
         );
     }
     let repair = write::file(
@@ -932,6 +930,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 }
 
 mod hand_ins;
+mod stands;
 pub(crate) mod stuck;
 
 #[cfg(test)]

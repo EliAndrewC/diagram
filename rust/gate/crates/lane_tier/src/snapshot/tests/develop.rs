@@ -52,10 +52,18 @@ fn stepped_as(w: &World, step_name: &str) -> bool {
 
 // One step, the snapshot's red Phase line of `step` over `crates`.
 fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
+    stepped_while(w, step_name, crates, &|| {})
+}
+
+// [`stepped_over`], `meanwhile` run as `develop` is probed: after the snapshot is cut, before its red is owed.
+fn stepped_while(w: &World, step_name: &str, crates: &[&str], meanwhile: &dyn Fn()) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
     let t = |c: &str| tree(&w.common, c);
     let m = |tree: &Path, target: &str, attempt: &Path| {
+        if target == PROBE {
+            meanwhile();
+        }
         make(w, (step_name, crates), tree, target, attempt)
     };
     let tier = Tier {
@@ -139,6 +147,103 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     assert_eq!(owed[0]["repair"], "r1");
     assert!(said(1).contains("open repair r1"), "{}", said(1));
     assert_eq!(owed[1]["info"], true);
+}
+
+// `repair`'s hand-in of `commit`: the pool log's `done` line.
+fn answered(w: &World, repair: &str, commit: &str) {
+    let log = w.common.join(l7r_shared::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    let line = serde_json::json!({"event": "done", "tree": "/x/b2", "detail": format!("main {repair}"), "commit": commit,
+        "repair_of": repair, "base": "staged", "utc": l7r_gate_core::record::repo::utc_now()});
+    std::fs::write(&log, format!("{text}{line}\n")).unwrap();
+}
+
+// `crate_b/broken.rs` taken out on `staging`: the commit that mends develop's red.
+fn mended(w: &World) -> String {
+    w.hand_in("crate_b/mended.rs");
+    let side = w.root.with_file_name("hand");
+    git(&side, &["rm", "-q", "crate_b/broken.rs"]);
+    git(&side, &["commit", "-qm", "develop's red mended"]);
+    let sha = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &sha]);
+    sha
+}
+
+// 489 T77, check-3128's shape (2026-12-18T15:31:23Z): r621, develop's repair, handed in on `staging` (eee2948b90) after the snapshot
+// was cut and 62 s before its red was owed, so no repair was open and r622 was filed for the same red. Now the red joins the repair
+// handed in since, and the next snapshot, which holds it, is green.
+#[test]
+fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
+    let w = world(
+        "check-develop-since",
+        &["crate_b/lib.rs", "crate_b/broken.rs"],
+    );
+    w.hand_in("crate_b/t1.rs");
+    assert!(stepped(&w));
+    assert_eq!(crate::repairs::read(&w.common).len(), 1);
+    w.hand_in("crate_b/t2.rs");
+    let meanwhile = || answered(&w, "r1", &mended(&w));
+    assert!(stepped_while(&w, "test", &["crate_b"], &meanwhile));
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    let last = of(&w, "owed").pop().unwrap();
+    assert_eq!(
+        (&last["repair"], &last["info"]),
+        (&Value::from("r1"), &Value::from(true))
+    );
+    let said = last["line"].as_str().unwrap();
+    assert!(
+        said.contains("repair r1") && said.contains("handed in on staging since this snapshot"),
+        "{said}"
+    );
+    // the next snapshot judges it: green, develop on staging's tip
+    assert!(stepped(&w));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    assert_eq!(crate::repairs::read(&w.common).len(), 1);
+}
+
+// 489 T77: a repair whose hand-in the red snapshot holds mended nothing, and one `staging` does not hold, or ejected since, will
+// reach no next snapshot: each leaves the red a repair of its own.
+#[test]
+fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
+    let held = world(
+        "check-develop-held",
+        &["crate_b/lib.rs", "crate_b/broken.rs"],
+    );
+    held.hand_in("crate_b/t1.rs");
+    assert!(stepped(&held));
+    answered(&held, "r1", &held.hand_in("crate_b/t2.rs"));
+    assert!(stepped(&held));
+    assert_eq!(crate::repairs::read(&held.common).len(), 2);
+
+    let lacks = world(
+        "check-develop-lacks",
+        &["crate_b/lib.rs", "crate_b/broken.rs"],
+    );
+    lacks.hand_in("crate_b/t1.rs");
+    assert!(stepped(&lacks));
+    lacks.hand_in("crate_b/t2.rs");
+    let gone = || answered(&lacks, "r1", &"f".repeat(40));
+    assert!(stepped_while(&lacks, "test", &["crate_b"], &gone));
+    assert_eq!(crate::repairs::read(&lacks.common).len(), 2);
+
+    let out = world(
+        "check-develop-ejected",
+        &["crate_b/lib.rs", "crate_b/broken.rs"],
+    );
+    out.hand_in("crate_b/t1.rs");
+    assert!(stepped(&out));
+    out.hand_in("crate_b/t2.rs");
+    let ejected = || {
+        let sha = out.hand_in("crate_b/t3.rs");
+        answered(&out, "r1", &sha);
+        let fields =
+            serde_json::json!({"batch": "check-2", "change": sha, "repair": "r9", "why": "red"});
+        let now = l7r_gate_core::record::repo::utc_now();
+        crate::log::append(&out.common, &now, "eject", &fields).unwrap();
+    };
+    assert!(stepped_while(&out, "test", &["crate_b"], &ejected));
+    assert_eq!(crate::repairs::read(&out.common).len(), 2);
 }
 
 // 468 T156: a red no change's files place (the bisection's road) is probed on develop first - red there, nothing is bisected.

@@ -136,7 +136,11 @@ fn a_placed_red_ejects_the_changes_it_is_placed_on_before_a_red_review_s() {
         placed: Some(on(1, &["test"])),
         review: on(0, &["review"]),
     };
-    let outs = [not_owed(at), Outcome::Unblamed(None)];
+    let outs = [
+        not_owed(at),
+        Outcome::Unblamed(None),
+        Outcome::Recheck(None),
+    ];
     assert_eq!(
         next(&Desc::default(), &outs),
         Action::Do(Do::Eject(on(1, &["test"])))
@@ -149,7 +153,11 @@ fn a_red_placed_on_no_change_ejects_a_red_review_s_changes_first() {
         placed: None,
         review: on(2, &["review"]),
     };
-    let outs = [not_owed(at), Outcome::Unblamed(None)];
+    let outs = [
+        not_owed(at),
+        Outcome::Unblamed(None),
+        Outcome::Recheck(None),
+    ];
     assert_eq!(
         next(&Desc::default(), &outs),
         Action::Do(Do::Eject(on(2, &["review"])))
@@ -158,8 +166,30 @@ fn a_red_placed_on_no_change_ejects_a_red_review_s_changes_first() {
 
 #[test]
 fn a_red_placed_on_no_change_and_no_review_is_bisected() {
-    let outs = [not_owed(Placement::default()), Outcome::Unblamed(None)];
+    let outs = [
+        not_owed(Placement::default()),
+        Outcome::Unblamed(None),
+        Outcome::Recheck(None),
+    ];
     assert_eq!(next(&Desc::default(), &outs), Action::Do(Do::Bisect));
+}
+
+// 489 T77: `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
+#[test]
+fn a_red_staging_s_tip_mended_since_its_re_check_ends_the_batch_before_any_ejection() {
+    let (asked, end) = walk(
+        &Desc::default(),
+        vec![
+            Outcome::Flaky(false),
+            Outcome::Own(None),
+            Outcome::Recheck(None),
+            not_owed(placed_on(on(0, &["test"]))),
+            Outcome::Unblamed(None),
+            Outcome::Recheck(Some("dropped".to_owned())),
+        ],
+    );
+    assert_eq!(asked[4..], [Do::Unblamed, Do::Recheck]);
+    assert_eq!(end, Fin::Said("dropped".to_owned()));
 }
 
 #[test]
@@ -171,6 +201,7 @@ fn the_ejection_reads_the_red_as_the_fix_up_s_call_narrowed_it() {
         Outcome::Recheck(None),
         not_owed(placed_on(on(3, &["test"]))),
         Outcome::Unblamed(None),
+        Outcome::Recheck(None),
     ];
     assert_eq!(
         next(&Desc::default(), &outs),
@@ -194,6 +225,7 @@ fn the_ejection_s_or_the_bisection_s_reading_ends_the_step() {
             Outcome::Recheck(None),
             not_owed(Placement::default()),
             Outcome::Unblamed(None),
+            Outcome::Recheck(None),
             Outcome::Out(out.clone()),
         ],
     );
@@ -205,6 +237,7 @@ fn the_ejection_s_or_the_bisection_s_reading_ends_the_step() {
             Do::Recheck,
             Do::Fixup,
             Do::Unblamed,
+            Do::Recheck,
             Do::Bisect
         ]
     );

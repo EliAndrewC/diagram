@@ -9,8 +9,9 @@
 //    T18): its line ends the batch;
 // 4. the fix-up asked (`fixup::owed`, 461 T120): the run ends, the batch open;
 // 5. a red the fix-up fixed (`fixup::fixed::unblamed`, 468 T119): its line ends the batch, no change blamed;
-// 6. the red placed on changes ejected (`red::placed`); else a red review's changes first (464 T32, `review::first_out`); else the
-//    bisection ([`super::bisect`]).
+// 6. a red staging's tip no longer has, asked again (489 T77: a run only where `staging` moved since step 3's, `recheck`'s own rule);
+//    else the red placed on changes ejected (`red::placed`); else a red review's changes first (464 T32, `review::first_out`); else
+//    the bisection ([`super::bisect`]), which asks it once more at its end.
 //
 // The bisection's own readings are decided here too: what a prefix's landing says of it ([`prefix`]) and what the first red prefix
 // comes to ([`found`]).
@@ -98,10 +99,14 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Recheck(Some(line)) | Outcome::Unblamed(Some(line)) => {
             Action::End(Fin::Said(line.clone()))
         }
+        // step 6's re-check, asked after the fix-up's reading
+        Outcome::Recheck(None) if outs.contains(&Outcome::Unblamed(None)) => {
+            Action::Do(ejection(placement(outs)))
+        }
         Outcome::Recheck(None) => Action::Do(Do::Fixup),
         Outcome::Fixup { owed: true, .. } => Action::End(Fin::Wait),
         Outcome::Fixup { owed: false, .. } => Action::Do(Do::Unblamed),
-        Outcome::Unblamed(None) => Action::Do(ejection(placement(outs))),
+        Outcome::Unblamed(None) => Action::Do(Do::Recheck),
         Outcome::Out(out) => Action::End(Fin::Out(out.clone())),
     }
 }

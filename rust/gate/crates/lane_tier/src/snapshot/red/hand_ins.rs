@@ -164,15 +164,13 @@ fn targets(lane: &[Value], id: &str, k: usize) -> Vec<String> {
         .unwrap_or_default()
 }
 
-// The hand-ins' red `units` filed as ONE [`WHY`] entry, or the open one sharing a unit joined (the module's doc).
+// The hand-ins' red `units` filed as ONE [`WHY`] entry, or the one sharing a unit joined (the module's doc), open or handed in since
+// the snapshot was cut ([`super::stands`], 489 T77).
 fn owe(t: &Tier, snap: &Snap, units: &[String], head: &str, d: &str) -> Result<(), String> {
-    let open = l7r_shared::builder_queue::repairs::open(t.common)
-        .into_iter()
-        .find(|r| r.why == WHY && r.units.iter().any(|u| units.contains(u)));
-    if let Some(r) = open {
+    if let Some(r) = super::stands::on(t.common, snap.tree, snap.s, WHY, units) {
         let said = format!(
-            "{head}: it stands on the open repair {}, whose hand-in the next snapshot holds; develop stays at {}; its output {}",
-            r.id,
+            "{head}: it stands on the {}, whose hand-in the next snapshot holds; develop stays at {}; its output {}",
+            r.said,
             short(d),
             snap.attempt.display()
         );

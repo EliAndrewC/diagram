@@ -666,6 +666,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T77 (r622 and r623, 2026-12-18: two repairs filed for a red `staging` had already mended, one at each tier)": {
+   "sha256": "1583aed0dc74b8a5d15661f02f3c08b83cbb40e552754be3bd8ee7d52206f509",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "3e2d6c11b2e7313f5035ec37e7c8669b85e297a4a41ac5ab470600433560c03f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4943,6 +4955,70 @@
      "summary": "The promoted tree, green commit plus spec-only filings, is not checked together.",
      "class": "within",
      "why": "The existing 468 T192 rule, unchanged by this task, and what the task needs for a green to survive spec-only filings."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T77 (r622 and r623, 2026-12-18: two repairs filed for a red `staging` had already mended, one at each tier)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The landing lane asks the re-check again before an ejection or bisection, running the red's check only where staging's tip moved",
+     "class": "within",
+     "why": "Part (1) of the task line states this: recheck at the eject where staging moved since the last recheck, and file nothing where green."
+    },
+    {
+     "id": "D2",
+     "summary": "The same re-check at a bisection's end, before the first red prefix is ejected or filed and before the base's gate and the red merge's entry",
+     "class": "within",
+     "why": "The named case, lane-587, filed r623 after a bisection, so this is the eject part (1) means; the other two entries file for the same red."
+    },
+    {
+     "id": "D3",
+     "summary": "Green there ends the batch as a first re-check's green does: nothing ejected or filed, the remaining changes left for develop's next snapshot, pushed prefixes stay landed",
+     "class": "within",
+     "why": "It is 'file nothing where they are green', using the lane's existing ending; no change is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Each re-check's output goes to a file named for the tip",
+     "class": "within",
+     "why": "Needed because D1 and D2 re-check one attempt more than once; it keeps the evidence a recheck line points at."
+    },
+    {
+     "id": "D5",
+     "summary": "The correctness tier joins a red to an open develop repair sharing a unit, else to one handed in on staging since the snapshot; no wait added",
+     "class": "within",
+     "why": "Part (2) of the task line: join the red to a develop repair of that unit handed in since the snapshot and let the next snapshot judge it. Read with the task line's 'of that unit': the handed-in repair must share a unit too."
+    },
+    {
+     "id": "D6",
+     "summary": "A repair the red snapshot already holds, one ejected since, or one whose commit is not on staging joins nothing",
+     "class": "within",
+     "why": "The task asks to join only repairs handed in on staging since the snapshot; these are outside that, and joining them would hide a real red."
+    },
+    {
+     "id": "D7",
+     "summary": "The hand-ins repair takes the same rule through the same function",
+     "class": "within",
+     "why": "The task is moot repairs at both tiers; this is the same reader of open repairs alone, at the correctness tier, with the same wrong outcome."
+    },
+    {
+     "id": "bisection-runs-on",
+     "summary": "The bisection still runs to its end where the fix lands during it; no re-check at every prefix",
+     "class": "within",
+     "why": "The task asks for the re-check at the eject and that no moot repair be filed; D2 delivers both. A shorter bisection was not asked for, and the plan states the choice and that it is unmeasured."
+    },
+    {
+     "id": "tests-reordered",
+     "summary": "Five decider tests that pinned the old order of calls now name the second re-check",
+     "class": "within",
+     "why": "They follow the order of calls D1 and D2 change; no check is dropped."
     }
    ]
   }

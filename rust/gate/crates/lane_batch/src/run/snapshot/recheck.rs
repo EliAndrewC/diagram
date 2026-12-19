@@ -10,8 +10,8 @@
 //   file (`<file> test`, its crate's `test`), the crate the nearest directory above the file on `staging`'s tip whose
 //   `Cargo.toml` is a `[package]` ([`crates_of`]). Each crate a directory of `staging`'s tip and each file a file of it, no
 //   several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the snapshot (else it holds nothing newer); and the
-//   batch has not re-checked at that tip already. That is one run for each `staging` tip the batch meets, not one a batch: every
-//   ejection's revert lands on `staging` too and moves its tip, so a batch runs at most one more re-check than it has ejections.
+//   batch has not re-checked at that tip already. That is at most one run for each `staging` tip the batch meets, not one a
+//   batch: a red asks at up to three points (ASKED AGAIN AT THE EJECT, below), each a run only where `staging` moved meanwhile.
 //   Units of `test` beside `cover` ones are one `cover` run over all their paths (465 T22's f97: a test failing under coverage
 //   turns its crate's cover red, so the snapshot tier records it as `<crate> cover-run` beside `<file> test`, and `cover` answers
 //   both) - but only where each `test` unit's crate on `staging`'s tip is its unit tests alone ([`cover_answers`], 465 T23: the
@@ -25,6 +25,10 @@
 //   the batch ends with what landed and its changes wait for `develop`'s next snapshot, which holds the fix. No batch forms again on
 //   the same snapshot ([`waits`]): the correctness tier moves `develop` on to the fix.
 // - RED there (or a run that could not start): a `recheck` line with its code, and the red goes on as before.
+// - ASKED AGAIN AT THE EJECT (489 T77): just before a red is ejected or bisected, and once more at a bisection's end, before its first
+//   red prefix is ejected or filed ([`super::red::step`], [`super::red::bisect`]). Where `staging` has not moved since the last re-check
+//   this asks git for its tip and runs nothing. WHY: lane-587's one re-check read a red tip at 2026-12-18T15:30:13Z, r621's fix
+//   eee2948b90 reached `staging` 8 s later, and at 16:33:55Z, its bisection over, r623 was filed for a red `staging` had mended.
 
 use std::path::Path;
 use std::process::Stdio;
@@ -159,13 +163,18 @@ pub(super) fn dropped(
         tree,
         set,
         r,
-        kept: format!("{}.recheck.log", r.attempt),
+        // a file a tip: the attempt is re-checked again where `staging` moved (489 T77)
+        kept: format!(
+            "{}.recheck-{}.log",
+            r.attempt,
+            short(desc.tip.as_deref().unwrap_or_default())
+        ),
     };
     let green = drive(&desc, step::next, |a| act(l, &on, &desc, a))?;
     Ok(green.then(|| {
         let step = desc.check.as_ref().map_or("", |(s, _)| s.as_str());
         format!(
-            "lane: batch {id} (develop's snapshot {}) red at attempt {} in {} - green on staging's tip {} ({step} over its crates, one run): repair dropped, nothing ejected; the batch ends and its changes wait for develop's next snapshot: {}",
+            "lane: batch {id} (develop's snapshot {}) red at attempt {} in {} - green on staging's tip {} ({step} over its crates, one run): repair dropped, nothing ejected; the batch ends and its changes still to land wait for develop's next snapshot: {}",
             short(d),
             r.n,
             r.units.join(", "),
@@ -244,7 +253,7 @@ fn act(l: &Lane, on: &On, desc: &Desc, a: Do) -> Result<Outcome, String> {
     })
 }
 
-// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output `kept`: its exit (-1 where it could not start or be kept).
+// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output written to `kept`: its exit (-1 where it could not start or be kept).
 fn run(
     tree: &Path,
     id: &str,
