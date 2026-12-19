@@ -211,7 +211,7 @@ fn a_landing_moving_main_over_a_refusal_that_still_stands_wakes_nothing() {
     assert!(lines[0].contains(&was) && lines[0].contains(&now));
     // the landing's pair was recorded as still refused, so the pool-idle Stop stayed quiet meanwhile
     let kept = std::fs::read_to_string(base_refused::path(&c)).unwrap();
-    assert!(kept.contains(&landed) && kept.contains("checked again by make lane-wait"));
+    assert!(kept.contains(&landed) && kept.contains("checked over these tips by make lane-wait"));
 }
 
 // The tier review's f225 of lane-169: the wait's "pool idle" reads the coordinator's tree the registry names, as the pool-idle

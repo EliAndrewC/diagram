@@ -937,6 +937,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T65 (the watchdog offered a task whose handout main not merging onto develop refused)": {
+   "sha256": "511cc36c5f8e3b424711b5a8966cccc85974795cae6356ea8202c1d4d891e2c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "a99e4a4ac94e499d7c7f9df3fd5335ac95c980f48514d78d58b1afbcf98b2854",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2555,6 +2567,65 @@
      "summary": "The log has its own folder under l7r-events/",
      "class": "within",
      "why": "A place in the git common directory beside the event logs, never committed, as the task says."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T65 (the watchdog offered a task whose handout main not merging onto develop refused)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65-D1",
+     "summary": "Before a pick is said, the tips as they stand are merged by the door's existing check; a refused pair is recorded and the offer asked again over it, in both the watchdog's free-tree pick and the wait's offered pick",
+     "class": "within",
+     "why": "The task line asks for the same merge question builder-tree asks. Weighed against the GM's 2026-12-19 13:45Z words on main blocking new builders: this gates a wake, not a handout, so no builder waits on main that would otherwise start, and the plan puts a conflict to 'the door's rules' rather than a main rule of its own."
+    },
+    {
+     "id": "T65-D2",
+     "summary": "The two 496 T22 wakes the task line counts in the defect are held not to be this defect and stay offered",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's purpose is quiet where a handout cannot be served. By the plan's account T22's tree starts at staging's tip (T21 handed in 07:10:54Z), which no base refuses, so silencing it would hide servable work. The refusal of its brief is a different mechanism (the ranking test), which the plan places with 492 T35. This rests on the plan's statement; the bundle does not show T35."
+    },
+    {
+     "id": "T65-D3",
+     "summary": "Quiet, not one line saying what it waits for",
+     "class": "within",
+     "why": "The task line offers either; the plan says the repair was already said to the session when filed."
+    },
+    {
+     "id": "T65-D4",
+     "summary": "Every conflict goes to the door's rules in a scratch tree, whether or not a refusal was recorded before; a pair that merges is remembered",
+     "class": "within",
+     "why": "It is the first of the task line's two ways, applied to the moved-pair shape the last refusal's record missed."
+    },
+    {
+     "id": "T65-D5",
+     "summary": "A check that cannot run offers the pick",
+     "class": "within",
+     "why": "It keeps a free tree from stalling silently and withholds nothing that was asked."
+    },
+    {
+     "id": "T65-D6",
+     "summary": "The record's closing words name both commands that write it",
+     "class": "within",
+     "why": "It keeps the record's text true now that the watchdog writes it too."
+    },
+    {
+     "id": "T65-D7",
+     "summary": "The lane's drained line still reads the bare pick",
+     "class": "within",
+     "why": "The task line concerns the free-tree wake only; a refused pick is still work left."
+    },
+    {
+     "id": "T65-D8",
+     "summary": "No flow test; the red-first cases are the crate's tests",
+     "class": "within",
+     "why": "The task line asks for red-first on the shape, and the plan's cases cover it: develop moved with main still conflicting, and no refusal recorded."
     }
    ]
   }

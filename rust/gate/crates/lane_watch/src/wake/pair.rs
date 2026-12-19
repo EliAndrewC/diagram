@@ -132,7 +132,7 @@ pub(super) fn still_refused(
         (still, "git merge-tree, 470 T114")
     };
     Some(format!(
-        "merge-main: origin/main NOT merged onto develop - the merge stops in {} - checked again by make lane-wait over the moved tips ({how})\n",
+        "merge-main: origin/main NOT merged onto develop - the merge stops in {} - checked over these tips by make lane-wait or make watchdog ({how})\n",
         still.join(", ")
     ))
 }

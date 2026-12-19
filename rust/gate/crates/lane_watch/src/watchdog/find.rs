@@ -1,6 +1,6 @@
 // WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
 // the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due by its date or its condition (`l7r_lane::owed_due::held_open`, 489 T54), a
-// free tree with work offered (`lane_dispatch::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
+// free tree with work offered (`lane_dispatch::offer::free_pick`, the pool-idle Stop's walk, asked through `crate::wake::servable`, 494 T65), a tier review or fix-up check the lane owes a
 // dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 // What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
 // no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].

@@ -103,6 +103,7 @@ mod owed_now;
 pub(crate) mod pair;
 pub mod promotion;
 pub mod quiet;
+pub(crate) mod servable;
 // 477 T548: the wait's poll, its own module, which the watchdog steps too
 pub mod step;
 
@@ -772,6 +773,9 @@ pub fn live<R>(
     let idle = pool_idle(common);
     // 468 T184: the pick offered with no builder in flight
     let pick = offer::pick(common);
+    // 494 T65: said only where a handout from `develop` would not be refused; the drain reads the bare pick, whatever refuses it
+    let passed = servable::Passed::default();
+    let servable = || servable::offered(common, &passed, &pick);
     // 468 T275: the lane drained
     let idle_lane = || drained::idle(common, &pick);
     // 477 T104: the correctness tier's runner alive, and the repairs no builder holds
@@ -795,7 +799,7 @@ pub fn live<R>(
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
         pool_idle: Some(&idle),
         offer: Some(offer::Offer {
-            pick: &pick,
+            pick: &servable,
             grace_s: offer_grace_s,
         }),
         drained: Some(&idle_lane),
