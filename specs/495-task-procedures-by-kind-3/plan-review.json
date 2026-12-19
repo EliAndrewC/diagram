@@ -54,6 +54,68 @@
     "format": "/diagram/.git/l7r-close-out/495-T23-format-close.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T34": {
+   "section_sha256": "d446d5f5c55e2bc199ed40e3e3dd9a7252c914e4f321eb931682568c9455779c",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T34-1",
+     "summary": "The conversion checklist gains the behavior_named step before the hand-in: every still-standing behavior history.md weighs has a card rule, named in its Taken bullet and why.md, with a cited site in refs.json",
+     "class": "within",
+     "why": "The task line's first half, which FR-003 has the task carry out. 'That still stands' only leaves out behavior no longer there, which has no site to cite."
+    },
+    {
+     "id": "T34-2",
+     "summary": "conversion-sites.md's 'no rule for a behavior no card rule names' now says one history.md weighs is recorded already and takes its rule",
+     "class": "within",
+     "why": "Without it the new step contradicts a standing page the same builder reads; it adds nothing past the step."
+    },
+    {
+     "id": "T34-3",
+     "summary": "verdict-apply may add one PROCESS: <IDENT>.<rule> comment line in the file a finding names, which make procedure-apply prints as citable when the FIX or READ names one tracked file and speaks of a citation",
+     "class": "within",
+     "why": "The task line's second half: a comment line alone, in the file a finding names. The printing is how the agent knows which file that is."
+    },
+    {
+     "id": "T34-4",
+     "summary": "A test, a spec, a file under docs/process/ and one with no comment form are never printed as citable",
+     "class": "within",
+     "why": "The line grants a permission ('may') for a finding whose citation belongs at a code site outside the directory, trial 6's gate script being the case. These files fall outside that case, and a file with no comment form cannot take the line at all. A finding that names one keeps the route it has today, so nothing asked for is lost."
+    },
+    {
+     "id": "T34-5",
+     "summary": "fix-reader completes a citation to add (rule, whole path, the code line it stands above) in place of leaving it, so it returns to verdict-apply",
+     "class": "within",
+     "why": "Serves the line's purpose, that a one-line citation does not cost a builder round, where a finding names its site loosely as trial 6's did. It grants no edit beyond the one comment line."
+    },
+    {
+     "id": "T34-6",
+     "summary": "A citation changed or taken out, a MISLABELED one among them, stays a builder's",
+     "class": "within",
+     "why": "The line permits 'add a PROCESS: comment line alone'; a change or removal was never asked for."
+    },
+    {
+     "id": "T34-7",
+     "summary": "No new refusal of a wider edit: close/scope.rs already refuses a non-comment line outside the directory and a file that cites the ident nowhere",
+     "class": "within",
+     "why": "The 'alone' bound is held by the standing check the plan names, and no unrequested guard is added."
+    },
+    {
+     "id": "T34-8",
+     "summary": "A name two tracked files share prints none; the finding is set aside and the fix-reader gives the whole path",
+     "class": "within",
+     "why": "A shared name does not say which file the finding names. The finding still reaches verdict-apply, with its path given."
+    },
+    {
+     "id": "T34-9",
+     "summary": "Order: after T24 (built in T25), before trial 7; one landing, trial 7's close-out showing whether a citation still takes a builder",
+     "class": "within",
+     "why": "The order the task line states."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -125,6 +187,18 @@
   },
   "### T28 Approach (checklist part A)": {
    "sha256": "6488d96d5267476e1e062645ea97623a1f137b51011419117a006d28fa3adca6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (a conversion's unnamed behavior, and the one citation line verdict-apply may add)": {
+   "sha256": "8412f455a37760d0fcde2430d5fbffeeecd92e27bb434b8291df65f9a9d01408",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "a88212547cbf342e68a10610f5e7d3d8b1e524250e7e24ba41f6ca0cc09de97d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -484,6 +558,70 @@
      "summary": "Runs after T23's first fix round and before T23's close-out runs the format review again; one landing",
      "class": "within",
      "why": "An order that lets T23's next format run test the fix; it defers or drops nothing in the task line."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T34 (a conversion's unnamed behavior, and the one citation line verdict-apply may add)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-1",
+     "summary": "The conversion checklist gains the behavior_named step before the hand-in: every still-standing behavior history.md weighs has a card rule, named in its Taken bullet and why.md, with a cited site in refs.json",
+     "class": "within",
+     "why": "The task line's first half, which FR-003 has the task carry out. 'That still stands' only leaves out behavior no longer there, which has no site to cite."
+    },
+    {
+     "id": "T34-2",
+     "summary": "conversion-sites.md's 'no rule for a behavior no card rule names' now says one history.md weighs is recorded already and takes its rule",
+     "class": "within",
+     "why": "Without it the new step contradicts a standing page the same builder reads; it adds nothing past the step."
+    },
+    {
+     "id": "T34-3",
+     "summary": "verdict-apply may add one PROCESS: <IDENT>.<rule> comment line in the file a finding names, which make procedure-apply prints as citable when the FIX or READ names one tracked file and speaks of a citation",
+     "class": "within",
+     "why": "The task line's second half: a comment line alone, in the file a finding names. The printing is how the agent knows which file that is."
+    },
+    {
+     "id": "T34-4",
+     "summary": "A test, a spec, a file under docs/process/ and one with no comment form are never printed as citable",
+     "class": "within",
+     "why": "The line grants a permission ('may') for a finding whose citation belongs at a code site outside the directory, trial 6's gate script being the case. These files fall outside that case, and a file with no comment form cannot take the line at all. A finding that names one keeps the route it has today, so nothing asked for is lost."
+    },
+    {
+     "id": "T34-5",
+     "summary": "fix-reader completes a citation to add (rule, whole path, the code line it stands above) in place of leaving it, so it returns to verdict-apply",
+     "class": "within",
+     "why": "Serves the line's purpose, that a one-line citation does not cost a builder round, where a finding names its site loosely as trial 6's did. It grants no edit beyond the one comment line."
+    },
+    {
+     "id": "T34-6",
+     "summary": "A citation changed or taken out, a MISLABELED one among them, stays a builder's",
+     "class": "within",
+     "why": "The line permits 'add a PROCESS: comment line alone'; a change or removal was never asked for."
+    },
+    {
+     "id": "T34-7",
+     "summary": "No new refusal of a wider edit: close/scope.rs already refuses a non-comment line outside the directory and a file that cites the ident nowhere",
+     "class": "within",
+     "why": "The 'alone' bound is held by the standing check the plan names, and no unrequested guard is added."
+    },
+    {
+     "id": "T34-8",
+     "summary": "A name two tracked files share prints none; the finding is set aside and the fix-reader gives the whole path",
+     "class": "within",
+     "why": "A shared name does not say which file the finding names. The finding still reaches verdict-apply, with its path given."
+    },
+    {
+     "id": "T34-9",
+     "summary": "Order: after T24 (built in T25), before trial 7; one landing, trial 7's close-out showing whether a citation still takes a builder",
+     "class": "within",
+     "why": "The order the task line states."
     }
    ]
   }

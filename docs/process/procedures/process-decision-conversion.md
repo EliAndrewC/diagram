@@ -112,6 +112,15 @@ text an earlier run had seen (485 T135). Each is judged on meaning, so the check
   figure, a ruling) there too.
   - Pitfall: 23 findings, a knob named bare (`LANE_HEARTBEAT_S`, `POLL_CHECK_S`).
 
+Then read `history.md` once more, entry by entry, for a seventh (495 T34):
+
+- `behavior_named`: each behavior an entry weighs that still stands has a rule on the card, the entry's Taken bullet and its
+  `why.md` paragraph name that rule, and `refs.json`'s `citations` (written by `make process-refs`) list a site citing
+  `<IDENT>.<rule>`; one lacking any of the three gets it before the hand-in. A behavior withdrawn since needs none, and a site
+  in a file with no comment form is noted as uncited (`docs/process/conversion-sites.md`).
+  - Pitfall: trial 6's history weighed what a push's escape skips and the card gave the escape as an unnamed line, cited
+    nowhere; the one comment line it lacked took a builder's round of 13.64 min and 1,142,036 tokens (495 T28).
+
 The builder hands in with `make builder-done` once its source notes are written, MSG's body carrying `Leaves open: <task>`:
 the hand-in's own tick (486 T05, `hand_in/own_tick.rs`) refuses a procedure task until its close-out is recorded, so its box is
 left open and the close-out ticks it after `make procedure-close` (485 T75; 485 T57 found it). The close-out is the session's one

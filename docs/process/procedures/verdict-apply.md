@@ -27,14 +27,21 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
     second the close-out files a code fault as a task (490 T80) and writes the claims whose fix is the text as a verdict of
     `process_drift` findings, which this step applies (490 T91).
 - `docs/process/<IDENT>/` is in the new layout (`CLAUDE.md` and `why.md`, no `decision.md`): its files, as the command prints
-  them, are the step's whole scope.
+  them, are the step's scope, and beside them one line in the code file a finding's FIX asks a citation in, which the command
+  prints with the finding (495 T34): one tracked file the FIX or its `READ:` names by its path, or by a name no other file has,
+  with a comment form, and no test, spec or file under `docs/process/`.
 
 ## Working checklist
 
 - Edit each finding's quoted passage (`WORDS:` in its `AT:` file) as its `FIX:` says, and nothing beyond the verdict.
   - Pitfall: 485 T24's close-out found 9 of its third run's 13 BROKEN on text its fix rounds wrote (485 T25); a passage the
     verdict does not name is new ground for the next run, so it is left as it stands.
-- Set aside, never guessed, a finding whose FIX needs a change outside the directory, a reason neither the verdict nor the
+- Add the citation a finding asks for, one `PROCESS: <IDENT>.<rule>` comment line alone, above the code that carries the rule in
+  the file the opening check printed (495 T34); the close-out's scope check (`procedure/close/scope.rs`) refuses any line of
+  that file that is no comment.
+  - Pitfall: trial 6's one missing citation, in `scripts/gates/review-gate.sh`, was set aside and took a builder's round of
+    13.64 min and 1,142,036 tokens (495 T28).
+- Set aside, never guessed, a finding whose FIX needs any other change outside the directory, a reason neither the verdict nor the
   directory states, or another decision's rule; each goes in the reply for the close-out's fact reading.
   - Pitfall: a reason restated from memory is what the decision quiz caught before 485 T130 dropped it (process-format.md,
     "The capture rules": the pilot's Q9), and a rule written for an owner no ident holds is what 485 T24's third run found five
@@ -45,8 +52,8 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   hand-in: the checks a conversion trips on, each in seconds.
   - Pitfall: `make quick` went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
     fix round 1 (477 T409's line).
-- Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/` alone, filed onto `staging` by the
-  close-out cycle's `make file-staged COMMITTED=1`; in a held tree the directory staged, the task's own hand-in carrying it.
+- Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/` and the cited file alone, filed
+  onto `staging` by the close-out cycle's `make file-staged COMMITTED=1`; in a held tree the same paths staged, the task's own hand-in carrying it.
 
 ## Close-out
 

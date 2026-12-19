@@ -201,7 +201,7 @@ fn unlogged(f: &Touched) -> Option<String> {
 }
 
 // The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads.
-fn opener(path: &str) -> Option<&'static str> {
+pub(in super::super) fn opener(path: &str) -> Option<&'static str> {
     let name = path.rsplit('/').next().unwrap_or(path);
     let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
     match ext {

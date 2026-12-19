@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use super::super::super::tests::{repo, run};
+use super::super::super::tests::{git, repo, run};
 
 // A new-layout ident `id` under `root`: its card and why.md.
 fn ident(root: &Path, id: &str) {
@@ -99,4 +99,56 @@ fn procedure_apply_refuses_an_ident_not_in_the_new_layout_and_a_bad_call() {
     let said = run(&root, &["procedure-apply", "NO_POLLING"]);
     let usage = "usage: l7r-gate plan procedure-apply";
     assert!(says(&said, 2, &[usage]), "{}", said.stdout);
+}
+
+// RED FIRST (495 T34): trial 6's format run 1 asked a rule's citation in `review-gate.sh`, outside the directory, so the apply step
+// set it aside and one comment line took a builder's round of 13.64 min and 1,142,036 tokens. The opening check names the file a
+// finding's FIX cites a rule in, the one line the step may add there.
+#[test]
+fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
+    let root = repo();
+    ident(&root, "NO_POLLING");
+    let files = [
+        "scripts/gates/review-gate.sh",
+        "rust/a/src/one.rs",
+        "rust/a/src/one/tests.rs",
+        "rust/a/src/two/twin.rs",
+        "rust/b/src/two/twin.rs",
+        "docs/settings/knobs.json",
+        "docs/process/OTHER/CLAUDE.md",
+        "specs/1-x/spec.md",
+    ];
+    for f in files {
+        let path = root.join(f);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "x\n").unwrap();
+    }
+    git(&root, &["add", "-A"]);
+    let said_of = |fix: &str| {
+        let head = "process-format: NO_POLLING - 1 finding(s)\nbehavior_named: BROKEN\n";
+        let at = "AT: docs/process/NO_POLLING/why.md, the paragraph\nWORDS: \"w\"\nWHY: w\n";
+        let v = verdict(&root, &format!("{head}{at}FIX: {fix}\n"));
+        let said = run(&root, &["procedure-apply", "NO_POLLING", &v]);
+        assert_eq!(said.code, 0, "{}", said.stdout);
+        said.stdout
+    };
+    let may = "may add one `PROCESS: NO_POLLING.<rule>` comment line in ";
+    // trial 6's own words: the file by its name alone
+    let out =
+        said_of("Name it on the card, cite it where review-gate.sh handles `REVIEW_GATE_OK`.");
+    let one = format!("{may}scripts/gates/review-gate.sh)");
+    assert!(out.contains(&one), "{out}");
+    // by its path, as the fix-reader completes one, each file once, the READ: line read with the FIX
+    let out = said_of("cite it at `rust/a/src/one.rs`.\nREAD: rust/a/src/one.rs:12, scripts/gates/review-gate.sh:40");
+    let both = format!("{may}rust/a/src/one.rs, scripts/gates/review-gate.sh)");
+    assert!(out.contains(&both), "{out}");
+    // none: no citation asked; a name two files share; a test, a spec, another ident's text, a file with no comment form
+    for fix in [
+        "say in why.md what review-gate.sh skips",
+        "cite it in twin.rs",
+        "cite it in rust/a/src/one/tests.rs, spec.md, docs/process/OTHER/CLAUDE.md and knobs.json",
+    ] {
+        let out = said_of(fix);
+        assert!(!out.contains("may add"), "{out}");
+    }
 }

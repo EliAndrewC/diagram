@@ -37,7 +37,9 @@ every git call `git -C <TREE>`. Send the reads you already know you need in ONE 
    commit it rests on. State only what the source says. Where the place a reason would stand holds none, the FIX says the reason
    is unexplained, as the standards have it, and `READ:` names what you searched.
 4. LEAVE it where the sources disagree or do not settle it, where no ident owns the other decision's rule, or where the FIX needs
-   a change outside `docs/process/<IDENT>/` (code, a guard's message, a citation comment): one `LEFT:` line, on one line.
+   a change outside `docs/process/<IDENT>/` (code, a guard's message, a citation changed or taken out): one `LEFT:` line, on one line.
+   A citation to ADD is completed (495 T34): the FIX says `cite <IDENT>.<rule> in <path>, above <the code line's words>`, the path
+   whole from the tree's root, and `verdict-apply` adds that one comment line; a file with no comment form (`.json`) is LEFT.
 
 ## Your reply
 
