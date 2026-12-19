@@ -136,7 +136,7 @@ fn a_suite_s_cases_are_read_through_the_helpers_it_defines_and_a_pass_counted_in
     put(
         &root,
         "tests/hooks/test-x-hooks.sh",
-        r##"#!/usr/bin/env bash
+        r#"#!/usr/bin/env bash
 pass=0 fail=0
 ok() { echo "  ok $1"; pass=$((pass+1)); }
 bad() { fail=$((fail+1)); echo "FAIL: $1"; }
@@ -176,7 +176,7 @@ awk '{ ok = 0; n = 1 }'
 sourced "a named outcome" refused "$(e)"
 echo "done" ok
 torn() {
-"##,
+"#,
     );
     put(&root, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
     let code = ["rust/guard/src/guards/x_hooks.rs".to_owned()];

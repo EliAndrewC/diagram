@@ -75,13 +75,13 @@ fn a_stop_with_develop_at_the_snapshot_is_ended_at_a_resume_once_develop_has_mov
 
 #[test]
 fn develop_is_past_a_snapshot_only_on_another_tip_that_holds_it() {
-    let tip = |t: &str, holds: bool| moved(Some(t.to_owned()), "d1", &|_| holds);
-    assert_eq!(tip("d2", true).as_deref(), Some("d2"));
+    let tip = |t: Option<&str>, holds: bool| moved(t.map(str::to_owned), "d1", &|_| holds);
+    assert_eq!(tip(Some("d2"), true).as_deref(), Some("d2"));
     for none in [
-        tip("d2", false),
-        tip("d1", true),
-        tip("", true),
-        moved(None, "d1", &|_| true),
+        tip(Some("d2"), false),
+        tip(Some("d1"), true),
+        tip(Some(""), true),
+        tip(None, true),
     ] {
         assert_eq!(none, None);
     }

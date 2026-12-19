@@ -89,6 +89,10 @@ pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<
 
 // THE DESCRIPTION the reader reads (491 T05): the commits `develop` is ahead of main by, whether it holds main, whether its tip was
 // said held under the bound, whether it holds code or a repair of its own ([`super::alone`]), whether a tier run moved it there.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each a fact read on its own, the road the one decision over them (491 T05)"
+)]
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 struct Desc {
     ahead: usize,

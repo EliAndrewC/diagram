@@ -432,25 +432,6 @@ land: refused before the push - nothing pushed: review passes with no ledger row
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
-// A world's mirror stand-in (463 T052), committed and on `origin/main` so every tree has it: `scripts/sync-with-main.sh` writing
-// the tree it ran in to `<common>/mirrored-in`.
-fn mirror_recorded(w: &World) {
-    put(
-        &w.clone,
-        "scripts/sync-with-main.sh",
-        "#!/bin/sh\npwd -P > \"$(git rev-parse --git-common-dir)/mirrored-in\"\n",
-    );
-    std::process::Command::new("chmod")
-        .arg("+x")
-        .arg(w.clone.join("scripts/sync-with-main.sh"))
-        .status()
-        .unwrap();
-    git(&w.clone, &["add", "-A", "scripts"]);
-    git(&w.clone, &["commit", "-qm", "the mirror's stand-in"]);
-    git(&w.clone, &["push", "-q", "origin", "main"]);
-    git(&w.clone, &["fetch", "-q", "origin"]);
-}
-
 // The tree the mirror stand-in last ran in.
 fn mirrored_in(w: &World) -> PathBuf {
     PathBuf::from(
@@ -464,6 +445,7 @@ mod asked;
 mod held_out;
 mod red;
 mod review;
+mod seams;
 
 // 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a
 // linked worktree, as the resolver names it and the staged setting read from its record there - today's behavior.

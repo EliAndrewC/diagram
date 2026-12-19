@@ -140,3 +140,18 @@ fn a_swap_the_disk_refuses_stops_the_run_and_says_what_stands() {
     // and the next run moves all three
     assert!(cli(&[], &m).stdout.contains("tooling-home: 3 name(s)"));
 }
+
+// An old home that is itself a file holds no name to move, and a git that cannot be started is said, never read as an empty listing.
+#[test]
+fn a_home_that_is_a_file_names_nothing_and_a_git_not_started_is_an_error() {
+    let dir = scratch("tooling-home-file");
+    let m = resolved(&dir);
+    git(&m, &["init", "-q", "-b", "main"]);
+    put(&m, ".specify", "a file\n");
+    let got = cli(&[], &m);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(got.stdout.contains("tooling-home: 0 name(s) in "));
+    assert!(m.join(".specify").is_file());
+    // an argument no process can be given
+    assert!(super::git(&m, &["status\0"]).is_err());
+}

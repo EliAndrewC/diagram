@@ -139,6 +139,12 @@ fn a_red_gate_writes_its_run_line_and_files_one_integrate_repair_the_tip_held_un
     assert_eq!(held, Ok(true));
     assert_eq!(log::batches(&log::read(&common)).len(), 1);
     assert_eq!(of(&common, "owed").len(), 2);
+    // answered by a hand-in develop does not hold yet: held still
+    let done = json!({"event": "done", "repair_of": "r1", "commit": "c9"});
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
+    let (_, why) = unfixed(&l, &lane, "another tip").unwrap();
+    let said = "handed in, its commit not on develop yet";
+    assert!(why.contains(said), "{why}");
 }
 
 #[test]
