@@ -130,6 +130,7 @@
     ".claude/agents/message-check.md",
     "Makefile",
     "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
