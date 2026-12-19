@@ -21,3 +21,5 @@
       research: rendering
 - [ ] T10 [kind: mechanism/tooling] (waits: T07 lands) closing a feature or a standalone task moves it to closed/ in the change that records it, and reopening moves it back (FR-012); an ejected change that reopens a task moves it back with it
       research: rendering
+- [ ] T11 [kind: mechanism/tooling] (waits: T05 lands) a tree cut before the move lands after it with no hand edit (FR-010): the landing puts what it changed or added in the new layout; after T03. Test: a tree that edited a task list and added a file to a feature, cut before and landed after
+      research: rendering
