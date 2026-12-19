@@ -21,3 +21,9 @@ The session's proposal, in its own words (489#8), which his yes answers: retire 
 > FWIW, speckit doesn't own the word SPECIFY so I don't see why we'd need to change rules with the word `specify` in them
 
 (the GM, 2026-12-18, on the plan review's note that whether the `SPECIFY_*` names stay is his to say. As the session reads it: a name, setting or sentence is not changed for holding "specify"; `SPECIFY_FEATURE` and `SPECIFY_FEATURE_DIRECTORY` keep their names. Spec Kit's own folder, `.specify/`, still goes, as the approved proposal has it.)
+
+## 2026-12-19: no sign-off on the deletions
+
+> I don't need to sign off on the speckit deletions, I trust you to handle them based on the plan you've outlined.
+
+(the GM, 2026-12-19, 01:15Z. As the session reads it: this replaces the proposal's "after the GM has seen the list". The inventory, the second reader and the list stay, as the plan he trusts has them; the session rules on the list in his place, and no task waits on his answer.)
