@@ -67,3 +67,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > For the extra builders for non-compiling tasks, can we represent it in the status line as e.g. `6 + 2doc / 6`?  That goes well with our existing conventions where we use `X <+ extra when applicable> / Y` as the convention.
 
 (the GM, 2026-12-19, at about 18:10Z)
+
+## 2026-12-19: the count of builders, and the light builders first (T07, T08)
+
+> Right now I see `7 / 6 builders active` which looks wrong.  We should also prioritize these extra non-compiling builders since it sounds like it'll deliver a big speedup.
+
+(the GM, 2026-12-19, at about 18:08Z)
