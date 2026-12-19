@@ -13,12 +13,6 @@ specific to the engine. Every command is a `make` target at the repository root,
 The engine is grouped by what a module is FOR, and each package carries its own `CLAUDE.md` index: open the one your
 task is in.
 
-`l7r/` is a PEP 420 *namespace portion* shared with the L7R Toolkit webapp (`l7r.app`, `l7r.names` in
-`/host-l7r-repo/gm-assistant/webapp/l7r/`), so one interpreter imports both. **Never create `l7r/__init__.py`**: it
-makes `l7r` a regular package and the webapp's portion silently stops existing (`tests/test_namespace_portion.py`).
-**The repository root is the `sys.path` root**: `pool/`, `tests/`, and the `Makefile` sit there, and a module
-that computes the root from its own location counts its depth - a wrong depth is silent and lands one directory short of `pool/`.
-
 **The hamlet engine is Rust** (feature 444 amendment 11): the Python hamlet engine - `hamletgen/`, `settlement/`, `waterfields/`,
 `sitegen/`, `overlap/` - was deleted on 2026-11-07 and lives in git history; the stages are `rust/phases/` (the ones after the
 last efficient stage parked in `rust/parked/`), and the stage-by-stage reference is `docs/generated/placement-stages-frozen/`.
@@ -54,6 +48,7 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/records/timings.md`](../../docs/records/timings.md) | you want a measured timing (never write fresh timings into prose; `make audit` and `l7r-gate measure gatecost` give the live ones) |
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
+| [`docs/guidance/engine/rust-code.md`](../../docs/guidance/engine/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
 | [`docs/guidance/engine/interactive-page.md`](../../docs/guidance/engine/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
 
 Deferred engineering is filed as features; `make speckit-todo` lists the open ones. The append-only run
@@ -62,10 +57,14 @@ records (run, perf, bypass and cohort logs) are the repository's store, `<git co
 
 ## The always-on rules
 
-**The goal they serve** (GM 2026-08-25, constitution v2.3.0): *"if me asking for a simple change results in half an
-hour of work being done when it should have only taken five minutes, then that limits the number of changes that I can
-make in a single day."* The cheaper command that answers the question wins, and a simple task that ran long is
-diagnosed and the tooling improved.
+**The goal they serve** (GM 2026-08-25, feature 133): *"iterations are expensive in terms of wall clock time. And if me asking for a
+simple change results in half an hour of work being done when it should have only taken five minutes, then that limits the number of
+changes that I can make in a single day."* And: *"This is a core motivation behind everything that we have done in the tooling, and
+gating that exists for this repository. Every future session should keep this in mind as a project goal. both for the commands that
+we choose to run and for the way in which we look for opportunities to improve our tooling and for how we interact with that
+tooling."* The cheaper command that answers the question wins, and changes are batched so that one verification covers many. A
+simple task that ran long is put to one of three causes - harder than expected, longer tests than needed, or more cycles than
+needed (a small change, a long test, again) - and, where the cause is the tooling, the change to it is proposed.
 
 **The loop** ([`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md))
 
@@ -86,8 +85,9 @@ diagnosed and the tooling improved.
   `make land`'s landing cohort (feature 405 T48): it writes no pool map, its rolls are no gate's, and its new record is unseen by
   the gate's tree check.
 - Update the predictably-affected unit tests in the SAME edit as the engine change. **Cycle discipline**
-  (constitution v2.4.0): re-read the WHOLE diff for convention misses before the first test run, fix everything a
-  failing run lists before re-running, and never write a number into a record that was not measured on the artifact.
+  (GM 2026-08-26, feature 133 T10): re-read the WHOLE diff for convention misses before the first test run, fix everything a
+  failing run lists before re-running, use the scaffold where one exists (`make task-add`, `make builder-brief`) and not a convention
+  written by hand, and never write a number into a record that was not measured on the artifact, with the measuring tool where one exists.
 - **A check before the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
   fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
   the check and watch it go RED on the current artifact, then fix, keeping the diagnosis in the failure message. Prove

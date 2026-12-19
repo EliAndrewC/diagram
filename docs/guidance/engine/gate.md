@@ -32,6 +32,13 @@ Four destinations, and the choice is usually obvious once the question is asked 
 | a fact about the CODE rather than about a map | a static test | every mark a roll draws named by a registry kind, `every_mark_drawn_is_a_registry_kind_in_the_census` in `rust/phases/src/driver/tests.rs` (the Python `all_ink_is_ruled_on` and the operations registry before it) |
 | a feature no scripted generator produces | a RECORDED DROP, with its grounding kept | `pond_fed_from_edge`, and the urban vocabulary |
 
+**A found defect becomes a unit test of the placer first.** A check of the finished map is added only where a later stage can undo the
+placer. The GM, 2026-08-28 (feature 141): a check that measures again what a correct placer guaranteed *"wastes time with no benefit"*;
+a label checked again after later additions *"is an example of a useful automated check"*.
+
+**A kept check proves it fires** on a rolled map broken in one deliberate place, not on a frozen manifest, as the hamlet's checks do
+(`a_planted_break_is_named`, `rust/phases/src/driver/check/tests.rs`). Nothing asks it of a new check.
+
 The 142 rules the battery held were migrated one at a time under feature 166, and
 [`specs/166-retire-the-check-battery/migration-record.md`](../../../specs/166-retire-the-check-battery/migration-record.md)
 is the ledger: one row per rule, naming its destination and the mutation that proved the replacement

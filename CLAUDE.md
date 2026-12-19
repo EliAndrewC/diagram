@@ -91,6 +91,8 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held
   to its bytes, and speed work may always change maps (the GM, 2026-10-18 and 2026-11-18).
 - New Rust code owes 100% line coverage from its own tests. Edit with `Edit`; a large file through its make target.
+- Nothing is reported done until what it made has been checked itself: the file read, the map looked at, the command run. Delegated
+  work too: read a sample of what changed, or run a query on it, before passing on an agent's "done".
 
 ## Worktrees
 
@@ -110,6 +112,7 @@ section (463 step 11 rewords them).
   VALIDATION (the lane, its gate and review) lands `develop` on main; nobody commits to either by hand.
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against `/host-l7r-repo`.
   `git -C <path>` for every git call, one tree per command, no bare `cd`.
+- Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one.
 
 ## What is enforced
 

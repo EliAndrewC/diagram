@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T09 (spec FR-003, US2 scenario 1: units a and b's wanted rules stand in their homes before anything is deleted)": {
+   "sha256": "646d7fc244b54f3601b0161a8282188af62f0450eb800d680207d237c45c9425",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "02b5592f62b559a6f00f794cd51b69d5dd9906acd704359c1eaa37e1a0d2e842",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -657,6 +669,129 @@
      "summary": "Lands before T11 carries the GM's words into their homes",
      "class": "within",
      "why": "Ordering only; the moved words are protected when they arrive, as FR-003 wants them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T09 (spec FR-003, US2 scenario 1: units a and b's wanted rules stand in their homes before anything is deleted)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T09-held-whole",
+     "summary": "A wanted rule its home already held whole is left as written; the GM's words and their date are written in only for a rule the home lacked or held in part.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-003 has every wanted rule stand in its home with the GM's words it quotes, and D4 and the task line say each wanted row goes in with them. As worded, a home that states the rule but lacks the quoted words is left without them, and the done measure (78 of 78 marked) would not show it. Nothing makes adding them impossible. His remark that text already elsewhere may be deleted as redundant covers text that is duplicated, and a quotation the home lacks is not. Clears if 'held whole' is defined to include the GM's words the row quotes, and any home left as written without them gains them. Judged on the block's wording; the homes were not opened, as the dispatch directs."
+    },
+    {
+     "id": "T09-rust-code-doc",
+     "summary": "A new document, rust-code.md, holds the rules on how the Rust is written, indexed in the engine's two indexes.",
+     "class": "within",
+     "why": "The proposal moves a wanted rule to the document that owns it; the block says none owned these, so one is made."
+    },
+    {
+     "id": "T09-split-homes",
+     "summary": "T02's home is taken for VI-06, DW-24 and DW-10.",
+     "class": "within",
+     "why": "The task line has this task take one home where the units differ for VI-06 and DW-10, and its T02 notes name DW-24 with them."
+    },
+    {
+     "id": "T09-overlap-home",
+     "summary": "X-15a stands whole in performance/part-1.md, and efficiency-tooling/part-3.md points there.",
+     "class": "within",
+     "why": "The rule stands whole in one home; FR-003 asks for no second copy."
+    },
+    {
+     "id": "T09-roll-census",
+     "summary": "test-cost.md's description of the roll census as a gate is corrected.",
+     "class": "within",
+     "why": "Corrects a stale statement in a home being written to; per the block the gate went with pytest. No rule is narrowed."
+    },
+    {
+     "id": "T09-TS-03",
+     "summary": "l7r/diagram/CLAUDE.md loses its __init__.py rule, the mention of its gone test and its sys.path line.",
+     "class": "within",
+     "why": "The task line orders the __init__.py rule's removal if TS-03 stays dropped, and the block says T08 dropped it, so the session's ruling precedes the deletion (FR-002). The sys.path line is not named in the task line; the block puts it under the same dropped row, which the bundle does not let me check."
+    },
+    {
+     "id": "T09-decisions-gain",
+     "summary": "FILE_LINE_CAP and GUARD_ESCAPE_STATES_REASON each gain a rule and a history entry, with no check or message changed.",
+     "class": "within",
+     "why": "The proposal moves a wanted rule to the decision that owns it."
+    },
+    {
+     "id": "T09-DW-07-DW-37",
+     "summary": "reviews/part-1.md says both that a finding never holds the map back from the GM and that it is acted on, fixed or declined with why, before the change ships.",
+     "class": "within",
+     "why": "Both rules are kept; showing the GM a map and shipping the change are different events, so neither limits the other. The constitution's text is not in the bundle, so 'declined with why' was not checked against it."
+    },
+    {
+     "id": "T09-T31-filed",
+     "summary": "Three guard suites that nothing runs are not fixed here but filed as T31, to land before T14.",
+     "class": "within",
+     "why": "T09 is to write rules into homes; mending suites is no part of it. The defect is sequenced inside this feature, ahead of the deletion, rather than left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T09 (spec FR-003, US2 scenario 1: units a and b's wanted rules stand in their homes before anything is deleted)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T09-held-whole",
+     "summary": "A wanted rule is left as written only where its home already holds it whole, the GM's words its row quotes and their date among them; every other is written in with them.",
+     "class": "within",
+     "why": "FR-003 asks that a wanted rule stand in its home with the GM's words it quotes. The earlier text let a rule stay without them; this one makes the words and date part of being held whole, and states that the eleven quoting rows were each found word for word in their home."
+    },
+    {
+     "id": "T09-rust-code-doc",
+     "summary": "One new document, docs/guidance/engine/rust-code.md, holds the rules on how the Rust is written, indexed in the engine's two indexes.",
+     "class": "within",
+     "why": "The approved proposal moves a wanted rule to the document that owns it; none owned these, and the nearest has 296 bytes left."
+    },
+    {
+     "id": "T09-pair-homes",
+     "summary": "VI-06 and DW-24 go to rust-code.md and DW-10 to the builders' common.md, where the units gave different homes.",
+     "class": "within",
+     "why": "The task line gives this choice to T09; each rule still gets a home."
+    },
+    {
+     "id": "T09-overlap-one-home",
+     "summary": "The overlap rule (X-15a) stands whole in performance/part-1.md and efficiency-tooling/part-3.md points to it.",
+     "class": "within",
+     "why": "The rule is kept whole in one owning document."
+    },
+    {
+     "id": "T09-corrections",
+     "summary": "The roll census is no longer described as a gate; l7r/diagram/CLAUDE.md loses its __init__.py rule, the gone test and the sys.path line.",
+     "class": "within",
+     "why": "TS-03 was dropped by T08's ruling and the task line orders its removal; the other lines describe pytest and Python files that are gone, in homes this task writes to."
+    },
+    {
+     "id": "T09-two-decisions",
+     "summary": "FILE_LINE_CAP and GUARD_ESCAPE_STATES_REASON each gain a rule with a history entry; no check or message changes.",
+     "class": "within",
+     "why": "The proposal names a process decision as a home for a wanted rule; no behavior is added."
+    },
+    {
+     "id": "T09-DW07-DW37",
+     "summary": "A finding never holds the map back from the GM, and is acted on (fixed, or declined with why) before the change ships; reviews/part-1.md says both.",
+     "class": "within",
+     "why": "Both rules are kept and neither is weakened; the plan states that the joint reading is its own."
+    },
+    {
+     "id": "T09-T31-filed",
+     "summary": "Three guard suites that nothing runs are filed as T31, landing before T14, not mended here.",
+     "class": "within",
+     "why": "The request asks for rules to be moved, not for suites to be mended; the defect has its own task ahead of the deletion."
     }
    ]
   }

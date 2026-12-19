@@ -17,3 +17,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 ## 2026-12-18: every source file, not Rust alone (496 T28)
 
 Check file-scale read `.rs` files alone, while the `Makefile` stood at 1,892 lines and `tests/hooks/test-sync-with-main.sh` at 1,273 (`wc -l`, 2026-12-18). On 496 T08's ruling on row X-13b (`specs/496-retire-spec-kit/inventory/b-code-and-guards/principle-x.md`) it reads every kind of source file the tree holds: shell, Python, JavaScript, CSS, C, PowerShell and jq files, a script named with no extension by its `#!` line, and Makefiles. No other file stood over the bar. The suite was split: its cases are in `tests/hooks/sync-with-main-cases.land.sh` and `tests/hooks/sync-with-main-cases.sync.sh`. The `Makefile` carries a `FILE_SIZE_OK` reason: its readers take it whole by its one path. The guard table's row said "a Python file" until then.
+
+## 2026-12-19: two rules of the constitution's Principle X written in (496 T09)
+
+Clause 13's shape for a split file and its limit on the escape stood only in the constitution, which feature 496 deletes; the decision called the escape "the clause's own carve-out". Both are now in the decision in full (rows X-13c and X-13e, `specs/496-retire-spec-kit/inventory/b-code-and-guards/principle-x.md`). What the check refuses is unchanged.

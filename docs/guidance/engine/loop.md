@@ -27,6 +27,23 @@ verifies the pool itself and render-sync regenerates the checkout's (`/diagram`'
 with every rule for reasons unrelated to generator speed. Anti-pattern on record: using the full suite as the FIRST
 check of an engine change - a failure that would have surfaced in ~6 s on one map surfaced 17 minutes in.
 
+## A generator feature: the reference settlement first, then the pool
+
+(The GM, 2026-08-23, feature 126. The plan template asks some of these; no check holds them.)
+
+- **Every step is two tasks**: working on the reference settlement, then, separately and with its own verification, working across the
+  pool. A task list that says only "make X work" is incomplete.
+- **The reference hamlet is Inashiro** (`TIERS` in `rust/gate/crates/pool/src/maps.rs`). A feature may name a better one, and says why.
+- **Each settlement tier that gains a live generator gains a row in that table and a named reference map**: villages, towns and cities
+  as they come.
+- **There is no second command for the same job.** One command that picks its own scope replaced two that relied on the session
+  choosing rightly, a choice its own author got wrong within six hours: *"Just remembering to do the right thing always is much worse
+  than having good tooling."* (from that ruling's
+  text, which names no speaker.)
+- **A feature that adds a knob owes one artifact for each VALUE of it**, not one for each artifact in the pool: three maps, not
+  forty-eight.
+- **One verification at the end of a batch**, never one for each rule in it (2026-08-26, feature 133 T10).
+
 ## NEVER re-run what `make done` just ran, and never beside it
 
 - **A green `make done` already covers every test.** Re-running any of them "to be sure" buys nothing - the gate is

@@ -102,6 +102,8 @@ almost all of it). The GM (2026-08-26), `docs/gm-rulings.md`, "Invoking a review
 - **A review runs in the BACKGROUND, after the map is handed back** - or in parallel with a LONG gate (`make done FULL=1`, a
   CodeBuild run), never alongside `make quick` (launching a multi-minute review "in parallel" with it just serializes). A
   finding becomes a follow-up task; it never holds the result.
+- **Each finding is acted on before the change it judged ships**: fixed, or declined with why. The session holds this:
+  `scripts/gates/review-gate.sh` ships a unit on a PASS or a NEEDS-WORK record, so a finding left open passes it.
 - **Never busy-wait on one.** Same rule as the gate: act on the completion notification.
 - **Four or more of one type go as ONE workflow** (feature 383 amendment 7): each hand-launched agent wakes the session when it
   finishes, and each wake re-reads the whole context; `check-wave` wakes it once, staggers the launches itself, and is guarded

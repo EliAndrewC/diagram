@@ -34,7 +34,7 @@ lines 873-1112 and 2328-2547. Line numbers below are that file's. Nothing is del
 ## Settled with another unit
 
 Principle X (unit b, T02) states two of these rules again: VI-06 (saved fixtures) and DW-10 (a failing test first). One home serves
-both; where T02's row names another, T09 takes one and repoints the other. DW-35 is VI-11 stated again and shares its home.
+both: T09 took T02's, and DW-24's with them (2026-12-19). DW-35 is VI-11 stated again and shares its home.
 
 ## Headings and clauses that hold no rule
 

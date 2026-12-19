@@ -6,6 +6,25 @@ timing off this box, or a target got slower and you are about to say why.
 Split out of [`loop.md`](loop.md); the dated measurements behind each rule are in the specs named, and the gate's
 live costs are `make audit` and `scripts/measure/gatecost.py <target>`, never a figure typed here.
 
+## A test earns its time
+
+The GM, 2026-08-26 (feature 133 T19): *"our project has gone through a phase in which for a long time, we had problems with the maps
+being wrong. And so we really ratcheted up our standards for what it took to make a map pass. But now that we have locked in on a
+way to generate maps in a scripted way which is generally correct ... having tests that take a long time to run is the bigger
+problem, and that is impairing our ability to move forward."* No check holds these rules; `TARGET_TIME_RATCHETED` holds a make
+target's time, not one test's.
+
+- **Ask of a slow test what takes its time, and whether a cheaper form gives nearly all its value**: one seed and not a sweep, two
+  cardinals and not four, a 3-fan comb and not a 5-fan one, one axis of a matrix and not the product.
+- **The smaller form still proves the property.** What it drops is size and repetition, never the assertion.
+- **A test of the tooling runs the real thing, not a mock** - `make` in a fixture, a git repository in a scratch directory - and runs
+  only when the tooling it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`): *"paying the price of that type of test in order to ensure
+  correctness is probably worthwhile, but only if we're running it in situations where it is actually called for."* (from the
+  rule of 2026-08-26, feature 133 T22, which names no speaker.)
+- **The balance may swing back, on evidence.** On passes that depend on the seed slipping through, the GM's judgment was *"not based
+  on any real evidence in this case"*, and: *"we might reach a point ... where we find that maps with problems being generated is a
+  larger issue than the iteration time"* (2026-08-26, feature 133 T19). The tests then widen again, as a documented setting.
+
 ## Reading a timing on this box
 
 **The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first, `docs/gm-rulings.md`, "The cores are not the same speed (2026-08-31)". Right - the GIL is not involved.
@@ -55,16 +74,21 @@ before bisecting seeds for a slow run, ask `make durations` - it names the slow 
 
 ## The gate rolls only what 100% coverage strictly needs
 
-The doctrine (feature 216, constitution VI; GM, `specs/216-the-floor-as-doctrine/request.md`, "Feature 216 - the GM's request, verbatim (2026-09-08)"): a test that rolls more belongs in the tier above the gate (`tests/soak/`, `make soak`), which no
-ordinary run collects. Since features 216-219 the gate rolls no map of its own: its coverage is the shipped
-generators (rolled cold when their key moved, served warm with their coverage replayed) and unit tests.
+The GM, 2026-09-08 (feature 216): *"the make done tests are trying to minimize the number of map rolls and are doing only what is
+strictly necessary in order to reach one hundred percent code coverage. the correct place for the kind of test in which we make
+more map rolls than are strictly necessary is in the AWS tests. or the CI tests if we want to speak of it generically. Currently,
+that is not a type of test that we actually run, but that is the correct place for that type of test if we ever decide to create
+it."* And the same day (feature 217): *"if it is literally ever possible for us to achieve one hundred percent code coverage in our
+make done tests, Without adding a new map roll to the unit tests. then we should always do that"*.
 
-**The count is a gate, not a memory, because it drifted.** A week after a packing pass measured a floor of 8-9 rolls,
-a census found 37 (feature 213). The GM, `specs/213-one-roll-per-hamlet-per-gate/request.md`, "The GM's request, verbatim". So
-`tests/rolls.py` (deleted with the Python hamlet engine, feature 444 T39) is the roster - one row per spec with what it uniquely carries - and the gate's
-census at `driver.roll_scope`, judged by `ci/rollverdict.py`, fails a second roll of a spec, an unrostered roll, a
-stale row, or a rostered roll that reaches no line of its own. `make roll-audit` answers, per roll, the engine lines
-nothing else reaches.
+So a test that rolls more belongs in the tier above the gate (`tests/soak/`, which no ordinary run collects), and a
+behavior that no coverage line needs a map for is a unit test of the placer that decides it. The one later exception is the GM's
+own (feature 444 amendment 5, 2026-10-31 and 2026-11-07): at the port switch's `rust-only`, `make done` runs `make seeds`, the list
+of failing seeds and fresh seeds of each field form.
+
+**No check holds this now.** A census of the gate's rolls and its roster (`tests/rolls.py`, `ci/rollverdict.py`, `make roll-audit`)
+did, after the count had drifted from 8-9 rolls to 37 in a week (feature 213); they went with the Python engine and pytest (444 T39,
+449 T213), and nothing replaces them.
 
 **A roll that exists for what a TEST does, rather than for lines nothing else reaches, is a roll to question**
 (feature 214; GM, `specs/214-pack-the-roster/request.md`, "Feature 214 - the GM's request, verbatim (2026-09-08)"). The assertions almost always fit on a roll already made.

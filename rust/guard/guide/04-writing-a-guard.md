@@ -12,8 +12,13 @@ written before it says "the clone" or "the session's clone" for the coordinating
 row quotes is quoted as the guard prints it; its words are 463 step 11's. A row's dated record of what happened in a session
 clone is history.
 
-Every guard has a test companion that `make hooks-test` runs as a gate phase; a guard without one
-turns the gate red (constitution XVIII).
+**Every guard, gate check and refusal of any kind ships in the same change as its test, and that test runs in the gate** (GM
+2026-08-24). `make hooks-test` turns the gate red for a guard with no suite, but only for one whose command stands in
+`scripts/hooks/`, is linked in `tests/hooks/` or is named in the target's recipe. For any other, the rule is the writer's to keep:
+
+- A new guard module gets its link in `tests/hooks/` (to `guard-shim.sh`), or nothing names it when it has no suite.
+- A suite that is written is put on that roster. A test that nothing runs cannot fail: the audit of 2026-08-24 found eight hook
+  scripts with eight suites, and nothing that ran any of them.
 
 **A guard's message is terse** (GM 2026-09-26, on a ~1,500-character block message: a line of measurements *"probably just
 burns tokens and then distracts from the information that we need to convey"*): what to do instead, and the one fact the
@@ -119,6 +124,12 @@ mentions (seven false positives in one feature - a grep, a commit message, a doc
 argument, a redirect, a test harness, and a hook that blocked its own repair); check the ESCAPE FIRST
 or the guard cannot be repaired through the channel it guards; and prove it FIRES by deleting it and
 watching a test go red.
+
+- **To match an invocation**: anchor to a command's position, ask for the operator beside its target, and read calls from the syntax,
+  never by searching the text. The shared readers do it (`rust/guard/shared/base/src/shape.rs`, `spelled.rs`); use them.
+- **The test goes both ways**: the guard fires on the case it is for, and stays quiet on correct work. The second half protects the
+  project, since a guard that fires on correct work teaches a session that the escape is part of the routine.
+- **The case that fooled a guard goes into its table of cases**, so that it cannot fool it again.
 
 
 **Deliberately NOT enforced**, because a guard that fires on correct work teaches a session to bypass

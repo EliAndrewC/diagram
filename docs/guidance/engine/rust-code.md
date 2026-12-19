@@ -1,0 +1,64 @@
+# How the Rust code is written
+
+Load this file when: you write or review Rust under `rust/` - an exception to a lint, a long function, a test's name or its inputs, a
+test of an outside service, a constant, or a list that repeats what the code already says.
+
+Gathered here by feature 496 T09. What a check already
+refuses is named, not restated: the lint and the format (`scripts/gates/static-run.sh`), 100% coverage (`COVERAGE_FLOOR_FULL`), the file
+length (`FILE_LINE_CAP`). What each Python check became is [`rust-tooling.md`](rust-tooling.md). Where a rule below has no check, it
+says so.
+
+## Lint and format
+
+- **One lint tool, clippy, and one formatter, rustfmt.** Their settings are in git (`rust/Cargo.toml`'s `[workspace.lints]`, the root
+  `clippy.toml`), and no other linter or formatter is run beside them. No check.
+- **An exception is `#[expect(<lint>, reason = "...")]`, not `#[allow(...)]`**: an `expect` fails once it is no longer needed, and an
+  `allow` stays for ever. The lint refuses an exception with no reason; nothing refuses an `allow` that gives one.
+
+## Functions
+
+The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370: "Please go with 100").
+
+- **Why 100 and not 50, the default when the cap was set**: of 1,209 public repositories that set the value (GitHub code
+  search, 2026-10-10), 131 chose 100, the second most common value and the most common chosen over that default
+  (`specs/370-function-length-gate/research.md` R1).
+- **The cap is not a call for small functions.** The rule that a function should be ten lines is rejected: cutting a design too small
+  damages it more than length does, and a long function that does one thing is sound. Split where the parts stand on their own; where
+  the body must stay whole, say why at its definition. No check can judge this.
+
+## Tests
+
+New behavior is written test first: `scripts/container/builder/common.md`.
+
+- **A test's name says the behavior, not the implementation**: `picks_a_random_name_when_no_filter_is_given`, not `pick_name_1`. The
+  intent reads off the name. No check.
+- **One test over a table of its variant inputs**, not a family of near-identical tests: the table shows what varies. No check.
+- **A module at an external boundary is tested on saved responses**, not on a mock of the transport: an HTTP client, a browser session,
+  an API call, files read from an outside service. The responses are real ones, kept in a `fixtures/` directory beside the tests that
+  read them. No check.
+- **A boundary that cannot be reached has its exclusion stated where it is made**, and the module is still measured: the exclusion
+  covers that call, never the module.
+- **No list of tests, and no list of tests to skip.** A crate's tests are in the crate, and every crate is found by walking `rust/`
+  (`find_manifests` in `rust/gate/crates/rustc/src/rustc.rs`). A kept skip list went stale within a day (feature 135). No check.
+
+## Constants
+
+- **No magic string and no constant that depends on the machine in production code.** The repository's root above all is asked of git,
+  never written out: it was `/gm-assistant` and is now `/diagram`. No check; `/diagram` is still written in places, for one in
+  `rust/guard/shared/base/src/layout.rs` (seen 2026-12-19), which is no model for new code.
+
+## A list that repeats the code is derived from it
+
+(The GM's direction, 2026-08-16.)
+
+- **When a file's bulk is a list whose rows repeat what the code declares elsewhere, derive the list; do not split the file.**
+  Repeated information does not shrink by being divided.
+- **The line is information, judged fact by fact, not file by file.** A list that states real decisions - an order of execution, a
+  choice of members, a note that stands nowhere else - is data and stays. A row that could be generated from the code it points at goes.
+  Where one file mixes the two, derive the first kind of fact and keep the second.
+- **A safety property the list gave moves into a test** that fails loudly, proven to fire on a made-up case before it is trusted.
+- **The order of work**: count who reads each name, since most of a grown list has no reader and simply goes; write the test of the
+  surface against the file as it stands; derive; run the gate. The worked example is `specs/027-init-star-imports/`: 3,148 lines of
+  Python imports became 63 with no reader changed.
+
+No check finds such a list; the file-length check's refusal sends a reader here in other words.

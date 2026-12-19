@@ -23,7 +23,9 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 - Defects (constitution XIV): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
   them; no known regressions (XIII); do the literal thing (XVI). No port or change is held to its bytes: tests pass, research
   claims hold.
-- Code: no Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
+- Code: new behavior is written test first - a test that fails, the code, the test passing, then the tidying; code with no logic (an
+  accessor, a plain data type, a plain copy from one form to another) needs no test first, only its coverage. How the Rust is written:
+  `docs/guidance/engine/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
 - Git: never rewrite history (no rebase, squash, amend or force push); `git -C <path>` for every git call, one tree per command,
   no bare `cd`; nothing against `/host-l7r-repo`. Never append `; echo $?` to a backgrounded command or pipe a gate into `tail`

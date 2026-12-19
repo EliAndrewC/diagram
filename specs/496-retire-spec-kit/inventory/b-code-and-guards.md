@@ -44,7 +44,7 @@ Dropped on judgment, not on a RETIRED mark: X-04d, X-05c, X-07, X-08, X-12c, TS-
   bytes, and unit a sends DW-11, DW-12, DW-30, DW-31 and DW-32b there too.
 - VI-05 and X-05a are one rule, and both units rule it enforced by the same decision.
 
-T09 takes one home of each pair and repoints the other row.
+T09, 2026-12-19, took this unit's home for VI-06, DW-24 and DW-10, for the reasons above; unit a's three rows say where they stand.
 
 ## The Technical Standards' repeats
 

@@ -173,16 +173,17 @@ order, since each such filing also joins the pool's standing run list.
 - `plan/12-t23-to-t24.md`
 - `plan/13-t25-to-t26.md`
 - `plan/15-t29.md`
+- `plan/16-t30.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T30 (<why: the finding or measurement that files it>)
+### T31 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T30 Approach (checklist part A)
+### T31 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

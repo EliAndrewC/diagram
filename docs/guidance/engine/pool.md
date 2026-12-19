@@ -21,6 +21,8 @@ independent and conflating them is the mistake this layout exists to prevent: th
 are hand-authored AND live, because a compound plan is small enough that scripting it buys nothing
 (`docs/guidance/maps/migration-plan.md` section 1). "Live" is not the opposite of "hand-authored".
 
+**Which maps the pool holds is the GM's decision**: no session adds a map to it or takes one out unasked. No check holds this.
+
 **WHEN A MAP IS CONVERTED, MOVE ITS FOLDER**: `git mv legacy-hand-authored-pool/<tier>/<map>
 pool/<tier>/<map>`. The ignore rules are per-tree patterns rather than per-file exemptions, so
 nothing else is added or deleted.
