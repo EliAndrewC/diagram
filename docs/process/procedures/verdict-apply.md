@@ -23,8 +23,9 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
 
 - The verdict is a `process-format` reply on the ident: its count line `process-format: <IDENT> - <n> finding(s)`, and at
   least one rule ruled BROKEN; else refused, naming a fix-round builder or the run again.
-  - Pitfall: a round arbiter's ruling or a `process-drift` reply is no format verdict: the first binds as it stands, and a
-    finding of the second goes to the close-out's step 4, a code fault filed as a task and the rest a text fix round (490 T80).
+  - Pitfall: a round arbiter's ruling or a `process-drift` reply is no format verdict: the first binds as it stands, and of the
+    second the close-out files a code fault as a task (490 T80) and writes the claims whose fix is the text as a verdict of
+    `process_drift` findings, which this step applies (490 T91).
 - `docs/process/<IDENT>/` is in the new layout (`CLAUDE.md` and `why.md`, no `decision.md`): its files, as the command prints
   them, are the step's whole scope.
 

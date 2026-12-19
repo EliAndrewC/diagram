@@ -176,7 +176,7 @@ const OUT = `${take.path}/l7r-close-out`
 const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
 const fixes = []
 
-// A set-aside finding the fix-reader leaves (factsRead), or a drift fix round, goes to a builder: in a held tree a resume of the
+// A set-aside finding the fix-reader leaves (factsRead), of a format or a drift fix round, goes to a builder: in a held tree a resume of the
 // task itself, else a filed task, briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
 // three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
 // THE TASK IS FILED HELD FROM THE RUN LIST (490 T62, task_add/close_out.rs): filed plain it joined the list (477 T464) and the lane's
@@ -383,11 +383,18 @@ if (!format) return stopped(1, `no format run passed (run ${runNo})`)
 
 // A DRIFTED CLAIM WHOSE FIX IS CODE IS A TASK OF ITS OWN (490 T80): 490 T73 fixed two guard faults inside trial 3's close-out, 86 of its
 // 140 active minutes (about 79 of them on checks) and 6.2 of its 11.5 M tokens, and its new code drifted again (T78). So each
-// `fix: code` claim is filed as an ordinary task, with no close-out's hold, and settled for this close; the fix round gets the
-// rest and the filed tasks to name in the ident's history.md (why.md holds no task id, process-format.md's why_no_ids),
-// changing no code. A fault whose effect opens `a wrong write passes` is filed DETECTION=1, ranked first after an owed repair.
+// `fix: code` claim is filed as an ordinary task, with no close-out's hold, and settled for this close, its task named in the
+// ident's history.md (why.md holds no task id, process-format.md's why_no_ids); the fix round changes no code. A fault whose effect opens `a wrong write passes` is filed DETECTION=1, ranked first after an owed repair.
 // The second pass marks what was filed `known (<feature> T<n>)`, which settles it; a code fault new there is filed and named
 // with no third pass, and the text claims left go to the arbiter.
+// THE TEXT'S ROUND IS NO BUILDER'S (490 T91): 490 T81's fix round (T84) and naming round (T88) were each a task with its builder, 17.3 and
+// 5.0 minutes, 1.52M and 1.13M tokens, for a few lines of the ident's text. So a claim whose fix is the text is written as a verdict
+// verdict-apply takes (`process_drift`, its FIX the judge's note), what it sets aside read once by the fix-reader, and a runner
+// step appends the filed faults to history.md; a builder gets only what those leave, and a MISLABELED citation, which stands outside
+// the directory. A finding whose effect is `none` is listed in the run's line, applied nowhere and put to no arbiter, and no
+// second pass runs for it; where its fix is code it is filed and named all the same.
+const NO_EFFECT = /\beffect: none(?=\s*(?:[(.;,]|$))/i
+const listed = []
 const WRONG_WRITE = /\beffect: a wrong write passes\b/i
 const filedCode = []
 const driftMore = () => {
@@ -400,7 +407,8 @@ const driftOwed = text => {
   const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({ key: m[1], verdict: m[2], note: m[3] }))
   const left = found.filter(c => !filedCode.some(k => c.note.startsWith(`known (${F} ${k.id})`)))
   const isCode = c => c.verdict === 'DRIFTED' && c.note.includes('fix: code') && !c.note.includes('fix: claim')
-  return { code: left.filter(isCode), text: left.filter(c => !isCode(c)) }
+  const none = left.filter(c => c.verdict === 'DRIFTED' && NO_EFFECT.test(c.note))
+  return { code: left.filter(isCode), text: left.filter(c => !isCode(c) && !none.includes(c)), none }
 }
 // each code claim filed, one step a claim, so a resume past a refused filing files none twice
 const fileCode = async (pass, code) => {
@@ -414,20 +422,53 @@ const fileCode = async (pass, code) => {
       stoppedStep = step
       return { stop: `${step} filed no task: ${said(r)}` }
     }
-    filedCode.push({ key: c.key, id })
+    filedCode.push({ key: c.key, id, note: c.note })
   }
   return {}
 }
-const driftRound = (step, dfile, text, named) => {
-  const todo = []
-  if (text.length) todo.push(`the claims whose fix is the text: ${text.map(c => `${c.key} (${c.verdict})`).join(', ')} - a CANNOT-TELL settled from the code, the ident's text made to say what the code does`)
-  if (named.length) todo.push(`the faults of the code already filed as tasks of their own, each named, never fixed, in an entry of docs/process/${ID}/history.md (the text stands, the code is to follow, the task its Reopens): ${named.map(c => `${c.id} (${c.key})`).join(', ')}`)
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: make process-refs IDENT=${ID}, then scripts/gates/l7r-gate.sh check process-idents, house-style-delta and md-size; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${F} KIND=local/tooling TITLE="<it>", with DETECTION=1 where it lets a wrong write through, then named in history.md the same way`
-  const title = [...text.map(c => c.key), ...named.map(c => `${c.id} named in history.md`)].join(', ')
-  return builderRound(step, dfile, `${todo.join('; and ')}. ${rule}`, title)
+const CHECKED = `make process-refs IDENT=${ID} && scripts/gates/l7r-gate.sh check process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`
+// the claims whose fix is the text: verdict-apply's, then the fix-reader's, then a builder's for what is left
+const driftText = async (pass, dfile, text) => {
+  const left = text.filter(c => c.verdict === 'MISLABELED').map(c => `${c.key} (MISLABELED: its citation comment)`)
+  const inText = text.filter(c => c.verdict !== 'MISLABELED')
+  const step = 'process-drift fix round'
+  if (inText.length) {
+    const file = `${OUT}/${F}-${T}-drift${pass}-text.md`
+    const blocks = inText.map(c => `process_drift: BROKEN\nAT: docs/process/${ID}/CLAUDE.md\nWHY: process-drift ruled ${c.key} ${c.verdict}.\nFIX: ${c.note}`)
+    const w = await run(`drift${pass} text verdict`, `Write this text to ${file}, verbatim:\n<<<TEXT\nBUNDLE: ${dfile}\nprocess-format: ${ID} - ${blocks.length} finding(s)\n\n${blocks.join('\n\n')}\nTEXT>>>`, 'Claims')
+    if (failed(w)) return { stop: said(w) }
+    const ap = await judge['verdict-apply'](`applydrift${pass}`, `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=drift${pass} IDENT=${ID} VERDICT=${file}${HELD ? ' HELD=1' : ''}`, 'Claims')
+    if (!ap) return { stop: `verdict-apply on ${file} gave no reply` }
+    if (ap.count < 0) left.push(`every finding of ${file} (verdict-apply refused: ${ap.verdict})`)
+    const set = ap.count > 0 ? asides(ap, step) : { n: 0 }
+    if (set.n) {
+      const read = await factsRead(set, step, file, `drift${pass}`)
+      if (read.stop) return read
+      left.push(...read.items)
+    }
+  }
+  if (!left.length) return {}
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${F} KIND=local/tooling TITLE="<it>", with DETECTION=1 where it lets a wrong write through, then named in docs/process/${ID}/history.md (the text stands, the code is to follow, the task its Reopens)`
+  return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
+}
+// The filed faults named in history.md by the runner, in the close-out's tree; a rerun finds its entry there and appends none twice.
+const driftNaming = async (pass, named) => {
+  const history = `docs/process/${ID}/history.md`
+  const file = `${OUT}/${F}-${T}-drift${pass}-naming.md`
+  const mark = `(${F} ${T}, drift run ${pass})`
+  const ids = named.map(c => `${F} ${c.id}`).join(', ')
+  const entry = [
+    `## Where the code and the text disagreed at the close-out ${mark}`, '',
+    `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found: ${named.map(c => `\`${quotable(c.key)}\` (${F} ${c.id}): ${quotable(c.note)}`).join('; ')}.`,
+    `- **Taken**: the text stands and the code is to follow, filed as ${ids}.`,
+    `- **Reopens**: the fix of ${ids}.`,
+  ].join('\n')
+  const handIn = HELD ? '' : ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
+  const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { grep -qF "${mark}" ${history} || { echo; cat ${file}; } >> ${history}; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')
+  return failed(r) ? { stop: said(r) } : {}
 }
 
-// 3-4. the process claims triage, then the ident's citations judged; the code's faults filed and one fix round on the text, then both
+// 3-4. the process claims triage, then the ident's citations judged; the code's faults filed and named, one fix round on the text, then both
 // once more, then the arbiter.
 phase('Claims')
 let triage = ''
@@ -461,17 +502,22 @@ for (let pass = 1; pass <= 2; pass++) {
   if (failed(r)) return stopped(4, said(r), dfile)
   drift = d.verdict
   // read from its VERDICT lines, MISLABELED among them: the count a judge gave left that one out (490 T65)
-  const { code, text } = driftOwed(d.text)
+  const { code, text, none } = driftOwed(d.text)
+  listed.push(...none.map(c => c.key))
   if (!code.length && !text.length) break
   const before = filedCode.length
   const fc = await fileCode(pass, code)
   if (fc.stop) return stopped(4, fc.stop, dfile)
   const named = filedCode.slice(before)
-  if (pass === 1 || named.length) {
-    const br = await driftRound(`process-drift ${pass === 1 ? 'fix' : 'naming'} round`, dfile, pass === 1 ? text : [], named)
+  if (pass === 1 && text.length) {
+    const br = await driftText(pass, dfile, text)
     if (br.stop) return stopped(4, br.stop, dfile)
   }
-  if (pass === 1) continue
+  if (named.length) {
+    const nr = await driftNaming(pass, named)
+    if (nr.stop) return stopped(4, nr.stop, dfile)
+  }
+  if (pass === 1 && (text.length || code.some(c => !none.includes(c)))) continue
   if (!text.length) break
   const ar = await arbiter(`${ID}-drift`, `the second run's claims whose fix is the text, after one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
   if (ar.stop) return stopped(4, ar.stop, dfile)
@@ -493,4 +539,4 @@ if (A.procedure === 'process-decision-conversion') {
 }
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
 const fileLine = filed ? filed.line : 'no reply'
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${filedCode.map(c => c.id).join(' ') || 'none'}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${filedCode.map(c => c.id).join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`

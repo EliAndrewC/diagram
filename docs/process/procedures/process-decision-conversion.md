@@ -188,8 +188,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - Pitfall: the triage shows only claims whose decision text moved, so a citation the run added is never in it (485 T24's
     18 new citations, its triage `NONE`).
   - A DRIFTED claim whose fix is code is filed as an ordinary task (`DETECTION=1`, first in the queue, where it lets a wrong
-    write through), named in the ident's `history.md` and settled for this close; every other finding goes to one fix round on
-    the text, which changes no code and runs no tests, those left after the second run to the arbiter (490 T80).
+    write through), named in `history.md` by a runner step and settled for this close (490 T80); one on the text goes to
+    `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.
 - The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
   decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
   wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites

@@ -288,6 +288,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T91 (a close-out's drift fix round needs no builder where only the decision's own text changes)": {
+   "sha256": "f772e52af41e2c447e2123568cc26286b482f91ac1a50a984bece898f88d2a41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "ccaa3fe583de51641b2bb580206e23af29362ce371e1843cb0eaeae40db82140",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1621,6 +1633,46 @@
      "summary": "Done is the verdict on 90f2e86c04 turning from code to comments and the crate's tests passing; no wall time was taken and the saving is labeled a GUESS",
      "class": "within",
      "why": "No requirement sets a time target for this task (SC-006: no target is set), and the plan says plainly what was not measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T91 (a close-out's drift fix round needs no builder where only the decision's own text changes)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-1",
+     "summary": "Drift claims whose fix is text are written as a verdict and applied by verdict-apply in the close-out's tree; what it sets aside goes to the fix-reader once",
+     "class": "within",
+     "why": "FR-009 has verdict-apply apply a conversion's fix round with no task filed, FR-010 runs the close-out as a script; the GM (2026-12-18) said to make the improvements a trial shows"
+    },
+    {
+     "id": "T91-2",
+     "summary": "A builder gets only what those two leave, and a MISLABELED claim whose fix is a citation comment outside the ident's directory",
+     "class": "within",
+     "why": "The improvement is for fixes that touch only the decision's own text; a comment in a source file is not that, and it is still fixed, by a builder, under the existing rule"
+    },
+    {
+     "id": "T91-3",
+     "summary": "The script writes the history.md entry and one runner step appends it, runs the document checks and commits; a rerun appends none twice; the runner's contract allows this one edit",
+     "class": "within",
+     "why": "The same naming of filed faults is recorded, without a task, brief or promotion; the contract change reaches only that edit"
+    },
+    {
+     "id": "T91-4",
+     "summary": "A DRIFTED finding of effect none is listed in the close-out's line, applied nowhere, sent to no arbiter and starts no second run; where its fix is code it is still filed and named",
+     "class": "within",
+     "why": "Nothing is dropped unseen, and a difference with no effect is not a defect the GM's fix-as-we-go rule reaches; code fixes are filed as before"
+    },
+    {
+     "id": "T91-5",
+     "summary": "Minutes and tokens saved are not measured by this task; the next close-out with a drift finding shows them",
+     "class": "within",
+     "why": "The GM asked for a trial's numbers when it is presented, and the next trial supplies them; the plan claims no saving and does not start the rollout he is holding"
     }
    ]
   }

@@ -33,6 +33,9 @@ different processes". The prompt carries:
   the findings a first apply set aside, each `FIX:` completed from the code by the `fix-reader`, 490 T68);
 - `HELD=1` where the tree is a held pool tree.
 
+A drift round (490 T91) sends the same prompt with `ROUND=drift<run>` and `VERDICT=<COMMON>/l7r-close-out/<FEATURE>-<TASK>-drift<run>-text.md`:
+the `process-drift` claims whose fix is the decision's text, written as a format verdict.
+
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
 # The verdict apply - one format verdict into one ident's text
@@ -59,6 +62,9 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      names the owner instead). Each one set aside goes in your reply with its rule and why, for the `fix-reader` to complete from
      the code and a builder to take what it leaves.
    - A completed finding (490 T68) has a `READ:` line, the evidence of its `FIX:`: apply the FIX, and write no part of `READ:`.
+   - A `process_drift` finding (490 T91) quotes no `WORDS:`: its `WHY:` names the claim and its `FIX:` is the judge's note. Edit each
+     passage of the directory that says what the note disputes (the card, `why.md`, `ident.json`), so the text says what the note
+     says the code does; a note that does not settle what the text should say, or asks for a citation's change, is set aside.
    - A SIZE ALONE (490 T65): a `terse_card` whose every named cut you made and whose card is still over the size is set aside in
      these words, `terse_card at <file> (every cut its FIX names is made; the card is <n> bytes)` - the workflow reads them and
      owes it no builder. One with a cut not made says so instead.
