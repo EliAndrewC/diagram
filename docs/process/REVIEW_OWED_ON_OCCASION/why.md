@@ -43,7 +43,9 @@ when the thing judged is new or changed, so that is when it is asked.
   sheet's marks are read by element.
 - **`dispatch_answered`: a refused dispatch is easily taken for a sent one**, and the session then waits on a check that is not
   running. The refusal names the check it refused, so that none is miscounted. It holds every agent type,
-  not the map reviews alone, because the same wait follows any of them. It reads back to the last turn that ended, since a message
+  not the map reviews alone, because the same wait follows any of them. It holds a session's own turn, the harness's `Stop`. A
+  subagent's end is another event, `SubagentStop`, which this guard does not take, so a builder subagent that ends with a refused
+  dispatch unanswered is not held; why it stops there is unexplained. It reads back to the last turn that ended, since a message
   typed while a turn runs does not end it.
 - **The escape** is for a push that is truly exempt, such as a spec superseded before it was built or, of the map reviews, a
   change another task declared. A review a ruling let go takes `make review-discharge` instead. It opens the whole gate, the

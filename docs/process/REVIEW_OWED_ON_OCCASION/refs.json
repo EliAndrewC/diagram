@@ -332,6 +332,14 @@
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "rust/gate/crates/reviews/src/reviews/owed.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/declared.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "name": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs"
     },
     {
@@ -353,6 +361,10 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "name": "449 T233"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T236"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",

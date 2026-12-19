@@ -68,7 +68,8 @@
 
 - **Weighed**: a folder not in the base read as moved where one of its files matches a file there, against git's own rename of its
   spec.
-- **Rejected**: the matching file: a new hamlet sharing another's text owed no `settlement-review`.
+- **Rejected**: the matching file: a new hamlet whose spec or notes matched another's text owed no `settlement-review`, measured in a
+  scratch fixture (449 T233; the comment in `detected_at`, `rust/gate/crates/reviews/src/reviews/owed.rs`).
 - **Taken**: git's rename, in `change_detected`.
 - **Reopens**: a renamed map reviewed as new, or a new one read as renamed.
 
@@ -88,8 +89,11 @@
 ## Which line answers a change (2026-11-20, 449 T238)
 
 - **Weighed**: any `## Occasions` section, a line naming the task anywhere, or a line that is the task's own.
-- **Rejected**: any section: one whose lines had all landed, or another feature's, passed undeclared placement code.
-- **Rejected**: the task named anywhere: "found by" another task, inside its line, answered for it.
+- **Rejected**: any section: one whose lines had all landed, or another feature's, passed undeclared placement code; 449 T236's
+  commit, replayed with its own line taken out, was refused nothing (449 T238 round 2; the comment on `started_answers`,
+  `rust/gate/crates/reviews/src/reviews/owed/declared.rs`).
+- **Rejected**: the task named anywhere: a line that only mentioned the started task, "found by T236" inside another task's line,
+  answered for it (449 T238 round 2; the comment on `owns_task`, the same file).
 - **Taken**: the started task's own line, in `undeclared_refused`, its reach widened to the engines' placement code; and a line
   naming no element, map or sheet refused with its form, as `line_runnable`.
 - **Reopens**: placement code shipped on another task's line.
