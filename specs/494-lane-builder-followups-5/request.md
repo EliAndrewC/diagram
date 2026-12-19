@@ -160,3 +160,13 @@ On the session's plan to close 490 at its cap of 100 tasks and move its open tas
 (the GM, 2026-12-19, minutes later)
 
 Read by the session as: a full feature takes no more tasks, its successor takes the new ones, and it closes when its own tasks are done; nothing is moved. This takes the second of the two routes of his words of 2026-12-16 ("or by filing a new one and leaving the old one") as the ordinary one, in place of the close-out he then preferred.
+
+## 2026-12-19: the build cache drops what nothing can use any more
+
+> when we do something like split up a crate, then that is leaving behind a bunch of old files in our builder trees, which are eating up a lot of space. And at one point, we were down to less than 10% of available space on our partition, largely as a result of this.
+
+(the GM, 2026-12-19, at about 16:03Z)
+
+> For the cache cleanup, yes please go ahead, while I consider the general improvements question.
+
+(the GM, 2026-12-19, at about 16:25Z, on the session's proposal: an exact rule, each tree judged by its own code, run in the background when a tree takes code that changes its crates or their dependencies and again when the disk is low; a one-time removal of about 106 GB by the same rule; the age rule kept for what cannot be proven dead, with last-read times recorded on the disk again; incremental builds stay on)
