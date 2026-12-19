@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T30 (a take left emptied directories, one of them a crate with no Cargo.toml to the workspace's glob)": {
+   "sha256": "d44948c043530d10c2009a551d684adbd7b33597db98a0a1baa638c0cfd82f6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "99492b3c42668688996730c4f1ca14338015a8478b4c9004a22514f860c72520",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -794,6 +806,52 @@
      "summary": "Messages naming Spec Kit are left to T29; l7r-gate speckit, its tests and index rows and the event log's skill arm to T16",
      "class": "within",
      "why": "T23 covers comments only; the rest is assigned to named tasks of this same feature, so nothing asked for is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T30 (a take left emptied directories, one of them a crate with no Cargo.toml to the workspace's glob)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30-a",
+     "summary": "The take walks up from each file the tip moved or deleted and removes every directory left empty, stopping at the first that holds anything.",
+     "class": "within",
+     "why": "It is what the task line asks (remove each emptied parent too) and serves FR-012: building works as before at every landing of this feature."
+    },
+    {
+     "id": "T30-b",
+     "summary": "The walk runs after the tip's files are written, so a directory the tip fills again is not taken.",
+     "class": "within",
+     "why": "Order of steps only; every directory still empty at the end is removed."
+    },
+    {
+     "id": "T30-c",
+     "summary": "A directory holding a file git does not track, ignored or not, stays.",
+     "class": "within",
+     "why": "The task asks for emptied parents, and such a directory is not empty; removing it would delete the tree's own files, which 461 D11 keeps."
+    },
+    {
+     "id": "T30-d",
+     "summary": "A file deleted uncommitted in the tree and deleted by the tip too is counted as gone, no longer written back as an empty untracked file.",
+     "class": "within",
+     "why": "A wrong outcome in the same take that kept the same directories from emptying; fixing it as found is the GM's standing rule and reaches the task's own goal, with a test that failed before it."
+    },
+    {
+     "id": "T30-e",
+     "summary": "A file the tree still holds edited that the tip deletes conflicts as before.",
+     "class": "within",
+     "why": "Existing behavior 461 D11 requires: uncommitted work is kept and a conflict moves nothing. The task does not ask to change it."
+    },
+    {
+     "id": "T30-f",
+     "summary": "Done is the two new take_tip tests and the land crate's suite passing; one landing; nothing found and left.",
+     "class": "within",
+     "why": "The task line asks for a case in the take_tip tests; the plan gives two and leaves no defect."
     }
    ]
   }

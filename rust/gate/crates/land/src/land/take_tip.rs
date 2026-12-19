@@ -370,6 +370,53 @@ fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
     assert_eq!(sh(&c, "git rev-parse HEAD"), before);
 }
 
+// The directories the tip's moves and deletions emptied go with their files (496 T30), each up to the first that holds anything: on
+// 2026-12-18 a take over 494 T40's crate split left `rust/guard/shared/src` with no `Cargo.toml`, a member to the workspace's
+// `guard/shared/*`, and every cargo build in the tree failed. A directory holding a file git does not track stays, that file kept.
+#[test]
+fn a_directory_the_tip_emptied_goes_with_its_files() {
+    let base = [
+        ("shared/src/lib.rs", "l\n"),
+        ("shared/src/deep/er/x.rs", "x\n"),
+        ("shared/Cargo.toml", "c\n"),
+        ("kept/a.rs", "a\n"),
+        ("kept/old/b.rs", "b\n"),
+        ("mine/old/c.rs", "c\n"),
+    ];
+    let (_dir, c, o) = world("take-tip-emptied", &base);
+    put(&c, "mine/old/notes.txt", "the tree's\n");
+    sh(
+        &o,
+        "git rm -rq shared/src shared/Cargo.toml kept/old mine/old",
+    );
+    tip(&c, &o, &[("shared/one/Cargo.toml", "one\n")]);
+    let (rc, said) = take(&c, &["origin/main"]);
+    assert_eq!(rc, 0, "{said}");
+    assert!(!c.join("shared/src").exists());
+    assert!(!c.join("kept/old").exists());
+    assert_eq!(read(&c, "shared/one/Cargo.toml"), "one\n");
+    assert_eq!(read(&c, "kept/a.rs"), "a\n");
+    assert_eq!(read(&c, "mine/old/notes.txt"), "the tree's\n");
+    assert_eq!(sh(&c, "git status --porcelain"), "?? mine/");
+}
+
+// A file the tree had deleted itself, uncommitted, that the tip deletes too: gone on both sides, so gone, its emptied directory with
+// it - the take merged the two absences and wrote the file back empty (496 T30).
+#[test]
+fn a_file_both_sides_deleted_stays_deleted() {
+    let base = [("a.md", "a\n"), ("old/b.md", "b\n")];
+    let (_dir, c, o) = world("take-tip-both-gone", &base);
+    std::fs::remove_file(c.join("old/b.md")).unwrap();
+    sh(&o, "git rm -q old/b.md");
+    tip(&c, &o, &[("a.md", "a2\n")]);
+    let (rc, said) = take(&c, &["origin/main"]);
+    assert_eq!(rc, 0, "{said}");
+    assert!(!c.join("old/b.md").exists());
+    assert!(!c.join("old").exists());
+    assert_eq!(read(&c, "a.md"), "a2\n");
+    assert_eq!(sh(&c, "git status --porcelain"), "");
+}
+
 // `--owed` names only a dirty sectioned file the tip changed: not a dirty one it left, not a dirty plain file it changed; none at
 // all where the tree shares no history with the tip; and outside a git checkout the script exits 2.
 #[test]

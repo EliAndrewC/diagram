@@ -6,7 +6,7 @@
 # file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`, a month file of `docs/records/review-ledger/`) the tree holds edited that the tip changed.
 #
 # The take: HEAD moved to the tip (or, the tree holding commits the tip lacks, to a merge of the two built without touching its files);
-# each changed file the tree holds no work in written from the tip; each one it does merged three ways with its uncommitted edit kept
+# each changed file the tree holds no work in written from the tip, or removed with the directories that empties; each one it does merged three ways with its uncommitted edit kept
 # on top - git's line merge, each hunk both sides only added to taken whole where one side's lines hold the other's; an append-only
 # `.jsonl` keeps both sides' lines; a sectioned file whose line merge conflicts merged piece by piece: a section, a task's line, a
 # verdict, a ledger row keyed by its pass (the tip's row kept where both answer one), each archive mark a piece of its own (451 T105:
@@ -343,9 +343,11 @@ def take(root, tip):
             return None, piece_name(key)
         return text.encode(), None
     # every merge first, so a conflict moves nothing, and every conflict named at once
+    lost = {p for p in changed if git(root, 'cat-file', '-e', f'{new}:{p}', ok=(0, 1, 128)).returncode}
     held, conflicts = {}, []
     for p in changed:
-        if p in dirty:
+        # a file the tree deleted and the tip deleted too is gone, no work to merge: merged, it came back empty (496 T30)
+        if p in dirty and (p not in lost or os.path.lexists(os.path.join(root, p))):
             ours = here(p)
             out, why = merged(p, ours)
             held[p] = (ours, out)
@@ -356,13 +358,25 @@ def take(root, tip):
     git(root, 'update-ref', '-m', f'take-tip: take {new[:10]}', 'HEAD', new, old)
     if changed:
         git(root, 'reset', '-q', '--', *changed)
-    gone = [p for p in changed if p not in held and git(root, 'cat-file', '-e', f'{new}:{p}', ok=(0, 1, 128)).returncode]
+    gone = [p for p in changed if p not in held and p in lost]
     for p in gone:
         if os.path.lexists(os.path.join(root, p)):
             os.remove(os.path.join(root, p))
     put = [p for p in changed if p not in held and p not in gone]
     if put:
         git(root, 'checkout-index', '-f', '--', *put)
+    # the directories the gone files emptied go too, as git's own checkout does, after the tip's files are written into any of them: an
+    # empty `rust/guard/shared/src` is a member with no Cargo.toml to the workspace's glob, and every build fails (496 T30)
+    for p in gone:
+        up = os.path.dirname(p)
+        while up:
+            try:
+                os.rmdir(os.path.join(root, up))
+            except FileNotFoundError:
+                pass  # another gone file's walk took it
+            except OSError:
+                break  # it holds something
+            up = os.path.dirname(up)
     for p, (ours, out) in held.items():
         if here(p) != ours:  # a builder wrote it since it was read: merged again from what it holds now
             out, why = merged(p, here(p))
