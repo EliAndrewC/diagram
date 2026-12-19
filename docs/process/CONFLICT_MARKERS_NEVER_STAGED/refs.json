@@ -68,6 +68,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -87,6 +88,7 @@
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/029-T95-T95.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
+    "specs/495-task-procedures-by-kind-3/tasks.md",
     "tests/hooks/test-conflict-marker-hooks.sh"
   ],
   "names": [
@@ -247,6 +249,26 @@
     {
       "file": "Makefile",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/conflict.rs",
