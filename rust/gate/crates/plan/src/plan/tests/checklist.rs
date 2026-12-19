@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::super::checklist::{answered, as_filed, builders, carries};
 use super::super::status::owed_for;
 use super::super::task::task_refusal;
 use super::{feature_at, git, repo, run};
@@ -138,4 +139,47 @@ fn a_checklist_as_filed_is_a_stub_whose_answers_are_still_printed() {
     assert!(!stub_block("T01", &done));
     let filled = without_stub(&plan.replace(FILED, &done), "T01");
     assert_eq!(filled, Err(()));
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn the_filer_s_three_answers_make_the_checklist_as_filed() {
+    // one word is no answer
+    let given = ["both", "all of it", "nothing waits"].map(str::to_owned);
+    let short = as_filed(&given).unwrap_err();
+    assert!(short.starts_with("FIGURES=\"<each figure"), "{short}");
+    assert!(!short.contains("BEFORE="), "{short}");
+    let full = ["both of its counts", "all of it", "nothing waits"].map(str::to_owned);
+    let block = as_filed(&full).unwrap();
+    let want = FILED
+        .replace("### T01", "### {T}")
+        .replace(" both\n", " both of its counts\n");
+    assert_eq!(block, format!("\n{want}"));
+    assert!(carries(&block));
+    assert!(!carries("### {T} - a count\n\n- **Approach**: a count.\n"));
+    // nor is a prompt left as it was printed
+    let prompt = [
+        "both of its counts",
+        "<how many there are>",
+        "nothing waits",
+    ];
+    let unsaid = as_filed(&prompt.map(str::to_owned)).unwrap_err();
+    assert!(unsaid.starts_with("POPULATION=\"<how many"), "{unsaid}");
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_checklist_ends_at_the_next_heading() {
+    assert!(answered(&format!("{SECTION}\n### T01 Notes\n\nmore\n")));
+    // what is left is said under a later heading, not in the last item
+    let left = "The rest, filed as T02.";
+    let late = SECTION.replace(left, "The rest, for later.");
+    assert!(!answered(&format!("{late}\n### T01 Notes\n\n{left}\n")));
+}
+
+// Outside a repository there is no builders' pool to be a tree of.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_directory_outside_a_repository_is_no_builder_s_tree() {
+    assert!(!builders(Path::new("/proc")));
 }

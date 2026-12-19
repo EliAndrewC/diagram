@@ -15,6 +15,7 @@
 //
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -145,9 +146,10 @@ pub fn as_filed(answers: &[String; 3]) -> Result<String, String> {
     if !missing.is_empty() {
         return Err(missing.join(" "));
     }
-    let said: String = (0..GIVEN.len())
-        .map(|n| format!("{}{}\n", asks(n), answers[n]))
-        .collect();
+    let said: String = (0..GIVEN.len()).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "{}{}", asks(n), answers[n]);
+        folded
+    });
     let last = prompt(GIVEN.len());
     Ok(format!("\n### {{T}} {HEAD}\n\n{said}{last}\n"))
 }
@@ -205,7 +207,7 @@ fn changed(root: &Path) -> Vec<String> {
 }
 
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.
-fn builders(root: &Path) -> bool {
+pub(super) fn builders(root: &Path) -> bool {
     let Some(common) = l7r_shared::layout::common_dir(root) else {
         return false;
     };

@@ -433,7 +433,7 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
 }
 
 #[test]
-fn the_live_command_reads_the_wall_clock_and_pauses_between_looks() {
+fn the_live_command_reads_the_wall_clock() {
     let d = crate::checks::scratch("census-live");
     let out = d.join("live.jsonl").display().to_string();
     let words: Vec<String> = ["--seconds", "1", "--every", "0.5", "--out", &out]
@@ -442,8 +442,15 @@ fn the_live_command_reads_the_wall_clock_and_pauses_between_looks() {
         .collect();
     let r = super::cli(&words);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    // a look over the live /proc takes what the machine allows, so the count is at least one, not a figure; a window
-    // longer than one look reaches the pause between looks
+    // a look over the live /proc takes what the machine allows, so the count is at least one, not a figure, and on a loaded
+    // machine one look can outlast the window: the pause between looks has its own test below
     let looks = std::fs::read_to_string(&out).unwrap().lines().count();
     assert!(looks >= 1, "{looks} looks: {}", r.stdout);
+}
+
+#[test]
+fn the_live_pause_waits_out_the_seconds_it_is_given() {
+    let began = std::time::Instant::now();
+    super::nap(0.01);
+    assert!(began.elapsed() >= std::time::Duration::from_millis(10));
 }
