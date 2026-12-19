@@ -163,6 +163,7 @@ builds none of the cap.
 - 2026-12-18, round 1: CHANGES REQUIRED, 1 item (no move hold on 495), applied.
 - 2026-12-18, round 2: FAITHFUL.
 - 2026-12-19, round 1 (of the amendment): CHANGES REQUIRED, 1 item (US3 quotes GM's later bar), applied.
+- 2026-12-19, round 2 (of the amendment): FAITHFUL.
 
 ## Assumptions
 
