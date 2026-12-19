@@ -23,8 +23,7 @@ sentence, why it is here, at this place - the story the place carries. A buildin
 applies. (inferred)
 
 **P5. Canon, not citation.** The GM's setting notes are canon: About states them directly, in the setting's voice, and they
-need no reference. What an institution holds is stated as fact, never framed ("the temple holds that", "tradition says that", "the
-monks understand that"): the doubt is in thin evidence and soft claims ("may", "some pilgrims find"). Nothing may contradict them (checked against `make canon`), and nothing GM-only ever reaches a page
+need no reference. Nothing may contradict them (checked against `make canon`), and nothing GM-only ever reaches a page
 (`interactive/CLAUDE.md`, "the map-notes block"). An invented detail beyond canon is allowed where it only fills out the
 picture (the color of a curtain) and never where it would bind the setting (a name, a rite, a history); a detail of the second
 kind is put to the GM. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)"; the house rule "never invent setting details that contradict the GM's notes")

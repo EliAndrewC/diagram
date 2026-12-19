@@ -2,7 +2,7 @@
 
 ## The decision
 
-A session writes no README in the project's tree (constitution XVII): a directory's `CLAUDE.md` is loaded into a session's context and a README is not, so what a README holds is lost to the next session. What a session must know goes in the `CLAUDE.md` of the directory it governs, or in a topic document one names. A README found wrong is reported to the GM with the correction offered, not made. His words: `docs/gm-rulings.md`, "A README is written by a human, for a human (2026-08-24)". The escape is `README_OK` with a reason quoting the GM.
+A session writes no README in the project's tree (constitution XVII): a directory's `CLAUDE.md` is loaded into a session's context and a README is not, so what a README holds is lost to the next session. The escape is `README_OK` with a reason quoting the GM.
 
 ## Its guards
 

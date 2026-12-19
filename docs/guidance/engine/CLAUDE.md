@@ -9,7 +9,7 @@ Each file opens with "Load this file when:"; a folder named as an `.md` beside i
 - `placement.md` - a new map feature, or a change to where something is placed or drawn (its DRAW ORDER first).
 - `pool.md` - touching a pool map or converting one to scripted generation.
 - `cache.md` - the cache behaves oddly, or generation is driven differently.
-- `interactive-page.md` - the interactive page's merge, raster or hover is wrong, or you changed how a page looks.
+- `interactive-page.md` - the interactive page's merge, raster or hover is wrong.
 - `performance.md` - a gen or check got slow, or `make work-budget-review` refused.
 - `test-cost.md` - making the gate or a test cheaper, or saying why a target slowed.
 - `rust-code.md` - writing Rust: a lint's exception, a long function, a test's name or fixtures, a constant, a list that repeats code.

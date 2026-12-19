@@ -108,8 +108,7 @@ motivated it.
 failures, so a bare "16 of 24 passed" read against nothing cannot tell a regression from the weather. Roll the SAME
 seed range on unmodified code before judging your own - and note that any change altering how many draws a gen takes
 re-rolls every map, so the residue ROTATES rather than shrinking in place: same pass rate, different maps, possibly
-strictly less broken - which only the side-by-side shows. The numbers before and after go in the commit message or the feature's
-notes.
+strictly less broken - which only the side-by-side shows.
 
 **But "rotated" is not a defense** (constitution XIII). A seed that passed before your change and fails after it is a
 REGRESSION, however much else improved - and nothing merges carrying one. Where the re-roll genuinely destroys

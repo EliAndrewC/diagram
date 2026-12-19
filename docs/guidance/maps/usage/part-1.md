@@ -73,20 +73,6 @@ Reserve **Japanese** for terms that function as names:
 
 When kanji appears in a label, it must pass the **kanji ↔ romaji ↔ meaning triangle** per Constitution Principle XI. Cross-reference: gm-assistant's [relic skill](https://github.com/EliAndrewC/gm-assistant/tree/main/.claude/skills/relic) for the triangle worksheet pattern.
 
-The triangle's three sides:
-
-- **The kanji are real**: characters in Japanese use, none found only in Chinese, none invented.
-- **The romaji is a reading a Japanese reader could reach**: on or kun, with the usual sound changes (`tessen`).
-- **The English connects to what the kanji mean**; a poetic rendering is welcome. `別れ鏡 / Wakare-Kagami` as "The Half-Mirror" passes;
-  `五代 / Goshu` fails, since the romaji does not read the kanji.
-
-And beside it:
-
-- A compound is a real Japanese word where there is one, or else a sensible construction that the prose explains.
-- An unusual reading of a name is chosen on purpose, and explained where it would surprise a reader.
-- Kana stands alone only where real Japanese naming has it; katakana is for what is foreign.
-- An entry already kept that fails is a bug to fix, not a matter of taste.
-
 Three further labeling rules (GM, 2026-07):
 
 - **Label Imperial roads; leave other roads unlabeled.** An Imperial road is a named institution - part of the maintained Imperial highway network - and flagging it tells the reader something real about the settlement (traffic, waystations, who maintains it). An ordinary road needs no label: the drawing already shows where it runs and which edge it leaves by, so a label like "north road" restates what the map makes obvious (same defect as labeling a gate "gate"). Validated instance: Nagahara's through-road was labeled "north road" - removed; Tango's and Hoshizora's "Imperial Road" labels stay.

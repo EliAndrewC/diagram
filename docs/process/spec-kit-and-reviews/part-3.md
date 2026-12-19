@@ -96,7 +96,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   round, and of the 69 blocked tasks read 5 (about 7%) reversed built work
   (`docs/records/measurements/2026-11-25/reversals/summary.txt`), so work begun early is rarely thrown away; the decision, its falsifier
   and its audit are `docs/process/process-decisions.md` ("Building begins before a new feature's plan review returns") and
-  `docs/process/audits/building-before-review-clears.md`. While any review runs the session goes on with work that review does not judge. A plan block is still held from edits while its own review runs
+  `docs/process/audits/building-before-review-clears.md`. A plan block is still held from edits while its own review runs
   (`rust/guard/shared/records/src/checks/planhold.rs`): the code moves, the block under review does not. Constitution XVI is unchanged and
   governs: its sentence ("reviewed against the GM's own words before implementation begins") still holds for the spec review. The
   rounds: up to five rounds on the initial acceptance,

@@ -6,11 +6,9 @@ Part 2 of [reviews.md](../reviews.md), which lists every part; split by its own 
 
 Constitution **Principle XIV** (GM 2026-08-17). An independent reviewer pointed at a DELTA reliably
 turns up defects that have nothing to do with it - that is the reviewer working, not the reviewer
-overreaching - and the finding is the session's to deal with: FIXED in the work at hand where it is in the code being
-worked on, else FILED as a task in the same turn, never left unsaid
-([`spec-kit-and-reviews/part-2.md`](../spec-kit-and-reviews/part-2.md), "FIX DEFECTS WHERE YOU FIND THEM"). The same holds of a
-defect a diagnostic shows or a number that proves wrong. A fix that would be an architectural change (a stage reordering, a
-new subsystem, a placement engine rewritten) is filed WITH its measurement, its mechanism and an
+overreaching - and the answer is to FIX them in the work at hand, not to ledger them for a pass that
+never comes. The only exception is a fix that would be an architectural change (a stage reordering, a
+new subsystem, a placement engine rewritten); defer that WITH its measurement, its mechanism and an
 implementation sketch, which is a deliverable rather than a shrug.
 
 A finding is a defect only where it is a WRONG OUTCOME - a map that reads wrong, a research finding contradicted, a check or tool

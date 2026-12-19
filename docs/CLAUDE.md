@@ -1,8 +1,7 @@
 # `docs/` - the project's documentation, one folder a kind (484, spec US2 and US3)
 
 Each folder has its own index; each guidance file opens with "Load this file when:". A folder named as an `.md` beside it
-(`gm-rulings/` beside `gm-rulings.md`) holds that file's parts, read through the file. An index is read before writing in its folder, and gains a line when a file is added.
-A document points to what another holds and does not copy it.
+(`gm-rulings/` beside `gm-rulings.md`) holds that file's parts, read through the file.
 
 - `guidance/` - how to work on the engine (`engine/`), draw maps (`maps/`) and keep the research record (`research/`): when you
   are about to do one of them and the root CLAUDE.md's one-liners do not settle it.
