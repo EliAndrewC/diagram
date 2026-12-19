@@ -229,3 +229,15 @@
 - **Taken**: the tree at `develop`'s tip; what main holds that `develop` lacks is the correctness tier's to take into `staging`,
   and a wait is met by `develop` alone, the base the tree stands at.
 - **Reopens**: a builder's work redone because its tree lacked a commit only main held.
+
+## A report on file: the builder's end, or a draft of one (2026-12-19, 497 T22)
+
+- **Weighed**: a report's write as the builder's last step, its grace longer, against a report read for what it says and the pool's
+  log for a hand-in.
+- **Rejected**: the write alone: six of its 22 reaps to 2026-12-19 ended a builder still at work on a draft, 497 T07's twice in the
+  middle of its checks. A longer grace: a check waits for a build slot as long as the machine is busy, so a draft's builder is
+  ended later and not spared.
+- **Weighed**: a live `make` of the builder's holding its end with no bound, against up to a bound.
+- **Rejected**: no bound: a hung check would hold its tree for good.
+- **Taken**: finished as `why.md` says, and `CHECKING_S` 5,400 s, a GUESS.
+- **Reopens**: a builder ended with its report a draft and its check inside the bound, or a finished one left past the grace.

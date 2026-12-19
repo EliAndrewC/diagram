@@ -15,6 +15,7 @@ covers: REAP_S
 covers: KILL_S
 covers: TERM_S
 covers: FINAL_S
+covers: CHECKING_S
 ---
 `dispatch/reap.rs` (477 T05) ends each agent the runner started that still lives after its work is done - its reply recorded,
 its fix-up commit at the batch's ref, or its batch ended - once its work and its output file have both stood still for
@@ -33,3 +34,9 @@ the reap's next sweep sends its KILL.
 (`dispatch/finished.rs`): nothing of its work comes after it, so the 900 s, which wait for that message, do not apply. Of 555 builder
 sessions from 2026-12-15 to 12-19 a Stop hook sent 15 back to work after a final message, the last 10.1 s on; of the 527 that ended
 on one, 520 were gone within 6 s and the host's `memwatch` Stop hook held 7 for 783 to 1,128 s.
+
+`CHECKING_S` = 5,400 s (497 T22), a GUESS, is how long a live `make` of a run-list builder's own holds its end
+(`dispatch/run/report.rs`). Of the 1,638 `make builder-checks` runs read to their end in the builders' transcripts of 2026-12-12 to
+12-19 (first call to last result, build-slot waits included), the median took 58 s, 99% at most 1,637 s, six over 3,600 s and one
+over the bound (5,692 s). It stands beside a rule with no number: a report that is a draft ends nothing. Of the 22 reaps `its report
+is written` to 2026-12-19, six ended a builder whose report was a draft (496 T28, 495 T22, 494 T83, 494 T63, 497 T07 twice).

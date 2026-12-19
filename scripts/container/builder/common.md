@@ -104,7 +104,8 @@ kind that changes source stops at the FIRST TIER's checks.
   goes to a fresh agent briefed from its plan section, commit and report. A message to a builder answers a question it asked
   before it reported (the one exception, the knob `builder-reuse`, is the session's).
 - THE REPORT IS A FILE, THE FINAL MESSAGE THREE LINES (464 T104): after the hand-in, write the full report to the REPORT line's
-  path (`<git common dir>/l7r-reports/<feature>-<task>.md`) as `builder-report-format.md` says; the final message is STATE, one
+  path (`<git common dir>/l7r-reports/<feature>-<task>.md`) as `builder-report-format.md` says, never a draft of it before: notes
+  for a builder after you go to `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`, which a resume names (497 T22); the final message is STATE, one
   FOR THE SESSION line (or `nothing owed`) and that path. WHY: on 2026-11-30 the 30+ reports of 40-80 lines in chat, re-read on
   every later turn, were the session's largest share of tokens.
 - THE BUILDER HANDS IN ITSELF (461 T43): a `fix` or `closing-half` builder's last step, its checks clean (and at review-tier

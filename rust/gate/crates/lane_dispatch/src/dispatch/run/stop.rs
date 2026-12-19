@@ -171,7 +171,7 @@ fn clean(tree: &Path) -> bool {
 
 // The builder's processes under `proc`: `pid` and every process under it, and each standing in its tree with its marker in its
 // environment - a check it started that went on without it (489 T68) is under it no more.
-fn ours(proc: &Path, pid: Option<u32>, (tree, marker): (&Path, &str)) -> Vec<u32> {
+pub(super) fn ours(proc: &Path, pid: Option<u32>, (tree, marker): (&Path, &str)) -> Vec<u32> {
     let mut all: Vec<u32> = pid.into_iter().collect();
     all.extend(pid.iter().flat_map(|p| descendants(proc, *p)));
     for (p, _) in occupied::standing(proc, tree) {

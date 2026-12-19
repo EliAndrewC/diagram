@@ -509,6 +509,8 @@ pub fn ended(
             format!("; {}", super::silent::ENDED_SILENT)
         } else if by_runner(Some(super::finished::FINAL)) {
             format!("; {}", super::finished::ENDED_FINAL)
+        } else if by_runner(Some(report::OVERDUE)) {
+            format!("; {}", report::ENDED_OVERDUE)
         } else if by_runner(None) {
             format!("; {ENDED_BY_RUNNER}")
         } else {
@@ -716,8 +718,9 @@ pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runne
 // and its output's, its `reap` moves keyed by its output file; its end is then read by [`ended`], whose line says so
 // ([`ENDED_BY_RUNNER`]). WHY: session 59455a97 (`claude -p`, BUILDER-BRIEF 485 T17, b1) wrote its report at 13:07Z 2026-12-13 and
 // lived on 4 h 46 min, held by the host's `memwatch` Stop hook's waiter (a 5 s loop up to 86,400 s) - its tree held, its end never
-// read, and the stall watchdog marking it on the GM's pane. The report is the builder's last step (`common.md`), so a report
-// written and quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob) leaves nothing of its work. One whose task is withdrawn in its tree
+// read, and the stall watchdog marking it on the GM's pane. A report counts only where its builder is finished ([`report`], 497
+// T22: handed in, or it says it stops; else it is a draft), and a live `make` of its own holds the end up to a bound, past which
+// the two are ended; quiet the grace (`LANE_AGENT_REAP_S`, 900 s, a GUESS knob), it leaves nothing of its work. One whose task is withdrawn in its tree
 // since its start (a `withdrawn` line of the pool's log) and whose report is written is ended with no grace, [`WITHDRAWN`] (477
 // T693: 477 T687's builder lived 15 minutes past its withdrawal while the handout took its tree four times). The move lines written.
 #[must_use]
@@ -751,20 +754,33 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
         .filter_map(|d| Some((u32::try_from(d["pid"].as_u64()?).ok()?, d)));
     for (pid, d) in live {
         let out = d["agent_log"].as_str().unwrap_or_default();
-        let report = d["report"].as_str().unwrap_or_default();
+        let path = d["report"].as_str().unwrap_or_default();
         // 477 T543: a report older than its builder's start is another's: r526's three builders were each ended 900 s in by r525's
-        let reported = super::reap::written(report).filter(|t| *t >= started_at(d));
+        let reported = super::reap::written(path).filter(|t| *t >= started_at(d));
         if let (Some(r), Some(w)) = (reported, withdrawn_at(&pool, d)) {
             made.extend(at_once.end(pid, (r.max(w), WITHDRAWN), out, ("agent_log", out)));
             continue;
         }
-        let Some(done) = reported
-            .map(|t| (t, REPORTED))
-            .or_else(|| super::reap::ran_out(d).map(|t| (t, super::reap::RAN_OUT)))
+        let checks = reported.map(|_| report::checking(proc, d, clock));
+        let written = reported.and_then(|t| {
+            let text = std::fs::read_to_string(path).unwrap_or_default();
+            match checks? {
+                report::Checking::Waits => None,
+                _ if report::finished(&log::pool(common), d, &text) => Some((t, REPORTED)),
+                report::Checking::Overdue => Some((t, report::OVERDUE)),
+                report::Checking::No => None,
+            }
+        });
+        let Some(done) =
+            written.or_else(|| super::reap::ran_out(d).map(|t| (t, super::reap::RAN_OUT)))
         else {
             continue;
         };
-        made.extend(sweep.end(pid, done, out, ("agent_log", out)));
+        let end = sweep.end(pid, done, out, ("agent_log", out));
+        if end.is_some() && checks == Some(report::Checking::Overdue) {
+            report::end_checks(proc, d);
+        }
+        made.extend(end);
     }
     made
 }
@@ -957,6 +973,8 @@ fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str
 pub mod launch;
 // 489 T60: one repair dispatched by one path, its turn
 pub mod one_path;
+// 497 T22: whether a builder is finished, or its report a draft
+pub mod report;
 // 489 T98: the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;
 // 494 T49: `make run-stop`, the session's stop of a run-list builder

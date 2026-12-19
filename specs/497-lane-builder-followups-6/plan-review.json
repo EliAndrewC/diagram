@@ -66,6 +66,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "round-arbiter"
+  },
+  "### T22 (the runner ended a builder at work on its checks, its report a draft, 2026-12-19)": {
+   "sha256": "70cc2d629a6e2b418f829ed3255e9ced758efde263e3b4be7b606c892c387478",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "3bcabe3034bc108f5ab52062284683d193a83b4c27b1e74cbf8c17755a739dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -496,6 +508,76 @@
    ],
    "tasks": [
     "T07"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T22 (the runner ended a builder at work on its checks, its report a draft, 2026-12-19)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-approach-finished",
+     "summary": "A report ends a builder only where its task was handed in since its dispatch, or the report says it stops (not met, refused, conflict, stopped before building) with CHECKS and COMMIT not open; any other report is a draft",
+     "class": "within",
+     "why": "The task line's own test for a written report; refused, conflict and stopped before building are stops with a reason, as it asks."
+    },
+    {
+     "id": "T22-approach-live-make",
+     "summary": "A live make of the builder's own, under it or standing in its tree with its marker, holds the end, for a finished report too, up to the bound",
+     "class": "within",
+     "why": "The task line: a builder with a live make of its own in its tree is waiting, never finished, up to a bound."
+    },
+    {
+     "id": "T22-approach-common-md",
+     "summary": "common.md says the report comes last and where notes before it go",
+     "class": "within",
+     "why": "Asked for by the task line."
+    },
+    {
+     "id": "T22-1",
+     "summary": "CHECKING_S is 5,400 s, a GUESS from the week's builder-checks runs",
+     "class": "within",
+     "why": "The task line asks for a guess from how long builder-checks took in the last week; the figures carry their date and method."
+    },
+    {
+     "id": "T22-2",
+     "summary": "The bound counts from the make's own start, not the report's write",
+     "class": "within",
+     "why": "The task line leaves the start open; this keeps a builder on a later check waiting, as asked, and each make is still bounded."
+    },
+    {
+     "id": "T22-3",
+     "summary": "Past the bound the builder is ended, draft or not, the move says why, and the hung check is sent TERM with it",
+     "class": "within",
+     "why": "The task line's third test: a live check past the bound, ended. Ending the hung make is what keeps it from holding the next builder's same ask."
+    },
+    {
+     "id": "T22-4",
+     "summary": "A draft with no live check ends nothing here; silent.rs and finished.rs, unchanged, end a quiet or finished builder",
+     "class": "within",
+     "why": "Follows from the task line: a draft does not count as a written report. The ends for a dead builder stand, so a tree is still freed."
+    },
+    {
+     "id": "T22-5",
+     "summary": "Open is read in the words the drafts used: open, a word ending pending, a template's @@, still running",
+     "class": "within",
+     "why": "How the task line's 'not open' is read; it widens what counts as a draft and leaves out no case asked for."
+    },
+    {
+     "id": "T22-6",
+     "summary": "The ends of a withdrawn task's builder and of one whose output holds its final message stand",
+     "class": "within",
+     "why": "The task line changes only the report-is-written end; neither of these is part of it."
+    },
+    {
+     "id": "T22-A",
+     "summary": "One landing, LANE_AGENT_REAP_S unchanged, nothing found and left",
+     "class": "within",
+     "why": "The task line asks for no change to the quiet period and the blocks leave no part of it undone."
+    }
    ]
   }
  ],

@@ -549,6 +549,7 @@ fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
     assert_eq!(of_verdict(None, &run), None);
 }
 
+mod draft;
 mod empty;
 mod finished;
 mod launch;
@@ -655,6 +656,9 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
         "STATE: 477 T1; handed in: x\nFOR THE SESSION: nothing owed\n",
     )
     .unwrap();
+    // its task handed in from its tree (497 T22: a report alone may be a draft)
+    let done = json!({"utc": "2026-12-13T12:30:00Z", "event": "done", "tree": "/pool/b1", "detail": "477 T1"});
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
     // its report just written: within the grace, left
     let now = l7r_gate_core::record::repo::utc_now();
     assert!(super::outlived(&common, &now, proc, crate::dispatch::reap::REAP_S).is_empty());
