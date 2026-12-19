@@ -49,7 +49,8 @@
 //
 // Before the swap (step 3) the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip
 // did not have (`taken_ids`, 464 T131: spec-lint's check 7, which only the landing gate asked under the tiers); one stops the filing,
-// `staging` unmoved and the clone untouched, naming each id.
+// `staging` unmoved and the clone untouched, naming each id. The same commit is asked the audit register's delta check against that
+// tip ([`register`], 494 T50), as a hand-in is. Each stop's words are [`stopped`]'s.
 //
 // A replay the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand merge of
 // `staging` in the clone that the next run files with `staging`'s tip as its first parent (477 T433), the clone then moved onto it.
@@ -78,13 +79,15 @@ enum Stop {
     // The process reviewer notes or their ledger as the filing would put them on `staging`: each refusal of `check process-coverage`
     // (479 T03, [`coverage`]).
     Coverage(Vec<String>),
+    // The audit register's delta check over what the filing would put on `staging`: its lines (494 T50, [`register`]).
+    Register(Vec<String>),
 }
 
 impl Stop {
     // What stops, each line: a file the merge cannot finish, or a task id on a second line.
     fn said(&self) -> &[String] {
         match self {
-            Self::Merge(v) | Self::Taken(v) | Self::Coverage(v) => v,
+            Self::Merge(v) | Self::Taken(v) | Self::Coverage(v) | Self::Register(v) => v,
         }
     }
 }
@@ -608,6 +611,17 @@ fn covered(
     Ok(Some(again))
 }
 
+// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line (464
+// T131), or a measurement or mechanism no audit entry names, which the landing would refuse (494 T50); none where neither stands.
+fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Option<Stop>, String> {
+    let taken = super::taken_ids::introduced(tree, tip, to)?;
+    if !taken.is_empty() {
+        return Ok(Some(Stop::Taken(taken)));
+    }
+    let unnamed = register::refusals(tree, tip, to)?;
+    Ok((!unnamed.is_empty()).then_some(Stop::Register(unnamed)))
+}
+
 // Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
 // the commit and the swap. The tip `staging` now holds and how it got there, or the files that stop.
 fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, String> {
@@ -620,11 +634,9 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         };
         // the one writer's archive and roll-over, on the merged commit (477 T588)
         let (to, settled) = settled::after(tree, &tip, &to)?;
-        // a task id on a second task line, which the filing would put on `staging` (464 T131): stopped before the swap
-        let taken = super::taken_ids::introduced(tree, &tip, &to)?;
-        if !taken.is_empty() {
+        if let Some(stop) = stopping(tree, &tip, &to)? {
             onto(tree, &to, head)?;
-            return Ok(Err(Stop::Taken(taken)));
+            return Ok(Err(stop));
         }
         // what the landing's first pass would refuse once on `staging`, held back (468 T13)
         let mut held_back = held::held(tree, &tip, &to)?;
@@ -911,38 +923,7 @@ fn filing(
             String::new(),
             0,
         )),
-        Err(Stop::Taken(ids)) => Ok(said(
-            String::new(),
-            format!(
-                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing would put a task id on a second task line (spec-lint's 'task id ... is taken', which the landing gate refuses): {} - fix the line in the clone (merge {STAGING} by hand first where the second line came with it: git -C {c} merge --no-edit {STAGING}), then make file-staged MSG=\"<subject>\" again\n",
-                short(&head),
-                ids.join("; "),
-                c = tree.display()
-            ),
-            1,
-        )),
-        Err(Stop::Coverage(found)) => Ok(said(
-            String::new(),
-            format!(
-                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing changes the process reviewer notes or their coverage ledger, and l7r-gate check process-coverage refuses what it would put on {STAGING} (479 T03):\n{}- fix each in the clone as its line says, then make file-staged MSG=\"<subject>\" again\n",
-                short(&head),
-                found.iter().fold(String::new(), |mut s, f| {
-                    let _ = writeln!(s, "  {f}");
-                    s
-                })
-            ),
-            1,
-        )),
-        Err(Stop::Merge(stops)) => Ok(said(
-            String::new(),
-            format!(
-                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the replay onto {STAGING} stops on {} - {}\n",
-                short(&head),
-                lines(&stops.join("\n")).join("; "),
-                archive_stop::route(&stops, tree)
-            ),
-            1,
-        )),
+        Err(stop) => Ok(stopped::reply(&stop, tree, &head)),
     }
 }
 
@@ -990,10 +971,12 @@ mod md_size;
 mod pages;
 mod plan_rows;
 pub(super) use plan_rows::file_rows;
+mod register;
 mod replay;
 mod rolled;
 mod sections;
 mod settled;
+mod stopped;
 pub mod tick;
 
 #[cfg(test)]

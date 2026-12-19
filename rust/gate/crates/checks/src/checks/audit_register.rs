@@ -217,7 +217,7 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
         .collect()
 }
 
-// The refusal: each malformed entry, the entry to write, and each item with no entry LAST, with the file adding it (464 T146: the
+// The refusal: each malformed entry, the entry to write (for a measurement too, whose line names the skeleton: 494 T50), and each item with no entry LAST, with the file adding it (464 T146: the
 // landing's first pass shows a refusal's last 600 characters, and lane-42's showed only the skeleton's tail, `covers: TRIES` and no
 // path, so the lane placed the row on no change and stopped; the lane routes a row by a path of a change it names).
 fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
@@ -225,7 +225,7 @@ fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
     for line in bad {
         let _ = writeln!(err, "audit-register: {line}");
     }
-    if !missing.is_empty() {
+    if !missing.is_empty() || !unnamed.is_empty() {
         let _ = writeln!(err, "audit-register: write {DIR}/<slug>.md (or add a `covers:` line to the entry it belongs to), as the others are written:");
         let _ = writeln!(err, "---");
         for key in FIELDS {

@@ -1,0 +1,89 @@
+// 494 T50: a filing is asked the audit register's delta check over what it would put on `staging`, as a hand-in is (474 T40): a
+// measurement or a mechanism no entry names stops it, `staging` unmoved; one carrying its entry files; a spec-only one is not asked.
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::super::branches::STAGING;
+use super::super::file;
+use super::{with_task, World, STAGED, TASKS_MD};
+
+const FIGURES: &str = "docs/records/measurements/2026-12-18/trials/results.md";
+const ENTRY: &str = "docs/process/audits/trials.md";
+const FIELDS: &str = "kind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\n";
+
+// RED FIRST: the trial figures of 2026-12-18 were filed with no entry, and stopped lane-602 whole at its first pass.
+#[test]
+fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_files() {
+    let w = World::new("file-staged-register", STAGED);
+    let tip = w.rev(STAGING);
+    put(&w.root, FIGURES, "48.2 min\n");
+    let said = file(&w.root, "the trials", &[FIGURES.to_owned()], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    for part in [
+        "file-staged: STOPPED - refs/heads/staging unmoved",
+        "saves the measurement `docs/records/measurements/2026-12-18/trials/` that no entry names",
+        "kind: <adopted (in force)",
+        "the Edit tool, at most 6 lines and 1200 bytes a side",
+        "make file-staged MSG=\"<subject>\" FILES=\"<the entry>\"",
+    ] {
+        assert!(said.stderr.contains(part), "{part}\n{}", said.stderr);
+    }
+    assert_eq!(w.rev(STAGING), tip);
+    // the held tree's door, which a handout files the clone's commit by, refuses the same
+    let said = super::file_from(&w.tool, &w.rev("HEAD"));
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains("saves the measurement"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.rev(STAGING), tip);
+    // the entry written: the next filing takes the figures with it
+    put(
+        &w.root,
+        ENTRY,
+        &format!("---\n{FIELDS}---\nThe figures: {FIGURES}.\n"),
+    );
+    let said = file(&w.root, "the trials' entry", &[ENTRY.to_owned()], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&w.root, &["show", &format!("{STAGING}:{FIGURES}")]),
+        "48.2 min"
+    );
+}
+
+// RED FIRST: a mechanism the filing adds with no `covers:` line stops it too, with the line to write.
+#[test]
+fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
+    let w = World::new("file-staged-register-agent", STAGED);
+    let tip = w.rev(STAGING);
+    let agent = ".claude/agents/new-check.md";
+    put(&w.root, agent, "---\nname: new-check\n---\n");
+    let said = file(&w.root, "an agent", &[agent.to_owned()], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(said.stderr.contains("covers: "), "{}", said.stderr);
+    assert!(said.stderr.contains("new-check"), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), tip);
+}
+
+// A spec-only filing adds neither, so the check is not asked: an entry `staging` already holds malformed, which the check would
+// refuse, stops no filing of tasks - and stops one that reaches past specs/.
+#[test]
+fn a_spec_only_filing_is_not_asked() {
+    let w = World::new("file-staged-register-spec", STAGED);
+    put(&w.root, ENTRY, "---\nkind: adopted\n---\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "a malformed entry"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    put(&w.root, "docs/x.md", "x\n");
+    let said = file(&w.root, "a doc", &["docs/x.md".to_owned()], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains("`title:` is missing or empty"),
+        "{}",
+        said.stderr
+    );
+}

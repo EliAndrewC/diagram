@@ -232,3 +232,31 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
     assert!(w.promote());
     assert_eq!(held(DEVELOP), (true, false));
 }
+
+// CASE: A MEASUREMENT FILED WITH NO ENTRY, THEN WITH ONE (494 T50). The filing is refused before `staging` moves, so no promotion
+// carries it to a landing; the entry filed beside it goes through. Red on 6d3fbb9040's code: `staging` took it, as it took the
+// trial figures that stopped lane-602 whole (11 hand-ins, 2026-12-19) at `make land`'s first pass.
+#[test]
+fn a_measurement_no_entry_names_never_reaches_staging() {
+    let w = World::new("flow-filing-register");
+    let c = &w.coordinator;
+    let figures = "docs/records/measurements/2026-12-18/trials/results.md";
+    let commit = |path: &str, text: &str| {
+        put(c, path, text);
+        git(c, &["add", "-A"]);
+        git(c, &["commit", "-qm", "the trials"]);
+        l7r_gate_land::land::file_staged::file_committed(c, None)
+    };
+    let tip = w.tip(STAGING);
+    let said = commit(figures, "48.2 min\n");
+    assert_eq!(said.code, 1, "{}\n{}", said.stdout, said.stderr);
+    assert_eq!(w.tip(STAGING), tip);
+    let said = commit(
+        "docs/process/process-decisions.md",
+        &format!("The trials: adopted ({figures}).\n"),
+    );
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(w.promote());
+    let on = git(&w.root, &["show", &format!("{DEVELOP}:{figures}")]);
+    assert_eq!(on, "48.2 min");
+}

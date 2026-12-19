@@ -939,6 +939,7 @@ mod pages;
 mod paperwork;
 mod plan;
 mod refs;
+mod register;
 mod replay;
 mod request;
 mod tick;

@@ -724,6 +724,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T50 (a session's filing put on staging what the landing refuses: a measurement no audit entry names)": {
+   "sha256": "410e07e871c8d6460a43a0f69a42db6b93d3fecd90333a4b3ce937e9a4d54bfb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Approach (checklist part A)": {
+   "sha256": "6792a23f17e6c59a1ec8e96b705caf91b8bcfffcb2135779051875f4d9cd53d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1923,6 +1935,58 @@
      "summary": "Red-first tests for staging alone and for promoted; the no-staging case is not run red, its reading being unchanged",
      "class": "within",
      "why": "Tests that enforce what was asked; the no-staging case changes no behavior, so there is no red to show."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T50 (a session's filing put on staging what the landing refuses: a measurement no audit entry names)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T50-where",
+     "summary": "The check runs in filed's stopping, before staging moves, on the commit staging would move to with staging's tip as base, so every filing door asks it",
+     "class": "within",
+     "why": "The task line asks that the filing check its own commits and refuse before staging moves; putting it at the shared function leaves no door out."
+    },
+    {
+     "id": "T50-same-code",
+     "summary": "The hand-in's audit-register --delta check runs in process, with its recorded AUDIT_ENTRY_OK override",
+     "class": "within",
+     "why": "The task line asks for the same check by the same code; the override belongs to that check and is recorded, not a new carve-out."
+    },
+    {
+     "id": "T50-spec-only",
+     "summary": "A filing that touches only specs/ is not asked the check; it costs one git diff",
+     "class": "within",
+     "why": "The task line's target is a filing that adds a measurement or mechanism, and it asks that one touching neither not be slowed. Rests on the block's statement that the register counts nothing under specs/, which was not checked against the code because the review is confined to the bundle."
+    },
+    {
+     "id": "T50-message",
+     "summary": "The refusal gives the check's lines, the small edit the session may make within SMALL_LINES and SMALL_BYTES, and the filing that takes it; a new entry file is a builder's",
+     "class": "within",
+     "why": "The task line asks for the entry to write and the edit the session may make itself (Edit tool, at most 6 lines); the plan uses the existing limits for that edit."
+    },
+    {
+     "id": "T50-skeleton",
+     "summary": "The check now prints the entry skeleton for a measurement alone, at a hand-in and a push too",
+     "class": "within",
+     "why": "The message must give the entry to write, and the old text pointed at a skeleton it did not print; a defect fixed in the shared code."
+    },
+    {
+     "id": "T50-stopped-rs",
+     "summary": "The words of every stop move unchanged to file_staged/stopped.rs",
+     "class": "within",
+     "why": "A file-size move with no change of behavior."
+    },
+    {
+     "id": "T50-tests-done",
+     "summary": "Red-first tests and the timing bar: refused with no entry, passes with one, the check 0.50 to 0.57 s and a spec-only diff 0.01 s",
+     "class": "within",
+     "why": "Covers the three cases the task line names, under its one second."
     }
    ]
   }
