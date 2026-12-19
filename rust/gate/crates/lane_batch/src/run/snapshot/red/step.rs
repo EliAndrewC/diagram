@@ -95,7 +95,7 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Flaky(false) => Action::Do(Do::OwnRed),
         Outcome::Own(Some(commit)) => Action::Do(Do::Reform(commit.clone())),
         Outcome::Own(None) if desc.early => Action::Do(Do::Fixup),
-        Outcome::Own(None) => Action::Do(Do::Recheck),
+        Outcome::Own(None) | Outcome::Unblamed(None) => Action::Do(Do::Recheck),
         Outcome::Recheck(Some(line)) | Outcome::Unblamed(Some(line)) => {
             Action::End(Fin::Said(line.clone()))
         }
@@ -106,7 +106,6 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Recheck(None) => Action::Do(Do::Fixup),
         Outcome::Fixup { owed: true, .. } => Action::End(Fin::Wait),
         Outcome::Fixup { owed: false, .. } => Action::Do(Do::Unblamed),
-        Outcome::Unblamed(None) => Action::Do(Do::Recheck),
         Outcome::Out(out) => Action::End(Fin::Out(out.clone())),
     }
 }

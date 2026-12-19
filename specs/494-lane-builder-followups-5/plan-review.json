@@ -577,6 +577,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T40 repair r637 (main's r636 and T40's crate split changed the same line)": {
+   "sha256": "c1164ef8959de42d842d2b31f7392c0f1557fd7937a57d77882809683b569599",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (r637, checklist part A)": {
+   "sha256": "8acbdf6fddc17a9912cafbd946afda16019bc949e22e59e4542d1c4392cf4b10",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1321,6 +1333,52 @@
      "summary": "No new test; the red was the aborted merge, and green is make builder-checks over every crate the merge changes plus the comparison of r633's lines with the merge's",
      "class": "within",
      "why": "No behavior changes, r633's own tests are kept and run, and no check asked for is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T40 Approach (r637, checklist part A)",
+    "### T40 repair r637 (main's r636 and T40's crate split changed the same line)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r637-conflict",
+     "summary": "spent.rs waits keeps T40's l7r_queue path and takes r636's &|| closure",
+     "class": "within",
+     "why": "the merge's diff over staging shows l7r_queue::builder_queue::repairs::open as context and r636's step::holds line added; both sides kept"
+    },
+    {
+     "id": "r637-names",
+     "summary": "two l7r_shared names in r636's new test read from l7r_base",
+     "class": "within",
+     "why": "the only two lines that differ between r636's 88 added and removed lines and the merge's 88, compared in order"
+    },
+    {
+     "id": "r637-idle",
+     "summary": "r636's two borrows in idle.rs carried to shared/queue/src",
+     "class": "within",
+     "why": "both hunks are present at the new path in the merge's diff"
+    },
+    {
+     "id": "r637-left",
+     "summary": "old names in held.rs and its tests left: T40's reading of older task lines, not paths",
+     "class": "within",
+     "why": "as the block states it, no line of r636 or T40 is dropped; the files are not in either diff"
+    },
+    {
+     "id": "r637-no-test",
+     "summary": "no new test; the red was the aborted merge",
+     "class": "within",
+     "why": "no behavior of its own; r636's tests are all carried"
+    },
+    {
+     "id": "r637-approach",
+     "summary": "repair first, one landing, done by the comparison and builder-checks",
+     "class": "within",
+     "why": "nothing the GM asked for is narrowed"
     }
    ]
   }

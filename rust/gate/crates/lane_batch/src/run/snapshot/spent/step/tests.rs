@@ -100,10 +100,11 @@ fn the_last_spent_end_holds_until_a_snapshot_batch_forms_after_it() {
 
 #[test]
 fn its_repair_holds_the_next_snapshot_while_open_or_answered_off_develop() {
-    assert!(holds(None, || true));
+    let (open, closed) = (|| true, || false);
+    assert!(holds(None, &open));
     // closed with no done line (`make repair-moot`)
-    assert!(!holds(None, || false));
+    assert!(!holds(None, &closed));
     // answered on `staging` alone, then on `develop`
-    assert!(holds(Some(false), || false));
-    assert!(!holds(Some(true), || true));
+    assert!(holds(Some(false), &closed));
+    assert!(!holds(Some(true), &open));
 }

@@ -158,7 +158,7 @@ fn walk_as<R>(
             ..quiet()
         };
     };
-    let i = idle_at(&r, &work[s.at..], s.above, &s.pick, free, &known, builders);
+    let i = idle_at(&r, &work[s.at..], s.above, s.pick, free, &known, builders);
     Walk {
         verdict: Verdict::Idle(i),
         passed: s.passed,
@@ -247,7 +247,7 @@ pub fn served<'a, R>(
         Some((k, above, pick?))
     });
     for (at, above, pick) in picks {
-        let (name, asked) = asked(&above, &pick);
+        let (name, asked) = asked(&above, pick);
         let Some(why) = refused(&asked) else {
             return Some(Served {
                 at,
