@@ -426,10 +426,6 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
-      "rule": "BUILDER_TREES_FROM_POOL.files"
-    },
-    {
       "file": "rust/gate/crates/land/src/land/parity.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
