@@ -113,10 +113,11 @@ Out:
   "something like" these, "to disambiguate"), `F123` a feature (the session's reading, in `request.md`).
 - **FR-003**: A tool ignores a field it does not know (his words: "any tool that doesn't consider those things just ignores them"); the
   filing tool warns of a likely misspelling (the proposal).
-- **FR-004**: A malformed file is reported and never dropped from a list (the proposal). Malformed is: no opening `---`, no
-  ending `---` within a maximum number of lines ("up to some max amount", his words; the number is the plan's, a GUESS), a header
-  line that is not `key: value`, a required field missing, an id that is not the file's name (a choice), or a bare
-  number in a field that names a task or a feature, `id` among them (the session's reading, in `request.md`).
+- **FR-004**: A malformed file is reported and never dropped from a list (the proposal). Malformed is: no opening `---`, no ending
+  `---` within a maximum number of lines ("up to some max amount", his words; the number is the plan's, a GUESS), a header line that
+  is not `key: value`, a required field missing, an id that is not the file's name (a choice), or, in a field that names a task or a
+  feature, `id` among them, a value that is not in one of FR-002's forms, such as a bare number or a lone `T118` (the bare number,
+  the session's reading in `request.md`; the rest, on his "to disambiguate").
 - **FR-005**: A standalone task has no spec and no task cap (the proposal). What a feature's task has in its line and plan section
   stands in the task's one file, and the tools that work a feature's task work it too (a choice, from his "each task is only a single
   file"). Once the format, the lookup and FR-007's check stand, new general work is filed this way (the proposal).
@@ -127,13 +128,13 @@ Out:
 - **FR-007**: A check refuses a new reference by path, in either form FR-009 names (the proposal; the forms, a choice). Exceptions, for
   `spec-fidelity` to rule on: what FR-009 leaves as written, and the lookup's own code and its tests. A line added under `specs/`
   after the check stands is judged like any other; a file that only moves adds no line (choices).
-- **FR-008**: `specs/` is laid out as he drew it: `open/` and `closed/`, each with `features/` and `standalone-tasks/`. A script moves
-  everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept, and the open tasks of
-  the general features, the follow-up and procedure ones, which become standalone tasks, labeled with their type. A real feature's
-  open tasks stay in it. The plan lists which features are which. A moved task keeps its plan section, review record, place in the
-  order, holds and waits, and its old reference goes on working (a choice, as 489's move did). The script turns the references by
-  path in its line and plan section into numbers, the GM's quoted words aside. `closed/standalone-tasks/` is flat,
-  with no subfolders (his words on it, Scope).
+- **FR-008**: `specs/` is laid out as he drew it: `open/` and `closed/`, each with `features/` and `standalone-tasks/`. A script
+  moves everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept, and the open
+  tasks of the general features, the follow-up and procedure ones, which become standalone tasks, labeled with their type. A real
+  feature's open tasks stay in it. The plan lists which features are which. A moved task keeps its plan section, review record,
+  place in the order, holds and waits, and its old reference goes on working (a choice, as 489's move did); its waits are written in
+  FR-002's forms. The script turns the references by path in its line and plan section into numbers, the GM's quoted words aside.
+  `closed/standalone-tasks/` is flat, with no subfolders (his words on it, Scope).
 - **FR-009**: With the move, references by path in living documents and code become numbers, the process decisions' own references
   to features among them (the proposal; the last, 495 T45's line). An open feature's spec, plan and tasks, with their parts, are
   living documents. Two forms are covered: the numbered one, `specs/NNN-<name>`, and the pattern, as in `specs/<feature>/spec.md` or
@@ -164,11 +165,13 @@ Out:
 
 - **SC-001** (FR-001, FR-002, FR-005): a standalone task is filed, briefed, handed in and ticked by its id, with one file made and no
   spec; two filings run at once from two trees give two ids.
-- **SC-002** (FR-003, FR-004): tests hold that an unknown field changes no tool's answer, that a misspelled one is warned of at filing,
-  and that each kind of malformed file, a bare number in `id` and in `waits-on` among them, is listed with its fault.
-- **SC-003** (FR-006): the same commands, given the same numbers, find the same features and tasks before the move, after it and after
-  a close; `git grep -nE '"([^"]*/)?specs[/"]' -- rust scripts Makefile` and SC-004's third search find no tool that looks in `specs/`
-  but through the lookup, the rest being the lookup itself, tests and `task-map.tsv`.
+- **SC-002** (FR-003, FR-004): tests hold that an unknown field changes no tool's answer, that a misspelled one is warned of at
+  filing, and that each kind of malformed file, a bare number in `id` and in `waits-on` and a lone `T118` in `waits-on` among them,
+  is listed with its fault.
+- **SC-003** (FR-006): the same commands, given the same numbers, find the same features and tasks before the move, after it and
+  after a close; `git grep -nE '"([^"]*/)?specs[/"]' -- rust scripts Makefile` and SC-004's third search find no tool that looks in
+  `specs/` but through the lookup, the rest being the lookup itself, tests, `task-map.tsv` and the sparse-checkout pattern SC-004
+  names.
 - **SC-004** (FR-007, FR-008, FR-009): after the move these three searches find only FR-007's and FR-009's exceptions
   and the sparse-checkout pattern in `scripts/take-tip.sh`, which names no feature; a test line adding either form, each spelling of
   the pattern form among them, is refused:
@@ -195,3 +198,5 @@ Out:
   end; header gaps; searches and pattern form), applied, with the GM's later words on fast-changing status (FR-013, SC-009).
 - 2026-12-19, round 2: CHANGES REQUIRED, 3 items (status changes no tracked file; regular-expression spelling searched; landing keeps
   FR-009's exceptions), applied, with the GM's later words on ids (FR-001, FR-002, FR-004, FR-006).
+- 2026-12-19, round 3: CHANGES REQUIRED, 3 items (ambiguous ids reported as malformed; SC-003 allows `take-tip.sh`; T14's end
+  condition), the first two applied here, the third in `tasks.md` by the spec-cycle.
