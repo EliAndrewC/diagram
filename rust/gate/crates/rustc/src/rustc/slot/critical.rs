@@ -101,7 +101,7 @@ pub(in crate::rustc) fn sets(root: &Rooted, make: &str, home: &Path) -> [Slots; 
         Slots::of(&env, home)
             .with_room(&env)
             .with_limit(&env, Path::new(super::CGROUP)),
-        Slots::small(&env, home),
+        Slots::small(&env, home).with_pool_limit(&env, Path::new(super::CGROUP)),
         Slots::critical(&env, home),
     ]
 }

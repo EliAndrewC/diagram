@@ -262,6 +262,33 @@ pub(super) fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> 
     found
 }
 
+// The crates of `all` that `manifest` itself names by path, its dev-dependencies' with them where `dev` (489 T47, `alone.rs`).
+fn built_from(root: &Path, manifest: &Path, all: &[PathBuf], dev: bool) -> Vec<PathBuf> {
+    let text = std::fs::read_to_string(manifest).unwrap_or_default();
+    let mut on = true;
+    let named: String = text
+        .lines()
+        .filter(|l| {
+            if l.starts_with('[') {
+                on = dev || !l.contains("dev-dependencies");
+            }
+            on
+        })
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let dir = manifest.parent().unwrap_or(root);
+    all.iter()
+        .filter(|m| m.as_path() != manifest)
+        .filter(|m| {
+            named.contains(&format!(
+                "\"{}\"",
+                relative(m.parent().unwrap_or(root), dir)
+            ))
+        })
+        .cloned()
+        .collect()
+}
+
 // What this check of this crate depends on, as one id: a change to any of it runs the check again (the tests' form; a run's adds the
 // code ids, `verdict_key_with`).
 #[cfg(test)]

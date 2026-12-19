@@ -22,7 +22,14 @@
 //
 // THE RESERVED TOKENS (`L7R_BUILD_TOKENS_RESERVED`): tokens `0..k` are taken only by a run marked `L7R_BUILD_CRITICAL` - the
 // correctness tier's checks and the lane gate's builds (`lane_tier::snapshot::command` and `lane_base::ask::in_tree`) - so a promotion
-// or a landing always has k to start on; every other call takes from `k..N`, and never fewer than one token.
+// or a landing always has k to start on; every other call takes from past them, and never fewer than one token.
+//
+// THE LANE'S OWN TOKEN (`L7R_BUILD_TOKENS_EXPRESS`, 489 T47, the GM 2026-12-17: "a 0.1-second test does not need to wait nine minutes
+// on a really slow compile"): the tokens just past the reserve are a small-lane build's alone, and for its FIRST token only, asked where
+// no common one is free - so a short build starts while the long ones hold every token they may, and none grows by it. At the
+// defaults: 0-1 the critical path's, 2-3 the lane's, 4-7 common; of the four left at 8 GiB (489 T76) the lane and the long builds have
+// one each, since a common token is always left. WHY: lane builds that held their place waited about 120 min for a first
+// token over 12 h (`docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`).
 //
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on `token-want` for the wait, and no broker takes a
 // further token while any waiter holds it, so every call runs one rustc before any runs a second. A wait is the slot's: booked as
@@ -54,6 +61,13 @@ pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
 // PROCESS: GUESS
 // THE RESERVE (UNRESEARCHED, a knob for RN-205's reviewer): two, the task line's start.
 pub(in crate::rustc) const RESERVED_DEFAULT: usize = 2;
+// How many past those only a small-lane build takes, as its first.
+pub(in crate::rustc) const EXPRESS: &str = "L7R_BUILD_TOKENS_EXPRESS";
+// PROCESS: GUESS
+// THE LANE'S SHARE (a knob for RN-205's reviewer): two, one for each of the lane's places, MEASURED 2026-12-19 by a replay of 12 h at its
+// worst case, a long build holding every common token to its end (`share.py` beside the record above): lane builds wait 509 min for a
+// token at one, 64 at two and 2 at three. Each is one fewer of the long builds' six, which the replay does not charge.
+pub(in crate::rustc) const EXPRESS_DEFAULT: usize = 2;
 // The variables cargo reads its jobserver from (`CARGO_MAKEFLAGS` first); both set so a make between reads it too.
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // The file a waiter for its first token holds a shared lock on.
@@ -93,8 +107,12 @@ static NEXT: AtomicUsize = AtomicUsize::new(0);
 pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) dir: PathBuf,
     pub(in crate::rustc) count: usize,
-    // The first token this run may take: `0` for a critical run, the reserve's size for any other.
+    // The first token this run may take: `0` for a critical run, past the reserve and the lane's own for any other.
     pub(in crate::rustc) from: usize,
+    // How many tokens just below `from` are the lane's own; none for a critical run, which takes them with the rest.
+    pub(in crate::rustc) express: usize,
+    // Whether this is the lane's (`lane`): its first token may be one of those.
+    pub(in crate::rustc) lane: bool,
     // The cgroup whose live memory limit may lower the count (489 T76, `Slots::with_limit`); none: the count stands.
     pub(in crate::rustc) cgroup: Option<PathBuf>,
 }
@@ -108,13 +126,22 @@ impl Pool {
     ) -> Option<Self> {
         let knob = |k: &str, d: usize| env(k).and_then(|v| v.trim().parse().ok()).unwrap_or(d);
         let count = knob(TOKENS, TOKENS_DEFAULT);
-        let reserved = knob(RESERVED, RESERVED_DEFAULT).min(count.saturating_sub(1));
+        let most = count.saturating_sub(1);
+        let reserved = knob(RESERVED, RESERVED_DEFAULT).min(most);
+        let express = knob(EXPRESS, EXPRESS_DEFAULT).min(most - reserved);
         (count > 0).then(|| Self {
             dir: dir.to_path_buf(),
             count,
-            from: if critical { 0 } else { reserved },
+            from: if critical { 0 } else { reserved + express },
+            express: if critical { 0 } else { express },
+            lane: false,
             cgroup: None,
         })
+    }
+
+    // This pool as a small-lane build joins it (489 T47).
+    pub(in crate::rustc) fn lane(self) -> Self {
+        Self { lane: true, ..self }
     }
 
     // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit (489 T76), never none. A token
@@ -141,7 +168,23 @@ impl Pool {
 
     // A token free at this instant, taken; none where every one this run may take is held.
     pub(in crate::rustc) fn take_free(&self) -> Option<File> {
-        self.range().find_map(|i| {
+        self.free_in(self.range())
+    }
+
+    // The lane's own tokens at this look, below the common ones: empty for any other set of slots.
+    fn own(&self) -> std::ops::Range<usize> {
+        let end = self.range().start;
+        let own = if self.lane { self.express } else { 0 };
+        (self.from - own).min(end)..end
+    }
+
+    // A call's first token free at this instant: a common one, else one of the lane's own.
+    fn first_free(&self) -> Option<File> {
+        self.take_free().or_else(|| self.free_in(self.own()))
+    }
+
+    fn free_in(&self, mut tokens: std::ops::Range<usize>) -> Option<File> {
+        tokens.find_map(|i| {
             let file = self.open(&format!("token-{i}"))?;
             locked(&file, LOCK_EX | LOCK_NB).then_some(file)
         })
@@ -170,7 +213,7 @@ impl Pool {
         &self,
         wait: Option<&Wait<'_>>,
     ) -> (Option<File>, Option<Duration>) {
-        if let Some(t) = self.take_free() {
+        if let Some(t) = self.first_free() {
             return (Some(t), None);
         }
         let Some(w) = wait else {
@@ -181,7 +224,7 @@ impl Pool {
         let began = Instant::now();
         let mut said = Duration::ZERO;
         let got = loop {
-            if let Some(t) = self.take_free() {
+            if let Some(t) = self.first_free() {
                 break Some(t);
             }
             let waited = began.elapsed();
@@ -193,7 +236,7 @@ impl Pool {
                 (w.say)(&format!(
                     "rust-checks: waiting on a compiler token, {} s so far (477 T700: all {} held)\n",
                     waited.as_secs(),
-                    self.range().len()
+                    self.range().len() + self.own().len()
                 ));
             }
             std::thread::sleep(w.poll);

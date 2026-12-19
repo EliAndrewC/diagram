@@ -440,9 +440,12 @@ tools_build() {
     local seam=${L7R_TOOLS_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-} t0
     . "${BASH_SOURCE[0]%/*}/build-slot.sh"
     if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-      build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $branch's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" "$critical"
+      # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
+      HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{l7r-guard,l7r-gate,l7r-rust}
+      L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $branch's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" "$critical"
     else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
     t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+    build_slot_began "$tgt/tool/.refresh-began"
     # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
     ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
       -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
@@ -450,6 +453,7 @@ tools_build() {
       CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" \
       "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" -p l7r_guard -p l7r_gate -p l7r_gate_rustc ) 9>&-
     rc=$?
+    build_slot_ended "$tgt/tool/.refresh-began" "$rc"
     build_slot_drop
     if [ -z "$gate" ] && [ -z "$seam" ]; then gate=$tgt/tool/l7r-gate; [ -x "$gate" ] || gate=$TOOLS/good/l7r-gate; fi
     # ONE OWNER (470 T74): the refresh is 464 T62's shared build, filed there - by the mirror clone's fallback (its feature.json) its

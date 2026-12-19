@@ -264,9 +264,16 @@ elif stale; then
     build_slot_ahead_of "$TREE"
     # a repair promotion waits for builds on the critical slot (494 T58)
     build_slot_critical_of "$TREE" "${1:-}"
-    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
+    # the express lane (489 T47): the crate whose edit alone is a short build; the engines' one crate is minutes, so never theirs
+    case ${BIN##*/} in
+      l7r-gate) own=$TREE/rust/gate/src ;; l7r-rust) own=$TREE/rust/gate/crates/rustc/src ;;
+      l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own= ;;
+    esac
+    HOME=$real build_slot_tell "$BIN.began" "$TREE" "$own" "$BIN"
+    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+  build_slot_began "$BIN.began"
   err=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then
@@ -288,6 +295,7 @@ elif stale; then
     done
     if [ "${#units[@]}" -gt 0 ]; then
       mapfile -t dropped < <(printf '%s\n' "${dropped[@]}" | awk 'NF && !seen[$0]++')
+      rm -f "$BIN.began"  # the dropped units are to compile again, whatever moved
       [ "${#dropped[@]}" -gt 0 ] && flock "$TARGET/tool/.cargo-lock" rm -rf "${dropped[@]}"
       what=$(printf '%s\n' "${dropped[@]}" | sed "s|^$TARGET/||" | awk 'NF' | paste -sd'\t' - | sed 's/\t/ and /g')
       echo "l7r-gate: the link failed on stale incremental state (rust-lld: undefined hidden symbol, referenced from $(IFS=,; echo "${units[*]}" | sed 's/,/, /g')): dropped ${what:-nothing (no session holds that unit)}, rebuilding once (feature 451 T142)" >&2
@@ -298,6 +306,7 @@ elif stale; then
     fi
     if [ "$rc" -eq 0 ]; then echo "l7r-gate: rebuilt and linked" >&2; else echo "l7r-gate: the rebuild after dropping the stale state failed too:" >&2; fi
   fi
+  build_slot_ended "$BIN.began" "$rc"
   build_slot_drop
   phase_gate=${L7R_TOOL_PHASE_GATE:-}
   if [ -z "$phase_gate" ] && [ -z "$seam" ]; then

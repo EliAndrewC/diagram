@@ -17,6 +17,7 @@ use l7r_base::tempdir::{Held, TempDir};
 mod across;
 mod alive;
 mod alone;
+mod alone_units;
 mod assertline;
 mod caller;
 mod ceiling;

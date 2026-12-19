@@ -233,6 +233,14 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
     run_in(Some(&world.root), &world.cargo, &all, &env)
 }
 
+// `cargo`, for a build told it has nothing to compile (489 T47, `kept/alone.rs`): no slot and no token of the pool, so it never
+// waits behind a compile; at -j 1, so a wrong telling starts one rustc past the pool's count and no more.
+pub(super) fn cargo_current(world: &World, args: &[&str], manifest: &Path) -> Ran {
+    let (all, mut env) = cargo_call(world, args, manifest, &[], None);
+    slot::jobs::set(&mut env, slot::jobs::ALONE);
+    run_in(Some(&world.root), &world.cargo, &all, &env)
+}
+
 // Whether the entry `n` of the tests' TMPDIR is one they left: not the one directory a whole test process shares (`beside_binary`),
 // which nothing in the process outlives to remove, nor the tests' `TempDir`s' own subdirectory (462 T371), each named by what is
 // inside it - both go with the run's directory. A function, not a closure of `leak_checked`: that is generic over its run, so a

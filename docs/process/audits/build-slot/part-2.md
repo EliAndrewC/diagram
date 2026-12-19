@@ -126,3 +126,24 @@ of main's conflict does not, promotion going on without it, nor an ordinary buil
 `awaited`, read at each run's start, so it ends with the tree's hold. WHY: r635's `make builder-checks` stood 720, 180 and 900 s in single
 waits for a wide slot (observed 2026-12-19, its waits' own lines), and nothing would have served a repair that does hold promotion any
 better. Falsifier: the correctness tier's own slot wait rising while such a repair builds, the one critical slot then being shared.
+
+## The express lane: short builds told, and a token of their own (489 T47)
+
+Adopted 2026-12-19 (the GM 2026-12-17: "this is like the express lane at the grocery store ... a 0.1-second test does not need to wait
+nine minutes on a really slow compile"). Figures: `docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`.
+
+- A test build whose changed dependencies another crate's build already compiled is told alone, by a key kept for each library and
+  family of crates. 708 of 1,090 builds told wide compiled one crate, and waited 332 minutes in 12 hours.
+- A dependent's `cargo check` is told the same way. Until then each took a wide slot: 283 minutes.
+- A build with nothing to compile takes no slot and no token, at -j 1. A DELIBERATE, BOUNDED EXCEPTION to "never a compile outside the
+  count" (477 T700): a wrong telling starts one rustc past the pool's eight, about 0.24 GiB, and no more.
+- The shell's tool builds and develop's refresh are told by cargo's own list of each binary's sources.
+- Two tokens of the eight are the small lane's, each a build's first alone. Two, not one, by a replay of the 12 hours at its worst case,
+  a long build holding every common token to its end: lane builds wait 509 minutes for a token at one, 64 at two, 2 at three. The lane
+  has two places. The long builds go from six tokens to four, and at 8 GiB, where four are left in all, from two to one.
+- A third lane place is not earned: a replay gives 256 minutes of waits for 261.
+
+Not measured: the waits after, and what two tokens fewer cost the long builds. Falsifier: in a 12-hour window as busy, the pool trees' slot waits not a quarter lower a build; over 5%
+of the builds told alone compiling more than one crate (2 of 267 before); any build told nothing compiling something more than once in
+100; or long builds' median up by more than the waits saved. `L7R_BUILD_TOKENS_EXPRESS=0` gives the token back at once. The thresholds
+are GUESSes.

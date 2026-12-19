@@ -1,0 +1,170 @@
+// THE EXPRESS LANE'S SHORT JOBS (489 T47): a crate whose changed dependency another crate's build already compiled is told alone; a
+// build with nothing to compile takes no slot and no token; `check --dependents` is told as a test build is.
+
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+use l7r_base::tempdir::TempDir;
+
+use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
+use super::phases::phases;
+use super::pool::comes_to;
+use super::slot::{quick, quiet};
+use super::{calls, dispatch, Reads, World};
+use crate::checks::scratch;
+use crate::rustc::slot::{take, Slots};
+use crate::rustc::{Kept, Told};
+
+const ARGS: [&str; 2] = ["test", "--no-run"];
+
+// `a` and `c`, each building from `b`, `c` a crate of `a`'s family (`rust/a/`) as the gate's crates are of `rust/gate/`.
+fn siblings() -> (TempDir, PathBuf, PathBuf) {
+    let (root, a) = fixture();
+    let c = beside(
+        &root,
+        "rust/a/c",
+        &A_BUILDS_FROM_B.replace("../b", "../../b"),
+    );
+    (root, a, c)
+}
+
+// A crate at `dir` whose manifest is `text`.
+fn beside(root: &Path, dir: &str, text: &str) -> PathBuf {
+    std::fs::create_dir_all(root.join(dir).join("src")).unwrap();
+    put(root, &format!("{dir}/Cargo.toml"), text);
+    put(root, &format!("{dir}/src/lib.rs"), "//! beside\n");
+    root.join(dir).join("Cargo.toml")
+}
+
+fn told(world: &World, m: &Path) -> Told {
+    let kept = Kept::read(world, "test", Reads::Tests, &[m.to_path_buf()]);
+    Told::of(world, "test", m, &kept, &ARGS)
+}
+
+fn build(world: &World, m: &Path) -> i32 {
+    told(world, m).cargo(world, &ARGS, m).code
+}
+
+// `b` edited now, past every build before it.
+fn edit_b(root: &Path, text: &str) {
+    std::fs::write(root.join("rust/b/src/lib.rs"), text).unwrap();
+}
+
+#[test]
+fn a_dependency_another_crate_s_build_compiled_is_fresh_for_the_next_crate() {
+    let (root, a, c) = siblings();
+    let dir = scratch("units-fresh");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert_eq!((build(&world, &a), build(&world, &c)), (0, 0));
+    edit_b(&root, "pub const M: u8 = 1;\n");
+    assert!(!told(&world, &a).alone() && !told(&world, &c).alone());
+    // `a`'s build compiles `b` and `a`; `c`'s after it compiles `c` alone
+    assert_eq!(build(&world, &a), 0);
+    assert!(told(&world, &c).alone());
+    // `b` moved again, its content or its time alone: neither
+    edit_b(&root, "pub const M: u8 = 2;\n");
+    assert!(!told(&world, &c).alone());
+    assert_eq!(build(&world, &a), 0);
+    let b = std::fs::File::options()
+        .write(true)
+        .open(root.join("rust/b/src/lib.rs"))
+        .unwrap();
+    b.set_modified(SystemTime::now()).unwrap();
+    assert!(!told(&world, &c).alone());
+}
+
+// A crate of another family builds `b` with features of its own (the guard's `test-env`), so `a`'s build of `b` is not its.
+#[test]
+fn a_dependency_another_family_s_build_compiled_is_not_fresh() {
+    let (root, a, _) = siblings();
+    let d = beside(&root, "rust/d", A_BUILDS_FROM_B);
+    let dir = scratch("units-family");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert_eq!((build(&world, &a), build(&world, &d)), (0, 0));
+    edit_b(&root, "pub const M: u8 = 1;\n");
+    assert_eq!(build(&world, &a), 0);
+    assert!(!told(&world, &d).alone());
+    assert_eq!(build(&world, &d), 0);
+    put(&root, "rust/d/src/lib.rs", "//! moved\n");
+    assert!(told(&world, &d).alone());
+}
+
+#[test]
+fn a_build_with_nothing_to_compile_takes_no_slot_while_every_place_is_held() {
+    let (root, a, _) = siblings();
+    let dir = scratch("units-current");
+    let world = lane_world(&root, "echo jobs=$CARGO_BUILD_JOBS\nexit 0", &dir);
+    assert_eq!(build(&world, &a), 0);
+    let wide = quick(&dir, 2);
+    let held = [
+        take(&wide, "one\n", &mut quiet),
+        take(&wide, "two\n", &mut quiet),
+    ];
+    assert!(held.iter().all(|t| t.hold.is_some()));
+    let before = phases(&root).len();
+    let ran = told(&world, &a).cargo(&world, &ARGS, &a);
+    assert_eq!((ran.code, ran.stdout.as_str()), (0, "jobs=1\n"));
+    assert_eq!(since(&root, before), ["slot-tell 2"]);
+    // the crate's own edit: the lane
+    put(&root, "rust/a/src/lib.rs", "//! moved\n");
+    let before = phases(&root).len();
+    assert_eq!(build(&world, &a), 0);
+    assert_eq!(since(&root, before), ["slot-tell 0", "slot-small 0"]);
+    // and that build kept the crate's own sources: nothing to compile again
+    let before = phases(&root).len();
+    assert_eq!(build(&world, &a), 0);
+    assert_eq!(since(&root, before), ["slot-tell 2"]);
+}
+
+#[test]
+fn a_dependent_s_check_takes_the_lane_once_another_s_compiled_what_moved() {
+    let (root, _, _) = siblings();
+    let dir = scratch("units-check");
+    let world = lane_world(&root, "exit 0", &dir);
+    let args = ["check", "--dependents", "--crate", "rust/b"].map(str::to_owned);
+    let check = || {
+        let before = phases(&root).len();
+        let done = dispatch(&world, &args);
+        assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+        since(&root, before)
+    };
+    // the first time neither crate has a build behind it
+    assert_eq!(check(), ["slot-tell 1", "slot-tell 1"]);
+    edit_b(&root, "pub const M: u8 = 1;\n");
+    assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
+    assert_eq!(
+        calls(&world)
+            .iter()
+            .filter(|c| c.starts_with("check "))
+            .count(),
+        4
+    );
+}
+
+#[test]
+fn a_lane_build_starts_on_a_token_no_long_build_takes() {
+    let dir = scratch("units-express");
+    let at = dir.display().to_string();
+    let env = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| at.clone());
+    let (wide, small) = (Slots::of(&env, &dir), Slots::small(&env, &dir));
+    let (wide, small) = (wide.pool.unwrap(), small.pool.unwrap());
+    // the long builds take every token they may: four, the critical path's two and the lane's two kept back
+    let long: Vec<_> = std::iter::from_fn(|| wide.take_free()).collect();
+    assert_eq!(long.len(), 4);
+    // a build in each of the lane's places starts at once on one kept for it; a third waits, and none grows by them
+    let first = [small.take_first(None).0, small.take_first(None).0];
+    assert!(first.iter().all(Option::is_some));
+    assert!(small.take_first(None).0.is_none());
+    drop(first);
+    // (a lock let go can read held a moment more, `comes_to`)
+    assert!(comes_to(&dir, 8, 4));
+    assert!(small.take_free().is_none() && wide.take_first(None).0.is_none());
+    // with a common token free the lane's first is that one, its own left for the next
+    drop(long);
+    assert!(comes_to(&dir, 8, 0));
+    let first = small.take_first(None).0;
+    assert!(first.is_some());
+    let rest: Vec<_> = std::iter::from_fn(|| wide.take_free()).collect();
+    assert_eq!(rest.len(), 3);
+    assert!(small.take_first(None).0.is_some());
+}

@@ -164,6 +164,8 @@ pub(super) fn healed_under(
     for path in found.sessions.iter().chain(&found.prints) {
         let _ = std::fs::remove_dir_all(path);
     }
+    // the keys that say those units are fresh (489 T47, `kept/alone.rs`)
+    let _ = std::fs::remove_dir_all(target.join(super::kept::alone::DIR));
     drop(held);
     let second = again();
     phase::wrote(world, STEP, manifests, began, second.code);

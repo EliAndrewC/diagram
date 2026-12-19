@@ -552,6 +552,7 @@ fn keys(world: &World) -> Vec<String> {
         .into_iter()
         .flatten()
         .flatten()
+        .filter(|e| e.path().is_file())
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
     names.sort();
@@ -579,6 +580,7 @@ fn the_pre_warm_keeps_the_keys_a_builders_first_test_build_and_lint_are_told_alo
     // with both wide slots held, the builder's first test build takes the lane (451 T367) and so does each pass of its first
     // lint (451 T411)
     let _held = both_held(&dir);
+    put(&root, "rust/a/src/lib.rs", "pub const EDITED: u8 = 2;\n");
     assert_eq!(first_test(&world, &root), SMALL);
     assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, SMALL)));
     // the pre-warm asked the test build, then each pass of the lint in the words the lint asks

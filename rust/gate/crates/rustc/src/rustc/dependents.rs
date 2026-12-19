@@ -16,7 +16,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::{crates, kept, World};
+use super::{crates, kept, phase, Ran, Told, World};
 use crate::Reply;
 
 // The flag naming the crates built on the named ones in their place: a `check` run's, and a `test` run's of their reaching tests
@@ -25,6 +25,22 @@ pub(super) const FLAG: &str = "--dependents";
 
 // The words of a crate's check (`check`).
 pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
+
+// One crate's check, its `Phase` line counting the crates it compiled, in the lane its telling gives (489 T47, `kept/alone.rs`): the first crate after
+// an edit compiles the edited one too and is wide, each after it itself alone. Until then every one took a wide slot: 1,123 checks in
+// pool trees from 2026-12-19 01:35Z to 13:35Z, half under 5 s and 1,007 under 30, waited 283 min.
+pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&kept::Kept>) -> Ran {
+    let began = std::time::SystemTime::now();
+    let told = inputs
+        .filter(|k| !k.git_dir.is_empty())
+        .map_or_else(Told::wide, |k| {
+            Told::of(world, "check", manifest, k, &WORDS)
+        });
+    let words = [&WORDS[..], &[phase::JSON]].concat();
+    let (done, count) = phase::counted(told.cargo(world, &words, manifest));
+    phase::wrote_compiled(world, "check", &[manifest], (began, done.code), count);
+    done
+}
 
 // The directories, from the tree's root, of every crate building on one of `named` and not itself named.
 pub(super) fn of(root: &Path, named: &[String]) -> Vec<String> {

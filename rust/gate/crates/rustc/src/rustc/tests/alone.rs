@@ -114,7 +114,8 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     assert!(key.is_file() && !key.with_extension("new").exists());
     assert_eq!(since(&root, 0), [format!("{STEP} 1")]);
     assert!(alone(&world, &a));
-    assert_eq!(since(&root, 1), [format!("{STEP} 0")]);
+    // nothing moved since: nothing to compile (489 T47, `alone_units.rs`)
+    assert_eq!(since(&root, 1), [format!("{STEP} 2")]);
     // the crate's own sources and a file no crate owns are not in it
     std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved\n").unwrap();
     std::fs::write(root.join("notes.txt"), "x\n").unwrap();
@@ -232,7 +233,8 @@ fn a_build_told_alone_takes_the_lane_while_both_wide_slots_are_held_and_a_second
     let one = take(&quick(&dir, 2), "one\n", &mut quiet);
     let two = take(&quick(&dir, 2), "two\n", &mut quiet);
     assert!(one.hold.is_some() && two.hold.is_some());
-    // told alone: the lane, at once, and no wide slot asked
+    // the crate's own edit, told alone: the lane, at once, and no wide slot asked
+    put(&root, "rust/a/src/lib.rs", "//! moved\n");
     let told = Told::of(&world, "test", &a, &kept(&world, &a), &ARGS);
     assert!(told.alone());
     assert_eq!(told.cargo(&world, &ARGS, &a).code, 0);
@@ -449,6 +451,7 @@ fn a_healed_link_s_first_build_takes_the_lane_it_was_told_and_its_second_a_wide_
     let profile = world.target.join("debug");
     cache(&profile);
     std::fs::write(world.target.join("link-error"), link_error(&profile)).unwrap();
+    put(&root, "rust/a/src/lib.rs", "//! moved\n");
     let told = Told::of(&world, "test", &a, &kept(&world, &a), &ARGS);
     assert!(told.alone());
     let before = phases(&root).len();
@@ -460,4 +463,6 @@ fn a_healed_link_s_first_build_takes_the_lane_it_was_told_and_its_second_a_wide_
         since(&root, before),
         [format!("{USE} 0"), "slot-wait 1".to_owned()]
     );
+    // the keys that called the dropped units fresh are gone with them (489 T47)
+    assert!(!world.target.join(DIR).exists());
 }

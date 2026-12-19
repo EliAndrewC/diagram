@@ -714,6 +714,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T47 (short builds were told wide, or never asked the lane)": {
+   "sha256": "2a6b94a9d4526c9881390201088a5869ad1b894bc67dd07ce16593c69c3c527d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "ce2b5bba39cb4beb9b34653cc9f8e9663284043544ba3ec704604ad3b48559c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5460,6 +5472,192 @@
      "why": "The request's record of the go-ahead has T58 held as the fallback and withdrawn if T74's place holds."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T47 (short builds were told wide, or never asked the lane)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A passing build keeps a key for each library it built from, by family of crates; a crate is told alone where all stand",
+     "class": "within",
+     "why": "It is how a short compile is recognized for the quick queue (2026-12-18: 'things that fall under a given threshold use the quick queue')."
+    },
+    {
+     "id": "D2",
+     "summary": "A dependent's cargo check is told to the lane as a test build is",
+     "class": "within",
+     "why": "A short check sent to the quick queue; 1,123 such checks never asked it."
+    },
+    {
+     "id": "D3",
+     "summary": "Tool builds and develop's refresh are told by cargo's own source lists",
+     "class": "within",
+     "why": "The same quick-queue request applied to the third kind of short build."
+    },
+    {
+     "id": "D4",
+     "summary": "A build with nothing to compile runs at -j 1 with no slot and no token",
+     "class": "within",
+     "why": "The GM's 2026-12-17 words directly: 'a 0.1-second test does not need to wait nine minutes on a really slow compile'."
+    },
+    {
+     "id": "D5",
+     "summary": "Exception to 477 T700: a wrong 'nothing to compile' starts one rustc outside the token count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Asking a token of every current binary would put the 0.1-second test back in the queue the GM named, so the rule taken literally defeats the request's purpose. The excess is one rustc at -j 1, about 0.24 GiB, for each wrong telling. The block gives no rate of wrong tellings; unverified from the bundle."
+    },
+    {
+     "id": "D6",
+     "summary": "The lane's reserved token is one, a guess, no other number tried",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked for this to be measured (2026-12-18): 'we should measure whether or not the express lane should have only one builder reserved or more than one', from data already gathered; the go-ahead is recorded as a lane of 2. The setting (L7R_BUILD_TOKENS_EXPRESS) meets his floor, 'should not hard code one', not the measurement. The block replays a third place but never the token, calls the one a GUESS, and does not say that with two places and one reserved token a second lane build can wait for a common token behind long compiles. Nothing makes the count impossible: count from the same 12 h window how often two lane builds would have wanted a token at once, state it, and set the number by it."
+    },
+    {
+     "id": "D7",
+     "summary": "Under a lowered limit the lane's token is common, so long builds may take it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It removes the 'different pool of reserved compilers' (2026-12-18) and contradicts the block's own constraint 2, 'a share no long build may take'. The GM said he will lower the memory limit from time to time and wants the work to continue, so this case will occur, and it is when the pool is tightest. The block gives no reason, only a half sentence in item 10, and does not list it under Limits accepted. Keep the reserve under a lowered limit, or state the pool size below which keeping it is impossible (no token left for a long build) and make it common only there."
+    },
+    {
+     "id": "D8",
+     "summary": "A third lane place only if a replay earns it",
+     "class": "within",
+     "why": "The GM's 2026-12-18 measurement question on places. The block does not state the replay's result; it should."
+    },
+    {
+     "id": "D9",
+     "summary": "A key trusts one feature set per library in a family, unchecked for outside crates",
+     "class": "within",
+     "why": "An unobserved possibility, not a known defect left; it costs a lane place, stays inside the count, and shows in the Phase lines."
+    },
+    {
+     "id": "D10",
+     "summary": "The engines' tool builds are told only when nothing moved",
+     "class": "within",
+     "why": "Their one crate is minutes of work, so it is not under the GM's threshold for the quick queue."
+    },
+    {
+     "id": "D11",
+     "summary": "aho-corasick's default features named in rust/Cargo.toml so crates share libraries",
+     "class": "within",
+     "why": "It makes a telling of one crate true (8 compiled before, 1 after), which serves the quick queue."
+    },
+    {
+     "id": "D12",
+     "summary": "The after half of the measurement is left to a window after landing, handed to the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Builders' waits with this in use cannot exist before it is on develop, so it is physically impossible in this task. No task owns it yet (the 100-task cap refused one), so the session must file it in a successor; 'Found and left? none' understates that."
+    }
+   ],
+   "tasks": [
+    "T47"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T47 (short builds were told wide, or never asked the lane)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A passing build keeps a key for each library it built from, by family of crates; a crate is told alone where all stand",
+     "class": "within",
+     "why": "It makes one-crate builds reach the express lane the GM asked for, and answers the task line's 'first find why' with a measured cause."
+    },
+    {
+     "id": "D2",
+     "summary": "A dependent's cargo check is told as a test build is",
+     "class": "within",
+     "why": "One of the three short kinds the task line names; quick work gets the quick queue."
+    },
+    {
+     "id": "D3",
+     "summary": "A build with nothing to compile runs at -j 1 with no slot and no token",
+     "class": "within",
+     "why": "The GM's own case: a 0.1-second test does not wait on a slow compile."
+    },
+    {
+     "id": "D4",
+     "summary": "Tool builds and develop's refresh are told by cargo's source lists; the engines' tool builds only when nothing moved",
+     "class": "within",
+     "why": "The lane is for quick items; the engines' one crate is minutes of work by the plan's account, so it is a slow item, and the task line takes the kinds 'where they are short'."
+    },
+    {
+     "id": "D5",
+     "summary": "Exception to 477 T700's 'never a compile outside the count': a wrong 'nothing to compile' starts one rustc outside the token count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Asking a token for a check that compiles nothing would put the GM's 0.1-second test back behind the slow compile, defeating the request's stated purpose; the exposure is one rustc at -j 1 and a falsifier watches the rate."
+    },
+    {
+     "id": "D6",
+     "summary": "The lane has two tokens of its own, a setting (L7R_BUILD_TOKENS_EXPRESS), chosen by replaying none, one, two and three",
+     "class": "within",
+     "why": "Resolves round 1's D6. The GM asked that the number be measured from historical data and not hard coded; all four replays are reported, and two matches the lane's two places."
+    },
+    {
+     "id": "D7",
+     "summary": "Under a lowered memory limit the lane's share shrinks (one token at 8 GiB), and it has none of its own only where three tokens or fewer are left and its share would leave a long build none",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Resolves round 1's D7: the share now stays the lane's under a lowered limit. In the case left, one token cannot be both reserved from the long builds and available to them; reserving it would stop long builds altogether, while the GM wants work to continue under a lowered limit."
+    },
+    {
+     "id": "D8",
+     "summary": "No third lane place",
+     "class": "within",
+     "why": "The GM asked for this to be decided from historical data; the replay gives 261 min of waits with two places and 256 with three."
+    },
+    {
+     "id": "D9",
+     "summary": "aho-corasick's default features named in rust/Cargo.toml so the families share libraries",
+     "class": "within",
+     "why": "It makes a telling of one crate true, which the lane depends on."
+    },
+    {
+     "id": "D10",
+     "summary": "A key trusts that one family builds each outside library with one feature set",
+     "class": "within",
+     "why": "A stated limit; a wrong telling costs a lane place, never a compile past the count, and is visible in the log."
+    },
+    {
+     "id": "D11",
+     "summary": "The long builds go from six tokens to four, their slowdown unmeasured and judged by the after half and the falsifier",
+     "class": "within",
+     "why": "Reserving capacity for quick items is the request itself; the cost is stated and has a falsifier."
+    },
+    {
+     "id": "D12",
+     "summary": "The after half of the measurement waits for a window on develop; the report asks the session to file it in the successor feature",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Waits after the change cannot be measured before it lands; the remainder is stated as owed, and 489's task cap sends the filing to a successor, as the GM's cap asks."
+    },
+    {
+     "id": "D13",
+     "summary": "Shortness is judged by crates to compile (none or one), with no size estimate beyond the engines' exclusion",
+     "class": "within",
+     "why": "The GM offered crate count as the example and put predicted-length admission behind a predictor that earns it; the size estimate is the session's wording."
+    },
+    {
+     "id": "D14",
+     "summary": "The falsifier's thresholds, including more than 1 wrong 'nothing to compile' in 100, are labeled guesses",
+     "class": "within",
+     "why": "Thresholds that test the change after landing; nothing asked for is reduced."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6609,6 +6807,101 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Carried from rounds 1 and 2, text unchanged: an agent at its cap cannot go on."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T47": {
+   "section_sha256": "11613fadc2d1952c9b28c4f1e3a1714f1b904a377bed4c0fc576947556e5b617",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A passing build keeps a key for each library it built from, by family of crates; a crate is told alone where all stand",
+     "class": "within",
+     "why": "It makes one-crate builds reach the express lane the GM asked for, and answers the task line's 'first find why' with a measured cause."
+    },
+    {
+     "id": "D2",
+     "summary": "A dependent's cargo check is told as a test build is",
+     "class": "within",
+     "why": "One of the three short kinds the task line names; quick work gets the quick queue."
+    },
+    {
+     "id": "D3",
+     "summary": "A build with nothing to compile runs at -j 1 with no slot and no token",
+     "class": "within",
+     "why": "The GM's own case: a 0.1-second test does not wait on a slow compile."
+    },
+    {
+     "id": "D4",
+     "summary": "Tool builds and develop's refresh are told by cargo's source lists; the engines' tool builds only when nothing moved",
+     "class": "within",
+     "why": "The lane is for quick items; the engines' one crate is minutes of work by the plan's account, so it is a slow item, and the task line takes the kinds 'where they are short'."
+    },
+    {
+     "id": "D5",
+     "summary": "Exception to 477 T700's 'never a compile outside the count': a wrong 'nothing to compile' starts one rustc outside the token count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Asking a token for a check that compiles nothing would put the GM's 0.1-second test back behind the slow compile, defeating the request's stated purpose; the exposure is one rustc at -j 1 and a falsifier watches the rate."
+    },
+    {
+     "id": "D6",
+     "summary": "The lane has two tokens of its own, a setting (L7R_BUILD_TOKENS_EXPRESS), chosen by replaying none, one, two and three",
+     "class": "within",
+     "why": "Resolves round 1's D6. The GM asked that the number be measured from historical data and not hard coded; all four replays are reported, and two matches the lane's two places."
+    },
+    {
+     "id": "D7",
+     "summary": "Under a lowered memory limit the lane's share shrinks (one token at 8 GiB), and it has none of its own only where three tokens or fewer are left and its share would leave a long build none",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Resolves round 1's D7: the share now stays the lane's under a lowered limit. In the case left, one token cannot be both reserved from the long builds and available to them; reserving it would stop long builds altogether, while the GM wants work to continue under a lowered limit."
+    },
+    {
+     "id": "D8",
+     "summary": "No third lane place",
+     "class": "within",
+     "why": "The GM asked for this to be decided from historical data; the replay gives 261 min of waits with two places and 256 with three."
+    },
+    {
+     "id": "D9",
+     "summary": "aho-corasick's default features named in rust/Cargo.toml so the families share libraries",
+     "class": "within",
+     "why": "It makes a telling of one crate true, which the lane depends on."
+    },
+    {
+     "id": "D10",
+     "summary": "A key trusts that one family builds each outside library with one feature set",
+     "class": "within",
+     "why": "A stated limit; a wrong telling costs a lane place, never a compile past the count, and is visible in the log."
+    },
+    {
+     "id": "D11",
+     "summary": "The long builds go from six tokens to four, their slowdown unmeasured and judged by the after half and the falsifier",
+     "class": "within",
+     "why": "Reserving capacity for quick items is the request itself; the cost is stated and has a falsifier."
+    },
+    {
+     "id": "D12",
+     "summary": "The after half of the measurement waits for a window on develop; the report asks the session to file it in the successor feature",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Waits after the change cannot be measured before it lands; the remainder is stated as owed, and 489's task cap sends the filing to a successor, as the GM's cap asks."
+    },
+    {
+     "id": "D13",
+     "summary": "Shortness is judged by crates to compile (none or one), with no size estimate beyond the engines' exclusion",
+     "class": "within",
+     "why": "The GM offered crate count as the example and put predicted-length admission behind a predictor that earns it; the size estimate is the session's wording."
+    },
+    {
+     "id": "D14",
+     "summary": "The falsifier's thresholds, including more than 1 wrong 'nothing to compile' in 100, are labeled guesses",
+     "class": "within",
+     "why": "Thresholds that test the change after landing; nothing asked for is reduced."
     }
    ],
    "verdict": "CLEAR"

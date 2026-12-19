@@ -219,10 +219,13 @@ fn a_lowered_memory_limit_leaves_one_wide_slot_and_four_tokens_until_it_is_raise
     assert!(!spare(&slots));
     assert!(take(&slots, "two\n", &mut quiet).hold.is_none());
     let tokens = slots.pool.clone().unwrap();
-    // two of the four are the critical path's
-    let held = [tokens.take_free(), tokens.take_free()];
-    assert!(held.iter().all(Option::is_some));
+    // two of the four are the critical path's, one the lane's own still (489 T47) and one common
+    let held = tokens.take_free();
+    assert!(held.is_some());
     assert!(tokens.take_free().is_none());
+    let lane = tokens.clone().lane();
+    let own = lane.take_first(None).0;
+    assert!(own.is_some() && lane.take_first(None).0.is_none());
     limit(10);
     let more = [tokens.take_free(), tokens.take_free()];
     assert!(more.iter().all(Option::is_some));

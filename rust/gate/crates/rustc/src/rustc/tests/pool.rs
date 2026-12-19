@@ -17,7 +17,7 @@ use super::slot::{quick, quiet};
 use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::jobs::{self, CARGO as JOBS};
-use crate::rustc::slot::pool::{self, Pool, Wait, FLAGS, RESERVED, TOKENS};
+use crate::rustc::slot::pool::{self, Pool, Wait, EXPRESS, FLAGS, RESERVED, TOKENS};
 use crate::rustc::slot::{around, take, with_pool, Slots};
 
 // A test's wait's bound (`poll::until`)
@@ -33,6 +33,8 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         dir: dir.to_path_buf(),
         count,
         from,
+        express: 0,
+        lane: false,
         cgroup: None,
     }
 }
@@ -54,7 +56,7 @@ fn held(dir: &Path, count: usize) -> usize {
 
 // Waits up to 5 s (a look each 5 ms) for `held(dir, count)` to be `want` - by `poll::until`, every line covered whatever the
 // timing (477 T679).
-fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
+pub(super) fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
     until(FIVE_S, Duration::from_millis(5), || {
         held(dir, count) == want
     })
@@ -294,7 +296,11 @@ fn a_call_past_the_slots_ceiling_still_joins_the_pool() {
 fn the_pool_comes_from_its_knobs() {
     let dir = scratch("pool-knobs");
     let none = |_: &str| None;
-    assert_eq!(Pool::of(&none, &dir, false), Some(pool_at(&dir, 8, 2)));
+    let plain = Pool {
+        express: 2,
+        ..pool_at(&dir, 8, 4)
+    };
+    assert_eq!(Pool::of(&none, &dir, false), Some(plain));
     assert_eq!(Pool::of(&none, &dir, true), Some(pool_at(&dir, 8, 0)));
     let set = |k: &str| match k {
         TOKENS => Some(" 3 ".to_owned()),
@@ -303,6 +309,15 @@ fn the_pool_comes_from_its_knobs() {
     };
     // a reserve past the count leaves the run one token
     assert_eq!(Pool::of(&set, &dir, false), Some(pool_at(&dir, 3, 2)));
+    // the lane's own tokens lie between the reserve and the common ones: none at 0, and never the reserve's nor the last
+    let shares = |n: &'static str, critical: bool| {
+        let env = move |k: &str| (k == EXPRESS).then(|| n.to_owned());
+        let pool = Pool::of(&env, &dir, critical).unwrap();
+        (pool.from, pool.express)
+    };
+    let given = ["", "0", "99"].map(|n| shares(n, false));
+    assert_eq!(given, [(4, 2), (2, 0), (7, 5)]);
+    assert_eq!(shares("99", true), (0, 0));
     let off = |k: &str| (k == TOKENS).then(|| "0".to_owned());
     assert_eq!(Pool::of(&off, &dir, false), None);
     // the flags a hold joined carry to a further cargo under it; none where none were set

@@ -59,8 +59,8 @@ pub use kept::unit_tests_only;
 use kept::{content_ids, declared_reads, relative, verdict_key};
 use kept::{kept_reads, undeclared, undeclared_refusal, Kept, Reads, Told, Verdict};
 use run::{
-    cargo, cargo_call, cargo_in, cargo_small, leak_checked, run, run_in, run_seen, tested,
-    tests_tmp, Ran,
+    cargo, cargo_call, cargo_current, cargo_in, cargo_small, leak_checked, run, run_in, run_seen,
+    tested, tests_tmp, Ran,
 };
 pub use slot::critical::MARK as BUILD_CRITICAL;
 use words::{fix_for, parse, COMMANDS};
@@ -330,7 +330,6 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
     match cmd {
         // told nothing, so each pass told wide - in the small lane all the same (461 T258): a run's lint is `stepped`'s, which hands the run's content ids on (`lint.rs`)
         "lint" => lint::linted(world, manifest, None).0,
-        "check" => cargo(world, &dependents::WORDS, manifest, &[]),
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {
             // `HAMLET_BIN` runs another of the crate's binaries, `HAMLET_DEV` it in the dev profile (feature 449 T224: the work-budget
@@ -437,6 +436,9 @@ fn stepped(
         let lints = (done.code != 0).then(|| lint::named(&done.stderr));
         phase::wrote_lint(world, manifest, (began, done.code), count, lints.as_ref());
         return done;
+    }
+    if cmd == "check" {
+        return dependents::compiled(world, manifest, inputs);
     }
     let (mut done, caught) = match phase::step_of(cmd) {
         // a test run past its bound is recorded alive, its record named on its line (`alive.rs`, feature 451 T463)

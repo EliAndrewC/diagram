@@ -16,6 +16,13 @@
 # instead - the lane first, else a wide slot free at that instant, never a place in the wide queue (`around_small`, 451 T347, T425) -
 # for when the waits in `make task-time` cost more than the memory: what would move the default is a tool build measured under 1.42.
 
+# THE EXPRESS LANE (489 T47, the GM 2026-12-17: "a 0.1-second test does not need to wait nine minutes on a really slow compile"): a
+# tool build is told short before it starts (`build_slot_tell`) by cargo's own list of each binary's sources, `<binary>.d`, against the
+# start of its last green build. Nothing listed newer, it compiles nothing and takes no slot and no token, at -j 1; only the binary's own
+# crate newer, it takes the lane's rule (above); anything else, or a build that cannot be told, waits wide as before. WHY: 362 tool
+# builds under 30 s from 2026-12-19 01:35Z to 13:35Z waited 497 min, 121 of them develop refreshes', 141 min
+# (`docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`).
+
 # THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), `L7R_BUILD_SLOTS` (2; 0 is no slot and no
 # lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (2; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
 # the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
@@ -38,6 +45,39 @@
 # counted at each look, and the tokens as the build joins the pool, against the live limit - the lower of `memory.max` under
 # `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
 # slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit.
+
+# build_slot_tell <stamp> <tree> <own crate's sources, or none> <binary>...: BUILD_SLOT_TOLD - `none` where the binaries' build has
+# nothing to compile, `small` where only <own> moved, empty where neither can be told: no last green build's start (<stamp>,
+# `build_slot_began`), no list, a listed source gone, or a manifest, the lockfile, cargo's configuration or the toolchain newer
+build_slot_tell() {
+  local stamp=$1 tree=$2 own=$3 bin line words files=() newer f; shift 3
+  BUILD_SLOT_TOLD=
+  [ -e "$stamp" ] || return 0
+  for bin in "$@"; do
+    [ -x "$bin" ] && read -r line 2>/dev/null < "$bin.d" || return 0
+    # a path with a space is escaped in the list: not read
+    case $line in *\\*) return 0 ;; esac
+    read -ra words <<< "${line#*: }"; files+=("${words[@]}")
+  done
+  [ "${#files[@]}" -gt 0 ] && newer=$(find "${files[@]}" -newer "$stamp" -print 2>/dev/null) || return 0
+  for f in "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml" "${RUSTUP_HOME:-$HOME/.rustup}"/{settings.toml,update-hashes}; do
+    [ "$f" -nt "$stamp" ] && return 0
+  done
+  [ -z "$(find "$tree/rust" -name Cargo.toml -newer "$stamp" -print -quit 2>/dev/null)" ] || return 0
+  [ -n "$newer" ] || { BUILD_SLOT_TOLD=none; return 0; }
+  [ -n "$own" ] || return 0
+  while IFS= read -r f; do case $f in "$own"/*) ;; *) return 0 ;; esac; done <<< "$newer"
+  BUILD_SLOT_TOLD=small
+}
+
+# build_slot_began <stamp>: a build's start written beside <stamp>, for build_slot_ended <stamp> <code> to keep where it passed; a
+# hundredth of a second early, so a source written in the same tick of the file clock reads newer
+build_slot_began() {
+  local us=$((${EPOCHREALTIME/[.,]/} - 10000))
+  mkdir -p "${1%/*}" 2>/dev/null && : > "$1.new" 2>/dev/null && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$1.new"
+  return 0
+}
+build_slot_ended() { if [ "$2" -eq 0 ]; then mv -f "$1.new" "$1" 2>/dev/null; else rm -f "$1.new"; fi; return 0; }
 
 # build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
@@ -66,6 +106,8 @@ build_slot_take() {
   case $room in ''|*[!0-9]*) room=2 ;; esac
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
   [ "$wide" -eq 0 ] && return 0
+  # told it has nothing to compile (489 T47): no slot, no token; -j 1 bounds a wrong telling
+  [ "${L7R_TOOL_BUILD_SLOT:-}" = none ] && { _build_slot_set CARGO_BUILD_JOBS 1; return 0; }
   local mark=${L7R_BUILD_CRITICAL:-}
   [ -n "${mark//[[:space:]]/}" ] && critical=1
   if ! mkdir -p "$dir" 2>/dev/null; then
@@ -234,30 +276,36 @@ _build_slot_set() {
 }
 
 # _build_slot_join <dir> [critical]: THE BUILD JOINS THE TOKEN POOL (477 T707) as `slot/pool.rs`'s `take_first` and `join` join a
-# cargo - its first token taken (`token-<from>` on; `from` 0 for a critical build, else the reserve's size), waited for while every
+# cargo - its first token taken (`token-<from>` on; `from` 0 for a critical build, else past the reserve and the lane's own tokens,
+# which a build of the lane's class, `L7R_TOOL_BUILD_SLOT=small`, may take for its first alone, 489 T47), waited for while every
 # one is held (a shared lock on `token-want` held for the wait, said each minute, no ceiling, booked in BUILD_SLOT_T0/T1 as the slot's
 # wait), then a fifo `jobserver-<pid>-<n>` made, named to cargo by CARGO_MAKEFLAGS and MAKEFLAGS (CARGO_BUILD_JOBS unset), and its
 # broker started. Nothing at `L7R_BUILD_TOKENS=0`; -j 1 on no token where the token files cannot be opened, or on the first token where
 # the fifo cannot be made (`jobs.rs`' `ALONE`).
 _build_slot_join() {
-  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} from rc began now next=60000000 wfd= fifo me=$BASHPID
-  count=${count//[[:space:]]/} reserved=${reserved//[[:space:]]/}
+  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now next=60000000 wfd= fifo me=$BASHPID
+  count=${count//[[:space:]]/} reserved=${reserved//[[:space:]]/} express=${express//[[:space:]]/}
   # PROCESS: GUESS - the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`
   case $count in ''|*[!0-9]*) count=8 ;; esac
   # PROCESS: GUESS - the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`
   case $reserved in ''|*[!0-9]*) reserved=2 ;; esac
+  # PROCESS: GUESS - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`
+  case $express in ''|*[!0-9]*) express=2 ;; esac
   [ "$count" -eq 0 ] && return 0
   [ -n "${L7R_BUILD_TOKENS:-}" ] || { _build_slot_limit "$dir"; count=$(_build_slot_tokens "$count"); }
   [ "$reserved" -gt $((count - 1)) ] && reserved=$((count - 1))
-  from=$reserved; [ -n "$critical" ] && from=0
-  _build_slot_token "$dir" "$from" "$count"; rc=$?
+  [ "$express" -gt $((count - 1 - reserved)) ] && express=$((count - 1 - reserved))
+  from=$((reserved + express)) own=$from
+  [ "${L7R_TOOL_BUILD_SLOT:-}" = small ] && own=$reserved
+  [ -n "$critical" ] && from=0 own=0
+  _build_slot_first "$dir" "$own" "$from" "$count"; rc=$?
   if [ "$rc" -eq 1 ]; then
     began=${EPOCHREALTIME/[.,]/}
     { exec {wfd}<> "$dir/token-want"; } 2>/dev/null && { flock -s "$wfd" 2>/dev/null || { exec {wfd}>&-; wfd=; }; }
-    while _build_slot_token "$dir" "$from" "$count"; rc=$?; [ "$rc" -eq 1 ]; do
+    while _build_slot_first "$dir" "$own" "$from" "$count"; rc=$?; [ "$rc" -eq 1 ]; do
       now=${EPOCHREALTIME/[.,]/}
       if [ $((now - began)) -ge "$next" ]; then
-        echo "l7r-tools: waiting on a compiler token, $(((now - began) / 1000000)) s so far (477 T707: all $((count - from)) held)" >&2
+        echo "l7r-tools: waiting on a compiler token, $(((now - began) / 1000000)) s so far (477 T707: all $((count - own)) held)" >&2
         next=$((next + 60000000))
       fi
       sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
@@ -331,6 +379,15 @@ _build_slot_token() {
     exec {fd}>&-
   done
   return 1
+}
+
+# _build_slot_first <dir> <own> <from> <count>: a build's first token, by _build_slot_token's codes - a common one, else one of the
+# lane's own, <own> to <from>
+_build_slot_first() {
+  local rc
+  _build_slot_token "$1" "$3" "$4"; rc=$?
+  [ "$rc" -eq 1 ] && [ "$2" -lt "$3" ] && { _build_slot_token "$1" "$2" "$3"; rc=$?; }
+  return "$rc"
 }
 
 # _build_slot_wanted <dir>: true where a call waits for its first token - a waiter's shared lock on `token-want` stands (`pool.rs`'

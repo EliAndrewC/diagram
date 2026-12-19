@@ -48,6 +48,8 @@ export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUI
   L7R_MEM_CGROUP="$TMP/cgroup" L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
 # every section but 18 and 20 holds the two counted slots alone: no room slot past them
 export L7R_BUILD_SLOTS_ROOM=0
+# and every section but 21 the lane's own token off, so an ordinary build's first is token-2
+export L7R_BUILD_TOKENS_EXPRESS=0
 mkdir -p "$TMP/cgroup"; limit() { echo "$(($1 << 30))" > "$TMP/cgroup/memory.max"; }; limit 10
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
 last() { tail -n 1 "$1" 2>/dev/null; }
@@ -173,6 +175,13 @@ has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " 
 has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
 has "tools refresh: its start mark, rooted at the coordinator's tree and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
+# told by the three binaries' lists (489 T47): none of their sources moved since the last green refresh, so no slot; one that did, wide
+again10() { rm -rf "$TMP/tools/failed" "$TMP/tools/good" "$TMP/tools/good."*; : > "$CALLS"; L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; }
+for b in l7r-guard l7r-gate l7r-rust; do printf '%s: %s\n' "$b" "$TMP/tools/src/VERSION" > "$TMP/tools/target/tool/$b.d"; done
+again10
+is "tools refresh: nothing of the three moved: no slot" "mark= small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
+rm -f "$TMP/tools/target/tool/l7r-rust.d"; again10
+is "tools refresh: one binary with no list: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
 # file or directory', exit 127, build.log 2026-11-30T04:27:02Z) runs the account's ~/.cargo/bin/cargo, as l7r-gate.sh resolves it;
@@ -472,6 +481,63 @@ L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
 is "not marked: critical-0 never taken" "" "$(cat "$SLOTS/critical-0")"
 has "a waiter's line names each holder's class" "held by: [pre-warm] b3 (pid 999991, pre-warm): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p l7r_gate" "$(cat "$TMP/err")"
 release
+
+# 21. THE EXPRESS LANE'S TOOL BUILDS (489 T47): told by cargo's own list of a binary's sources (`<binary>.d`) against the start of the
+# last green build - nothing listed newer, nothing to compile: no slot, no token, -j 1; only the binary's own crate: the lane; else wide
+fresh; mkdir -p "$C/rust/gate/src"; : > "$C/rust/gate/src/main.rs"
+gate x > /dev/null
+is "express: the first build is wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+printf '%s: %s %s\n' "$TMP/target/tool/l7r-gate" "$C/rust/gate/src/main.rs" "$C/rust/guard/lib.rs" > "$TMP/target/tool/l7r-gate.d"
+later() { touch -d '+2 seconds' "$@"; }  # past the last build's start, whatever the clock's grain
+later "$C/rust/guard/unlisted.rs"; hold slot-0 slot-1 small-0 small-1; : > "$JOBSLOG"
+gate x > /dev/null
+is "express: nothing to compile, every place held: run at once, no slot" "mark= small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
+has "express: nothing to compile: -j 1" "cargo-jobs=1" "$(cat "$JOBSLOG")"
+has "express: nothing to compile: no token" "token-2=free" "$(cat "$JOBSLOG")"
+case $(last "$PHASES") in *slot-wait*) is "express: nothing to compile: no wait" none waited ;; *) is "express: nothing to compile: no wait" 1 1 ;; esac
+release; rm -f "$C/rust/guard/unlisted.rs"; sleep 0.01
+later "$C/rust/gate/src/main.rs"
+gate x > /dev/null
+is "express: the binary's own crate alone: the lane" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
+# every token a long build may take held: the lane's own (token-2) starts it at once; a wide build waits for one of theirs
+later "$C/rust/gate/src/main.rs"; hold token-3 token-4 token-5 token-6 token-7; : > "$JOBSLOG"
+L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
+is "express: the long builds' tokens held: the lane's own taken" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
+case $(last "$PHASES") in *slot-wait*) is "express: the lane's token: no wait" none waited ;; *) is "express: the lane's token: no wait" 1 1 ;; esac
+( sleep 0.6; kill "$HELD_token_7" ) &
+later "$C/rust/guard/lib.rs"
+L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
+has "express: a wide build never takes it: it waits" "slot-wait:" "$(last "$PHASES")"
+# under a lowered memory limit (four tokens) the lane keeps one of its own and the long builds one
+release; limit 8; hold token-3; : > "$JOBSLOG"
+aged() { touch -d '-1 hour' "$C/rust/guard/lib.rs"; later "$C/rust/gate/src/main.rs"; }  # the last case's source, put ahead of the clock, reads old
+aged
+L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
+is "express: the limit lowered to 8: the lane's own still" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
+case $(last "$PHASES") in *slot-wait*) is "express: the limit lowered: no wait" none waited ;; *) is "express: the limit lowered: no wait" 1 1 ;; esac
+( sleep 0.6; kill "$HELD_token_3" ) &
+later "$C/rust/guard/lib.rs"
+L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
+has "express: the limit lowered: a wide build waits for the common one" "slot-wait:" "$(last "$PHASES")"
+release; limit 10; hold token-4 token-5 token-6 token-7; : > "$JOBSLOG"; aged
+( unset L7R_BUILD_TOKENS_EXPRESS; gate x > /dev/null )
+is "express: two tokens are the lane's by default" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
+release
+later "$C/rust/guard/lib.rs"
+gate x > /dev/null
+is "express: a listed source of another crate: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+touch -d '-1 hour' "$C/rust/guard/lib.rs" "$C/rust/gate/src/main.rs"; later "$C/rust/Cargo.lock"
+gate x > /dev/null
+is "express: a lockfile newer: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+touch -d '-1 hour' "$C/rust/Cargo.lock"
+# a list that cannot be read whole tells nothing: a path with a space (escaped in it), a source that is gone
+for listed in "$C/rust/a\\ b.rs" "$C/rust/gone.rs"; do
+  printf 'x: %s %s\n' "$C/rust/gate/src/main.rs" "$listed" > "$TMP/target/tool/l7r-gate.d"
+  later "$C/rust/guard/unlisted.rs"
+  gate x > /dev/null
+  is "express: ${listed##*/} listed: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+  rm -f "$C/rust/guard/unlisted.rs"
+done
 
 # 20. A REPAIR PROMOTION WAITS FOR TAKES IT TOO (494 T58; r635's checks stood 720, 180 and 900 s in single waits): with no mark in the
 #     environment, develop's `l7r-rust critical` is asked whether the tree's held repair is one promotion waits for - exit 0 marks this

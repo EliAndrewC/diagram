@@ -47,3 +47,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
   - 2026-12-18: Spec Kit, and what a feature, a task and a ticked box are for (489#8)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-17: an express lane for short checks (489 T47)
+
+> And then as for the builders spending a lot of their time waiting for build slots, then I agree that that is a problem. And, uh, in general, I guess in queuing theory, this is a well-known problem where if you have some things that are very slow and some things that are expected to be very fast, then you can have a queue really, really build up because the queue is just constantly waiting on the slow things, and then the general solution is to have, like, two queues. You know, this is like the express lane at the grocery store. And so is that kind of what you were proposing when you mentioned making it so that a 0.1-second test does not need to wait nine minutes on a really slow compile? Because if so, then yeah, that sounds good.
+
+(the GM, 2026-12-17T15:41Z, answering the session's proposal; filed as 477 T749, moved to 489 T47)
