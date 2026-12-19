@@ -79,7 +79,7 @@ build_slot_began() {
 }
 build_slot_ended() { if [ "$2" -eq 0 ]; then mv -f "$1.new" "$1" 2>/dev/null; else rm -f "$1.new"; fi; return 0; }
 
-# build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead]: a slot taken for the build about to start, waiting while every one is held (said
+# build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead] [critical]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
 # `tool-build`) the ones its Phase line will name, so a reader joins the two. Sets BUILD_SLOT_FD (the held file's descriptor, empty for none), BUILD_SLOT_KIND (wide, small or none), BUILD_SLOT_T0 and
 # BUILD_SLOT_T1 (the wait's span in epoch seconds, empty where it never waited), BUILD_SLOT_UNDER (1 under a holder's mark) and exports L7R_BUILD_SLOT_HELD where one was taken.
@@ -88,9 +88,9 @@ build_slot_ended() { if [ "$2" -eq 0 ]; then mv -f "$1.new" "$1" 2>/dev/null; el
 # takes a counted wide slot meanwhile (`rust/gate/crates/rustc/src/rustc/slot/ahead.rs` says why, with the 2026-12-10 figures); every other
 # call, finding `ahead` held, takes no counted wide slot until it has gone (a room slot it may, 489 T74; the lane, under `L7R_TOOL_BUILD_SLOT=small`, stays its own).
 # Where a second coordinator build holds it, this one waits behind it as any other call does.
-# ON THE CRITICAL PATH (477 T689, T707): <critical> non-empty takes the pool's reserved tokens too, as a run marked
-# `L7R_BUILD_CRITICAL` does (`slot/critical.rs`) - the develop tool refresh passes it, the lane's runner waiting on it under the tools
-# lock - but no critical slot, which the mark alone takes.
+# ON THE CRITICAL PATH (477 T689, T707; 497 T11): <critical> non-empty takes the critical slot and the pool's reserved tokens, as a run
+# marked `L7R_BUILD_CRITICAL` does (`slot/critical.rs`) - the develop tool refresh passes it, promotion and validation both standing
+# until it ends. WHY THE SLOT TOO: with the tokens alone it stood 780 s and 1200 s on 2026-12-19 behind builders' builds.
 build_slot_take() {
   local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${L7R_BUILD_SLOTS:-2}
   # PROCESS: GUESS - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
@@ -116,8 +116,8 @@ build_slot_take() {
   fi
   local files=() crit=0 wfd= open
   # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
-  # mark - takes `critical-<i>` first, then a counted wide slot, whichever frees first, as its cargo builds do
-  if [ -n "${mark//[[:space:]]/}" ]; then
+  # mark, or develop's refresh, which says so itself (497 T11) - takes `critical-<i>` first, then a wide slot, whichever frees first
+  if [ -n "$critical" ]; then
     # PROCESS: GUESS - the critical slots' count, `slot/critical.rs`'s `DEFAULT`
     crit=${L7R_BUILD_SLOTS_CRITICAL:-1}
     case $crit in ''|*[!0-9]*) crit=1 ;; esac

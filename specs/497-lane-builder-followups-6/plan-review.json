@@ -18,6 +18,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T11 (develop's tool refresh waited in line for a build slot while promotion and validation stood)": {
+   "sha256": "87b7e30a096b3c808c9f4c4573a091810604a9a164f53f49080809ea34a8a539",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "74b0316b545072f4e180243832cc009272357482b9677215259f23db0e988998",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -67,6 +79,59 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The task line says to clear the holds with this fix. builder-next runs develop's build, so clearing them earlier would have the old reading offer T40 again, the very defect being fixed. The clearing is deferred and handed over, not dropped: step 9 counts the cleared holds in what done means."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T11 (develop's tool refresh waited in line for a build slot while promotion and validation stood)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11-D1",
+     "summary": "Develop's refresh takes critical-0 first, then a wide slot, and holds critical-wait while it waits; the one critical slot stays one.",
+     "class": "within",
+     "why": "The task line asks for exactly this: let develop's refresh take the kept slot. The slot's count is unchanged."
+    },
+    {
+     "id": "T11-D2",
+     "summary": "Eligibility comes from the existing `critical` argument, passed only by tools_refresh, not from an exported mark.",
+     "class": "within",
+     "why": "A choice of mechanism; it confines the reach to the one build asked for, since a mark would pass to what the detached run starts."
+    },
+    {
+     "id": "T11-D3",
+     "summary": "Staging's kept build never takes the slot for itself, but where a marked run waits in the foreground for staging's build, that run's mark still gives it the slot, unchanged.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'staging's never', so this is an exception to its wording. The purpose of that clause is that staging's refresh not take the slot from the critical path; here the critical run itself is the waiter, so applying the words literally would put promotion back in line, the fault T11 exists to end. It gives staging nothing new, is stated openly, and covers one case only."
+    },
+    {
+     "id": "T11-D4",
+     "summary": "A refresh holding its lock through a newer develop is judged by its minutes and left.",
+     "class": "within",
+     "why": "The task line asks for this wait to be judged by its own minutes, not for a fix. The minutes are given: the slot wait is what this change addresses, and the compiling would be asked for by the next compare."
+    },
+    {
+     "id": "T11-D5",
+     "summary": "Validation forming no batch while the tier compares builds is judged by its minutes and left.",
+     "class": "within",
+     "why": "As D4: judged as asked, with the minutes and the reason (most of it slot wait, and the runner asks the same build itself)."
+    },
+    {
+     "id": "T11-D6",
+     "summary": "Tests: a red-first case with every wide and room slot held, staging's case, a held critical slot; two existing cases now name the critical slot.",
+     "class": "within",
+     "why": "The test the task line asks for, and cases enforcing it; the two edited cases state the requested behavior."
+    },
+    {
+     "id": "T11-D7",
+     "summary": "No after figure is claimed; a falsifier is recorded for the live refreshes.",
+     "class": "within",
+     "why": "Nothing asked is dropped: done is the test's world, which the task line names, and the missing live figure is stated."
     }
    ]
   }

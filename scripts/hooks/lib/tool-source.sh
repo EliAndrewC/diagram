@@ -464,6 +464,8 @@ tools_build() {
     # fake cargo takes the machine's slots only where it names its own directory
     # ON THE RESERVED TOKENS (477 T689, T707): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z
     # 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so develop's joins the token pool as a critical run does
+    # AND IN THE CRITICAL SLOT (497 T11): `critical` takes it too, or the refresh waits in line with every builder; staging's build,
+    # which no runner waits on, passes none and takes it only where a marked run itself waits for it in the foreground
     local seam=${L7R_TOOLS_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-} t0
     . "${BASH_SOURCE[0]%/*}/build-slot.sh"
     if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
