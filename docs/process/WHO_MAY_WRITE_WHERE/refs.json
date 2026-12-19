@@ -117,6 +117,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "rust/gate/crates/checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/checks/src/checks/process_idents/tests/later_run.rs",
     "rust/gate/crates/land/src/land/parity.rs",
@@ -424,6 +425,10 @@
     },
     {
       "file": "docs/process/worktrees/part-3.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
