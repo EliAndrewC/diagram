@@ -236,6 +236,7 @@
     "specs/491-fast-tests/archive/plan-done/006-T05-T08.md",
     "specs/491-fast-tests/archive/plan-done/007-T11-T11.md",
     "specs/491-fast-tests/plan-review.json",
+    "specs/494-lane-builder-followups-5/tasks.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
     "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
@@ -1193,6 +1194,10 @@
     {
       "file": "specs/491-fast-tests/archive/plan-done/006-T05-T08.md",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "specs/494-lane-builder-followups-5/tasks.md",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "specs/495-task-procedures-by-kind-3/tasks.md",
