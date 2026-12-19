@@ -146,3 +146,13 @@ His words, whole (T45's line of tasks.md shortens the first):
 > More generally, this is probably another good thing for the process reviewer notes, because when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook when, in fact, the correct thing to do is to realize that the hook is not necessary and then cut it out completely. This segues into a larger discussion that I would like to have, but I want to make sure that we kind of address this stuff at least by filing tasks and prioritizing them appropriately before we move on to that larger discussion. And it feels like this is the kind of thing we can hand off to the process reviewer notes in the first place.
 
 (the GM, 2026-12-19, at about 15:22Z. Copied from the session's transcript; his closing lines on the order of the talk are left out)
+
+## 2026-12-19: a feature at its task cap is left open, not closed
+
+On the session's plan to close 490 at its cap of 100 tasks and move its open tasks to 495:
+
+> Hold on. When we reach a 100 task limit, I didn't think that we had to close the previous task. I thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow features there. But it sounds like we actually close out the existing task. That seems unnecessarily complicated.
+
+(the GM, 2026-12-19, at about 16:10Z)
+
+Read by the session as: a full feature takes no more tasks, its successor takes the new ones, and it closes when its own tasks are done; nothing is moved. This takes the second of the two routes of his words of 2026-12-16 ("or by filing a new one and leaving the old one") as the ordinary one, in place of the close-out he then preferred.
