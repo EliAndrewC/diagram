@@ -8422,17 +8422,15 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/mapmatch/features.rs::load_map#the map's manifest": {
-  "body": "f2e55b744134f7fa",
+  "body": "e30e8f1798670a0d",
   "claim": "the map's manifest - NONE: the recorded manifest read as `json.load` reads it, each time asked (the Python's memo of 8 not carried), deciding nothing about the place",
-  "code": "21139cbc6e3c46e5",
-  "core": "e24884042be22b40",
-  "date": "2026-11-17",
-  "note": "I/O",
+  "code": "7d80a54c2b547663",
+  "core": "fbf8815916dd5cc6",
+  "date": "2026-12-18",
+  "note": "reads and parses the file on every call, no memo; plumbing only",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/mapmatch/features.rs::pairs#the map's features": {
@@ -24449,17 +24447,15 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/labels/hand_sheet.rs::luma#its salts, guards and sentinels": {
-  "body": "dd1c6d28348613f0",
+  "body": "cccc7d5aee8f2362",
   "claim": "its salts, guards and sentinels - NONE: they decide nothing about the place - 0.114 (Rec.601 luma weight (blue)); 16 (hex base); 0.299 (Rec.601 luma weight (red)); 0.587 (Rec.601 luma weight (green))",
-  "code": "b0ee929c07c78c83",
-  "core": "473da9b0a5cf454d",
-  "date": "2026-11-19",
-  "note": "Rec.601 luma of a hex fill, color arithmetic",
+  "code": "79990453c2ba8635",
+  "core": "5ea23ef8a17df720",
+  "date": "2026-12-18",
+  "note": "the Rec.601 weights and hex base are as listed; a brightness formula, nothing about the place",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/labels/hand_sheet.rs::render#the hand sheet's reading": {
@@ -24914,18 +24910,16 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/labels/hand_sheet/read.rs::text_shape#its drawn sizes": {
-  "body": "617d1b71fff49163",
+  "body": "0c1c94c7aed64498",
   "claim": "its drawn sizes - CONVENTION: sizes on the sheet, not in the world - 12 (default font size)",
-  "code": "947b9be1defea162",
-  "core": "c417a2a1c6168de9",
-  "date": "2026-11-19",
-  "note": "12 is the default font size on the sheet, how a caption is shown",
+  "code": "1ee3ce6035d966dc",
+  "core": "f267322fe6fc52c1",
+  "date": "2026-12-18",
+  "note": "12 is the fallback font size for a caption, a sheet size only",
   "pages": {},
   "reads": "f402644769e480d7",
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/labels/hand_sheet/read.rs::walk#the sheet's reading": {
@@ -25606,17 +25600,15 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::plain_cursor#the broad kinds' cursor": {
-  "body": "f1aa221c0f47f2a3",
+  "body": "e7e29b4f7c7259b1",
   "claim": "the broad kinds' cursor - CONVENTION: the arrow over the kinds `page-text.json` lists, the link hand over every other clickable kind (the GM 2026-09-26)",
-  "code": "b337172ba9546662",
-  "core": "24b3d9afbf46bace",
-  "date": "2026-11-18",
-  "note": "cursor list read from page-text.json",
+  "code": "7e9151c09763d25d",
+  "core": "fdbda066adf64432",
+  "date": "2026-12-18",
+  "note": "returns the kinds `page-text.json` lists under `plain_cursor`; pointer presentation only",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::present_classes#hover and modal presentation": {
@@ -26806,18 +26798,16 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/hits.rs::hit_regions#the scatter's hit regions": {
-  "body": "760ce4aff2eca92e",
+  "body": "f210459df1aff16d",
   "claim": "the scatter's hit regions - CONVENTION: a recorded footprint, or its cover's own shape with its holes (feature 298), takes the pointer at the bottom of the stack",
-  "code": "2d32803ec485ca80",
-  "core": "d8abd5cb6be4f978",
-  "date": "2026-11-18",
-  "note": "footprint/cover pointer paths",
+  "code": "4283a3bc8389cfad",
+  "core": "6f248930f5870c25",
+  "date": "2026-12-18",
+  "note": "the footprint, or the cover's rings filled evenodd, as an invisible pointer target; `render_page` inserts it right after the sheet",
   "pages": {},
   "reads": "19afcd6e6cc94693",
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/hits.rs::inline_hits#the page's hit geometry": {
@@ -27413,18 +27403,16 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/render.rs::defaults#a class's map default": {
-  "body": "53348ca78e888c06",
+  "body": "44eb5a34dbf7c22f",
   "claim": "a class's map default - CONVENTION: a lane's destination, a windbreak's side and a farmstead grove's sides filled only where the notes say nothing, never on a hamlet's modals (spec FR-021, features 261, 291, 319)",
-  "code": "11b9ec1f711bf8e7",
-  "core": "71eb5c0be1e3d72c",
-  "date": "2026-11-18",
-  "note": "fills empty on_this_map, skipped for hamlets",
+  "code": "d05b598117f9cb40",
+  "core": "98bfcb463487f3d9",
+  "date": "2026-12-18",
+  "note": "fills the three named classes only where `on_this_map` is empty, and returns early on a hamlet",
   "pages": {},
   "reads": "1ceb7a32e4c0f549",
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/render.rs::document#the page's assembly": {
@@ -27465,18 +27453,16 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/render.rs::render_page#the page's assembly": {
-  "body": "3af375f937a8dcf7",
+  "body": "47c6c857bc2c1255",
   "claim": "the page's assembly - CONVENTION: the off-map ink dropped (invisible, feature 200), a hamlet's per-map facts on its title card so its modals are the same on every map (feature 319, plan D10), and no header (the GM 2026-08-28)",
-  "code": "7bb2226d12eec326",
-  "core": "2ea8fbf7ad4e811f",
-  "date": "2026-11-18",
-  "note": "off-map drop, hamlet card, no header",
+  "code": "dd99c4bdc2d20058",
+  "core": "57213a9e480c8b50",
+  "date": "2026-12-18",
+  "note": "off-map ink dropped, a hamlet's feature notes emptied and its facts sent to the title card; presentation only",
   "pages": {},
   "reads": "293b8ccd5cebf45b",
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/render.rs::rendered_beside#the page's assembly": {
@@ -30896,17 +30882,15 @@
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/py.rs::uncaught#the ported Python's failures and arithmetic": {
-  "body": "06ee7957771cf5be",
+  "body": "65ad460c7fa14a81",
   "claim": "the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building",
-  "code": "a8e8653b6ffce7c9",
-  "core": "8a823faab3db4f82",
-  "date": "2026-11-17",
-  "note": "error text",
+  "code": "f9de7fc84acfbd1f",
+  "core": "abb90b6dc4ce850e",
+  "date": "2026-12-18",
+  "note": "prints an error as Python does, with a KeyError's message in repr form",
   "pages": {},
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::GROUP#low-zoom picture": {
