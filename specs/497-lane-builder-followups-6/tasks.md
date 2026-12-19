@@ -11,3 +11,5 @@
       research: rendering
 - [ ] T05 [kind: speed/tooling] (waits: 489 T47 lands) the express lane measured after it is live: once 489 T47 has been on develop for 12 busy hours, run phase.py <scratch> <from> <to>, then before.py, tell.py and tokens.py of docs/records/measurements/2026-12-19/489-t47-express-lane/, and write the after beside the before in its results.md and the verdict in docs/process/audits/build-slot/part-2.md: keep, or give the long builds their two tokens back (L7R_BUILD_TOKENS_EXPRESS=0) where they lose more than the short ones gain
       research: rendering
+- [ ] T06 [kind: local/tooling] a check holds an outside crate to one feature set across the crates of the gate, as 451 T325 holds our own (rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs): two feature sets of aho-corasick built 36 libraries twice, unseen until 489 T47; roots.py in docs/records/measurements/2026-12-19/489-t47-express-lane/ lists every split from the unit graph of cargo
+      research: rendering
