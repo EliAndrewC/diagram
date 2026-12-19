@@ -111,31 +111,7 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T58 repair r640 (snapshot check-3240 red in rust/gate/crates/lane_tier: a test of main's imports two names T58 moved)
-
-- **Approach**: check-3240 (`4637301b32`, the merge that took origin/main `9050378400` into staging `db6b30c9ae`) does not compile `lane_tier`'s tests: `E0432`, unresolved `crate::snapshot::waits::standing` and `EVENT` (`/diagram/.git/l7r-lane/attempts/check-3240.log`). T58 moved both to `l7r_lane::lane_log::promotion` (`standing`, and `EVENT` as `WAITS`); lane-605's fix-up r638, built on main without T58, added the test `the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent` to `lane_tier/src/snapshot/tests/waits.rs`, importing them from their old home. git merged both with no conflict. Fix: the test moves to its subject's own file, `rust/guard/shared/lane/src/lane_log/promotion/tests.rs`, importing `super::{standing, WAITS}`, its cases and assertions unchanged; no code outside tests changes. Red-first: the merged tree itself, `lane_tier`'s test target not compiling (1 error, no test run; observed 2026-12-19, method: read from `check-3240.log`).
-
-### T58 Approach (checklist part A)
-
-1. **The goal, in the world.** The correctness tier's snapshot green on main's merge, so `develop` moves again, with r638's test kept.
-2. **The constraints.** T58's home for `standing` stands (the lane crate, which `awaited` reads); r638's test keeps every assertion.
-3. **Where each comes from.** O: the gate's output (`check-3240.log`); `git show` of `waits.rs` and its tests at `db6b30c9ae`, `9050378400` and `4637301b32`.
-4. **Do they describe the world here?** Yes: staging has neither the names in `waits.rs` nor the test, main has both, the merge has the test alone.
-5. **The order.** On staging's tip, which holds the merge; one commit.
-6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/lane_tier rust/guard/shared/lane"`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/lane_tier rust/guard/shared/lane"` green: `lane_tier`'s tests compile and pass, and the moved test is one of the lane crate's passing tests.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A defect: the tests of a crate do not compile, and `develop` is held. Re-exporting the names from `waits.rs` for the test alone is declined: it would leave a second path to them that no code uses.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
 ### T75 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
