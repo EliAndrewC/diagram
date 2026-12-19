@@ -26,15 +26,15 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "9bcf1467afe00c4da943e620619849f368c32e5e661e84a5345cbeb2a3f25310",
+   "sha256": "ee9729c5cfbbc5332d50ba5f73cae849144d559bb140474b9f925c477ac3fc3a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
   "## Review history": {
-   "sha256": "8c704f7342cd387befd0058c5c7b8e014cf3c0c0dfcb845a5f8037055e295050",
+   "sha256": "1d8dc4d64d303fd9c8f6ddb92ffb1c378dd8c3d84b956042f431b9015fe15a1c",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-18",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
   "## Task sections": {
@@ -354,6 +354,118 @@
      "summary": "CLAUDE.md first, all before T16, one landing; done when the search run again gives only the hits listed as left",
      "class": "within",
      "why": "FR-008's and D6's order, with a check that enforces what FR-008 asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "## Decisions",
+    "## Review history"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "inventory cut into six units by section, a second reader, split rows",
+     "class": "within",
+     "why": "FR-001 asks one ruling with its ground for every rule; the cut changes who writes it, not what is covered (SC-001)"
+    },
+    {
+     "id": "D2",
+     "summary": "the 42 files read whole; templates sorted into ours and unused by a recorded search",
+     "class": "within",
+     "why": "carries FR-007; a template something of ours reads stays, an unread one goes"
+    },
+    {
+     "id": "D3",
+     "summary": "T07 lists and second-reads; T08, the coordinating session, rules on rows dropped on judgment; all deletes wait on it",
+     "class": "within",
+     "why": "the GM's 2026-12-19 words remove his sign-off and FR-002 puts the session's ruling in its place"
+    },
+    {
+     "id": "D4",
+     "summary": "T09 to T11 write wanted rows into their homes and wait on T08; more tasks filed if the count needs them",
+     "class": "within",
+     "why": "carries FR-003; no wanted rule is left out"
+    },
+    {
+     "id": "D5",
+     "summary": "T12 code and T13 text repoint citations; T14 deletes after comparing for rules added since; T14's search passes over T16's files, T24's does not",
+     "class": "within",
+     "why": "the exceptions are FR-005's own; T14's allowance is an interim order closed by T24's whole-tree search"
+    },
+    {
+     "id": "D5-rename",
+     "summary": "spec-kit-and-reviews.md becomes feature-work.md",
+     "class": "within",
+     "why": "serves FR-008's dropping of the name"
+    },
+    {
+     "id": "D6",
+     "summary": "T15 writes our route and leaves rule-stating sentences to the inventory's tasks; T16 deletes Spec Kit's files and settings",
+     "class": "within",
+     "why": "FR-006 to FR-008; rule sentences are handled by T13 after T08, so nothing is left out"
+    },
+    {
+     "id": "D7-home",
+     "summary": ".tooling/ at each tree's root and the mirror's",
+     "class": "within",
+     "why": "FR-009 leaves place and name to the plan; the GM asked that .specify/ go"
+    },
+    {
+     "id": "D7-resolver",
+     "summary": "the resolver answers the old path for a name at neither while the fallback stands",
+     "class": "within",
+     "why": "serves FR-010: old code creates a missing lock or ledger at the old path, so both must meet there; temporary, ended by T20"
+    },
+    {
+     "id": "D7-feature-json",
+     "summary": "the writer of a tree's feature.json always writes .tooling/feature.json and links the old path",
+     "class": "within",
+     "why": "an exception to the plan's own resolver rule, not to the request: the file is per tree, outside FR-010's shared state, and writing it at the new home is what FR-009 asks"
+    },
+    {
+     "id": "D7-exchange",
+     "summary": "shared state moves by RENAME_EXCHANGE, run by the session at T19 and again just before T20 removes the fallback",
+     "class": "within",
+     "why": "FR-010 leaves the how to the plan; the second run brings names created at the old path after T19 to the new home, so no row is lost (FR-009, FR-010)"
+    },
+    {
+     "id": "D7-ignore-and-move",
+     "summary": "ignore lines first; the command refuses where a path would show untracked; T18's files in one landing",
+     "class": "within",
+     "why": "keeps FR-012's work as before and carries FR-009's readers and writers; the refusal reaches only the move itself"
+    },
+    {
+     "id": "D7-end",
+     "summary": "T20 waits for every tree to hold T18 and for T16, then drops fallback, links and old ignore lines; a name at neither then answers .tooling/",
+     "class": "within",
+     "why": "reaches SC-005's end state; compatibility is transitional and not kept"
+    },
+    {
+     "id": "D8",
+     "summary": "new names features, open-features, open_features; old event rows still read; SPECIFY_* stay",
+     "class": "within",
+     "why": "names are the plan's under FR-011, old-record reading is FR-011's exception, SPECIFY_* stay by the GM's 2026-12-18 words"
+    },
+    {
+     "id": "D9",
+     "summary": "waits in task lines and queue entries; T21 on 494 T39 and T40; T08 and T19 are the session's; T24 last over the whole tree",
+     "class": "within",
+     "why": "order only; FR-002's and FR-011's waits are kept, and a withdrawn task cannot be waited on"
+    },
+    {
+     "id": "D10",
+     "summary": "the task list in its own file, filed in order by the session",
+     "class": "within",
+     "why": "filing only"
+    },
+    {
+     "id": "Review history",
+     "summary": "two rounds on D7's amendment recorded",
+     "class": "within",
+     "why": "a record, decides nothing"
     }
    ]
   }
