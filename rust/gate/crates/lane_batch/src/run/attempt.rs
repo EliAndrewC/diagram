@@ -228,9 +228,10 @@ pub(super) fn stopped_by(
     at: &str,
 ) -> Result<Attempt, String> {
     match stop {
-        Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at).map(|()| Attempt::Waited),
-        Stop::Floor(line) => disk_floor::freed(l, id, n, line, at).map(|()| Attempt::Waited),
+        Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at)?,
+        Stop::Floor(line) => disk_floor::freed(l, id, n, line, at)?,
     }
+    Ok(Attempt::Waited)
 }
 
 // A red attempt `n` (its file `at`) of batch `id` read against the gate's record over `t`, its span (`attribute`, T15): its

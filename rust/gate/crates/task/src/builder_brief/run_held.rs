@@ -103,13 +103,18 @@ impl Drop for Briefing {
 // runner briefs as before.
 #[must_use]
 pub fn briefing(common: &Path, name: &str, pid: u32) -> Briefing {
+    briefing_within(common, name, pid, BRIEFING_WAIT_S)
+}
+
+// [`briefing`], each lock waited for `wait` seconds.
+pub(super) fn briefing_within(common: &Path, name: &str, pid: u32, wait: f64) -> Briefing {
     let mut words = name.split_whitespace();
     let (Some(key), Some(ids)) = (words.next(), words.next()) else {
         return Briefing(Vec::new(), false);
     };
     let mut got = Briefing(Vec::new(), false);
     for t in ids.split(',') {
-        match flock_within(&briefing_path(common, key, t), BRIEFING_WAIT_S) {
+        match flock_within(&briefing_path(common, key, t), wait) {
             Ok(Some(f)) => got.0.push(stamped(f, pid)),
             Ok(None) => got.1 = true,
             // a lock that cannot be asked holds no one

@@ -205,7 +205,7 @@ fn eject_twice(
             s.id,
         )
     };
-    let subject = tripwire::subject(&h.feature, &trips);
+    let trigger = format!("ask:{}", tripwire::subject(&h.feature, &trips));
     let feature = spec_of(tree, s.id, &h.feature)?;
     let ejection = Ejection {
         branch: STAGING.to_owned(),
@@ -219,7 +219,7 @@ fn eject_twice(
         attempt: attempt.to_owned(),
         record_red,
         owners: Vec::new(),
-        hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
+        hold: (!trips.is_empty()).then_some(trigger),
         repair: None,
     };
     let stamp = l7r_gate_core::record::repo::utc_now();

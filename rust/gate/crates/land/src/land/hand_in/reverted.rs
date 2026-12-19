@@ -11,6 +11,7 @@
 // (`relocated.rs`'s reason too). A decision.
 
 use std::collections::HashSet;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::branches::short;
@@ -90,7 +91,7 @@ pub(super) fn told(tree: &Path, sha: &str, fails: &[String]) -> Result<String, S
         if let Some(revert) = reverts(tree, sha, path)?.first() {
             let subject = must(tree, &["log", "-1", "--format=%s", revert])?;
             let at = short(revert);
-            said += &format!("\n  {path}: the base took out the code it changes, in {at} \"{subject}\" - where nothing of the change is wanted without that code, run it again with {VAR}=\"{at}\" and file the change for that work's return (make task-add); else put the wanted part back in the file");
+            let _ = write!(said, "\n  {path}: the base took out the code it changes, in {at} \"{subject}\" - where nothing of the change is wanted without that code, run it again with {VAR}=\"{at}\" and file the change for that work's return (make task-add); else put the wanted part back in the file");
         }
     }
     Ok(said)

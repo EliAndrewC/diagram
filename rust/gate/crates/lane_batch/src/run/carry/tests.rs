@@ -71,9 +71,9 @@ fn a_carry_stopped_on_the_lane_s_own_tree_ejects_nothing_and_leaves_the_batch_op
     let b = bare("lane-carry-tree");
     let (l, one) = (b.lane(), hand_ins("a"));
     let refused = format!("{CARRY_REFUSED}; /land holds unfinished work:");
+    let out = |_: &HandIn, _: &Picked| Err("ejected".to_owned());
     for (code, said) in [(2, refused.as_str()), (-1, "No such file or directory")] {
         let pick = |_: &HandIn| stopped(code, said, &[]);
-        let out = |_: &HandIn, _: &Picked| Err("ejected".to_owned());
         let err = each(&l, ID, &[&one[0]], pick, out).unwrap_err();
         assert_eq!(
             err,
@@ -87,5 +87,7 @@ fn a_carry_stopped_on_the_lane_s_own_tree_ejects_nothing_and_leaves_the_batch_op
     }
     assert!(b.entries().is_empty());
     // a refusal's words beside a conflict are the change's own
-    assert_eq!(stopped(2, &refused, &["a.txt"]).came(), Came::Out);
+    let pick = |_: &HandIn| stopped(2, &refused, &["a.txt"]);
+    let ejected = each(&l, ID, &[&one[0]], pick, out);
+    assert_eq!(ejected, Err("ejected".to_owned()));
 }

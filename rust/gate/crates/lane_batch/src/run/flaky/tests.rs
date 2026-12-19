@@ -175,3 +175,23 @@ fn a_red_outside_the_suites_is_left_as_it_is() {
         Ok(false)
     );
 }
+
+// The wrapper's own calls: the tree's `make hooks-test` run again, and its changes read for the suite still red.
+#[test]
+fn the_tree_s_own_make_is_run_again_and_its_changes_read_for_what_is_red_still() {
+    let b = bare("lane-flaky-make");
+    std::fs::write(b.tree.join("said"), RED).unwrap();
+    let rule = "hooks-test:\n\t@cat said; exit 1\n";
+    std::fs::write(b.tree.join("Makefile"), rule).unwrap();
+    std::fs::create_dir_all(b.common.join("l7r-lane/attempts")).unwrap();
+    let text = format!("{SHARD}{RED}");
+    let attempt = b.dir.path().join("lane-1-1.log");
+    std::fs::write(&attempt, &text).unwrap();
+    let one = hand_ins("a");
+    let mut out = redden(&reds(&[], &text), &files(&OF));
+    out.attempt = attempt.to_string_lossy().into_owned();
+    let again = alone(&b.lane(), ID, &b.tree, &[&one[0]], &mut out);
+    assert_eq!(again, Ok(false));
+    assert_eq!(out.units, ["hooks l7r-guard.sh"]);
+    assert_eq!(b.lines()[0]["suites"], json!(["set-down-hooks.sh"]));
+}

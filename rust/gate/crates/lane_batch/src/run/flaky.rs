@@ -112,11 +112,14 @@ pub(super) fn alone(
     alone_on(l, id, (tree, todo), out, &calls)
 }
 
+// `make hooks-test` under an environment.
+type Make<'a> = dyn Fn(&[(&str, &str)]) -> Command + 'a;
+
 // What [`alone_on`] asks of the tree: the content the set ran on, `make hooks-test` there under an environment, and the set's
 // changes as attribution reads them.
 struct Calls<'a> {
     content: String,
-    make: &'a dyn Fn(&[(&str, &str)]) -> Command,
+    make: &'a Make<'a>,
     changes: &'a dyn Fn() -> Vec<Change>,
 }
 

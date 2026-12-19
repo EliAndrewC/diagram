@@ -197,8 +197,8 @@ fn a_prefix_is_read_by_what_its_landing_said() {
 
 #[test]
 fn a_chain_of_no_commit_is_an_error() {
-    let (calls, end) = walk(&Desc::default(), |_| None);
-    assert!(calls.is_empty() && end.is_err());
+    let first = next(&Desc::default(), &[]);
+    assert!(matches!(first, Action::End(Err(_))));
 }
 
 // A gate's exit and output read: green, refused by the tree's lock or the disk floor before it judged, red, or red only in what the

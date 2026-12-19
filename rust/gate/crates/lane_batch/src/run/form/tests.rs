@@ -250,3 +250,56 @@ fn a_decline_is_said_once_owed_once_past_its_bound_and_cleared() {
     assert_eq!(b.lines()[2]["cleared"], true);
     assert_eq!(status_line(&b.lines()), "");
 }
+
+// 477 T175: a hand-in on the lane by its ref alone, built on an unanswered ejection, is said to wait and the step declines for it.
+#[test]
+fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
+    use l7r_gate_core::ci::fixtures::git;
+    let b = bare("lane-form-waits-step");
+    git(&b.clone, &["init", "-q"]);
+    git(&b.clone, &["config", "user.email", "t@t"]);
+    git(&b.clone, &["config", "user.name", "t"]);
+    let made = |subject: &str| {
+        git(&b.clone, &["commit", "-q", "--allow-empty", "-m", subject]);
+        git(&b.clone, &["rev-parse", "HEAD"])
+    };
+    let out = HandIn {
+        commit: made("one"),
+        ..hand_in("461", &["T01"], "a")
+    };
+    let on_it = HandIn {
+        commit: made("two"),
+        ..hand_in("461", &["T02"], "b")
+    };
+    b.handed_in(&out, &[]);
+    b.append("batch", &json!({"batch": ID, "changes": [out.commit]}));
+    let gone = json!({"batch": ID, "change": out.commit, "repair": "r1", "why": "refusal"});
+    b.append("eject", &gone);
+    let end = json!({"batch": ID, "landed": [], "ejected": [out.commit]});
+    b.append("landed", &end);
+    b.handed_in(&on_it, &[&out.commit]);
+    git(
+        &b.clone,
+        &["update-ref", "refs/l7r/done/461-T02", &on_it.commit],
+    );
+    let l = b.lane();
+    assert_eq!(run_step(&l), Ok(false));
+    assert_eq!(b.events()[3..], ["waits", "declines"]);
+    let lines = b.lines();
+    assert_eq!(
+        (&lines[3]["change"], &lines[3]["on"]),
+        (&json!(on_it.commit), &json!(out.commit))
+    );
+    let why = lines[4]["why"].as_str().unwrap();
+    assert!(why.contains("the change it is built on"), "{why}");
+    // the tree held by another: the same ref says a hand-in waits
+    let held = tree_lock::take(&b.common, "a hand landing").unwrap();
+    assert!(held.is_some());
+    assert_eq!(run_step(&l), Ok(false));
+    let last = b.lines().pop().unwrap();
+    let why = "the lane's tree is held by a hand landing (461 T116)";
+    assert_eq!(
+        (&last["event"], &last["why"]),
+        (&json!("declines"), &json!(why))
+    );
+}

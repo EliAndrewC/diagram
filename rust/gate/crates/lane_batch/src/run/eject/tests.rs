@@ -2,6 +2,7 @@
 // git, no `make` - the ask's own words are `ask/tests.rs`'s.
 
 use std::cell::RefCell;
+use std::fmt::Write as _;
 
 use super::super::bare::{bare, hand_in, Bare};
 use super::super::fixup::tests::{changes, phase, redden, reds, strings};
@@ -18,26 +19,30 @@ fn red(id: &str) -> Redden {
 // What the arbiter was asked: the spec, the subject, the why and the files.
 type Asked = RefCell<Vec<[String; 4]>>;
 
+// The round arbiter's ask, kept in `asked`.
+fn asker(asked: &Asked) -> impl Fn(&str, &str, &str, &str) -> String + '_ {
+    |spec, subject, why, files| {
+        let said = [spec, subject, why, files].map(str::to_owned);
+        asked.borrow_mut().push(said);
+        "dispatch round-arbiter on /tmp/MANIFEST.md".to_owned()
+    }
+}
+
 // `h` ejected red in batch `id`, handed in first.
 fn out(b: &Bare, asked: &Asked, id: &str, hs: &[HandIn]) -> Result<Vec<String>, String> {
     for h in hs {
         b.handed_in(h, &[]);
     }
-    let asker = |spec: &str, subject: &str, why: &str, files: &str| {
-        let said = [spec, subject, why, files].map(str::to_owned);
-        asked.borrow_mut().push(said);
-        "dispatch round-arbiter on /tmp/MANIFEST.md".to_owned()
-    };
     let group = |h| (vec![h], strings(&["lib/two test"]), "red");
     let groups: Vec<Group> = hs.iter().map(group).collect();
-    filed(&b.lane(), id, (&b.tree, &red(id)), &groups, &asker)
+    filed(&b.lane(), id, (&b.tree, &red(id)), &groups, &asker(asked))
 }
 
 fn rule(b: &Bare, trigger: &str, what: &str) {
     let row = json!({"trigger": trigger, "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": what});
     let at = b.clone.join("specs/461-x/arbiter.jsonl");
     let mut text = std::fs::read_to_string(&at).unwrap_or_default();
-    text.push_str(&format!("{row}\n"));
+    let _ = writeln!(text, "{row}");
     std::fs::write(at, text).unwrap();
 }
 
@@ -156,15 +161,16 @@ fn second_pins_of_two_features_ask_the_arbiter_under_each_and_stop_the_batch_onc
 #[test]
 fn a_refusal_met_again_is_a_second_repair_never_a_trip() {
     let b = bare("lane-eject-refusal");
-    let asker = |_: &str, _: &str, _: &str, _: &str| String::new();
+    let asked = Asked::default();
     for (id, c) in [("lane-1", "a"), ("lane-2", "b")] {
         let h = hand_in("461", &["T02"], c);
         b.handed_in(&h, &[]);
         let group: Group = (vec![&h], strings(&["T02: not started"]), REFUSAL);
-        let gone = filed(&b.lane(), id, (&b.tree, &red(id)), &[group], &asker);
+        let gone = filed(&b.lane(), id, (&b.tree, &red(id)), &[group], &asker(&asked));
         assert_eq!(gone, Ok(vec![h.commit.clone()]));
     }
     assert_eq!(b.events(), ["eject", "owed", "eject", "owed"]);
+    assert!(asked.borrow().is_empty());
 }
 
 #[test]
@@ -174,4 +180,23 @@ fn a_group_whose_units_the_record_does_not_name_says_so() {
         said(&(vec![&h], Vec::new(), "red")),
         "red: the record names none"
     );
+}
+
+// A placed red's second pin asks the arbiter by `make arbiter-ask` in the lane's tree, which holds no Makefile here.
+#[test]
+fn a_placed_red_s_second_pin_is_asked_by_the_lane_s_own_make() {
+    let b = bare("lane-eject-ask");
+    let units = strings(&["lib/two test"]);
+    let mut came = Vec::new();
+    for (id, c) in [("lane-1", "a"), ("lane-2", "b")] {
+        let h = hand_in("461", &["T02"], c);
+        b.handed_in(&h, &[]);
+        let placed = [(0, units.clone())];
+        came.push(eject(&b.lane(), id, &b.tree, &[&h], &red(id), &placed));
+    }
+    assert_eq!(came[0], Ok(vec![hand_in("461", &["T02"], "a").commit]));
+    let err = came.pop().unwrap().unwrap_err();
+    let asked = "make arbiter-ask SUBJECT=lane-461-T02 ";
+    assert!(err.contains(asked), "{err}");
+    assert_eq!(b.lines()[0]["how"], "record");
 }

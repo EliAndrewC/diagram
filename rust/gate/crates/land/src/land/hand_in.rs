@@ -729,10 +729,12 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     let folded = since_base::fold(f, &hand.tree, base)?;
     hand.held = onto_staging::remembered(&hand);
     let clean = named.bring && must(&hand.tree, &["status", "--porcelain"])?.is_empty();
-    let unready = match named.bring {
-        true if clean => None,
-        true => f.unfit(),
-        false => f.unready(),
+    let unready = if clean {
+        None
+    } else if named.bring {
+        f.unfit()
+    } else {
+        f.unready()
     };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {

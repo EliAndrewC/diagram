@@ -132,14 +132,15 @@ fn act(on: &On, a: Do) -> Outcome {
     let tree = on.tree;
     match a {
         // a box main already holds is not laid again where git's merge would append it (477 T183, `land`'s `pick_copy`)
-        Do::Pick(c) => match l7r_gate_land::land::pick_copy(tree, &c) {
-            Ok(Some(_)) => Outcome::Picked(head(tree)),
-            _ => {
+        Do::Pick(c) => {
+            if let Ok(Some(_)) = l7r_gate_land::land::pick_copy(tree, &c) {
+                Outcome::Picked(head(tree))
+            } else {
                 let _ = git(tree, &["cherry-pick", "--abort"]);
                 let _ = git(tree, &["reset", "-q", "--hard"]);
                 Outcome::Stopped(whose(on, &c))
             }
-        },
+        }
         Do::Hunks(c) => Outcome::Hunks(super::red::hunks::carry(tree, &c).then(|| head(tree))),
         Do::Revert(change) => Outcome::Reverted(super::red::revert_alone(
             tree,

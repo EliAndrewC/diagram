@@ -175,15 +175,6 @@ impl World {
     }
 }
 
-fn lane_at<'a>(w: &'a World, now: &'a dyn Fn() -> f64) -> Lane<'a> {
-    Lane {
-        common: &w.common,
-        now,
-        env: &quiet_env,
-        moved: unmoved(),
-    }
-}
-
 #[test]
 fn develop_is_frozen_as_one_batch_its_candidate_landed_main_taken_into_staging_and_the_refs_deleted(
 ) {

@@ -9,8 +9,6 @@ pub mod halve;
 pub mod left;
 pub mod run;
 
-#[cfg(test)]
-use l7r_gate_lane_base::waiting;
 use l7r_gate_lane_base::{
     arena, ask, attribute, batch_ref, bisect, lines, locks, log, place, repairs, ruling, tier,
     tree_lock, tripwire,

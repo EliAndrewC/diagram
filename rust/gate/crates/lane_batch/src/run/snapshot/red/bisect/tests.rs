@@ -19,20 +19,20 @@ fn a_red() -> Redden {
 }
 
 // One call made on `b` for the red `r` over the changes `a` and `b`, nothing landed yet.
-fn call(b: &Bare, r: &Redden, a: Do) -> Result<Outcome, String> {
+fn call(b: &Bare, red: &Redden, ask: Do) -> Result<Outcome, String> {
     let (l, s, all) = (b.lane(), snap(b), hand_ins("ab"));
     let todo: Vec<&HandIn> = all.iter().collect();
     let on = On {
         s: &s,
         todo: &todo,
-        r,
+        r: red,
         fix: None,
     };
     let mut at = Moving {
         runs: &mut 1,
         main: sha("e"),
     };
-    act(&l, &on, &Desc::default(), &mut at, a)
+    act(&l, &on, &Desc::default(), &mut at, ask)
 }
 
 // 468 T170: a hold-out's copy is the change it was picked from; a filing is no change, a merge is marked, and an ejection with its revert
@@ -85,9 +85,8 @@ fn a_red_base_and_a_red_merge_each_file_main_s_one_repair() {
         (Do::Merge(sha("c")), "c", "the merge that took main"),
     ] {
         let b = bare("lane-bisect-main");
-        let Ok(Outcome::Said(line)) = call(&b, &a_red(), ask) else {
-            panic!("no line");
-        };
+        let line = format!("{:?}", call(&b, &a_red(), ask).unwrap());
+        assert!(line.starts_with("Said("), "{line}");
         assert!(line.contains(words) && line.contains("r1"), "{line}");
         let entries = b.entries();
         assert_eq!(entries.len(), 1);
@@ -102,9 +101,8 @@ fn a_red_base_and_a_red_merge_each_file_main_s_one_repair() {
 #[test]
 fn a_commit_the_tier_cannot_eject_is_said_and_a_change_not_of_the_batch_is_an_error() {
     let b = bare("lane-bisect-cannot");
-    let Ok(Outcome::Said(line)) = call(&b, &a_red(), Do::Cannot(sha("f"))) else {
-        panic!("no line");
-    };
+    let line = format!("{:?}", call(&b, &a_red(), Do::Cannot(sha("f"))).unwrap());
+    assert!(line.starts_with("Said("), "{line}");
     let words = format!("ends on {}, which it cannot eject", short(&sha("f")));
     assert!(line.contains(&words), "{line}");
     let err = call(&b, &a_red(), Do::Eject(sha("9"))).unwrap_err();
@@ -125,4 +123,24 @@ fn a_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
     assert!(err.contains("disk floor at attempt 2"), "{err}");
     assert_eq!(b.events(), ["owed"]);
     assert!(b.entries().is_empty());
+}
+
+// 464 T82: the fix-up rides a prefix that lacks it, once.
+#[test]
+fn a_fix_up_is_picked_onto_a_prefix_that_lacks_it_alone() {
+    use l7r_gate_core::ci::fixtures::{commit, git, repo};
+    let dir = repo("lane-bisect-ride");
+    let head = || git(dir.path(), &["rev-parse", "HEAD"]);
+    let base = head();
+    commit(dir.path(), "fixed.txt", "fixed\n");
+    let fix = head();
+    ride(dir.path(), Some(&fix));
+    assert_eq!(head(), fix);
+    git(dir.path(), &["checkout", "-q", "--detach", &base]);
+    ride(dir.path(), None);
+    assert_eq!(head(), base);
+    commit(dir.path(), "prefix.txt", "p\n");
+    ride(dir.path(), Some(&fix));
+    let text = git(dir.path(), &["show", "HEAD:fixed.txt"]);
+    assert_eq!(text, "fixed");
 }

@@ -82,6 +82,10 @@ fn unplaced(bad: &[usize], set: &[usize], halving: bool) -> Came {
     }
 }
 
+fn pushed(_: usize, _: &[usize], _: bool) -> Came {
+    Came::Pushed
+}
+
 fn came(changes: usize, came: &dyn Fn(usize, &[usize], bool) -> Came) -> Seen {
     World {
         main: &none,
@@ -106,15 +110,18 @@ fn bound(n: usize) -> usize {
 
 #[test]
 fn a_green_batch_is_one_run_and_lands_whole() {
-    let s = came(2, &|_, _, _| Came::Pushed);
+    let s = came(2, &pushed);
     assert_eq!(s.sets, [[0, 1]]);
     assert_eq!(s.fin, ended(&[0, 1], &[], 1));
 }
 
+// A batch's size, its bad change, the sets it runs, and why and on which run that change is ejected.
+type Case<'a> = (usize, usize, &'a [&'a [usize]], Why, usize);
+
 // D6's table, one bad change in either half: the good ones land within the bound, the bad one ejected on the run its red rests on.
 #[test]
 fn a_batch_with_one_bad_change_halves_to_it_and_lands_the_rest_within_the_bound() {
-    let cases: [(usize, usize, &[&[usize]], Why, usize); 5] = [
+    let cases: [Case; 5] = [
         (
             4,
             1,
@@ -238,7 +245,7 @@ fn a_batch_whose_every_change_conflicts_runs_no_landing() {
     let s = World {
         main: &none,
         clash: &|_| vec![0, 1],
-        came: &|_, _, _| Came::Pushed,
+        came: &pushed,
     }
     .run(of(2));
     assert!(s.sets.is_empty());
@@ -281,7 +288,7 @@ fn a_resumed_batch_main_already_holds_lands_with_no_run() {
     let s = World {
         main: &|_| vec![0],
         clash: &none,
-        came: &|_, _, _| Came::Over,
+        came: &pushed,
     }
     .run(Desc { runs: 1, ..of(1) });
     assert!(s.sets.is_empty());

@@ -45,7 +45,8 @@ fn closing(args: &Value, count: i64, over: &Value, steps: &Value) -> (String, Ve
 
 fn at(calls: &[Value], label: &str) -> usize {
     let found = calls.iter().position(|c| c["label"] == label);
-    found.unwrap_or_else(|| panic!("no {label}"))
+    assert!(found.is_some(), "no {label}");
+    found.unwrap()
 }
 
 // RED FIRST: 5 of the 12 findings of the check 494 T61 owed on trial 4's decision stood in text its close-out wrote after its last
