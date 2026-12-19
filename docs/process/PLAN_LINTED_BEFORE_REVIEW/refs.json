@@ -192,10 +192,12 @@
   ],
   "named_by": [
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/claims-index.json",
     "docs/process/diff-run.md",
     "docs/process/feature-work/part-3.md",
+    "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
