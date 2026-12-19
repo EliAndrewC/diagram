@@ -20,7 +20,7 @@ use super::branches::short;
 use super::unfinished::git;
 
 // Each feature directory under `specs/` whose tasks (`tasks.md`, `tasks-done.md`, `archive/`) `from`..`to` changes.
-fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, String> {
+pub(super) fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, String> {
     let (rc, out) = git(tree, &["diff", "--name-only", from, to, "--", "specs/"])?;
     if rc != 0 {
         return Err(format!(

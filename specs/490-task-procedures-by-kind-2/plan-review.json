@@ -222,6 +222,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T68 repair r631 (a tick put onto develop without the close-out record the plan gate reads)": {
+   "sha256": "9bdf5ad3b583021386cf51c07c14aeaab439320fcb2e22096df2ac2f585d8c41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (repair r631, checklist part A)": {
+   "sha256": "5ce20ea92253f5cd929c38254dfc0fad82d6b09172cdbd9a1a4b54bd04b570d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1274,6 +1286,58 @@
      "why": "The task line asks for red-first by the dry-run cases; the limit is declared, not hidden."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T68 Approach (repair r631, checklist part A)",
+    "### T68 repair r631 (a tick put onto develop without the close-out record the plan gate reads)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-tick-waits",
+     "summary": "A filing that ticks a task whose plan-review.json row staging holds, and the laid commit does not hold the same, waits for the promotion instead of going onto develop at once",
+     "class": "within",
+     "why": "The tick is delayed until its record travels with it, not refused or lost; it serves SC-001 and FR-004, where a tick stands on its recorded close-out. Nothing in the request or the 490 spec asks for a tick to reach develop ahead of its record."
+    },
+    {
+     "id": "D2-reach-of-the-wait",
+     "summary": "A task with no row on staging, and a tick filed with its row, go at once as before",
+     "class": "within",
+     "why": "Keeps the wait to the one case that went wrong; an unrecorded close-out stays the tick and push gates' to hold (SC-001, SC-002), which the block does not change."
+    },
+    {
+     "id": "D3-said-in-one-line",
+     "summary": "The wait is said in the filing's one line",
+     "class": "within",
+     "why": "Reports the behavior of D1 and adds no other."
+    },
+    {
+     "id": "D4-present-red-left-to-promotion",
+     "summary": "The batch's present red is answered by the promotion of staging, which holds both the row and the tick; nothing is laid on develop by hand",
+     "class": "within",
+     "why": "The record reaches develop by the ordinary path, with the plan gate over develop...staging stated to owe nothing; no requirement is relaxed."
+    },
+    {
+     "id": "D5-row-not-laid-beside-tick",
+     "summary": "Not taken: laying the row onto develop beside the tick",
+     "class": "within",
+     "why": "A choice of mechanism: the filing the row came in was held for what it carries beside it, and the outcome asked for is the same."
+    },
+    {
+     "id": "D6-no-override",
+     "summary": "Not taken: PLAN_REVIEW_OK, since the gate was right",
+     "class": "within",
+     "why": "Keeps the gate of FR-004 and SC-001 standing rather than going round it."
+    },
+    {
+     "id": "D7-tests-and-exits",
+     "summary": "Red-first tests of the record and of the flow through the real filing door; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Verification of the repair itself; nothing is left undone and no new scope is added."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1304,61 +1368,54 @@
    }
   },
   "T68": {
-   "section_sha256": "93515c685b71aeff10c477c80aa2743c7f936e7ced0f81dfc70156cc641cccfd",
-   "reviewed": "2026-12-18",
+   "section_sha256": "e6861acbb4fea5abf02e2eb5443d329cc1867ac5917e82a7de01e85f719c6e71",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "D1-diff-base",
-     "summary": "Each bundle keeps the ident's files beside it (<IDENT>.files.json) and the next run's diff, unchanged list and changed history entries are read from that; not the previous commit, not a rebuild from the diff",
+     "id": "D1-tick-waits",
+     "summary": "A filing that ticks a task whose plan-review.json row staging holds, and the laid commit does not hold the same, waits for the promotion instead of going onto develop at once",
      "class": "within",
-     "why": "The task line asks for the previous bundle's own text or commit as the base; this is the previous bundle's own text. Serves the GM's 'make the improvements and then do trial four' (2026-12-18)."
+     "why": "The tick is delayed until its record travels with it, not refused or lost; it serves SC-001 and FR-004, where a tick stands on its recorded close-out. Nothing in the request or the 490 spec asks for a tick to reach develop ahead of its record."
     },
     {
-     "id": "D2-old-bundles",
-     "summary": "A bundle written before this change has no kept files and is read as before",
+     "id": "D2-reach-of-the-wait",
+     "summary": "A task with no row on staging, and a tick filed with its row, go at once as before",
      "class": "within",
-     "why": "Reaches only rounds continuing a bundle already written; the result there is a fuller read, never a missed change, and every bundle from now on (trial 4's included) carries the files."
+     "why": "Keeps the wait to the one case that went wrong; an unrecorded close-out stays the tick and push gates' to hold (SC-001, SC-002), which the block does not change."
     },
     {
-     "id": "D3-fix-reader",
-     "summary": "What verdict-apply sets aside goes once to a new read-only agent, fix-reader, which completes each FIX from the code with its path; the completed ones go back to verdict-apply in the same round, a builder gets only LEFT lines and what the second apply sets aside",
+     "id": "D3-said-in-one-line",
+     "summary": "The wait is said in the filing's one line",
      "class": "within",
-     "why": "The reader step the task line asks for. verdict-apply still applies the round (FR-009), the script still runs the close-out, and process-format's judging is not touched (FR-010); no finding is dropped."
+     "why": "Reports the behavior of D1 and adds no other."
     },
     {
-     "id": "D4-incomplete-reply",
-     "summary": "A reader reply that does not account for every finding sends all of them to the builder, as before",
+     "id": "D4-present-red-left-to-promotion",
+     "summary": "The batch's present red is answered by the promotion of staging, which holds both the row and the tick; nothing is laid on develop by hand",
      "class": "within",
-     "why": "Falls back to the existing path when the reader fails; nothing is lost."
+     "why": "The record reaches develop by the ordinary path, with the plan gate over develop...staging stated to owe nothing; no requirement is relaxed."
     },
     {
-     "id": "D5-card-size",
-     "summary": "A card's size alone still owes nobody (490 T65)",
+     "id": "D5-row-not-laid-beside-tick",
+     "summary": "Not taken: laying the row onto develop beside the tick",
      "class": "within",
-     "why": "Leaves an existing rule of another task unchanged; nothing in this request asks to change it."
+     "why": "A choice of mechanism: the filing the row came in was held for what it carries beside it, and the outcome asked for is the same."
     },
     {
-     "id": "D6-guard-tier",
-     "summary": "CLOSE_OUT_TYPES admits fix-reader; its tier (opus, medium) is verdict-apply's, marked a GUESS; a session started before the file runs it through the fallback",
+     "id": "D6-no-override",
+     "summary": "Not taken: PLAN_REVIEW_OK, since the gate was right",
      "class": "within",
-     "why": "Needed for the step to run at all, and admits only the one agent; the tier is declared as a guess and narrows nothing asked."
+     "why": "Keeps the gate of FR-004 and SC-001 standing rather than going round it."
     },
     {
-     "id": "D7-procedures-audits",
-     "summary": "The two procedures say the same for a pre-brief round run by hand, and the two audits cover the agent",
+     "id": "D7-tests-and-exits",
+     "summary": "Red-first tests of the record and of the flow through the real filing door; a claim that it cannot be done goes to the arbiter",
      "class": "within",
-     "why": "The procedures' text is asked for by the task line; the audits only describe and check the same step."
-    },
-    {
-     "id": "D8-found-and-left",
-     "summary": "The classing of a third run's findings reads each earlier bundle's whole files alone and misses text a later bundle holds in its diff; left, filed as T74, lands before T53",
-     "class": "narrowing",
-     "ruling": "NOT LEGITIMATE",
-     "why": "The GM, 2026-12-18: 'if you do see improvements, then go ahead and make the improvements and then do trial four'. This is a fault seen in the format rounds the trials measure, and a defect, not a mere difference: the block says the classing misses text and that the workflow's own sort classes the same text the other way, so one of the two answers wrongly. T68 is held to land before T04's trial, T74 only before T53, and the section does not say T53 comes before that trial, so trial 4 may run with the fault known. That which reading holds needs a ruling is a reason to get the ruling, not to run the trial first. Filing it apart is fine; the order is what is wrong. Cure: T74 lands before 490 T04's trial (here and on its task line), or the section states that T53 itself precedes that trial, or it is fixed in T68."
+     "why": "Verification of the repair itself; nothing is left undone and no new scope is added."
     }
    ],
-   "verdict": "BLOCKED"
+   "verdict": "CLEAR"
   },
   "T03": {
    "verdict": "CLEAR",

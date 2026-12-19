@@ -10,8 +10,8 @@
 // or `plan.md` settled by `spec_files.rs`'s rules on that base, 477 T235, which lay the filing's lines alone beside a hand-in's
 // change to the file), `staging` takes that commit by a merge first - so `staging` always holds `develop` - and `develop` is moved
 // onto it by the swap. A filing carrying anything else, a change that does not lay onto `develop`, a second task line it would put
-// there, or a swap lost to another writer leaves `develop` as it stood: the filing waits for the promotion, said in one line. A
-// line written by a hand-in comes with code and still waits (468 T186).
+// there, a tick whose task's record waits on `staging` (`record.rs`), or a swap lost to another writer leaves `develop` as it
+// stood: the filing waits for the promotion, said in one line. A line written by a hand-in comes with code and still waits (468 T186).
 //
 // THE REFS A FILING'S OWN DOOR REGENERATES (490 T72): `make file-staged` commits each ident's `refs.json` its change moved beside it
 // (`process_refs.rs`, 483 T32), so a line naming an ident was never spec-only: 490 T71, a close-out's fix round, stayed on `staging`
@@ -224,6 +224,14 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             lost.join(", ")
         )));
     }
+    // 490 T68's repair r631: a tick whose task's record waits on `staging` waits with it (`record.rs`)
+    let awaited = record::awaited(tree, &d, to, &f)?;
+    if !awaited.is_empty() {
+        return Ok(Track::Waits(format!(
+            "it would tick on develop {}, whose plan-review.json row staging holds and develop lacks",
+            awaited.join(", ")
+        )));
+    }
     let staging = match under_staging(tree, &f, Some(to))? {
         Ok(s) => s,
         Err(why) => return Ok(Track::Waits(why)),
@@ -306,6 +314,7 @@ pub fn promote(
     Ok(Err(now))
 }
 
+mod record;
 mod spec_files;
 
 #[cfg(test)]

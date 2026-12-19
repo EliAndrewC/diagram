@@ -119,3 +119,48 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let on = git(&w.root, &["show", &format!("{DEVELOP}:{rel}")]);
     assert!(on.contains("T09 HELD_RULE fix round of T01"), "{on}");
 }
+
+// CASE: A CLOSE-OUT'S RECORD FILED BESIDE CODE'S OWN FILES, THEN ITS TICK ALONE (490 T68's repair r631). The record waits on `staging`
+// for the promotion, so the tick waits with it: `develop` never holds a ticked task whose record it lacks. Red on 3e123405c8's code:
+// the tick stood on `develop` at once, and lane-598's plan gate refused the snapshot.
+#[test]
+fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
+    let w = World::new("flow-filing-record");
+    let c = &w.coordinator;
+    let by = l7r_shared::tiers::By {
+        why: "the flow test starts trees at develop",
+        who: "t",
+        utc: "2026-12-18T00:00:00Z",
+    };
+    let clone = l7r_shared::tiers::clone_of(&w.common);
+    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    let rel = format!("{SPEC}/tasks.md");
+    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
+    put(c, &rel, &format!("{tasks}- [ ] T09 a close-out\n"));
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "T09 open"]);
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, &git(c, &["rev-parse", "HEAD"])]);
+    }
+    let file = |files: &[(&str, &str)]| {
+        for (path, text) in files {
+            put(c, path, text);
+        }
+        git(c, &["add", "-A"]);
+        git(c, &["commit", "-qm", "the close-out's step"]);
+        let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+        assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+        said.stdout
+    };
+    let row = "{\"tasks\": {\"T09\": {\"verdict\": \"CLEAR\", \"as\": \"procedure\"}}}\n";
+    let record = format!("{SPEC}/plan-review.json");
+    let said = file(&[(&record, row), ("docs/process/claims-index.json", "{}\n")]);
+    assert!(said.contains("not spec-only"), "{said}");
+    let ticked = format!("{tasks}- [x] T09 a close-out\n");
+    let said = file(&[(&rel, &ticked)]);
+    assert!(said.contains("it would tick on develop"), "{said}");
+    // open lines and archived ones: the filing archives the tick
+    assert!(w.tasks_at(STAGING).contains("- [x] T09 a close-out"));
+    let tasks = w.tasks_at(DEVELOP);
+    assert!(tasks.contains("- [ ] T09") && !tasks.contains("- [x] T09"));
+}

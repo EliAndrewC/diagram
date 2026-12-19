@@ -48,6 +48,47 @@
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T67 to T69 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+### T68 repair r631 (a tick put onto develop without the close-out record the plan gate reads)
+
+- **Approach**: lane-598 was refused over 490 T03, not over T68's change: T03 stood ticked on `develop`'s snapshot ac276e08ef with no
+  close-out row in its `plan-review.json`.
+  - What happened. The row (2483deb8a3) was filed beside `docs/process/claims-index.json`, so `fast_track::filed` held that filing
+    for the promotion. The tick (58c46bf156) was filed alone straight after, spec-only, and went onto `develop` at once (c53ab87b65).
+  - The batch's red is answered on `staging` already: it holds both, and the plan gate over `develop...staging` at 3e123405c8 exits
+    0 owing nothing. The promotion brings the row to `develop`. What this repair adds is that it cannot come about again.
+  - The fix. `fast_track/record.rs`'s `awaited`: a filing's lay that ticks a task whose `plan-review.json` row `staging` holds, and
+    the laid commit does not hold the same, waits for the promotion, said in the filing's one line. A task with no row on
+    `staging`, and a tick filed with its row, go at once as before.
+  - Weighed and not taken: the row laid onto `develop` beside the tick, since the filing it came in was held off `develop` for what
+    it carries beside it (here the claims the close-out checked); and `PLAN_REVIEW_OK`, since the gate was right.
+- Red-first, 2026-12-18, `make rust-test`: `land::fast_track::tests::record` 1 passed and 1 failed, `flow::tests::filing` 2 passed
+  and 1 failed, each with the tick on `develop` at once.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the tick's wait | n/a: tooling, no map drawn | n/a | none | n/a |
+
+### T68 Approach (repair r631, checklist part A)
+
+1. **The goal, in the world.** `develop` never holds a ticked task whose review record stands on `staging` alone, so no batch is refused for it.
+2. **The constraints.** A spec-only filing still goes onto `develop` at once (468 T192); `staging` always holds `develop`.
+3. **Where each comes from.** O: lane-598's output, the reflog of `staging` and the paths each filing changed, read by git.
+4. **Do they describe the world here?** Yes: the flow test files the record, then the tick, through the real `make file-staged` door.
+5. **The order.** One step.
+6. **The exits.** Green: the red tests and `make builder-checks` pass. Red: what failed recorded and the repair set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks` on 2026-12-18: the tests of land and lane that reach the change pass, the gate crate built on them passes its 12, and the plan gate at 3e123405c8 exits 0 (the runs' own lines).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The lay's other grounds of a wait (`taken_ids::introduced`, `lost`) read task lines alone, so neither sees a record (read in `filed`, 2026-12-18).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
 ### T75 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
