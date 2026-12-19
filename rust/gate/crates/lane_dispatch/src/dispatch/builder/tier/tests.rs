@@ -196,6 +196,11 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     let proc = Path::new("/proc");
     assert!(within(|| !stranded(&common, proc).is_empty()));
+    // the repair's turn held by the tier's own restart of it (494 T90): left to that
+    let held = crate::dispatch::run::one_path::turn(&common, "r1", 0.0);
+    assert!(held.is_some());
+    assert!(wake(&common, "2026-12-03T10:59:00Z", proc).is_empty());
+    drop(held);
     let made = wake(&common, "2026-12-03T11:00:00Z", proc);
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["move"], "woke");

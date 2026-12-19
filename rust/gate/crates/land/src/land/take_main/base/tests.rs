@@ -19,6 +19,14 @@ fn merged(tree: &Path, onto: &str) -> Result<Based, String> {
     merge_onto(tree, MAIN_REF, onto)
 }
 
+// The merge commit `origin/main` onto `develop` makes in `tree` and what the rules resolved; none where no merge is made.
+fn made(tree: &Path) -> Option<(String, Vec<String>)> {
+    match merged(tree, DEVELOP) {
+        Ok(Based::Merged { base, resolved }) => Some((base, resolved)),
+        _ => None,
+    }
+}
+
 // The clone (`origin/main` and `develop` at its HEAD) and a tool-owned tree detached beside it.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
@@ -63,6 +71,7 @@ fn a_develop_that_holds_main_is_the_base_itself_and_nothing_is_made() {
             base: develop.clone()
         })
     );
+    assert_eq!(made(&tree), None);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
 }
@@ -81,9 +90,7 @@ fn main_ahead_is_merged_onto_develop_by_the_carrys_rules_and_no_branch_moves() {
     );
     let main = commit_to(&tree, MAIN_REF, &[(TASKS_MD, &with_line("T8"))], MAIN_REF);
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let Ok(Based::Merged { base, resolved }) = merged(&tree, DEVELOP) else {
-        panic!("{:?}", merged(&tree, DEVELOP));
-    };
+    let (base, resolved) = made(&tree).unwrap();
     // a merge commit, develop its first parent and main its second; develop and main where they stood
     assert_eq!(
         git(&root, &["rev-list", "--parents", "-n1", &base]),
@@ -142,9 +149,7 @@ fn a_clean_merge_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout
         MAIN_REF,
     );
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let Ok(Based::Merged { base, resolved }) = merged(&tree, DEVELOP) else {
-        panic!("{:?}", merged(&tree, DEVELOP));
-    };
+    let (base, resolved) = made(&tree).unwrap();
     assert!(resolved.is_empty(), "{resolved:?}");
     // develop holds main once it stands at that merge: a checkout git refuses is said with its words
     git(&root, &["update-ref", DEVELOP, &base]);
@@ -195,9 +200,7 @@ fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part
     let develop = ticked(&tree, DEVELOP, &["T92"], DEVELOP);
     ticked(&tree, MAIN_REF, &["T240", "T193"], MAIN_REF);
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let Ok(Based::Merged { resolved, .. }) = merged(&tree, DEVELOP) else {
-        panic!("{:?}", merged(&tree, DEVELOP));
-    };
+    let (_, resolved) = made(&tree).unwrap();
     let part = |n: &str| tree.join(FEATURE).join("archive/tasks-done").join(n);
     assert!(!part("003-T92-T92.md").exists());
     let moved = std::fs::read_to_string(part("005-T92-T92.md")).unwrap();

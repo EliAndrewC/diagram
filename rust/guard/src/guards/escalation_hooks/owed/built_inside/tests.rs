@@ -55,6 +55,13 @@ fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
     let done = "- [x] T26 ticked since\n- [x] T32 later\n";
     commit(&at, &[(OPEN, open), (DONE, done), (plan, T31)], &[DEVELOP]);
     assert_eq!(owed(&at), "nothing is owed\n");
+    // a feature whose every box is ticked owes none, whatever its sections say
+    let closed = [
+        ("specs/497-y/tasks-done.md", "- [x] T25 a\n- [x] T31 b\n"),
+        ("specs/497-y/plan.md", T31),
+    ];
+    commit(&at, &closed, &[DEVELOP]);
+    assert_eq!(owed(&at), "nothing is owed\n");
     // the host ticked and its section archived, T25 open: owed, its command said
     std::fs::remove_file(Path::new(&at).join(plan)).unwrap();
     let left = "- [ ] T25 the suites\n- [ ] T27 another\n";

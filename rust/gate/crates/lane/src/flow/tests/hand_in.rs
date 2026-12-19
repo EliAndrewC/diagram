@@ -314,7 +314,8 @@ const OLDER: &str = "#[test]\nfn an_older_case() {}\n";
 const CHECK: &str = "rust/gate/crates/checks/src/reader.rs";
 
 // The tree's own build, refusing the one check a hand-in asks of it only where the work changes a check.
-const REFUSES: &str = "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
+const REFUSES: &str =
+    "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
 
 // 495 T16: a hand-in whose work changes a check it is asked is judged by its own tree's build, which passes it, never by the
 // hand-in's older reader. Red on the old code: 490 T96's tree (2026-12-19), its 10 baseline rows refused by the coordinator's build.
