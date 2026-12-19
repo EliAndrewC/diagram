@@ -35,8 +35,7 @@
 ## A work phase's red exit: the arbiter's, or the budget's (2026-10-29, commit a048e8a0e1)
 
 - **Weighed**: the arbiter's exit asked of every block, against passing the exit 444's FR-006 gives a phase over its budget.
-- **Rejected**: the arbiter's alone: spec-fidelity ruled that exit not legitimate for such a phase, which is rebuilt or has its budget
-  raised and is never set down.
+- **Rejected**: the arbiter's alone: spec-fidelity ruled that exit not legitimate for such a phase.
 - **Taken**: `make budget-change` in `red_exit_routed`.
 - **Reopens**: an item 6 naming it that has nothing to do with a budget.
 
@@ -62,7 +61,7 @@
 - **Weighed**: the refusal on the first finding, against every rule run to the section's end and reported together.
 - **Rejected**: the first alone: a section of four took four runs, and 353 of 492 refused sections held more than one.
 - **Rejected**: item 4 read in the first Approach block alone: a block answered again carried its figure to the review.
-- **Rejected**: item 4 read wherever it stands: it would have refused 444 T26 and T27 on a performance checklist, which holds nothing.
+- **Rejected**: item 4 read wherever it stands: it would have refused 444 T26 and T27 on a performance checklist.
 - **Taken**: `all_at_once`, and item 4 of every Approach block in `figures_labeled`.
 - **Reopens**: a section refused a second time for a finding the first run did not give.
 
@@ -81,16 +80,18 @@
   a task of its own).
 - **Measurements**:
   - `measurements/results/2026-12-19T21-59-30Z/` - `DEFER_FORM_OK` taken 160 times from 2026-11-20 to 2026-12-18 over 105 sections
-    and feature-wide runs, none in the span of the last 50 landed tasks; 98 of the 160 reasons say that no task waits on the
-    follow-up, filed as 495 T54. The lint's refusals are logged nowhere, so none is counted.
+    and feature-wide runs, none in the span of the last 50 landed tasks; 98 of the 160 reasons, matched by words, say that no task
+    waits on the follow-up or that it has no order, filed as 495 T54. The lint's refusals are logged nowhere, so none is counted.
 
 ## A multiple and a number in words (2026-11-22, 449 T203)
 
-- **Weighed**: digits with a unit or a counted noun alone, against `704x` and "five captions" read too; and number words in item 4.
-- **Rejected**: digits alone: the reviews of T202 and T209 came back unreviewable on those two forms.
+- **Weighed**: digits with a unit or a counted noun alone, against `704x` and "five captions" read too; the section's heading left
+  unread, against read as the Approach is; and number words in item 4.
+- **Rejected**: digits alone: the reviews of T202 and T209 came back unreviewable on those two forms, T202's multiple standing in
+  the section's heading, which was not read.
 - **Rejected**: words in item 4: 45 findings over every plan section, nearly all naming ("the three checks").
 - **Rejected**: a rule's multiple ("past 2x") as a figure: it is a limit.
-- **Taken**: both forms in `figures_labeled`.
+- **Taken**: both forms, and the section's heading, in `figures_labeled`.
 - **Reopens**: a review returned for a figure in a form not read.
 
 ## A bundle's Approach block (2026-11-22, 451 T141)
@@ -114,7 +115,7 @@
 
 - **Weighed**: the `Built here:` line judged first at the tick, against at `make decide`; the bold field form refused, against read;
   and a mention mid-line passed, against refused.
-- **Rejected**: the tick alone: the host's review is the only one the absorbed work gets, so the line must stand before it.
+- **Rejected**: the tick alone: the line would first be judged after its host's review.
 - **Rejected**: refusing the bold form: it is the template's own field style, and sections archived in it can be edited by no later
   decision.
 - **Rejected**: passing the mid-line mention: 477 T437, named so, found no host, and its tick was refused.
@@ -124,7 +125,8 @@
 ## "Performance work?" answered no of a measurement (2026-11-27, 451 T410)
 
 - **Weighed**: the template's prompt reworded alone, against a refusal of the no as well.
-- **Rejected**: leaving the no to the review: five plan reviews lost a round to it in two days.
+- **Rejected**: leaving the no to the review: three plan reviews lost a round to it in two days, and two more were headed off by the
+  session's brief.
 - **Taken**: `measurement_is_perf`, its price accepted: a true no that uses the word is refused, and told to say it otherwise.
 - **Reopens**: the rule that measuring counts as performance work withdrawn (451's FR-013).
 
@@ -158,7 +160,7 @@
 ## A deferral to another feature's task (2026-12-17, 489 T22)
 
 - **Weighed**: ids of the plan's own feature alone, against an id written with its feature's number.
-- **Rejected**: the own feature alone: one at its task cap files in its successor, and each such deferral spent the escape (477 T751).
+- **Rejected**: the own feature alone: each deferral to a successor's task spent the escape (477 T751).
 - **Rejected**: a closed feature's tasks read too: no live work reads them (489's FR-008).
 - **Taken**: the numbered id in `deferral_formed` and `deferral_open`.
 - **Reopens**: a deferral refused whose task is open where it names it.
