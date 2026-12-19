@@ -137,9 +137,10 @@ review"; and "only after I give my sign-off there would we proceed with steps fo
 
 The session's design, not his words: the name "question list", and its being kept apart from a procedure. A procedure is the steps
 of work already known, in 485's three parts, one kind a task (490 FR-001); a question list is what must be considered, and a task
-may be of several types, so several lists may apply to it. A type of work is therefore not a kind, and US4 adds no kind and changes
-no procedure. The session's too: the six steps, the sources the questions are collected from, the folder
-`specs/495-task-procedures-by-kind-3/question-lists/` (cited here as "the drafts' folder"), and one page for the whole review.
+may be of several types, so several lists may apply to it. How the types stand to the kinds is T37's to settle; US4 adds no kind
+and changes no procedure. The session's too: the six steps, the sources the questions are collected from, the folder
+`specs/495-task-procedures-by-kind-3/question-lists/` (cited here as "the drafts' folder"), one page for the whole review, and
+request.md as the record of each round and of his sign-off.
 
 The tasks, each task's detail on its own line: T37 the types; T38 and T39 the questions; T40 the hooks' list; T41 the measurements'
 list; T42 the review page; T43 his review, held for him; T44 the filing of what follows his sign-off, held for it. T37 to T42 are
@@ -151,8 +152,8 @@ not held, and run while the conversion trials go on (the review words).
    list asks what the GM named - whether a hook "is still serving its purpose", "how long it takes", whether "there's a better way
    to do it" - and the measurements' list asks "what we are measuring" (the opening words).
 2. **Given** the review page ready, **When** T42 lands, **Then** the session tells the GM so (his "let me know when that is ready")
-   and the page shows him the drafts and every checklist in use, so that he can judge that "the general framework is good" (the
-   review words).
+   and the page shows him the drafts and, for his "review our other checklists as well", every checklist in use ("every" is the
+   session's reading), so that he can judge that "the general framework is good" (the review words).
 3. **Given** his comments, **When** a round of review ends without his sign-off, **Then** the drafts are revised and put to him
    again, for "however many revisions they need" (the review words).
 4. **Given** no sign-off yet, **When** any task is filed, briefed, built or reviewed, **Then** no draft is attached to it, asked of
@@ -212,7 +213,8 @@ not held, and run while the conversion trials go on (the review words).
   question of the two lists traces to a collected one or to the GM's words.
 - **SC-006** (FR-006): the review page names every checklist in use, checked against a search of the tree whose method the page
   states; request.md holds his words for each round and, at the end, his sign-off.
-- **SC-007** (FR-007): until that sign-off, `git grep -l question-lists/` names no file outside `specs/`, and T43 and T44 are held.
+- **SC-007** (FR-007): until that sign-off, `git grep -l question-lists/` names no file outside this
+  feature's directory, and T43 and T44 are held.
 
 ## Review history
 
