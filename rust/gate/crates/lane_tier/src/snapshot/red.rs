@@ -64,6 +64,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_land::land::branches::{self, short, DEVELOP, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, stop_list, Ejected, Ejection};
+use l7r_gate_land::land::fast_track::{promote, Unmoved};
 use l7r_shared::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
@@ -228,6 +229,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         Verdict::Candidates(_) => "candidates",
         Verdict::Unplaced => "none",
     };
+    let unplaced = verdict == Verdict::Unplaced;
     let named: Vec<&str> = match &verdict {
         Verdict::Placed(p) => p.iter().map(|(i, _)| snap.chain[*i].as_str()).collect(),
         Verdict::Candidates(c) => c.iter().map(|i| snap.chain[*i].as_str()).collect(),
@@ -261,6 +263,10 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     // a chain that holds a change an earlier bisection was stuck on is not bisected again (468 T76, `stuck.rs`)
     if let Some(stuck) = stuck::standing(&lane, snap.chain) {
         return stuck::again(t, snap, &hand_ins, &stuck).map(|()| false);
+    }
+    // 489 T99: a red naming no change wakes the session as its bisection starts
+    if unplaced {
+        unnamed::said(t, snap)?;
     }
     let repairs = super::waits::repaired(snap.tree, snap.chain, &pool, &lane);
     bisect(t, snap, &lane, &hand_ins, &repairs)
@@ -430,10 +436,19 @@ fn bisect(
             && wanting(repairs, k - 1).is_empty()
         {
             let now = branches::tip(&tree, DEVELOP)?.unwrap_or_else(|| d.clone());
-            let to = match l7r_gate_land::land::fast_track::promote(&tree, p, &base, &now)? {
+            let to = match promote(&tree, p, &base, &now)? {
                 Ok(to) => to,
+                // 489 T99: the prefix stays green, `develop` waits for a later one or the next snapshot, and the search goes on
+                Err(Unmoved::Conflict { stands, why }) => {
+                    line(
+                        t.common,
+                        super::kept::KEPT,
+                        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "stands": stands, "why": why}),
+                    )?;
+                    return Ok(green);
+                }
                 // 477 T433: develop where it stood - the prefix lacks develop's own code, no writer moved it
-                Err(stands) if stands == d => {
+                Err(Unmoved::Moved(stands)) if stands == d => {
                     return Err(format!(
                         "develop {} stands unmoved, but snapshot {}'s green prefix {k} ({}) lacks its code beyond spec-only filings: staging's first-parent line does not run through develop (a clone's merge of staging taken as staging's tip, 477 T433), so the bisection cannot move develop - the tier waits for staging to move",
                         short(&stands),
@@ -441,7 +456,7 @@ fn bisect(
                         short(p)
                     ))
                 }
-                Err(stands) => {
+                Err(Unmoved::Moved(stands)) => {
                     return Err(format!(
                         "develop was moved by another writer (to {}) while snapshot {} was bisected - the correctness tier is its one writer",
                         short(&stands),
@@ -932,6 +947,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 mod hand_ins;
 mod stands;
 pub(crate) mod stuck;
+mod unnamed;
 
 #[cfg(test)]
 mod tests;

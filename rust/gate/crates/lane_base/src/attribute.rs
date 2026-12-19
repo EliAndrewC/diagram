@@ -30,6 +30,8 @@
 //   path, it stands in for the test's crate's `test` unit as a failing test's file does; one no change holds is dropped. A path is
 //   a word of path characters holding a `/` and a dotted last part, its `:<line>` cut off, an absolute one read from the tree's
 //   root; it is matched by file, not by line (the algorithmically easier route: a change is its paths, `Change::files`);
+// - a file a check of `make hooks-test` that is no guard's suite found wrong (489 T99, `attribute/findings.rs`), one unit a file,
+//   `<file> named by <check>`, read as a failing test's message is;
 // - a red hook suite, named in the attempt's output by `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, the job its guard's file
 //   name (`agent-model-hooks.sh`) or a shard of it (`agent-model-hooks.sh.3`; `tests/hooks/hookrun.sh`'s id); D6's spelling
 //   `test-<name>-hooks.sh` read too; one unit `hooks <guard file>`;
@@ -267,7 +269,8 @@ enum Kind {
     File(String),
     // A failing test's file, from the tree's root (461 T109).
     Test(String),
-    // A path a failing test's message names, and that test's file, each from the tree's root (468 T48).
+    // A path a failing test's message names, and that test's file, each from the tree's root (468 T48); or a shell check's finding
+    // names, and that check (489 T99).
     Named { file: String, test: String },
     // A guard's file name.
     Suite(String),
@@ -439,6 +442,7 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
     if let Some(done) = open {
         add(row(done));
     }
+    findings::units(&text, &roots, &mut add);
     stamp_units(&text, &mut add);
     md_size_units(&text, &roots, &mut add);
     out
@@ -543,19 +547,7 @@ fn named_units(
     if line.trim().is_empty() || line.starts_with("note:") {
         return None;
     }
-    let is_path = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/');
-    for word in line.split(|c: char| !is_path(c)) {
-        let word = word.trim_end_matches('.');
-        let dotted = word
-            .rsplit('/')
-            .next()
-            .and_then(|last| last.rsplit_once('.'))
-            .is_some_and(|(stem, ext)| !stem.is_empty() && !ext.is_empty());
-        if !word.contains('/') || word.starts_with("//") || !dotted {
-            continue;
-        }
-        let file = under(word, roots);
-        let file = file.strip_prefix("./").unwrap_or(&file).to_owned();
+    for file in findings::paths(line, roots) {
         add(Red {
             unit: format!("{file} named by {test} test"),
             kind: Kind::Named {
@@ -958,6 +950,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     Verdict::Placed(placed)
 }
 
+mod findings;
 pub mod preflight;
 
 #[cfg(test)]

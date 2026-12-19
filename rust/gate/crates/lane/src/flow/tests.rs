@@ -153,6 +153,14 @@ impl World {
         self.promote_by(&|_, _| 0)
     }
 
+    // [`World::promote`], `during` run while the snapshot's check runs.
+    pub fn promote_during(&self, during: &dyn Fn()) -> bool {
+        self.promote_by(&|_, _| {
+            during();
+            0
+        })
+    }
+
     // [`World::promote`], each check's exit `code`'s of the tier's tree and the target (489 T77: a red, and what happens during it).
     pub fn promote_by(&self, code: &dyn Fn(&Path, &str) -> i32) -> bool {
         let checks = vec!["rust-test".to_owned()];

@@ -678,6 +678,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T99 repair r634 (tests that did not fit the tree they landed on, and a check that read a quoted log as a run)": {
+   "sha256": "8e1e6461594d22b822e9571214fea4bea856e061660dd4b5f6118f1b871bf76d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (r634, checklist part A)": {
+   "sha256": "5f5a220aa2c484840dc655973f9bcdaac45cd10838685fc627cefd9e180baa4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5019,6 +5031,52 @@
      "summary": "Five decider tests that pinned the old order of calls now name the second re-check",
      "class": "within",
      "why": "They follow the order of calls D1 and D2 change; no check is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T99 Approach (r634, checklist part A)",
+    "### T99 repair r634 (tests that did not fit the tree they landed on, and a check that read a quoted log as a run)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r634-1",
+     "summary": "T99's behavior stays as handed in; the repair changes only its tests and the tool-signals check",
+     "class": "within",
+     "why": "A lane repair that relands the task whole; nothing T99 delivers is dropped."
+    },
+    {
+     "id": "r634-2",
+     "summary": "The located tests hand attribute::reds a Place through the module's at(\"/lane\")",
+     "class": "within",
+     "why": "Fits the tests to the signature 491 T12 landed; no test is cut or weakened."
+    },
+    {
+     "id": "r634-3",
+     "summary": "The tool-signals check also passes over files in a tests/ directory, the path read from the root",
+     "class": "within",
+     "why": "The check already reads no test module; this recognizes one by its directory as well as its file name. A tool recording runs in real code is still refused where unregistered, and a quoted log is correct work wrongly refused. No words of the GM's and no requirement ask for test files to be read."
+    },
+    {
+     "id": "r634-4",
+     "summary": "last-run is not added to scripts/tool-registry.json",
+     "class": "within",
+     "why": "By the plan nothing records a run by that name; registering it would make the registry state something untrue."
+    },
+    {
+     "id": "r634-5",
+     "summary": "The quoted real log stays in T99's test",
+     "class": "within",
+     "why": "Keeps the test on the real case; nothing asked is reduced."
+    },
+    {
+     "id": "r634-6",
+     "summary": "Done is the check's new case, the located tests and the tool-signals check clean on the tree, with make builder-checks over both crates, in one landing",
+     "class": "within",
+     "why": "Covers both reds the block names; no requirement is left out of the proof."
     }
    ]
   }

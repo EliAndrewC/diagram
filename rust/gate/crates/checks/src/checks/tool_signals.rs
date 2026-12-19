@@ -85,12 +85,11 @@ fn called(root: &Path) -> BTreeMap<String, String> {
         let mut rust = Vec::new();
         walk(&root.join(dir), &mut rust);
         // a test module records nothing: its fixtures name tools by the same `--tool` words (feature 449 T129, whose door's tests
-        // record scratch tools `a` to `h`)
+        // record scratch tools `a` to `h`), in a `tests.rs` or a file of a `tests/` directory (489 T99: check-3196 read a log quoted
+        // in `lane_base/src/attribute/tests/located.rs` as a run recorded)
         files.extend(rust.into_iter().filter(|p| {
-            p.extension().is_some_and(|x| x == "rs")
-                && !p
-                    .file_name()
-                    .is_some_and(|n| n.to_string_lossy().ends_with("tests.rs"))
+            let rel = p.strip_prefix(root).unwrap_or(p).to_string_lossy();
+            rel.ends_with(".rs") && !rel.ends_with("tests.rs") && !rel.contains("/tests/")
         }));
     }
     files.push(root.join("Makefile"));

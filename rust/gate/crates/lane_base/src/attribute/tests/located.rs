@@ -43,3 +43,39 @@ fn a_failing_line_no_change_holds_leaves_the_row_read_by_every_path_it_names() {
     );
     assert!(matches!(attribute(&read, &changes), Verdict::Placed(p) if p.len() == 1));
 }
+
+// check-3179's hooks-changed red as `l7r-lane/attempts/check-3179.log` holds it (2026-12-18): a check of `make hooks-test` that is
+// no guard's suite, its finding naming the file it found wrong and citing another (489 T99).
+const CHECK_3179: &str = "== make check-tier hooks-changed ==\ncheck-tool-signals: scripts/gates/last-run.sh: records none of its runs. Record its exit with `l7r-gate.sh log usage --tool last-run` (a check), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in scripts/tool-registry.json\nrust-tooling: every Python-only check has its row in docs/guidance/engine/rust-tooling.md\n\n\u{1b}[1mhooks-test FAILED: check-tool-signals\u{1b}[0m\n\nmake: *** [Makefile:367: hooks-test] Error 1\n";
+
+#[test]
+fn a_shell_check_s_finding_places_the_red_on_the_change_holding_the_file_it_opens_with() {
+    let read = reds(&[], SPAN, &at("/lane"), CHECK_3179);
+    let changes = [
+        change(&["docs/guidance/engine/rust-tooling.md"], &["489:T1"]),
+        change(&["scripts/gates/last-run.sh"], &["489:T86"]),
+        change(&["scripts/tool-registry.json"], &["489:T2"]),
+    ];
+    let units = vec!["scripts/gates/last-run.sh named by check-tool-signals".to_owned()];
+    assert_eq!(
+        attribute(&read, &changes),
+        Verdict::Placed(vec![(1, units)])
+    );
+    // a file no change holds places nothing
+    assert_eq!(attribute(&read, &changes[..1]), Verdict::Unplaced);
+}
+
+// A finding opening with words names its change by every path it holds; a check that passed names none.
+#[test]
+fn a_shell_check_s_finding_opening_with_no_path_is_read_by_the_paths_it_names() {
+    let said = "check-a: no row for ./scripts/x.sh, which tests/y.sh:12 runs\ncheck-b: scripts/z.sh: fine\nhooks-test FAILED: check-a guard-messages\n";
+    let read = reds(&[], SPAN, &at("/lane"), said);
+    let units: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
+    assert_eq!(
+        units,
+        [
+            "scripts/x.sh named by check-a",
+            "tests/y.sh named by check-a"
+        ]
+    );
+}

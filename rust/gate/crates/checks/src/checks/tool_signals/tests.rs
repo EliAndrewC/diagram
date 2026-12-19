@@ -137,6 +137,13 @@ fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
         "// usage_log\nconst USAGE_LOG_TOOL: &str = \"fixture\";\n",
     );
     assert_eq!(ask(&r).code, 0);
+    // 489 T99: nor does a file of its `tests/` directory, as check-3196 read `attribute/tests/located.rs`
+    put(
+        &r,
+        "rust/gate/src/x/tests/located.rs",
+        "const SAID: &str = \"`l7r-gate.sh log usage --tool quoted`\";\n",
+    );
+    assert_eq!(ask(&r).code, 0);
 }
 
 #[test]

@@ -151,57 +151,44 @@ amendment first.
 
 <!-- plan-archive: T98 to T99 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
 
-### T99 (why: a green snapshot was thrown away, and a red no change was named for told no one, on 2026-12-18)
 
-- **Approach**: the correctness tier moves `develop` to what it ran green, and says at once what it cannot place.
-  - **The step that refused, proved**: `fast_track::under_staging`, whose reason `promote` dropped. Observed 2026-12-18, method: the 20
-    `stop` lines of `l7r-lane/lane.jsonl` reading `moved by another writer ... while snapshot ... ran`, replayed through `promote` in a
-    scratch clone. In all 20 `staging` already held both the green commit and develop's filings. Their merge and `staging` then have two
-    merge bases, whose own merge git hands the rules as the base, conflict markers and all (check-3178: `index.json (stage 1 is not
-    JSON)`).
-  - **The rule**: while `staging` holds both sides, its own tree stands, as a filing's does since 477 T221. The same replay then promotes
-    20 of 20.
-  - **Where it truly cannot merge** (`snapshot/kept.rs`): the runner goes on, the green is written down (`kept`), the conflicting path
-    is owed on one line, and the promotion is tried again on the same run once `develop` moves.
-  - **The file a shell check names** (`attribute/findings.rs`): a red check of `make hooks-test` that is no guard's suite names the file
-    its finding opens with, else each path in it; a file no change holds is dropped, as for a failing test's message (468 T48).
-  - **The wake** (`red/unnamed.rs`): a red naming no change is owed on one line before its bisection starts.
-  - **Red on the old code**: 6 of 6 new tests failed - 1 in `land`, 5 in `lane` with the flow case; 2 more pin branches the fix adds.
+### T99 repair r634 (tests that did not fit the tree they landed on, and a check that read a quoted log as a run)
 
+- **Approach**: check-3196 was red twice on `rust/gate/crates/lane_base/src/attribute/tests/located.rs`, a test file of T99's. T99's
+  behavior is unchanged: its section is archived, and its code stands as it was handed in.
+  - **The build**. 491 T12 (bd6d83174b) gave `attribute::reds` a `Place` in place of a path, and T99's new `located` tests still handed it a
+    path. They now use the module's own `at("/lane")`, as every other test there does.
+  - **The tool-signals check**. T99's test quotes check-3179's log, whose words `log usage --tool last-run` the check
+    (`rust/gate/crates/checks/src/checks/tool_signals.rs`) read as a run recorded. The check already reads no test module, but knew one
+    only by a file name ending `tests.rs`. It now also passes over a file in a `tests/` directory, its path read from the root.
+  - Weighed and not taken: `last-run` added to `scripts/tool-registry.json`, since nothing records a run by that name
+    (`scripts/gates/last-run.sh` says so in its `TOOL_RECORD` line); and the quoted log cut, since it is the real one.
+- Red-first, 2026-12-18: `checks::tool_signals::tests` 4 passed and 1 failed on the old check. The `located` tests did not
+  compile (E0308 at each call, `attempts/check-3196.log`).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
-| the promotion and the attribution | n/a: tooling, no map drawn | n/a | none | n/a |
+| the check's test files | n/a: tooling, no map drawn | n/a | none | n/a |
 
-### T99 Approach (checklist part A)
+### T99 Approach (r634, checklist part A)
 
-1. **The goal, in the world.** Work that passed its checks reaches `develop`, and a red is known to the session as it happens.
-2. **The constraints.** T99's task line: settle the refusing step; keep the green and say what conflicts; read the named file; wake at once.
-3. **Where each comes from.** G: the task line. O: `lane.jsonl` and `attempts/check-3179.log`.
-4. **Do they describe the world here?** One figure does not: between 22:27:51Z and 22:42:53Z the tier was not idle, it ran check-3179's
-   first prefix for 15.0 minutes with no line said, measured 2026-12-18 (the `attribute` and `run` lines of `lane.jsonl`). So the wake is at the bisection's start; the bisection still runs.
-5. **The order.** None asked.
-6. **The exits.** Green: the tests below and `make builder-checks` over the crates changed. Red: what failed recorded and the task set
-   down, a claim that it cannot be done ruled through `make arbiter-ask`.
+1. **The goal, in the world.** T99's fix reaches `develop`, and a test that quotes a log is not taken for a tool.
+2. **The constraints.** `reds` takes a `Place`; a tool that records its runs in real code is still refused where unregistered.
+3. **Where each comes from.** O: `attempts/check-3196.log`, its reds.
+4. **Do they describe the world here?** Yes: both reds read in the log and at the lines it names.
+5. **The order.** The lane's repair, first.
+6. **The exits.** Green: the tests below and `make builder-checks` over both crates. Red: what failed recorded and the task set down, a
+   claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** `a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_staging_s_tree_kept`,
-   `a_shell_check_s_finding_places_the_red_on_the_change_holding_the_file_it_opens_with`,
-   `a_red_naming_no_change_is_owed_at_once_before_its_bisection_runs`,
-   `a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_later`, and the flow test's
-   `a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_staging_further_on`.
+9. **Done, measured.** `a_run_recorded_through_the_gates_command_counts_and_names_its_tool` with its new case, the `located` tests,
+   and the tool-signals check clean on this tree.
 10. **Before moving a constant.** None moved.
 11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The old code failed each new test of the behavior, and refused every real promotion replayed.
-
-**Limits accepted**
-- The promoted tree is the green commit with spec-only filings, which no check ran together; that is 468 T192's rule, unchanged.
-- A red snapshot of one change writes no at-once line: it runs no prefix, and its ejection is owed at once.
-- A bisection's green prefix that cannot merge is written down, not owed: the snapshot's own lines follow it.
-- `guard-messages` findings and guard suites are not read by the new reader, each having its own unit.
+12. **Before any fix.** The old check failed the new case; the old tests did not compile.
 
 **Found and left?** none
 
 **Performance work?** No.
 
-**Decided by a measurement?** No: each is a wrong outcome mended. The replay above shows the cause and the cure.
+**Decided by a measurement?** No.
