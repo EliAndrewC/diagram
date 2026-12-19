@@ -285,3 +285,46 @@ fn a_list_the_merge_cannot_settle_stops_saying_why() {
     let stop = merge_ident_json([&base, &base, &base], &|_| Err("a stop".to_owned()));
     assert_eq!(stop, Err("a stop".to_owned()));
 }
+
+// A guard's suite is a test file outside every crate's `src/`: its cases fold into it, and no directory of suites is named.
+#[test]
+fn the_fold_names_a_guard_s_suite_and_never_the_suites_directory() {
+    let root = repo("pf-fold-suite");
+    for guard in ["x", "y"] {
+        put(
+            &root,
+            &format!("rust/guard/src/guards/{guard}_hooks.rs"),
+            &format!("fn f() {{}}\n{}", cite("//", ID)),
+        );
+        put(
+            &root,
+            &format!("tests/hooks/test-{guard}-hooks.sh"),
+            "#!/usr/bin/env bash\necho \"1. WHAT PASSES\"\ncheck \"a read\" ok \"$(e)\"\ncheck \"a list\" ok \"$(e)\"\n",
+        );
+    }
+    listed(&root, &[], &[]);
+    let at = format!("{DIR}/{ID}/ident.json");
+    let read = || -> serde_json::Value {
+        serde_json::from_str(&std::fs::read_to_string(root.join(&at)).unwrap()).unwrap()
+    };
+    let mut v = read();
+    v["untested_by_design"] = serde_json::json!([
+        {"tests": "tests/hooks/test-x-hooks.sh::a read", "why": "plumbing"},
+        {"tests": "tests/hooks/test-x-hooks.sh::a list", "why": "plumbing"},
+        {"tests": "tests/hooks/test-y-hooks.sh", "why": "plumbing"},
+    ]);
+    put(
+        &root,
+        &at,
+        &(serde_json::to_string_pretty(&v).unwrap() + "\n"),
+    );
+    let out = run(&root, &["--fold-untested", ID]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert_eq!(
+        read()["untested_by_design"],
+        serde_json::json!([
+            {"tests": "tests/hooks/test-x-hooks.sh", "why": "plumbing"},
+            {"tests": "tests/hooks/test-y-hooks.sh", "why": "plumbing"},
+        ])
+    );
+}

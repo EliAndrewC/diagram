@@ -12,6 +12,7 @@ use super::pool::comes_to;
 use super::slot::{quick, quiet};
 use super::{calls, dispatch, Reads, World};
 use crate::checks::scratch;
+use crate::rustc::kept::alone::DIR;
 use crate::rustc::slot::{take, Slots};
 use crate::rustc::{Kept, Told};
 
@@ -167,4 +168,21 @@ fn a_lane_build_starts_on_a_token_no_long_build_takes() {
     let rest: Vec<_> = std::iter::from_fn(|| wide.take_free()).collect();
     assert_eq!(rest.len(), 3);
     assert!(small.take_first(None).0.is_some());
+}
+
+// A build that passes with its keys' directory dropped under it (a healed link's, `stale.rs`) keeps none, its dependencies' either.
+#[test]
+fn a_passing_build_whose_keys_were_dropped_under_it_keeps_none() {
+    let (root, a, _) = siblings();
+    let dir = scratch("units-dropped");
+    let world = lane_world(&root, "exit 0", &dir);
+    let keys = world.target.join(DIR);
+    let done = told(&world, &a).keeping("new", || {
+        assert!(keys.join("rust_a-test.new").is_file());
+        std::fs::remove_dir_all(&keys).unwrap();
+        ("built", true)
+    });
+    assert_eq!(done, "built");
+    assert!(!keys.exists());
+    assert!(!told(&world, &a).alone());
 }
