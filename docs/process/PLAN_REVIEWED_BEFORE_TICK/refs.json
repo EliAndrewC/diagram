@@ -415,6 +415,8 @@
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
     "specs/496-retire-spec-kit/inventory/f-spec-kit-files.md",
+    "specs/496-retire-spec-kit/inventory/list/dropped.md",
+    "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md",
     "tests/hooks/cited-idents.sh"
   ],
   "names": [
@@ -1583,6 +1585,14 @@
     {
       "file": "specs/496-retire-spec-kit/inventory/f-spec-kit-files.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "specs/496-retire-spec-kit/inventory/list/dropped.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     }
   ]
 }

@@ -11,9 +11,9 @@ not ruled: it is carried nowhere (spec FR-004). Nothing is deleted or moved by t
 - [opening-and-governance.md](d-defects-and-fidelity/opening-and-governance.md): the opening, rows OP-01 and OP-02, and Governance,
   rows GV-01 to GV-09
 - [regressions-and-defects.md](d-defects-and-fidelity/regressions-and-defects.md): Principle XIII, rows XIII-01 to XIII-20, and
-  Principle XIV, rows XIV-01 to XIV-08
+  Principle XIV, rows XIV-01 to XIV-09
 - [persistence-and-fidelity.md](d-defects-and-fidelity/persistence-and-fidelity.md): Principle XV, rows XV-01 to XV-07, and
-  Principle XVI, rows XVI-01 to XVI-13
+  Principle XVI, rows XVI-01 to XVI-15
 
 ## How a rule was ruled
 
@@ -28,9 +28,9 @@ not on a reading of every process decision. A check a switch has turned down is 
 |---|---|---|---|---|
 | the opening | 2 | 0 | 0 | 2 |
 | Principle XIII | 23 | 4 | 18 | 1 |
-| Principle XIV | 9 | 1 | 8 | 0 |
+| Principle XIV | 10 | 1 | 9 | 0 |
 | Principle XV | 9 | 2 | 6 | 1 |
-| Principle XVI | 16 | 6 | 10 | 0 |
+| Principle XVI | 18 | 8 | 10 | 0 |
 | Governance | 11 | 2 | 2 | 7 |
 
 Dropped on judgment, the text marking none of them RETIRED: OP-01, OP-02, XIII-19, XV-07, GV-01, GV-02a, GV-03, GV-04, GV-05, GV-06

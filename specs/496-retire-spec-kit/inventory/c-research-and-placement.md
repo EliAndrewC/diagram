@@ -29,10 +29,10 @@ a reading of every process decision. Two things of this unit's own:
 | section | rows | enforced | wanted | dropped |
 |---|---|---|---|---|
 | Principle XII, to line 1750 | 34 | 3 | 29 | 2 |
-| Principle XII, from line 1752 | 33 | 17 | 13 | 3 |
+| Principle XII, from line 1752 | 36 | 17 | 15 | 4 |
 | Principle XIX | 10 | 1 | 8 | 1 |
 
-Dropped on judgment, not on a RETIRED mark: XII-09d, XII-14a, XII-15b, XII-15g, XII-19b and XIX-07a. These are for T08 to rule on.
+Dropped on judgment, not on a RETIRED mark: XII-09d, XII-14a, XII-15b, XII-15g, XII-16c, XII-19b and XIX-07a. These are for T08 to rule on.
 
 ## For T10
 
@@ -56,7 +56,7 @@ Dropped on judgment, not on a RETIRED mark: XII-09d, XII-14a, XII-15b, XII-15g, 
 | 1669-1671 | the record-the-why rules of the root `CLAUDE.md`, named and not stated here; the doctrine holds them |
 | 1685-1691, 1723-1726, 1733-1736 | examples, and why the record is kept now |
 | 1748-1750 | why the principle binds |
-| 1755-1758, 1771-1773 | whom a source is named for, the reason for XII-15a and XII-16a |
+| 1755-1758, 1772-1773 | whom a source is named for, the reason for XII-15a and XII-16a |
 | 1775-1777 | the 228 sources linked on 2026-08-28, and the test that went |
 | 1787 | a stray `\g<0>`, left by an edit |
 | 1814-1818 | why a source is read, and the ruling of 2026-08-27 that XII-18a superseded |

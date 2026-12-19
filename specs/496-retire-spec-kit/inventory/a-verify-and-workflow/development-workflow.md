@@ -46,6 +46,9 @@ clauses holding none: [the unit's head file](../a-verify-and-workflow.md).
 | DW-34 | 2532 | a task that adds a check, a rule or a record carries these steps in its own text | dropped | only `tasks-template.md` does it, which nothing of ours reads (plan D2). The steps themselves stay (DW-30 to DW-33) |
 | DW-35 | 2536-2540 | the calling agent verifies delegated work before reporting success | wanted | Home: VI-11's; the same rule |
 | DW-36 | 2542-2547 | memory entries follow the harness's rules and agree with the constitution | dropped | the harness's own prompt governs memory, and the constitution it must agree with goes; no document of ours was found that needs it |
+| DW-37 | 2403-2408 | a review starts once the map is handed back, or beside a long gate, never beside `make quick`; what it finds becomes a follow-up task | wanted | Home: `docs/process/reviews/part-1.md`, "A review runs in the BACKGROUND, after the map is handed back"; stands there. `REVIEW_ON_GREEN_GATE` refuses a review check's dispatch with no green gate behind what it reads; nothing found holds the rest. Added by T07 |
+| DW-38 | 2537 | subagents are used for parallel generation and for work that needs a large context | dropped | replaced by what is done now: `COORDINATOR_ONLY_ORCHESTRATES`, under which "agents and builders do the work", whatever its size. Added by T07 |
+| DW-39 | 2374 | `make done FULL=1` also audits the bypass log | enforced | the Makefile's `done`, which at `FULL` runs `bypass-audit` and stops where it fails. Added by T07 |
 
 ## The words these rows quote
 

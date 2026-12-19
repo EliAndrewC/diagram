@@ -7,8 +7,8 @@ lines 873-1112 and 2328-2547. Line numbers below are that file's. Nothing is del
 
 ## Parts
 
-- [principle-vi.md](a-verify-and-workflow/principle-vi.md): Principle VI, "Verify Before Reporting Done", rows VI-01 to VI-28
-- [development-workflow.md](a-verify-and-workflow/development-workflow.md): the Development Workflow, rows DW-01 to DW-36
+- [principle-vi.md](a-verify-and-workflow/principle-vi.md): Principle VI, "Verify Before Reporting Done", rows VI-01 to VI-29
+- [development-workflow.md](a-verify-and-workflow/development-workflow.md): the Development Workflow, rows DW-01 to DW-39
 
 ## How a rule was ruled
 
@@ -28,8 +28,8 @@ lines 873-1112 and 2328-2547. Line numbers below are that file's. Nothing is del
 
 | section | rows | enforced | wanted | dropped |
 |---|---|---|---|---|
-| Principle VI | 31 | 12 | 15 | 4 |
-| Development Workflow | 41 | 9 | 18 | 14 |
+| Principle VI | 33 | 12 | 17 | 4 |
+| Development Workflow | 44 | 10 | 19 | 15 |
 
 ## Settled with another unit
 

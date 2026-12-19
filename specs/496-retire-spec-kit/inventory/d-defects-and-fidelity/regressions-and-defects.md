@@ -47,6 +47,7 @@ Load this file when: you need the ruling on a rule of either principle. How a ru
 | XIV-06b | 2011-2013 | a defect a plan section leaves says why, and the open task it is filed as | enforced | `PLAN_LINTED_BEFORE_REVIEW`, its deferral form: refused is an item that defers a defect "without why it is not fixed here, the task it is filed as and the open task it lands before" |
 | XIV-07 | 2035-2041 | a finding outside the delta, from a reviewer, a diagnostic or a number that proved wrong, is still the session's to fix | wanted | Home: `docs/process/reviews/part-2.md`, "A finding OUTSIDE the delta is still yours to fix"; stands there, and in part-2 |
 | XIV-08 | 2041-2042 | a comment describing code that no longer exists is corrected as words | wanted | Home: part-2; stands there |
+| XIV-09 | 1989-1990 | bugs are fixed before new code is written (GM 2026-08-17) | wanted | Home: part-2, "FIX DEFECTS WHERE YOU FIND THEM - bugs before new code"; stands there in the heading alone. His words are XIV-01's. XIII-08 is its case for a port. Added by T07 |
 
 ## The words these rows quote
 

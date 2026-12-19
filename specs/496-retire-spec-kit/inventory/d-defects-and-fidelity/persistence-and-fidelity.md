@@ -41,6 +41,8 @@ Load this file when: you need the ruling on a rule of either principle. How a ru
 | XVI-11 | 2153-2157 | "This spec does more than was asked" is a finding like any other: revised and reviewed again, no stop of its own (GM 2026-08-24) | wanted | Home: part-1, which lacks it |
 | XVI-12 | 2178-2180 | the session goes on working while a review runs | wanted | Home: `docs/process/spec-kit-and-reviews/part-3.md`, which says it of the plan review ("Building may begin before the PLAN review returns"). For a spec's, work the review does not judge: XVI-04b keeps its implementation after the verdict |
 | XVI-13 | 2180-2181 | the GM is not asked to choose among options | wanted | Home: part-1; the same rule as XV-02a, and shares its home |
+| XVI-14 | 1962-1963, 2126 | a round arbiter's ruling reaches the GM only as a `for_gm` question that `escalation-check` keeps | enforced | `GM_REVIEW_AFTER_LANDING`: "a ruling's prose handing him a decision without `for_gm` is refused"; `rust/gate/crates/arbiter/src/arbiter.rs`. It stands in Principle XIII too. Added by T07 |
+| XVI-15 | 2107 | the agent that rules on an exception or a spec runs on Opus | enforced | `TIERS` in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`, which pins `spec-fidelity` and `spec-fidelity-verify` to `opus`. The pin names no version (the text says Opus 5). Added by T07 |
 
 ## The words these rows quote
 

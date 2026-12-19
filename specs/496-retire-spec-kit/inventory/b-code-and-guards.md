@@ -27,7 +27,7 @@ process decision. Two things it did not meet:
 
 | section | rows | enforced | wanted | dropped |
 |---|---|---|---|---|
-| Principle X | 41 | 11 | 25 | 5 |
+| Principle X | 45 | 13 | 27 | 5 |
 | Principle XVIII | 10 | 3 | 7 | 0 |
 | Technical Standards | 14 | 2 | 8 | 4 |
 
