@@ -61,7 +61,7 @@
 
 - **Weighed**: an escaped push ending the gate at once, against the gate running on with only its refusal skipped.
 - **Rejected**: ending at once: the reviews the push set aside were then never recorded, and were lost once it landed.
-- **Taken**: the refusal alone is skipped (449 T232's plan section; the gate's comment).
+- **Taken**: the refusal alone is skipped, as `escape_skips_refusal` (449 T232's plan section; the gate's comment).
 - **Reopens**: an escaped push that leaves an owed review unrecorded.
 
 ## Which folder is new to the pool (2026-11-19, 449 T233)

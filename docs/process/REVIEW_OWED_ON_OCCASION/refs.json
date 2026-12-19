@@ -227,6 +227,10 @@
     },
     {
       "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
@@ -310,7 +314,9 @@
     "specs/481-guard-process-idents/archive/tasks-done/020-T07a-T22.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
+    "specs/495-task-procedures-by-kind-3/plan-done.md",
     "specs/495-task-procedures-by-kind-3/queue.txt",
+    "specs/495-task-procedures-by-kind-3/tasks-done.md",
     "specs/495-task-procedures-by-kind-3/tasks.md",
     "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/development-workflow.md",
     "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/principle-vi.md",
@@ -746,6 +752,10 @@
     },
     {
       "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
       "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
@@ -771,6 +781,10 @@
     {
       "file": "scripts/gates/review-tree.sh",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "specs/495-task-procedures-by-kind-3/plan-done.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
       "file": "specs/495-task-procedures-by-kind-3/tasks.md",

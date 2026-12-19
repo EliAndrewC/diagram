@@ -107,6 +107,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T28 (T23's format review, 2026-12-19: the push escape's behavior stood under no named rule)": {
+   "sha256": "ad2d06fad18715167e1d61c475c34cb1960b3572d9a314efd594aac076db9c28",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "6488d96d5267476e1e062645ea97623a1f137b51011419117a006d28fa3adca6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -429,6 +441,40 @@
      "summary": "The green exit is that every selected test of reviews, checks and plan passes, rather than the whole builder-checks target green",
      "class": "within",
      "why": "The line asks only red-first cases; the remaining red is named as staging's merge, outside this task's files, with its repair handed in by 494 T58."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T28 (T23's format review, 2026-12-19: the push escape's behavior stood under no named rule)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-D1",
+     "summary": "Name the push escape's behavior escape_skips_refusal in the card, why.md, history.md and a PROCESS comment at the REVIEW_GATE_OK branch, and regenerate refs.json",
+     "class": "within",
+     "why": "It is the task line's one finding (behavior_named at why.md), fixed whole; the citation outside the directory is the part verdict-apply could not apply."
+    },
+    {
+     "id": "T28-D2",
+     "summary": "No new history entry: the name covers the behavior already weighed there (449 T232), whose Taken bullet gains the name",
+     "class": "within",
+     "why": "The finding asks for a name on an existing behavior; nothing new is decided, and history.md is still updated."
+    },
+    {
+     "id": "T28-D3",
+     "summary": "No behavior or message changes and no red-first; the escape's cases, review-discharge and spec-half reach stay as they stood",
+     "class": "within",
+     "why": "The task is documents and one comment; nothing asked for a change of behavior, so nothing asked is left out."
+    },
+    {
+     "id": "T28-D4",
+     "summary": "Runs after T23's first fix round and before T23's close-out runs the format review again; one landing",
+     "class": "within",
+     "why": "An order that lets T23's next format run test the fix; it defers or drops nothing in the task line."
     }
    ]
   }

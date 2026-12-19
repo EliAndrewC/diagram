@@ -47,10 +47,10 @@ when the thing judged is new or changed, so that is when it is asked.
   subagent's end is another event, `SubagentStop`, which this guard does not take, so a builder subagent that ends with a refused
   dispatch unanswered is not held; why it stops there is unexplained. It reads back to the last turn that ended, since a message
   typed while a turn runs does not end it.
-- **The escape** is for a push that is truly exempt, such as a spec superseded before it was built or, of the map reviews, a
-  change another task declared. A review a ruling let go takes `make review-discharge` instead. It opens the whole gate, the
-  spec half too (`SPEC_REVIEWED_BEFORE_BUILD`), and skips the refusal alone: what the gate records is still recorded. Its floor is
-  `GUARD_ESCAPE_STATES_REASON`'s.
+- **`escape_skips_refusal`: the exemption is from being stopped, not from being counted**, as a later push owes from what this
+  one set aside. The escape is for a spec superseded before it was built or, of the map reviews, a change another
+  task declared; a review a ruling let go takes `make review-discharge` instead. It opens the whole gate, the spec half too
+  (`SPEC_REVIEWED_BEFORE_BUILD`). Its floor is `GUARD_ESCAPE_STATES_REASON`'s.
 
 When a review may be dispatched is other decisions': on a green gate (`REVIEW_ON_GREEN_GATE`), one to an agent
 (`REVIEW_ONE_UNIT_PER_DISPATCH`), a `glyph-check` on the hour (`GLYPH_CHECK_HOURLY`), within its rounds

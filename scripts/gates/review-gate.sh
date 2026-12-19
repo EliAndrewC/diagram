@@ -38,6 +38,7 @@ RG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # GUARD_EDIT_OK: feature 170 - this escape already RECORDED; now it must also say something. An
 # environment variable's VALUE is its reason, and `REVIEW_GATE_OK=1` explains nothing to the person
 # auditing later, which is the whole point (GM 2026-08-30).
+# PROCESS: REVIEW_OWED_ON_OCCASION.escape_skips_refusal
 if [ -n "${REVIEW_GATE_OK:-}" ]; then
   if ! "$RG_HERE/l7r-gate.sh" escape reason-ok <<<"$REVIEW_GATE_OK" >/dev/null; then
     guard_log review-gate blocked "$REVIEW_GATE_OK" REVIEW_GATE_OK-no-reason

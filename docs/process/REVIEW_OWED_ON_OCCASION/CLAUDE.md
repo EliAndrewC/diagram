@@ -19,7 +19,8 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 - `ruling_discharges`: a `glyph-check` the round arbiter's accept names is owed no more after `make review-discharge
   RULING=<trigger> UNITS="<unit> ..."`, until its marks change.
 
-**Escape** from the push's refusals: `REVIEW_GATE_OK="<reason>"`, two words and eight characters or more, logged.
+- `escape_skips_refusal`: `REVIEW_GATE_OK="<reason>"`, two words and eight characters or more, logged, passes each refusal above;
+  what the gate records is still recorded.
 
 **Refused at a turn's end** by `rust/guard/src/guards/pair_hooks/dropped.rs`:
 
