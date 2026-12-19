@@ -8,6 +8,7 @@ use super::*;
 
 // RED FIRST (451 T164): a Mode A binary older than its sources left every compound not current, and the problem said only "not current"
 // - the 449 T289 bundle's genkan units dropped with no word of the engine or of them. Now the line names the engine and the units.
+// States `REVIEW_OWED_ON_OCCASION.drawn_first`.
 #[test]
 fn a_stale_engine_is_named_with_the_units_it_hides() {
     let r = repo("hidden-stale");
@@ -34,6 +35,7 @@ fn a_stale_engine_is_named_with_the_units_it_hides() {
 }
 
 // A hamlet not current whose record keeps no census shows no units, and its unclassed ink is no element.
+// States `REVIEW_OWED_ON_OCCASION.drawn_first`.
 #[test]
 fn a_hamlet_with_no_census_hides_what_it_cannot_show() {
     let r = repo("hidden-hamlet");

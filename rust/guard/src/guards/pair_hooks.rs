@@ -1,4 +1,4 @@
-// PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_OWED_ON_OCCASION`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `GLYPH_CHECK_HOURLY`, `PORT_DEFERRED_REVIEWS_RECORDED`
+// PROCESS: `REVIEW_ON_GREEN_GATE`, `REVIEW_ONE_UNIT_PER_DISPATCH`, `GLYPH_CHECK_HOURLY`, `PORT_DEFERRED_REVIEWS_RECORDED`
 //
 // `pair-hooks` (feature 151; ported from `scripts/hooks/pair-hooks.sh`, feature 449 T006): THE GATE AND THE INDEPENDENT REVIEW RUN
 // TOGETHER, OR NEITHER RUNS. A gate invocation runs as typed, its engine key recorded; a review check's dispatch is held to one unit
@@ -207,6 +207,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
 }
 
 // A turn may not END with a refused dispatch never re-sent (feature 375; `dropped.rs`), and it asks no review lookup.
+// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 fn stop(cx: &Ctx) -> Vec<Answer> {
     let Some(why) = dropped::refusal_for(&cx.clone, &cx.event.input) else {
         return Vec::new();

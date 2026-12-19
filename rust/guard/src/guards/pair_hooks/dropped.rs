@@ -210,6 +210,7 @@ pub(crate) fn refusal(left: &[Call], git_dir: &Path) -> String {
 }
 
 // The refusal for a turn's end, or None when every refused dispatch is answered.
+// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 pub(crate) fn refusal_for(root: &Path, payload: &Value) -> Option<String> {
     let transcript = Path::new(field(payload, "transcript_path"));
     if !transcript.is_file() {
@@ -220,6 +221,7 @@ pub(crate) fn refusal_for(root: &Path, payload: &Value) -> Option<String> {
     (!left.is_empty()).then(|| refusal(&left, &gitdir(root)))
 }
 
+// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     if !enough(why) {
         return Reply { stdout: String::new(), stderr: "dispatch-dropped: WHY=\"<reason>\" needs two words and eight characters, so the audit says why\n".to_owned(), code: 2 };

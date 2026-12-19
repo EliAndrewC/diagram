@@ -95,6 +95,7 @@ impl<'t> Sheets<'t> {
 }
 
 // Whether unit `u`'s recorded discharge stands: its ruling an accept in its feature's log, its kind's marks as they were recorded.
+// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 fn stands(root: &Path, sheets: &mut Sheets, u: &Unit) -> Option<String> {
     let rec: Value =
         serde_json::from_str(&std::fs::read_to_string(record_of(root, &u.slug())?).ok()?).ok()?;
@@ -105,6 +106,7 @@ fn stands(root: &Path, sheets: &mut Sheets, u: &Unit) -> Option<String> {
 }
 
 // The glyph units a standing discharge answers, taken out of `units`: each `(slug, ruling)`.
+// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 pub(super) fn take(tree: &Tree, units: &mut Vec<Unit>) -> Vec<Discharged> {
     let mut sheets = Sheets::new(tree);
     let mut taken = Vec::new();
@@ -121,6 +123,7 @@ pub(super) fn take(tree: &Tree, units: &mut Vec<Unit>) -> Vec<Discharged> {
 }
 
 // `l7r-gate reviews discharge`'s command line: every unit judged first, then each recorded - or none, and every refusal listed.
+// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let specs = [Spec::value("--root"), Spec::value("--ruling")];

@@ -9,6 +9,9 @@ omitClaudeMd: true
 
 ## When you are dispatched
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+
 Only on an OCCASION whose answer depends on the WHOLE map (feature 294, GM 2026-10-01: the review runs *"only under certain
 circumstances"*, never because an engine change moved a manifest): a map new to the pool, or a feature's declared
 `new-form:` or `new-tier:`. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`) decides it; the dispatch names the map.

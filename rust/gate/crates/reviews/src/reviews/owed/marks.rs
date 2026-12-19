@@ -177,6 +177,7 @@ fn changed_defs(was: &Marks, now: &Marks) -> Option<BTreeSet<String>> {
 
 // The kinds whose drawn marks differ between the base's sheet `was` and `now` - their own tokens, or a `<defs>` entry they use - or
 // `None` where a token no kind owns differs, so the kinds it redraws cannot be told.
+// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 pub(super) fn differing(was: &Marks, now: &Marks) -> Option<BTreeSet<String>> {
     if was.loose != now.loose {
         return None;
@@ -197,6 +198,7 @@ pub(super) fn differing(was: &Marks, now: &Marks) -> Option<BTreeSet<String>> {
 
 // What `kind`'s marks are, as a discharge binds them (`discharged.rs`): its tokens and every `<defs>` entry they use, hashed; `None`
 // where the sheet draws no mark of it.
+// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 pub(super) fn digest(m: &Marks, kind: &str) -> Option<String> {
     let own = m.kinds.get(kind)?;
     let mut used: BTreeSet<String> = BTreeSet::new();

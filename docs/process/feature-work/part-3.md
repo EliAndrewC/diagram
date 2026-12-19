@@ -117,6 +117,8 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 - Fix defects where you find them (a defect is a wrong outcome, never a difference), in the same work with the same verification.
   The only deferrable fix is a complete overhaul, and deferring one delivers the measurement, the
   mechanism and a sketch. Record a fix that FAILED at the point of change.
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
   pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved

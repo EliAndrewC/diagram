@@ -243,6 +243,7 @@ fn a_review_is_recorded_only_at_its_engine_key() {
 
 // RED FIRST (451 T176): a review at an older engine key still answers for its sheet while the sheet's drawing and notes hash as the
 // review read them - `recorded` and `answered` (the review tree's busy check) as the push's review gate already reads it.
+// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
 #[test]
 fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
     let r = repo("carried");
@@ -321,6 +322,7 @@ fn a_dispatch_names_its_units_else_its_maps() {
     assert_eq!((missing.code, missing.stdout.as_str()), (1, ""));
 }
 
+// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
 #[test]
 fn the_content_key_is_the_sheets_drawing_and_notes() {
     let r = repo("ck");

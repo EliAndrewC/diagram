@@ -260,6 +260,7 @@ fn reset(root: &Path) {
 
 // RED FIRST (449 T237): T234's change - the sluice's span, read only by the helper that frames it, which only the sluice's drawing
 // calls - owed no glyph-check until an Occasions line declared it; it owes the sluice gate's, on the map that draws one.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_change_to_the_sluices_drawing_owes_its_glyph_check_undeclared() {
     let r = world("sluice");
@@ -299,6 +300,7 @@ fn a_change_to_the_sluices_drawing_owes_its_glyph_check_undeclared() {
 
 // T234 WHOLE: the old square deleted from the polder's drawing (its kind named in the lines deleted) with the constant only it read,
 // the frame drawn by a new function the roll calls: the sluice gate alone is owed, not the legend of every map the driver draws.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn t234s_whole_change_owes_the_sluice_gate_alone() {
     let r = world("t234");
@@ -333,6 +335,7 @@ fn t234s_whole_change_owes_the_sluice_gate_alone() {
 }
 
 // A stage's logic, a comment, a type's shape, a test, and a writer method nothing calls redraw no element: nothing owed.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_change_to_stage_logic_or_a_comment_owes_nothing() {
     let r = world("logic");
@@ -382,6 +385,7 @@ fn a_change_to_stage_logic_or_a_comment_owes_nothing() {
 
 // Where the change's elements cannot be told - a kind chosen at run time, or the writer's document - the whole legend of each map the
 // engine draws is owed, each element once, on the first map that draws it; never `-`.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn where_the_elements_cannot_be_told_the_whole_legend_is_owed() {
     let r = world("whole");
@@ -453,6 +457,7 @@ fn where_the_elements_cannot_be_told_the_whole_legend_is_owed() {
 
 // The roll's own lines: a mark drawn there owes the kind it is drawn under, a draw function's call that function's kinds, and a
 // line that does not touch the writer nothing.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_rolls_lines_owe_the_kind_they_are_drawn_under() {
     let r = world("roll");
@@ -475,6 +480,7 @@ fn a_rolls_lines_owe_the_kind_they_are_drawn_under() {
 }
 
 // A drawing function deleted owes what it drew at the base, and one added what it draws; a file added draws too.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_drawing_deleted_or_added_owes_its_kinds() {
     let r = world("added");
@@ -502,6 +508,7 @@ fn a_drawing_deleted_or_added_owes_its_kinds() {
 
 // The Mode A compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the
 // whole legend, and the sheet's call of a mark that mark's kinds.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     let r = world("compound");
@@ -557,6 +564,7 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
 // call to `building` draws a kind chosen at run time - owed the compound's whole legend (57 units on county-magistracy-example); an
 // edit adding a literal `data-kind` to a drawing function owes that kind alone, and the whole legend only where its changed lines name
 // no kind.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
     let r = world("literal");
@@ -618,6 +626,7 @@ fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
 
 // The legend an element is judged on is the map's drawing now, else (not current: the change itself made it stale) its drawing at
 // the base - so the unit stands whether or not the hamlet was redrawn before the ask.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_hamlet_not_current_is_judged_on_its_base_legend() {
     let r = world("stale");
@@ -643,6 +652,7 @@ fn a_hamlet_not_current_is_judged_on_its_base_legend() {
 }
 
 // The declared route keeps working, and a declared line and the detection of the same change are one unit.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_declared_redraw_and_the_detected_one_are_one_unit() {
     let r = world("declared");
@@ -682,6 +692,7 @@ fn the_item_reader_reads_to_the_end_of_what_is_left_open() {
 }
 
 // With no commit there is no base to compare with: nothing is owed from the code.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn with_no_base_nothing_is_owed_from_the_code() {
     let empty = super::super::super::tests::dir("redrawn-unborn");
@@ -694,6 +705,7 @@ fn with_no_base_nothing_is_owed_from_the_code() {
 // ground and does not touch the writer - redraws nothing, so it owes no glyph-check; it was refused nothing either, where the deleted
 // Python's placement code was refused until the feature declared its occasions (T239's seat ring, in `roll_polder`). It is refused
 // undeclared, naming the file; a drawing change beside it still owes its glyph-check; a comment or a test is no change.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() {
     let r = world("placed");
@@ -744,6 +756,7 @@ fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() 
 // redraws (`building`'s kind chosen at run time), each compound's whole legend was owed - 53 units on 449 T351's bundle, 48 of them on
 // marks unchanged or only displaced; it owes each kind whose drawn marks differ between the base's drawing and now's, on the first map
 // where they differ, and the whole legend only where the marks cannot be compared.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
     let r = world("marks");
@@ -797,6 +810,7 @@ fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
 }
 
 // A compound whose drawing the base does not hold (no blob, no mirror copy) has nothing to compare: its whole legend is owed.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_drawing_the_base_does_not_hold_owes_its_whole_legend() {
     let r = world("unheld");

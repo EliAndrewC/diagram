@@ -1,0 +1,6 @@
+A=~/.claude/guard-log/archive    # 2026-11-19 to 2026-12-18, all 30 archives, and the live day; no read failed
+for f in $A/*.tar.gz; do tar -xzOf "$f" | jq -c 'select(.guard=="review-gate")' || echo "FAILED $f" >&2; done
+find $HOME/.claude/guard-log -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -c 'select(.guard=="review-gate")' || echo "FAILED live" >&2
+jq -r '[.event,.rule]|join("/")' fire.jsonl | sort | uniq -c    # fire.jsonl: the output of the two reads above, 75 lines, not kept (it holds whole commands)
+jq -r 'select(.event=="escaped")|.utc+" "+.detail' fire.jsonl    # each escape's reason, read by hand
+git log main --format='%cI %s' | grep -E "^\S+ [0-9]{3} T[0-9]+:" | sed -n '1p;50p'    # 2026-12-18T19:41:21-05:00 to 2026-12-19T02:06:01-05:00

@@ -4,6 +4,8 @@ Part 1 of [reviews.md](../reviews.md), which lists every part; split by its own 
 
 ## WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt -->
 A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM, `specs/294-settlement-review-rethink/request.md`, "2026-10-01 - the scope, after the session's review of the process", and of the glyph
 review, as something run only when a new element is added to the map and not at other times (`specs/294-settlement-review-rethink/request.md`, "2026-10-01 - on the draft spec's open questions") - *"a
 category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
@@ -22,6 +24,9 @@ category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/revi
 `legacy-hand-authored-pool/` is skipped by every occasion (`Folder::exempt` in `rust/gate/crates/reviews/src/reviews/owed.rs`); a Mode A sheet keeps its review wherever it
 lives.
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable -->
 **The declaration.** Every feature that touches drawing or placement code carries an `## Occasions` section in its `tasks.md`,
 one `- <occasion>: <argument>` line each, or `- none: <why>` - whether a change is substantial is the feature's call to
 DECLARE; a delta that touches drawing or placement code is refused at push (`review-gate.sh`) until a declaration answers THAT

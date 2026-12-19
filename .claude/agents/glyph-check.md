@@ -9,6 +9,9 @@ omitClaudeMd: true
 
 ## When you are dispatched
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+
 Only on an OCCASION (feature 294, GM 2026-10-01): *"something that would be run only when a new element is added to the map
 and then not run it other times in order to see that it looks right"*, and also when *"the rules for how a glyph works change
 substantially"* - the GM's example: tanneries moved from inside the city to along the water, the same mark in a setting it has

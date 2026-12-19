@@ -256,6 +256,7 @@ fn bare_unit(unit: &str) -> &str {
 }
 
 // The arbiter's accept or process-fault on a round of review unit `unit` standing for its verdict, or "" (`hm_arbiter.unit_ruled`).
+// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 #[must_use]
 pub fn unit_ruled(d: &Path, unit: &str, content: &str) -> String {
     if content.is_empty() {

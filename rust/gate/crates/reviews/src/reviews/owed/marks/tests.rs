@@ -53,6 +53,7 @@ fn each_token_belongs_to_its_own_kind_or_the_one_it_is_written_inside() {
 }
 
 // A mark renumbered (`data-id`, document order) is the same mark; one moved, resized or recolored is not.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn only_the_kinds_whose_marks_differ_are_named() {
     let base = sheet(DEFS, "1", "2");
@@ -75,6 +76,7 @@ fn only_the_kinds_whose_marks_differ_are_named() {
 }
 
 // A `<defs>` entry changed redraws the kinds that use it, through an entry that uses it too.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_changed_definition_owes_the_kinds_that_use_it() {
     let base = sheet(DEFS, "1", "2");
@@ -86,6 +88,7 @@ fn a_changed_definition_owes_the_kinds_that_use_it() {
 }
 
 // What no kind owns - the document's own tags, an entry with no id - cannot say what it redraws.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_difference_no_kind_owns_cannot_be_told() {
     let base = sheet(DEFS, "1", "2");
@@ -96,6 +99,7 @@ fn a_difference_no_kind_owns_cannot_be_told() {
 
 // A discharge binds a kind's marks and the definitions they use: a mark or a used entry changed moves it, another kind's change
 // does not.
+// States `REVIEW_OWED_ON_OCCASION.ruling_discharges`.
 #[test]
 fn a_kinds_digest_moves_with_its_marks_and_what_they_use() {
     let base = read(&sheet(DEFS, "1", "2"));

@@ -1,0 +1,27 @@
+A map or sheet review is owed only when what it judges is new or changed, and the push refuses while it is owed
+
+**Owed**, as `l7r-gate reviews owed` answers; a map that only moved owes nothing:
+
+- `change_detected`: from the delta, a map new to the pool owes `settlement-review`, a sheet `building-review`, an element new to
+  a map or redrawn by changed engine code `glyph-check`, and one new to a sheet `size-audit` too.
+- `occasion_declared`: what a delta cannot show, the feature declares, a line each under `## Occasions` in its `tasks.md`; a tweak
+  with no feature, as `Occasion: <kind>: <argument>` in its commit message.
+- `hand_drawn_exempt`: a hand-drawn map in `legacy-hand-authored-pool/` owes none; a hand-drawn sheet does.
+
+**Refused at the push** by `scripts/gates/review-gate.sh`:
+
+- `undeclared_refused`: drawing or placement code changed with no line of the started task's. Instead: `- none: T<n> - <why>` or
+  the occasion's line.
+- `line_runnable`: a line owing a review nobody can run. Instead: the form the refusal prints.
+- `drawn_first`: a map whose drawing is not current and cannot be redrawn. Instead: fix the draw, `make map MAP=<map>`.
+- `ships_on_verdict`: an owed review with no PASS or NEEDS-WORK on the sheet as it stands. Instead: `make verify T=<task>`,
+  dispatch it, push again.
+- `ruling_discharges`: a `glyph-check` the round arbiter's accept names is owed no more after `make review-discharge
+  RULING=<trigger> UNITS="<unit> ..."`, until its marks change.
+
+**Escape** from the push's refusals: `REVIEW_GATE_OK="<reason>"`, two words and eight characters or more, logged.
+
+**Refused at a turn's end** by `rust/guard/src/guards/pair_hooks/dropped.rs`:
+
+- `dispatch_answered`: an agent dispatch a guard refused, neither sent again nor dropped. Instead: send it, or `make
+  dispatch-dropped TYPE=<agent type> BUNDLE=<path> WHY="<reason>"`. No escape.

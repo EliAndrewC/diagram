@@ -14,8 +14,8 @@
 #      2026-07-27 three provincial-city maps went out unreviewed and nothing warned.
 #
 # HOW IT DECIDES, and it is deliberately coarse. This checks that the RECORD exists, not that the
-# review was good - a script cannot judge that. A spec must carry a FAITHFUL verdict; a changed pool
-# manifest must have its `.notes.md` touched in the same push. Coarse is the right setting: the
+# review was good - a script cannot judge that. A spec must carry a FAITHFUL verdict; an owed
+# review, its reviewer's verdict record. Coarse is the right setting: the
 # expensive failure here is forgetting entirely, not reviewing badly.
 #
 # ESCAPE: REVIEW_GATE_OK with a reason, because there are real cases - a spec superseded before
@@ -159,6 +159,8 @@ done
 # `## Occasions` whose own task is the started one (`make task-start`; `- none: T238 - <why>`, `- <kind>: <subject> - T238:
 # <why>`, or a trailing `(... T238)`), or a commit `Occasion:` line owing a review someone can run, answers it: any section
 # did before - one whose lines had all landed, another task's or feature's - and passed undeclared placement code.
+# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
+# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 undeclared="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --check-declared 2>/dev/null)"
 if [ -n "$undeclared" ]; then
   printf '\n\033[1mREVIEW GATE: the delta does not declare its occasions.\033[0m\n'
@@ -191,6 +193,7 @@ port=""
 undrawn=""
 mapfile -t delta_paths <<<"$changed"
 if [ -n "$("$RG_HERE/l7r-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" ]; then
+  # PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
   undrawn="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --undrawn 2>/dev/null)"
 fi
 unknown=()   # GUARD_EDIT_OK: feature 449 T232 - the hamlets whose units are not known at rust-only, recorded with the set-aside units
@@ -233,12 +236,16 @@ fi
 # its current drawing, and a map still not current is left as it was (the element may be new to it). And (D9c) a delta whose
 # placement code only commit `Occasion:` lines naming such elements answered is refused here as undeclared: the line owes no unit,
 # so the code would ship unreviewed. The redraw above builds the engine from this tree's sources (`make map`, measured 2026-11-20).
+# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 misdrawn="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --check-drawn 2>/dev/null)"
 if [ -n "$misdrawn" ]; then
   printf '\n\033[1mREVIEW GATE: a declaration names an element its map does not draw.\033[0m\n'
   printf '%s\n' "$misdrawn"
   fail="$fail occasions-drawn"; rules="$rules occasions-undrawn"
 fi
+# PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
+# PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
+# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 owed_units="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing 2>/dev/null || true)"
 # AT RUST-ONLY A HAMLET'S MAP REVIEWS WAIT FOR THE THROW BACK (feature 444 FR-023; the GM 2026-11-07: "You should immediately stop
 # running all of the python map generating code as well"): no hamlet map is rolled through the Python stages while the port switch
@@ -283,6 +290,7 @@ if [ -n "$owed_units" ]; then
   tree_key="$( cd "$ROOT" 2>/dev/null && make -s engine-key REF=worktree 2>/dev/null | tr -d '[:space:]' )"
 fi
 passed=()   # GUARD_EDIT_OK: feature 449 T232 - the units whose review stands, so a deferred one is recorded reviewed on main
+# PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 for unit in $owed_units; do
   # the record is the clone's: the review writes it in the COMMON git dir, which a linked worktree (a pool tree, the lane's) shares (451 T442)
   verdict_rec="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/review-verdicts/$unit.json"

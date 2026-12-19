@@ -170,8 +170,10 @@ GATE=${REVIEW_TREE_GATE:-$WT/scripts/gates/l7r-gate.sh}
 # the bundle's own started task, carried in (451 T166): the shared mark is any builder's last `make task-start` or `make set-down`,
 # and read here it named another feature's task, or none, under 449 T328's two runs (measured 2026-11-23); a gate built before reads
 # the mark as before
+# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 undeclared=$(L7R_VERIFY_STARTED="$F $T" "$GATE" reviews owed --root "$WT" --check-declared)
 [ -z "$undeclared" ] || printf '\n\033[1mOCCASIONS NOT DECLARED\033[0m: %s\n' "$undeclared"
+# PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
 for at in $("$GATE" reviews owed --root "$WT" --undrawn | cut -f2); do
   say "drawing $at (the generation cache does not serve it as it stands)"
   $MAKE --no-print-directory map MAP="$at" >/dev/null || die "make map MAP=$at failed in the review tree - run it there by hand (cd $WT), then make verify again"

@@ -71,6 +71,7 @@ fn last_drawing(d: &Folder) -> BTreeSet<String> {
 }
 
 // The tree's problem lines, each folder whose legend is not known told the units its last drawing shows it hides.
+// PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
 pub(super) fn named(tree: &Tree, before: &Legends) -> Vec<String> {
     let mut problems = tree.problems.clone();
     let pool: BTreeSet<String> = before.0.iter().flat_map(|(_, s)| s.clone()).collect();

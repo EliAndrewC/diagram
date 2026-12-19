@@ -9,6 +9,8 @@ omitClaudeMd: true
 
 ## When you are dispatched
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+
 Only when a feature closes a defect the GM reported by looking at a map (`- gm-fix: <map> - <the complaint>` in its
 `## Occasions`; feature 294). The dispatch names the map and quotes the complaint. Its question is the GM's, not an
 element's, which is why it is its own check (`specs/294-settlement-review-rethink/research.md` R1, rows S17, S7, X1).

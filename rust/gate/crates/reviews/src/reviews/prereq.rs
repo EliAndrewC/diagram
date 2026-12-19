@@ -558,6 +558,7 @@ fn recorded(clone: &Path, names: &[String], key: &str) -> bool {
 // the push's gate has since 374. `now` is asked only of a record that carries a key to compare.
 //
 // A clean change-scoped round (`make review-fixed`, 451 T199) carries it too: the sheet moved only by an edit that round judged.
+// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 pub fn carried(v: &Value, now: impl FnOnce() -> String) -> bool {
     let at = text_of(v, "content_key", "");
     if !matches!(text_of(v, "verdict", "").as_str(), "PASS" | "NEEDS-WORK") || at.is_empty() {
@@ -569,6 +570,7 @@ pub fn carried(v: &Value, now: impl FnOnce() -> String) -> bool {
 
 // Is `unit` answered at `key`: its last verdict a PASS or NEEDS-WORK at that engine key, or [`carried`] to its sheet as it reads now
 // (`reviews prereq answered`, the review tree's busy check, 451 T176)?
+// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 fn answered(clone: &Path, unit: &str, key: &str) -> bool {
     latest_verdict(clone, unit).is_some_and(|v| {
         let judged = matches!(text_of(&v, "verdict", "").as_str(), "PASS" | "NEEDS-WORK");

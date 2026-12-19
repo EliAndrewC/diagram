@@ -1589,6 +1589,7 @@ review-paired-gate:  ## [project] the settlement-review's paired gate - green, r
 ledger-owed:     ## [project] every check pass logged in this repository with no row in the review ledger, each with the row to add (feature 371); WRITE= writes them from each reply, SUBJECT= (a prompt's head) or AGENT= (agent ids) only those passes, the rest left owed (464 T87); COMMIT= commits the rows written alone, another cycle's uncommitted rows left in the tree (467 T42)   [WRITE="<where you recorded what you did>"] [SUBJECT="<the passes' prompt head>"] [AGENT="<id> ..."] [COMMIT="<message>"]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews ledger-owed --ledger "$$(git rev-parse --show-toplevel)/docs/records/review-ledger" $(if $(WRITE),--write "$$WRITE" --by-hand $(if $(CLAUDE_CODE_SESSION_ID),--session "$(CLAUDE_CODE_SESSION_ID)",) $(if $(SUBJECT),--subject "$$SUBJECT",) $(if $(AGENT),--agent "$$AGENT",) $(if $(COMMIT),--commit "$$COMMIT",),)
 
+# PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 dispatch-dropped: ## [project] record that a dispatch a guard refused is no longer wanted, so the turn may end (feature 385 T22)   TYPE=<agent type> BUNDLE=<path> WHY="<reason>"
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" dropped drop --root "$$(git rev-parse --show-toplevel)" --type "$(TYPE)" --bundle "$(BUNDLE)" --why "$$WHY"
 
@@ -1617,6 +1618,7 @@ review-fixed:    ## [project] a sheet edit that fixed ONLY building-review nitpi
 ##  FINDING="<ids>"    the nitpick ids of its last verdict the edit fixed; refused if any is not a nitpick, or an error or questionable one is open
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews prereq fixed --clone "$$(git rev-parse --show-toplevel)" --unit "$(or $(UNIT),$(MAP))" --finding "$$FINDING"
 
+# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 review-discharge: ## [project] the round arbiter's accept recorded as the discharge of owed glyph-checks, each bound to its kind's marks as drawn now: the owed list drops them while those marks stay so (449 T377)   RULING=<trigger> UNITS="<unit> ..."
 ##  RULING=<trigger>   the arbiter's ruling, an `accept` in a specs/*/arbiter.jsonl (e.g. ask:glyph-occasions-emit-449-T351)
 ##  UNITS="<u> ..."    the owed glyph-check units it accepts; all or none are recorded

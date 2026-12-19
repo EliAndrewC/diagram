@@ -9,6 +9,9 @@ omitClaudeMd: true
 
 ## When you are dispatched
 
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
+<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
+
 Only on an OCCASION (feature 294, GM 2026-10-01): a sized kind (`data-kind`) new to a sheet, or a feature's declared
 `new-program:`. `l7r-gate reviews owed` (`rust/gate/crates/reviews/src/reviews/owed.rs`) decides it; the dispatch names the kind (or the program) and the sheet. A size
 once anchored becomes a band in `l7r/diagram/buildings/types.json`, which the registry's `size_bands` check enforces on

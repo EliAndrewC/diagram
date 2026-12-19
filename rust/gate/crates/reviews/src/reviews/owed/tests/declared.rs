@@ -19,6 +19,7 @@ fn swap(root: &Path, path: &str, from: &str, to: &str) {
 // owed nothing and refused nothing, where the deleted Python's placement code (`l7r/**/*.py`, `CODE`) was refused at push until the
 // feature declared its occasions. A stage whose non-test code changed is refused undeclared, naming the file; a comment, a test
 // module, a test file or a file only moved is no change.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     let r = repo("stages");
@@ -91,6 +92,7 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
 // RED FIRST (449 T238): a declaration naming no element (`placement-changed: - on kuwabata`) became a unit `glyph-check--` on no map
 // that nobody could run, refused at push as owed with no verdict; it is refused with its form, owing nothing - with no code touched
 // too - and so is a line naming nothing at all, an unknown occasion, and a line of another kind naming no map or sheet.
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_declaration_naming_no_element_is_refused_with_its_form() {
     let r = repo("no-element");
@@ -139,6 +141,7 @@ fn a_declaration_naming_no_element_is_refused_with_its_form() {
 // RED FIRST (449 T238, found in its scratch gate run): a Mode A sheet's placeholder marks (`data-kind="-"`, the compound's title) read
 // as an element, so a sheet whose base drawing could not be read owed `glyph-check----<sheet>` and `size-audit--`, units nobody can
 // run; a sheet's kinds leave out what is no element, as a hamlet's ink census does.
+// States `REVIEW_OWED_ON_OCCASION.change_detected`.
 #[test]
 fn a_sheets_placeholder_mark_is_no_element() {
     let r = repo("placeholder");
@@ -157,6 +160,7 @@ fn a_sheets_placeholder_mark_is_no_element() {
 // A tweak's `Occasion:` commit line is never refused with its form (449 T238): a commit message cannot be rewritten, so the refusal
 // could not be met. A line naming no element owes no unit and is a problem line; one with nothing after its colon declares nothing,
 // as before (`Occasion: none:` is no declaration), so undeclared code is still refused.
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_tweaks_commit_line_is_never_refused_with_its_form() {
     let r = repo("tweak-form");
@@ -189,6 +193,8 @@ fn a_tweaks_commit_line_is_never_refused_with_its_form() {
 // RED FIRST (449 T238 round 2): a tweak's commit line is never refused with its form, but one that owes nothing anyone can run - an
 // unknown occasion, a line naming no element, a map the pool does not hold - answered the refusal of undeclared placement code all the
 // same, as a section did: it answers nothing, and a later commit can carry a line that does.
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn a_misformed_commit_line_answers_no_undeclared_code() {
     let r = repo("tweak-misformed");
@@ -223,6 +229,7 @@ fn a_misformed_commit_line_answers_no_undeclared_code() {
 // and every line on main, and 449's, naming other tasks, each answered it. The refusal is met only by a declaration that answers THIS
 // delta: a line of an active feature's section naming the task the landing holds (`make task-start`'s mark, a task not ticked at the
 // base), or a commit's `Occasion:` line. The fixture is T236's shape: a stage's code changed, a stage's comment, three sections.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn only_a_line_naming_the_started_task_answers_the_delta() {
     let r = repo("t236");
@@ -335,6 +342,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
 }
 
 // 451 T537: a started task ticked at the base in the archive's parts (the feature split, no tasks-done.md) answers nothing either.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
     let r = repo("t537");
@@ -370,6 +378,7 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
 // a problem line. A map's NAME is checkable with no redraw (the pool walk alone), so it is refused with its form, naming the pool's
 // closest maps, and owes no unit; a tweak's commit line so formed is a problem line, never refused. An element not drawn on a real map
 // is left as it was: it may be new to the map, its drawing stale until the gate redraws it.
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     let r = repo("no-map");
@@ -445,6 +454,7 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
 // its own: a `none:` line's first word, a declaration's tag - the first word after its subject's ` - ` (`- T236: <why>`, the form the
 // refusal prints) - or its trailing parenthetical (`(... T236 ...)`, read across a wrapped line). Each of 449's and 444's lines naming
 // its task, as written there (observed 2026-11-20), still answers its own task.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn a_line_answers_only_for_its_own_task() {
     let r = repo("own-task");
@@ -497,6 +507,7 @@ fn a_line_answers_only_for_its_own_task() {
 // when it asks what is owed - the legend is known, so `--check-drawn` refuses the line with its form, naming the map's closest drawn
 // kinds, and it owes no unit; an element with no map named is refused once every live map's legend is known. A drawing not current
 // leaves it as it was (the element may be new to it); a tweak's commit line so formed is a problem line, never refused.
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     let r = repo("undrawn-element");
@@ -557,6 +568,7 @@ fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
 // hold (`placement-changed: sluice gat on kuwabata`) passed `--check-declared`, answered the delta's placement code, and after D9 owed no
 // unit - so the code shipped unreviewed. At `--check-drawn`, where the drawing is current, such a line answers nothing: the delta's
 // undeclared placement code is refused there (the line itself is still never refused). A map not current is left as it was (D9r).
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_commit_line_naming_an_undrawn_element_answers_nothing_once_drawn() {
     let r = repo("tweak-undrawn");
@@ -597,6 +609,7 @@ fn a_commit_line_naming_an_undrawn_element_answers_nothing_once_drawn() {
 // A drawing made by an engine older than the one the tree builds now is not current (the plan review's D9r): a delta that adds an element
 // and declares it is never refused for the old drawing's legend. The stand-in engine changed, its id moves, the drawing is not current,
 // and the declared new element is left as before - a unit and a problem line - until the redraw by the delta's own engine.
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_drawing_by_an_older_engine_refuses_no_declared_new_element() {
     let r = repo("older-engine");
@@ -626,6 +639,7 @@ fn a_drawing_by_an_older_engine_refuses_no_declared_new_element() {
 // placement-changed: sluice gat - the gap`) is decided at `--check-drawn` as the `tasks.md` side decides one: it answers nothing once every
 // live legend is known and none holds the element, it answers when some legend holds it, and while any live legend is unknown it is left
 // to answer (D9r).
+// States `REVIEW_OWED_ON_OCCASION.line_runnable`.
 #[test]
 fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
     let r = repo("tweak-no-map");
@@ -661,6 +675,7 @@ fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
 // active feature is started" over lines naming T328). Verify carries its bundle in, `L7R_VERIFY_STARTED="<feature> <tasks>"`, read in
 // place of the mark: its feature (a number, a directory or `specs/<dir>`) is active as the pointer's is, and its first task - the one
 // `make task-start` marks and the landing's holding box reads - is the started one. A feature naming no directory leaves the mark's rule.
+// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
 #[test]
 fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     let r = repo("verify-started");

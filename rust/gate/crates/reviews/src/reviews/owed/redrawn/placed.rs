@@ -46,6 +46,7 @@ fn shape(files: &Files, file: &str) -> Vec<(String, Vec<u8>)> {
 
 // The placement code among the delta's files (`touched`: committed, staged, unstaged or untracked): each stage file whose code
 // changed, and each engine drawing file with a change that redraws no element.
+// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 pub(in crate::reviews::owed) fn placed(
     root: &Path,
     base: &str,

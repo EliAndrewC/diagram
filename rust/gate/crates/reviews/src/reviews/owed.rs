@@ -40,6 +40,7 @@ pub fn is_unit_slug(name: &str) -> bool {
     })
 }
 // The declarable occasions and the checks each owes (`new-program` owes two).
+// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 pub(super) const DECLARED: [(&str, &[&str]); 8] = [
     ("glyph-redrawn", &["glyph-check"]),
     ("placement-changed", &["glyph-check"]),
@@ -120,6 +121,8 @@ impl Unit {
 
 // `(ref, description)`: the merge base of HEAD with origin/main; HEAD without origin/main; "" with no commits. At a hand-in, the base
 // it names (`l7r_gate_core::delta_base`, 461 T42): the work applied on it is judged, not every staged batch below it.
+// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
+// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 #[must_use]
 pub fn base_of(root: &Path) -> (String, String) {
     if let Some(base) = l7r_gate_core::delta_base::named(root) {
@@ -185,6 +188,7 @@ impl Folder {
     }
 
     // A hand-drawn Mode B map awaiting conversion owes no review: a legacy folder that is no Mode A sheet.
+    // PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt
     fn exempt(&self) -> bool {
         self.tree == LEGACY && !self.is_sheet()
     }
@@ -438,6 +442,7 @@ pub fn legends(
 // `.svg` would be read as it was last drawn - so an edit not redrawn owed none of the reviews its new elements owe. The review gate
 // redraws each before it asks what is owed. A hand sheet is never listed: its `.svg` is its spec, the legend read from it is the
 // sheet as it is now (`spec_of`), and a redraw changes only its page. A legacy folder is frozen and is never drawn.
+// PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
 pub fn undrawn(
     root: &Path,
     all: &[Folder],
@@ -542,6 +547,7 @@ fn base_legends(root: &Path, at: &mut AtBase, order: Vec<(String, AtBaseOrNow)>)
 
 // The occasions the delta itself shows - maps and sheets new to the pool, and elements new to a map or sheet - with each standing
 // folder's legend at the base, which `hidden.rs` reads the units a stale map hides against.
+// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 fn detected_at(tree: &Tree, base: &str) -> (Vec<Unit>, Legends) {
     let root = tree.root;
     let mut at = AtBase::new(root, base);
@@ -764,6 +770,7 @@ pub fn owed_in(root: &Rooted, landing: bool) -> (String, Vec<Unit>, Vec<String>)
 
 // Drawing or placement code the delta touches (committed, staged, unstaged or untracked), less what it only moved: `CODE`'s paths,
 // and the Rust engines' placement code whose code changed (`redrawn::placed`, 449 T238).
+// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 pub(super) fn touched_code(root: &Path, base: &str) -> Vec<String> {
     let delta = redrawn::delta_paths(root, base);
     let mut names: BTreeSet<String> = delta
@@ -788,6 +795,8 @@ pub fn check_declared(root: &Path) -> Option<String> {
 }
 
 // [`check_declared`] with the bundle `make verify` carries in read in place of the clone's started-task mark (451 T166).
+// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
+// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 #[must_use]
 pub fn check_declared_as(root: &Path, started: Option<&Started>) -> Option<String> {
     let (base, _) = base_of(root);

@@ -823,6 +823,7 @@ fn engine_reach(
 // cannot be compared: the hamlet driver's marks are not read by kind, a drawing not current is known only by its base legend, one with
 // no drawing at the base (its blob, else the mirror's copy, as `base_legends` reads it) has nothing to compare, and a difference no kind
 // owns cannot be told.
+// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 fn compared(
     tree: &Tree,
     base: &str,
@@ -849,6 +850,7 @@ fn compared(
 }
 
 // The glyph-checks the delta's change to an engine's drawing code owes (`before`: each standing folder's legend at the base).
+// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 pub(super) fn units(tree: &Tree, base: &str, before: &Legends) -> Vec<Unit> {
     if base.is_empty() {
         return Vec::new();

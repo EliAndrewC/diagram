@@ -204,6 +204,7 @@ pub fn occasions_section(text: &str) -> Option<Vec<(String, String)>> {
 
 // The `Occasion: <kind>: <argument>` lines of the delta's own commit messages - where a tweak declares - and of the message a
 // hand-in's commit will carry (`l7r_gate_core::pending_message`, 461 T194: its first pass runs before that commit exists).
+// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 fn commit_occasions(root: &Path, base: &str) -> Vec<(String, String)> {
     let log = if base.is_empty() {
         String::new()
@@ -345,6 +346,7 @@ fn closest<'n>(wanted: &str, names: Vec<&'n String>) -> Vec<&'n str> {
 // unit on no map, which nobody can run), the refusal's words, naming the closest kinds drawn: on its named map when that map's legend is
 // known (`Tree::read` knows a legend only from a current drawing, so a map not current is left as it was - the element may be new to it),
 // or, with no map named, when every live map's legend is known (`tree.problems` empty) and none draws it.
+// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 fn undrawn(
     tree: &Tree,
     kind: &str,
@@ -383,6 +385,7 @@ fn undrawn(
 // no element, map, sheet or reason, an unknown occasion, and one naming a map or sheet the pool does not hold - each a line that read
 // as declared and owed no review anyone can run. A tweak's commit line is never refused here: a commit message cannot be rewritten, so
 // the refusal could not be met; its line owes no unit and is a problem line (`declared`).
+// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 fn misformed(sources: &[(String, Option<Lines>)], pool: &mut Pool) -> Vec<String> {
     let known: Vec<&str> = DECLARED.iter().map(|(k, _)| *k).collect();
     let mut out = Vec::new();
@@ -496,6 +499,7 @@ fn declared_units(
 
 // Each active feature's (and the delta's commit messages') declarations not yet on main: `(source, its lines)`, None for a feature
 // with no `## Occasions` section.
+// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 fn sources(
     root: &Path,
     base: &str,
@@ -540,6 +544,7 @@ fn names_task(text: &str, task: &str) -> bool {
 // inside another task's line, answered): a `none:` line's first word (`- none: T239 - <why>`); a declaration's tag, the first word
 // after its subject's ` - ` (`- placement-changed: marsh on kuwabata - T236: <why>`, the form the refusal prints and 449's and 444's
 // lines take, observed 2026-11-20); or its trailing parenthetical holding the task (`... (449 T236)`).
+// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 fn owns_task(kind: &str, arg: &str, task: &str) -> bool {
     let first = |text: &str| {
         text.split_whitespace()
@@ -593,6 +598,7 @@ fn joined_entries(text: &str) -> Lines {
 // names the task all the same). Else why not, and the started task's id where there is one. Before, ANY section answered: one whose
 // every line had landed, another feature's (T236's commit, replayed with its own line taken out, was refused nothing). The bundle
 // `make verify` carries in is read in place of the mark (451 T166): its feature's task alone, every other feature's none.
+// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 fn started_answers(
     root: &Path,
     features: &[String],
@@ -707,6 +713,7 @@ fn answers_drawn(tree: &Tree, kind: &str, arg: &str) -> bool {
 }
 
 // The units the active features (and the delta's commit messages) declare, and the problems.
+// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 #[must_use]
 pub fn declared(tree: &Tree, base: &str) -> Declared {
     let mut shown = Shown {
@@ -771,6 +778,7 @@ pub fn declared(tree: &Tree, base: &str) -> Declared {
 // And (D9c) a delta whose placement code only commit `Occasion:` lines answered, each naming an element its map's current drawing does
 // not hold, is refused as undeclared: such a line owes no unit, so the code would ship unreviewed (before D9 the unit on no map held the
 // landing). The line itself is never refused, a commit message not being rewritable.
+// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 pub fn check_drawn(root: &Path) -> Option<String> {
     let (base, _) = super::base_of(root);
     let tree = Tree::read(root);

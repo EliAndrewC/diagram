@@ -1,0 +1,768 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": ".claude/agents/building-review.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": ".claude/agents/fix-check.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "docs/guidance/maps/buildings/part-2.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": "docs/guidance/maps/buildings/part-9.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused -->"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks/dropped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks/dropped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/building-review.md",
+    ".claude/agents/fix-check.md",
+    ".claude/agents/glyph-check.md",
+    ".claude/agents/settlement-review.md",
+    ".claude/agents/size-audit.md",
+    "Makefile",
+    "docs/guidance/maps/buildings/part-2.md",
+    "docs/guidance/maps/buildings/part-9.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/feature-work/part-2.md",
+    "docs/process/feature-work/part-3.md",
+    "docs/process/iteration-loop.md",
+    "docs/process/reviews/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "rust/gate/crates/arbiter/src/arbiter.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/owed.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/discharged/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/hidden.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+    "rust/guard/src/guards/pair_hooks.rs",
+    "rust/guard/src/guards/pair_hooks/dropped.rs",
+    "rust/guard/src/guards/pair_hooks/dropped/tests.rs",
+    "rust/guard/src/guards/pair_hooks/tests.rs",
+    "scripts/gates/review-gate.sh",
+    "scripts/gates/review-tree.sh",
+    "specs/481-guard-process-idents/archive/tasks-done/020-T07a-T22.md",
+    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
+    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
+    "specs/495-task-procedures-by-kind-3/queue.txt",
+    "specs/495-task-procedures-by-kind-3/tasks.md",
+    "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/development-workflow.md",
+    "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/principle-vi.md",
+    "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/opening-and-governance.md",
+    "specs/496-retire-spec-kit/inventory/e-writing-and-pool/pages-and-pool.md",
+    "specs/496-retire-spec-kit/inventory/list/dropped.md",
+    "specs/496-retire-spec-kit/inventory/list/enforced-a-to-c.md",
+    "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md",
+    "tests/hooks/test-pair-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
+      "name": "rust/guard/src/guards/pair_hooks/dropped.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "385 T22"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T231"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T232"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T233"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T237"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T238"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "449 T289"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "451 T164"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "451 T166"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "451 T176"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "451 T199"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "451 T214"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "461 T42"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "461 T194"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "462 T590"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "495 T23"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/reowed.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/reviewer.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/unowed.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/owed.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/guard/src/guards/pair_hooks/dropped.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/guard/src/guards/pair_hooks/dropped/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/guard/src/guards/pair_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "tests/hooks/test-pair-hooks.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/building-review.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": ".claude/agents/building-review.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": ".claude/agents/fix-check.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": ".claude/agents/size-audit.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "Makefile",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "Makefile",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "docs/guidance/maps/buildings/part-2.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "docs/guidance/maps/buildings/part-9.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "docs/process/feature-work/part-3.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/discharged/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/hidden.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/hidden/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/marks.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/marks/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/redrawn/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.hand_drawn_exempt"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/owed/tests/declared.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/scoped/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks/dropped.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks/dropped/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "rust/guard/src/guards/pair_hooks/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.drawn_first"
+    },
+    {
+      "file": "scripts/gates/review-tree.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "specs/495-task-procedures-by-kind-3/tasks.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    }
+  ]
+}

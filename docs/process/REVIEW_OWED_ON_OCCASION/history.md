@@ -1,18 +1,131 @@
-# REVIEW_OWED_ON_OCCASION: history
+## Every moved map, or a map on its occasion (2026-10-01, 294)
 
-Append-only: one dated entry a change.
+- **Weighed**: a whole review for each map whose file moved, against each check asked only when what it judges is new or changed; from
+  a census of about 260 runs and about 360 findings, about 160 of them geometric and 110 paperwork (294 research.md, R0).
+- **Rejected**: every moved map: the cost grows with the pool and with each engine change (the GM's words in 294 request.md).
+- **Rejected**: a report of what moved: no check needs one, and the GM doubted it would tell him more than the map does (294
+  request.md; plan.md, D4).
+- **Taken**: `change_detected` for what the delta shows and `occasion_declared` for what it cannot (294 plan.md, D1, D3), with
+  silence refused by `undeclared_refused` (D2).
+- **Reopens**: a defect the GM finds by eye on a map that owed nothing.
 
-## 2026-12-07
+## The hand-drawn drawings (2026-10-01, 294)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "a spec is reviewed before implementation (XVI);" (line 52) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `scripts/gates/review-gate.sh`.
+- **Weighed**: a review of every hand-drawn drawing, against one of those that stay hand-drawn (294 plan.md, D18).
+- **Taken**: the sheets alone, `hand_drawn_exempt`, by the GM's ruling on the hand-drawn sheets in 294 request.md.
+- **Reopens**: a hand-drawn map that is to stay hand-drawn.
 
-Extended by feature 481 T07 (spec FR-001 to FR-003; plan D13, D14) beside T06's entry, the label raised from `CONVENTION` to `RULED` for the GM's ruling of 2026-10-01 the new row records. Moved verbatim from `docs/process/guards/02-guard-table.md` at a0ef067578, its relative links rewritten for this directory: the row opening "the gate and the independent settlement-review run TOGETHER,", and its decision paragraph. Cited by `rust/guard/src/guards/pair_hooks.rs`.
+## Where a tweak with no feature declares (2026-10-01, commit af6aac63fd)
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+- **Weighed**: the `## Occasions` section alone, against a line in the commit message as well; a gap a
+  tweak to the torii found.
+- **Taken**: both, in `occasion_declared`. A landed feature's pointer declares nothing.
+- **Reopens**: a commit line that passes a change its feature should have declared.
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 8 of `docs/process/guards/11-old-claude-md.md`; line 9 of `docs/process/guards/11-old-claude-md.md`. How each came here (part-line: why): 11-8: sorted: pair_hooks.rs cites six; the row covers five of them, not PORT_DEFERRED_REVIEWS_RECORDED, and its decide-first rule is CHECKS_DECIDE_THEN_FREEZE, cited by pair_hooks/review.rs; 11-9: sorted: the Stop branch and hm_dropped.py cite no ident; a refused check dispatch sent again or recorded dropped is the owed review held.
+## A feature that lands in parts (2026-10-10 and -12, commits 86720be8f4, f556c0bea5)
 
-| guard | what it does | escape |
-|---|---|---|
-| the pair-hooks guard (`rust/guard/src/guards/pair_hooks.rs`) + `l7r-gate reviews` (`rust/gate/crates/reviews/src/reviews/`, 449 T89) | the review checks a delta owes (its occasions) dispatched on a green gate, one unit per agent, two rounds per unit - past them the round arbiter rules (feature 375); none before the active task's decisions carry a verdict (decide first); a `glyph-check` only when DUE - on the feature's hour, every owed glyph unit together, or at landing (375 amendment 9, the GM 2026-10-12); never asked at a gate's start or a turn's end - the feature's HOURLY CHECKPOINT holds `make tick` until `make step-back`'s round-arbiter ruling is recorded and every owed unit dispatched, no escape (feature 383); SUSPENDED by the GM 2026-10-21 while `docs/settings/step-back.json` reads `off` (`make step-back-off` / `step-back-on REASON=`, feature 405 T43): the hour then comes due for nothing and its units at the landing | `PAIR_OK` (never on a RED paired gate, whose verdict `reviews prereq verdict` records NOT-REVIEWABLE: that dispatch is refused naming `make review-paired-gate UNIT=<unit>` and `make verify T=<task(s)>` (451 T164), escaped only by `GATE_RED_OK`; the 449 arbiter's fix on round:building-review\|building-review--county-magistracy-example@3, after two reviews of 687 s and 558 s were thrown away so on 2026-11-22), `DECIDE_OK`, `ARBITER_OK`, `GLYPH_DUE_OK`, `GATE_RED_OK` |
-| the pair-hooks guard at Stop + `hm_dropped.py` | a turn does not end while an Agent dispatch a guard refused since the last turn end it passed is neither sent again (same agent type, same bundle) nor recorded dropped; each named, with both commands (feature 385 T22, the round arbiter's fix on hour:385-approach-checklist@11: a refused impl-drift was never re-sent and the session idled 5 h) | `make dispatch-dropped TYPE= BUNDLE= WHY=` |
+- **Weighed**: a feature whose every box is ticked on main read as landed for good, against one whose `tasks.md` the delta changes
+  read as still going.
+- **Rejected**: landed for good: feature 328 landed waves 1 to 8, and the push of waves 9 to 97 was refused as undeclared.
+- **Taken**: the delta decides, and a line already on main owes nothing again, in `occasion_declared`.
+- **Reopens**: a batch that owes a review an earlier batch's line already had.
+
+## What makes a verdict lapse (2026-10-12, commits 2df357508c, ade027bbae; 2026-11-23, 451 T176, T199)
+
+- **Weighed**: the key of the whole engine, against the sheet the reviewer read.
+- **Rejected**: the engine's key alone: one value in one generated program lapsed ten verdicts on sheets it never touched (the gate's
+  comment, commit 2df357508c).
+- **Taken**: the sheet's drawing and notes, in `ships_on_verdict`, read alike wherever a verdict is asked for (451 T176); the
+  arbiter's ruling on the same sheet stands for a verdict; and a nitpick fixed owes a round of its edit, not a full one (451 T199).
+- **Reopens**: a verdict carried on a sheet whose change nobody judged.
+
+## A refused dispatch nobody sent again (2026-10-18, 385 T22)
+
+- **Weighed**: where the reading of a turn's refused dispatches begins, the GM's last message or the last turn end (385 plan, D44);
+  from a dispatch refused, left unsent and waited on for about 5 hours (the ruling on hour:385-approach-checklist@11).
+- **Rejected**: the last message: that day's refusals came after a message taken into the running turn, so it would have missed them.
+- **Taken**: the last turn end, in `dispatch_answered`, and a refusal that names its check, since the session had counted three
+  refused where there were four.
+- **Reopens**: a refused dispatch still waited on after a turn ended.
+
+## A drawing that is not current (2026-11-19, 449 T231; 2026-11-28, 462 T590)
+
+- **Weighed**: a line naming the old drawing as a problem, against the push redrawing it.
+- **Rejected**: the line alone: the gate read only owed units, so an edited map could ship without its `glyph-check` (449 T231).
+- **Taken**: the redraw, in `drawn_first`.
+- **Rejected**: the redraw at any engine path: a hand-in of tooling alone drew two maps, 23.6 of its 42 s (462 T590).
+- **Taken**: the redraw only where the delta touches what a drawing is made from (commit 1d31e4e3c1).
+- **Reopens**: a map shipped from an old drawing.
+
+## What the escape skips (2026-11-19, 449 T232)
+
+- **Weighed**: an escaped push ending the gate at once, against the gate running on with only its refusal skipped.
+- **Rejected**: ending at once: the reviews the push set aside were then never recorded, and were lost once it landed.
+- **Taken**: the refusal alone is skipped (449 T232's plan section; the gate's comment).
+- **Reopens**: an escaped push that leaves an owed review unrecorded.
+
+## Which folder is new to the pool (2026-11-19, 449 T233)
+
+- **Weighed**: a folder not in the base read as moved where one of its files matches a file there, against git's own rename of its
+  spec.
+- **Rejected**: the matching file: a new hamlet sharing another's text owed no `settlement-review`.
+- **Taken**: git's rename, in `change_detected`.
+- **Reopens**: a renamed map reviewed as new, or a new one read as renamed.
+
+## Which elements a change to the engine's code redraws (2026-11-20 to -23, 449 T237, T377)
+
+- **Weighed**: a declared line alone, against the changed code read; then, where the code names no element, the map's whole legend
+  against its marks compared.
+- **Rejected**: the line alone: a redrawn sluice owed nothing until a line was written by hand (449 T237).
+- **Rejected**: the whole legend wherever one changed item names its elements only when it runs: 57 units where one porch was new
+  (ask:glyph-wave-449-T289), and 53 where 48 stood on marks unchanged or only moved (ask:glyph-occasions-emit-449-T351).
+- **Taken**: the elements the changed lines name, then the marks compared, then the whole legend, in `change_detected`; on the
+  second case 23 units where there had been 53 (that ask's fix note).
+- **Taken**: an arbiter's accept recorded for the units it names, as `ruling_discharges`, since a push still listed what a ruling
+  had let go.
+- **Reopens**: a redrawn element that owed no check, or a whole legend owed again for one element.
+
+## Which line answers a change (2026-11-20, 449 T238)
+
+- **Weighed**: any `## Occasions` section, a line naming the task anywhere, or a line that is the task's own.
+- **Rejected**: any section: one whose lines had all landed, or another feature's, passed undeclared placement code.
+- **Rejected**: the task named anywhere: "found by" another task, inside its line, answered for it.
+- **Taken**: the started task's own line, in `undeclared_refused`, its reach widened to the engines' placement code; and a line
+  naming no element, map or sheet refused with its form, as `line_runnable`, since it owed a unit on no map.
+- **Reopens**: placement code shipped on another task's line.
+
+## What a stale drawing hides (2026-11-23, 451 T164)
+
+- **Weighed**: a map whose drawing is not current named in a general line, against one naming what its last drawing shows it hides.
+- **Rejected**: the general line: 449 T289's reviews waited hours on an old engine, two owed for a new porch dropped with no other word.
+- **Taken**: the stale engine and the hidden units named, with the warning that there may be more, in `drawn_first` (the header of
+  `rust/gate/crates/reviews/src/reviews/owed/hidden.rs`).
+- **Reopens**: an owed review dropped with nothing naming it.
+
+## Whose task and base a push in a shared setup reads (2026-11-23, 451 T166; 2026-11-27 and -29, 461 T42, T194)
+
+- **Weighed**: the marks of the tree the gate runs in, against those of the work being judged.
+- **Rejected**: the shared started-task mark under `make verify`: it named another feature's task, or none, so declared work read
+  as undeclared (the comment in `scripts/gates/review-tree.sh`).
+- **Taken**: the run's own task (451 T166); the hand-in's own base, so a task is not asked another's review (461 T42); and the
+  message the commit will carry, read before the commit exists (461 T194), all in `occasion_declared` and `undeclared_refused`.
+- **Rejected**: the pending message only named in the refusal: the hand-in would still have had no way to answer (commit c852f7806d).
+- **Reopens**: a push asked for another task's review.
+
+## A nitpick fixed on a sheet no change owes (2026-11-24, 451 T214)
+
+- **Weighed**: `make review-fixed` asking a full round where it held no copy of the sheet as reviewed, against it reading what is owed
+  as the push does.
+- **Rejected**: the full round: the push and `make verify` owed nothing for the same edit to a sheet's notes.
+- **Taken**: no round where the delta owes none; where one is owed, the sheet as reviewed found again in git's history, and a full
+  round only where it is not there, in `ships_on_verdict` (451 T214's plan section).
+- **Reopens**: the tools again disagreeing on one sheet.
+
+## Whose rule the turn's end is (2026-12-19, 495 T23)
+
+- **Weighed**: `dispatch_answered` written here, or left for an ident of its own, since it holds every agent type.
+- **Taken**: here: this decision's record already held it, and no other ident's card names it.
+- **Measurements**:
+  - `measurements/results/2026-12-19T12-44-58Z/`: 58 refusals and 17 escapes since 2026-11-19, 10 of the refusals the spec half's; none in the last 50
+    landed tasks. 15 of the escapes cite an arbiter's ruling, all before `ruling_discharges` was recorded done.
+- **Reopens**: an ident made for agent dispatches in general.

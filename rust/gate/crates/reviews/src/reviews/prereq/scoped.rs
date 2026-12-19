@@ -62,6 +62,7 @@ pub fn keep(clone: &Path, unit: &str, folder: &Path, on: &str) {
 }
 
 // Whether `v`'s change-scoped round was clean and moved its sheet from `at` (the verdict's own content key) to `now`.
+// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 #[must_use]
 pub fn carries(v: &Value, at: &str, now: &str) -> bool {
     get(v, "scoped").is_some_and(|s| {
