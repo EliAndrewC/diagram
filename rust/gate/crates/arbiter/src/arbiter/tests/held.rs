@@ -1,0 +1,240 @@
+// RED FIRST (494 T63): on 2026-12-19 `make arbiter-bundle TRIGGER="round:spec-fidelity|plan:489-...#T78@3"`, run in the session's tree,
+// held T78's unfilled stub and one CLEAR round, where the builder's tree that held the task had the written section and two BLOCKED
+// rounds; the round arbiter accepted on that. A plan round is bundled and ruled in the tree the pool's registry says holds its task.
+
+use std::path::{Path, PathBuf};
+
+use l7r_base::builder_pool::{self, Tree};
+use l7r_records::checks::arbiter::rulings_of;
+use serde_json::{json, Value};
+
+use super::home::{accept, checkout, git_in, owed_at, tasks};
+use super::{owe, own, record_batch, rule_file, run};
+
+const ROUND: &str = "round:spec-fidelity|plan:489-next#T78@3";
+const SECTION: &str = "# p\n\n### T78 the runner's wake\n\nthe written section\n";
+
+fn review(verdicts: &[(&str, &str)]) -> String {
+    let rows: Vec<Value> = verdicts
+        .iter()
+        .map(|(block, v)| json!({"blocks": [block], "verdict": v, "reviewed": "2026-12-19", "decisions": [{"id": "D1", "class": "narrowing", "summary": format!("{block} {v}"), "why": "w"}]}))
+        .collect();
+    json!({ "block_reviews": rows }).to_string()
+}
+
+// [`checkout`] with builder tree `b1` holding 489's T78: its section and two BLOCKED rounds there, the stub and another task's one CLEAR
+// round in the coordinator's tree, the round owed. `(held, main checkout, coordinator, b1)`.
+fn t78(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
+    let (held, m, coord) = checkout(tag);
+    git_in(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
+    let b1 = m.join(".worktrees/b1");
+    let [_, stub, ..] = crate::plan::template::stubs("T78");
+    for (tree, plan, rounds) in [
+        (
+            &coord,
+            format!("# p\n\n{stub}"),
+            review(&[("### T70 another", "CLEAR")]),
+        ),
+        (
+            &b1,
+            SECTION.to_owned(),
+            review(&[
+                ("### T78 the runner's wake", "BLOCKED"),
+                ("### T78 the runner's wake", "BLOCKED"),
+                ("### T70 another", "CLEAR"),
+            ]),
+        ),
+    ] {
+        let d = tree.join("specs/489-next");
+        std::fs::create_dir_all(&d).unwrap();
+        tasks(&d, "- [ ] T70 another\n- [ ] T78 the runner's wake\n");
+        std::fs::write(d.join("plan.md"), plan).unwrap();
+        std::fs::write(d.join("plan-review.json"), rounds).unwrap();
+    }
+    hold(&m, &b1, &["T78"]);
+    owe(
+        &m,
+        &json!({ROUND: {"kind": "round", "unit": "spec-fidelity|plan:489-next#T78", "feature": "489-next", "t": 1}}),
+    );
+    (held, m, coord, b1)
+}
+
+// The pool's registry with `b1` holding 489's `held` (none: free), the coordinator's entry kept.
+fn hold(m: &Path, b1: &Path, held: &[&str]) {
+    let common = m.join(".git");
+    let mut trees = builder_pool::read_all(&common);
+    trees.retain(|t| t.tree != b1);
+    trees.push(Tree {
+        tree: b1.to_path_buf(),
+        feature: "489".to_owned(),
+        tasks: held.iter().map(|t| (*t).to_owned()).collect(),
+        since: String::new(),
+    });
+    builder_pool::write(&common, &trees).unwrap();
+}
+
+fn bundled(tree: &Path, trigger: &str, more: &[&str]) -> (crate::Reply, String) {
+    let out = tree.join("bundle");
+    let (root, to) = (
+        tree.to_string_lossy().into_owned(),
+        out.to_string_lossy().into_owned(),
+    );
+    let mut args = vec!["bundle", trigger, "--root", &root, "--out", &to];
+    args.extend(more);
+    let r = run(tree, &args);
+    let text = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap_or_default();
+    (r, text)
+}
+
+#[test]
+fn a_plan_round_is_bundled_from_the_builder_s_tree_that_holds_its_task() {
+    let (_held, _m, coord, b1) = t78("t63-bundle");
+    let (r, manifest) = bundled(&coord, ROUND, &[]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for said in [
+        format!("Clone root (for `make arbiter-ruled`): {}", b1.display()),
+        format!(
+            "Tree read: {}, the builder's tree that holds the task",
+            b1.display()
+        ),
+        "### Round 2: BLOCKED".to_owned(),
+    ] {
+        assert!(manifest.contains(&said), "{said}\n{manifest}");
+    }
+    assert!(
+        !manifest.contains("T70 another CLEAR"),
+        "another task's round is none of T78's: {manifest}"
+    );
+    let edits = std::fs::read_to_string(coord.join("bundle/edits.diff")).unwrap_or_default();
+    assert!(!edits.contains("<why:"), "{edits}");
+}
+
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
+#[test]
+fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
+    let (_held, m, coord, b1) = t78("t63-ruled");
+    let file = rule_file(&coord, "a.json", &accept());
+    let r = run(&coord, &["ruled", ROUND, &file, "--as", "round-arbiter"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains(&format!(
+            "recorded in 489-next's arbiter.jsonl of {}",
+            b1.display()
+        )),
+        "{}",
+        r.stdout
+    );
+    assert!(
+        r.stdout.contains("of T78's section recorded CLEAR"),
+        "{}",
+        r.stdout
+    );
+    assert!(rulings_of(&b1.join("specs/489-next")).contains_key(ROUND));
+    assert!(!coord.join("specs/489-next/arbiter.jsonl").exists());
+    assert_eq!(owed_at(&m.join(".git")), json!({}));
+    // ruled there, so asked again from any tree it is already ruled, alone or in a batch
+    let again = run(&coord, &["ruled", ROUND, &file, "--as", "round-arbiter"]);
+    assert!(again.stderr.contains("already ruled"), "{}", again.stderr);
+    let batch = json!({"ruling": "continue", "why": "w", "triggers": [ROUND]});
+    super::refused(
+        record_batch(&own(&coord), &batch, "round-arbiter", None),
+        "already ruled",
+    );
+}
+
+// An ask about the plan review (`REVIEW=plan`) naming a held task is that tree's too.
+#[test]
+fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
+    let (_held, m, coord, b1) = t78("t63-ask");
+    let ask = "ask:489-t78-third-round";
+    owe(
+        &m,
+        &json!({ask: {"kind": "ask", "unit": "", "feature": "489-next", "review": "plan", "detail": "is T78's plan review round worth it", "t": 1}}),
+    );
+    let (r, manifest) = bundled(&coord, ask, &[]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        manifest.contains(&format!("Tree read: {}", b1.display())),
+        "{manifest}"
+    );
+    let file = rule_file(
+        &coord,
+        "c.json",
+        &json!({"ruling": "continue", "why": "w", "what": "look again"}),
+    );
+    let r = run(&coord, &["ruled", ask, &file, "--as", "round-arbiter"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout
+            .contains(&format!("arbiter.jsonl of {}", b1.display())),
+        "{}",
+        r.stdout
+    );
+    assert!(rulings_of(&b1.join("specs/489-next")).contains_key(ask));
+}
+
+// A held task's short record is refused whatever reason is given (494 T63's plan review, round 1): its builder can still write the
+// section and ask its rounds, so a `MISSING_OK=` there would put a stub nobody wrote to the arbiter again.
+#[test]
+fn a_held_task_s_short_record_is_refused_whatever_the_reason() {
+    let (_held, _m, coord, b1) = t78("t63-held-short");
+    let [_, stub, ..] = crate::plan::template::stubs("T78");
+    std::fs::write(b1.join("specs/489-next/plan.md"), format!("# p\n\n{stub}")).unwrap();
+    let (r, manifest) = bundled(&coord, ROUND, &["--missing-ok", "the section is late"]);
+    assert_eq!(r.code, 2, "{}", r.stdout);
+    assert!(manifest.is_empty(), "{manifest}");
+    for said in [
+        "T78's plan section is the unfilled stub",
+        "its builder writes it and asks its rounds there",
+        &b1.display().to_string(),
+    ] {
+        assert!(r.stderr.contains(said), "{said}: {}", r.stderr);
+    }
+    assert!(!r.stderr.contains("MISSING_OK="), "{}", r.stderr);
+}
+
+// No builder's tree holds the task: the tree it ran in is read and said so, and a stub or too few rounds are refused, naming both.
+#[test]
+fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused() {
+    let (_held, m, coord, b1) = t78("t63-short");
+    hold(&m, &b1, &[]);
+    let (r, manifest) = bundled(&coord, ROUND, &[]);
+    assert_eq!(r.code, 2, "{}", r.stdout);
+    assert!(manifest.is_empty(), "{manifest}");
+    for said in [
+        "T78's plan section is the unfilled stub",
+        "0 of the 2 rounds before round 3",
+        &coord.display().to_string(),
+        "MISSING_OK=",
+    ] {
+        assert!(r.stderr.contains(said), "{said}: {}", r.stderr);
+    }
+    // written, with one round of the two
+    let d = coord.join("specs/489-next");
+    std::fs::write(d.join("plan.md"), SECTION).unwrap();
+    std::fs::write(
+        d.join("plan-review.json"),
+        review(&[("### T78 the runner's wake", "CLEAR")]),
+    )
+    .unwrap();
+    let (r, _) = bundled(&coord, ROUND, &[]);
+    assert_eq!(r.code, 2, "{}", r.stdout);
+    assert!(
+        r.stderr.contains("1 of the 2 rounds before round 3") && !r.stderr.contains("stub"),
+        "{}",
+        r.stderr
+    );
+    // the reason it is gone given, the arbiter weighs the gap
+    let (r, manifest) = bundled(&coord, ROUND, &["--missing-ok", "the tree was released"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for said in [
+        "## Missing from the record (bundled anyway: the tree was released)",
+        "1 of the 2 rounds before round 3",
+        &format!(
+            "Tree read: {}, where it ran: no builder's tree holds the task",
+            coord.display()
+        ),
+    ] {
+        assert!(manifest.contains(said), "{said}: {manifest}");
+    }
+}

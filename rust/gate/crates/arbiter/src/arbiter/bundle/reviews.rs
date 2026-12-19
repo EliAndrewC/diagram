@@ -35,9 +35,20 @@ fn object(path: &Path) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// An ask about a plan review carries that review's rounds (ask:t14-plan-round4): (lines, the plan's path).
-pub fn plan_rounds(d: &Path) -> (Vec<String>, PathBuf) {
-    let review = object(&d.join("plan-review.json"));
+// The rounds `task`'s plan section has had in feature directory `d` ([`crate::plan::rounds_of`]).
+pub fn task_rounds(d: &Path, task: &str) -> Vec<Value> {
+    let review = Value::Object(object(&d.join("plan-review.json")));
+    let rounds = crate::plan::rounds_of(&review, task);
+    rounds.into_iter().cloned().collect()
+}
+
+// An ask about a plan review carries that review's rounds (ask:t14-plan-round4): (lines, the plan's path). A plan round's trigger
+// names its `task`, whose rounds alone are listed (494 T63: the newest round of the plan was another task's).
+pub fn plan_rounds(d: &Path, task: Option<&str>) -> (Vec<String>, PathBuf) {
+    let mut review = object(&d.join("plan-review.json"));
+    if let Some(t) = task {
+        review.insert("block_reviews".to_owned(), json!(task_rounds(d, t)));
+    }
     let rounds: Vec<&Value> = review
         .get("block_reviews")
         .and_then(Value::as_array)
@@ -66,7 +77,7 @@ pub fn plan_rounds(d: &Path) -> (Vec<String>, PathBuf) {
     let mut rows = Vec::new();
     for (i, r) in rounds
         .iter()
-        .filter(|r| !subject.is_disjoint(&blocks(r)))
+        .filter(|r| task.is_some() || !subject.is_disjoint(&blocks(r)))
         .enumerate()
     {
         rows.push(format!(
@@ -99,9 +110,13 @@ pub fn plan_rounds(d: &Path) -> (Vec<String>, PathBuf) {
         }
         rows.push(String::new());
     }
+    let of = task.map_or_else(
+        || "the blocks of the newest round".to_owned(),
+        |t| format!("{t}'s, oldest first"),
+    );
     (
         vec![format!(
-            "## The plan review's rounds (the blocks of the newest round)\n\n{}\n",
+            "## The plan review's rounds ({of})\n\n{}\n",
             rows.join("\n")
         )],
         plan,

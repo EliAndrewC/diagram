@@ -63,6 +63,16 @@ pub(super) fn home_of(root: &Path, trigger: &str, review: &str) -> PathBuf {
     }
 }
 
+// `root`, or the builder's tree that holds the task `trigger`'s plan review judges ([`core::plan_tree`], 494 T63), which the bundle and
+// the ruling read and write whatever tree they ran in, with `root`'s environment.
+pub(super) fn judged(root: &Rooted, trigger: &str) -> Rooted {
+    let row = core::owed(root)
+        .get(trigger)
+        .cloned()
+        .unwrap_or(Value::Null);
+    core::plan_tree(root, trigger, &row).map_or_else(|| root.clone(), |t| root.at(t))
+}
+
 // `d`, a feature directory under `root`, moved to the same directory of `home` (a [`home_of`]) where that tree has it.
 pub(super) fn at_home(root: &Path, home: &Path, d: PathBuf) -> PathBuf {
     d.strip_prefix(root)

@@ -28,7 +28,10 @@ mod once;
 mod procedure;
 pub use merge::{merge_carried, merge_files, Carried};
 mod record;
-pub use record::{feature_task, task_ids, Accepted};
+pub use {
+    bundle::rounds_of,
+    record::{feature_task, task_ids, Accepted},
+};
 mod sections;
 mod show;
 mod split;
@@ -47,8 +50,8 @@ use history::History;
 pub use procedure::{gate_in as procedure_gate_in, new_ground_run, HAND_IN_MARK};
 use record::Stop;
 use sections::{blocks, digest, task_sections};
-pub use status::Shared;
 use status::{owed, RECORD};
+pub use status::{unwritten, Shared};
 use task::resolve;
 pub use task::touched_features;
 

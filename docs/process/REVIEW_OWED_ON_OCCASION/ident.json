@@ -47,6 +47,10 @@
     {
       "tests": "tests/hooks/test-pair-hooks.sh",
       "why": "when a review may be dispatched, other decisions' rules; dispatch_answered is asserted by the suite's section T22, which states it"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
+      "why": "which tree a plan review's trigger is bundled and ruled in (ROUND_ARBITER_RULES_AT_TRIPWIRE's); no rule of this card"
     }
   ]
 }

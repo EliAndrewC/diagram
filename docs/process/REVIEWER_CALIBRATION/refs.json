@@ -166,6 +166,10 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs"
     },
     {

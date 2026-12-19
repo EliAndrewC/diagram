@@ -21,7 +21,13 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
             Err(stop) => return stop.reply("arbiter-ruled"),
         };
     let t = text(&row, "trigger");
-    let mut out = format!("arbiter-ruled: {t} - {} (binding; recorded in {}'s arbiter.jsonl; a for_gm question goes to escalation-check: make gm-review)\n", text(&row, "ruling"), home::name_of(&d));
+    // the tree it was recorded in, where it is not the one this ran in (494 T63: a plan round's is the one that holds its task)
+    let tree = d
+        .ancestors()
+        .nth(2)
+        .filter(|at| *at != root.path())
+        .map_or_else(String::new, |at| format!(" of {}", at.display()));
+    let mut out = format!("arbiter-ruled: {t} - {} (binding; recorded in {}'s arbiter.jsonl{tree}; a for_gm question goes to escalation-check: make gm-review)\n", text(&row, "ruling"), home::name_of(&d));
     let owed = crate::plan::approach_ruled_for(root, t, &d, &landing_tasks(&row));
     out.push_str(&plan_accept(&d, &row));
     let claims_review = text(&row, "review");

@@ -755,6 +755,7 @@ fn a_fix_that_cannot_be_settled_says_why() {
     assert!(qnit.stderr.contains("q:0105 must hold NEW"));
 }
 
+mod held;
 mod home;
 mod landing;
 mod plan_accept;

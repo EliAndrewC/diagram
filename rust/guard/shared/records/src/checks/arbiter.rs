@@ -35,6 +35,10 @@ static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d
 // A spec review's round as the review-round guard writes it, `round:spec-fidelity|<NNN-slug>#<pass>@<n>`: its ruling is filed in
 // that feature (feature 451 T179), so its readers read it there.
 static SPEC_ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3})-"));
+// A plan review's round as the review-round guard writes it: its feature's directory name, then its task.
+static PLAN_ROUND: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#(T\d+[a-z]?)@"));
+static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bT(\d+[a-z]?)\b"));
 static DISPATCHES: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+) check dispatches"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -207,6 +211,30 @@ pub fn owed(root: &Path) -> Map<String, Value> {
         Value::Object(map) => map,
         _ => Map::new(),
     }
+}
+
+// THE BUILDER'S TREE A PLAN REVIEW'S TRIGGER IS JUDGED IN (494 T63): the pool's tree that holds the task `trigger` names - a plan
+// round's, or one named by an ask whose owed `row` says REVIEW=plan - None for any other trigger, or where no builder's tree holds it.
+// WHY: on 2026-12-19 the session was told it owed `round:spec-fidelity|plan:489-...#T78@3` and bundled its own tree's unfilled stub
+// and one CLEAR round, while `b1`, which held T78, had the written section and two BLOCKED rounds; the arbiter accepted on that.
+// The bundle and the ruling (`l7r-gate arbiter`) go to that tree, and the prompt's owed line leaves the trigger to its builder.
+// GUARD_EDIT_OK: 494 T63 - a new operation, shared by the arbiter's command and the prompt's owed line
+#[must_use]
+pub fn plan_tree(root: &Path, trigger: &str, row: &Value) -> Option<PathBuf> {
+    let (feature, tasks) = if let Some(c) = PLAN_ROUND.captures(trigger).ok().flatten() {
+        (c[1].to_owned(), vec![c[2].to_owned()])
+    } else if trigger.starts_with("ask:") && text(row, "review") == "plan" {
+        let ids = TASK.captures_iter(trigger).map_while(Result::ok);
+        let ids = ids.map(|c| format!("T{}", c[1].to_ascii_lowercase()));
+        (text(row, "feature").to_owned(), ids.collect())
+    } else {
+        return None;
+    };
+    let common = common_dir(root);
+    tasks
+        .iter()
+        .find_map(|t| l7r_base::builder_pool::holding(&common, &feature, t))
+        .filter(|t| t.is_dir())
 }
 
 // A record check's round on a page or pop-up (`round:<check>|q:NNNN@N`, `...|modal:<kind>/<name>@N`): its count follows its unit,

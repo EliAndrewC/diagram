@@ -174,6 +174,21 @@ pub fn read(common: &Path) -> Vec<Tree> {
     trees
 }
 
+// The builder's tree that holds `feature`'s `task` (494 T63): `feature` its number or its directory's name, each held task read by its
+// own feature ([`crate::names::own`]: a repair spanning features holds `489:T78`). None where no builder's tree holds it.
+// GUARD_EDIT_OK: 494 T63 - a new operation: the tree whose plan section and rounds a plan review's trigger is judged on
+#[must_use]
+pub fn holding(common: &Path, feature: &str, task: &str) -> Option<PathBuf> {
+    let number = |f: &str| f.split('-').next().unwrap_or_default().to_owned();
+    let holds = |t: &Tree| {
+        t.tasks.iter().any(|held| {
+            let (f, id) = crate::names::own(&t.feature, held);
+            id == task && number(f) == number(feature)
+        })
+    };
+    read(common).into_iter().find(holds).map(|t| t.tree)
+}
+
 // The registry whole, the lane's tree in its place: what its writer reads before it writes, and the sweep's kept trees.
 #[must_use]
 pub fn read_all(common: &Path) -> Vec<Tree> {
@@ -599,6 +614,40 @@ mod tests {
         write(&common, &[coordinator.clone(), builder.clone()]).unwrap();
         assert_eq!(pools(&main.join(".clones")), vec![builder.clone()]);
         assert_eq!(pools_all(&main.join(".clones")), vec![coordinator, builder]);
+    }
+
+    // 494 T63: the builder's tree that holds a task, by its feature's number or directory name; never a tool's tree or a free one.
+    // GUARD_EDIT_OK: 494 T63 - the test of the new lookup
+    #[test]
+    fn a_held_task_names_its_builder_s_tree() {
+        let dir = crate::tempdir::TempDir::new("builder-pool-holding");
+        let tree = |name: &str, feature: &str, tasks: &[&str]| Tree {
+            tree: PathBuf::from(format!("/m/.worktrees/{name}")),
+            feature: feature.to_owned(),
+            tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+            since: String::new(),
+        };
+        let trees = [
+            tree("check", "489", &["T5"]),
+            tree("b1", "489", &["T77", "T78"]),
+            tree("b2", "494", &["T78", "490:T9"]),
+            tree("b3", "489", &[]),
+        ];
+        write(&dir, &trees).unwrap();
+        for (feature, task, held) in [
+            ("489", "T78", Some("/m/.worktrees/b1")),
+            ("489-next", "T78", Some("/m/.worktrees/b1")),
+            ("494-lane", "T78", Some("/m/.worktrees/b2")),
+            ("490-x", "T9", Some("/m/.worktrees/b2")),
+            ("494", "T9", None),
+            ("489", "T5", None),
+            ("48", "T78", None),
+            ("489", "T7", None),
+        ] {
+            let got = holding(&dir, feature, task);
+            let want = held.map(PathBuf::from);
+            assert_eq!(got, want, "{feature} {task}");
+        }
     }
 
     // GUARD_EDIT_OK: feature 461 T22 - a new operation, the one reading of HAND_IN_BASE, which the gate and the guard share

@@ -236,7 +236,8 @@ pub(super) fn block_status_of(
 // The tasks whose own blocks are, every one, a block of the task's unfilled `make task-add` stub ([`super::template::stub_block`]):
 // sections nobody has written (451 T462). A bundle's heading is no task's stub, and one block written makes the whole section written.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
-pub(super) fn unwritten(plan: &str) -> BTreeSet<String> {
+#[must_use]
+pub fn unwritten(plan: &str) -> BTreeSet<String> {
     let mut own: BTreeMap<String, bool> = BTreeMap::new();
     for (key, body, _) in blocks(plan) {
         let title = heading_text(&key);

@@ -90,8 +90,10 @@ fn line(n: usize, r: &Value) -> String {
     )
 }
 
-// The rounds `task`'s blocks have had in `review`, oldest first, back to its stub: "" where none.
-fn of_task(review: &Value, task: &str) -> String {
+// The review rows of the rounds `task`'s blocks have had in `review`, oldest first, back to its stub; the arbiter's bundle of a plan
+// round reads them too (494 T63). Never fewer than the review-round guard counts (`review_round_hooks::count`), whose rows are of these.
+#[must_use]
+pub fn rounds_of<'a>(review: &'a Value, task: &str) -> Vec<&'a Value> {
     let rows: Vec<&Value> = review
         .get("block_reviews")
         .and_then(Value::as_array)
@@ -101,7 +103,12 @@ fn of_task(review: &Value, task: &str) -> String {
         .iter()
         .rposition(|r| stub_round(r, task))
         .map_or(0, |i| i + 1);
-    rows[from..]
+    rows[from..].to_vec()
+}
+
+// [`rounds_of`] said, a line a round: "" where none.
+fn of_task(review: &Value, task: &str) -> String {
+    rounds_of(review, task)
         .iter()
         .enumerate()
         .map(|(i, r)| line(i + 1, r))

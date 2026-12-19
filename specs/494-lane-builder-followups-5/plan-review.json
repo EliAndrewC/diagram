@@ -740,6 +740,78 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "dc3754734aaaff84ece3cab152f0ce09d558498891e4a29bc71f9917e0c23eb5",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T63-D1-holder",
+     "summary": "A plan review's bundle and ruling are taken in the builder's tree the pool registry says holds the task, spanning repairs included.",
+     "class": "within",
+     "why": "The task line asks that arbiter-bundle read, and arbiter-ruled write to, the tree that holds the task by the pool registry."
+    },
+    {
+     "id": "T63-D1-no-holder",
+     "summary": "Where no tree holds the task, the tree the command ran in is used, as before.",
+     "class": "within",
+     "why": "The task line speaks only of a tree that holds the task; with none there is no other tree to name, and D3 says in the MANIFEST that it is only where the command ran."
+    },
+    {
+     "id": "T63-D2",
+     "summary": "A plan round's bundle lists its own task's rounds, not those of the newest round's blocks.",
+     "class": "within",
+     "why": "The task line asks for the rounds of the held task; the incident showed another task's CLEAR round."
+    },
+    {
+     "id": "T63-D3",
+     "summary": "The MANIFEST names the tree read and whether it is the holder's or only where the command ran.",
+     "class": "within",
+     "why": "The task line asks that the MANIFEST say which tree was read."
+    },
+    {
+     "id": "T63-D4-refusal",
+     "summary": "A plan round on a stub section, or with fewer rounds than the trigger's number less one, is refused naming the tree; while a builder's tree holds the task no reason lifts it.",
+     "class": "within",
+     "why": "This is the task line's refusal, unconditional for a held task, which answers round 1's NOT LEGITIMATE on the held escape."
+    },
+    {
+     "id": "T63-D4-escape-no-holder",
+     "summary": "Only where no tree holds the task, MISSING_OK=\"<why>\" bundles a refused plan round, the gap listed in the MANIFEST.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With the tree released and its work lost nobody can supply the section or rounds, so a literal refusal leaves the trigger owed for good; the gap is shown to the arbiter, so it does not rule on a stub unaware. Same ruling as round 1."
+    },
+    {
+     "id": "T63-D4-ask-rounds",
+     "summary": "An ask with REVIEW=plan is not refused for too few rounds.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's test is the trigger's round number less one; an ask carries no round number, so the test cannot be computed for it."
+    },
+    {
+     "id": "T63-D4-ask-stub",
+     "summary": "An ask with REVIEW=plan on a stub section is not refused.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The refusal is for a plan accepted on a section nobody wrote. The plan states an ask's accept on a stub records no verdict (451 T462), so that outcome cannot follow, and D1 still sends the ask to the holder's tree. Ruled on the plan's statement of 451 T462, which the bundle does not carry."
+    },
+    {
+     "id": "T63-D5-left-out",
+     "summary": "The owed line leaves such a trigger out of the session's prompt while a builder's tree holds the task; the builder's guard refusal names it and the builder may dispatch round-arbiter.",
+     "class": "within",
+     "why": "This is the second of the two choices the task line offers."
+    },
+    {
+     "id": "T63-D5-builder-ended",
+     "summary": "The trigger stays left out while a tree is still held though its builder has ended, until the tree is resumed or released.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line leaves the line out where the holder can ask itself, which an ended builder cannot for the moment. The trigger is deferred, not lost: a resumed builder meets it in the tree whose section is judged, and a released tree returns it to the session, so the line's purpose holds."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1085,6 +1157,18 @@
   },
   "### T95 Approach (checklist part A)": {
    "sha256": "6a8a5268b03593e2565dfefd4cce7d61778bbe7b50bee28cd090e7770faa4b9b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (why: the round arbiter accepted a plan round on the session's stub, not the builder's written section)": {
+   "sha256": "73145998a305915cd7b36c8ca4a11f118d7873630a33fe9676cd01cef2e6c4de",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "865f19abd8adae99d03e5661e497313a4b9285ecbf743112e114b735d43f55b7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -3293,6 +3377,143 @@
      "summary": "Every tree's stand-in make is taken off the PATH",
      "class": "within",
      "why": "Without it a run could follow the run it was inside and never end; it is needed for the follow to work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T63 (why: the round arbiter accepted a plan round on the session's stub, not the builder's written section)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T63-D1",
+     "summary": "The bundle and the ruling are taken in the builder's tree the pool registry says holds the trigger's task, a spanning repair's task included, whatever tree the command ran in.",
+     "class": "within",
+     "why": "The task line asks for exactly this: arbiter-bundle reads the tree that holds the task (the registry names it) and arbiter-ruled writes to that same tree."
+    },
+    {
+     "id": "T63-D1-fallback",
+     "summary": "Where no tree holds the task, the tree the command ran in is used, as before.",
+     "class": "within",
+     "why": "The task line speaks only of a task some tree holds; with no holder there is no other tree to name. D3 says in the MANIFEST that the tree is only where the command ran, and D4 refuses a stub or short rounds there."
+    },
+    {
+     "id": "T63-D2",
+     "summary": "A plan round's bundle lists the rounds of its own task, not those of the newest round's blocks.",
+     "class": "within",
+     "why": "The task line asks for the task's own rounds; the incident's bundle showed another task's CLEAR round."
+    },
+    {
+     "id": "T63-D3",
+     "summary": "The MANIFEST names the tree read and says whether it is the holder's or only where the command ran.",
+     "class": "within",
+     "why": "The task line asks that the MANIFEST say which tree it read; the second half only makes that line truthful in the fallback."
+    },
+    {
+     "id": "T63-D4",
+     "summary": "A plan round whose section is the stub, or whose rounds found are fewer than the trigger's number less one, is refused, naming the tree read.",
+     "class": "within",
+     "why": "Both conditions are the task line's own, with the same threshold. Not settled by the text: the Approach also covers an ask with REVIEW=plan, while this refusal names only a plan round; the plan should say whether such an ask over a stub is refused too."
+    },
+    {
+     "id": "T63-D4-escape-no-holder",
+     "summary": "MISSING_OK=\"<why>\" still bundles a refused plan round, the gap listed in the MANIFEST, where NO tree holds the task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says refuses, with no exception. With the tree released and its work lost, neither the section nor the rounds exist anywhere, so the refusal could never be satisfied and the trigger would stay owed for good: impossible, not awkward. The arbiter reads the gap in the MANIFEST, so it does not accept unknowingly."
+    },
+    {
+     "id": "T63-D4-escape-held",
+     "summary": "MISSING_OK=\"<why>\" still bundles a refused plan round, the gap listed in the MANIFEST, where a builder's tree DOES hold the task.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The text does not limit the escape, and its only reason, a tree released with its work lost, does not reach this case: the tree is held, and its builder can write the section and have its rounds run. What is left is that the escape already exists, which is no ground. It reopens the incident: an arbiter ruling on a section nobody had written while a builder holds the task. Fix: D4 allows MISSING_OK for a plan round only where no tree holds the task, or states and shows a held-tree case in which the refusal cannot be satisfied."
+    },
+    {
+     "id": "T63-D5",
+     "summary": "The owed line leaves a plan trigger out of the session's prompt while a builder's tree holds the task, and gives it once none does; the line's words are unchanged.",
+     "class": "within",
+     "why": "The task line offers this as one of two choices. Its condition that the builder can ask itself is answered for the holder: the guard refusal names the trigger to it and it may dispatch round-arbiter. Where a tree is held with no builder running, the trigger is deferred until the builder resumes or the tree is released, not dropped."
+    }
+   ],
+   "tasks": [
+    "T63"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T63 (why: the round arbiter accepted a plan round on the session's stub, not the builder's written section)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-D1-holder",
+     "summary": "A plan review's bundle and ruling are taken in the builder's tree the pool registry says holds the task, spanning repairs included.",
+     "class": "within",
+     "why": "The task line asks that arbiter-bundle read, and arbiter-ruled write to, the tree that holds the task by the pool registry."
+    },
+    {
+     "id": "T63-D1-no-holder",
+     "summary": "Where no tree holds the task, the tree the command ran in is used, as before.",
+     "class": "within",
+     "why": "The task line speaks only of a tree that holds the task; with none there is no other tree to name, and D3 says in the MANIFEST that it is only where the command ran."
+    },
+    {
+     "id": "T63-D2",
+     "summary": "A plan round's bundle lists its own task's rounds, not those of the newest round's blocks.",
+     "class": "within",
+     "why": "The task line asks for the rounds of the held task; the incident showed another task's CLEAR round."
+    },
+    {
+     "id": "T63-D3",
+     "summary": "The MANIFEST names the tree read and whether it is the holder's or only where the command ran.",
+     "class": "within",
+     "why": "The task line asks that the MANIFEST say which tree was read."
+    },
+    {
+     "id": "T63-D4-refusal",
+     "summary": "A plan round on a stub section, or with fewer rounds than the trigger's number less one, is refused naming the tree; while a builder's tree holds the task no reason lifts it.",
+     "class": "within",
+     "why": "This is the task line's refusal, unconditional for a held task, which answers round 1's NOT LEGITIMATE on the held escape."
+    },
+    {
+     "id": "T63-D4-escape-no-holder",
+     "summary": "Only where no tree holds the task, MISSING_OK=\"<why>\" bundles a refused plan round, the gap listed in the MANIFEST.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With the tree released and its work lost nobody can supply the section or rounds, so a literal refusal leaves the trigger owed for good; the gap is shown to the arbiter, so it does not rule on a stub unaware. Same ruling as round 1."
+    },
+    {
+     "id": "T63-D4-ask-rounds",
+     "summary": "An ask with REVIEW=plan is not refused for too few rounds.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's test is the trigger's round number less one; an ask carries no round number, so the test cannot be computed for it."
+    },
+    {
+     "id": "T63-D4-ask-stub",
+     "summary": "An ask with REVIEW=plan on a stub section is not refused.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The refusal is for a plan accepted on a section nobody wrote. The plan states an ask's accept on a stub records no verdict (451 T462), so that outcome cannot follow, and D1 still sends the ask to the holder's tree. Ruled on the plan's statement of 451 T462, which the bundle does not carry."
+    },
+    {
+     "id": "T63-D5-left-out",
+     "summary": "The owed line leaves such a trigger out of the session's prompt while a builder's tree holds the task; the builder's guard refusal names it and the builder may dispatch round-arbiter.",
+     "class": "within",
+     "why": "This is the second of the two choices the task line offers."
+    },
+    {
+     "id": "T63-D5-builder-ended",
+     "summary": "The trigger stays left out while a tree is still held though its builder has ended, until the tree is resumed or released.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line leaves the line out where the holder can ask itself, which an ended builder cannot for the moment. The trigger is deferred, not lost: a resumed builder meets it in the tree whose section is judged, and a released tree returns it to the session, so the line's purpose holds."
     }
    ]
   }

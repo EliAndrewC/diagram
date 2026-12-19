@@ -705,6 +705,7 @@ pub(super) fn delta_prompt(
 mod cited;
 mod other_requests;
 mod rounds;
+pub use rounds::rounds_of;
 mod rulings;
 mod section;
 mod task_lines;

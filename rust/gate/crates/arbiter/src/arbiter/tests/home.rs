@@ -467,7 +467,7 @@ fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
 }
 
 // `git` in `at`, which must succeed.
-fn git_in(at: &Path, args: &[&str]) {
+pub(super) fn git_in(at: &Path, args: &[&str]) {
     let ok = std::process::Command::new("git")
         .arg("-C")
         .arg(at)
@@ -480,7 +480,7 @@ fn git_in(at: &Path, args: &[&str]) {
 
 // The develop branch layout (463 T041; step 11's only shape since 476 T26): the main checkout `<tmp>/m` holds the common
 // directory, and the coordinator's tree `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) is the one the registry names.
-fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
+pub(super) fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
     let base = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
     let top = std::fs::canonicalize(&base).unwrap();
     let m = top.join("m");

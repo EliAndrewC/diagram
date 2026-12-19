@@ -405,12 +405,15 @@ fn age(seconds: u64) -> String {
 // then a count - each with its age, and the command that rules them; nothing while none is owed. WHY: `ask:lane-477-T241` sat
 // there unruled from 2026-12-09T03:53Z for some 7 h while every prompt said `none due` and no Stop named it. A builder's own
 // reversal (its row's `by`) is left out: it holds only that builder's dispatches (`checks::arbiter::blocking_for`), so it is not
-// the session's to rule, and the 43 such rows of 2026-12-09 would have ridden every prompt.
+// the session's to rule, and the 43 such rows of 2026-12-09 would have ridden every prompt. So is a plan review's trigger while a
+// builder's tree holds its task (494 T63, `checks::arbiter::plan_tree`): that builder asks for its ruling itself.
+// GUARD_EDIT_OK: 494 T63 - a plan trigger a builder's tree holds is left to its builder; the line's words are unchanged
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
     let mut rows: Vec<(f64, String)> = l7r_records::checks::arbiter::owed(clone)
         .into_iter()
         .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
+        .filter(|(t, v)| l7r_records::checks::arbiter::plan_tree(clone, t, v).is_none())
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {

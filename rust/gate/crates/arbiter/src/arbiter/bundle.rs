@@ -29,7 +29,7 @@ use marks::{last_edits, mark_rounds, reply_in, subject_files};
 use reviews::{feature_section, plan_rounds, review_verdicts, spec_rounds, transcripts_base};
 use sections::{
     capped_round_cause, claims_section, evidence_section, field, flow_sections, g, red_gate_runs,
-    round_counter,
+    round_counter, text,
 };
 
 static PLAN_REVIEW: LazyLock<Regex> =
@@ -257,8 +257,14 @@ fn cohort(tree: &Path, args: &[&str]) -> Reply {
 }
 
 // What the plan review's rounds add, and the plan as the bundle's file.
-fn with_plan(root: &Path, d: &Path, parts: &mut Vec<String>, files: &mut Vec<String>) {
-    let (plan_parts, plan) = plan_rounds(d);
+fn with_plan(
+    root: &Path,
+    d: &Path,
+    task: Option<&str>,
+    parts: &mut Vec<String>,
+    files: &mut Vec<String>,
+) {
+    let (plan_parts, plan) = plan_rounds(d, task);
     parts.extend(plan_parts);
     if files.is_empty() && plan.is_file() {
         // plan.md and each rolled-over part it lists (477 T329), so the bundle carries the whole plan
@@ -302,7 +308,8 @@ fn review_parts(
     (parts, files): (&mut Vec<String>, &mut Vec<String>),
 ) -> Result<(), Fail> {
     if check == "spec-fidelity" && trigger.contains("|plan:") && d.is_some() {
-        with_plan(root, d.unwrap_or(root), parts, files);
+        let task = plan_round_of(trigger).map(|(t, _)| t);
+        with_plan(root, d.unwrap_or(root), task, parts, files);
     } else if check == "spec-fidelity" {
         parts.push(format!("## Rounds - the spec review of {subject}\n\nIts rounds are `spec.md`'s Review history (beside this file): each round's verdict and what was applied. Rule as for any round cap: `accept` lets the spec stand as the last round left it (the review gate takes the ruling as its verdict).\n"));
         parts.extend(spec_rounds(out, subject)?);
@@ -310,10 +317,49 @@ fn review_parts(
     if trigger.starts_with("ask:") {
         ask_parts(root, out, owed, evidence, parts)?;
         if let Some(d) = d.filter(|_| hit(&PLAN_REVIEW, &field(owed, "detail", ""))) {
-            with_plan(root, d, parts, files);
+            with_plan(root, d, None, parts, files);
         }
     }
     Ok(())
+}
+
+// The task and round number of a plan review's round trigger (`round:spec-fidelity|plan:<feature>#<task>@<n>`), or None.
+fn plan_round_of(trigger: &str) -> Option<(&str, u64)> {
+    let unit = trigger.strip_prefix("round:spec-fidelity|plan:")?;
+    let (task, n) = unit.split_once('#')?.1.rsplit_once('@')?;
+    Some((task, n.parse().ok()?))
+}
+
+// What the tree read lacks of a plan round's record (494 T63): its task's section written, and the rounds before it, which the
+// review-round guard counted in the tree that tripped the cap - fewer here is another tree's record.
+fn plan_gaps(d: &Path, trigger: &str) -> Vec<String> {
+    let Some((task, n)) = plan_round_of(trigger) else {
+        return Vec::new();
+    };
+    let mut gaps = Vec::new();
+    let plan = l7r_records::features::archive::plan_parts::full(d);
+    if crate::plan::unwritten(&plan).contains(task) {
+        gaps.push(format!("{task}'s plan section is the unfilled stub"));
+    }
+    let had = reviews::task_rounds(d, task).len() as u64;
+    let before = n.saturating_sub(1);
+    if had < before {
+        gaps.push(format!(
+            "plan-review.json holds {had} of the {before} rounds before round {n} of {task}"
+        ));
+    }
+    gaps
+}
+
+// The MANIFEST's line naming the tree a plan review's trigger was read in, or None for any other trigger (494 T63).
+fn tree_line(root: &Rooted, trigger: &str, owed: &Value) -> Option<String> {
+    let plan = trigger.starts_with("round:spec-fidelity|plan:") || text(owed, "review") == "plan";
+    let why = if core::plan_tree(root, trigger, owed).is_some() {
+        ", the builder's tree that holds the task"
+    } else {
+        ", where it ran: no builder's tree holds the task"
+    };
+    plan.then(|| format!("Tree read: {}{why}\n", shown(root)))
 }
 
 // What the loop's record lacks for a ruling, each a line the refusal prints.
@@ -438,6 +484,32 @@ fn subject_parts(
     Ok(found)
 }
 
+// What a plan round's record lacks, refused unless no builder's tree holds its task and `allow_missing` gives the reason (494 T63).
+fn short_of(
+    root: &Rooted,
+    trigger: &str,
+    owed: &Value,
+    d: Option<&Path>,
+    allow_missing: &str,
+) -> Result<Vec<String>, Stop> {
+    let short = d.map_or_else(Vec::new, |d| plan_gaps(d, trigger));
+    // a held task's record can still be written, so no reason given bundles it short; only a tree gone leaves nothing else to read
+    let held = core::plan_tree(root, trigger, owed).is_some();
+    if !short.is_empty() && (held || allow_missing.is_empty()) {
+        let then = if held {
+            "That tree holds the task: its builder writes it and asks its rounds there"
+        } else {
+            "Run it in the tree that asked for the round; where that tree is gone, MISSING_OK=\"<why it is gone>\" bundles it as it stands"
+        };
+        return Err(Stop::Value(format!(
+            "{trigger} was read in {}, which lacks its record - {}. {then}",
+            shown(root),
+            short.join("; ")
+        )));
+    }
+    Ok(short)
+}
+
 // The MANIFEST for `trigger`; `Missing` where a round kept no reply or a reversal has no record, unless `allow_missing` gives the reason.
 //
 // # Errors
@@ -450,6 +522,7 @@ pub fn bundle(
     allow_missing: &str,
     evidence: &[String],
 ) -> Result<PathBuf, Stop> {
+    let root = &super::home::judged(root, trigger);
     let owed = core::owed(root)
         .get(trigger)
         .cloned()
@@ -460,6 +533,7 @@ pub fn bundle(
     let d = super::home::resolve(root, trigger)
         .ok()
         .or_else(|| trigger_feature_dir(root, trigger));
+    let short = short_of(root, trigger, &owed, d.as_deref(), allow_missing)?;
     if out.exists() {
         remove_tree(out)?;
     }
@@ -487,6 +561,7 @@ pub fn bundle(
             ))
         ),
     ];
+    parts.extend(tree_line(root, trigger, &owed));
     let (check, subject, mut files, unit) = target(root, trigger, &owed);
     review_parts(
         root,
@@ -518,13 +593,14 @@ pub fn bundle(
         parts.extend(red_gate_runs(root));
     }
     let diff = edits_part(root, out, &files, &mut parts)?;
-    let gaps = gaps_of(
+    let mut gaps = gaps_of(
         root,
         out,
         (trigger, &check, &subject, &unit),
         (&found.kept, &found.missing, &files, &diff),
         &mut parts,
     )?;
+    gaps.extend(short);
     if !gaps.is_empty() && allow_missing.is_empty() {
         remove_tree(out)?;
         return Err(Stop::Missing(gaps));
@@ -777,7 +853,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_owned();
-        if let Err(why) = super::home::named(&root, t, &review) {
+        if let Err(why) = super::home::named(&super::home::judged(&root, t), t, &review) {
             return reply_of_run(
                 String::new(),
                 format!("arbiter-bundle: refused - {why}\n"),

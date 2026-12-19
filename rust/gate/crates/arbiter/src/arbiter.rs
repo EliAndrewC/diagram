@@ -490,6 +490,8 @@ fn ruling_at(
     if declared != ROUND_ARBITER {
         return Err(Stop::Declined("declined: only the `round-arbiter` subagent records a ruling (AS=round-arbiter) - a declaration, recorded, not a proof".to_owned()));
     }
+    // a plan review's is ruled in the builder's tree that holds its task (494 T63)
+    let root = &home::judged(root, trigger);
     let d = home::resolve(root, trigger).map_err(Stop::Refused)?;
     if let Some(prior) = home::ruled_in(&d).get(trigger) {
         if !rekeys(prior, trigger, ruling)
@@ -670,6 +672,7 @@ fn batch_at(
     }
     let mut done: Vec<&String> = Vec::new();
     for t in &triggers {
+        let root = &home::judged(root, t);
         let d = home::resolve(root, t).map_err(|why| Stop::Refused(format!("{t}: {why}")))?;
         if home::ruled_in(&d).contains_key(t) {
             home::pop_ruled(root, &d, t).map_err(Stop::Refused)?;

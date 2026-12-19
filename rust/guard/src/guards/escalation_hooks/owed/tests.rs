@@ -378,3 +378,48 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
         [Answer::Print(format!("{rule}ask:y (1m); round:z (1m)"))]
     );
 }
+
+// RED FIRST (494 T63): on 2026-12-19 06:57Z the prompt named `round:spec-fidelity|plan:489-...#T78@3` to the session while the builder
+// in `b1` held T78, and the session bundled its own tree's stub. A plan review's trigger whose task a builder's tree holds is that
+// builder's to rule, so it is left out; once no tree holds the task, the session is told.
+#[test]
+fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
+    use super::arbiter;
+    use l7r_base::builder_pool::{write, Tree};
+    let d = world("arbiter-held");
+    let common = d.join(".git");
+    let pool = |feature: &str, tasks: &[&str]| {
+        let tree = Tree {
+            tree: d.join(".worktrees/b1"),
+            feature: feature.to_owned(),
+            tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+            since: String::new(),
+        };
+        write(&common, &[tree]).unwrap();
+    };
+    let round = "round:spec-fidelity|plan:489-next#T78@3";
+    let owe = |map: serde_json::Value| {
+        std::fs::write(common.join("arbiter-owed.json"), map.to_string()).unwrap();
+    };
+    std::fs::create_dir_all(d.join(".worktrees/b1")).unwrap();
+    owe(json!({round: {"kind": "round", "feature": "489-next"}}));
+    pool("489", &["T77", "T78"]);
+    assert_eq!(arbiter(&d), None);
+    // a repair spanning features holds another feature's task under its number
+    pool("494", &["T1", "489:T78"]);
+    assert_eq!(arbiter(&d), None);
+    // a free tree, another feature's T78, another task
+    for (feature, tasks) in [("", &[][..]), ("494", &["T78"]), ("489", &["T7"])] {
+        pool(feature, tasks);
+        assert!(arbiter(&d).is_some_and(|s| s.contains(round)), "{tasks:?}");
+    }
+    // an ask about the plan review (REVIEW=plan) is judged as its round is; any other ask is the session's whoever holds the task
+    pool("489", &["T78"]);
+    owe(json!({
+        "ask:489-t78-third": {"kind": "ask", "feature": "489-next", "review": "plan"},
+        "ask:489-T78-route": {"kind": "ask", "feature": "489-next"},
+    }));
+    let said = arbiter(&d).unwrap();
+    assert!(said.contains("ask:489-T78-route"), "{said}");
+    assert!(!said.contains("t78-third"), "{said}");
+}

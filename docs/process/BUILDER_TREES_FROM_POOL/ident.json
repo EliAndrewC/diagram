@@ -146,6 +146,10 @@
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },
     {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_held_task_names_its_builder_s_tree",
+      "why": "the registry's record of holds, read for one task's tree, not which trees removed_by_pool protects"
+    },
+    {
       "tests": "rust/guard/shared/base/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },

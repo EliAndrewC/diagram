@@ -42,6 +42,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "rust/gate/crates/land/src/land/cheap.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
     },
@@ -181,6 +185,7 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
+    "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
     "rust/gate/crates/land/src/land/cheap.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
     "rust/gate/crates/task/src/tick/refusal.rs",
@@ -327,6 +332,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -637,6 +646,10 @@
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
       "file": "rust/gate/crates/land/src/land/cheap.rs",

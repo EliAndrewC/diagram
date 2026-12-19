@@ -146,6 +146,22 @@
       "why": "where a ruling or an ask is filed and read, by feature and tree: plumbing no card rule states"
     },
     {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs::a_plan_round_is_bundled_from_the_builder_s_tree_that_holds_its_task",
+      "why": "which tree a plan review's trigger is bundled and filed from, and a short record refused: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs::a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there",
+      "why": "which tree a plan review's trigger is bundled and filed from, and a short record refused: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs::a_held_task_s_short_record_is_refused_whatever_the_reason",
+      "why": "which tree a plan review's trigger is bundled and filed from, and a short record refused: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs::a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused",
+      "why": "which tree a plan review's trigger is bundled and filed from, and a short record refused: plumbing no card rule states"
+    },
+    {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs",
       "why": "how a tooling fix is settled with the task that lands it; landing_on_a_ticked_task_settles_the_fix_now asserts fix_held - its rule comment waits on 485 T148"
     },
