@@ -229,6 +229,7 @@ that is). The coordinating session rules on the list, in the GM's place, before 
   comments wait for split), applied.
 - 2026-12-18, round 2: CHANGES REQUIRED, 1 item (GM's quoted words in comments), applied.
 - 2026-12-18, round 3: FAITHFUL.
+- 2026-12-19, round 1: CHANGES REQUIRED, 2 items (tasks still wait on GM; unit a's judgment rows incomplete), applied.
 
 ## Assumptions
 
