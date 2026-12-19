@@ -6,6 +6,8 @@
 
 **Status**: Open
 
+**Successors**: 495
+
 **Affects**: tooling
 
 **Approved**: the GM, 2026-12-16, "I think that we should close out the feature entirely as a preference"
