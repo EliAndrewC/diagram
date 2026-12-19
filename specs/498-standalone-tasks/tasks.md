@@ -15,3 +15,5 @@
       research: rendering
 - [ ] T07 [kind: mechanism/tooling] (waits: T06 lands) the tools work a standalone task from its one file (FR-005): brief, tree, plan section, plan review, decide, hand-in, tick, prioritize, hold, the run list and the overlap rule, which reads touches and not the prose (495 T29 was passed over on 2026-12-19 for two file names given as examples); after T04
       research: rendering
+- [ ] T08 [kind: mechanism/tooling] (waits: T01 lands) fast-changing status stays out of git (the GM, 2026-12-19, request.md, tasks stay in git, fast-changing status does not): who works a task, what is held and the order of the queue are written outside it, by what T01 found still in it; a claim, a hold, a release and a change of order write no commit. A task's waits on another task are part of what it is and stay in its file
+      research: rendering
