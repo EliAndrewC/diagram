@@ -358,6 +358,14 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
       "file": "docs/process/worktrees/part-3.md",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
