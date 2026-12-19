@@ -12,7 +12,7 @@
 
 **Input**: `request.md` as it stood at 851e81b1eb, every section of 2026-12-19. Each requirement says which of these it rests on:
 
-- **His words**: the quoted passages.
+- **His words**: the quoted passages, all of 2026-12-19.
 - **The proposal**: the section "The session's proposal he answered", and the session's summary in the first section. The session's
   words, not his; he had them before him when he approved the feature.
 - **The session's dispatch** of 2026-12-19: what is done before what.
@@ -118,12 +118,14 @@ Out:
   and a file inside a feature by the feature's number and the file's name in it (a choice). Every tool finds them through one lookup
   that reads both layouts and takes an old path by its number (the lookup, the proposal; one, and the old path, choices).
 - **FR-007**: A check refuses a new reference by path (the proposal). Exceptions, for `spec-fidelity` to rule on: what FR-009 leaves as
-  written, and the lookup's own code and its tests.
+  written, and the lookup's own code and its tests. A line added under `specs/` after the check stands is judged like any other, the
+  GM's words aside (a choice).
 - **FR-008**: `specs/` is laid out as he drew it: `open/` and `closed/`, each with `features/` and `standalone-tasks/`. A script moves
   everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept, and the open tasks of
-  the general features, the follow-up and procedure ones, which become standalone tasks, labeled with their type. A real feature's open tasks stay in it.
-  The plan lists which features are which. A moved task keeps its plan section, review record, place in the order, holds and waits, and
-  its old reference goes on working (a choice, as 489's move did).
+  the general features, the follow-up and procedure ones, which become standalone tasks, labeled with their type. A real feature's
+  open tasks stay in it. The plan lists which features are which. A moved task keeps its plan section, review record, place in the
+  order, holds and waits, and its old reference goes on working (a choice, as 489's move did). `closed/standalone-tasks/` is flat,
+  with no subfolders (his words on it, Scope).
 - **FR-009**: With the move, references by path in living documents and code become numbers, the process decisions' own references to
   features among them (the proposal; the last, 495 T45's line). Left as written, exceptions for `spec-fidelity` to rule on: historical
   records (the proposal) - `docs/records/`, each decision's `history.md`, captured output and fixtures; the GM's words, in every
@@ -132,7 +134,7 @@ Out:
 - **FR-010**: The move neither stops nor breaks a builder's tree in flight (choices, all). A task that a builder's tree or a waiting
   hand-in holds when the script runs stays in its feature under its old id and is finished there. A tree cut before the move works on
   in the old layout; when its work lands, the landing puts what it changed or added in the new one, with no hand edit. The lookup
-  reads the old layout until no tree and no branch the tools keep is from before the move, and then that reading is removed.
+  reads the old layout until no tree and no branch the tools keep is from before the move, and then that reading is removed; an old path written in a text is still taken by its number (FR-006).
 - **FR-011**: The order. No task of this feature is worked before 495 T45 is done (his words: "before we work that feature, we should
   fix our reference assembly code"). Then the format, the lookup and the check; then the move, after the GM has reviewed the types of
   work, 495 T43 (the dispatch for the labels; that the whole move waits, so that each task moves once and labeled, is a choice resting
@@ -151,7 +153,8 @@ Out:
 - **SC-004** (FR-007, FR-009): after the move, a search for a path to a feature or a standalone task finds only FR-007's and FR-009's
   exceptions, and a test line adding one is refused.
 - **SC-005** (FR-008): the features and the open tasks counted before the move are all there after it, each once; every old reference
-  to a moved task reaches it; nothing but the two folders and `task-map.tsv` stands in `specs/`.
+  to a moved task reaches it; nothing but the two folders and `task-map.tsv` stands in `specs/`,
+  and neither `standalone-tasks/` folder holds a subfolder.
 - **SC-006** (FR-010): a test lands a tree cut before the move that edited a task list and added a file to a feature: both arrive in
   the new layout. Every tree in flight at the real move lands or is withdrawn with nothing lost.
 - **SC-007** (FR-011): 495 T45's tick comes before any task of this feature is started, and 495 T43's before the move.
