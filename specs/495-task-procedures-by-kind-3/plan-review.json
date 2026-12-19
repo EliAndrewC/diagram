@@ -83,6 +83,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T21 (make procedure-close refused a right close-out for two things outside its task: 490 T92, 2026-12-19)": {
+   "sha256": "16f0ffde8ab4e78867a0d693cd83577266558add0924cee6342395aba745546b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "ff636a09d553dbf3706837ab403b5a8ce09b55886b9189a792ae0c376a1dd7e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -197,6 +209,59 @@
      "summary": "(b) a step given twice in rerun is rerun at its highest number",
      "class": "within",
      "why": "Added by the coordinating session, as (a); it serves a resume that reruns the step that stopped and narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T21 (make procedure-close refused a right close-out for two things outside its task: 490 T92, 2026-12-19)",
+    "### T21 Approach (checklist part A)",
+    "### T21 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T21-1",
+     "summary": "A removed baseline row whose file is gone passes when a file in the scope holds a setting of the same name and initializer cited under the ident; another ident or a changed initializer is refused.",
+     "class": "within",
+     "why": "The arbiter's tooling_fix (ask:t92-baseline-row-of-a-moved-file) clause by clause: file gone at the commit, same name and initializer, cited under the converted ident in another file, a move to another ident still refused. The task line's git-rename wording is the session's build and yields to the ruling."
+    },
+    {
+     "id": "T21-2",
+     "summary": "The moved setting is sought only where the row's file is gone at the commit.",
+     "class": "within",
+     "why": "The ruling's own condition: 'where the row's file is gone at the commit'."
+    },
+    {
+     "id": "T21-3a",
+     "summary": "A setting whose initializer holds // inside a string is not matched, so its row is refused as before.",
+     "class": "within",
+     "why": "Judged from the bundle alone: a disclosed limit that falls to the old refusal, never a wrong pass, and no baseline row in this form is shown, so no wrong outcome is shown. Not measured by the plan or by this review; a moved row in this form would make it a defect, since the ruling's words cover it."
+    },
+    {
+     "id": "T21-3b",
+     "summary": "A citation on a later line of the setting's own initializer is not matched, so its row is refused as before.",
+     "class": "within",
+     "why": "Judged from the bundle alone: the same safe direction, and no baseline row in this form is shown. Not measured by the plan or by this review; a moved row in this form that the prune accepts as cited would make it a defect."
+    },
+    {
+     "id": "T21-4",
+     "summary": "A process-format bundle counts as a run only where a verdict names it or a process-format agent's prompt does; transcripts are read only where some bundle has no verdict.",
+     "class": "within",
+     "why": "The task line's part (2): 'read the newest bundle a verdict names or an agent was sent on'. A dispatched run with no verdict still counts, so the verdict must still be on the last run."
+    },
+    {
+     "id": "T21-5",
+     "summary": "Earlier runs are counted by the same rule, so an undispatched bundle does not make a second run a third.",
+     "class": "within",
+     "why": "Labeled the session's own. It is the task line's reading of a run applied to the count as well as to the newest; it drops only bundles nobody judged or was sent on, and no real run."
+    },
+    {
+     "id": "T21-6",
+     "summary": "make process-format-bundle refuses any command-line parameter but IDENTS= and PREVIOUS=, exit 2, nothing bundled.",
+     "class": "within",
+     "why": "The task line's part (2): 'refuse an unknown parameter (IDENT= for IDENTS=) of process-format-bundle'."
     }
    ]
   }
