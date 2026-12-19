@@ -80,7 +80,7 @@
 
 ## The refusal's words (2026-11-23, 451 T177)
 
-- **Weighed**: the block as it stood, said 269 times in the coordinator's session, against one naming a run's output once, in its
+- **Weighed**: the block as it stood, said 268 times in the coordinator's session, against one naming a run's output once, in its
   wait.
 - **Rejected**: the old block: it repeated the output's path, and told a run with no output file to grep `(no file)`, a wait that
   never ends.
