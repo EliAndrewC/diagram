@@ -2,4 +2,3 @@
 T23 fix crates=- files=docs/process/REVIEW_OWED_ON_OCCASION procedure=process-decision-conversion
 T46 fix crates=- files=docs/process/LIVE_RUN_NOT_ABANDONED procedure=process-decision-conversion
 T52 fix crates=- files=docs/process/PLAN_LINTED_BEFORE_REVIEW procedure=process-decision-conversion waits=T50
-T60 fix crates=- files=docs/process/PLAN_LINTED_BEFORE_REVIEW procedure=process-decision-conversion
