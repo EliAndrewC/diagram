@@ -63,8 +63,8 @@ pub struct Walk<R> {
     pub run_done: Option<String>,
 }
 
-// [`idle_past_in`] WALKED (470 T160): each piece of the ranked work in turn - the pick and its bundle as [`policy::handout`] makes
-// them of the work from it down - is asked of `refused` (the pool-idle Stop's `handout::refusal`), and the first it clears is the
+// [`idle_past_in`] WALKED (470 T160): each piece of the ranked work in turn - the pick [`policy::handout`]
+// names of the work from it down - is asked of `refused` (the pool-idle Stop's `handout::refusal`), and the first it clears is the
 // verdict's. WHY: the Stop asked the ranking's first alone (470 T157), so where the handout refused it (the memory line, the yield
 // to an owed repair, the refused base at `develop`'s start) a lower-ranked pick it would serve - a measurement on its share, one
 // starting at `staging`'s tip - was never named and the Stop passed with a tree free.
@@ -223,14 +223,14 @@ pub fn held_at(
 pub struct Served<'a, R> {
     pub at: usize,
     pub above: Vec<&'a policy::Ranked>,
-    pub pick: policy::Ranked,
+    pub pick: &'a policy::Ranked,
     pub passed: Vec<(String, R)>,
     pub refused: Option<R>,
 }
 
 // THE WALK TO THE FIRST PICK THE HANDOUT SERVES (470 T160; moved out of [`idle_walk_in`] by 470 T164, so `make builder-next` and
 // the lane's wake offer walk as the pool-idle Stop does): each piece of `work` (a ranking, best first, less what a `SCHED_OK`
-// passed over) in turn, its pick and bundle as [`policy::handout`] makes them of the work from it down, asked of `refused` as the
+// passed over) in turn, its pick and the rest as [`policy::handout`] splits them of the work from it down, asked of `refused` as the
 // handout reads it ([`asked`]); the first it clears is the pick. None where `work` is empty.
 // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the question a dyn, so a caller's closure makes no copy of the walk of its own
 pub fn served<'a, R>(
@@ -242,7 +242,6 @@ pub fn served<'a, R>(
     // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
     // outranks by class or form is never named, since its brief is a departure the brief refuses
     // GUARD_EDIT_OK: feature 461 T178 - an unlisted pick heads the unlisted list with its brief command, the rest after it
-    // GUARD_EDIT_OK: feature 461 T225 - the pick is owned (a bundle is made, not found)
     let picks = (0..work.len()).filter_map(|k| {
         let (above, pick) = policy::handout(&work[k..]);
         Some((k, above, pick?))

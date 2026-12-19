@@ -66,9 +66,10 @@ fn a_dispatch_takes_a_hold() {
         None,
     );
     assert_eq!(state["plan_holds"]["t3"]["blocks"], json!([]));
-    launched(&mut state, "t1", "ag1");
-    launched(&mut state, "nope", "ag1");
-    launched(&mut json!({}), "x", "y");
+    launched(&mut state, "t1", "ag1", true);
+    launched(&mut state, "nope", "ag1", true);
+    launched(&mut json!({}), "x", "y", true);
+    launched(&mut json!({}), "x", "y", false);
     assert_eq!(state["plan_holds"]["t1"]["state"], json!("running"));
     returned(&mut state, "ag1");
     returned(&mut json!({}), "ag1");
@@ -763,7 +764,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
         .as_object_mut()
         .unwrap()
         .shift_remove("n");
-    launched(&mut state, "h", "ag");
+    launched(&mut state, "h", "ag", true);
     // a call in the clone that changes the clone's own section: nothing snapshotted, nothing blamed, nothing written back
     snapshot(&mut state, Some(&clone), 1000.0);
     assert!(state.get("plan_snaps").is_none(), "{state}");

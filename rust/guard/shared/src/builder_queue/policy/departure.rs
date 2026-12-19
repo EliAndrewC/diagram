@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::{
-    benefit_of, boxes_by, bugfix, bundle, detection, dir_of, rank, ranks_blocking, run, Ranked,
-    Ranking, Source, Work,
+    benefit_of, boxes_by, bugfix, detection, dir_of, rank, ranks_blocking, run, Ranked, Ranking,
+    Source, Work,
 };
 
 // THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
@@ -43,7 +43,6 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
                 .iter()
                 .map(String::as_str),
         ),
-        touches: None,
     }
 }
 
@@ -114,32 +113,21 @@ pub fn departs_from<'a>(
 // pick, the ranking's first whatever its source - a queue entry, a repair, or an unlisted task offered by its `make builder-brief`,
 // which [`departs`] never refuses (it shares the pick's task) - and, where the pick is unlisted, the other unlisted work ranked above
 // every listed piece, best first. Listed work an unlisted task outranks is not named: its brief is a departure while that one stands.
-// A SMALL UNLISTED PICK IS A BUNDLE (461 T225, [`bundle`]): the small unlisted tasks of its feature that share a touch point with it
-// join it, up to the brief's three jobs, and are not named again in the rest; [`departs`] refuses no brief of it, since it shares
-// the ranking's first task.
-// GUARD_EDIT_OK: feature 461 T225 - the pick, owned, bundled with its small related neighbors
+// ONE TASK A HANDOUT (494 T43): the standing bundle of small related unlisted tasks (461 T225) is retired. WHY: replayed over 406
+// one-task builders (489 T93, `docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md`) it joined 14 tasks in 6 groups,
+// saving 0.5 to 2.9 h of 285 h and 1.8 to 3.8 M input-token equivalents against 8.4 M added, 3 of the 6 past the 300k context cap.
+// A brief of several tasks (`T=a,b`) and a hand-in's `ALSO=` stand.
+// GUARD_EDIT_OK: feature 494 T43 - the bundle retired, the pick named as ranked
 #[must_use]
-pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<Ranked>) {
+pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<&'a Ranked>) {
     let unlisted = |w: &&&Ranked| matches!(w.work.source, Source::Unlisted(_));
     let Some(pick) = work.first().copied() else {
         return (Vec::new(), None);
     };
-    let members = bundle::neighbors(pick, work);
-    let joined = |r: &&Ranked| members.iter().any(|(m, _)| std::ptr::eq(*m, *r));
     let rest = if unlisted(&&pick) {
-        work[1..]
-            .iter()
-            .take_while(unlisted)
-            .filter(|r| !joined(r))
-            .copied()
-            .collect()
+        work[1..].iter().take_while(unlisted).copied().collect()
     } else {
         Vec::new()
-    };
-    let pick = if members.is_empty() {
-        pick.clone()
-    } else {
-        bundle::joined(pick, &members)
     };
     (rest, Some(pick))
 }

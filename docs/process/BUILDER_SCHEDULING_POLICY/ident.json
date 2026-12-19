@@ -137,10 +137,6 @@
       "why": "the_2026_11_30_case and a_perf_task_under_the_line assert perf_by_benefit's 5 min/day line; a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking asserts stopped_bugfix_blocking - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
-      "tests": "rust/guard/shared/src/builder_queue/policy/tests/bundle.rs",
-      "why": "the handout's bundle of small related unlisted tasks, a behavior no card rule names, filed as 485 T164 for its owner; asserts no rule of this card"
-    },
-    {
       "tests": "rust/guard/shared/src/builder_queue/policy/tests/closed.rs",
       "why": "a closed feature's boxes passed over (which tasks are open, POOL_TREES_KEPT_BUSY.ready_entry's); asserts no rule of this card"
     },
@@ -163,6 +159,10 @@
     {
       "tests": "rust/guard/shared/src/builder_queue/policy/tests/run.rs",
       "why": "the run list's offer, POOL_TREES_KEPT_BUSY.run_list's; an_owed_lane_repair_off_the_list_is_offered_first asserts rank_order and a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick departure_refused, a_follow_up_past_the_cap_is_held_and_the_run_goes_on follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_queue/policy/tests/single.rs",
+      "why": "the handout names one task, never a bundle (494 T43; history.md), a behavior no card rule names; asserts no rule of this card"
     },
     {
       "tests": "rust/guard/shared/src/builder_queue/policy/tests/sized.rs",

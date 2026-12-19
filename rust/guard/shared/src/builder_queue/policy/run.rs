@@ -6,8 +6,7 @@
 // ([`listed`], read by `unlisted_of`), every other check standing as before - a ruling, a parked stage, a wait, a held tree's
 // paths, a hand-in already made. Its rank is its place in the list, an owed repair first as ever ([`order`]), so the brief's
 // departure test ranks a task off the list, or later in it, below the pick. A listed task ticked or handed in is skipped; when every
-// one is, the run is DONE and its line ([`State::done`]) is what `make builder-next` and the pool-idle Stop say. A small listed task
-// joins no bundle: a bundle would hand out a later task before its turn.
+// one is, the run is DONE and its line ([`State::done`]) is what `make builder-next` and the pool-idle Stop say.
 // GUARD_EDIT_OK: feature 477 T344 - adding an operation, the run list's allow-list and order in the ranking
 
 use std::path::Path;
@@ -86,13 +85,12 @@ fn ours(run: &Run, w: &Work) -> bool {
             .any(|t| run.place(&format!("{} {t}", w.key)).is_some())
 }
 
-// THE ALLOW-LIST: where a run stands, each piece of `out` that is not the run's dropped, said in `passed` as [`OFF`], and the run's
-// own joining no bundle; with what is left of the run. None where no run stands.
+// THE ALLOW-LIST: where a run stands, each piece of `out` that is not the run's dropped, said in `passed` as [`OFF`];
+// with what is left of the run. None where no run stands.
 pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) -> Option<State> {
     let run = standing(g)?;
-    out.retain_mut(|w| {
+    out.retain(|w| {
         if ours(&run, w) {
-            w.touches = None;
             return true;
         }
         passed.push(Passed {

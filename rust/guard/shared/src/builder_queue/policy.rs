@@ -83,11 +83,9 @@ pub mod completes;
 // GUARD_EDIT_OK: feature 461 T220 - the benefit field performance work ranks by
 pub mod benefit;
 // GUARD_EDIT_OK: feature 461 T248 - a bugfix line read for a stopped lane, runner or landing
-pub mod stopped;
-// GUARD_EDIT_OK: feature 461 T225 - the handout's bundle of small related unlisted tasks
-pub mod bundle;
-pub mod closed; // GUARD_EDIT_OK: feature 470 T153 - open boxes of closed features, named passed over
-                // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
+pub mod closed;
+pub mod stopped; // GUARD_EDIT_OK: feature 470 T153 - open boxes of closed features, named passed over
+                 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
 pub mod held;
 // GUARD_EDIT_OK: feature 470 T68 - the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;
@@ -441,9 +439,6 @@ pub struct Work {
     // The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     // as a reader is told it; none where no task carries one.
     pub benefit: Option<(u64, String)>,
-    // GUARD_EDIT_OK: feature 461 T225 - a small task's touch points, which a bundle is gathered by
-    // The touch points of a small unlisted task ([`bundle::touches`]), by which [`handout`] bundles it; none for other work.
-    pub touches: Option<BTreeSet<String>>,
 }
 
 // The largest benefit of `titles`' lines (461 T220), as [`Work::benefit`] holds it. Over a `dyn` iterator so it is built once,
@@ -665,7 +660,6 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 measurement: e.kind == "measurement"
                     || e.tasks.iter().any(|t| measurement(title(t))),
                 benefit: benefit_of(&mut e.tasks.iter().map(title)),
-                touches: None,
             });
         }
     }
@@ -833,7 +827,7 @@ fn unlisted_work(
 ) -> Work {
     let line = format!("- [ ] {id} {title}");
     // GUARD_EDIT_OK: feature 461 T237 - a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead
-    // of a mechanism (a measurement first is split off, the sizing rules say), and joins no bundle (a bundle is briefed KIND=fix)
+    // of a mechanism (a measurement first is split off, the sizing rules say)
     let measures = crate::builder_brief::measurement(&line);
     let kind = match measures {
         Some(n) => format!("measurement MEASURES={n}"),
@@ -860,10 +854,6 @@ fn unlisted_work(
         detection: detection(title),
         measurement: measures.is_some(),
         benefit: benefit_of(&mut std::iter::once(title.as_str())),
-        // GUARD_EDIT_OK: feature 477 T539 - a tick-only task joins no bundle, a bundle being a brief
-        touches: (measures.is_none() && !crate::builder_brief::tick_only(&line))
-            .then(|| bundle::touches(&line, &g.known))
-            .flatten(),
     }
 }
 
@@ -895,7 +885,6 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             detection: ours(&|_, x| detection(x)),
             measurement: ours(&|_, x| measurement(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
-            touches: None,
         });
     }
     out

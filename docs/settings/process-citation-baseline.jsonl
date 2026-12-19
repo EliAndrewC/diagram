@@ -356,8 +356,6 @@
 {"file":"rust/guard/shared/src/builder_queue/memo.rs","name":"DEPTH","kind":"rust","init":"const { Cell::new(0) }"}
 {"file":"rust/guard/shared/src/builder_queue/policy/benefit.rs","name":"MINUTES_PER_TURN","kind":"rust","init":"1.0"}
 {"file":"rust/guard/shared/src/builder_queue/policy/benefit.rs","name":"PERF_OVER_BUGFIX_MIN","kind":"rust","init":"5.0"}
-{"file":"rust/guard/shared/src/builder_queue/policy/bundle.rs","name":"ASK_MIN","kind":"rust","init":"40"}
-{"file":"rust/guard/shared/src/builder_queue/policy/bundle.rs","name":"ASK_KEY","kind":"rust","init":"60"}
 {"file":"rust/guard/shared/src/builder_queue/policy/held.rs","name":"MOST","kind":"rust","init":"3"}
 {"file":"rust/guard/shared/src/builder_queue/policy/passed.rs","name":"NAMED","kind":"rust","init":"8"}
 {"file":"rust/guard/shared/src/builder_queue/policy/stopped.rs","name":"NEAR_WORDS","kind":"rust","init":"3"}

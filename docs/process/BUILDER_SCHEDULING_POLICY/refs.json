@@ -62,10 +62,6 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
-      "file": "rust/guard/shared/src/builder_queue/policy/bundle.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY"
-    },
-    {
       "file": "rust/guard/shared/src/builder_queue/policy/departure.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -175,7 +171,6 @@
     "rust/gate/crates/task/src/task_start.rs",
     "rust/guard/shared/src/builder_queue/policy.rs",
     "rust/guard/shared/src/builder_queue/policy/benefit.rs",
-    "rust/guard/shared/src/builder_queue/policy/bundle.rs",
     "rust/guard/shared/src/builder_queue/policy/departure.rs",
     "rust/guard/shared/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/src/builder_queue/policy/ranked.rs",
@@ -229,6 +224,8 @@
     "specs/491-fast-tests/archive/tasks-done/001-T01-T12.md",
     "specs/491-fast-tests/plan.md",
     "specs/493-lane-builder-followups-4/tasks.md",
+    "specs/494-lane-builder-followups-5/archive/plan-done/003-T43-T43.md",
+    "specs/494-lane-builder-followups-5/plan-review.json",
     "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
     "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
@@ -239,11 +236,7 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/process/audits/bugfix-stop-reading.md"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/process/audits/perf-over-bugfix-line.md"
+      "name": "docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -251,115 +244,7 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T81"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T82"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T104"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T105"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T114"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T157"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T159"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T178"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T201"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T220"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T228"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T234"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "461 T248"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "462 T22"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "462 T549"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "462 T614"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "463 T151"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "464 T58"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "464 T143"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "468 T163"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "468 T228"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "470 T115"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "470 T133"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "470 T136"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "470 T151"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "470 T158"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T18"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T19"
+      "name": "461 T225"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -440,6 +325,130 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "494 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "494 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "docs/process/audits/bugfix-stop-reading.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "docs/process/audits/perf-over-bugfix-line.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T104"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T105"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T114"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T157"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T159"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T178"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T201"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T220"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T228"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T234"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "461 T248"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "462 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "462 T549"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "462 T614"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "463 T151"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "464 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "464 T143"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "468 T163"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "468 T228"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "470 T115"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "470 T133"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "470 T136"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "470 T151"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "470 T158"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "477 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
+      "name": "477 T19"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -659,10 +668,6 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/bundle.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/src/builder_queue/policy/tests/closed.rs"
     },
     {
@@ -684,6 +689,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/src/builder_queue/policy/tests/run.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/shared/src/builder_queue/policy/tests/single.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -783,11 +792,11 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "485 T164"
+      "name": "489 T72"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "489 T72"
+      "name": "494 T43"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements.jsonl",

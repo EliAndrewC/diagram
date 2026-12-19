@@ -32,7 +32,6 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         detection: false,
         measurement: false,
         benefit: None,
-        touches: None,
     }
 }
 
@@ -472,7 +471,7 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
     assert!(names(&r.work).iter().all(|n| n.starts_with("462")));
 }
 
-// GUARD_EDIT_OK: feature 461 T237 - an unlisted measurement is offered KIND=measurement MEASURES=, never KIND=fix, and joins no bundle
+// GUARD_EDIT_OK: feature 461 T237 - an unlisted measurement is offered KIND=measurement MEASURES=, never KIND=fix
 #[test]
 fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured() {
     let (_dir, clone) = world("measure", &format!("461 floor 2{WORDS}\n"));
@@ -490,8 +489,6 @@ fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured(
         of("T82").map(|w| w.work.command.as_str()),
         Some("make builder-brief T=T82 F=461 KIND=fix")
     );
-    // a measurement changes no source, so it neither leads nor joins a fix's bundle
-    assert_eq!(of("T81").map(|w| w.work.touches.clone()), Some(None));
 }
 
 // GUARD_EDIT_OK: feature 461 T94 - the reader skips an unlisted task that cannot start, as the set-down hook's picker does
@@ -709,8 +706,6 @@ fn a_feature_with_a_builders_queue_and_no_live_start_names_its_class_work_to_eve
 mod benefit;
 // GUARD_EDIT_OK: feature 461 T248 - a bugfix against small performance work, and a stopped lane read as blocking
 mod bugfix_rank;
-// GUARD_EDIT_OK: feature 461 T225 - the handout names a bundle of small related tasks
-mod bundle;
 mod closed;
 // GUARD_EDIT_OK: feature 470 T27 - an unlisted task and a READY entry held back by a held tree's paths
 mod held;
@@ -719,8 +714,9 @@ mod layout;
 mod left_rest;
 mod on_main;
 // GUARD_EDIT_OK: feature 461 T200 - an entry whose brief the sizing refuses is set aside, never the pick
-mod sized;
-// GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue and no start, ranked as any other
+mod single;
+mod sized; // GUARD_EDIT_OK: feature 494 T43 - the handout names one task
+           // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue and no start, ranked as any other
 mod unqueued;
 // GUARD_EDIT_OK: feature 468 T186 - a task whose line develop lacks, at start-base develop, passed over with its wait named
 mod unpromoted;

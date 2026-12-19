@@ -91,8 +91,17 @@ fn reaches(h: &Value, root: &Path) -> bool {
     taken_in(h).is_none_or(|t| t == resolved(root))
 }
 
-// A hold's launch: its agent id.
-pub fn launched(state: &mut Value, tid: &str, agent_id: &str) {
+// A hold's launch: its agent id, where its agent runs in the `background`. A foreground call's end is its review's return, and the
+// hold goes. WHY (494 T43): its `SubagentStop` fires first, about 0.1 s before the call's `PostToolUse` (two reviews, 2026-12-18 and
+// 12-19), so the stop found a pending hold naming no agent, and the launch booked after it set the hold running with no return to
+// come: for up to `HOLD_MAX_S` each call's end wrote the reviewed section back, over the hand-in's archive of it in a released tree.
+pub fn launched(state: &mut Value, tid: &str, agent_id: &str, background: bool) {
+    if !background {
+        if let Some(holds) = state.get_mut("plan_holds").and_then(Value::as_object_mut) {
+            holds.shift_remove(tid);
+        }
+        return;
+    }
     if let Some(h) = state
         .get_mut("plan_holds")
         .and_then(Value::as_object_mut)

@@ -36,5 +36,5 @@ Whether the run list should offer small tasks together (489 T93, 2026-12-18, the
 builders of 2026-12-12 to 12-18 the fixed steps were 60% of a task's minutes, but joining open tasks of at most 150 landed lines that
 share a crate, three a builder, would have saved 1.6 to 6.4 h of 285 h, with more tokens spent carrying the first task's context
 than the saving is sure to return. `JOBS_MAX` stays 3 and nothing is changed. The handout's own bundle (461 T225) did worse in the
-replay, and the session decides whether to retire it. It is asked again where a small task's fixed steps pass 17 min or half the small
+replay and is retired (494 T43): the handout names one task. It is asked again where a small task's fixed steps pass 17 min or half the small
 tasks have an open partner, both GUESSes (`docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md`).

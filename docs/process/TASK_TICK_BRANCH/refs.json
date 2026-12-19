@@ -770,10 +770,6 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/shared/src/builder_queue/policy/tests/bundle.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/guard/shared/src/builder_queue/policy/tests/closed.rs"
     },
     {
@@ -803,6 +799,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/guard/shared/src/builder_queue/policy/tests/run.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/guard/shared/src/builder_queue/policy/tests/single.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

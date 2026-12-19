@@ -191,12 +191,18 @@ fn book_keep(
                 .filter(|v| v.is_object())
                 .cloned()
                 .unwrap_or(json!({}));
-            planhold::launched(state, text(payload, "tool_use_id"), text(&resp, "agentId"));
+            let background = text(&resp, "status") == "async_launched";
+            planhold::launched(
+                state,
+                text(payload, "tool_use_id"),
+                text(&resp, "agentId"),
+                background,
+            );
             rounds::launched(
                 state,
                 text(payload, "tool_use_id"),
                 text(&resp, "agentId"),
-                text(&resp, "status") == "async_launched",
+                background,
                 &super::reply::response_text(&resp),
                 Some(&parent_of(path).join("check-replies")),
             );

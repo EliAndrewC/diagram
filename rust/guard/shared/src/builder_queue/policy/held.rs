@@ -35,7 +35,7 @@ use super::super::{overlap, Entry, State};
 use super::{boxes, dir_of, Board, Source, Tree, Work};
 use crate::builder_pool::crates_of;
 
-// The repository's top directories a path in a line starts with ([`super::bundle`]'s list).
+// The repository's top directories a path in a line starts with.
 const TOPS: [&str; 11] = [
     "rust/",
     "scripts/",

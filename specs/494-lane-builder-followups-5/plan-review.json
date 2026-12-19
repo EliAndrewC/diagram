@@ -339,6 +339,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "cd2fc01a8f3f1c42ea9db1ef881580cd6547dc28e8ad70c49a91929c87976ca5",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-freeze-ends-at-foreground-return",
+     "summary": "planhold::launched drops the hold when the Agent call did not end async_launched; a background review's hold is unchanged",
+     "class": "within",
+     "why": "Does what the task is for: a foreground review has already returned at its PostToolUse, so no hold is left to rewrite a released tree. The section is still held while a review runs."
+    },
+    {
+     "id": "D2-no-end-at-verdict-or-hand-in",
+     "summary": "The task line's two suggested ends (recorded verdict, hand-in) are not built; HOLD_MAX_S still ends a hold whose stop no hook sees",
+     "class": "within",
+     "why": "They are the session's suggested remedies, written when the cause was not established, not the GM's words. With the cause mended the hold ends at the review's return, earlier than either."
+    },
+    {
+     "id": "D3-FREEZE_OK-unchanged",
+     "summary": "FREEZE_OK still does not pass a plan hold",
+     "class": "within",
+     "why": "Keeps an existing design (385 T85); no GM words ask for an escape, and the stale hold it was tried against no longer arises."
+    },
+    {
+     "id": "D4-bundle-retired",
+     "summary": "The handout's standing bundle of small related tasks is deleted; the handout names the ranking's first task alone",
+     "class": "within",
+     "why": "The GM's 2026-11-29/30 words (464) ask that defects found together by a batch's checks go to one builder, not one each. The plan states the lane's fix-up, one builder a batch, does that and is untouched, as are T=a,b, JOBS_MAX and ALSO=. Grouping unrelated filed tasks of one crate at handout was the session's extension; his reason was avoiding waste, and the replay measured it adding 8.4 M input-token equivalents against 1.8 to 3.8 M saved."
+    },
+    {
+     "id": "D5-policy-rules-unchanged",
+     "summary": "No BUILDER_SCHEDULING_POLICY rule changes; its history and the audit record the retirement",
+     "class": "within",
+     "why": "The plan states that no rule covers the bundle, and the record is updated with the change, as the GM asked of procedure changes (2026-12-16)."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -444,6 +482,18 @@
   },
   "### T51 Approach (checklist part A)": {
    "sha256": "692f257f6c02d91d9a0e072cc204038a85a29a1d43e544fd0acb2651b35199b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T43 (the plan-review freeze outlived a foreground review; the handout's standing bundle cost more than it saved)": {
+   "sha256": "1f620f4907638cfe87f75dea1a84e804413b9012a590abb230da133756cb16b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "0a487926b15bf99a6ee53c953070a138036ff1712fcd7c3f0b829c9fc6d373e3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -969,6 +1019,46 @@
      "summary": "A tick whose WHEN= says a landing in words is sent to a condition by 489 T54's refusal",
      "class": "within",
      "why": "An existing refusal; nothing new is let through."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T43 (the plan-review freeze outlived a foreground review; the handout's standing bundle cost more than it saved)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-freeze-ends-at-foreground-return",
+     "summary": "planhold::launched drops the hold when the Agent call did not end async_launched; a background review's hold is unchanged",
+     "class": "within",
+     "why": "Does what the task is for: a foreground review has already returned at its PostToolUse, so no hold is left to rewrite a released tree. The section is still held while a review runs."
+    },
+    {
+     "id": "D2-no-end-at-verdict-or-hand-in",
+     "summary": "The task line's two suggested ends (recorded verdict, hand-in) are not built; HOLD_MAX_S still ends a hold whose stop no hook sees",
+     "class": "within",
+     "why": "They are the session's suggested remedies, written when the cause was not established, not the GM's words. With the cause mended the hold ends at the review's return, earlier than either."
+    },
+    {
+     "id": "D3-FREEZE_OK-unchanged",
+     "summary": "FREEZE_OK still does not pass a plan hold",
+     "class": "within",
+     "why": "Keeps an existing design (385 T85); no GM words ask for an escape, and the stale hold it was tried against no longer arises."
+    },
+    {
+     "id": "D4-bundle-retired",
+     "summary": "The handout's standing bundle of small related tasks is deleted; the handout names the ranking's first task alone",
+     "class": "within",
+     "why": "The GM's 2026-11-29/30 words (464) ask that defects found together by a batch's checks go to one builder, not one each. The plan states the lane's fix-up, one builder a batch, does that and is untouched, as are T=a,b, JOBS_MAX and ALSO=. Grouping unrelated filed tasks of one crate at handout was the session's extension; his reason was avoiding waste, and the replay measured it adding 8.4 M input-token equivalents against 1.8 to 3.8 M saved."
+    },
+    {
+     "id": "D5-policy-rules-unchanged",
+     "summary": "No BUILDER_SCHEDULING_POLICY rule changes; its history and the audit record the retirement",
+     "class": "within",
+     "why": "The plan states that no rule covers the bundle, and the record is updated with the change, as the GM asked of procedure changes (2026-12-16)."
     }
    ]
   }

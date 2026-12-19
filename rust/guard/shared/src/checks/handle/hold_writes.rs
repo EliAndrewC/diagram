@@ -205,3 +205,27 @@ fn a_running_hold_past_its_limit_is_purged() {
     assert_eq!(handle("after", &bash(&root, "c"), Some(3001.0)), "");
     assert_eq!(inode(&root), purged);
 }
+
+// A foreground review's `SubagentStop` fires BEFORE its Agent call's `PostToolUse` (494 T43; measured 2026-12-18 and 12-19 on reviews
+// ae45da53a27d9d3af and a1d75c68e523c65e5, 109 and 102 ms apart): the stop found a hold naming no agent yet, and the launch booked
+// after it set the hold running with no return to come, so the section a hand-in archived was written back into a released tree.
+#[test]
+fn a_foreground_review_s_hold_ends_with_its_call() {
+    let root = held("hold-foreground");
+    let mut s = load(&state_file(&root));
+    s["plan_holds"]["h"] = json!({"feature": "900-a", "task": "T01", "blocks": [], "t": 1000.0, "state": "pending",
+        "root": root.to_string_lossy()});
+    save(&state_file(&root), &s).unwrap();
+    let stop = json!({"cwd": root, "agent_id": "agh", "hook_event_name": "SubagentStop"});
+    assert_eq!(handle("returned", &stop, Some(1020.0)), "");
+    let call = json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "h", "tool_input": {"subagent_type": "spec-fidelity"},
+        "tool_response": {"status": "completed", "agentId": "agh"}});
+    assert_eq!(handle("launched", &call, Some(1020.1)), "");
+    // the hand-in archives the section: nothing puts it back
+    assert_eq!(handle("edit", &bash(&root, "done"), Some(1030.0)), "");
+    let archived = PLAN.replace("body long", "ARCHIVED");
+    std::fs::write(root.join("specs/900-a/plan.md"), &archived).unwrap();
+    assert_eq!(handle("after", &bash(&root, "done"), Some(1031.0)), "");
+    assert_eq!(plan(&root), archived);
+    assert_eq!(load(&state_file(&root))["plan_holds"], json!({}));
+}
