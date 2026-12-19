@@ -81,6 +81,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+    "docs/records/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
     "rust/gate/crates/checks/src/checks/conflict.rs",
     "rust/gate/crates/checks/src/checks/conflict/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
