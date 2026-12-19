@@ -13,11 +13,7 @@ Its siblings: `CONCERN_NEEDS_OWN_IDENT` (when the concern needs an ident of its 
 
 ## Its motivation
 
-The GM, 2026-12-07 (`docs/process/reviewer-notes.md`, item RN-096; `specs/479-process-idents/request.md`):
-
-<!-- SOURCE: GM NOTES -->
-> one of the things that the process reviewer will itself need to figure out is when a decision itself is found to be so involved and involve so many settings or options or aspects of the system that it itself needs to be split up, and then what that involves. So, I guess we can add that to the list of requirements, even if the answer for starters is that we just don't have a process for that yet [...] deciding when something falls under an existing process decision, when it needs its own, and when an existing process decision must be split up is, I guess, a set of considerations around this whole thing.
-<!-- END SOURCE -->
+The GM's words: `docs/gm-rulings/part-12.md`, "RN-096: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "one of the things that the process reviewer will".
 
 Feature 479 records it as three idents, one a question (spec FR-014; plan D23), so that each can take its own procedure, trigger and
 measurements when its first case comes, and so that the tooling that later carries one cites it by name (`docs/process/process-idents.md`).
