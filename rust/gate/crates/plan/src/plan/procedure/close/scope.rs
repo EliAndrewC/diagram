@@ -26,13 +26,31 @@
 // - [`BASELINE`], where its change is row removals alone, each row's `file` citing `PROCESS: <IDENT>` at the commit - `check
 //   process-idents --prune`'s drop of the settings the conversion now cites (a cited setting still listed is refused);
 // - another ident's `docs/process/<OTHER>/refs.json`, where its bytes at the commit are what `make process-refs IDENT=<OTHER>`
-//   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved).
+//   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved);
+// - a month file of the review ledger, where its change is whole rows added ([`unlogged`], 490 T79): the hand-in writes them (486
+//   T09), another task's among them.
+//
+// A SESSION'S COMMIT IS ABOUT THE TASK (490 T79): one read by its subject alone, with neither a hand-in ref nor the hand-in's mark
+// ([`HAND_IN_MARK`]), is the session's, and the specs and reviewer notes it changes ([`session_record`]) are its paperwork, never the
+// conversion's work; every other file it changes is read as a hand-in's is (a format fix round is such a commit). WHY: conversion
+// trials 1 to 3 each needed a round arbiter's waiver for a session's paperwork or a tool's ledger row (ask:490-T01-close-scope,
+// ask:490-T02-close-scope, ask:490-T03-close-scope), the subject's form (490 T56) telling one case of them.
 
 use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_core::ident_scope::{self, cites};
 use l7r_shared::builder_queue;
+use l7r_shared::ledger::{self, folder};
+
+use super::super::HAND_IN_MARK;
+
+// Whether `path` is paperwork a session writes about its tasks: any feature's specs (a queue entry, a request, a task line) or a
+// reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.
+fn session_record(path: &str) -> bool {
+    path.starts_with("specs/")
+        || path.starts_with(&format!("{}/", l7r_shared::pool_hold::reviewer::DIR))
+}
 
 // What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=` with the files
 // citing the ident and their tests.
@@ -85,6 +103,29 @@ fn unpruned(f: &Touched, ident: &str, text_of: &dyn Fn(&str) -> Option<String>) 
     f.added
         .first()
         .or_else(|| f.removed.iter().find(|r| !r.trim().is_empty() && !cited(r)))
+        .cloned()
+}
+
+// The first line of `f`, a change of a review ledger month file, that is no row a tool appends (490 T79): a binary change, a line
+// removed, or a line added that is neither a whole measured row ([`ledger::problems`], the check every written row passes) nor the
+// opening of a new month file ([`folder::head`]); none where every line is one.
+fn unlogged(f: &Touched) -> Option<String> {
+    if f.binary {
+        return Some("a binary change".to_owned());
+    }
+    let name = f.path.rsplit('/').next().unwrap_or_default();
+    let head = folder::part(name).map_or_else(String::new, |(month, n)| folder::head(&month, n));
+    let row = |l: &str| {
+        let table = format!("{}\n{l}\n", ledger::MEASURED_HEADING);
+        ledger::measured_rows(&table).len() == 1 && ledger::problems(&table).is_empty()
+    };
+    f.removed
+        .first()
+        .or_else(|| {
+            f.added
+                .iter()
+                .find(|l| !head.lines().any(|h| h == l.as_str()) && !row(l))
+        })
         .cloned()
 }
 
@@ -145,28 +186,36 @@ pub(super) fn out_of_scope(
     scope: &Scope,
     text_of: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
-    out_of_scope_at(diff, scope, text_of, &|_| false)
+    out_of_scope_at(diff, scope, text_of, &|_| false, false)
         .into_iter()
         .map(|(_, w)| w)
         .collect()
 }
 
 // [`out_of_scope`], each refusal with the path it refuses (485 T31: a ruling's waiver is by path); `regenerated` says whether
-// another ident's `refs.json` is, at the commit, what `make process-refs` writes there ([`regenerated`]).
+// another ident's `refs.json` is, at the commit, what `make process-refs` writes there ([`regenerated`]), and `session` whether the
+// commit is a session's, its own paperwork ([`session_record`]) passed over (490 T79).
 fn out_of_scope_at(
     diff: &str,
     scope: &Scope,
     text_of: &dyn Fn(&str) -> Option<String>,
     regenerated: &dyn Fn(&str) -> bool,
+    session: bool,
 ) -> Vec<(String, String)> {
     let mut why = Vec::new();
     for f in files_of(diff) {
-        if scope.by_path(&f.path) {
+        if scope.by_path(&f.path) || (session && session_record(&f.path)) {
             continue;
         }
         if f.path == BASELINE {
             if let Some(row) = unpruned(&f, scope.ident, text_of) {
                 why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
+            }
+            continue;
+        }
+        if folder::is_ledger(&f.path) {
+            if let Some(line) = unlogged(&f) {
+                why.push((f.path.clone(), format!("{} changes more than whole rows added (`{line}`) - take that change out (the tools append the ledger's rows), or run it as a default task (490 T79)", f.path)));
             }
             continue;
         }
@@ -255,6 +304,13 @@ pub(in super::super) fn commits_of(
     number: &str,
     task: &str,
 ) -> Result<Vec<String>, String> {
+    let read = read_commits(root, number, task)?;
+    Ok(read.into_iter().map(|(c, _)| c).collect())
+}
+
+// [`commits_of`], each with whether it is a session's (490 T79): read by its subject, no hand-in ref standing for it and no
+// [`HAND_IN_MARK`] among its message's trailers.
+fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bool)>, String> {
     let name = format!("{number}-{task}");
     // both reads are `git for-each-ref` in `root`, so one fails where the other does: their refusals share one give-back
     let (tips, refs) = git(
@@ -274,20 +330,22 @@ pub(in super::super) fn commits_of(
     .and_then(|tips| l7r_shared::task_refs::read(root).map(|refs| (tips, refs)))
     .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
-    let mut commits: Vec<String> = Vec::new();
+    let mut commits: Vec<(String, bool)> = Vec::new();
     for r in refs.into_iter().filter(|r| r.name == name) {
         for c in own_commits(root, &r.commit, &tips)? {
-            if !commits.contains(&c) {
-                commits.push(c);
+            if !commits.iter().any(|(k, _)| *k == c) {
+                commits.push((c, false));
             }
         }
     }
-    let log = git(root, &["log", "--all", "--no-merges", "-E", &format!("--grep=^{number} {task}([^0-9A-Za-z]|$)"), "--format=%H %s"])
+    let log = git(root, &["log", "--all", "--no-merges", "-E", &format!("--grep=^{number} {task}([^0-9A-Za-z]|$)"), "--format=%H%x09%(trailers:key=Ledger-rows,separator=%x2C)%x09%s"])
         .ok_or_else(|| format!("the task's diff could not be read: the commits carrying {name} were not read (git log --all failed in {})", root.display()))?;
     for l in log.lines() {
-        let (c, subject) = l.split_once(' ').unwrap_or((l, ""));
-        if carries(subject, number, task) && !commits.iter().any(|k| k == c) {
-            commits.push(c.to_owned());
+        let mut parts = l.splitn(3, '\t');
+        let mut part = || parts.next().unwrap_or_default();
+        let (c, mark, subject) = (part(), part(), part());
+        if carries(subject, number, task) && !commits.iter().any(|(k, _)| k == c) {
+            commits.push((c.to_owned(), !mark.contains(HAND_IN_MARK)));
         }
     }
     Ok(commits)
@@ -315,7 +373,7 @@ pub(super) fn waived_refusals(
         .unwrap_or_default();
     let number = feature.split('-').next().unwrap_or_default();
     let name = format!("{number}-{task}");
-    let commits = match commits_of(root, number, task) {
+    let commits = match read_commits(root, number, task) {
         Ok(c) => c,
         Err(e) => return (vec![e], Vec::new()),
     };
@@ -332,7 +390,7 @@ pub(super) fn waived_refusals(
         .collect();
     let mut why = Vec::new();
     let mut gone: Vec<String> = Vec::new();
-    for c in commits {
+    for (c, session) in commits {
         let Some(diff) = git(
             root,
             &[
@@ -360,8 +418,13 @@ pub(super) fn waived_refusals(
         };
         let same = regenerated(root, &c, &diff, &scope).unwrap_or_default();
         let text_of = |p: &str| git(root, &["show", &format!("{c}:{p}")]);
-        for (path, w) in out_of_scope_at(&diff, &scope, &text_of, &|p| same.iter().any(|s| s == p))
-        {
+        for (path, w) in out_of_scope_at(
+            &diff,
+            &scope,
+            &text_of,
+            &|p| same.iter().any(|s| s == p),
+            session,
+        ) {
             if waived(&path) {
                 gone.push(path);
             } else {

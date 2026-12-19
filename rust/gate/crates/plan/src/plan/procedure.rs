@@ -15,6 +15,10 @@ use serde_json::Value;
 
 use super::status::text_of;
 
+// The trailer a hand-in that wrote its ledger rows puts in its commit's message (486 T09; the landing's `hand_in/rows.rs` writes it):
+// what tells a hand-in from a session's commit once a carry has settled its ref away (490 T79).
+pub const HAND_IN_MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
+
 // A task line's box and id, ticked or open, at any indent.
 static BOX: std::sync::LazyLock<fancy_regex::Regex> =
     std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] (T\d+[a-z]?)\b"));

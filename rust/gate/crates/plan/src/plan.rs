@@ -44,7 +44,7 @@ use l7r_shared::{escape, sha256};
 use serde_json::{json, Value};
 
 use history::History;
-pub use procedure::{gate_in as procedure_gate_in, new_ground_run};
+pub use procedure::{gate_in as procedure_gate_in, new_ground_run, HAND_IN_MARK};
 use record::Stop;
 use sections::{blocks, digest, task_sections};
 pub use status::Shared;

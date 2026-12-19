@@ -14,8 +14,9 @@ use std::path::Path;
 
 // THE HAND-IN'S MARK (486 T09, plan D7's cutoff): the trailer a hand-in whose writes both ran puts in its commit's message, so the
 // landing tells a hand-in that carried its rows from one made before this phase - or by a binary built before T09, as the
-// coordinator's is until it takes T09 - whose owed rows it files onto `staging` (`rows_filed.rs`).
-pub(in crate::land) const MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
+// coordinator's is until it takes T09 - whose owed rows it files onto `staging` (`rows_filed.rs`). Its words are the plan crate's, whose
+// `make procedure-close` tells a hand-in from a session's commit by them (490 T79).
+pub(in crate::land) const MARK: &str = l7r_gate_plan::plan::HAND_IN_MARK;
 
 // `message` with [`MARK`] as its last trailer where `wrote` (its writes all ran), else as it stands: on the trailer block where the
 // message ends in one (`Co-Authored-By: ...`), else in a paragraph of its own.

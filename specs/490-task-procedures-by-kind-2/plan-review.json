@@ -246,6 +246,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T79 (a conversion's close-out refused a session's paperwork and a tool's ledger row)": {
+   "sha256": "854115ad97383516fbf14bc549e5ec1ab7b286b81eefb505ffa967964efb3316",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "d4ead9e6313724f713dc3aebf8f4297b404badb2b956ca4345d39cd20547c38f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1408,6 +1420,98 @@
      "why": "The GM's own order is to make the improvement and then run the next trial and report its numbers; SC-006 measures the conversions and sets no target."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T79 (a conversion's close-out refused a session's paperwork and a tool's ledger row)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "A commit found by its subject alone, with no hand-in ref and no hand-in trailer, is read as the session's and not the builder's",
+     "class": "within",
+     "why": "The task line asks for exactly this, telling by who made the commit and not by another subject form; it serves the GM's 2026-12-18 'if you do see improvements, then go ahead and make the improvements' on the conversion trials. The scope check is on the task's diff (485 D6), which a session's commit is not."
+    },
+    {
+     "id": "D-b",
+     "summary": "Of a session's commit, only the files under specs/ and docs/process/reviewer-notes/ are passed over; every other file is read as before",
+     "class": "within",
+     "why": "The line allows telling 'from who made it or what it changed'. Keeping the rest in scope preserves the check over a format fix round, which FR-009 makes part of the close-out, so FR-005's close-out and FR-006's one-decision limit still bite on code and process files."
+    },
+    {
+     "id": "D-c",
+     "summary": "A review-ledger month file is in scope, in any commit, where the change only adds whole well-formed rows or a new month file's opening; a removal, rewording, short row or prose is refused",
+     "class": "within",
+     "why": "The line asks to pass the ledger rows the tools write. 485 D6 already passes tool-written records and tells them from a hand edit by path alone; this reads the content as well, so it is stricter than that precedent."
+    },
+    {
+     "id": "D-d",
+     "summary": "The trailer's words move to the plan crate as HAND_IN_MARK, read by the landing's rows.rs",
+     "class": "within",
+     "why": "One definition for writer and reader; implementation of D-a with no change to what was asked."
+    },
+    {
+     "id": "D-e",
+     "summary": "Accepted limit: a hand-in whose ledger write failed and whose ref is settled away has its specs/ and reviewer-note edits passed over; a well-formed ledger row added by hand passes here",
+     "class": "within",
+     "why": "No requirement in the spec is reduced: FR-006 and SC-001 refuse a wide scope at the opening check, which is untouched, and the hand-in's code and process files are still read. 485 D6 already accepts hand edits of tasks.md and plan.md, and path-only telling of tool writes, as limits of this check; this is the same kind of limit, stated openly."
+    },
+    {
+     "id": "D-f",
+     "summary": "Two red-first cases modeled on the named commits, with the real T02 and T03 close-outs re-run with no ruling as the done measure",
+     "class": "within",
+     "why": "Verification of what the line asks: both remaining forms are covered, and the real refused close-outs are the end check."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T79 (a conversion's close-out refused a session's paperwork and a tool's ledger row)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-1",
+     "summary": "A commit found by subject alone, with no hand-in ref and no Ledger-rows trailer, is read as a session's commit",
+     "class": "within",
+     "why": "The task line asks for the session's commit to be told by who made it or what it changed, not by one more subject form; this is who made it."
+    },
+    {
+     "id": "T79-2",
+     "summary": "Of a session's commit, only files under specs/ and docs/process/reviewer-notes/ are passed over; every other file is still read",
+     "class": "within",
+     "why": "Covers the paperwork the observed refusals named and keeps code and process files under FR-006's scope check, since a format fix round is such a commit too."
+    },
+    {
+     "id": "T79-3",
+     "summary": "Review-ledger month files pass in any commit where the change only adds whole valid rows or a new month file's opening; removals, rewordings, short rows and prose are refused",
+     "class": "within",
+     "why": "The task line asks to pass the ledger rows the tools write; nothing but such additions is let through."
+    },
+    {
+     "id": "T79-4",
+     "summary": "The trailer's words move to the plan crate as HAND_IN_MARK and the landing reads them there",
+     "class": "within",
+     "why": "One shared string for the writer and this reader; no behavior asked for is reduced."
+    },
+    {
+     "id": "T79-5",
+     "summary": "Accepted limit: a hand-in whose ledger write failed, once its ref is settled, has its specs/ and reviewer-notes edits passed over",
+     "class": "within",
+     "why": "485 D6 already accepts hand edits of the spec records inside a conversion as a limit of this check; code and process files are still read, so FR-006's one-decision scope stands."
+    },
+    {
+     "id": "T79-6",
+     "summary": "Accepted limit: a well-formed ledger row added by hand passes here, since the commit guard checks a row's form and not who wrote it (the sentence changed since the last round)",
+     "class": "within",
+     "why": "The change states the limit more plainly and alters no behavior. D6 already tells a tool's write from a hand edit without proving its author, and such a row is a record, never the conversion's text or code."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1500,6 +1604,50 @@
      "specs/489-lane-builder-followups-2/queue.txt"
     ]
    }
+  },
+  "T79": {
+   "section_sha256": "c15de852901e649b4ab59f7845eed7506ec2c2b6e71a4e5b00fa5bc21b32ce99",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T79-1",
+     "summary": "A commit found by subject alone, with no hand-in ref and no Ledger-rows trailer, is read as a session's commit",
+     "class": "within",
+     "why": "The task line asks for the session's commit to be told by who made it or what it changed, not by one more subject form; this is who made it."
+    },
+    {
+     "id": "T79-2",
+     "summary": "Of a session's commit, only files under specs/ and docs/process/reviewer-notes/ are passed over; every other file is still read",
+     "class": "within",
+     "why": "Covers the paperwork the observed refusals named and keeps code and process files under FR-006's scope check, since a format fix round is such a commit too."
+    },
+    {
+     "id": "T79-3",
+     "summary": "Review-ledger month files pass in any commit where the change only adds whole valid rows or a new month file's opening; removals, rewordings, short rows and prose are refused",
+     "class": "within",
+     "why": "The task line asks to pass the ledger rows the tools write; nothing but such additions is let through."
+    },
+    {
+     "id": "T79-4",
+     "summary": "The trailer's words move to the plan crate as HAND_IN_MARK and the landing reads them there",
+     "class": "within",
+     "why": "One shared string for the writer and this reader; no behavior asked for is reduced."
+    },
+    {
+     "id": "T79-5",
+     "summary": "Accepted limit: a hand-in whose ledger write failed, once its ref is settled, has its specs/ and reviewer-notes edits passed over",
+     "class": "within",
+     "why": "485 D6 already accepts hand edits of the spec records inside a conversion as a limit of this check; code and process files are still read, so FR-006's one-decision scope stands."
+    },
+    {
+     "id": "T79-6",
+     "summary": "Accepted limit: a well-formed ledger row added by hand passes here, since the commit guard checks a row's form and not who wrote it (the sentence changed since the last round)",
+     "class": "within",
+     "why": "The change states the limit more plainly and alters no behavior. D6 already tells a tool's write from a hand edit without proving its author, and such a row is a record, never the conversion's text or code."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

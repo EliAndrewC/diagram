@@ -100,7 +100,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
     ),
     (
         "rust/gate/crates/plan/src/plan/procedure/close/scope.rs",
-        "no row read: the ledger's rows named in a comment on a filing once counted as a task's own commit (490 T56)",
+        "a conversion's close-out: a commit's added lines held to the form of whole rows (490 T79); no row read for what it says of a task",
     ),
     (
         "rust/gate/crates/land/src/land/take_main.rs",

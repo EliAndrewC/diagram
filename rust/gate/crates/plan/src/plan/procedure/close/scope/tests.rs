@@ -317,7 +317,8 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     std::fs::write(root.join(ledger), "c\n").unwrap();
     git(&root, &["commit", "-qam", "375 T06: a ledger row"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
-    let ok = got.len() == 1 && got[0].starts_with(&format!("{ledger} is outside"));
+    let ok = got.len() == 1
+        && got[0].starts_with(&format!("{ledger} changes more than whole rows added"));
     assert!(ok, "{got:?}");
 }
 
@@ -541,4 +542,120 @@ fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() 
     let code = got[0].starts_with("rust/c/tests.rs changes more than comment lines");
     let far = got[1].starts_with("rust/far.rs is outside");
     assert!(code && far, "{got:?}");
+}
+
+// A ledger row as the tools write it, about task `task` (4721a9cbe7's, 489 T86's plan review).
+fn ledger_row(task: &str) -> String {
+    format!("| 2026-12-18 | spec-fidelity | MODE 4: PLAN REVIEW - task {task} | BLOCKED | BLOCKED, recorded | judgment | - | applied or filed as the plan-verdict record (make plan-verdict) records | 176 s | 147k in (101k cached) / 6.6k out |")
+}
+
+// `message` committed over `files`, each written whole.
+fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str)]) {
+    for (rel, text) in files {
+        let p = root.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", message]);
+}
+
+// RED FIRST, 490 T79 (ask:490-T02-close-scope, ask:490-T03-close-scope): a session's commit whose subject opens with the task - no
+// hand-in ref, no hand-in's mark - is about the task where it changes specs or reviewer notes: d0fb1774fd (T02's queue entry and
+// note RN-209), 9ec6c6c5f7 (490 T03's and 489 T76's entries). What else it changes is read as before, and so is the same change
+// in a hand-in, by its mark or by its ref.
+#[test]
+fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    let other = "specs/374-y/queue.txt";
+    let note = "docs/process/reviewer-notes/part-17.md";
+    let base = [
+        ("docs/process/X_Y/why.md", "a\n"),
+        (other, "a\n"),
+        (note, "a\n"),
+        ("rust/d.rs", "fn g() {}\n"),
+    ];
+    commit(&root, "base", &base);
+    git(&root, &["branch", "develop"]);
+    commit(
+        &root,
+        "375 T06: its held paths narrowed; RN-209: why",
+        &[(note, "b\n"), ("specs/375-x/queue.txt", "T06 fix\n")],
+    );
+    let about_note = refusals(&root, &dir, "T06", "X_Y");
+    commit(
+        &root,
+        "375 T07 and 374 T76: queue entries narrowed",
+        &[(other, "b\n")],
+    );
+    let about_queue = refusals(&root, &dir, "T07", "X_Y");
+    assert_eq!(
+        (about_note, about_queue),
+        (Vec::<String>::new(), Vec::<String>::new())
+    );
+    // a session's commit with code beside its records: the code alone is refused
+    commit(
+        &root,
+        "375 T08: entries and code",
+        &[(other, "c\n"), ("rust/d.rs", "fn g() { 1; }\n")],
+    );
+    let got = refusals(&root, &dir, "T08", "X_Y");
+    let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
+    assert!(ok, "{got:?}");
+    // a hand-in, known by its mark once its ref is settled, or by its ref: read whole
+    let marked = "375 T09: converted\n\nLedger-rows: written by the hand-in (486 T09)\n";
+    commit(&root, marked, &[(other, "d\n")]);
+    commit(&root, "375 T10: converted", &[(other, "e\n")]);
+    git(&root, &["update-ref", "refs/l7r/done/375-T10", "HEAD"]);
+    for task in ["T09", "T10"] {
+        let got = refusals(&root, &dir, task, "X_Y");
+        let out = format!("{other} is outside");
+        assert!(got.iter().any(|w| w.starts_with(&out)), "{task}: {got:?}");
+    }
+}
+
+// RED FIRST, 490 T79 (ask:490-T03-close-scope): the rows a hand-in writes into the review ledger (486 T09: 4721a9cbe7's, 489 T86's
+// row) are the tools' writes, a new month file's opening with them; a row reworded, removed or short of a cell, or prose, is not.
+#[test]
+fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    let ledger = "docs/records/review-ledger/2026-12-38.md";
+    let fresh = "docs/records/review-ledger/2026-12-39.md";
+    let head = |n| l7r_shared::ledger::folder::head("2026-12", n);
+    let (a, b) = (ledger_row("T85"), ledger_row("T86"));
+    let one = format!("{}{a}\n", head(38));
+    let two = format!("{one}{b}\n");
+    commit(&root, "base", &[(ledger, &one)]);
+    let marked = "375 T06: X_Y converted\n\nLedger-rows: written by the hand-in (486 T09)\n";
+    let opened = format!("{}{b}\n", head(39));
+    commit(&root, marked, &[(ledger, &two), (fresh, &opened)]);
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    let reworded = two.replace("T85", "T84");
+    let short = format!("{two}| 2026-12-18 | spec-fidelity | x |\n");
+    let prose = format!("{two}said by hand\n");
+    for (task, text, line) in [
+        ("T07", &reworded, a.as_str()),
+        ("T08", &short, "| 2026-12-18 | spec-fidelity | x |"),
+        ("T09", &prose, "said by hand"),
+        ("T10", &one, b.as_str()),
+    ] {
+        commit(&root, "between", &[(ledger, &two), ("n", task)]);
+        commit(&root, &format!("375 {task}: converted"), &[(ledger, text)]);
+        let got = refusals(&root, &dir, task, "X_Y");
+        let ok = got.len() == 1 && got[0].starts_with(ledger) && got[0].contains(line);
+        assert!(ok, "{task}: {got:?}");
+    }
+    let binary = format!(
+        "diff --git a/{ledger} b/{ledger}\nBinary files a/{ledger} and b/{ledger} differ\n"
+    );
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "375-x",
+        declared: &[],
+    };
+    let got = out_of_scope(&binary, &scope, &|p| (p == "x").then(String::new));
+    let ok = got.len() == 1 && got[0].contains("(`a binary change`)");
+    assert!(ok, "{got:?}");
 }
