@@ -2,7 +2,7 @@
 // features 265, 274, 288, 303, 305, 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record
 // reserve` (`make reserve`, the new-file suite), and [`reserve`] in process for `apply-edits`' glossary terms. NEXT is read under the lock:
 // 10 past the highest prefix held by the mirror's tree, every tree under it - the develop branch layout's `<mirror>/.worktrees/`
-// (feature 463 T060; the session clones' `.clones/` no longer, 476 T45) - and the ledger `<mirror>/.specify/prefixes.jsonl`, the
+// (feature 463 T060; the session clones' `.clones/` no longer, 476 T45) - and the ledger `<mirror>/.tooling/prefixes.jsonl`, the
 // mirror the layout resolver's main checkout (`mirror_of`), so every tree shares one ledger and one lock; the reservation is the file, a stub written before the lock is released. A write session's
 // registry key past its cap (`L7R_KEY_CAP`) is refused unless `KEY_CAP_OK` gives a reason, taken in process through `pages`'
 // `escape_log` where the Python ran `l7r-gate escape take`. Since feature 449 T147 (S3b) the `uncited` crate's `install` asks [`reserve`]

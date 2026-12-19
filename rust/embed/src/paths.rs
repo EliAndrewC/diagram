@@ -1,7 +1,7 @@
 // Where the model and the runtime are, and how many threads (feature 449 T138).
 //
 // THE MODEL is the one `fastembed` downloaded for `semantic_index.py` (`Xenova/bge-m3`'s 8-bit build) into the mirror's
-// `.specify/model-cache/`, in Hugging Face's cache layout: `models--Xenova--bge-m3/refs/main` names the snapshot, its directory holds
+// `.tooling/model-cache/`, in Hugging Face's cache layout: `models--Xenova--bge-m3/refs/main` names the snapshot, its directory holds
 // the files. This crate never downloads one (the brief and Q11: the same weights); a cache without it is refused with the fix.
 //
 // THE RUNTIME is the ONNX Runtime `scripts/container/onnxruntime.pin` pins and `install-onnxruntime.sh` installs; `L7R_ONNXRUNTIME`
@@ -57,7 +57,7 @@ pub fn snapshot(cache: &Path, repo: &str) -> Result<PathBuf, String> {
     if rev.trim().is_empty() || !dir.join(MODEL_FILE).is_file() {
         return Err(format!(
             "the model {repo} ({MODEL_FILE}) is not in {} - the semantic index reads the files fastembed fetched there (feature 447); \
-             copy that cache from the host's mirror `.specify/model-cache/`, or name a directory holding the model's files with --model-dir",
+             copy that cache from the host's mirror `.tooling/model-cache/` (`.specify/model-cache/` until it has moved), or name a directory holding the model's files with --model-dir",
             cache.display()
         ));
     }

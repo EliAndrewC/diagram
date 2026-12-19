@@ -1,5 +1,5 @@
 # The embedder (feature 449 T138, phase 4's S4; the round arbiter's `ask:449-phase4-slices` Q11): BGE-M3's 8-bit ONNX build
-# (`Xenova/bge-m3`'s `onnx/model_int8.onnx`, the files `fastembed` downloaded into the mirror's `.specify/model-cache/`) run as
+# (`Xenova/bge-m3`'s `onnx/model_int8.onnx`, the files `fastembed` downloaded into the mirror's `.tooling/model-cache/`) run as
 # `semantic_index.py`'s `model_embed` ran it, so the Rust searches the index the Python stored and updates it passage for passage. Its
 # own binary, `l7r-embed`, which `scripts/gates/l7r-gate.sh embed ...` builds and runs: neither the gate (`l7r-gate`) nor the guard
 # (`l7r-guard`) depends on it, so neither build compiles ONNX Runtime's bindings or the tokenizer.

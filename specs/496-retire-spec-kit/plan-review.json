@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T34 (plan D7: what still names the moved state at its old path, found by T17)": {
+   "sha256": "ddccd6a60375d559ffc3d1c191ef17d840a535e100866790294ad116c5466b52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "95368b3dd69b3268d3d4b0cc8a87d998198bdea269b724e48ccad6f3fc342061",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -593,6 +605,58 @@
      "summary": "Citations in rust/, scripts/, tests/, the Makefile and make task-add's text left to T12; tasks-template.md and constitution-template.md left for T16 to delete",
      "class": "within",
      "why": "D5 gives code to T12 and names the files T16 deletes as outstanding until then; T24 repeats the search over the whole tree, so nothing asked is left out"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T34 (plan D7: what still names the moved state at its old path, found by T17)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-reach",
+     "summary": "Every place outside specs/ and the records that tells a reader where a moved name stands says .tooling/: the task line's nine and a tenth found by a fresh git grep, research/downloads.md:25",
+     "class": "within",
+     "why": "FR-009: every reader and writer of the moved files follows. The tenth place is the same clause, and the search that produced the list is stated."
+    },
+    {
+     "id": "T34-both-paths",
+     "summary": "Six places someone acts on give the new path and, until the state has moved, the old one",
+     "class": "within",
+     "why": "D7's rule (the new path where it exists, else the old) put into words; it keeps FR-012 true before T19 runs. The old words are temporary and T20's line names them for removal."
+    },
+    {
+     "id": "T34-new-path-alone",
+     "summary": "Comments and rust/gate/CLAUDE.md, which only describe, give the new path alone",
+     "class": "within",
+     "why": "This is what the task and FR-009 ask for; no reader acts on these words."
+    },
+    {
+     "id": "T34-suite",
+     "summary": "The gate suite opens .tooling/model-cache where it exists, else the old path, with L7R_MODEL_CACHE still first",
+     "class": "within",
+     "why": "D7's resolver rule in the shell; the suite is a reader of the moved state under FR-009, and the override is unchanged behavior."
+    },
+    {
+     "id": "T34-words-cut",
+     "summary": "quote-check.md loses the words naming the misfire behind its one exception, to stay within its recorded size",
+     "class": "within",
+     "why": "The exception and the rule stay; only the incident's provenance goes. The request asks nothing of those words and no requirement is narrowed."
+    },
+    {
+     "id": "T34-fixtures",
+     "summary": "Test fixtures that build a mirror at the old path stay until T20",
+     "class": "within",
+     "why": "They test the fallback D7 keeps until T20, and go with it; nothing FR-009 asks for is left out."
+    },
+    {
+     "id": "T34-order",
+     "summary": "Built after T17 and before T20, on either side of T19",
+     "class": "within",
+     "why": "Follows from D7: the words and the suite hold with the state moved or not, and must be right before the links go."
     }
    ]
   }

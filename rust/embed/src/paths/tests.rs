@@ -34,9 +34,10 @@ fn the_runtime_is_named_moved_or_pinned() {
 fn the_model_is_the_snapshot_refs_main_names() {
     let dir = TempDir::new("embed-snap");
     let base = dir.path().join("models--Xenova--bge-m3");
-    assert!(snapshot(dir.path(), REPO)
-        .unwrap_err()
-        .contains("is not in"));
+    let why = snapshot(dir.path(), REPO).unwrap_err();
+    assert!(why.contains("is not in"));
+    // the mirror's cache in its new home, and the old one until it moves (496 T34)
+    assert!(why.contains("`.tooling/model-cache/` (`.specify/model-cache/` until it has moved)"));
     std::fs::create_dir_all(base.join("refs")).unwrap();
     std::fs::write(base.join("refs/main"), "abc").unwrap();
     assert!(snapshot(dir.path(), REPO).is_err());

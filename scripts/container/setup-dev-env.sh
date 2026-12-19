@@ -196,7 +196,7 @@ fi
 # embedder crate (`rust/embed/`) loads, Microsoft's release of the version fastembed ran on, pinned by scripts/container/onnxruntime.pin
 # and downloaded and checked by install-onnxruntime.sh. It replaced `requirements-semantic.txt`'s fastembed and Python runtime, which
 # nothing imports since T138 deleted the Python that did. The model itself (BGE-M3's 8-bit build) stays where fastembed fetched it, the
-# mirror's .specify/model-cache/ on the host disk, so a new container reuses it; the crate never downloads one. Idempotent.
+# mirror's .tooling/model-cache/ on the host disk, so a new container reuses it; the crate never downloads one. Idempotent.
 "$REPO/scripts/container/install-onnxruntime.sh"
 # The Rust toolchain for the rebuilt phases (feature 444 FR-010, FR-011: one PyO3 extension module built by maturin, its
 # tooling proven on a Rust fixture before the first Rust phase lands). rustup into ~/.cargo, the toolchain pinned (the crate's
