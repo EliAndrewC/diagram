@@ -108,7 +108,9 @@ because the name is free, fits files that are no map's, and is not mistaken for 
 - **One resolver** (T17): a function of the shared crate gives each path, and every reader and writer asks it. It answers the new path
   where that exists, else the old one, also where the name exists at neither: code from before the move creates a missing lock or ledger
   at the old path, and the new path as the answer there gave one number twice in T17's red-first tests, against FR-010. So code from
-  after the move works on a tree or a mirror not yet moved.
+  after the move works on a tree or a mirror not yet moved. The one exception is a tree's `feature.json`, which no other tree shares:
+  its readers ask the function, and its writer (T18) always writes `.tooling/feature.json` and makes the link at the old path, also
+  where neither exists.
 - **The old path stays a link** until T20. Guards run `develop`'s shared build against every tree (489 T01), so old code meets moved trees
   and new code meets unmoved ones. Each tree's `.specify/feature.json` is a link its writer makes; `.specify/affects.json` and each moved
   template leave a tracked link, the lane's reader of `phase-checklist.md` (`land/cheap.rs`) among their old readers.
@@ -154,6 +156,8 @@ order, since each such filing also joins the pool's standing run list.
 - 2026-12-18, round 1: CHANGES REQUIRED, 3 items (the constitution's opening unassigned; T14's search before T16; the legacy pool's
   notes in no task), applied, with the `request.md` wording.
 - 2026-12-18, round 2: FAITHFUL.
+- 2026-12-18, D7's resolver amended, round 1: CHANGES REQUIRED, 2 items (`feature.json`'s writer an exception; T24's wait unread),
+  applied.
 
 ## Task sections
 
