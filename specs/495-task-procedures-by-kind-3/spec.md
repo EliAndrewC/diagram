@@ -93,8 +93,8 @@ choice); a task of 495 that changes one does so under 490's requirements (US3).
 
 **Acceptance Scenarios**:
 
-1. A task of 495 is worked as its own line and plan section say; this spec adds no condition to it (the moved tasks' lines and plan
-   sections carry their own detail, 489 FR-004).
+1. A task of 495 is worked as its own line and plan section say; this spec adds no condition to it but US4's (FR-005 to FR-007)
+   (the moved tasks' lines and plan sections carry their own detail, 489 FR-004).
 2. A task whose fix reaches a process decision's directory runs the process-decision conversion kind only where 490's opening check
    for that kind admits it (490 FR-006); otherwise the default.
 
@@ -222,6 +222,8 @@ not held, and run while the conversion trials go on (the review words).
 - 2026-12-18, round 2: FAITHFUL.
 - 2026-12-19, round 1 (of the amendment): CHANGES REQUIRED, 1 item (US3 quotes GM's later bar), applied.
 - 2026-12-19, round 2 (of the amendment): FAITHFUL.
+- 2026-12-19, round 1 (of the question lists' amendment): CHANGES REQUIRED, 3 items (T37 names 490 FR-007; T40 covers standing
+  hooks; US2 scenario 1 excepts US4), applied.
 
 ## Assumptions
 
