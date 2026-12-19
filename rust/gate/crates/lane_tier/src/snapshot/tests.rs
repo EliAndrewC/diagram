@@ -60,6 +60,9 @@ impl World {
         }
         git(&side, &["checkout", "-q", "--detach", STAGING]);
         commit(&side, file, "x\n");
+        // a subject of its own: main's commit of the same second and subject would read as its copy (489 T84)
+        let subject = format!("a hand-in of {file}");
+        git(&side, &["commit", "-q", "--amend", "-m", &subject]);
         let sha = git(&side, &["rev-parse", "HEAD"]);
         git(&self.root, &["update-ref", STAGING, &sha]);
         sha

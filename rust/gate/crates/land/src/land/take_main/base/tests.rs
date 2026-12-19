@@ -35,7 +35,7 @@ fn commit_to(tree: &Path, at: &str, files: &[(&str, &str)], to: &str) -> String 
         put(tree, rel, text);
     }
     git(tree, &["add", "-A"]);
-    git(tree, &["commit", "-qm", "a commit"]);
+    git(tree, &["commit", "-qm", &format!("a commit to {to}")]);
     git(tree, &["update-ref", to, "HEAD"]);
     git(tree, &["rev-parse", "HEAD"])
 }
@@ -199,7 +199,7 @@ fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
         l7r_shared::speckit::archive::fold(&d, true).unwrap();
     }
     git(tree, &["add", "-A"]);
-    git(tree, &["commit", "-qm", "a tick"]);
+    git(tree, &["commit", "-qm", &format!("a tick to {to}")]);
     git(tree, &["update-ref", to, "HEAD"]);
     git(tree, &["rev-parse", "HEAD"])
 }

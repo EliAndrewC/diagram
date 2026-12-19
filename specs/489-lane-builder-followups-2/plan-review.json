@@ -606,6 +606,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
    "declared": "spec-fidelity"
+  },
+  "### T84 (the lane made its own main conflicts: lane-587's 12 copies stopped the taking of main and every handout, 2026-12-18)": {
+   "sha256": "0372d25c11214f3b3d0529368358bb6e56b47d228a82fea375c4686bf01ad87b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "124be08ef04e1929bbdb7db61fe96c2aac8935e569c83733dcf86445483302d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4459,6 +4471,70 @@
      "summary": "the finding is not fixed here; it is filed as 494 T42, landing before 489 T89, since 489 is at its task cap",
      "class": "within",
      "why": "The task is a measurement, and filing in another feature at the cap is the GM's rule of 2026-12-16."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T84 (the lane made its own main conflicts: lane-587's 12 copies stopped the taking of main and every handout, 2026-12-18)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Mend the taking of main; set aside both ways the task line offers (develop's commits plus a revert, or main merged back at the landing)",
+     "class": "within",
+     "why": "The two ways are the session's task line, not the GM's words or the spec's. The purpose (the lane's own copies never stop the taking of main or a handout) is kept, and a reason is given against each way."
+    },
+    {
+     "id": "D2",
+     "summary": "Main is taken by steps: a run of copies joined with the branch's tree whole, a run of main's own commits merged by git and the carry's rules, ending in one merge commit",
+     "class": "within",
+     "why": "461 D18 asks that origin/main be merged at staging's tip by the carry's rules and staging moved to that merge; that still holds, and with no copy the one merge runs as before."
+    },
+    {
+     "id": "D3",
+     "summary": "A copy is known by author, author's time and subject, not by patch id",
+     "class": "within",
+     "why": "A matching rule the request and spec leave open, and the one the lane already reads a landed change by."
+    },
+    {
+     "id": "D4",
+     "summary": "A change the branch reverted is no copy unless its repair was handed in; read from the revert line's commit",
+     "class": "within",
+     "why": "Limits the new rule so main's change is not silently dropped; narrows nothing asked for."
+    },
+    {
+     "id": "D5",
+     "summary": "Used by staging's taking, a builder's base, the trial of a moved pair and the lane's candidate, which falls back to its old merge where the steps stop",
+     "class": "within",
+     "why": "Covers both places 461 D18 names (take_main and the start base) and two more merges of the same kind; the fallback is today's behavior."
+    },
+    {
+     "id": "D6",
+     "summary": "Where main's tip is a copy its files are not checked at the merge's end; both tips' ancestry and a clean tree still are",
+     "class": "within",
+     "why": "The file check would refuse a correct result where the branch has since edited those lines; neither the request nor 461 D18 asks for it."
+    },
+    {
+     "id": "remaining-stops",
+     "summary": "3 takings that held copies still stop on commits main alone held, and the 15 stops that held no copy are left to the repair route",
+     "class": "within",
+     "why": "The task is the conflicts copies cause. The others are real conflicts on main's own commits, which 461 D18 sends to one integrate repair."
+    },
+    {
+     "id": "T83-built-here",
+     "summary": "T83 is built in the same change",
+     "class": "within",
+     "why": "A task of this feature met by the same mechanism; nothing is dropped."
+    },
+    {
+     "id": "approach-order-exits",
+     "summary": "Part A: before T50, one landing, done when r624's taking is replayed with no stop, a cannot-be-done claim ruled by the arbiter",
+     "class": "within",
+     "why": "Order, budget and exits only; they limit nothing asked for."
     }
    ]
   }

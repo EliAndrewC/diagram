@@ -34,6 +34,8 @@ use std::path::Path;
 
 use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
+use l7r_gate_land::land::take_main::base::{merge_onto, Based};
+use l7r_gate_land::land::take_main::copies;
 use l7r_shared::guards::event_log_hooks::now_stamp;
 use l7r_shared::lane_log::OPEN_FIELD;
 use l7r_shared::layout::log_path_in;
@@ -380,6 +382,12 @@ pub(in crate::run) fn onto_main(tree: &Path, tip: &str) -> bool {
         return false;
     }
     if holds(tree, "HEAD", &main) {
+        return true;
+    }
+    // main's copies of `tip`'s own changes taken by their steps (489 T84): git's one merge stops on them, or lays a task twice
+    if copies::any(tree, &main, "HEAD")
+        && matches!(merge_onto(tree, &main, tip), Ok(Based::Merged { .. }))
+    {
         return true;
     }
     let msg = format!(

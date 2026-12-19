@@ -1,0 +1,114 @@
+clean    copies and own 2
+clean    no copies 95
+clean    nothing 12
+conflict all copies 3
+conflict copies and own 13
+conflict no copies 15
+2026-12-08T06:54:22Z r358 no copies 0 of 4 copies
+     own 3dfd97465e 484-docs-dev-cleanup: T17 ticked (make land)
+     own 536f446dcc 477-lane-builder-followups: T164 ticked (make land)
+     own a1425375d5 lane: batch lane-309 - 484 T09 ejected from the candidate (on staging by 4b24ff4f08)
+     own 6613cdc2db lane-309 fix-up r357: drop 633f54c48c (make spent, out of 484's scope, f378); preflight.rs doc backticks
+2026-12-08T11:59:05Z r372 copies and own 3 of 6 copies
+     own 9cb1fc7f86 484-docs-dev-cleanup: T13 ticked (make land)
+     own 801eae8570 484 T13: rustfmt on a test T13's path sweep shortened (eject_revert/tests/foreign.rs) - the hand landing's format red
+     own bb9d65cb46 the review passes' ledger rows, written at landing (make land)
+2026-12-08T19:42:35Z r390 no copies 0 of 1 copies
+     own cbadd88f4e fix-up lane-331: five crates' lints, eight uncovered lines tested, and f398 - a lane batch whose every task was promoted lands tic
+2026-12-08T19:51:55Z r392 no copies 0 of 4 copies
+     own 08eaedb9bb 484 T14 ticked (the lane, owed its tick: built inside 484 T13's hand-in ac4e4b9106 (Built here: T14), on origin/main)
+     own 64844cb62e 484 T03 ticked (the lane, owed its tick: built inside 484 T13's hand-in ac4e4b9106 (Built here: T03), on origin/main)
+     own cb90aa7b67 477 T178 ticked (the lane, owed its tick: built inside 477 T177's hand-in 0f399a98d2 (Built here: T178), on origin/main)
+     own cbadd88f4e fix-up lane-331: five crates' lints, eight uncovered lines tested, and f398 - a lane batch whose every task was promoted lands tic
+2026-12-09T07:24:04Z r420 copies and own 1 of 2 copies
+     own 427d841309 477 lane-358 fix-up r419: arbiter format_collect lint; fixes.rs and readers.rs coverage
+2026-12-09T14:35:33Z r430 copies and own 2 of 3 copies
+     own c08b459c9a 477 r429 fix-up: rust/guard lint (nonminimal_bool in owed::arbiter) and its two cover gaps
+2026-12-10T00:44:41Z r436 no copies 0 of 3 copies
+     own 8aca08ecb1 the review passes' ledger rows, written at landing (make land)
+     own c97d1efaff fix-up r434 (lane-371): the batch's lint reds mended in 10 crates and a test for each line its coverage named
+     own 11f3afed1a the review passes' ledger rows, written at landing (make land)
+2026-12-10T01:36:34Z r439 all copies 2 of 2 copies
+2026-12-10T23:46:55Z r455 no copies 0 of 3 copies
+     own ef5aaf40cb the review passes' ledger rows, written at landing (make land)
+     own 273b624bf5 lane-398 fix-up r454: mend the batch's lint reds and its coverage gaps
+     own 0a65d75f2e the review passes' ledger rows, written at landing (make land)
+2026-12-12T06:18:50Z r459 no copies 0 of 3 copies
+     own 6cdf7edbdf the review passes' ledger rows, written at landing (make land)
+     own bb6411fc63 lane-411 fix-up r458: rust/gate/crates/checks, rust/guard and rust/guard/shared lint and coverage clean
+     own 1d2959e277 the review passes' ledger rows, written at landing (make land)
+2026-12-12T14:04:44Z r463 no copies 0 of 3 copies
+     own d8f06d982a the review passes' ledger rows, written at landing (make land)
+     own 31489617db 477 fix-up r462: lane-422's rust/guard lint and the land and guard coverage gaps mended
+     own 01b87515ed the review passes' ledger rows, written at landing (make land)
+2026-12-12T18:46:28Z r470 copies and own 1 of 5 copies
+     own 7c5a4aadbf the review passes' ledger rows, written at landing (make land)
+     own 6dde9ace52 lane-429 fix-up r469: clippy semicolon, coverage of wait_for, waiter, owed wait and measurement, WAITER notice reworded
+     own afceaaf66d docs/process/NO_POLLING/refs.json regenerated at landing (make land) (483 T32)
+     own 449484697b the review passes' ledger rows, written at landing (make land)
+2026-12-12T21:40:09Z r476 copies and own 2 of 9 copies
+     own 3a105acb21 the review passes' ledger rows, written at landing (make land)
+     own 6dec484d2c the review passes' ledger rows, written at landing (make land)
+     own aac2330fb0 the review passes' ledger rows, written at landing (make land)
+     own 800061bcca lane-434 fix-up r475: cover wording.rs's failed git read and the build-on test's misread arms; rustc runlock test's similar names
+     own a2575a5430 docs/process/NO_POLLING/refs.json regenerated at landing (make land) (483 T32)
+     own 9df55092f2 the review passes' ledger rows, written at landing (make land)
+     own d2a2e70be7 the review passes' ledger rows, written at landing (make land)
+2026-12-12T21:44:32Z r477 copies and own 2 of 10 copies
+     own 2c16efbc98 477 T402 ticked (the lane, owed its tick: its done line's 3462fa3343 is on origin/main)
+     own 3a105acb21 the review passes' ledger rows, written at landing (make land)
+     own 6dec484d2c the review passes' ledger rows, written at landing (make land)
+     own aac2330fb0 the review passes' ledger rows, written at landing (make land)
+     own 800061bcca lane-434 fix-up r475: cover wording.rs's failed git read and the build-on test's misread arms; rustc runlock test's similar names
+     own a2575a5430 docs/process/NO_POLLING/refs.json regenerated at landing (make land) (483 T32)
+     own 9df55092f2 the review passes' ledger rows, written at landing (make land)
+     own d2a2e70be7 the review passes' ledger rows, written at landing (make land)
+2026-12-13T04:08:51Z r481 no copies 0 of 1 copies
+     own a7104f6867 477 T411, 477 T396, 485 T02, 477 T407, 477 T379 ticked (the lane, on main by another route: the step)
+2026-12-13T04:12:09Z r482 no copies 0 of 2 copies
+     own 42297cd573 477 T372 ticked (the lane, owed its tick: its done line's b225ec06bc is on origin/main)
+     own a7104f6867 477 T411, 477 T396, 485 T02, 477 T407, 477 T379 ticked (the lane, on main by another route: the step)
+2026-12-13T16:38:06Z r504 copies and own 12 of 16 copies
+     own 17054e3ccb the review passes' ledger rows, written at landing (make land)
+     own 680390c696 docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json, docs/process/GATE_PREFLIGHT_FIRST/refs.json regenerated at landing (make lan
+     own 1a1daa2e5a the review passes' ledger rows, written at landing (make land)
+     own 0670009b30 r499 fix-up: blind.rs extension lint, cover blind.rs array arm and procedure tests' closures
+2026-12-13T20:36:17Z r505 copies and own 8 of 10 copies
+     own 3694ad2527 docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json, docs/process/GATE_PREFLIGHT_FIRST/refs.json regenerated at landing (make lan
+     own f64443e4df the review passes' ledger rows, written at landing (make land)
+2026-12-13T20:41:16Z r506 copies and own 8 of 11 copies
+     own 470bf0a867 477 T472 ticked (the lane, on main by another route: the step)
+     own 3694ad2527 docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json, docs/process/GATE_PREFLIGHT_FIRST/refs.json regenerated at landing (make lan
+     own f64443e4df the review passes' ledger rows, written at landing (make land)
+2026-12-14T01:32:00Z r511 copies and own 9 of 13 copies
+     own 889b5fb035 the review passes' ledger rows, written at landing (make land)
+     own d0e54d14ba lane-466 fix-up r510: the plan crate's close tests build their bundle with write!, not push_str(&format!) (clippy format_push_stri
+     own 36f52a1132 docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json, docs/process/GATE_PREFLIGHT_FIRST/refs.json regenerated at landing (make lan
+     own b305f56c99 the review passes' ledger rows, written at landing (make land)
+2026-12-14T10:09:55Z r517 no copies 0 of 4 copies
+     own 87384769cb the review passes' ledger rows, written at landing (make land)
+     own efae589b13 lane-469 fix-up r515: clippy in guard and shared, autostart.rs lines 72 and 81 covered
+     own 0e4844ad10 docs/process/NO_POLLING/refs.json regenerated at landing (make land) (483 T32)
+     own 1dd2692cbc the review passes' ledger rows, written at landing (make land)
+2026-12-14T10:25:40Z r518 no copies 0 of 5 copies
+     own ea8469b884 483 T59 ticked (the lane, on main by another route: the step)
+     own 87384769cb the review passes' ledger rows, written at landing (make land)
+     own efae589b13 lane-469 fix-up r515: clippy in guard and shared, autostart.rs lines 72 and 81 covered
+     own 0e4844ad10 docs/process/NO_POLLING/refs.json regenerated at landing (make land) (483 T32)
+     own 1dd2692cbc the review passes' ledger rows, written at landing (make land)
+2026-12-15T03:50:43Z r528 no copies 0 of 1 copies
+     own 35564c9a4b 486 fix-up r527 (lane-485): land and lane lint, coverage and a flaky lane test - committed() and wake::wait under the 100-line bar
+2026-12-15T06:56:41Z r532 no copies 0 of 1 copies
+     own f77a16de5b lane-487 fix-up r531: rust/gate/crates/lane lint - heal.rs next_back and merged Wake arms; watchdog.rs's release closure gone
+2026-12-16T03:38:17Z r560 no copies 0 of 1 copies
+     own 3f5af6b4d7 fix-up r558: every crate lints clean under the one comment form - missing_errors_doc and missing_panics_doc allowed, procedure-tak
+2026-12-16T08:13:32Z r566 all copies 1 of 1 copies
+2026-12-16T17:10:14Z r577 copies and own 1 of 2 copies
+     own 19b2472aa2 fixup r575 (lane-554): clippy reds in land and lane, cover gaps in lane, task, guard and shared
+2026-12-17T08:50:00Z r597 no copies 0 of 1 copies
+     own cdf061187c lane-566 fix-up r594: the lane and rustc crates' clippy reds and lane's two cover gaps mended
+2026-12-17T19:49:27Z r606 copies and own 26 of 27 copies
+     own f01d6c6a9a r605: remove 477 plan.md's second, unfilled copy of T711's plan stub (spec-lint duplicate section)
+2026-12-18T06:10:27Z r615 copies and own 20 of 21 copies
+     own c09739063a 489 fix-up r614: lint - an array for the arena test's pin, a Boxes alias for elsewhere.rs's box sets
+2026-12-18T16:59:44Z r624 all copies 12 of 12 copies

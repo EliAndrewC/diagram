@@ -540,7 +540,7 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
         );
         l7r_shared::speckit::archive::fold(&d, true).unwrap();
         git(&root, &["add", "-A"]);
-        git(&root, &["commit", "-qm", "tick"]);
+        git(&root, &["commit", "-qm", &format!("{t} ticked")]);
         git(&root, &["rev-parse", "HEAD"])
     };
     let base = tick("T1");
@@ -687,4 +687,41 @@ fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
         cause("red", &["rust/a test".to_owned()], &attempt),
         "red in rust/a test"
     );
+}
+
+// 489 T84 (lane-587): a candidate whose main holds a copy of a change the tip holds and has built on since is brought onto main, the
+// tip's own side kept, where git's one merge stopped in the line both sides changed and the batch was filed as unmerged.
+#[test]
+fn a_tip_that_built_on_a_change_main_holds_as_a_copy_is_brought_onto_main() {
+    let dir = l7r_shared::tempdir::TempDir::new("lane-red-copies");
+    let root = dir.join("clone");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    let commit = |rel: &str, text: &str, subject: &str| {
+        put(&root, rel, text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", subject]);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let base = commit("code.rs", "one\n", "the base");
+    commit("ejected.rs", "e\n", "T1: ejected");
+    let change = commit("code.rs", "two\n", "T2: landed");
+    let tip = commit("code.rs", "three\n", "T3: built on it");
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    assert!(l7r_gate_land::land::pick_copy(&root, &change)
+        .unwrap()
+        .is_some());
+    let main = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/remotes/origin/main", &main]);
+    assert!(onto_main(&root, &tip));
+    assert_eq!(
+        git(&root, &["rev-list", "--parents", "-n1", "HEAD"])
+            .split_once(' ')
+            .unwrap()
+            .1,
+        format!("{tip} {main}")
+    );
+    assert_eq!(git(&root, &["diff", "--name-only", &tip, "HEAD"]), "");
 }

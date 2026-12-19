@@ -268,6 +268,8 @@
     "docs/records/measurements/2026-12-12/483-t31/verdict-3.md",
     "docs/records/measurements/2026-12-12/483-t31/verdict-4.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+    "docs/records/measurements/2026-12-18/489-t84-main-copies/classify.txt",
+    "docs/records/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
     "docs/records/review-ledger/2026-12-34.md",
     "rust/gate/crates/checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/blind.rs",

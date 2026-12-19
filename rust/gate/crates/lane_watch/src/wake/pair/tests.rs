@@ -31,7 +31,8 @@ pub(in crate::wake) fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// A commit on `parent` (none: a root) writing `files` (path, text), its sha.
+// A commit on `parent` (none: a root) writing `files` (path, text), its sha; its subject names them, since two sides' commits of one
+// second and subject are read as one change and its copy (489 T84).
 pub(in crate::wake) fn commit(repo: &Path, parent: Option<&str>, files: &[(&str, &str)]) -> String {
     git(
         repo,
@@ -41,7 +42,8 @@ pub(in crate::wake) fn commit(repo: &Path, parent: Option<&str>, files: &[(&str,
         std::fs::write(repo.join(path), text).unwrap();
         git(repo, &["add", path]);
     }
-    git(repo, &["commit", "-q", "--allow-empty", "-m", "c"]);
+    let subject = format!("c {files:?}");
+    git(repo, &["commit", "-q", "--allow-empty", "-m", &subject]);
     git(repo, &["rev-parse", "HEAD"])
 }
 

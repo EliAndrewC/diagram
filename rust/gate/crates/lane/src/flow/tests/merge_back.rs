@@ -91,3 +91,46 @@ fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
     let introduced = l7r_gate_land::land::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
     assert_eq!(introduced, Ok(Vec::new()));
 }
+
+// CASE 4b (489 T84): T01 LANDED AS A COPY, as a batch that ejected another change lands the rest (lane-587, 2026-12-18): main holds
+// T01's work under a second commit while `staging` has edited the same line again. The tier's next step takes main in with no repair
+// filed, the later edit standing and T01's line there once.
+#[test]
+fn main_merged_back_with_a_copy_of_a_change_built_on_since_files_no_repair() {
+    let w = World::new("flow-merge-back-copy");
+    let lane = w.lane();
+    // another hand-in ahead of the change, so its pick onto main is a second commit
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::write(lane.join("ahead.txt"), "ejected from the batch\n").unwrap();
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "900 T03: ejected"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    handed(&w.hand_in());
+    let change = w.tip(STAGING);
+    assert!(w.promote());
+    git(&lane, &["checkout", "-q", "--detach", "origin/main"]);
+    assert!(l7r_gate_land::land::pick_copy(&lane, &change)
+        .unwrap()
+        .is_some());
+    git(&lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+    git(&w.root, &["fetch", "-q", "origin"]);
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::write(lane.join(super::WORK), "the flow's work, built on\n").unwrap();
+    git(&lane, &["commit", "-qam", "900 T02: built on T01"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    assert!(w.promote());
+    assert_eq!(
+        l7r_shared::lane_log::write::repairs(&w.common),
+        Vec::<serde_json::Value>::new()
+    );
+    let main = w.tip("origin/main");
+    for branch in [STAGING, DEVELOP] {
+        let tip = w.tip(branch);
+        git(&w.root, &["merge-base", "--is-ancestor", &main, &tip]);
+        let work = git(&w.root, &["show", &format!("{tip}:{}", super::WORK)]);
+        assert_eq!(work, "the flow's work, built on", "{branch}");
+        assert_eq!(w.taken_at(&tip), Vec::<String>::new(), "{branch}");
+        assert!(w.ticked_at(&tip, "T01"), "{branch}:\n{}", w.tasks_at(&tip));
+    }
+}

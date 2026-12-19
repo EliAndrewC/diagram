@@ -22,6 +22,8 @@
 //   its own form ([`verified`]): nothing in progress, unmerged or staged, the merge's first parent the tip `staging` held, and
 //   `origin/main` an ancestor of it.
 //
+// MAIN'S COPIES OF `staging`'S OWN CHANGES are taken by steps, `staging`'s side of them kept ([`copies`], 489 T84).
+//
 // A MERGE THE RULES CANNOT FINISH is aborted - the tree back at `staging`'s tip, `staging` unmoved - and filed as ONE `integrate`
 // repair entry, `why` `main`: its `batch` is `main-<origin/main's sha>` and its `ejected` empty, so the writer's filed-once rule
 // (`l7r_shared::lane_log::write::file`) keeps one entry a tip of main however many handouts and tier loops meet the conflict, and
@@ -154,12 +156,13 @@ pub(super) struct Sides<'a> {
     pub onto: &'a str,
 }
 
-// THE MERGE'S END, verified, never assumed (the module's doc): what does not hold, none where all does.
+// THE MERGE'S END, verified, never assumed (the module's doc): what does not hold, none where all does. `kept` what the rules
+// resolved, none where main's tip is a copy of a commit the branch holds (489 T84): its files are then not asked for.
 fn verified(
     tree: &Path,
     main: &str,
     old: &str,
-    kept: &[String],
+    kept: Option<&Vec<String>>,
     sides: Sides,
 ) -> Result<Vec<String>, String> {
     let Sides { taken, onto, .. } = sides;
@@ -180,7 +183,10 @@ fn verified(
     if git(tree, &["merge-base", "--is-ancestor", main, "HEAD"])?.0 != 0 {
         every.push(format!("HEAD does not hold {taken} {}", short(main)));
     }
-    let lacks = carry::missing(tree, main, old, kept, Form::Commit)?.1;
+    let lacks = match kept {
+        Some(kept) => carry::missing(tree, main, old, kept, Form::Commit)?.1,
+        None => Vec::new(),
+    };
     if !lacks.is_empty() {
         every.push(format!("HEAD does not hold {taken}'s {}", lacks.join(", ")));
     }
@@ -208,7 +214,8 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
 }
 
 // [`merge`] with its commit's subject and its [`Sides`] given (the clone's filing onto `staging` called it too, until 477 T591
-// replayed the clone's commits in place of a merge, `file_staged/replay.rs`).
+// replayed the clone's commits in place of a merge, `file_staged/replay.rs`). Where main holds copies of `onto`'s own changes it is
+// taken by their steps ([`copies`], 489 T84), else by the one merge; either way one commit, its parents `old` and `main`.
 fn merge_as(
     tree: &Path,
     main: &str,
@@ -216,15 +223,70 @@ fn merge_as(
     subject: &str,
     sides: Sides,
 ) -> Result<Merged, String> {
-    let (rc, out) = git(tree, &["checkout", "-q", "--detach", old])?;
+    let steps = copies::steps(tree, main, old)?;
+    let mut kept = Vec::new();
+    if steps.is_empty() {
+        match one(tree, main, old, subject)? {
+            Ok((_, done)) => kept = done,
+            Err(stops) => return Ok(Err(stops)),
+        }
+    } else {
+        let mut at = old.to_owned();
+        for s in &steps {
+            at = if s.copies > 0 {
+                kept.push(copies::said(s, sides.onto));
+                copies::joined(tree, &at, [&at, &s.to], subject)?
+            } else {
+                match one(tree, &s.to, &at, subject)? {
+                    Ok((to, done)) => {
+                        kept.extend(done);
+                        to
+                    }
+                    Err(stops) => {
+                        detached(tree, old)?;
+                        return Ok(Err(stops));
+                    }
+                }
+            };
+        }
+        detached(tree, &copies::joined(tree, &at, [old, main], subject)?)?;
+    }
+    // a copy at main's tip is held by its twin, whose lines `onto` may have changed since: its files are not asked for again
+    let tip_is_a_copy = steps.last().is_some_and(|s| s.copies > 0);
+    let every = verified(tree, main, old, (!tip_is_a_copy).then_some(&kept), sides)?;
+    if !every.is_empty() {
+        // back at `old`, never on the merge (477 T114, f350): left there, a later run would take the unverified merge
+        git(tree, &["checkout", "-q", "--detach", old])?;
+        let Sides { taken, onto, .. } = sides;
+        return Err(format!(
+            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved: {}",
+            short(main),
+            short(old),
+            every.join("; ")
+        ));
+    }
+    let to = branches::tip(tree, "HEAD")?.unwrap_or_default();
+    Ok(Ok((to, kept)))
+}
+
+// `tree` detached at `at`.
+fn detached(tree: &Path, at: &str) -> Result<(), String> {
+    let (rc, out) = git(tree, &["checkout", "-q", "--detach", at])?;
     if rc != 0 {
         return Err(format!(
             "git checkout --detach {} failed in {}: {}",
-            short(old),
+            short(at),
             tree.display(),
             out.trim()
         ));
     }
+    Ok(())
+}
+
+// Git's one merge of `theirs` onto `old`, its stops resolved by the carry's rules: the merge commit, the tree left on it, and what
+// was resolved - or the files that stop, the merge aborted and the tree at `old`.
+fn one(tree: &Path, theirs: &str, old: &str, subject: &str) -> Result<Merged, String> {
+    detached(tree, old)?;
     // never a fast-forward: what staging takes is a commit whose first parent is the tip it replaces (D16's table)
     let (rc, _) = git(
         tree,
@@ -238,12 +300,12 @@ fn merge_as(
             "--no-edit",
             "-m",
             subject,
-            main,
+            theirs,
         ],
     )?;
     let mut kept = Vec::new();
     if rc != 0 {
-        let stops = match resolve(tree, main)? {
+        let stops = match resolve(tree, theirs)? {
             Ok(done) => {
                 kept = done;
                 let (rc, out) = git(
@@ -265,18 +327,6 @@ fn merge_as(
             git(tree, &["reset", "-q", "--hard", old])?;
             return Ok(Err(stops));
         }
-    }
-    let every = verified(tree, main, old, &kept, sides)?;
-    if !every.is_empty() {
-        // back at `old`, never on the merge (477 T114, f350): left there, a later run would take the unverified merge
-        git(tree, &["checkout", "-q", "--detach", old])?;
-        let Sides { taken, onto, .. } = sides;
-        return Err(format!(
-            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved: {}",
-            short(main),
-            short(old),
-            every.join("; ")
-        ));
     }
     let to = branches::tip(tree, "HEAD")?.unwrap_or_default();
     Ok(Ok((to, kept)))
@@ -426,6 +476,7 @@ pub(super) fn cli(tree: &Path, now: &str) -> Reply {
 }
 
 pub mod base;
+pub mod copies;
 
 #[cfg(test)]
 mod tests;

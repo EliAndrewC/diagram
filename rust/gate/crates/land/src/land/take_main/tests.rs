@@ -118,7 +118,8 @@ impl World {
     }
 }
 
-// A commit of `files` in `tree`, a file of no text removed.
+// A commit of `files` in `tree`, a file of no text removed; its subject the tree's own, since two sides' commits of one second, author
+// and subject are read as one change and its copy (489 T84).
 fn commit(tree: &Path, files: &[(&str, &str)]) {
     for (rel, text) in files {
         if text.is_empty() {
@@ -128,7 +129,8 @@ fn commit(tree: &Path, files: &[(&str, &str)]) {
         }
     }
     git(tree, &["add", "-A"]);
-    git(tree, &["commit", "-qm", "a commit"]);
+    let subject = format!("a commit in {}", tree.display());
+    git(tree, &["commit", "-qm", &subject]);
 }
 
 fn with_line(line: &str) -> String {
@@ -391,7 +393,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
         Ok((1, vec!["rust/filed.rs".to_owned()]))
     );
     assert_eq!(
-        verified(&w.tree, &main, &old, &[], TAKEN),
+        verified(&w.tree, &main, &old, Some(&Vec::new()), TAKEN),
         Ok(vec![
             "HEAD does not hold origin/main's rust/filed.rs".to_owned()
         ])
@@ -399,7 +401,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
     // a merge left uncommitted, asked against another tip: every other thing the end asks
     git(&w.tree, &["checkout", "-q", "--detach", &old]);
     git(&w.tree, &["merge", "-q", "--no-commit", "--no-ff", &main]);
-    let every = verified(&w.tree, &main, &main, &[], TAKEN).unwrap();
+    let every = verified(&w.tree, &main, &main, Some(&Vec::new()), TAKEN).unwrap();
     assert!(every[0].contains("merge"), "{every:?}");
     assert_eq!(
         every[every.len() - 3..],
@@ -611,3 +613,6 @@ fn a_merge_whose_end_does_not_verify_moves_nothing() {
 
 // 477 T599 (b): a take of main whose two sides added lines at one place, one side's holding the other's
 mod held;
+
+// 489 T84: a take of main holding copies of changes `staging` holds and has built on since
+mod copies;
