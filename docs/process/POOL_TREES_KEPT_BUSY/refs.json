@@ -157,6 +157,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/records/review-ledger/2026-12-30.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/process_idents/history.rs",
     "rust/gate/crates/claims/src/claims/process/tests.rs",
     "rust/gate/crates/lane/src/pool_run.rs",

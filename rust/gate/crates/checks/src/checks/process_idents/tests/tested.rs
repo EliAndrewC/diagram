@@ -128,6 +128,86 @@ fn a_shared_crate_s_guard_has_its_suite_s_cases_read() {
     );
 }
 
+// Each form a suite asserts a case in, read by its label (490 T98, its reader of `ok "<label>"` built by 490 T96: the conflict
+// suite's 28 cases, and the pair, spec-commit, builder-confine, builder-pool, discard and pool-idle suites', were none found).
+#[test]
+fn a_suite_s_cases_are_read_through_the_helpers_it_defines_and_a_pass_counted_in_place() {
+    let root = repo("pf-tested-forms");
+    put(
+        &root,
+        "tests/hooks/test-x-hooks.sh",
+        r##"#!/usr/bin/env bash
+pass=0 fail=0
+ok() { echo "  ok $1"; pass=$((pass+1)); }
+bad() { fail=$((fail+1)); echo "FAIL: $1"; }
+check() { if eval "$2"; then ok; else bad "$1"; fi; }
+says() { [ "$RC" -eq 0 ] && ok "$1" || bad "$1"; }  # says <label>
+run() {  # run <command>
+  OUT=$("$HOOK" <<< "$1")
+}
+expect_block() {  # <command> <words>
+  run "$1"
+  if [ "$RC" -eq 2 ]; then pass=$((pass + 1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK for: $1"; fi
+}
+expect_both() {
+  expect_block "$1" x
+}
+# --- what is refused
+# NEW_RULE.bites
+[ "$RC" -eq 2 ] && ok "an ok" || bad "not blocked"
+[ "$A" = b ]   && ok "a split line" || bad "split"
+check "a test to run" '[ -s x ]'
+A=1 says "a named helper"
+for c in a b; do expect_block "$c in a loop" 'words'; done
+expect_block 'a single-quoted command' 'words'
+expect_both "through two helpers"
+expect_block a1 Write "$(w "$C/x")"
+case_01() {  # a part
+  if [ -s x ]; then ok; else bad "a bare ok"; fi
+}
+#--- no heading
+echo "2. WHAT PASSES"
+case "$OUT" in x) ok "one of two arms" ;; *) ok "never counted" ;; esac
+[ -s x ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: told by its failure"; }
+[ -s x ] && { echo "  ok  told by its pass"; pass=$((pass+1)); } || echo "FAIL: not this"
+[ -s x ] && pass=$((pass+1))
+# [ 1 ] && ok "a comment"
+awk '{ ok = 0; n = 1 }'
+sourced "a named outcome" refused "$(e)"
+echo "done" ok
+torn() {
+"##,
+    );
+    put(&root, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
+    let code = ["rust/guard/src/guards/x_hooks.rs".to_owned()];
+    let got: Vec<String> = listed(&root, &code)
+        .iter()
+        .map(|t| format!("{} [{}]", t.name, t.text))
+        .collect();
+    let refused = "[what is refused NEW_RULE.bites --- no heading]";
+    let passes = r#"[2. WHAT PASSES [ 1 ] && ok "a comment"]"#;
+    assert_eq!(
+        got,
+        [
+            format!("an ok {refused}"),
+            format!("a split line {refused}"),
+            format!("a test to run {refused}"),
+            format!("a named helper {refused}"),
+            format!("$c in a loop {refused}"),
+            format!("a single-quoted command {refused}"),
+            format!("through two helpers {refused}"),
+            format!("a1 Write \"$(w \"$C/x\")\" {refused}"),
+            format!("a bare ok {refused}"),
+            format!("one of two arms {passes}"),
+            format!("told by its failure {passes}"),
+            format!("told by its pass {passes}"),
+            format!("[ -s x ] && pass=$((pass+1)) {passes}"),
+            format!("a named outcome {passes}"),
+        ],
+        "{got:#?}"
+    );
+}
+
 #[test]
 fn an_untested_by_design_entry_passes_its_tests_and_one_with_no_why_or_matching_none_is_refused() {
     let root = repo("pf-tested-design");

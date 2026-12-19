@@ -1,12 +1,12 @@
 // The checked rule `tested_behaviors_stated` (feature 483 T44's test-derived check; made a checked rule by 485 T131, the GM
 // 2026-12-16 as 485 tasks.md T131 records it: the process-format bundle's tests section was 62% of a bundle, 107 KB of 173 KB
 // for GUARD_MESSAGE_TERSE, for this one judged rule): each test of the code citing a new-layout ident names a rule of its card,
-// as `<IDENT>.<rule>` - a Rust `#[test]` in its doc comment or a body comment, a guard suite's case in a `#` comment of its
-// numbered section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>" or "<file>::<test>",
+// as `<IDENT>.<rule>` - a Rust `#[test]` in its doc comment or a body comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its
+// section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>" or "<file>::<test>",
 // "why": ...}`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
 //
 // THE BASELINE (`docs/settings/tested-behaviors-baseline.jsonl`): a row `{"ident", "file", "unstated": <n>}` for each file of
-// tests standing unstated when the rule was made checked; it only shrinks - a file past its row is refused, and a row above what
+// tests standing unstated when the rule was made checked, or when its reading first reached them (490 T98); it only shrinks - a file past its row is refused, and a row above what
 // is found is refused until lowered or taken out.
 //
 // The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its
@@ -17,32 +17,19 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
 use l7r_gate_core::{comment_form, test_files};
 use serde_json::Value;
 
 use super::format::rule;
 use super::place;
 
+mod suite;
+
 // The baseline of the tests standing unstated when the rule was made checked (485 T131).
 pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
 // The ident.json key listing tests untested by design.
 const DESIGN: &str = "untested_by_design";
-
-// A suite's case line: an optional environment, its check function, the quoted label and the outcome it expects.
-static CASE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
-        r#"^\s*(?:[A-Z_][A-Z0-9_]*=\S+\s+)*([a-z_]+)\s+"((?:[^"\\]|\\.)*)"\s+(ok|blocked|yes|no|pass|passes|refused)\b"#,
-    )
-    .unwrap_or_else(|e| unreachable!("{e}"))
-});
-
-// A suite's numbered section heading.
-static SECTION: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"^\s*echo\s+"(\d+\.\s[^"]*)""#).unwrap_or_else(|e| unreachable!("{e}"))
-});
 
 // One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read
 // from - a Rust test's doc and body comments, a suite case's section heading and that section's comments.
@@ -103,38 +90,6 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
     }
 }
 
-// A guard suite's cases, each with its section's heading and that section's comments; the header above the first section is
-// no case's.
-fn suite(rel: &str, text: &str, out: &mut Vec<Listed>) {
-    let mut section: Option<String> = None;
-    let mut cases: Vec<String> = Vec::new();
-    let close = |section: &Option<String>, cases: &mut Vec<String>, out: &mut Vec<Listed>| {
-        for name in cases.drain(..) {
-            out.push(Listed {
-                file: rel.to_owned(),
-                name,
-                text: section.clone().unwrap_or_default(),
-            });
-        }
-    };
-    for line in text.lines() {
-        if let Ok(Some(c)) = SECTION.captures(line) {
-            close(&section, &mut cases, out);
-            section = Some(c[1].to_owned());
-        } else if let Ok(Some(c)) = CASE.captures(line) {
-            if &c[1] != "echo" {
-                cases.push(c[2].to_owned());
-            }
-        } else if let (Some(s), Some(said)) =
-            (section.as_mut(), line.trim_start().strip_prefix('#'))
-        {
-            s.push(' ');
-            s.push_str(said.trim());
-        }
-    }
-    close(&section, &mut cases, out);
-}
-
 // The tests of `code`, the files citing an ident, in the order found.
 pub(super) fn listed(root: &Path, code: &[String]) -> Vec<Listed> {
     let mut out = Vec::new();
@@ -144,7 +99,7 @@ pub(super) fn listed(root: &Path, code: &[String]) -> Vec<Listed> {
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("sh"))
         {
-            suite(&rel, &text, &mut out);
+            suite::cases(&rel, &text, &mut out);
         } else {
             rust_tests(&rel, &text, &mut out);
         }

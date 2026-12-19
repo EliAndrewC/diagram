@@ -292,6 +292,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/records/review-ledger/2026-12-34.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land/src/land/hand_in.rs",
     "rust/gate/crates/land/src/land/hand_in/decisions.rs",
     "rust/gate/crates/land/src/land/hand_in/decisions/tests.rs",

@@ -87,6 +87,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land/src/land/parity.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry/drift.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
