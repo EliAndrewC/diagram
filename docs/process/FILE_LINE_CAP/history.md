@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | the gate | the PREFLIGHT first (`make preflight`: the derived files, the record, its pointers, `make quick`, the changed engine lines a quick test runs; feature 375), the 100% floor, the 1,000-line bar, the 100-statement function cap (`check-function-cap.py`, first in `static` and `quick` and at the push - feature 370), `ratchet.py` (a target that gets slower fails), `rust/gate/crates/checks/src/checks/documents/agent_models.rs` (the pinned tiers, and `omitClaudeMd` on every agent file but the one the test names) | `FILE_SIZE_OK` in the file, `PREFLIGHT_OK`; no green when the tree moved during the run |
+
+## 2026-12-18: every source file, not Rust alone (496 T28)
+
+Check file-scale read `.rs` files alone, while the `Makefile` stood at 1,892 lines and `tests/hooks/test-sync-with-main.sh` at 1,273 (`wc -l`, 2026-12-18). On 496 T08's ruling on row X-13b (`specs/496-retire-spec-kit/inventory/b-code-and-guards/principle-x.md`) it reads every kind of source file the tree holds: shell, Python, JavaScript, CSS, C, PowerShell and jq files, a script named with no extension by its `#!` line, and Makefiles. No other file stood over the bar. The suite was split: its cases are in `tests/hooks/sync-with-main-cases.land.sh` and `tests/hooks/sync-with-main-cases.sync.sh`. The `Makefile` carries a `FILE_SIZE_OK` reason: its readers take it whole by its one path. The guard table's row said "a Python file" until then.

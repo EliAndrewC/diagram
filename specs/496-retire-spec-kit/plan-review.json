@@ -54,6 +54,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T28 (T08's ruling on X-13b: the 1,000-line rule is wanted for every source file)": {
+   "sha256": "d093ff8ef1a43151e792f131630cec14cef8a516768941b0e6b821b33535b6ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "b80a5cb7db055827f510ddafcddccdaa4dc2eda591d9c6921cf5f97987115c7f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -466,6 +478,112 @@
      "summary": "two rounds on D7's amendment recorded",
      "class": "within",
      "why": "a record, decides nothing"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T28 (T08's ruling on X-13b: the 1,000-line rule is wanted for every source file)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "check file-scale reads .rs, shell files (.sh or an sh/bash #! line) and Makefile/.mk, and no other kind of source file, while FILE_LINE_CAP's decision and guard row are made to say every source file",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The rule ruled wanted holds for every source file, in any language (T28's heading; checklist items 3 and 4's source), and the GM's own words of 2026-08-31 ask that the gate fail when any of our files is over a thousand lines, on a census of .py files. The mechanism reaches three kinds. The plan neither says that other kinds (kept Python, an extensionless script with another #! line, JavaScript, CSS) are left unread nor measures that none exists: checklist item 4's wc -l is reported for shell files and Makefiles only, and 'Found and left?' says none. The guard row would claim a reach the check lacks. Cure: state, from a dated count of tracked files by kind outside the skipped trees, that no other source kind exists or which check holds it to the bar; or have the check read those kinds too."
+    },
+    {
+     "id": "D2",
+     "summary": "the Makefile (1,892 lines) states its reason in place of being split",
+     "class": "within",
+     "why": "The stated reason is the standing rule's own second way to comply (checklist item 2; the plan leaves its form unchanged), and this feature keeps wanted rules as they stand, so using it is not a new exception. The ground is given concretely: its readers open one path and follow no include, so a target moved to a part would drop out of the checks without a word. The file stays listed by the check with its reason."
+    },
+    {
+     "id": "D3",
+     "summary": "test-sync-with-main.sh is split into a runner and two sourced case files, flat in tests/hooks, not shards",
+     "class": "within",
+     "why": "The file is split as the rule asks and every part is under the bar (155, 414, 713); the same 291 checks pass. The form of the split is design."
+    },
+    {
+     "id": "D4",
+     "summary": "the bar, the reason's form, the skipped trees (specs/ among them) and the --delta form stand",
+     "class": "within",
+     "why": "Existing behavior of the rule and its check left as it is; FR-003 carries a wanted rule over and asks for no change of these."
+    },
+    {
+     "id": "D5",
+     "summary": "FILE_LINE_CAP's decision and guard row say every source file; its history records the change",
+     "class": "within",
+     "why": "FR-003: the rule stands in its new home, in the reach it was ruled wanted with. The mismatch with the check's reach is D1's."
+    },
+    {
+     "id": "D6",
+     "summary": "the check's list and refusal are reworded to name what it reads and how a shell suite and a Makefile split",
+     "class": "within",
+     "why": "The GM asked for a message explaining that the file must be split in the prescribed manner; this extends it to the kinds added."
+    },
+    {
+     "id": "D7",
+     "summary": "lands before the constitution is deleted",
+     "class": "within",
+     "why": "FR-003's order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T28 (T08's ruling on X-13b: the 1,000-line rule is wanted for every source file)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "check file-scale reads every kind of source file the tree holds: by extension (SOURCE_EXTS), by #! where a name has no extension, and Makefile/.mk",
+     "class": "within",
+     "why": "Answers round 1's D1: the check's reach now matches the rule ruled wanted (every source file) and what FILE_LINE_CAP is made to say; Approach item 4 gives the census by kind and its search space."
+    },
+    {
+     "id": "D2",
+     "summary": "Documents and data are not read as source",
+     "class": "within",
+     "why": "The GM's rule is for files 'over one thousand lines of code' and the ruling is for source files; prose, pages and data are neither, and the pages and Markdown are said to have size checks of their own."
+    },
+    {
+     "id": "D3",
+     "summary": "The bar of 1,000, the reason's form, the skipped trees (specs/ among them) and --delta stand",
+     "class": "within",
+     "why": "The existing rule carried over unchanged; the bar is the GM's own number, and the task widens which kinds of file are read, not which trees."
+    },
+    {
+     "id": "D4",
+     "summary": "The Makefile (1,892 lines) is not split and states its reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "His words say an oversized file is split. The stated reason is FILE_LINE_CAP's existing form, not a new carve-out, and the task line allows it. The ground is concrete: the checks and the target-wise merge open that one path and follow no include, so a moved target would drop out of each unseen. It covers one named file, listed by the check, and leaves the rule's purpose whole for every other file."
+    },
+    {
+     "id": "D5",
+     "summary": "test-sync-with-main.sh is split into a runner and two sourced case files, flat in tests/hooks/, not shards",
+     "class": "within",
+     "why": "It is split as the rule asks, all three parts under the bar (155, 414, 713), with the same 291 checks; layout is how, not whether."
+    },
+    {
+     "id": "D6",
+     "summary": "The list and the refusal say what is read and how a shell suite and a Makefile split",
+     "class": "within",
+     "why": "The GM asked that the gate fail with a message explaining how the file must be split."
+    },
+    {
+     "id": "D7",
+     "summary": "FILE_LINE_CAP's decision and guard row say every source file; two red-first tests",
+     "class": "within",
+     "why": "FR-003: the wanted rule stands in its home before the constitution goes, and the tests only enforce it."
     }
    ]
   }

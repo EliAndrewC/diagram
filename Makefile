@@ -3,6 +3,7 @@
 # Comments go above a target as `#` lines. A recipe's `: "..."` string is shell, so a backtick or $$( in it RUNS.
 # A .PHONY name with no rule still exits 0, a caller passing having run nothing: retire a target's .PHONY entry with its rule
 # (tests/hooks/test-make-only-hooks.sh section 7 fails on one, feature 449 T223).
+# FILE_SIZE_OK: one table of targets its readers take whole by this one path (make docs, the citation, setting and audit checks, the carry that merges it by target); an include would hide targets from each
 
 # FREE TEXT REACHES A RECIPE THROUGH THE ENVIRONMENT, NEVER THROUGH A QUOTED SHELL WORD (feature 449 T186): `--units "$(UNITS)"`
 # put a claim key holding `well` in backticks inside a double-quoted shell word, so the shell ran `well` and the bundle refused.

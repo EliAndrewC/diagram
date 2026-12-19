@@ -319,3 +319,73 @@ fn the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names() {
     put(&bare, "big.rs", &lines(MAX_LINES + 1));
     assert_eq!(ask(&["--delta", &bare.display().to_string()]).code, 0);
 }
+
+// Feature 496 T28 (T08's ruling on X-13b): the bar holds for every source file - a Makefile, a `.mk` and a shell file, a script
+// of any other language, by its extension or by its `#!` line alone - and for no document or record.
+#[test]
+fn the_bar_reads_the_makefiles_and_the_shell_files_as_it_reads_the_rust() {
+    let dir = repo("kinds");
+    let long = lines(MAX_LINES + 1);
+    for rel in [
+        "Makefile",
+        "sub/Makefile",
+        "rules.mk",
+        "scripts/a.sh",
+        "a.py",
+        "b.js",
+        "c.css",
+        "d.c",
+        "e.ps1",
+    ] {
+        put(&dir, rel, &long);
+    }
+    put(
+        &dir,
+        "scripts/hook",
+        &format!("#!/usr/bin/env bash\n{long}"),
+    );
+    put(&dir, "scripts/plain", &format!("#!/bin/sh\n{long}"));
+    put(&dir, "other", &format!("#!/usr/bin/env node\n{long}"));
+    put(&dir, "LICENSE", &long);
+    put(&dir, "notes.md", &long);
+    put(&dir, "specs/old.sh", &long);
+    put(&dir, "small.sh", "echo\n");
+    commit(&dir);
+    let scan = run(&dir);
+    let over: Vec<&str> = scan.over.iter().map(|(p, _)| p.as_str()).collect();
+    assert_eq!(
+        over,
+        [
+            "Makefile",
+            "a.py",
+            "b.js",
+            "c.css",
+            "d.c",
+            "e.ps1",
+            "other",
+            "rules.mk",
+            "scripts/a.sh",
+            "scripts/hook",
+            "scripts/plain",
+            "sub/Makefile"
+        ]
+    );
+    assert_eq!(scan.scanned, 13);
+    put(
+        &dir,
+        "Makefile",
+        &format!("# {MARKER} one ordered table of targets that its readers take whole\n{long}"),
+    );
+    assert_eq!(run(&dir).justified[0].0, "Makefile");
+}
+
+// The words name what the check reads: the count line its kinds, the procedure a shell file's and the Makefile's own split.
+#[test]
+fn the_words_name_every_kind_the_bar_reads() {
+    let dir = repo("words");
+    put(&dir, "a.sh", "echo\n");
+    commit(&dir);
+    let listed = ask(&["--list", &dir.display().to_string()]).stdout;
+    assert!(listed.contains("every one of 1 source files is at or under 1,000 lines"));
+    assert!(GUIDANCE.contains("A shell suite") && GUIDANCE.contains("Makefile"));
+}
