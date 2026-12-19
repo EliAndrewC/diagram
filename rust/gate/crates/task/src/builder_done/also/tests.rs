@@ -1,6 +1,8 @@
 // `ALSO=`'s message and its reading back (468 T161).
 
 use super::{into_msg, of, BUILT};
+use crate::builder_done::{found, tests::held};
+use crate::builder_tree::tests::words;
 
 #[test]
 fn each_task_is_one_built_here_line_after_the_subject_and_before_the_body() {
@@ -60,4 +62,21 @@ fn another_feature_s_task_is_one_also_names_written_with_its_feature() {
     for word in ["481:", "x:T22", "481:T22ab", "481:T22's"] {
         assert!(into_msg("s", word).is_err(), "{word}");
     }
+}
+
+// 494 T79: a task a plan section names as built inside its host is named as `ALSO=` names one, above the Decisions list; one the message
+// or the hold names already, or named twice, adds no line.
+#[test]
+fn a_task_a_section_names_is_added_once_and_one_named_already_is_left() {
+    let (_dir, _root, _e, b1) = held("also-builds", "T01");
+    let msg = "9001 T01: x\n\nBuilt here: T02 - a\n\nDecisions: none";
+    let mut f = found(&words(&["T01", "9001"]), &b1, msg, "").unwrap();
+    let named = |t: &str| (t.to_owned(), "T01".to_owned());
+    let before = f.message();
+    f.builds(&[named("T01"), named("T02")]);
+    assert_eq!(f.message(), before);
+    assert_eq!(f.also, ["T02"]);
+    f.builds(&[named("T03"), named("481:T22"), named("T03")]);
+    assert_eq!(f.also, ["T02", "T03", "481:T22"]);
+    assert_eq!(f.body, "Built here: T03 - as T01's plan section says\nBuilt here: 481:T22 - as T01's plan section says\n\nBuilt here: T02 - a\n\nDecisions: none");
 }

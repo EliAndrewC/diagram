@@ -19,7 +19,7 @@ use crate::{log, moves};
 // Whether `done` holds within `s` seconds, asked every 20 ms.
 // Limits a loaded machine does not reach: 5 s was passed at a load of 76 (check-3288, 2026-12-19), and a pass ends at once.
 fn within(s: u64, done: impl Fn() -> bool) -> bool {
-    l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), || done())
+    l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
 }
 
 #[test]

@@ -92,6 +92,10 @@ impl Agent {
 fn locked(tree: &Path) -> bool {
     let own = git_stdout(tree, &["rev-parse", "--absolute-git-dir"]);
     let taken = tool::flock_within(&Path::new(&own).join(LOCK), 0.0);
+    if let Ok(Some(asked)) = &taken {
+        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
+        let _ = tool::flock(asked, "-u");
+    }
     matches!(taken, Ok(None))
 }
 
