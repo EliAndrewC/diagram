@@ -10,7 +10,7 @@
 
 **Approved**: the GM, 2026-12-19, "yes, I do want you to file that feature"
 
-**Input**: `request.md` as it stood at 851e81b1eb, every section of 2026-12-19. Each requirement says which of these it rests on:
+**Input**: `request.md` as it stood at 4a7f19d3d1, every section of 2026-12-19. Each requirement says which of these it rests on:
 
 - **His words**: the quoted passages, all of 2026-12-19.
 - **The proposal**: the section "The session's proposal he answered", and the session's summary in the first section. The session's
@@ -34,7 +34,7 @@ to move.
 ## Scope
 
 In: the standalone task and its file format (US1); finding a feature or a task by number, and a check against new path references
-(US2); the one move to the new layout (US3); closing as a move (US4).
+(US2); the one move to the new layout (US3); closing as a move (US4); fast-changing status kept out of git (FR-013).
 
 Out:
 
@@ -58,6 +58,8 @@ Out:
 4. **Given** a malformed file, **When** tasks are listed, **Then** it is in the list, with its file and what is wrong.
 5. **Given** a standalone task, **When** it is ranked, held, briefed, reviewed, handed in, ticked or withdrawn, **Then** the tool that
    does so for a feature's task does so for it, given its id.
+6. **Given** a task, standalone or a feature's, **When** a builder takes it, it is held or released, or its place in the order
+   changes, **Then** nothing is committed (FR-013).
 
 ### User Story 2 - Found by number, wherever it stands (Priority: P1)
 
@@ -75,7 +77,8 @@ Out:
 **Acceptance Scenarios**:
 
 1. **Given** FR-011's order met, **When** the script is run, **Then** each feature stands under `specs/open/features/` or
-   `specs/closed/features/` by its state, and the general features' open tasks are standalone tasks.
+   `specs/closed/features/` by its state, and the general features' open tasks are standalone tasks, but
+   those FR-010 leaves until they finish.
 2. **Given** a task that moved, **When** it is asked for by its old reference, **Then** the tools act on the standalone task.
 3. **Given** a builder's tree cut before the move, **When** its work lands after it, **Then** it lands by the usual route, with nothing
    lost, and no file is left in the old layout (FR-010).
@@ -105,42 +108,53 @@ Out:
 - **FR-002**: The file opens with a machine-readable header, ended by "a line that just contains `---`" (his words): a first line
   `---`, then `key: value` lines, then that line, then the rest of the task (the proposal). The known fields are id, title, type,
   waits-on and touches (the proposal); id and title are required (a choice). Type may be absent until the types are settled, 495 T43
-  (a choice, from the dispatch).
+  (a choice, from the dispatch); at the move, the standalone tasks already filed are labeled too, and from then on type is required
+  (a choice).
 - **FR-003**: A tool ignores a field it does not know (his words: "any tool that doesn't consider those things just ignores them"); the
   filing tool warns of a likely misspelling (the proposal).
-- **FR-004**: A malformed file is reported and never dropped from a list (the proposal). Malformed is: no ending `---` within a
-  maximum number of lines ("up to some max amount", his words; the number is the plan's, a GUESS), a header line that is not
-  `key: value`, a required field missing, or an id that is not the file's name (a choice).
+- **FR-004**: A malformed file is reported and never dropped from a list (the proposal). Malformed is: no opening `---`, no
+  ending `---` within a maximum number of lines ("up to some max amount", his words; the number is the plan's, a GUESS), a header
+  line that is not `key: value`, a required field missing, or an id that is not the file's name (a choice).
 - **FR-005**: A standalone task has no spec and no task cap (the proposal). What a feature's task has in its line and plan section
   stands in the task's one file, and the tools that work a feature's task work it too (a choice, from his "each task is only a single
   file"). Once the format, the lookup and FR-007's check stand, new general work is filed this way (the proposal).
 - **FR-006**: Features and tasks are referred to by number, never by path (the proposal, on his "we probably shouldn't be doing that"),
   and a file inside a feature by the feature's number and the file's name in it (a choice). Every tool finds them through one lookup
   that reads both layouts and takes an old path by its number (the lookup, the proposal; one, and the old path, choices).
-- **FR-007**: A check refuses a new reference by path (the proposal). Exceptions, for `spec-fidelity` to rule on: what FR-009 leaves as
-  written, and the lookup's own code and its tests. A line added under `specs/` after the check stands is judged like any other, the
-  GM's words aside (a choice).
+- **FR-007**: A check refuses a new reference by path, in either form FR-009 names (the proposal; the forms, a choice). Exceptions, for
+  `spec-fidelity` to rule on: what FR-009 leaves as written, and the lookup's own code and its tests. A line added under `specs/`
+  after the check stands is judged like any other; a file that only moves adds no line (choices).
 - **FR-008**: `specs/` is laid out as he drew it: `open/` and `closed/`, each with `features/` and `standalone-tasks/`. A script moves
   everything there once, at a quiet moment (the proposal): each feature by its state, its directory name kept, and the open tasks of
   the general features, the follow-up and procedure ones, which become standalone tasks, labeled with their type. A real feature's
   open tasks stay in it. The plan lists which features are which. A moved task keeps its plan section, review record, place in the
-  order, holds and waits, and its old reference goes on working (a choice, as 489's move did). `closed/standalone-tasks/` is flat,
+  order, holds and waits, and its old reference goes on working (a choice, as 489's move did). The script turns the references by
+  path in its line and plan section into numbers, the GM's quoted words aside. `closed/standalone-tasks/` is flat,
   with no subfolders (his words on it, Scope).
 - **FR-009**: With the move, references by path in living documents and code become numbers, the process decisions' own references to
-  features among them (the proposal; the last, 495 T45's line). Left as written, exceptions for `spec-fidelity` to rule on: historical
-  records (the proposal) - `docs/records/`, each decision's `history.md`, captured output and fixtures; the GM's words, in every
-  `request.md`, source block and quotation; and the text already under `specs/`, open features' too (a choice: the trees in flight
-  are editing it, and FR-006's lookup reads its old paths).
-- **FR-010**: The move neither stops nor breaks a builder's tree in flight (choices, all). A task that a builder's tree or a waiting
-  hand-in holds when the script runs stays in its feature under its old id and is finished there. A tree cut before the move works on
-  in the old layout; when its work lands, the landing puts what it changed or added in the new one, with no hand edit. The lookup
-  reads the old layout until no tree and no branch the tools keep is from before the move, and then that reading is removed; an old path written in a text is still taken by its number (FR-006).
+  features among them (the proposal; the last, 495 T45's line). An open feature's spec, plan and tasks, with their parts, are living
+  documents. Two forms are covered: the numbered one, `specs/NNN-<name>`, and the pattern, as in `specs/<feature>/spec.md` or
+  `specs/*/request.md`, which is rewritten to the lookup or to the new layout. Left as written, exceptions for `spec-fidelity` to
+  rule on: historical records (the proposal) - `docs/records/`, each decision's `history.md` and `measurements/`, captured output
+  and fixtures, closed features' text, and in open features the archives, review records and Review history; and the GM's words, in
+  every `request.md`, source block and quotation.
+- **FR-010**: The move neither stops nor breaks a builder's tree in flight (choices, all).
+  - A task that a builder's tree or a waiting hand-in holds when the script runs stays in its feature under its old id and is
+    finished there. Let go unfinished - its tree dropped, its hand-in withdrawn - it becomes a standalone task then, by the same tool.
+  - A tree cut before the move works on in the old layout. When its work lands, the landing puts what it changed or added in the new
+    layout, and turns the references by path in the lines it changed into numbers, with no hand edit.
+  - The lookup reads the old layout until the move is in every working tree, with the task branch it stands on, and in every hand-in
+    still waiting to land; then that reading is removed (SC-006 gives the commands). Parked and ended refs do not count: work taken
+    up from one later first goes through the same conversion. An old path written in a text is still taken by its number (FR-006).
 - **FR-011**: The order. No task of this feature is worked before 495 T45 is done (his words: "before we work that feature, we should
   fix our reference assembly code"). Then the format, the lookup and the check; then the move, after the GM has reviewed the types of
   work, 495 T43 (the dispatch for the labels; that the whole move waits, so that each task moves once and labeled, is a choice resting
   on the proposal's "nothing reorganized until the types of work are settled").
 - **FR-012**: Closing a standalone task or a feature moves it to `closed/` in the change that records it, with no step for anyone to
   remember (the proposal); reopening moves it back (a choice).
+- **FR-013**: What a task is stays in git. What changes fast - "who's working on it, what's on hold, and the queue order" - is kept
+  "outside of Git" (his words), for a feature's tasks as for standalone ones. A task's waits on another task are part of what it is,
+  so they stay in its header (the dispatch).
 
 ## Success Criteria
 
@@ -149,15 +163,27 @@ Out:
 - **SC-002** (FR-003, FR-004): tests hold that an unknown field changes no tool's answer, that a misspelled one is warned of at filing,
   and that each kind of malformed file is listed with its fault.
 - **SC-003** (FR-006): the same commands, given the same numbers, find the same features and tasks before the move, after it and after
-  a close; a search finds no tool that looks in `specs/` but through the lookup.
-- **SC-004** (FR-007, FR-009): after the move, a search for a path to a feature or a standalone task finds only FR-007's and FR-009's
-  exceptions, and a test line adding one is refused.
-- **SC-005** (FR-008): the features and the open tasks counted before the move are all there after it, each once; every old reference
-  to a moved task reaches it; nothing but the two folders and `task-map.tsv` stands in `specs/`,
+  a close; `git grep -nE '"([^"]*/)?specs[/"]' -- rust scripts Makefile` finds no tool that looks in `specs/` but through the
+  lookup, the rest being the lookup itself, tests and `task-map.tsv`.
+- **SC-004** (FR-007, FR-008, FR-009): after the move these two searches find only FR-007's and FR-009's exceptions, and a test line
+  adding either form is refused:
+  - numbered: `git grep -nE 'specs/((open|closed)/(features|standalone-tasks)/)?([0-9]{3}-|S[0-9]+)'`
+  - pattern: `git grep -nE 'specs/(<[^>]*>|\*|NNN|\[[^]]*\]|\$\{?[A-Za-z_(]|\{[^}]*\})'`
+- **SC-005** (FR-002, FR-008, FR-010): the features and the open tasks counted before the move are all there after it, each once; the
+  general features hold no open task but those FR-010 leaves, and none once those finish or are let go; every old reference to a
+  moved task reaches it; every open standalone task has a type; nothing but the two folders and `task-map.tsv` stands in `specs/`,
   and neither `standalone-tasks/` folder holds a subfolder.
 - **SC-006** (FR-010): a test lands a tree cut before the move that edited a task list and added a file to a feature: both arrive in
-  the new layout. Every tree in flight at the real move lands or is withdrawn with nothing lost.
+  the new layout. Every tree in flight at the real move lands or is withdrawn with nothing lost. The old layout's reading is
+  removed only once, with `<move>` the move's commit, this prints nothing:
+  `git worktree list --porcelain | sed -n 's/^HEAD //p' | while read h; do git merge-base --is-ancestor <move> $h || echo $h; done`
+  and the same `merge-base` test passes for each hand-in `make lane` shows waiting or in a batch.
 - **SC-007** (FR-011): 495 T45's tick comes before any task of this feature is started, and 495 T43's before the move.
 - **SC-008** (FR-012): after a close and after a reopen, the file stands in the folder of its state, and the change edited no reference.
+- **SC-009** (FR-013): a builder's claim of a task, a hold, a release and a change of order each write no commit, tested on a feature's
+  task and on a standalone one.
 
 ## Review history
+
+- 2026-12-19, round 1: CHANGES REQUIRED, 6 items (live specs' paths rewritten; moved tasks' paths; held tasks let go; old layout's
+  end; header gaps; searches and pattern form), applied, with the GM's later words on fast-changing status (FR-013, SC-009).
