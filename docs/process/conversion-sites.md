@@ -10,7 +10,8 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   lines 38-82: "find all of the places where a process decision is referenced and add rule references as well"). A site is code
   that enforces or decides a rule, or a doc that instructs - an agent file, the builder rules, a skill, a procedure; a
   descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each
-  rule's own words and by the commands and paths the decision names, never by the ident alone, and write the list into the
+  rule's own words and by the commands and paths the decision names, never by the ident alone - file names and
+  counts first (`git grep -c`), then the lines of the files chosen (495 T61) - and write the list into the
   source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
   gets its citation in a comment, the bare `PROCESS: <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python,
   TOML or YAML file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope

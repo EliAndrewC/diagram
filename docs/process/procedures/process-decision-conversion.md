@@ -48,18 +48,33 @@ with no bundle ever written for it, so its close-out judged the old text with th
   (process-format.md's `source_notes`; 477 T410), a bullet a source - the commit, the feature and task with its spec, plan or
   research item, the ruling, the file - with its path and its BYTES (`wc -c <files>`; `make plan-section T= F= | wc -c` for a
   plan section). One over 10,000 bytes (a GUESS) is marked `by grep` and never read whole, the ident's own `decision.md` and
-  `history.md` excepted; the bytes to be read whole, at about 4 a token, stay well under the builder's 300,000-token cap
-  (`BUILDER_CONTEXT_CAP`). As each is read, its bullet gains the line and the reasons and
-  figures taken from it into which file of the directory. The notes are outside the tree and in no diff; `make builder-brief`
-  names them in the task's later briefs, and a fix round reads them first, rereading a source only for what they lack.
+  `history.md` excepted; the bytes to be read whole, at about 2 a token (4 a token came to about half of what trials 7 and 8 took
+  in context, 495 T61), stay well under the builder's 300,000-token cap (`BUILDER_CONTEXT_CAP`). As each is read, its bullet
+  gains the line and the reasons and figures taken from it into which file of the directory. The notes are
+  outside the tree and in no diff; `make builder-brief` names them in the task's later briefs, and a fix round reads them first,
+  rereading a source only for what they lack.
   - Pitfall: reading sources took 15.0 of the trial's 50.5 min (30%), and its fix round 1 reread every source the conversion
     had read, 6 of its 14.7 min (477 T410's line).
+- Read less before you write (495 T61):
+  - A source or test file: `grep -n`, then about 15 lines around each hit (a GUESS); whole only where a rule cannot be stated
+    without it, and then once.
+  - No directory of another decision is read as a model: `docs/process/process-format.md` is the model.
+  - An old task: its line first, then of its plan section only the part that holds the reason
+    (`make plan-section T= F= | grep -n -A15 "<the reason's words>"`).
+  - A grep over the repository prints file names and counts first (`git grep -c`), then the lines of the files chosen.
+  - The source notes are begun with the first source read, and the card, `why.md` and `history.md` are written from them as each
+    rule is settled, so nothing is read twice.
+  - Pitfall: the builders of trials 7 and 8 passed the cap, 245,000 and 254,000 tokens of it used at their first write of
+    `CLAUDE.md`. They had read guard, tool and test source whole (27,000 and 35,000), other decisions' directories as models
+    (12,000 each, one of them four times in trial 7), greps over the repository and the rest (19,000 each) and old plan
+    sections whole (14,000 in two calls of trial 8); measured 2026-12-19 from their transcripts, the parts at four characters
+    a token. What reading less may lose is a behavior or a reason: the format review names it.
 - Write each part of the directory as soon as its sources are read, a file a command, before opening the next part's sources
   (495 T25); each source is read once:
   1. `decision.md` and the rulings it cites: write `CLAUDE.md`, `why.md`, `history.md` and `ident.json` from them, delete
      `decision.md`, and run `make process-refs IDENT=<IDENT>`, which takes the new layout alone.
-  2. The rule sites, one file at a time: `grep -n` the file for the rule's words and the commands it names, read the lines
-     around each hit and not the whole file, cite the site, add to `why.md` the limit it shows, note it, and only then open the
+  2. The rule sites, one file at a time: `grep -n` the file for the rule's words and the commands it names, read about
+     15 lines around each hit and not the whole file, cite the site, add to `why.md` the limit it shows, note it, and only then open the
      next; `make process-refs` after each file.
   3. `make process-history-gaps IDENT=<IDENT>`, which reads the citations step 2 wrote: an entry for each task that changed a rule.
   4. `make process-untested-fold IDENT=<IDENT>` once `untested_by_design` is written: one entry for a test file or `tests/` directory
