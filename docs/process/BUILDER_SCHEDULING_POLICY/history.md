@@ -127,3 +127,11 @@
   runner bug found in one batch go to one builder, is the lane's fix-up.
 - **Reopens**: a small task's fixed steps past 17 min, or half the small tasks with an open partner, both GUESSes.
 - **Measurements**: `docs/records/measurements/2026-12-18/489-t93-fixed-cost/results.md`.
+
+## A start in the task's own held tree is not ranked again (2026-12-19, 494 T46)
+
+- **Weighed**: the runner's dispatch marking its task started, against `make task-start` accepting the task its own pool tree
+  is held for.
+- **Taken**: the start accepts it, in `departure_refused` for the reason why.md gives.
+- **Rejected**: a mark at every dispatch: the last start of any tree is what the session's Stop reads as its work
+  (`SESSION_SET_DOWN_CHECKED`), so every dispatch would turn the Stop to another feature.

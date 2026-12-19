@@ -1,6 +1,6 @@
 // `set-down-hooks` (feature 385 T70; ported from the shell of the same name and `lib/hm_setdown.py`, feature 449 T049): A FEATURE IS WORKED UNTIL
 // IT IS SET DOWN (the GM, 2026-10-18: "stopping with tasks partially done is a constant problem with the Opus line of models"). At a turn's end,
-// for the clone's last `make task-start`: an open box, nothing the session started still running, no `make set-down` since - refused. A turn ending
+// for the clone's last `make task-start`: an open box, nothing the session or the lane's runner started still running, no `make set-down` since - refused. A turn ending
 // on a question is no way out (the plan review, 2026-10-19). A read error lets the turn end, recorded: a Stop guard that fails closed can hold a
 // session. Since 451 T183 the block is said by the background idle check (`idle.rs`), never a Stop that waits on running work, nor
 // for a feature or a task a ruling holds (`holds.rs`); nothing names a free builder slot while builders run (T183's MODE 4, D10).
@@ -794,6 +794,10 @@ pub(crate) fn verdict(
     if free.is_empty() || holds::held(root, feature).is_some() {
         return Ok(None);
     }
+    // GUARD_EDIT_OK: feature 494 T46 - fixing a guard that holds correct work: the runner's live builders count as running
+    if runner_builds(&git_dir) {
+        return Ok(None);
+    }
     // the transcript last: the costly read (206 MB on 2026-10-26), where the status line is one small file. Something running is
     // waited on, its end waking the session (451 T183); the harness's own empty list of what runs is taken at its word
     let path = Path::new(transcript);
@@ -964,10 +968,10 @@ mod idle;
 mod last_words;
 mod set_down_since;
 mod stalls;
-use builders::asks_the_gm;
 pub use builders::{
     agent_builder, builder_brief, page_session_brief, page_session_listed, session_dispatched,
 };
+use builders::{asks_the_gm, runner_builds};
 pub use idle::{idle_check, idle_check_with, status, Procs};
 pub use set_down_since::set_down_since_start;
 

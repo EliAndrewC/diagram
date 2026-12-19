@@ -419,6 +419,45 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     assert_eq!(census_with(&why), 1);
 }
 
+// 494 T46: 496 T01 (2026-12-19), dispatched by the lane's runner to the tree it held, was refused its start for the policy's pick of
+// another feature and passed only by `SCHED_OK`. The brief ranked the work when it handed the tree out, so a start of what its own
+// tree is held for asks no departure - a bundle and another feature's task (`<key>:<task>`) too; one task the hold does not name,
+// or a start in a tree held for other work, is ranked as before.
+#[test]
+fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
+    use l7r_base::builder_pool::{write, Tree};
+    let dir = repo("start-held");
+    let root = root_of(&dir);
+    let tree = root.to_string_lossy().into_owned();
+    let env = env_of(&[("L7R_GATE_TREE", &tree)]);
+    let boxes = "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n- [ ] T03 another\n";
+    put(&root, "specs/9001-x/tasks.md", boxes);
+    let common = root.join(".git");
+    let hold = |at: &str, feature: &str, tasks: &[&str]| {
+        let held = Tree {
+            tree: at.into(),
+            feature: feature.to_owned(),
+            tasks: words(tasks),
+            since: "2026-12-19T01:00:00Z".to_owned(),
+        };
+        write(&common, &[held]).unwrap();
+    };
+    let start = |t: &str| cli_with(&words(&["9001", t]), &root, &env).code;
+    // another tree's hold, another feature's of the same id, and a hold that leaves a member out
+    hold("/w/b9", "9001", &["T01"]);
+    assert_eq!(start("T01"), 2);
+    hold(&tree, "9002", &["T01"]);
+    assert_eq!(start("T01"), 2);
+    hold(&tree, "9001", &["T01"]);
+    assert_eq!(start("T01,T03"), 2);
+    // its own
+    assert_eq!(start("T01"), 0);
+    hold(&tree, "9001", &["T01", "T03"]);
+    assert_eq!(start("T01,T03"), 0);
+    hold(&tree, "9002", &["T09", "9001:T03"]);
+    assert_eq!(start("T03"), 0);
+}
+
 // A tree whose git fails (lane-74's fix-up r118, as 463 T96's test breaks one): where the gate's tree is not given, the start is
 // raised naming git's words.
 #[test]

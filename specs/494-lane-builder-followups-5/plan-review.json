@@ -700,6 +700,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T46 (a runner's builder was refused its own start, and its start had the coordinator's Stop say nothing runs)": {
+   "sha256": "1f68d409da4786d1230be5e8de7359f952a2f9f71ed1a0560ce4f8a18b1703b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "5f1a6c7e6d6173226fcfa37dcda75921a1c1c5eee7e6d98c3eddc6f91ca8bd29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1795,6 +1807,58 @@
      "summary": "The Approach block now states the repair's goal in place of T58's original one",
      "class": "within",
      "why": "The repair changes no rule of the critical slot, so restating the approach withdraws nothing from the reservation; the earlier text was judged CLEAR in round 2."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T46 (a runner's builder was refused its own start, and its start had the coordinator's Stop say nothing runs)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-1",
+     "summary": "task-start accepts its own held tree; the dispatch marks nothing",
+     "class": "within",
+     "why": "The task line offers either route, and itself records that marking every dispatch would fire the Stop at every turn's end."
+    },
+    {
+     "id": "T46-2",
+     "summary": "The hold must name every task started; a repair hold naming <key>:<task> counts; SCHED_OK is still read first",
+     "class": "within",
+     "why": "This is the task line's 'the task its own held tree was briefed for', applied per task; a task the hold does not name keeps the policy as it was."
+    },
+    {
+     "id": "T46-3",
+     "summary": "A tree held by a hand brief counts as a runner's does",
+     "class": "within",
+     "why": "The task line's second route turns on the held tree being briefed for the task, not on who briefed it; every other refusal of a start stands."
+    },
+    {
+     "id": "T46-4",
+     "summary": "Running is read from the registry's held trees and the runner's launch record, by pid and marker, not from the lane's log",
+     "class": "within",
+     "why": "The task line asks for the pool registry and the builder's pid; fix-ups are covered too, and an ended builder or returned tree counts nothing."
+    },
+    {
+     "id": "T46-5",
+     "summary": "Any live runner builder silences the idle verdict, whatever its feature; the stalled-builder notice is unchanged",
+     "class": "within",
+     "why": "The task line says a runner-started builder that still runs counts as running, with no limit by feature; the verdict's claim is that nothing is running."
+    },
+    {
+     "id": "T46-6",
+     "summary": "No message changes",
+     "class": "within",
+     "why": "The task asks for two wrong refusals to stop, not for new wording."
+    },
+    {
+     "id": "T46-order",
+     "summary": "T46 goes before the rest of 496's no-code tasks (Approach item 5)",
+     "class": "within",
+     "why": "The task line names 496 T02-T06 as meeting the same refusal; the order drops nothing."
     }
    ]
   }

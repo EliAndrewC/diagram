@@ -226,6 +226,7 @@
     "specs/491-fast-tests/plan.md",
     "specs/493-lane-builder-followups-4/tasks.md",
     "specs/494-lane-builder-followups-5/archive/plan-done/003-T43-T43.md",
+    "specs/494-lane-builder-followups-5/archive/plan-done/013-T46-T46.md",
     "specs/494-lane-builder-followups-5/plan-review.json",
     "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
     "specs/495-task-procedures-by-kind-3/tasks.md"
@@ -326,6 +327,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "494 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "494 T46"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -1012,6 +1017,10 @@
     {
       "file": "specs/490-task-procedures-by-kind-2/archive/tasks-done/001-T01-T57.md",
       "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
+    },
+    {
+      "file": "specs/494-lane-builder-followups-5/archive/plan-done/013-T46-T46.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",

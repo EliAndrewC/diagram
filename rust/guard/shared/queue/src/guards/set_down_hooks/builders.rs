@@ -30,6 +30,20 @@ pub(super) fn asks_the_gm(root: &Path, feature: &str, id: &str) -> Result<bool, 
     )
 }
 
+// DOES A BUILDER THE LANE'S RUNNER STARTED STILL RUN (494 T46): a builders' tree the pool under `common` holds, where the runner's
+// launch record names a builder whose process lives ([`l7r_lane::lane_wake::launched::working`]; `SET_DOWN_PROC`, a test's
+// `/proc`). Such a builder is a process of its own, in no list of the session's. WHY: at 01:08Z on 2026-12-19 the coordinator's
+// Stop was refused as "nothing is running" on the start 496 T01's builder made in its pool tree, five runner builders at work.
+// GUARD_EDIT_OK: feature 494 T46 - fixing a guard that holds correct work: the runner's live builders count as running
+pub(super) fn runner_builds(common: &Path) -> bool {
+    let proc = l7r_base::env::opt("SET_DOWN_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let record = l7r_lane::lane_wake::launched::path(common);
+    l7r_base::builder_pool::read(common).iter().any(|t| {
+        !t.free()
+            && l7r_lane::lane_wake::launched::working(&record, Path::new(&proc), &t.tree).is_some()
+    })
+}
+
 // The (feature number, tasks) a builder builds, read from agent `id`'s meta file in the session's `subagents` directory `dir`; None
 // for any agent but a builder - one the session dispatched (`spawnDepth` 1) whose description opens with a feature number. Its tasks
 // are the ids its description names before its first colon (`449 T271: ...`, `449 bundle T258, T268, T269: ...`); a bundle brief

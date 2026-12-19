@@ -48,7 +48,8 @@ remember them. So the order is one written record, every handout reads it, and a
   departure either: the close-out waits on its builder inside one turn, so a round queued behind the pick is a round never run. A pick
   that waits is quieted by one queue line, which the refusal names, so it is not escaped brief after brief. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features'
   forms: a start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held,
-  performance first, stays the class's. The pick is `make builder-next`'s one offer: a run-list pick the lane's runner takes
+  performance first, stays the class's. A start of the task its own pool tree is held for is not ranked again: its brief
+  ranked it, and the pick may have moved since. The pick is `make builder-next`'s one offer: a run-list pick the lane's runner takes
   is not one, and a pick the brief refuses as built is passed over, because the brief and builder-next once named different
   picks over one state.
 - **`pass_kept`: a pass that satisfied one turn alone was asked again at every turn.** One morning a held turn-end named two
