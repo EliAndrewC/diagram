@@ -3,7 +3,7 @@
 // THE CATEGORY TABLE (feature 451 T03, FR-001, plan D2): a make target - and the gate's own `l7r-gate.sh rust <cmd>`, which
 // `l7r_base::make::invoked` reads as `rust-<cmd>` (D1) - to the bucket its minutes go to. The writer books a Bash call's `cat` by it and both
 // readers (`where_time.rs`, `feature_report/tables.rs`) book a line by its `make` field through [`bucket_of`], so a past log re-books too.
-// WHY: the old categorizer knew `quick`, `test-file`, `done` and three spec-kit targets, and booked 210 of a window's tool-minutes "other
+// WHY: the old categorizer knew `quick`, `test-file`, `done` and three feature targets, and booked 210 of a window's tool-minutes "other
 // tool" - `static` 30.8, `format` 20.9, `hooks-test` 20.2, `rust-test` 16.6, `render-sync` 6.1, `map` 3.6 of them (observed 2026-11-20,
 // method: the `ms` of the 449 log's `PostToolUse` lines since 2026-11-19T14:00Z, summed by `make`; research R1). Rows are
 // `data-model.md`'s, finished from the Makefile's `## [tag]` lines; moving a target between buckets is a one-line change. `compile` is

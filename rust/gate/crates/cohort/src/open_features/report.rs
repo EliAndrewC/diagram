@@ -1,5 +1,5 @@
 // The report: the features by state, grouped by stage or by tag, and feature 444's row followed by the work budget's standing record
-// (feature 443 FR-007, plan D8). Ported from `speckit-todo.py`'s `report` and `budget_under_444` (feature 449 T118); its rows of an
+// (feature 443 FR-007, plan D8). Ported from the Python script's `report` and `budget_under_444` (feature 449 T118); its rows of an
 // open feature as a session clone held it (feature 375 amendment 1) removed by 476 T75, no session clone standing since 463 step 13.
 
 use std::path::Path;

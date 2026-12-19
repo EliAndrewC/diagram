@@ -1,5 +1,5 @@
 // PROCESS: `NO_LOCAL_BRANCHES`
-// `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, spec-kit
+// `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, a feature's
 // work included (GM 2026-07-27). Isolation already comes from the session's own tree, so a branch is a second axis that buys nothing, and
 // it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
 // escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
@@ -47,7 +47,7 @@ fn creates(cmd: &str) -> bool {
 
 // The refusal (GM 2026-07-27; reworded for the develop branch layout and cut by message-check, 476 T11). What it no longer says:
 // a branch once broke the stop-work procedure for a whole session - sync-with-main.sh pushed the local ref NAMED main instead of
-// HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; spec-kit
+// HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; a feature
 // passes because common.sh's `get_current_branch()` returns `SPECIFY_FEATURE` ahead of git, so `check_feature_branch()` in
 // setup-plan.sh / setup-tasks.sh passes with no branch, and its branch creation is off (.specify/extensions.yml, `before_specify`).
 const REFUSAL: &str =

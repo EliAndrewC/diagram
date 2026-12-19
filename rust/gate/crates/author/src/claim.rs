@@ -1,5 +1,5 @@
-// `l7r-gate claim` - the next spec-kit feature number claimed under a host-wide lock: `make claim SLUG=<slug>` (feature 197), and
-// spec-kit's `create-new-feature.sh`. Ported whole from `scripts/claim-feature.py` by feature 449 T135 (`ask:449-phase3-remainder`).
+// `l7r-gate claim` - the next feature number claimed under a host-wide lock: `make claim SLUG=<slug>` (feature 197), and
+// `create-new-feature.sh`. Ported whole from `scripts/claim-feature.py` by feature 449 T135 (`ask:449-phase3-remainder`).
 //
 // WHY (GM 2026-09-07): *"I believe that I have noticed there being times when two different sessions each end up claiming the same
 // spec kit feature number ... we could have a makefile target that selects the next feature number ... using some file locking or
@@ -28,7 +28,7 @@
 // lower-case kebab; a slug already in use anywhere the scan reads; the lock not taken within the timeout (a held lock is a hung
 // process, not a queue). A number main holds twice is REPORTED on every claim and never renumbered by one (spec D3); `--renumber`
 // (`make claim RENUMBER=specs/NNN-slug`) is how the GM's call to renumber is carried out, under the same lock - the 195 duplicate's
-// resolution on 2026-09-07. The messages keep the Python's `claim-feature:` label, which the sessions and spec-kit read.
+// resolution on 2026-09-07. The messages keep the Python's `claim-feature:` label, which the sessions and `create-new-feature.sh` read.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

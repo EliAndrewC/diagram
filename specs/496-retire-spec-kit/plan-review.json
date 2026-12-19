@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T23 (comments in code files still name Spec Kit, the tool the feature retires)": {
+   "sha256": "3a9fd243ac519061f8075c7f3e8a520e2b7d8845763a413d44d76161717267bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "f0a1d34541f8db2423cfcf5689d20b0bb5fc4baad120d05fd51813badc747479",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -723,6 +735,65 @@
      "summary": "Comments naming speckit-todo.py or 'spec-kit feature' are left to T23, and messages naming Spec Kit to T29",
      "class": "within",
      "why": "A split of the work between tasks, not an omission: D8 gives the code comments to T23, and SC-007 still holds the whole rename to a search at the end."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T23 (comments in code files still name Spec Kit, the tool the feature retires)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T23-scope",
+     "summary": "Every comment in rust/, scripts/, the Makefile, .gitignore and tests/ naming Spec Kit is reworded, found by one stated case-insensitive search; no code line or guard behavior or message changes",
+     "class": "within",
+     "why": "FR-011 and D8: the name goes from comments with no behavior changed; the approved proposal asks for the rename in our code, and the enumeration names the command that produced it."
+    },
+    {
+     "id": "T23-wordings",
+     "summary": "'A spec-kit feature' becomes 'a feature', a sentence about a script names the script, and the deleted speckit-todo.py is called the Python script the command was ported from",
+     "class": "within",
+     "why": "FR-011 leaves the new names to the plan; these say the same thing without the retired name."
+    },
+    {
+     "id": "T23-make-help",
+     "summary": "The make claim help line counts as a comment and docs/generated/make-targets.html is written again from it",
+     "class": "within",
+     "why": "It is a ## comment in the Makefile, and the generated page must follow its source; only help text changes."
+    },
+    {
+     "id": "T23-gm-quotes",
+     "summary": "The GM's quoted words in five named comments stay",
+     "class": "within",
+     "why": "FR-005's exception, which FR-011 names: his words are never edited."
+    },
+    {
+     "id": "T23-author-crate",
+     "summary": "Comments in the author crate naming l7r-gate speckit and the module's link stay until T16 removes the command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says every comment, leaving only the GM's words and FR-011's exception, so this is a third carve-out. But the command still runs under that name: rewording the comments now would make them false and the module link broken, and T23 may change no code line. They are named, and go with the command in T16 (FR-006), so SC-007 still holds at the feature's end; the retirement is put in order, not reduced."
+    },
+    {
+     "id": "T23-specify",
+     "summary": "SPECIFY_* and every other 'specify' stay",
+     "class": "within",
+     "why": "The GM's own words of 2026-12-18."
+    },
+    {
+     "id": "T23-fixtures",
+     "summary": "The closing search leaves out tests/hooks/fixtures/",
+     "class": "within",
+     "why": "FR-005 names those captured commands as records of past work."
+    },
+    {
+     "id": "T23-strings-elsewhere",
+     "summary": "Messages naming Spec Kit are left to T29; l7r-gate speckit, its tests and index rows and the event log's skill arm to T16",
+     "class": "within",
+     "why": "T23 covers comments only; the rest is assigned to named tasks of this same feature, so nothing asked for is dropped."
     }
    ]
   }

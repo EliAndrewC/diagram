@@ -42,7 +42,7 @@ carry() {
     mkdir -p "$(dirname "$dest")" && mv "$f" "$dest" && moved=$((moved + 1))
   done < <(find "$old" \( -type f -o -type l \) -print0)
   find "$old" -depth -type d -empty -delete 2>/dev/null
-  rmdir "$tree/.claude/skills" 2>/dev/null || true   # only if the speckit skills are gone too, which they never are
+  rmdir "$tree/.claude/skills" 2>/dev/null || true   # only if the other skills are gone too, which they never are
   [ "$((moved + dropped))" -gt 0 ] && echo "layout-carry: moved $moved file(s) from $OLD_REL to the root (feature 329), dropped $dropped stale cache file(s) the root already had"
   [ "$renamed" -gt 0 ] && echo "layout-carry: $renamed file(s) collided with a root file and were kept beside it as <name>.pre-329 - compare and keep one: find $tree -name '*.pre-329'"
   [ -d "$old" ] && echo "layout-carry: $old is still there - see the line above" >&2

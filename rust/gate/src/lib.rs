@@ -267,7 +267,7 @@ fn dispatch(args: &[String]) -> Reply {
         // the reason floor's form (`escape take`, an escape taken outside a hook, left with `reserve-prefix.py`'s reservation, T145)
         Some("escape") => logs::usage::escape_cli(&args[1..], &mut std::io::stdin()),
         Some("json-field") => logs::json_field(&args[1..]),
-        // spec-kit's JSON reads, `common.sh`'s inline Python (feature 449 T143)
+        // `common.sh`'s JSON reads, once its inline Python (feature 449 T143)
         Some("speckit") => author::speckit::cli(&args[1..]),
         Some("preflight") => preflight::cli(&args[1..]),
         Some("record") => record::cli(&args[1..]),

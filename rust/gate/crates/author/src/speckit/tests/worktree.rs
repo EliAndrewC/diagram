@@ -1,4 +1,4 @@
-// Spec-kit's own scripts in a linked worktree (463 T173, step 10's unit D10): the behavior `.specify/extensions.yml`'s
+// The `.specify/` scripts in a linked worktree (463 T173, step 10's unit D10): the behavior `.specify/extensions.yml`'s
 // `before_specify` note says they keep under `/diagram/.worktrees/<name>`, run on the real scripts in a scratch repository
 // with one linked worktree. A worktree's `.git` is a file, not a directory: `common.sh`'s `has_git` takes it,
 // `get_repo_root` names the worktree's own top (by its `.specify`), never the checkout's, `SPECIFY_FEATURE` outranks the
@@ -19,7 +19,7 @@ fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
 }
 
-// `prog args` in `dir`, no git or spec-kit setting of the caller's leaking in: (success, stdout).
+// `prog args` in `dir`, no git or `SPECIFY_*` setting of the caller's leaking in: (success, stdout).
 fn run(dir: &Path, prog: &str, args: &[&str], feature: Option<&str>) -> (bool, String) {
     let mut c = Command::new(prog);
     c.args(args).current_dir(dir);

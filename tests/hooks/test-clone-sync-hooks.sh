@@ -216,7 +216,7 @@ case $OUT in *"a make runs in it"*) echo "ok    ...and the session is told the m
 
 # ...but a clone that is merely AHEAD of main (the normal state right after committing your own
 # work, before the push back) must keep working. The equality test this replaced blocked it, which
-# deadlocked every multi-commit work unit - GM-reported 2026-07-25, spec-kit's per-step commits.
+# deadlocked every multi-commit work unit - GM-reported 2026-07-25, a feature's per-step commits.
 FMAIN3=$TMP/main3; git init -q "$FMAIN3"; git -C "$FMAIN3" config user.email t@t; git -C "$FMAIN3" config user.name t
 echo a > "$FMAIN3/f"; git -C "$FMAIN3" add f; git -C "$FMAIN3" commit -qm a
 mkdir -p "$FMAIN3/scripts"; printf '#!/bin/sh\ngit pull -q --ff-only origin HEAD\n' > "$FMAIN3/scripts/sync-with-main.sh"; chmod +x "$FMAIN3/scripts/sync-with-main.sh"

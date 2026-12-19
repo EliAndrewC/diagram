@@ -1,4 +1,4 @@
-// `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: ONE task ticked in a spec-kit feature's
+// `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: ONE task ticked in a feature's
 // tasks.md, with its verify note. Ported from `scripts/tick-task.py` by feature 449 T131 (`ask:449-phase3-remainder` Q2 task A), every
 // refusal and line as the Python had them, the usage text naming `tick-task.py` byte for byte (`ask:449-usage-text`).
 //

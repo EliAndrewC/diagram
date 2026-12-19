@@ -126,7 +126,7 @@ fn next_steps_and_other_words_are_not_read() {
     assert_eq!(detect("I'll file it later.\nI'll file it later.").len(), 1);
 }
 
-// 461 T150, read out of sample on 2026-11-27: `write` the spec-kit's next document is the work in hand's next step, and an offer
+// 461 T150, read out of sample on 2026-11-27: `write` the feature's next document is the work in hand's next step, and an offer
 // that waits on the GM's word is his to start; a `write` of anything else, and a deferral beside the offer's sentence, still hold.
 #[test]
 fn next_documents_and_offers_to_the_gm_are_not_read() {

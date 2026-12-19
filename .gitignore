@@ -122,16 +122,16 @@ research/assets/glossary.js
 top_up-improvement.md
 
 
-# Spec-kit's ACTIVE-FEATURE pointer - per-workspace state, never shared. It was tracked until
-# 2026-08-16, when a peer session's /speckit-specify commit repointed it mid-chain and the merge
-# handed this session the OTHER feature's directory. That is not cosmetic: spec-kit resolves
+# The ACTIVE-FEATURE pointer - per-workspace state, never shared. It was tracked until
+# 2026-08-16, when a peer session's commit repointed it mid-chain and the merge
+# handed this session the OTHER feature's directory. That is not cosmetic: common.sh resolves
 # FEATURE_DIR from this file at priority 2, ABOVE the SPECIFY_FEATURE env var (priority 3), so a
 # stale pointer silently redirects setup-plan.sh / setup-tasks.sh / implement into a peer's
 # specs/NNN-*/ while CURRENT_BRANCH still reads correctly. Each clone writes its own; nothing
 # shares it. See CLAUDE.md 'Concurrent sessions' and scripts/hooks/clone-sync-hooks.sh's re-track guard.
 .specify/feature.json
 
-# Feature 197: the LEDGER of spec-kit feature numbers `make claim` has handed out (its lock file is
+# Feature 197: the LEDGER of feature numbers `make claim` has handed out (its lock file is
 # covered by `*.lock` above). Both live under the MIRROR's .specify/ - the mirror root is the host
 # volume, so they survive a container rebuild and are seen by every session's clone - and both are
 # host state, never content: the ledger is derivable from the specs/ directories it records (spec 197

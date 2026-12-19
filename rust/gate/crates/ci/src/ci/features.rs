@@ -1,5 +1,5 @@
-// FR-011: the gated route needs a named, complete spec-kit feature (from `ci/features.py`). Which open box holds a landing is the guard's
-// `l7r_records::features::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of `speckit-todo.py` call
+// FR-011: the gated route needs a named, complete feature (from `ci/features.py`). Which open box holds a landing is the guard's
+// `l7r_records::features::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of the old script call
 // it in process); a spec's fidelity verdict is the arbiter's `spec_verdict`.
 
 use std::path::Path;

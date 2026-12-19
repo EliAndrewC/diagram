@@ -393,7 +393,7 @@ fn a_payload_naming_no_event_writes_no_line() {
     assert!(!d.join(".git/l7r-events").exists());
 }
 
-// Feature 451 T03 (FR-001, D2): the old categorizer knew `quick`, `test-file`, `done` and three spec-kit targets, so `make static`,
+// Feature 451 T03 (FR-001, D2): the old categorizer knew `quick`, `test-file`, `done` and three feature targets, so `make static`,
 // `make rust-test`, `make hooks-test` and the gate's own `l7r-gate.sh rust test` were all "other tool" - 210 of the window's tool-minutes
 // (research R1). One table books a target by its bucket; a target it does not know is `other`, never dropped.
 #[test]

@@ -237,7 +237,7 @@ elif stale; then
   # compile failed every other builder's gate command - `make decide`, `make format`, `make open-features`, each check - in 0.2-2.7 s, with
   # a line telling them to fix it (measured 2026-11-20, a scratch clone with a broken rust/guard/src/shared.rs, then gate/crates/owed).
   # The refusal now names each file cargo points at, from the tree's root, and what to do when it is not yours. It does NOT fall back to
-  # the binary built before: that binary is behind every source newer than it, and the gate links the guard's shared code (speckit
+  # the binary built before: that binary is behind every source newer than it, and the gate links the guard's shared code (feature
   # parsing, regexes, logs, house style) into nearly every command, so its verdicts and records could come from code older than the code
   # they judge. The commands that render no verdict and write no record a gate trusts (`rust format` writing, a bare `open-features`
   # listing, `coord lines`) were 6% of the week's 12,700 make targets (`.git/tool-usage.jsonl`, 2026-11-13 to 20), too few for the risk.

@@ -434,7 +434,7 @@ fn open_boxes(text: &str) -> Vec<(String, String)> {
 }
 
 // Whether the spec's status line closes it, asked last, only when the turn would be refused: the shared `features` reading in process
-// since feature 449 T118 (`ask:449-T83-scope`), where T049 decision (b) ran `speckit-todo.py` by path; a spec that cannot be read is
+// since feature 449 T118 (`ask:449-T83-scope`), where T049 decision (b) ran the Python script by path; a spec that cannot be read is
 // not closed, as the Python's failed run answered no `yes`.
 fn closed_by_status(spec_dir: &Path) -> bool {
     l7r_records::features::closed_by_status(spec_dir).unwrap_or(false)

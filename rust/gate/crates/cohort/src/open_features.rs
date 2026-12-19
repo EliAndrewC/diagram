@@ -1,4 +1,4 @@
-// `l7r-gate open-features` - every spec-kit feature not yet closed, by state (feature 330; ported from `scripts/speckit-todo.py` by
+// `l7r-gate open-features` - every feature not yet closed, by state (feature 330; ported from a Python script by
 // feature 449 T118, `ask:449-T83-scope`).
 //
 // The GM, 2026-10-08: *"we then need some way to mechanically easily see what spec kit features are open"* - once the old future-work
@@ -67,7 +67,7 @@ fn record(cwd: &Path, code: i32) {
     l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
 }
 
-// The command line: what `speckit-todo.py`'s `main` answered, its run recorded in `cwd`'s repository where the Python recorded one.
+// The command line: what the Python script's `main` answered, its run recorded in `cwd`'s repository where the Python recorded one.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let specs = [

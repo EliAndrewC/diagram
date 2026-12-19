@@ -47,7 +47,7 @@ use l7r_base::state::field;
 // ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` (2026-11-26 16:02Z) names what is added, no trigger.
 const GAP: &str = r"(?:(?![.!?;:](?:\s|$)).)*?";
 // The bookkeeping verbs: the one-offs a session defers and drops. `write ... rows` is left out: a ledger row owed to the landing in
-// hand is that landing's next step (03:43Z and 15:35Z on 2026-11-28); so is `write` the spec-kit's next document, the task list or
+// hand is that landing's next step (03:43Z and 15:35Z on 2026-11-28); so is `write` the feature's next document, the task list or
 // the plan, but not a plan section (2026-11-27 17:09Z and 17:20Z: `Once the review clears, I'll write the task list and start
 // building phase 1`, 461 T150). `bring` only as `bring <it> in(to) line` (05:04Z: `I'll bring
 // the spec in line once this is landed`): `I'll bring T125's change into my clone` is the work in hand.

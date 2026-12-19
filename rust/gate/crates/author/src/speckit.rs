@@ -1,4 +1,4 @@
-// Spec-kit's two JSON reads (feature 449 T143, `ask:449-phase4-slices` Q12): the inline Python of `.specify/scripts/bash/common.sh`,
+// The two JSON reads the shell asks for (feature 449 T143, `ask:449-phase4-slices` Q12): the inline Python of `.specify/scripts/bash/common.sh`,
 // ported as it read, each its own command the shell runs in its place - `l7r-gate speckit feature-dir <feature.json>` (the
 // `read_feature_json_feature_directory` fallback when there is no `jq`) and `l7r-gate speckit presets <.registry>` (`resolve_template`'s
 // presets in their order). `resolve_template_content` held the other two sites, and nothing called it, so it is deleted, not ported.

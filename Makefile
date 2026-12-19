@@ -1201,7 +1201,7 @@ trial: export TRIAL_APPROVED = $(APPROVED)
 trial:          ## [project] start a TRIAL - a question a measurement answers: claims a number and writes the trial brief (**Form**: trial), measured first, reviewed once when Done (features 438, 440; docs/process/feature-work.md)   SLUG=kebab-slug [APPROVED="<the GM's words, verbatim>"]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" trial-start "$(SLUG)"
 
-claim:          ## [project] claim the next spec-kit feature number under the host-wide lock   SLUG=kebab-slug | RENUMBER=specs/NNN-slug [PEEK=1: look, claim nothing]
+claim:          ## [project] claim the next feature number under the host-wide lock   SLUG=kebab-slug | RENUMBER=specs/NNN-slug [PEEK=1: look, claim nothing]
 ##  SLUG=<slug>          lower-case kebab; the directory becomes specs/NNN-<slug>/ in THIS tree
 ##  RENUMBER=<specs/dir> instead of a slug: MOVE that existing directory to the next number (a deduplication, GM 2026-09-07)
 ##  PEEK=1               print what the claim would be and create or move nothing

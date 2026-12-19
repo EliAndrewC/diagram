@@ -18,7 +18,7 @@
 // listing, and - in a tree - without the main checkout's root CLAUDE.md, which sits above every tree and otherwise loads beside the
 // tree's own copy. Measured on a probe, 2026-09-26: the first turn of a page session fell from 40,280 tokens to 21,267; every turn carries that
 // floor. Feature 274 (D6) lowers it again: the tree's OWN root CLAUDE.md is excluded too (about 5,200 tokens a turn, most of it
-// spec-kit, the gate and the guard table, which a research session never uses), and `scripts/container/page-session-rules.md` - the
+// the feature workflow, the gate and the guard table, which a research session never uses), and `scripts/container/page-session-rules.md` - the
 // rules a research session acts on - is appended after the standing authorizations in one `--append-system-prompt`.
 //
 // THE WRITE CAP (feature 274 D2, D3; research R1: a write session's cost follows its turn count, r = 0.92, and grows roughly with the

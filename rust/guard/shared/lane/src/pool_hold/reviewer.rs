@@ -20,7 +20,7 @@ use super::Held;
 pub const DIR: &str = "docs/process/reviewer-notes";
 
 // The digits of a feature's number in a note (a CONVENTION: every feature since 100 is numbered by three).
-// PROCESS: NONE - the spec kit's feature numbering, no process decision lies behind it.
+// PROCESS: NONE - the features' numbering, no process decision lies behind it.
 // GUARD_EDIT_OK: 477 T285 - FEATURE_DIGITS's process citation, check-process-idents green
 pub const FEATURE_DIGITS: usize = 3;
 

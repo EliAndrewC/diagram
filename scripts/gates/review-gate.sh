@@ -5,7 +5,7 @@
 # Both are constitutional and both were unenforced (audit 2026-08-24). Both have already been skipped
 # in practice, which is why they are checked by a script rather than trusted to a habit.
 #
-#   1. A SPEC-KIT SPEC IS REVIEWED BEFORE IMPLEMENTATION (constitution XVI). The reviewer catches
+#   1. A FEATURE'S SPEC IS REVIEWED BEFORE IMPLEMENTATION (constitution XVI). The reviewer catches
 #      what the author cannot: on feature 127 it found two carve-outs in consecutive rounds, one of
 #      which the author had flagged as a judgment call without being able to see why it was wrong.
 #      Nothing compelled that review to happen.

@@ -6,7 +6,7 @@
 // test costs its own run here and nothing more; the rule has no other reader, the tick's box rule being `task`'s `tick/text.rs`.
 //
 // THE REQUIREMENT IS A SHAPE, NOT A MEMORY. *"anytime we have a documented requirement that requires that we remember to do something,
-// then there is always a chance that it will be skipped."* So every spec-kit task says `research: rendering | physical | procedure`, and a
+// then there is always a chance that it will be skipped."* So every feature's task says `research: rendering | physical | procedure`, and a
 // `physical` task - one about how a place was built, farmed, planted, bounded or lived in - carries `research pass`, `source-reader
 // confirmed`, `recorded and cited`; from feature 194 a fourth, `quote-check confirmed` (GM 2026-09-06, "quote what you cite"); from 211
 // a fifth, `source-applicability confirmed` (GM 2026-09-07). This reads every `specs/*/tasks.md` and fails when a task marked `[x]` and

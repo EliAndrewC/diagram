@@ -5,7 +5,7 @@
 // find the six still open. A ticked task is finished text: the tick moves its block - its `- [x] Tnn` line and the indented lines
 // under it - into `tasks-done.md`, as the tick already moves a finished plan section from plan.md to plan-done.md (feature 385 T63).
 //
-// THE ONE READER (FR-003). Every reader that needs the ticked tasks - the spec-kit state, the next free id, the closing check, the
+// THE ONE READER (FR-003). Every reader that needs the ticked tasks - the feature state, the next free id, the closing check, the
 // tick's own "already ticked", the research boxes, the feature report, the push's plan check, the feature-approval guard - reads both
 // files through [`all_text`] (or [`joined`], where the texts come from `git show`); a reader of the open tasks alone reads tasks.md as
 // before. It lives here, in the guard, because the guard cannot build on the gate's crates and both read it.
