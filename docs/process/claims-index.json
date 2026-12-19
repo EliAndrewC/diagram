@@ -9,7 +9,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -22,7 +22,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -48,10 +49,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/building-review.md::When you are dispatched#REVIEW_OWED_ON_OCCASION@2": {
@@ -64,7 +65,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -77,7 +78,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -103,10 +105,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/fix-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -119,7 +121,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -132,7 +134,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -158,23 +161,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/glyph-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
   "code": "8435ec5c2188b254",
-  "note": "lines 18-19 say the delta decides only by \"an ink class new to a map's `ink_classes`, a `data-kind` new to a sheet\" and leave a redrawn glyph to the declared `glyph-redrawn:`, where CLAUDE.md change_detected also owes a glyph-check for an element \"redrawn by changed engine code\"; fix: code (add the redrawn-by-engine-code detection to the list); effect: none on what is owed, but a reviewer dispatched on a detected redraw finds its occasion missing from its contract",
+  "note": "lines 18-19 say the delta decides only by \"an ink class new to a map's `ink_classes`, a `data-kind` new to a sheet\" and leave a redrawn glyph to the declared `glyph-redrawn:`, where CLAUDE.md change_detected also owes a glyph-check for an element \"redrawn by changed engine code\"; fix: code (add the detected redraw to the list); effect: none on what is owed, but a reviewer dispatched on a detected redraw finds its occasion missing from its contract",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -187,7 +190,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -213,10 +217,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "DRIFTED"
  },
  ".claude/agents/glyph-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION@2": {
@@ -229,7 +233,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -242,7 +246,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -268,10 +273,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/message-check.md::(file)#GUARD_MESSAGE_TERSE": {
@@ -383,7 +388,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -396,7 +401,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -422,10 +428,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/settlement-review.md::When you are dispatched#REVIEW_OWED_ON_OCCASION@2": {
@@ -438,7 +444,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -451,7 +457,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -477,10 +484,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/size-audit.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -493,7 +500,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -506,7 +513,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -532,10 +540,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/size-audit.md::When you are dispatched#REVIEW_OWED_ON_OCCASION@2": {
@@ -548,7 +556,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -561,7 +569,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -587,10 +596,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::Draft (the first message)#WHO_MAY_WRITE_WHERE": {
@@ -1672,7 +1681,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -1685,7 +1694,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -1711,10 +1721,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "Makefile::done#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -2003,7 +2013,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2016,7 +2026,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2042,10 +2053,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "Makefile::reviewer-calibration#REVIEWER_CALIBRATION": {
@@ -2440,7 +2451,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2453,7 +2464,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2479,23 +2491,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings/part-9.md::Checklist for a new diagram#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
   "code": "cf1eb953db2e6327",
-  "note": "building-review on its occasion for a new sheet",
+  "note": "line 52 asks a `size-audit` pass of \"every feature\" on every new sheet with no occasion (line 51 gives `building-review` its own), where CLAUDE.md says \"On a map or sheet itself new to the pool, an element is new only where no map or sheet standing at the base draws it\" and why.md that an element a standing one draws \"owes no check of its own\"; fix: code (put line 52 on its occasion: a kind new to the pool, or `new-program:`); effect: a builder following the checklist runs size audits the gate does not owe, none on what is refused",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2508,7 +2520,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2534,11 +2547,11 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
-  "verdict": "IN-STEP"
+  "research": "395a560fd7e5a63b",
+  "verdict": "DRIFTED"
  },
  "docs/process/feature-work/part-2.md::Review subagents#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
@@ -2550,7 +2563,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2563,7 +2576,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2589,23 +2603,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
-  "code": "a5305a7be1469692",
+  "code": "8abc5e4c67510987",
   "note": "never because a manifest moved",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2618,7 +2632,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2644,23 +2659,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-3.md::The development workflow of the root CLAUDE.md, in full#REVIEW_OWED_ON_OCCASION@2": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->",
-  "code": "a5305a7be1469692",
+  "code": "8abc5e4c67510987",
   "note": "declared under `## Occasions",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2673,7 +2688,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2699,10 +2715,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/procedures/process-decision-conversion.md::Close-out#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -2819,14 +2835,14 @@
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
-  "code": "27414a1cc9a5ef39",
-  "note": "line 15 owes \"else every drawing map's whole legend\" where the code cannot name the redrawn elements, but why.md decided \"a compound's elements are compared as drawn, and the map's whole legend is owed only where they cannot be\"; line 59 also says the stop hook holds the turn \"while an owed unit has no dispatch, run or record\", where dispatch_answered holds only a refused dispatch neither sent again nor dropped (and line 86 of the same section says a review is never held at a turn's end); fix: code (correct both sentences); effect: none on what the tools refuse, but a reader expects more glyph-checks than are owed and a turn-end hold that does not exist",
+  "code": "9edbb99b582e15b8",
+  "note": "compounds by marks compared, whole legend only where they cannot be; new-sheet limit stated",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2839,7 +2855,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2865,23 +2882,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
-  "verdict": "DRIFTED"
+  "research": "395a560fd7e5a63b",
+  "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_OWED_ON_OCCASION@2": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.hand_drawn_exempt -->",
-  "code": "27414a1cc9a5ef39",
+  "code": "9edbb99b582e15b8",
   "note": "legacy Mode B maps exempt, sheets not",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2894,7 +2911,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2920,23 +2938,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_OWED_ON_OCCASION@3": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->",
-  "code": "27414a1cc9a5ef39",
+  "code": "9edbb99b582e15b8",
   "note": "section line, or a tweak's commit line",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -2949,7 +2967,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -2975,23 +2994,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_OWED_ON_OCCASION@4": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused -->",
-  "code": "27414a1cc9a5ef39",
+  "code": "9edbb99b582e15b8",
   "note": "the started task's own line",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -3004,7 +3023,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -3030,23 +3050,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#REVIEW_OWED_ON_OCCASION@5": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable -->",
-  "code": "27414a1cc9a5ef39",
+  "code": "9edbb99b582e15b8",
   "note": "refused with its form, a commit line never",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -3059,7 +3079,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -3085,10 +3106,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-3.md::The tree rules in full#BUILDER_TREES_FROM_POOL": {
@@ -3229,7 +3250,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -3242,7 +3263,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -3268,10 +3290,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/arbiter/src/arbiter/commands.rs::ask_cli#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -6772,7 +6794,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -6785,7 +6807,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -6811,10 +6834,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::Folder.exempt#REVIEW_OWED_ON_OCCASION": {
@@ -6827,7 +6850,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -6840,7 +6863,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -6866,10 +6890,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::base_of#REVIEW_OWED_ON_OCCASION": {
@@ -6882,7 +6906,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -6895,7 +6919,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -6921,10 +6946,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::base_of#REVIEW_OWED_ON_OCCASION@2": {
@@ -6937,7 +6962,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -6950,7 +6975,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -6976,10 +7002,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::check_declared_as#REVIEW_OWED_ON_OCCASION": {
@@ -6992,7 +7018,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7005,7 +7031,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7031,10 +7058,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::check_declared_as#REVIEW_OWED_ON_OCCASION@2": {
@@ -7047,7 +7074,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7060,7 +7087,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7086,23 +7114,23 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::detected_at#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.change_detected",
   "code": "97c29526a2c6f2a8",
-  "note": "on a new folder, line 612 (`tree.legends.get(&d.name) - &pool_legend`) owes checks only for elements new to the whole POOL, where CLAUDE.md owes \"an element new to a map\" a glyph-check and \"one new to a sheet `size-audit` too\", and why.md says \"An element already drawn elsewhere in the pool is still new to its map\"; fix: code (or, if a new map's whole-map review is meant to cover them, the card must state that exception); effect: a wrong write passes - a new map or sheet whose elements are all drawn elsewhere in the pool ships on its settlement-review or building-review alone, with no glyph-check or size-audit owed for them",
+  "note": "new folders owe only elements no standing one draws, as the card now says",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7115,7 +7143,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7141,11 +7170,11 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
-  "verdict": "DRIFTED"
+  "research": "395a560fd7e5a63b",
+  "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::touched_code#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
@@ -7157,7 +7186,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7170,7 +7199,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7196,10 +7226,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed.rs::undrawn#REVIEW_OWED_ON_OCCASION": {
@@ -7212,7 +7242,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7225,7 +7255,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7251,10 +7282,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::check_drawn#REVIEW_OWED_ON_OCCASION": {
@@ -7267,7 +7298,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7280,7 +7311,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7306,10 +7338,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::commit_occasions#REVIEW_OWED_ON_OCCASION": {
@@ -7322,7 +7354,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7335,7 +7367,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7361,10 +7394,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::declared#REVIEW_OWED_ON_OCCASION": {
@@ -7377,7 +7410,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7390,7 +7423,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7416,10 +7450,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::misformed#REVIEW_OWED_ON_OCCASION": {
@@ -7432,7 +7466,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7445,7 +7479,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7471,10 +7506,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::owns_task#REVIEW_OWED_ON_OCCASION": {
@@ -7487,7 +7522,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7500,7 +7535,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7526,10 +7562,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::sources#REVIEW_OWED_ON_OCCASION": {
@@ -7542,7 +7578,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7555,7 +7591,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7581,10 +7618,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::started_answers#REVIEW_OWED_ON_OCCASION": {
@@ -7597,7 +7634,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7610,7 +7647,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7636,10 +7674,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/declared.rs::undrawn#REVIEW_OWED_ON_OCCASION": {
@@ -7652,7 +7690,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7665,7 +7703,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7691,10 +7730,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/discharged.rs::cli#REVIEW_OWED_ON_OCCASION": {
@@ -7707,7 +7746,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7720,7 +7759,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7746,10 +7786,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/discharged.rs::stands#REVIEW_OWED_ON_OCCASION": {
@@ -7762,7 +7802,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7775,7 +7815,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7801,10 +7842,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/discharged.rs::take#REVIEW_OWED_ON_OCCASION": {
@@ -7817,7 +7858,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7830,7 +7871,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7856,10 +7898,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/hidden.rs::named#REVIEW_OWED_ON_OCCASION": {
@@ -7872,7 +7914,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7885,7 +7927,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7911,10 +7954,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/marks.rs::differing#REVIEW_OWED_ON_OCCASION": {
@@ -7927,7 +7970,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7940,7 +7983,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -7966,10 +8010,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/marks.rs::digest#REVIEW_OWED_ON_OCCASION": {
@@ -7982,7 +8026,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -7995,7 +8039,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8021,10 +8066,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs::compared#REVIEW_OWED_ON_OCCASION": {
@@ -8037,7 +8082,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -8050,7 +8095,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8076,10 +8122,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/redrawn.rs::units#REVIEW_OWED_ON_OCCASION": {
@@ -8092,7 +8138,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -8105,7 +8151,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8131,10 +8178,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/owed/redrawn/placed.rs::placed#REVIEW_OWED_ON_OCCASION": {
@@ -8147,7 +8194,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -8160,7 +8207,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8186,10 +8234,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/prereq.rs::answered#REVIEW_OWED_ON_OCCASION": {
@@ -8202,7 +8250,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -8215,7 +8263,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8241,10 +8290,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/prereq.rs::carried#REVIEW_OWED_ON_OCCASION": {
@@ -8257,7 +8306,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -8270,7 +8319,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8296,10 +8346,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/reviews/src/reviews/prereq/scoped.rs::carries#REVIEW_OWED_ON_OCCASION": {
@@ -8312,7 +8362,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -8325,7 +8375,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -8351,10 +8402,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/rustc/src/rustc/alive.rs::AFTER#COMPILER_RUNS_SUPERVISED": {
@@ -18410,7 +18461,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -18423,7 +18474,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -18449,10 +18501,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pair_hooks/dropped.rs::drop_one#REVIEW_OWED_ON_OCCASION": {
@@ -18465,7 +18517,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -18478,7 +18530,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -18504,10 +18557,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pair_hooks/dropped.rs::refusal#GUARD_MESSAGE_TERSE": {
@@ -18545,7 +18598,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -18558,7 +18611,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -18584,10 +18638,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/pair_hooks/review.rs::arbiter_verdict#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -20433,7 +20487,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20446,7 +20500,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20472,10 +20527,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::set -uo pipefail#SPEC_REVIEWED_BEFORE_BUILD+REVIEW_OWED_ON_OCCASION+SPEC_VERDICT_READ_ONCE": {
@@ -20488,7 +20543,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20501,7 +20556,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20527,7 +20583,7 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    },
    "SPEC_REVIEWED_BEFORE_BUILD": {
     "blocks": [
@@ -20554,7 +20610,7 @@
     "ident": "bce709c24916efcc"
    }
   },
-  "research": "21ae5280ed0c4223",
+  "research": "7273aae1adb1deda",
   "verdict": "DRIFTED"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION": {
@@ -20567,7 +20623,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20580,7 +20636,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20606,10 +20663,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@2": {
@@ -20622,7 +20679,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20635,7 +20692,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20661,10 +20719,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@3": {
@@ -20677,7 +20735,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20690,7 +20748,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20716,10 +20775,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@4": {
@@ -20732,7 +20791,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20745,7 +20804,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20771,10 +20831,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@5": {
@@ -20787,7 +20847,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20800,7 +20860,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20826,10 +20887,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@6": {
@@ -20842,7 +20903,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20855,7 +20916,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20881,10 +20943,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@7": {
@@ -20897,7 +20959,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20910,7 +20972,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20936,10 +20999,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@8": {
@@ -20952,7 +21015,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -20965,7 +21028,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -20991,10 +21055,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#REVIEW_OWED_ON_OCCASION": {
@@ -21007,7 +21071,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -21020,7 +21084,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -21046,10 +21111,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/review-tree.sh::cd \"$WT\" || exit 2#REVIEW_OWED_ON_OCCASION@2": {
@@ -21062,7 +21127,7 @@
     "blocks": [
      "e908f2325657e9da",
      "3fe1b5d27020ddf6",
-     "abb61e3b134d5249",
+     "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
      "570e178cc73ea334",
@@ -21075,7 +21140,8 @@
      "7af3245573730e6f",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
-     "b3326865456ec34a",
+     "a535fc4a58023916",
+     "fc688bb180afcac8",
      "9370c4d9a3a1e6df",
      "7f57a8ebd024da27",
      "f8f7d8566eead74b",
@@ -21101,10 +21167,10 @@
      "d8b7c87964f3ea8e",
      "d63e8b6f5f135cc9"
     ],
-    "ident": "7de98f1dd270af80"
+    "ident": "6b2adf1cb9563569"
    }
   },
-  "research": "4db1c5249856c550",
+  "research": "395a560fd7e5a63b",
   "verdict": "IN-STEP"
  },
  "scripts/gates/static-run.sh::LABELS=(); CMDS=()#CONFLICT_MARKERS_NEVER_STAGED": {
