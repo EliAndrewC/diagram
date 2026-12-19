@@ -1,7 +1,7 @@
 A builder's first closing checks took 14 to 30 minutes in a fresh worktree and about one in a reused one (measured 2026-11-26),
 because cargo rebuilds everything a tree's build cache does not hold. The reuse had been written down as a rule and the
 coordinating session still made each builder a worktree by hand, and deleted it with its cache after the landing. So the pool's
-commands make, hand out and remove the trees, and a guard refuses the hand forms: nobody has to remember the rule.
+commands make, hand out and remove the trees, and a guard refuses the hand forms.
 
 - **`made_by_pool`: a tree made by hand is cold, and the pool does not know it.** The handout takes a free tree, whose cache is
   warm, before it makes one; a tree it must make it calls cold and builds the guard's binary in before handing it out. How many
@@ -9,8 +9,8 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   `.worktrees/`, read where the registry names the coordinator's tree, and the directory trees stood in before it. A worktree
   anywhere else passes, and the refusal sends a measurement's scratch tree there; no source gives a reason for that line beyond
   the pool's trees being made in those two. The tools make trees there too - the landing's, the tooling landing's, the map
-  review's - and theirs pass because git runs inside a program, where a hook reads only the command that started it. Their names
-  are not what passes them: a hand command could take the name, so a hand `git worktree add` of the lane's tree is refused.
+  review's - and theirs pass because git runs inside a program, where a hook reads only the command that started it. A hand
+  `git worktree add` of one of them, the lane's included, is refused.
 - **`removed_by_pool`: the tree and its cache are kept for the next builder.** A move is refused beside a removal because it
   chills the cache as a removal does: cargo's fingerprints hold the tree's absolute path, and after a tree and its cache were
   moved together the tool build took 66.5 s against 0.11 s (measured 2026-11-26). The registry says which trees are the pool's,

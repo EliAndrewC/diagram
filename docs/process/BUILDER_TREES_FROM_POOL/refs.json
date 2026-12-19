@@ -144,10 +144,6 @@
       "name": "490 T81"
     },
     {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T82"
-    },
-    {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
     },

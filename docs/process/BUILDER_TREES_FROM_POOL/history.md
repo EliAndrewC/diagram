@@ -10,7 +10,8 @@
   (docs/process/audits/builder-pool.md).
 - **Rejected**: a new cold tree where a free one holds uncommitted work: the cold tree is the failure the pool exists to end
   (451 T285's plan).
-- **Reopens**: a builder's first closing checks past five minutes in a tree the pool called warm (the audit entry's falsifier).
+- **Reopens**: a builder's first closing checks past five minutes (a GUESS) in a tree the pool called warm, on more than 5 (a GUESS)
+  of the last 50 landed tasks (the audit entry's falsifier, given a share).
 
 ## The programs the guard reads: their bare names, or any spelling (2026-11-26 and -27, 451 T295, 451 T306)
 
@@ -45,8 +46,7 @@
 - **Weighed**: the kill half of the guard's one table row, which 481 T09 moved whole into this ident and
   `LANE_STOPPED_BY_COMMAND` alike, kept here as a rule, against this ident holding the two rules on trees alone.
 - **Rejected**: a rule here: it would record `LANE_STOPPED_BY_COMMAND`'s decision a second time.
-- **Taken**: the two rules on trees, the card naming the owner of the third. What `removed_by_pool` passes though it chills the
-  cache, a plain `mv` and an `rm` inside the cache, is left as why.md states it, filed as 490 T82.
+- **Taken**: the two rules on trees, the card naming the owner of the third.
 - **Reopens**: `LANE_STOPPED_BY_COMMAND` retired while the guard still refuses the kill.
 - **Measurements**:
   - `results/2026-12-19T01-00-39Z/` - the guard's firings since it was made: one refusal of `made_by_pool` and one escape, seconds apart on
