@@ -26,6 +26,7 @@ readers = [
   "guards::pool_idle_hooks::autostart::tests::a_stop_entry_restarts_the_watchdog_after_its_wake",
   "guards::workflow_hooks::tests::the_repositorys_close_out_passes_the_guard",
   "suite_tools::deps::tests::",
+  "tests::every_guard_has_its_link_and_its_suite",
 ]
 
 [lib]

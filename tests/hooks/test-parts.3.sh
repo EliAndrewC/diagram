@@ -239,6 +239,15 @@ out=$(mk "$A" hooks-test)
 check "a rendering removed by another run during the fan-out does not fail the skipped suite's gather" '[ "$(runs "$A" state-sync)" = "$s0" ] && [ "$(runs "$A" land-tooling)" -ge 2 ] && case $out in *"no rendering at its stamp"*|*"guard-messages-store"*) echo "$out"; false ;; *) true ;; esac'
 check "... and the skipped suite's wording is still in the tree's store" 'grep -q "the wording of state-sync" "$A/.git/hooks-test/messages/state-sync.sh.jsonl"'
 
+# 496 T31: A ROSTER NAME THAT IS NO FILE RUNS ITS SUITE. The loop passed over every roster path the tree lacks (475 T03), and so each name
+# that stands for a suite alone: test-queue-and-wait-layout.sh last ran on 2026-12-02, test-makefile-layout.sh never. And a suite no name
+# runs is refused by the run itself, its other suites run all the same.
+suite "$A" makefile-layout "the wording of a suite whose name is no file"; suite "$A" stray "the wording of a suite no name runs"
+out=$(mk "$A" hooks-test)
+check "a roster name that is no file runs its suite" '[ "$(runs "$A" makefile-layout)" = 1 ]'
+check "a suite on no roster fails the run, named" '[ "$(runs "$A" stray)" = 0 ] && case $out in *"SUITE ON NO ROSTER: test-stray.sh"*"hooks-test FAILED:"*"suite-on-no-roster"*) true ;; *) echo "$out"; false ;; esac'
+rm "$A/tests/hooks/test-stray.sh"
+
 printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'

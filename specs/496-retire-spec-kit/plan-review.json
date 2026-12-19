@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T31 (T02's and T09's finding on row XVIII-02b: three guard suites nothing runs)": {
+   "sha256": "dd1138ec546126d317015b982ffe45da2690b1759c2c7e47e9ef881d05376c38",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "df55e60f30aa51fcdc1e86a5c30edcbae7461c23470b031ad13f4229ca1e9e1f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -938,6 +950,70 @@
      "summary": "Done in one landing, after 494 T39 and T40 and before T22, T23 and T29, when no path to the module under its old name is left outside FR-005's records and the first tier's checks pass",
      "class": "within",
      "why": "The order is the approved proposal's and FR-011's; the exit measures the rename this task carries."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T31 (T02's and T09's finding on row XVIII-02b: three guard suites nothing runs)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-1",
+     "summary": "test-check-tool-signals.sh goes on the hooks-test roster by name",
+     "class": "within",
+     "why": "The task's own ask (on the roster or deleted); carries out wanted row XVIII-02b, which FR-003 keeps."
+    },
+    {
+     "id": "T31-2",
+     "summary": "test-disk-floor.sh is renamed test-scratch-sweep-hooks.sh, given its link and put on the roster, with three changes so it is safe to run there and a build limit it sets for itself",
+     "class": "within",
+     "why": "Puts the suite on the roster; the changes are what running it there needs, and no case is said to be dropped."
+    },
+    {
+     "id": "T31-3",
+     "summary": "The failing case is mended to assert the cleanup rule as 473 T03 left it, not the rule it replaced",
+     "class": "within",
+     "why": "The task asks for the failing case mended; the guard's behavior is unchanged and the case still asserts a live rule."
+    },
+    {
+     "id": "T31-4",
+     "summary": "test-record-edit-gate.sh is deleted, its one case held nowhere else end to end moved to test-record-edit-hooks.sh",
+     "class": "within",
+     "why": "Deletion is one of the two outcomes the task names; the plan accounts for the remaining cases, so no wanted check is lost."
+    },
+    {
+     "id": "T31-5",
+     "summary": "The slow runs are explained as the launcher waiting on a build slot; the launcher's wait is left as it is",
+     "class": "within",
+     "why": "The task asks for the time explained, not for the launcher changed; the link to T09's runs is labeled as inferred."
+    },
+    {
+     "id": "T31-6",
+     "summary": "The recipe's loop now runs a roster name whose suite stands, so queue-and-wait-layout and makefile-layout run",
+     "class": "within",
+     "why": "Same row: a suite on the roster that never runs defeats the rule. Enforcement of what was asked."
+    },
+    {
+     "id": "T31-7",
+     "summary": "hookrun.sh --orphans refuses a whole suite no roster name runs",
+     "class": "within",
+     "why": "Fails only when the wanted rule (every suite written is on the roster) is broken; enforcement, not new behavior."
+    },
+    {
+     "id": "T31-8",
+     "summary": "A guard crate test fails on a guard with no link or no suite, and the guide says so",
+     "class": "within",
+     "why": "A test that only fails when the guard suites the row wants are absent; the guide is the rule's home before the constitution is deleted (FR-003)."
+    },
+    {
+     "id": "T31-9",
+     "summary": "The recipe is proven through test-parts.3.sh in a fixture, since a builder runs no make hooks-test; one landing, before T14",
+     "class": "within",
+     "why": "Method and order only; before T14 is what FR-003 requires, and nothing asked for is left out."
     }
    ]
   }

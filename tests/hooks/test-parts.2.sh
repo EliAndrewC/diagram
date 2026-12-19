@@ -204,6 +204,7 @@ check "every suite asked is answered, in one call" '[ "$(run --jobs "$S" test-wh
 out=$(run --jobs "$S" test-fx.sh 2> "$S/err")
 check "a suite beside its shards is refused with the fix" '[ "$out" = "test-fx.sh !" ] && case $(cat "$S/err") in *"SUITE AND SHARDS BOTH"*"fix: "*) true ;; *) false ;; esac'
 rm "$S/test-fx.sh"
+rm "$S/test-fx.notes.sh" "$S/test-one.sh"
 # --orphans: a lone shard, whose suite no guard on the roster owns, would never run - named, with the fix
 : > "$S/test-lone.1.sh"
 out=$(run --orphans "$S" test-fx.sh test-whole.sh); code=$?
@@ -211,6 +212,14 @@ check "a lone shard is named, with the fix (exit 1)" '[ "$code" = 1 ] && case $o
 check "an owned shard is not named" 'case $out in *test-fx.1.sh*) false ;; *) true ;; esac'
 run --orphans "$S" test-fx.sh test-whole.sh test-lone.sh > /dev/null; code=$?
 check "every shard owned passes" '[ "$code" = 0 ]'
+# ... and a whole suite no roster name runs (496 T31: test-disk-floor.sh, test-check-tool-signals.sh and test-record-edit-gate.sh ran
+# nowhere, the first red from 2026-12-01, when 473 T03 changed the rule it asserts, until 2026-12-19)
+: > "$S/test-stray.sh"
+out=$(run --orphans "$S" test-fx.sh test-whole.sh test-lone.sh); code=$?
+check "a whole suite on no roster is named, with the fix (exit 1)" '[ "$code" = 1 ] && case $out in *"SUITE ON NO ROSTER: test-stray.sh"*"fix: "*) true ;; *) false ;; esac'
+check "a suite the roster names is not" 'case $out in *test-whole.sh*|*test-fx.*|*test-lone.*) false ;; *) true ;; esac'
+run --orphans "$S" test-fx.sh test-whole.sh test-lone.sh test-stray.sh > /dev/null; code=$?
+check "every suite on the roster passes" '[ "$code" = 0 ]'
 
 # feature 469 T09: A SUITE'S WALL TIME IS BOUNDED (HOOKS_SUITE_TIMEOUT_S). test-sync-with-main.sh hung 77 minutes in a fixture's git push
 # (2026-12-01, check-554) and held the correctness tier and main; a suite past the bound is failed by name, "timed out after N s", and

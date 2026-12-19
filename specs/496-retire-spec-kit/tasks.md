@@ -40,5 +40,3 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
       research: rendering
 - [ ] T30 [kind: local/tooling] scripts/take-tip.sh leaves the empty directories of files the tip moved or deleted (os.remove of each gone path, its emptied parents kept): taking staging f71269ad94 over 494 T40's crate split left rust/guard/shared/src with no Cargo.toml, which the workspace glob guard/shared/* reads as a member, so every cargo build in the tree failed (seen 2026-12-18 in b6, 496 T28); remove each emptied parent too, with a case in the land crate's take_tip tests (rust/gate/crates/land/src/land/take_tip.rs)
       research: rendering
-- [ ] T31 [kind: local/tooling] three guard suites nothing runs put on the hooks-test roster or deleted: tests/hooks/test-disk-floor.sh, test-check-tool-signals.sh and test-record-edit-gate.sh are on no roster (Makefile hooks-test; row XVIII-02b). On 2026-12-19 record-edit-gate passed 9 of 9, and the other two ran past 150 s with no verdict; test-disk-floor.sh had a failing case on 2026-12-18 (T02). Each verdict taken first, the failing case mended, the slow ones' time explained
-      research: rendering
