@@ -108,3 +108,9 @@ His words, whole (T45's line of tasks.md shortens the first):
 > Yeah, I guess in retrospect, when I requested that the action be referred to as the task time breakdown, that probably did make it sound like I was only interested in time. Whereas actually what I care about is time, turns, and tokens. All of that. Which means that I suppose the task time breakdown, while still useful as its own thing, because sometimes I really do only care about time, probably needs to be supplemented with a new action or a new breakdown or something that includes this other stuff as well. Turns and tokens. Like, I don't know if that's a new make file action or whatever that is a sibling to the task time breakdown action, but we probably do need something like `Task time, turns, and tokens` which might be `make task-time-turns-and-tokens` or something equivalent to mechanically provide this kind of breakdown. Though again, I don't know if that would actually be a makefile target or just its own script. And by script, I probably mean Rust command, or if it's a makefile target that uses a Rust command, I don't know. But does all of that make sense as something that we want as part of the kinds of metrics that we're assembling? Because all of this is stuff that I would want the process reviewer to consider, where time is the most important factor, with token usage being secondary, and turns being important insofar as they affect both time and token usage.
 
 (the GM, 2026-12-19, at about 14:04Z. Copied from the session's transcript)
+
+## 2026-12-19: the coordinator restarts itself onto an update when nothing is disrupted (494)
+
+> Are you able to schedule respawns yourself? Like, is that something that we can build into the project where you as the orchestrator are able to tell when a respawn would apply an update and when it is safe to do without disrupting anything?
+
+(the GM, 2026-12-19, at about 14:29Z. Copied from the session's transcript)
