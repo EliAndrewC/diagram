@@ -32,7 +32,7 @@
 - **Weighed**: the token anywhere in a file's first `HEAD_LINES` lines, against the token opening its line with a real reason.
 - **Rejected**: anywhere: the first listing of exempt files named the detector itself, whose header only described the token
   (241 research.md, R4).
-- **Taken**: the declaration as `file_declares` holds it, its place in the file that of `FILE_SIZE_OK` (241 spec.md, FR-004).
+- **Taken**: the declaration as `file_declares` holds it (241 spec.md, FR-004).
 - **Reopens**: a file that declares it and is committed with a real conflict.
 
 ## The check behind the guard: the static checks alone, or the push too (2026-09-13, 241 T03)

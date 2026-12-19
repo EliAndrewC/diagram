@@ -12,8 +12,7 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
   - It does not see a conflict that leaves no markers, a binary file's or a file deleted on one side: an accepted limit. The
     tracked scan sees none either.
   - It reads the files before the command runs, so a command that resolves a file and then adds it is refused with the
-    resolution not run. No source gives a reason for that line; 188 of the 193 refusals logged from 2026-11-18 to 2026-12-19
-    were of a command that wrote a file first. It is filed to be weighed.
+    resolution not run. No source gives a reason for that line. It is filed to be weighed.
 - **`asked_of_git`: git alone knows what its arguments mean.** `-A`, `.`, `-u`, a directory and a glob are answered by
   `git add --dry-run`, so `git add .` in a clean directory passes while a conflict stands elsewhere. The command's `cd`, `-C`
   and assignments are followed so that git is asked where the command would run it.
@@ -36,6 +35,7 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
   the `<reason>` a document writes as a placeholder, so a file that only mentions the token is still checked. The whole file
   is then unseen by every check here, a real conflict in it included, which is why `make audit` lists each one. The first 40
   lines are the place `FILE_SIZE_OK` is read in, taken for likeness and not measured.
-- **The escape** is for the one command that must stage a file with its markers in: a fixture that holds them, or a scratch
-  repository. A file that will keep its markers takes the declaration instead, since the tracked scan takes no command's
-  escape. The two-word, eight-character floor is `GUARD_ESCAPE_STATES_REASON`'s.
+- **The escape from `conflict_refused` and `asked_of_git`** is for the one command that must stage a file with its markers in,
+  where they will not reach this repository's tracked files: a scratch repository. A tracked file that will keep its markers,
+  a fixture included, takes `file_declares` instead, since the tracked scan takes no command's escape. The two-word,
+  eight-character floor is `GUARD_ESCAPE_STATES_REASON`'s.
