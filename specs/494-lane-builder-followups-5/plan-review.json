@@ -1469,6 +1469,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T67 (coordinator, 2026-12-19: a run list task passed over for an overlap is not named)": {
+   "sha256": "296feebdde04efbe5ff712893011b31d5f1bae0228e3e06e019a1b63685144f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "ebce14eeba5cbd46c73447b48e15ff0e12e45208fec6a6cc1f7e08755b0454b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4450,6 +4462,71 @@
      "summary": "documents, one citation and the tests' States lines; no behavior changes",
      "class": "within",
      "why": "The three findings are documentation findings; none asks for a change of behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T67 (coordinator, 2026-12-19: a run list task passed over for an overlap is not named)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67 approach",
+     "summary": "Both verbs print, from the one existing ranking, the listed tasks above the pick that it does not offer",
+     "class": "within",
+     "why": "The task line asks for exactly this in make builder-next and make pool-run."
+    },
+    {
+     "id": "T67 D1",
+     "summary": "Named: left of the list, above the pick, not offered, holding no tree; ticked, handed-in and in-tree tasks are not named",
+     "class": "within",
+     "why": "The line says 'ranked above the pick and passed over'; a done task or one being worked was not passed over."
+    },
+    {
+     "id": "T67 D2",
+     "summary": "Where the pick is a lane repair, or there is no pick, the list is cut at the first task the ranking offers; where none is offered all left are named",
+     "class": "within",
+     "why": "A repair has no place in the list, so the line's 'above the pick' needs a mark; this one names every blocked task at the head, the incident's own case included, and omits none passed over."
+    },
+    {
+     "id": "T67 D3",
+     "summary": "Every reason is said, not the overlap alone, with a fallback line where no cause was read",
+     "class": "within",
+     "why": "The line asks for 'each task ... its reason'; the overlap was the instance."
+    },
+    {
+     "id": "T67 D4",
+     "summary": "The rewording clause is given on an overlap read from the task's box line, not for a task whose paths come from a queue entry's crates= and files=; it is read in the no-pick summary too",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's clause is about 'a path named in a task line'. For a queue entry the paths come from its fields, so saying that rewording frees it would be false; the exception is in the line's own words, and the overlap reason itself is still said for those tasks."
+    },
+    {
+     "id": "T67 D5",
+     "summary": "Tasks with one reason share a line, each with its place, none cut",
+     "class": "within",
+     "why": "Each task still carries its reason, tree and path; only repetition goes."
+    },
+    {
+     "id": "T67 D6",
+     "summary": "make pool-run says them where the list is set as well as listed, and ranking there lifts a ticked task's hold as builder-next does",
+     "class": "within",
+     "why": "The line names make pool-run without limiting the form; the lift is the existing ranking's own effect, disclosed, on a task already done."
+    },
+    {
+     "id": "T67 D7",
+     "summary": "Next keeps clashing, each READY entry a task in flight holds back",
+     "class": "within",
+     "why": "The data the asked-for reason is read from; no behavior of its own."
+    },
+    {
+     "id": "T67 A2/A12",
+     "summary": "Which task is picked and how the list is ranked do not change; only what is said does",
+     "class": "within",
+     "why": "The line asks that the reason be said, not that the overlap rule change."
     }
    ]
   }

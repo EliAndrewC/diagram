@@ -35,7 +35,8 @@ fn a_run_is_set_in_order_listed_and_ended() {
     pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     pool_hold::set(
         &common,
-        &["9001 T02".to_owned(), "9001 T09".to_owned()],
+        // no T09: ticked in the fixture, its hold lifted by the ranking the list's passed-over lines read (494 T67)
+        &["9001 T02".to_owned(), "9001 T77".to_owned()],
         "the GM's go",
         "t",
     )

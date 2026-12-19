@@ -285,6 +285,8 @@ struct Said {
     rest: String,
     // 477 T134: every take refused for the clone's own commits (`l7r_lane::clone_refused`), said in place of any pick.
     refused: Option<String>,
+    // 494 T67: the run list's tasks passed over above the pick, by place, each with why.
+    over: Vec<(usize, policy::Passed)>,
 }
 
 // The work to hand out: its command, what it is (a queue entry by its line, the lane's repair said as a FRESH builder's, or an
@@ -432,6 +434,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
             pick: None,
             rest: String::new(),
             refused: Some(why.take()),
+            over: policy::run::passed_over(r, None),
         };
     }
     let (rest, pick, passed) = walk.map_or((Vec::new(), None, Vec::new()), |s| {
@@ -452,6 +455,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     }
     // 472 T31: the ranking's own offer, never a second read of the lane's log and repairs
     let offered = &r.offered;
+    let over = policy::run::passed_over(r, pick.map(|w| &w.work));
     // 461 T225: the pick is owned, a small unlisted one bundled with its small related neighbors
     let pick = pick.as_ref().map(|w| match &w.work.source {
         policy::Source::Repair(id) => repair_pick(w, id, &offered.ready),
@@ -519,7 +523,14 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
         pick,
         rest,
         refused: None,
+        over,
     }
+}
+
+// 494 T67: the run list's tasks passed over above the pick of the pool `p`, as `make pool-run` lists them.
+pub(crate) fn passed_over(p: &Pool) -> Vec<(usize, policy::Passed)> {
+    let r = policy::ranked(&p.clone, "");
+    said(p, &r, "", queue::builders(Some(&p.clone))).over
 }
 // PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
 // THE NEXT DISPATCH, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over EVERY queue, repair and
@@ -941,6 +952,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     out += &s.rest;
     if verb == "builder-next" {
         out += &crate::pool_hold::run::next_line(&r); // 477 T344: the run list's left or done line
+        out += &crate::pool_hold::run::over_lines(verb, &s.over);
         let trees = builder_pool::read(&p.common);
         let (flying, line) = in_flight(&p.common, &trees, builders);
         out += &line;

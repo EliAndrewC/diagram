@@ -179,6 +179,7 @@
     "rust/gate/crates/task/src/builder_queue/tests/amend.rs",
     "rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs",
     "rust/gate/crates/task/src/builder_queue/tests/procedure.rs",
+    "rust/gate/crates/task/src/builder_queue/tests/run_passed.rs",
     "rust/gate/crates/task/src/builder_queue/tests/said.rs",
     "rust/gate/crates/task/src/builder_queue/tests/staged_box.rs",
     "rust/gate/crates/task/src/builder_queue/tests/walk.rs",
@@ -1247,6 +1248,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
@@ -1414,6 +1419,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {
+      "file": "rust/gate/crates/task/src/builder_queue/tests/run_passed.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
       "file": "rust/gate/crates/task/src/builder_queue/tests/said.rs",
       "rule": "POOL_TREES_KEPT_BUSY.next_named"
     },
@@ -1536,6 +1545,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",

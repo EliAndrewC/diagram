@@ -550,3 +550,66 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     let twelve = starts(&format!("{} 462 T533", ticked.join(" ")));
     assert_eq!(twelve, two);
 }
+
+// 494 T67, red first: on 2026-12-19 07:16Z to 07:30Z the runner filled five trees from places 2, 5, 6 and 53 on while place 1 of the
+// run list, 494 T62, stood unoffered and no reader said so or why. Each listed task above the pick that the ranking does not offer
+// is named by its place, with the reason that holds it.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
+    let (_dir, clone) = world("run-passed", "");
+    answered(&clone);
+    // no run stands: nothing to name
+    assert!(run_mod::passed_over(&ranked(&clone, ""), None).is_empty());
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T1 in flight\n- [ ] T2 waits\n- [ ] T3 clashes\n- [ ] T4 free\n- [ ] T5 oversized\n- [ ] T6 later\n- [x] T7 done\n- [ ] T8 clashes after the pick\n",
+    );
+    put(
+        &clone.join("specs/462-efficiency-backlog/queue.txt"),
+        "T1 fix crates=rust/a files=-\nT2 fix crates=- files=b waits=T4\nT3 fix crates=rust/a files=-\nT4 fix crates=- files=c\nT5 measurement measures=8 crates=- files=d\nT6 fix crates=- files=e\nT8 fix crates=rust/a/src files=-\n",
+    );
+    let at = clone.join(".worktrees/b0").to_string_lossy().into_owned();
+    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&at, "462", &["T1"])]).unwrap();
+    let over = |tasks: &str, pick: Option<&str>| {
+        run(&clone, tasks);
+        let r = ranked(&clone, "");
+        let pick = pick.map(|n| r.work.iter().find(|w| w.work.name() == n).unwrap());
+        run_mod::passed_over(&r, pick.map(|w| &w.work))
+            .into_iter()
+            .map(|(n, p)| format!("{n}. {}: {}", p.name, p.why))
+            .collect::<Vec<_>>()
+    };
+    let all = "462 T1 T7 T2 T3 T8 T99 T5 T4 T6";
+    let said = over(all, None);
+    // T1 holds its tree and T7 is ticked, so neither is passed over; T6 stands below the pick
+    assert_eq!(said.len(), 5, "{said:#?}");
+    assert_eq!(said[0], "3. 462 T2: its queue line waits on T4");
+    for (n, task) in [(1, "4. 462 T3"), (2, "5. 462 T8")] {
+        let want = format!("{task}: it overlaps T1 in flight at rust/a");
+        assert_eq!(said[n], want);
+    }
+    assert_eq!(said[3], format!("6. 462 T99: {}", run_mod::UNSAID));
+    let sizing = "7. 462 T5: its own brief is refused by the sizing rule: ";
+    assert!(said[4].starts_with(sizing), "{said:#?}");
+    // a pick lower in the list than its first offered: what stands between them is named, the offered T4 not
+    let said = over("462 T4 T2 T6", Some("462 T6"));
+    assert_eq!(said, ["2. 462 T2: its queue line waits on T4"]);
+    // the list's head is the pick: nothing above it
+    assert!(over("462 T4 T2 T6", None).is_empty());
+    // nothing of the list is offered: the whole of what is left is named
+    assert_eq!(over("462 T3 T2", None).len(), 2);
+}
+
+// 494 T67: an owed repair is ranked ahead of the list, so it marks no place: the list's first offered task does.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn an_owed_repair_as_the_pick_cuts_the_list_at_its_first_offered_task() {
+    let (_dir, clone) = world("run-passed-repair", "");
+    run(&clone, "462 T99 461 T81 462 T301");
+    let r = ranked(&clone, "");
+    assert!(matches!(r.work[0].work.source, Source::Repair(_)));
+    let over = run_mod::passed_over(&r, Some(&r.work[0].work));
+    let named: Vec<(usize, &str)> = over.iter().map(|(n, p)| (*n, p.name.as_str())).collect();
+    assert_eq!(named, [(1, "462 T99")]);
+}
