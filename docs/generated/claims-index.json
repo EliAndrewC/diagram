@@ -6784,13 +6784,14 @@
  "rust/mode_a/src/audit/armory/tests.rs::a_generated_sheet_with_its_armory_off_its_roll_is_refused#the armory site's test yards": {
   "body": "bde61173ac9e60aa",
   "claim": "the armory site's test yards - NONE: test sheets, deciding nothing about a building",
-  "code": "01eff73418e39c0e",
-  "core": "1a46f34e15b11051",
+  "code": "a8f0266229123fcd",
+  "core": "dcfa7c0609a87ba7",
   "date": "2026-11-26",
   "note": "this is a test that builds a sheet from a fixture (the spec's armory moved from x 0 to x 92.5 in the hall's east half) and checks that the audit refuses it; it decides nothing about a building that would be drawn",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/armory/tests.rs::a_range_in_a_north_south_wall_flanks_its_passage#the armory site's test yards": {
@@ -8430,6 +8431,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -16180,15 +16182,15 @@
  "rust/mode_a/src/census/pool_check.rs::every_census_block_is_its_manifest_s#the sheets' typed counts check": {
   "body": "5d7aeb3e66b99ab8",
   "claim": "the sheets' typed counts check - NONE: a check over the pool's sheets and their notes, deciding nothing about a building",
-  "code": "02724e792c6f438a",
-  "core": "93f8d2a821dc9cfc",
+  "code": "eec0aba03047ef80",
+  "core": "f5244be1528a023e",
   "date": "2026-11-18",
   "note": "a pool check",
   "pages": {},
   "reads": "5505b8eb4dbebc68",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/census/pool_check.rs::every_pool_sheet_s_notes_type_the_counts_it_draws#the sheets' typed counts check": {
@@ -16419,14 +16421,14 @@
  "rust/mode_a/src/census/prose.rs::shipped#the typed counts": {
   "body": "74a0f55d0ae02cf0",
   "claim": "the typed counts - NONE: a count read from a notes file's prose and compared, deciding nothing about the place",
-  "code": "5501d0d1bb881aa9",
-  "core": "df9da1ac9b50bfeb",
+  "code": "5b5ed41d4f14e1d4",
+  "core": "891cd1e00ca74818",
   "date": "2026-11-17",
   "note": "manifest lookup",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/census/prose.rs::split_blocks#the typed counts": {
@@ -17261,27 +17263,27 @@
  "rust/mode_a/src/census/tests.rs::the_block_is_the_python_s#the notes census's tests": {
   "body": "82f2c60d40f9c880",
   "claim": "the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place",
-  "code": "81f84f0c0b691635",
-  "core": "725acdf0469ae54c",
+  "code": "7d637a713d8792e6",
+  "core": "06d3a393f3164382",
   "date": "2026-11-17",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/census/tests.rs::the_command_rewrites_each_block_and_says_so#the notes census's tests": {
   "body": "8e9c19977196783d",
   "claim": "the notes census's tests - NONE: fixtures and assertions, deciding nothing about the place",
-  "code": "ea56c5de9bfc6165",
-  "core": "13d3f2c509bc9896",
+  "code": "09834edc69b196c5",
+  "core": "226a90172f07abd4",
   "date": "2026-11-17",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound.rs::FtBox#the compound engine's audit rules": {
@@ -19426,14 +19428,14 @@
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_centered_search_reads_past_its_reach_and_a_sheet_unwritable_is_refused#the generator's parts tests": {
   "body": "453e43d32b324e08",
   "claim": "the generator's parts tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "2a919cad4f6674bc",
-  "core": "419fe78a398f73a0",
+  "code": "a86bad1bc9832b16",
+  "core": "424a5ffc6007fe20",
   "date": "2026-11-19",
   "note": "test fixtures and assertions; decides nothing drawn",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_column_kitchens_bath_and_a_bare_practice_ground#the generator's parts tests": {
@@ -19451,14 +19453,14 @@
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_command_draws_a_spec_whole_or_refuses_it#the generator's parts tests": {
   "body": "40b20fd869ac45e4",
   "claim": "the generator's parts tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "4f498ea4dd58851b",
-  "core": "0137f4863e9febbf",
+  "code": "51d12b6527fe61c0",
+  "core": "69c1e6b710fff847",
   "date": "2026-11-19",
   "note": "CLI test; plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/gen_tests_parts.rs::the_house_keeps_two_privies_and_each_outer_one_stands_against_its_wall#the generator's parts tests": {
@@ -22641,15 +22643,15 @@
  "rust/mode_a/src/diagnostics/image.rs::decode_idmap#the diagnostics' images": {
   "body": "b2495b9019a013cc",
   "claim": "the diagnostics' images - NONE: decoding, no map decision",
-  "code": "c3c053207525ba0b",
-  "core": "baafa7a0383c356f",
+  "code": "ff1f320e8aba16b3",
+  "core": "2830676e8a2472cc",
   "date": "2026-11-18",
   "note": "id-map decoding, plumbing",
   "pages": {},
   "reads": "9188be98c06cc203",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/image.rs::ico_png#the diagnostics' images": {
@@ -22667,27 +22669,27 @@
  "rust/mode_a/src/diagnostics/image.rs::other#the diagnostics' images": {
   "body": "1e0c91bf6973eb9d",
   "claim": "the diagnostics' images - NONE: decoding, no map decision",
-  "code": "79449e31ab35110f",
-  "core": "5662b0c6b449b2ec",
+  "code": "494586a592ab1185",
+  "core": "27195d8eeae67e96",
   "date": "2026-11-18",
   "note": "image format decoding, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/image.rs::palette_key_of#the diagnostics' images": {
   "body": "7dfdf6b70ff12c66",
   "claim": "the diagnostics' images - NONE: decoding, no map decision",
-  "code": "80471ec330e6aa0d",
-  "core": "c87704f32aba3bff",
+  "code": "0957b7314d5b97ec",
+  "core": "a370fe34919b5d75",
   "date": "2026-11-18",
   "note": "key parsing, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/image.rs::rgb#the diagnostics' images": {
@@ -22972,14 +22974,14 @@
  "rust/mode_a/src/diagnostics/page_lit.rs::report#the page measure": {
   "body": "d400fb55829a09d4",
   "claim": "the page measure - NONE: a measurement for a reviewer, no map decision",
-  "code": "2ccbb3156d2f318b",
-  "core": "298107832e33bcfd",
+  "code": "95a940450cc1b40d",
+  "core": "a465c871a86f195e",
   "date": "2026-11-18",
   "note": "report formatting",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/page_lit.rs::save#the page measure": {
@@ -22999,14 +23001,14 @@
  "rust/mode_a/src/diagnostics/page_lit.rs::shoot#the page measure": {
   "body": "019bce537d889623",
   "claim": "the page measure - NONE: a measurement for a reviewer, no map decision",
-  "code": "80509805465f9954",
-  "core": "d3a963e1218d5b17",
+  "code": "831bdbe7a3266627",
+  "core": "6d67c5524a8e8b4f",
   "date": "2026-11-18",
   "note": "browser subprocess I/O",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/page_lit.rs::thumbnail#the page measure": {
@@ -23048,14 +23050,14 @@
  "rust/mode_a/src/diagnostics/page_lit/tests.rs::an_icon_past_256_px_is_shrunk_into_pil_s_sizes#the diagnostics' tests": {
   "body": "e41808a16acbaf00",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "a1313c7ce63389c4",
-  "core": "0854ab57f86767dd",
+  "code": "f3029129d1bc656a",
+  "core": "5b7c832e727c42bc",
   "date": "2026-11-18",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/page_lit/tests.rs::each_screen_pixel_is_answered_by_the_id_map_under_it#the diagnostics' tests": {
@@ -23158,14 +23160,14 @@
  "rust/mode_a/src/diagnostics/page_lit/tests.rs::world#the diagnostics' tests": {
   "body": "8b540ba10061a024",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "45afac0d403eba16",
-  "core": "495f185afbe554f1",
+  "code": "78103a73d965b4a0",
+  "core": "e6fe9db00c61ac87",
   "date": "2026-11-18",
   "note": "fixture",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/picture_diff.rs::HELP#the picture measure": {
@@ -23438,27 +23440,27 @@
  "rust/mode_a/src/diagnostics/picture_diff/tests.rs::the_command_compares_pngs_and_svgs_and_refuses_as_the_python_did#the diagnostics' tests": {
   "body": "5b841bd6ebe98053",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "1aa17a97c0161698",
-  "core": "7a3b3a9a77f106c4",
+  "code": "52b1eb32698ccd3f",
+  "core": "0ccb4c0a10b15ffe",
   "date": "2026-11-18",
   "note": "test assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/picture_diff/tests.rs::the_ink_is_read_off_a_page_s_id_map_or_an_svg_s#the diagnostics' tests": {
   "body": "08dc0a358ce118a3",
   "claim": "the diagnostics' tests - NONE: fixtures and assertions, no map decision",
-  "code": "c3ffaeee02b072bd",
-  "core": "6534bf7884258a6c",
+  "code": "09a09c2bc83ce358",
+  "core": "605a9c5871854c8e",
   "date": "2026-11-18",
   "note": "test assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/diagnostics/picture_diff/tests.rs::the_lookup_takes_python_s_slices#the diagnostics' tests": {
@@ -24456,6 +24458,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -24921,6 +24924,7 @@
   "reads": "f402644769e480d7",
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -25146,15 +25150,15 @@
  "rust/mode_a/src/lib.rs::cli_in#the Mode A engine's command": {
   "body": "2192672b113b567f",
   "claim": "the Mode A engine's command - NONE: dispatch to its tools, deciding nothing about a building",
-  "code": "34c77b75c260da7f",
-  "core": "258efe4b0966e0d7",
+  "code": "8ee07ac9b3e8bd54",
+  "core": "a59d69f18b9d8cbc",
   "date": "2026-11-19",
   "note": "the new `caption-counts` arm only picks between loading a compound program and reading a sheet, then passes it to the counting report; it decides nothing about a building",
   "pages": {},
   "reads": "3ada51898a9c2342",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/lib.rs::door#the Mode A engine's command": {
@@ -25367,14 +25371,14 @@
  "rust/mode_a/src/notes/tests.rs::the_block_reads_what_it_can_and_nothing_else#the notes reader's tests": {
   "body": "11baf24d950c9ef9",
   "claim": "the notes reader's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "309ecfe8570d6c95",
-  "core": "aadc91ee8bd0f768",
+  "code": "895a34d710e299c5",
+  "core": "e235e3ac57e8ccc4",
   "date": "2026-11-18",
   "note": "test fixtures",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::ASSETS#hover and modal presentation": {
@@ -25530,27 +25534,27 @@
  "rust/mode_a/src/page.rs::meta_str#hover and modal presentation": {
   "body": "f84aa73fdf960973",
   "claim": "hover and modal presentation - CONVENTION: what lights, how wide a hit band is, what the modal shows",
-  "code": "6d405f110c113189",
-  "core": "bcb575195b45f73b",
+  "code": "52c891db32cccfb5",
+  "core": "0f5d5512b64047de",
   "date": "2026-11-18",
   "note": "lookup, nothing physical",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::meta_str#page plumbing": {
   "body": "f84aa73fdf960973",
   "claim": "page plumbing - NONE: wrapping, the ink census, merging, hit geometry and assembly",
-  "code": "596cca67c088517a",
-  "core": "bcb575195b45f73b",
+  "code": "04cfd9b9493eb6aa",
+  "core": "0f5d5512b64047de",
   "date": "2026-11-18",
   "note": "metadata read",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page.rs::on_this_map#hover and modal presentation": {
@@ -25611,6 +25615,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -26737,14 +26742,14 @@
  "rust/mode_a/src/page/hits.rs::footprint#the page's hit geometry": {
   "body": "b3d69524cd153177",
   "claim": "the page's hit geometry - NONE: invisible copies and regions that only move the pointer, each sizing a CONVENTION claimed beside it",
-  "code": "947138485b265d96",
-  "core": "491668f42c92a79b",
+  "code": "ecacaee973db1132",
+  "core": "035adff34f58d263",
   "date": "2026-11-18",
   "note": "record read",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/hits.rs::hit_copies#the thin marks' hit copies": {
@@ -26811,6 +26816,7 @@
   "reads": "19afcd6e6cc94693",
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -27417,6 +27423,7 @@
   "reads": "1ceb7a32e4c0f549",
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -27468,6 +27475,7 @@
   "reads": "293b8ccd5cebf45b",
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -27537,27 +27545,27 @@
  "rust/mode_a/src/page/tests.rs::a_page_is_written_beside_its_map_with_its_notes#the page writer's tests": {
   "body": "292f80bafa55d758",
   "claim": "the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "5c03cd6f1040fc39",
-  "core": "f05b61f7859c60ac",
+  "code": "7d02e558da012253",
+  "core": "44f1b2e1fca9fba7",
   "date": "2026-11-18",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/tests.rs::a_refused_render_leaves_the_page_as_it_was#the page writer's tests": {
   "body": "5b4c4915bb259243",
   "claim": "the page writer's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "628bf1bf0dae3905",
-  "core": "405f989ccf06a9e9",
+  "code": "d7f972451661610e",
+  "core": "9c39f8cb7abb81bb",
   "date": "2026-11-18",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/tests.rs::only_words_the_reader_sees_are_rendered#the page writer's tests": {
@@ -27623,14 +27631,14 @@
  "rust/mode_a/src/page/value.rs::items#plumbing": {
   "body": "6c0d044d68e462b3",
   "claim": "plumbing - NONE",
-  "code": "435ca5930db55266",
-  "core": "86ab809787567c71",
+  "code": "35d727824af02e12",
+  "core": "3a43c8160d8fc662",
   "date": "2026-11-18",
   "note": "iteration",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/page/value.rs::span#plumbing": {
@@ -28489,28 +28497,29 @@
  "rust/mode_a/src/parse/check_fixtures.rs::each_fixture_fires_the_checks_it_was_drawn_for#the checks' fixture sheets": {
   "body": "fcdd2625967e90ad",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "355847af3f4cec00",
-  "core": "e5333a85bb14e079",
+  "code": "50ceaa78588b4a20",
+  "core": "3b421c9effb90687",
   "date": "2026-11-19",
   "note": "assertions only",
   "pages": {},
   "reads": "fc22fc814da2b8b8",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/parse/check_fixtures.rs::every_sheet_is_reported_and_every_check_runs_on_it#the checks' fixture sheets": {
   "body": "fe207fc966912ba8",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "199c16c865a72b34",
-  "core": "195cdb2fad3034f4",
+  "code": "a442c36b85446ff2",
+  "core": "0059812be2119b91",
   "date": "2026-11-22",
   "note": "passes the sheet stem into Context; test plumbing",
   "pages": {},
   "reads": "0fa51f991676c2cd",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/parse/check_fixtures.rs::fixtures#the checks' fixture sheets": {
@@ -29790,14 +29799,14 @@
  "rust/mode_a/src/place.rs::population_int#card plumbing": {
   "body": "12e2ae7d6d522bed",
   "claim": "card plumbing - NONE: wording, joining and assembly; what the card states is read from the map, the notes and the record, each rule claimed beside its unit",
-  "code": "2a17a3753a87d519",
-  "core": "f7834c64bdf262f9",
+  "code": "807480719163c969",
+  "core": "e9d669f2b527fe29",
   "date": "2026-11-18",
   "note": "int coercion",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/place.rs::retirement_fact#card plumbing": {
@@ -30196,13 +30205,14 @@
  "rust/mode_a/src/pool_sweep.rs::the_pages_and_the_country_shrine_are_drawn_end_to_end#the Mode A pool sweep": {
   "body": "7828db24ccad4b40",
   "claim": "the Mode A pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building",
-  "code": "b270d06e9dcc4065",
-  "core": "f01689fc33ae571a",
+  "code": "a38f18d6acb0ef96",
+  "core": "1ac309d196ca0b3a",
   "date": "2026-11-26",
   "note": "plumbing: it gives the pool's in-process sheet texts to the page writer and puts the shrine through the hand-sheet path; the counts it checks (at least 6 sheets, 2 generated, more than 200 cases) are figures about the test, not about any place",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/pool_sweep.rs::the_pool_notes_type_what_their_sheets_draw_and_their_census_blocks_are_fresh#the Mode A pool sweep": {
@@ -30220,14 +30230,14 @@
  "rust/mode_a/src/pool_sweep.rs::the_round_trips_corridor_is_drawn_as_one_passage#the Mode A pool sweep": {
   "body": "8cc84dfe72babf96",
   "claim": "the Mode A pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building",
-  "code": "6eb9e937c8187d0d",
-  "core": "1ba5c82fa39f1089",
+  "code": "cf0958158ac8a0e7",
+  "core": "7b4c889c461c3f76",
   "date": "2026-11-19",
   "note": "checks the drawn output (stroke, dash, one label), drawing nothing itself",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/pool_sweep.rs::the_sweep_covers_every_declared_tier_that_has_a_folder#the Mode A pool sweep": {
@@ -30270,13 +30280,14 @@
  "rust/mode_a/src/programs.rs::BLOCK#the programs page's tables": {
   "body": "718dae04d6365541",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "6ecfb5a9882cc3f3",
-  "core": "adaff4e36fcd5e04",
+  "code": "9c3228bea926dfef",
+  "core": "771dd03a10339240",
   "date": "2026-12-08",
   "note": "a regex for the page's blocks",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::HELP#the programs page's tables": {
@@ -30366,14 +30377,15 @@
  "rust/mode_a/src/programs.rs::blocks#the programs page's tables": {
   "body": "35f5df3408be1c2b",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "8518be9242582778",
-  "core": "fef22525d813890d",
+  "code": "53cd68089be03306",
+  "core": "01fea717c8d1fb1e",
   "date": "2026-11-21",
   "note": "plumbing: it maps each `types.json:<id>` marker pair in the page text to the byte span of its contents and decides nothing physical; the import path the change moved does not alter it",
   "pages": {},
-  "reads": "4feb1644c2dc9374",
+  "reads": "c36aef973b5a5794",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::long#the programs page's tables": {
@@ -30656,14 +30668,14 @@
  "rust/mode_a/src/py.rs::fmt_g#the ported Python's failures and arithmetic": {
   "body": "ee15b1f4d98e8d2d",
   "claim": "the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building",
-  "code": "2949ba7000fa4ab9",
-  "core": "a5921597a6f1fda7",
+  "code": "36000ce934783ee1",
+  "core": "95fec8fdeb8c3177",
   "date": "2026-11-17",
   "note": "formatting",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/py.rs::frexp_exp#the ported Python's failures and arithmetic": {
@@ -30801,14 +30813,14 @@
  "rust/mode_a/src/py.rs::os_error#the ported Python's failures and arithmetic": {
   "body": "03c35838fd9d6f22",
   "claim": "the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building",
-  "code": "7feaabd1b09bbbc1",
-  "core": "42aad5c7385cee82",
+  "code": "0217acee16895a64",
+  "core": "7a3d3939c3097d5e",
   "date": "2026-11-17",
   "note": "error",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/py.rs::pow2#the ported Python's failures and arithmetic": {
@@ -30893,6 +30905,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "triaged": "2026-11-21",
   "verdict": "IN-STEP"
  },
@@ -31135,27 +31148,27 @@
  "rust/mode_a/src/raster.rs::Host.resvg_png#low-zoom picture": {
   "body": "5626bc76119686f0",
   "claim": "low-zoom picture - CONVENTION: one image of the whole picture below a screen scale, at `RASTER_R` px per map px",
-  "code": "7784bf7a58b3bd2b",
-  "core": "bd42591de41036f2",
+  "code": "ed10e2dc04d36f64",
+  "core": "63e66c7bcf0f97dd",
   "date": "2026-11-18",
   "note": "nothing physical",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::Host.resvg_png#raster plumbing": {
   "body": "5626bc76119686f0",
   "claim": "raster plumbing - NONE: tiling, the off-map drop, the id map's documents and encoding, each picture setting a CONVENTION claimed beside it",
-  "code": "0d6dafbfb56fc679",
-  "core": "bd42591de41036f2",
+  "code": "cd2b43e4b18d206a",
+  "core": "63e66c7bcf0f97dd",
   "date": "2026-11-18",
   "note": "render call and log, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::Host.var#low-zoom picture": {
@@ -32000,29 +32013,29 @@
  "rust/mode_a/src/raster.rs::tile_count#low-zoom picture": {
   "body": "c1a2f64e5885d30c",
   "claim": "low-zoom picture - CONVENTION: one image of the whole picture below a screen scale, at `RASTER_R` px per map px",
-  "code": "c10b8faddcb8ba62",
-  "core": "e044a53e6a37e5d6",
+  "code": "239790b87ad468b6",
+  "core": "681aacd2ae2ae3bc",
   "date": "2026-11-18",
   "note": "nothing physical",
   "pages": {},
   "reads": "02d0ae119f39b0fd",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::tile_count#raster plumbing": {
   "body": "c1a2f64e5885d30c",
   "claim": "raster plumbing - NONE: tiling, the off-map drop, the id map's documents and encoding, each picture setting a CONVENTION claimed beside it",
-  "code": "a8060eaa6c1d8cd5",
-  "core": "e044a53e6a37e5d6",
+  "code": "fe2149234d71a911",
+  "core": "681aacd2ae2ae3bc",
   "date": "2026-11-18",
   "note": "tile count from TILE_MPX, plumbing",
   "pages": {},
   "reads": "02d0ae119f39b0fd",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/raster.rs::unpaint#nothing outside a class answers": {
@@ -33038,14 +33051,14 @@
  "rust/mode_a/src/sheet/hand.rs::py_list#the hand sheet driver": {
   "body": "c3b1e17caf001b2f",
   "claim": "the hand sheet driver - NONE: the generator's four steps in its order, each deciding where it is claimed",
-  "code": "d294de5e6e124278",
-  "core": "cc8004f6dc211149",
+  "code": "ff7d694257b6f5f1",
+  "core": "f33826f75dbb107b",
   "date": "2026-11-18",
   "note": "formatting",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/hand.rs::reply#the hand sheet driver": {
@@ -33103,27 +33116,27 @@
  "rust/mode_a/src/sheet/hand/tests.rs::a_census_that_fails_and_each_refusal_end_the_run#the hand sheet driver's tests": {
   "body": "4ed46a58ed1e949f",
   "claim": "the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "5090ab08a3cae4f2",
-  "core": "2884cc8c5c0fd6b4",
+  "code": "f0d21f00835862e4",
+  "core": "262e69a285fcfe53",
   "date": "2026-11-18",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/hand/tests.rs::a_sheet_is_placed_rendered_and_paged_and_its_reads_listed#the hand sheet driver's tests": {
   "body": "3c30edf8a82314f4",
   "claim": "the hand sheet driver's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "76728cab9dbd1986",
-  "core": "04bed1324e0915e8",
+  "code": "3d056555045a1e5d",
+  "core": "77403c76f9339b48",
   "date": "2026-11-18",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/hand/tests.rs::the_arguments_are_one_sheet_and_where_its_placed_text_and_its_outputs_go#the hand sheet driver's tests": {
@@ -33274,15 +33287,15 @@
  "rust/mode_a/src/sheet/page.rs::walk#the sheet's pieces": {
   "body": "78b856cf673c2fcf",
   "claim": "the sheet's pieces - NONE: the sheet's own bytes regrouped by their tags, deciding nothing about a building",
-  "code": "9fe8218174d57811",
-  "core": "6e82b94fa935583e",
+  "code": "4dc55dd5d67d5ea0",
+  "core": "1507a4a2af5d90db",
   "date": "2026-11-18",
   "note": "tree walk",
   "pages": {},
   "reads": "05956f2707e5cf12",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/page.rs::within#the sheet's pieces": {
@@ -33401,14 +33414,14 @@
  "rust/mode_a/src/sheet/page/tests.rs::a_sheet_s_page_is_written_beside_it_and_its_census_returned#the sheet page's tests": {
   "body": "c9c3ee5d3355141f",
   "claim": "the sheet page's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "58d94ea3c7c4cec4",
-  "core": "40988dca05584b7c",
+  "code": "6bfc9beb4b383e57",
+  "core": "48339193a83c7263",
   "date": "2026-11-18",
   "note": "fixture and assertions",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sheet/tests.rs::a_sheet_that_does_not_balance_is_refused#the sheet reader's tests": {
@@ -34073,14 +34086,14 @@
  "rust/mode_a/src/size_table/cli/tests.rs::the_command_prints_writes_and_refuses_as_the_script_did#its tests": {
   "body": "bee45dc1a560afe3",
   "claim": "its tests - NONE: tests, deciding nothing about a building",
-  "code": "e3e97e3bf57de262",
-  "core": "65a178662503a174",
+  "code": "62b89c656b333b8f",
+  "core": "5edec869c7fcf637",
   "date": "2026-11-17",
   "note": "test",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/size_table/cli/tests.rs::words#its tests": {
@@ -34282,13 +34295,14 @@
  "rust/mode_a/src/sweep/tests.rs::a_generated_exception_is_composed_and_a_hand_sheet_read#the one-sheet sweep's tests": {
   "body": "7de97642986959c2",
   "claim": "the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "3485565a54f6a72a",
-  "core": "d797a7a72e96d788",
+  "code": "e802b1720beed7af",
+  "core": "2a549235651b7b5f",
   "date": "2026-11-22",
   "note": "plumbing, output formatting, fixtures or assertions; decides nothing about a place",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sweep/tests.rs::a_pool_sheet_named_passes_its_tiers_checks#the one-sheet sweep's tests": {
@@ -34306,13 +34320,14 @@
  "rust/mode_a/src/sweep/tests.rs::a_sheet_that_cannot_be_read_or_parsed_is_an_error#the one-sheet sweep's tests": {
   "body": "42b48287daecc030",
   "claim": "the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "9770af48a0de173f",
-  "core": "7001f31f7b9e832d",
+  "code": "0c05f6c6753bdd9e",
+  "core": "de8530fa89e652a5",
   "date": "2026-11-22",
   "note": "plumbing, output formatting, fixtures or assertions; decides nothing about a place",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/sweep/tests.rs::args#the one-sheet sweep's tests": {
@@ -35188,13 +35203,14 @@
  "rust/mode_a/src/types.rs::compiled#the building types' reader": {
   "body": "e6d42ac7cf3a6dce",
   "claim": "the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`",
-  "code": "94a56754c188cad1",
-  "core": "895296506fe76c57",
+  "code": "2902e64632e151aa",
+  "core": "04b0b43b2236eb86",
   "date": "2026-12-08",
   "note": "validates a regex pattern",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::hand_drawn_tiers#the building types' reader": {
@@ -35441,14 +35457,14 @@
  "rust/mode_a/src/types/tests.rs::kinds_tree#the building types' tests": {
   "body": "484325a212014b69",
   "claim": "the building types' tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "13eccfcd53e972dc",
-  "core": "d2a84ed619f6f65c",
+  "code": "b4801cc1afe76c7b",
+  "core": "08359feae1195fcb",
   "date": "2026-11-17",
   "note": "scratch fixture",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-21",
+  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types/tests.rs::real#the building types' tests": {
