@@ -25,6 +25,7 @@ fn words(found: &[((usize, usize), String)]) -> Vec<String> {
     found.iter().map(|(_, w)| w.clone()).collect()
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
 fn the_boxes_are_read_from_both_task_files() {
     let (_dir, b) = fixture();
@@ -36,6 +37,7 @@ fn the_boxes_are_read_from_both_task_files() {
     assert!(none.filed.is_empty());
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn a_formed_deferral_none_and_a_fixed_item_pass() {
     let (_dir, b) = fixture();
@@ -60,6 +62,7 @@ fn a_formed_deferral_none_and_a_fixed_item_pass() {
     assert!(unformed("no found-and-left here\n", &b).is_empty());
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
 fn a_deferral_missing_its_reason_id_or_order_is_refused_naming_what_it_lacks() {
     let (_dir, b) = fixture();
@@ -107,6 +110,7 @@ fn a_deferral_missing_its_reason_id_or_order_is_refused_naming_what_it_lacks() {
     }
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
 fn a_bare_not_fixed_here_is_neither_a_fix_nor_a_reason() {
     let (_dir, b) = fixture();
@@ -114,6 +118,7 @@ fn a_bare_not_fixed_here_is_neither_a_fix_nor_a_reason() {
     assert!(words(&unformed(&s, &b))[0].contains("no reason"));
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
 fn each_item_of_a_list_is_judged_alone_and_placed_by_its_offset() {
     let (_dir, b) = fixture();
@@ -133,6 +138,7 @@ fn each_item_of_a_list_is_judged_alone_and_placed_by_its_offset() {
     assert!(text.contains("no reason, no order"), "{text}");
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn a_deferral_to_a_task_no_longer_open_is_refused_at_the_decision_alone() {
     let (_dir, b) = fixture();
@@ -150,6 +156,7 @@ fn a_deferral_to_a_task_no_longer_open_is_refused_at_the_decision_alone() {
     }
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
 fn the_real_t14_block_passes_and_t16s_is_refused() {
     let (_dir, b) = fixture();
@@ -162,6 +169,7 @@ fn the_real_t14_block_passes_and_t16s_is_refused() {
     assert_eq!(unformed(&t16, &b).len(), 1);
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.class_fix_shown.
 #[test]
 fn a_class_fix_carries_its_labeled_line() {
     for (text, refused) in [
@@ -199,6 +207,7 @@ fn a_class_fix_carries_its_labeled_line() {
 // A feature past its cap files its follow-ups in a successor (489 T22): `Filed as 489 T16` names that feature's box, read from its
 // own directory beside this one; its own number written out is its own box; a moved task's old id reads through the task map
 // (spec FR-005), and a closed feature's tasks are read no more (FR-008).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
     let root = scratch("deferral-successor");

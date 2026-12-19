@@ -18,6 +18,7 @@ pub(super) type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 const RULE: &str = "defer-form-ok";
 
 // `DEFER_FORM_OK`'s reason when one is given, or the refusal of a value with no reason (two words and eight characters).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
 pub(super) fn taken(env: Env<'_>, verb: &str) -> Result<Option<String>, String> {
     let Some(why) = env("DEFER_FORM_OK").filter(|w| !w.trim().is_empty()) else {
         return Ok(None);
@@ -31,6 +32,7 @@ pub(super) fn taken(env: Env<'_>, verb: &str) -> Result<Option<String>, String> 
 }
 
 // The escape recorded in the guard log, naming the feature and `what` (a task, or `plan-delta`), and in the bypass records (`l7r_records::records`).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
 pub(super) fn record(root: &Path, dir: &Path, what: &str, why: &str) {
     record_as(root, dir, what, why, RULE);
 }
@@ -46,6 +48,7 @@ pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &s
 
 // The tasks of `dir`'s feature decided under the escape, from the guard log: each entry of the plan gate's rule whose detail names
 // the feature. A file is parsed only when its text holds the rule.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
 pub(super) fn decided_under(dir: &Path) -> BTreeSet<String> {
     let lead = format!("{} ", dir.file_name().unwrap_or_default().to_string_lossy());
     let mut out = BTreeSet::new();

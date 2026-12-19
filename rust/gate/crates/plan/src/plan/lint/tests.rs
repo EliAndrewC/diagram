@@ -35,6 +35,7 @@ fn approach(task: &str, item6: &str) -> String {
     format!("### {task} Approach (checklist part A)\n\n1. **The goal, in the world.** n/a\n2. **The constraints.** D1; FR-001.\n6. **The exits.** {item6}\n7. **The search smell.** None.\n")
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.gm_words_held.
 #[test]
 fn a_section_quoting_the_gm_with_words_not_in_the_request_is_refused() {
     let request = "> Please make sure to implement any obvious performance / tooling / process improvements along the way.\n";
@@ -55,6 +56,7 @@ fn a_section_quoting_the_gm_with_words_not_in_the_request_is_refused() {
     );
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn an_item_4_figure_whose_sentence_carries_no_measurement_is_refused() {
     let head = "### T05 Approach (checklist part A)\n\n";
@@ -87,6 +89,7 @@ fn an_item_4_figure_whose_sentence_carries_no_measurement_is_refused() {
     assert_eq!(first(unlabeled_figure("no item four\n")), "");
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_figure_with_a_unit_anywhere_needs_a_label() {
     assert!(first(unlabeled_unit_figure(
@@ -117,6 +120,7 @@ fn a_figure_with_a_unit_anywhere_needs_a_label() {
     assert!(first(unlabeled_unit_figure("- one item.\n- the cap is 10 GB.\n")).contains("10 GB"));
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed.
 #[test]
 fn an_approach_block_without_the_red_exit_is_refused() {
     assert_eq!(missing_red_exit(&approach("T01", RED)), "");
@@ -132,6 +136,7 @@ fn an_approach_block_without_the_red_exit_is_refused() {
     assert_eq!(missing_red_exit(&approach("T01", "Green: landed. Red: rebuilt again, or raised with the GM's words (`make budget-change`).")), "");
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.
 #[test]
 fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     let dir = scratch("approach-owed");
@@ -163,6 +168,7 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
 // 477 T310: past review-tier `builder` `make task-add` files a task with no plan section (484 T56), so the open tasks filed before the
 // trial's switch (477 T290) have none, and every builder's `make plan-delta` was refused for 20 of them (2026-12-09, T308's builder). A
 // task with a section of its own still owes its block; one with none owes it when its section is written, at its own `make decide`.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.
 #[test]
 fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
     let dir = scratch("approach-owed-sectionless");
@@ -180,6 +186,7 @@ fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
     assert_eq!(plan_refusal(&dir, &plan, &[], &never), "");
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.
 #[test]
 fn a_bundle_approach_block_covers_every_task_its_heading_lists() {
     let dir = scratch("approach-owed-bundle");
@@ -197,6 +204,7 @@ fn a_bundle_approach_block_covers_every_task_its_heading_lists() {
     );
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.before_review.
 #[test]
 fn plan_delta_writes_no_bundle_while_a_block_refuses() {
     let root = scratch("plan-delta-lint");
@@ -211,6 +219,7 @@ fn plan_delta_writes_no_bundle_while_a_block_refuses() {
     assert!(got.stderr.contains("no bundle written") && got.stderr.contains("48 s"));
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn each_refusal_is_named_in_its_own_words() {
     let dir = scratch("refusals");
@@ -233,6 +242,7 @@ fn each_refusal_is_named_in_its_own_words() {
     );
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.gm_words_held.
 #[test]
 fn a_quote_read_across_a_sentence_end_stops_there() {
     let request = "one two three\n";
@@ -261,6 +271,7 @@ fn a_quote_read_across_a_sentence_end_stops_there() {
     );
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed.
 #[test]
 fn an_approach_block_ends_at_the_next_heading() {
     let text = format!(
@@ -270,6 +281,7 @@ fn an_approach_block_ends_at_the_next_heading() {
     assert_eq!(missing_red_exit(&text), "T01");
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_count_needs_a_label_in_its_sentence() {
     let t145 = "- **Approach**: five ported whole; `sources.py` and `attempts.py` cut to thin forwarders (183, 98 and 57 lines) that the importers call.\n";
@@ -298,6 +310,7 @@ fn a_count_needs_a_label_in_its_sentence() {
     }
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.differential_cited.
 #[test]
 fn a_differential_count_cites_the_runners_verify_report() {
     // feature 449 T161: the count a plan reports is the one `make diff-run ... VERIFY=1` wrote
@@ -348,6 +361,7 @@ fn a_differential_count_cites_the_runners_verify_report() {
 // steps, about one a character on an unanchored search, and the `.flatten()` over the error it repeats without advancing here would
 // spin `make plan-delta` without end once a plan.md and plan-done.md together pass 1,000,000 bytes, as 449's did (its twin in
 // `bundle.rs` spun `make decide`). The scan reads to the end, bounded here so that the test cannot spin.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.
 #[test]
 fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     let dir = scratch("approach-past-limit");
@@ -389,6 +403,7 @@ fn the_label_search_is_linear_in_its_sentence() {
 }
 
 // Feature 451 T25: each rule reports every finding of the section, each by its line, where it stopped at its first.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn every_finding_of_a_rule_is_reported_by_its_line() {
     let section =
@@ -409,6 +424,7 @@ fn every_finding_of_a_rule_is_reported_by_its_line() {
 }
 
 // The units that surprised authors are stated in the refusal (feature 451 T25), and their verdicts are as they were.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn each_refusal_states_its_unit_and_where_the_label_sits() {
     let none = Path::new("/no/such");
@@ -457,6 +473,7 @@ fn each_refusal_states_its_unit_and_where_the_label_sits() {
 }
 
 // A label rule's finding is dropped only where an earlier one found the very same span; a clause inside a longer finding stays.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn a_finding_is_merged_only_where_one_label_clears_both() {
     let none = Path::new("/no/such");
@@ -482,6 +499,7 @@ fn a_finding_is_merged_only_where_one_label_clears_both() {
 
 // A finding is placed by its plan.md line in a section that is one slice of the plan and in one joined from several (feature 451
 // T25), and a fenced block before it moves no line.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn a_finding_is_placed_by_its_plan_line() {
     let dir = scratch("t25-lines");
@@ -527,6 +545,7 @@ fn a_finding_is_placed_by_its_plan_line() {
 
 // The item-4 rule reads every item 4 of the section, not only the first (feature 451 T25, the coordinator's fold of T27: a
 // re-answered Approach block's unlabeled figure reached the plan review unrefused).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_second_approach_blocks_item_4_is_read_too() {
     let first = "### T05 Approach (checklist part A)\n\n4. **World.** Yes - measured 2026-11-20 (the log): 7 of them.\n";
@@ -550,6 +569,7 @@ fn a_second_approach_blocks_item_4_is_read_too() {
 
 // A block's deferral findings are dropped where its task is excused, and only there (feature 451 T17, D15); the rule's words and the
 // class fix's are in the report.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.escape_kept.
 #[test]
 fn a_blocks_deferral_is_excused_by_its_task() {
     let dir = scratch("t17-excused");
@@ -581,6 +601,7 @@ fn a_blocks_deferral_is_excused_by_its_task() {
 
 // A multiple is a figure with a unit, in a heading as in the Approach (feature 449 T203): T202's heading carried "704x its SOUND
 // derived budget" and passed, the heading read and the multiple no figure to any rule.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_multiple_needs_a_label_in_a_heading_as_in_the_approach() {
     let none = Path::new("/no/such");
@@ -609,6 +630,7 @@ fn a_multiple_needs_a_label_in_a_heading_as_in_the_approach() {
 }
 
 // A count spelled as a word is a figure (feature 449 T203): T209's "moved five captions a few pixels" passed unlabeled.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_count_spelled_as_a_word_needs_a_label() {
     let t209 = "- **Approach**: a way's caption now stands the usual gap off its stroke too, which moved five captions a few pixels.\n";
@@ -633,6 +655,7 @@ fn a_count_spelled_as_a_word_needs_a_label() {
 
 // The GM's words in a split request's part count as request.md's (477 T294): the section's quote and the task line's quote are
 // found there, and words in neither file still refused.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.gm_words_held and PLAN_LINTED_BEFORE_REVIEW.task_line_held.
 #[test]
 fn the_gms_words_in_a_split_requests_part_are_the_requests() {
     use l7r_records::features::archive::request::{END, MARK};
@@ -663,6 +686,7 @@ fn the_gms_words_in_a_split_requests_part_are_the_requests() {
 
 // The GM's words on a task's own line of tasks.md are in request.md before a review is asked (feature 451 T308): the T285 form, a
 // single-quoted span after "the GM", an apostrophe inside it, and each way a span is not his or is too short to be a request.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.task_line_held.
 #[test]
 fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     let dir = scratch("t308-task-line");
@@ -731,6 +755,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
 
 // A count with a thousands suffix and a rounded figure with a unit are figures (feature 451 T308): the two sentences that passed the
 // lint and each drew a NOT-REVIEWABLE plan review, T235's and T259's.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_suffixed_count_and_a_rounded_unit_figure_need_a_label() {
     let t235 = "12. **Before any fix.** The finding: the hook refused turns that asked the GM nothing, about 70k tokens and a turn each.\n";
@@ -759,6 +784,7 @@ fn a_suffixed_count_and_a_rounded_unit_figure_need_a_label() {
 
 // FR-013's measurement clause (feature 451 T410): a "Performance work?" line that answers no and names a measurement is refused at
 // `make decide`, with the sentence to write; the template's own prompt, a yes and a no that names none pass.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf.
 #[test]
 fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
     let dir = scratch("t410-perf-line");
@@ -841,6 +867,7 @@ fn rolled_over(dir: &Path, body: &str) -> String {
 
 // 477 T331: a finding in a rolled-over plan is placed by its own file and line - a part's `plan/<part>.md:<line>`, and plan.md's
 // own line after the parts' list - never the line it has in the whole plan read with its parts inlined.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
     let dir = scratch("t331-rolled-over");
@@ -866,6 +893,7 @@ fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
 }
 
 // 477 T331: `make decide`'s refusal places a finding of a section in a part by the part's file and line.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn decide_places_a_finding_in_a_part_by_the_part_s_line() {
     let root = scratch("t331-decide-part");

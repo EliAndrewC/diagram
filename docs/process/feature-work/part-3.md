@@ -42,6 +42,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
 - Decide first, then check (feature 375): a task's decisions carry a verdict before its checks run - the plan-stage review,
   or `make decide F= T=` on a plan section naming the task (`make task-start` names the task). A tripwire is not the session's
   to judge: its refusal names `make arbiter-bundle`, and an advisor asked about a loop is handed that MANIFEST too.
+<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
 - **A task built inside another task's section** (feature 451 T307 part 2; T393 in T391, T398 in T394, T366 in T359, T395 and half
   of T297 in T313, T410 in T308 had no way out: their stubs refused the tick, their carried code the withdrawal). The host's
   section says so on a line of its own, `Built here: T<n> - <what>`, which `make decide` holds to an OPEN box whose plan section

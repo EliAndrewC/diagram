@@ -56,6 +56,7 @@ the run with its `.git` copy, so n workers hold 2n of them on disk at once.
   `sources`; a case that declares none is keyed on the whole new fingerprint.
 - A declared path that does not exist refuses the run (its hash would never move). A failed setup or a timeout keeps nothing.
 - Both keys carry the runner's result format (`"v"` in `keys.rs`): a runner change that changes what a kept result holds raises it.
+<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.differential_cited -->
 - A declaration can be too narrow, so the figures a plan reports come from `VERIFY=1`, whose report path carries `diff-run-verify`.
 - Where `world.checkout.sparse` is declared, both keys also name the worlds the run builds - sparse or whole (feature 449 T169) - so no
   side kept from a sparse world stands in a `VERIFY=1` or `ALL=1` run, whose worlds are always whole, nor the reverse.

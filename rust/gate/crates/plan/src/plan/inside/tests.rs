@@ -131,6 +131,7 @@ fn a_built_inside_box_is_ticked_and_ends_with_the_tick_s_words() {
 
 // RED FIRST: `make decide` holds each `Built here:` line to an open box with an unfilled stub, or one already ticked built inside
 // the section's own task (a section decided again).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
 #[test]
 fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     let dir = scratch("built-here-decide");
@@ -188,6 +189,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
 // RED FIRST (483 T27): the section template's bold field form, `- **Built here**: T<n> - <what>`, as 483 T15's archived sections
 // wrote it (archive/plan-done/007-T15-T15.md line 9), names the task as the bare line does - its host found, `make decide`'s
 // finding spanning the line as written.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
 #[test]
 fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     let host = "### T15 (the host)\n\n- **Approach**: one change.\n- **Built here**: T17 - refs.json's derived lists out of `stale`'s comparison.\n**Built here**: T18 - unlisted\n";
@@ -275,6 +277,7 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
 // RED FIRST (477 T466): a `Built here:` naming a task mid-line, as 477 T424's section named T437 ("... asked only of a name with no
 // open box and no hand-in. Built here: T437 - the left count, filed by ..."), is read by no tick, so `make decide` flags it and names
 // the own-line form; the own-line forms and a mention in a code span are not flagged.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
 #[test]
 fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     let dir = scratch("built-here-mid-line");

@@ -202,7 +202,7 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
 // RED FIRST (483 T60): `make plan-delta` owes no Approach block of an open procedure task, its plan review replaced, though a
 // section heads it (a repair's own, 477 T342); untagged, the same task owes one as before. On 2026-12-13 483 T59's repair r488
 // section refused every builder's `make plan-delta` on feature 483 for its missing block.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held and PLAN_LINTED_BEFORE_REVIEW.block_owed.
 #[test]
 fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     let (_root, dir) = reviewed("- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");

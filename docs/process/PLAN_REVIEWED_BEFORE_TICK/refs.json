@@ -273,8 +273,10 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
-    "docs/process/PLAN_LINTED_BEFORE_REVIEW/decision.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/CLAUDE.md",
@@ -1135,10 +1137,6 @@
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
-    },
-    {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/decision.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {

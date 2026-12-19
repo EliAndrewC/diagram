@@ -6,10 +6,13 @@
 // Checklist item 6's red exit (feature 426, D6): the wording T48's and T50's plan reviews each blocked a round on. Generic, never one
 // feature's: the first form copied feature 417's D35 ("FR-008 green ... placed correctly ... (D11, D35)"), and feature 427's first plan
 // review blocked on that text in a profiling tool's section (2026-10-26).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 pub const RED_EXIT: &str = "Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.";
 
 // The section `make task-add` writes when no `SECTION=` is given (feature 426, D6): the alone-off table and checklist item 6's red exit
 // already in place, the two things the plan reviews kept asking for. `{T}` is the id.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.class_fix_shown`
 pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -50,6 +53,7 @@ const DECIDED: &str = "\n**Decided by a measurement?** <no - or what was decided
 // against FR-013 - work that measures where the time goes counts as performance work for the ordering. Kept so [`stubs`] still
 // knows a stub written before the change.
 const FASTER_WAS: &str = "the builders' loop faster), and for";
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf`
 const FASTER: &str = "the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for";
 
 // What `make task-add ... PERF=1` appends to a performance task's section (feature 435, D2; the GM 2026-10-27: the checklist helps "us
@@ -180,7 +184,7 @@ mod tests {
         assert!(plain.contains("**Decided by a measurement?**") && !before.contains("Decided by"));
         assert!(perf.contains("7. **What was decided") && !before_perf.contains("7. **What"));
         assert_eq!(before.replace(super::FASTER, super::FASTER_WAS), was_plain);
-        // the prompt names FR-013's measurement clause (451 T410), and a stub written before it did is a stub still
+        // the prompt names FR-013's measurement clause (451 T410; PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf), and a stub written before it did is a stub still
         let prompt = "(a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task";
         assert!(plain.contains(prompt), "{plain}");
         let was = "the builders' loop faster), and for an engine-speed task";

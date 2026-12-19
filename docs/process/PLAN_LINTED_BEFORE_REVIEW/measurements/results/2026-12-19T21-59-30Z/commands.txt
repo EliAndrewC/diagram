@@ -1,0 +1,6 @@
+A=~/.claude/guard-log/archive    # 2026-11-19 to 2026-12-18, all 30 archives
+(for f in $A/*.tar.gz; do tar -xzOf "$f" | jq -c 'select(.guard=="plan-gate")'; done; find ~/.claude/guard-log -maxdepth 1 -name '*.json' -print0 | xargs -0 cat | jq -c 'select(.guard=="plan-gate")') > L    # 12,658 entries, not kept
+jq -r '[.event,.rule]|join("/")' L | sort | uniq -c
+jq -r 'select(.rule=="defer-form-ok")|.detail' L | sed 's/: /\t/' | cut -f1 | sort -u | wc -l
+jq -r 'select(.rule=="defer-form-ok")|.detail' L | grep -ciE "no (later |other )?(open |477 |one )*(open )?(485 )?task|waits on (it|none|either|no)|no order|before no|before none|no one other|last of|independent|orders before"
+git log main --format='%cI %s' | grep -E "^\S+ [0-9]{3} T[0-9]+:" | sed -n '1p;50p;500p'    # 2026-12-19T14:30:04-05:00, 2026-12-19T07:14:15-05:00, 2026-12-15T01:56:16-05:00

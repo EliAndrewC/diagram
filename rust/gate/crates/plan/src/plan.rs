@@ -9,8 +9,7 @@
 // `PLAN_REVIEWED_BEFORE_TICK.push_scope` (`status::scope::cited_scope`, `status::scope::push_scope`), `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 // (`status`), `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` (`record`) and `PLAN_REVIEWED_BEFORE_TICK.builder_tier` ([`tier_review_owed`]).
 //
-// `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate, feature 449 T131,
-// `ask:449-phase3-remainder`), where Python reached it through `scripts/plan_door.py`, deleted with them.
+// `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate, 449 T131).
 
 mod approach;
 mod bundle;
@@ -310,8 +309,8 @@ fn decide(
         .and_then(Path::parent)
         .unwrap_or(root)
         .to_owned();
-    // every finding of the lint and the approach gate's refusal in one report (feature 451 T25), where the first stopped the run;
-    // the deferral's form taken for a reason, recorded so `make plan-delta` takes it too (feature 451 T17, D15)
+    // every finding and the approach gate's refusal in one report (451 T25); the deferral's escape taken for a reason (451 T17, D15)
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
     let mut found = lint::decide_findings(&dir, &section, &members);
     let taken = match defer::taken(env, "decide") {
         Err(thin) => return fail(thin, 2),
@@ -337,7 +336,7 @@ fn decide(
     if !why.is_empty() {
         return fail(format!("decide: refused - {why}\n"), 2);
     }
-    // recorded once the section is decided, never on a refused run: plan-delta reads it as "decided under the escape" (D15)
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let Some(reason) = &taken {
         for t in &members {
             defer::record(&top, &dir, t, reason);
@@ -450,6 +449,7 @@ fn plan_delta(dir: &Path, out_root: &Path, claims: &Claims, env: defer::Env<'_>)
                     .get_or_init(|| defer::decided_under(dir))
                     .contains(task))
     };
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
     let why = lint::plan_refusal(dir, &text, &bodies, &excused);
     if !why.is_empty() {
         return fail(
@@ -457,7 +457,7 @@ fn plan_delta(dir: &Path, out_root: &Path, claims: &Claims, env: defer::Env<'_>)
             1,
         );
     }
-    // recorded only where it excused a finding of a run that writes its bundle
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let (Some(reason), true) = (&taken, used.get()) {
         defer::record(top, dir, "plan-delta", reason);
     }

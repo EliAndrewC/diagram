@@ -1,0 +1,5 @@
+what	count, 2026-11-19 to 2026-12-19	last 500 landed tasks	last 50 landed tasks
+escaped/defer-form-ok	160	40	0
+blocked/DEFER_FORM_OK-no-reason	1	0	0
+sections and feature-wide runs the escapes name	105	-	0
+escapes whose reason says no task waits on the follow-up or it has no order	98	-	0

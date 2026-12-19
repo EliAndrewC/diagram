@@ -215,8 +215,6 @@
 {"file":"rust/gate/crates/plan/src/plan/history.rs","name":"COUNTS","kind":"rust","init":"const { std::cell::Cell::new((0, 0)) }"}
 {"file":"rust/gate/crates/plan/src/plan/history.rs","name":"GIT_DIRS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/plan/src/plan/history/index.rs","name":"unique.NEXT","kind":"rust","init":"std::sync::atomic::AtomicU64::new(0)"}
-{"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"MIN_WORDS","kind":"rust","init":"4"}
-{"file":"rust/gate/crates/plan/src/plan/lint/task_line.rs","name":"REACH","kind":"rust","init":"80"}
 {"file":"rust/gate/crates/plan/src/plan/record.rs","name":"RANGE_MAX","kind":"rust","init":"100"}
 {"file":"rust/gate/crates/plan/src/plan/sections.rs","name":"PARSES","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/plan/src/plan/status.rs","name":"JUDGED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}

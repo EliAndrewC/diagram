@@ -1,7 +1,48 @@
 {
-  "label": "CONVENTION",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a plan review round spent on a finding the lint could have made, or DEFER_FORM_OK taken as routine, as make guard-log GUARD=plan-gate shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/plan/src/plan/lint.rs and lint/deferral.rs cite it: make decide and make plan-delta refuse a plan section's mechanical findings before its review"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its escapes and refusals are recorded by FR-013's route (481 plan D21)"}
+  "label": "RULED",
+  "summary": "A plan section reaches its review only once what a script can find in it has been mended",
+  "values": [
+    {
+      "name": "MIN_WORDS",
+      "value": 4,
+      "date": "2026-11-26",
+      "measurement": null,
+      "at": "rust/gate/crates/plan/src/plan/lint/task_line.rs:MIN_WORDS"
+    },
+    {
+      "name": "REACH",
+      "value": 80,
+      "date": "2026-11-26",
+      "measurement": null,
+      "at": "rust/gate/crates/plan/src/plan/lint/task_line.rs:REACH"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a plan review returned for a finding the lint could have made; or DEFER_FORM_OK (the guard log's plan-gate entries of rule defer-form-ok) above 10 of the last 50 landed tasks (20%, an upper bound, each escape taken as a task of its own, a GUESS; 0 measured 2026-12-19)"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/plan/src/plan/lint.rs, its lint/ modules, inside.rs and defer.rs: make decide and make plan-delta refuse a plan section's findings before its review is asked"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's plan-gate entries of rule defer-form-ok, live and archived, counted whole and over the last 50 landed tasks, and their reasons read by kind, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/plan/src/plan/inside/tests.rs", "why": "how a tick finds the host of a task built inside another and what its box then says; the tick's, no rule of this card"},
+    {"tests": "rust/gate/crates/plan/src/plan/lint/tests.rs", "why": "a speed bound: the label search linear in its sentence"},
+    {"tests": "rust/gate/crates/plan/src/plan/procedure/tests.rs", "why": "a procedure task held on its close-out record, PLAN_REVIEWED_BEFORE_TICK's; a test of the Approach block such a task owes cites block_owed"},
+    {"tests": "rust/gate/crates/plan/src/plan/template.rs", "why": "the section template's stub known byte for byte and removed; plumbing of make task-add and the tick"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's verdicts, tick and push, PLAN_REVIEWED_BEFORE_TICK's, and its verbs' plumbing; a test of the lint cites its rule"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/", "why": "what the plan gate owes and records, PLAN_REVIEWED_BEFORE_TICK's, and the reading and printing of plan sections; no rule of this card"},
+    {"tests": "rust/gate/crates/task/src/task_add/tests.rs", "why": "how make task-add files a box and its section; a test of the red exit's warning cites its rule"},
+    {"tests": "rust/gate/crates/task/src/task_add/tests/", "why": "how make task-add files a box and its section; no rule of this card"}
+  ]
 }

@@ -134,6 +134,7 @@ kind that changes source stops at the FIRST TIER's checks.
   found to file there is NOT filed: list it in the report's CANDIDATES as NOT filed and name it in FOR THE SESSION, which files
   it (477 T20); a put-back `git checkout -- specs/` over the changed `tasks.md` carries `DISCARD_OK="<reason>"`. WHY: on
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
+<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
   T<n> - <what was built>` on a line of its own in its own plan section, before its plan review, and leaves T<n>'s stub unfilled
   (451 T307); past it, it adds `ALSO=T<n>` to `make builder-done` (468 T161). Either way its hand-in ticks T<n> in the same commit
@@ -144,6 +145,7 @@ kind that changes source stops at the FIRST TIER's checks.
   its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
   call. WHY: lane-371's fix-up r434 split its crates to two forks, waited ~74 minutes and ended with nothing handed in.
 <!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->
+<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->
 - A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> TITLE="<title,
   its paths and figures>"` prints its id (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and

@@ -23,6 +23,7 @@ pub(super) use l7r_base::plan_text::built_here as named;
 // to its line's end, the task it names, the words from it to there). WHY (477 T466): 477 T424's section named T437 mid-line ("... no
 // hand-in. Built here: T437 - the left count, filed by ..."), its hand-in no `make builder-done ALSO=`, so T437's tick found no host
 // ([`built_inside`]) and was refused for its unfilled stub; `make decide` names the own-line form instead.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn mid_line(section: &str) -> Vec<((usize, usize), String, String)> {
     static AT: LazyLock<Regex> =
         LazyLock::new(|| re(r"(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - "));
@@ -193,6 +194,7 @@ fn carried_by(dir: &Path, task: &str) -> Option<String> {
 // stands where it names an OPEN box of tasks.md whose plan section is its unfilled stub or none ([`without_stub`]) - or, the section
 // decided again later, a box already ticked built inside one of `members` ([`built_inside_box`]). WHY judged here: the host's review
 // is the only one the absorbed task's work gets, so the line must name a task whose landing would remove nothing anybody decided.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn decide_findings(
     spec_dir: &Path,
     section: &str,

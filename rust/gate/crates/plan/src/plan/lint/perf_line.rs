@@ -15,6 +15,7 @@ pub(super) const WRITE: &str = "**Performance work?** yes - a `[perf]` task unde
 // Each line of `section` that opens with the prompt (after its indent and a list dash), answers no and holds the word `measurement` (or its plural; a path such as `docs/records/measurements/` is no word): its offset and its text. The
 // answer's first word decides it (`no`, whatever its case, and no longer word such as `none` or `not`), so the template's own
 // unfilled prompt (`<no - or yes ...`) is no answer and a `yes` that names a measurement passes.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf`
 pub(super) fn measured_no(section: &str) -> Vec<(usize, String)> {
     let mut at = 0;
     let mut out = Vec::new();

@@ -14,9 +14,11 @@ use super::{absent, folded, gm_quotes, GM};
 
 // The fewest words a quoted span holds to be read as the GM's own (a GUESS knob): a shorter span on a task line is a term in
 // quotes ('other', 'sounds good') far more often than a request.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`
 pub(super) const MIN_WORDS: usize = 4;
 // How far past "the GM", or past the quote before, a single quote may open, in characters (a GUESS knob): the task lines' form is
 // `(the GM, 2026-11-26: '...')`, and a second quote follows the first after a few words.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`
 pub(super) const REACH: usize = 80;
 
 // `task`'s box line of `tasks` (a plan review's bundle carries it too: `bundle/task_lines.rs`, 474 T16).
@@ -68,6 +70,7 @@ fn single_quoted(line: &str) -> Vec<String> {
 }
 
 // (the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not hold.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`
 pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String)> {
     let read = |name: &str| super::super::once::text(&spec_dir.join(name));
     // the whole request, its parts too where it is split (477 T294)

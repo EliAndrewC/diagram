@@ -1,0 +1,85 @@
+A plan review costs a dispatch, the author's rewrite and a fresh `make decide`. A review handed a section it cannot check, because a
+quotation is not where it can read it or a figure does not say how it was measured, sends it back having judged nothing. Those gaps
+are patterns in text, so they are looked for in the second before the dispatch, and the review's round is kept for what needs
+judgment.
+
+- **`before_review`: the refusal stands where the review would be asked.** A review is dispatched on the prompt `make decide` prints
+  or the bundle `make plan-delta` writes; with neither, there is nothing to dispatch. Only a section that is written is read: a task
+  that writes none, at a review tier past `builder` or under a procedure that replaces the plan review, has nothing to lint, while a
+  section whose filing checklist stands in place of the review is linted all the same. An archived section is never read, since
+  neither command reads `plan-done.md`. `make plan-delta` reads only the blocks a review is owed on. The tick and the push do not ask
+  these rules: what they hold is the verdict, `PLAN_REVIEWED_BEFORE_TICK`'s (`docs/process/PLAN_REVIEWED_BEFORE_TICK/`).
+- **`all_at_once`: an author told one finding a run pays a run for each.** Every rule reads to the section's end, and the Approach
+  gate's refusal (`TASK_APPROACH_ANSWERED`, `docs/process/TASK_APPROACH_ANSWERED/`) joins `make decide`'s report. Two figure findings
+  on the very same words are one, since one label clears both; a clause inside a longer finding keeps its own, since its own label is
+  owed. Where a rule's unit surprises its authors - a bullet list with no full stop is one sentence - the refusal says so, as that is
+  where it is met. A plan cut into parts is named by the part's file and line, where the text stands.
+- **`gm_words_held`: the review judges a section against the GM's words in `request.md`.** A quotation is the double-quoted text after
+  "the GM" in the same sentence, or before the paragraph's end; case and punctuation aside, its words must run in `request.md` or a
+  part of it, each piece of an elided one by itself. Text in a code span names words and quotes no one, and a mention of the GM
+  inside a quotation attributes nothing. Every length is checked. Instead: append his words to `request.md`, or correct the
+  quotation. It has no escape because either clears a wrong refusal.
+- **`task_line_held`: the review is not judging from `tasks.md`.** Words put on the task's box line and nowhere else are missing from
+  what it judges by. Single quotes count here, since that is how task lines quote him. A span under 4 words (`MIN_WORDS`, a GUESS) is
+  a term in quotes and passes, and a single quote more than 80 characters (`REACH`, a GUESS) past "the GM", or past the quote before
+  it, is not his. Words cited by reference ("the request of that day") are not seen: no script follows them. It is asked at the
+  decision alone because `make plan-delta` reads blocks, and two blocks of one task would report it twice. No escape: instead,
+  append the words to `request.md`, or correct the line, which cures a wrong refusal in one edit.
+- **`figures_labeled`: a figure with no method cannot be checked by its reviewer.** The label is `measured <YYYY-MM-DD> (<method>)`,
+  `observed <YYYY-MM-DD>, method: <how>` or a measurement's `m:<key>`; a size that was decided takes its research label, its page or
+  its knob. Item 4 of an Approach block, which says whether the constraints describe the world, is stricter: any number in it is a
+  figure, and only the `measured` and `m:` forms pass; why the `observed` form does not is unexplained. A performance checklist's item 4 is
+  not read, since that list prompts and holds nothing. Elsewhere a figure is a number
+  with a unit, a multiple (`704x`), or a count of a thing plans count by measuring, in numerals or in words; "one" is left out, since
+  it names more often than it counts. Not figures: dates, ids, a rule's limit ("at most 10 keys", "past 2x"), the plan's own parts
+  ("two tasks"), each naming or limiting and measuring nothing. A unit figure's label must stand in its clause, cut at `;` too, a
+  count's anywhere in its sentence, because the finer cut refused counts that reviews had passed. "Three of the six" is not read as a
+  count, nor a bare number with neither unit nor counted noun outside item 4. It has no escape because an unlabeled figure would come
+  back from the review anyway. Instead: write the label, measuring again where none was taken.
+- **`differential_cited`: the incremental rerun can be too narrow.** `make diff-run` reruns only the cases whose declared sources
+  moved, and a declaration can miss one, so the count a plan reports comes from a run with `VERIFY=1`, which reruns every case's new
+  side and whose report carries `diff-run-verify` in its name. Read only in a sentence that speaks of a differential or of the same
+  outputs, since other cases are counts like any other. No escape: instead, run it with `VERIFY=1` and cite the report it writes.
+- **`red_exit_routed`: an author who cannot finish must not be the judge of that.** Item 6 says where a red result goes: recorded, the
+  task set down, and a claim that it cannot be done put to the round arbiter. Reviews had blocked rounds on its absence, so
+  `make task-add` writes it into each section. `make budget-change` passes too, since a work phase over its budget is rebuilt or its
+  budget raised, never set down. Only the command's name is looked for, in each `### T<n> Approach` block. No escape: instead, paste
+  the sentence the refusal prints.
+- **`deferral_formed`: fixing is the default, and a deferral shows it was a choice.** An item of `**Found and left?**` passes when the
+  answer is `none`, or when it says `fixed here` or `not a defect`. Any other item defers, and gives its reason after
+  `Not fixed here:`, `Filed as T<n>` and `lands before T<m>`, the two ids different and each a box of `tasks.md` or `tasks-done.md`.
+  An item naming such an id is judged as a deferral whatever else it says. A task of another feature is written with its feature's
+  number before it and read from that feature's boxes, since a feature past its task cap files its follow-ups in its successor; a task
+  that was moved is read where it went, and a closed feature's tasks are not read. Instead: fix it in the task, or
+  `make task-add` and write the form. The form has no words for a follow-up no task waits on, which is most of what the escape is
+  taken for: filed (history.md).
+- **`deferral_open`: deferring to a finished task defers nothing.** It is asked once, as the section is decided. Asked again at
+  `make plan-delta`, it would refuse a settled section because the task it named had since landed. Instead: file an open task and
+  order it before one. A builder's stop asks it again, and honors no escape: `BUILDER_STOPS_READY_TO_LAND`
+  (`docs/process/BUILDER_STOPS_READY_TO_LAND/`).
+- **`class_fix_shown`: one instance left behind costs a second fix.** Read in each found-and-left item and in item 12 of an Approach
+  block, where a class is named by "every", "all the" or "each of the" before the words a defect's reach is told in: writers, readers,
+  forms, files, callers, instances, copies, sites, guards. "Every crate" and "every test" say what a run covers, not how far a
+  defect goes, and pass. Instead: add `observed <YYYY-MM-DD>, method: <how every instance was found>`.
+- **`measurement_is_perf`: the order of work counts measuring where time goes as performance work.** A section answering no of a
+  measurement was sent back by its review, so the no is refused and the sentence to write is printed. It reads the answer's first
+  word and the word "measurement" on that line, no more. No escape: a task that measures nothing about time says no without that
+  word. Asked at the decision alone; why not at `make plan-delta` is unexplained.
+- **`built_here_stands`: the host's review is the only one the absorbed task's work gets.** So `Built here: T<n> - <what>` must name an
+  open task whose plan section is unfilled or absent, or, the section decided again, one already ticked as built in it; a filled
+  section holds decisions its landing would remove unread. The line stands on its own, bare, as a list item or as a bold field:
+  mid-line or indented no tick reads it, and the absorbed task's tick is refused at a later landing. A mention goes in a code span.
+  Asked at the decision alone, `make plan-delta` reading sections already decided. No escape: instead, name an open task, empty its
+  section back to the template, or put the line on its own.
+- **`block_owed`: the Approach is what the review reads a task's choices from.** Only a plan that opted into the Approach checklist, by
+  naming it or by holding one block, is asked: one written before the checklist owes none. A task with no section of its own is not
+  asked, since its block is written with its section, where `make decide` asks for it: a builder's review was otherwise refused for
+  tasks it had no part in. A bundle's block covers every task its heading lists, and a task whose procedure replaces the plan review
+  writes none. No escape: instead, write the block in `make task-add`'s form.
+- **`escape_kept`: a deferral can be right and still not fit its form.** A brief may bar its builder from filing, or nothing may wait
+  on the follow-up; each rule without an escape says above what clears it instead. The reason's floor, two words and eight
+  characters, is `GUARD_ESCAPE_STATES_REASON`'s (`docs/process/GUARD_ESCAPE_STATES_REASON/`). It is written to the guard log
+  (guard `plan-gate`, rule `defer-form-ok`) and the bypass records only by a run that passes, since a refused section was not
+  decided under it, and by `make plan-delta` only where it excused a finding. The section keeps it when its block later changes, as its
+  decision stands; `make plan-delta` takes the escape itself for a section never decided. What was decided under it is read from the
+  log's live day alone, so it is lost once the day is archived: a fault, filed (history.md).

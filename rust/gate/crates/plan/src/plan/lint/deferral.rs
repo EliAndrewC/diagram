@@ -132,6 +132,7 @@ impl Boxes {
     // feature directory beside this one whose name opens with its number. Not filed: why. A feature closed by its Status line
     // (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more (spec FR-008):
     // an id there the map moves nowhere is refused.
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
         const NOWHERE: &str = "is filed in no tasks.md or tasks-done.md";
         let Some((number, bare)) = id.split_once(' ') else {
@@ -266,6 +267,7 @@ fn deferrals<'s>(section: &'s str, boxes: &Boxes) -> Vec<Deferral<'s>> {
 
 // Every found-and-left item that defers without its reason, its task id or its order, whose order names its own id, or whose ids
 // name no filed task: (its span, what it lacks and its words) - the timeless half, which `make plan-delta` runs too.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
 pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();
     for (span, text, filed, order) in deferrals(section, boxes) {
@@ -301,6 +303,7 @@ pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Str
 
 // Every deferral whose task id or "lands before" id names a task filed but not OPEN - `make decide`'s half, judged once, at the
 // decision (D15).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_open`
 pub(super) fn closed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();
     for (span, text, filed, order) in deferrals(section, boxes) {
@@ -322,6 +325,7 @@ pub(super) fn closed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Strin
 
 // Every found-and-left item and item 12 ("Before any fix") naming a class of defect with no `observed <date>, method: ...` line
 // (or a `measured <date> (<method>)` label).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.class_fix_shown`
 pub(super) fn class_unlabeled(section: &str) -> Vec<((usize, usize), String)> {
     let mut units: Vec<(usize, usize, &str)> = items(section);
     units.extend(ITEM12.find_iter(section).map_while(Result::ok).map(|m| {

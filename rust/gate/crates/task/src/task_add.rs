@@ -139,6 +139,7 @@ fn blank_before(plan: &str) -> &'static str {
 }
 
 // A section whose checklist item 6 does not route a red result through `make arbiter-ask`.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 fn lacks_red_exit(section: &str) -> bool {
     let item6 = l7r_records::features::splitlines(section)
         .into_iter()

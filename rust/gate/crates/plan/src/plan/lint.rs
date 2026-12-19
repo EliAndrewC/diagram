@@ -45,6 +45,7 @@ static ISO_DATE: LazyLock<Regex> = LazyLock::new(|| re(r"\b20\d\d-\d\d-\d\d\b"))
 static M_KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:[\w.-]+"));
 
 // Whether a sentence carries a measurement's label (see [`MEASURED_WORD`]); a search that errs counts as no label.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.figures_labeled`
 fn has_label(sentence: &str) -> bool {
     let hit = |p: &Regex| p.is_match(sentence).unwrap_or(false);
     (hit(&MEASURED_WORD) && hit(&ISO_DATE) && sentence.contains('(')) || hit(&M_KEY)
@@ -201,6 +202,7 @@ enum Kind {
 
 impl Finding {
     // Whether `DEFER_FORM_OK` reaches this finding: the deferral's form and the class fix's line (D15).
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     pub(super) fn deferral(&self) -> bool {
         matches!(
             self.kind,
@@ -258,6 +260,7 @@ fn gm_quotes(section: &str) -> Vec<(usize, String)> {
 }
 
 // The GM quotes whose words, folded, are not a run in the request folded the same way (D105) - every length, no escape.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.gm_words_held`
 fn gm_quotes_missing(section: &str, request: &str) -> Vec<(usize, String)> {
     let req = folded(request);
     gm_quotes(section)
@@ -280,6 +283,7 @@ fn absent(quote: &str, req: &str) -> bool {
 // unlabeled figure reach its plan review unrefused (feature 451 T25).
 // An item 4 is an Approach block's (part A or B) or stands under no heading; a performance checklist's item 4, whose block says it
 // prompts and never gates, is not read (feature 451 T25: 444's T26 and T27 would have been refused on theirs).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.figures_labeled`
 fn unlabeled_figure(section: &str) -> Vec<((usize, usize), String)> {
     ITEM4
         .find_iter(section)
@@ -321,6 +325,7 @@ fn unlabeled_in_item(at: usize, item: &str) -> Vec<((usize, usize), String)> {
 }
 
 // Every sentence anywhere in the section stating a figure with a unit and carrying no label (feature 430 T05, D5).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.figures_labeled`
 fn unlabeled_unit_figure(section: &str) -> Vec<((usize, usize), String)> {
     let text = Rewritten::new(&FENCE, section, |_| " ".to_owned());
     let mut out = Vec::new();
@@ -367,6 +372,7 @@ static THRESHOLD: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // Every sentence stating a count with no label (feature 449 T159).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.figures_labeled`
 fn unlabeled_count(section: &str) -> Vec<((usize, usize), String)> {
     let text = Rewritten::new(&FENCE, section, |_| " ".to_owned());
     let mut out = Vec::new();
@@ -416,6 +422,7 @@ fn sentences_outside_spans<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
 }
 
 // Every sentence stating a differential's case count that cites no runner verify report (feature 449 T161).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.differential_cited`
 fn uncited_differential(section: &str) -> Vec<((usize, usize), String)> {
     let text = Rewritten::new(&FENCE, section, |_| " ".to_owned());
     let mut out = Vec::new();
@@ -442,6 +449,7 @@ fn missing_red_exit(section: &str) -> String {
 }
 
 // Every task whose approach block's item 6 routes no red result through `make arbiter-ask`, with its block heading's offset.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
     let mut out = Vec::new();
     for c in APPROACH_HEAD.captures_iter(section).map_while(Result::ok) {
@@ -466,6 +474,7 @@ fn missing_red_exits(section: &str) -> Vec<(usize, String)> {
 // opening with its id, or a bundle's listing it) owes one here: past review-tier `builder` `make task-add` files no section (484 T56),
 // and such a task owes its block when its section is written, at its own `make decide` (`approach.rs`). WHY (477 T310): every
 // builder's `make plan-delta` after the trial's switch (477 T290) was refused for 20 sectionless tasks filed before it (2026-12-09).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.block_owed`
 fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
     let done = super::once::plan_done(spec_dir);
     let joined = format!("{plan}\n{done}");
@@ -505,6 +514,7 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
 // Every finding of the section, in the order the rules are reported (feature 451 T25: each rule runs to the section's end, where it
 // stopped at its first finding, and a section of four findings took four runs). A label rule's finding is dropped only where an
 // earlier label rule found the very same span, since the one label clears both; a span inside a longer one stays, its own label owed.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
     // the whole request, its parts too where it is split (477 T294)
     let req = l7r_records::features::archive::request::full_with(spec_dir, super::once::text);
@@ -587,6 +597,7 @@ fn told(kind: Kind) -> String {
 
 // The findings and the section-level refusals as one report: how many, then each rule's words once and its findings beneath, each
 // with the place `place` names for its offset - as `make done` reports every failure together. "" when there is nothing.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 pub(super) fn render(
     found: &[Finding],
     place: &dyn Fn(usize) -> String,
@@ -676,6 +687,11 @@ pub(super) fn plan_lines(plan: &str, section: &str) -> Vec<usize> {
 
 // Every finding `make decide` makes of `section`, the plan of `tasks`: the lint's, the GM's words on each task's own line that
 // request.md lacks (feature 451 T308), a "Performance work?" line answering no of a measurement (451 T410), and the deferrals to a task not open now (D15: judged at the decision).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf`
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_open`
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) -> Vec<Finding> {
     let mut out = findings(spec_dir, section);
     out.extend(
@@ -738,6 +754,7 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
 // Where offset `at` of `plan`, `spec_dir`'s whole plan as read (`once::read`), stands, as a finding names it (477 T331):
 // `plan.md:<line>`, or a rolled-over plan's own file and line - a part's `plan/<part>.md:<line>`, or plan.md's line after the
 // parts' list - never the line it has in the whole plan read with its parts inlined.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
     match l7r_records::features::archive::plan_parts::place_with(&read, at) {
@@ -789,6 +806,8 @@ pub(super) fn refusal(spec_dir: &Path, section: &str) -> String {
 // every finding of every changed block, each placed by its plan.md line, and the open tasks with no approach block, in one report.
 // `bodies` are the blocks with their offsets in `plan`. A block's deferral findings are dropped where `excused` answers true for its
 // task (the id its heading opens with, or ""): asked only of a block that has one, since its answer reads the guard log (D15).
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
 pub(super) fn plan_refusal(
     spec_dir: &Path,
     plan: &str,

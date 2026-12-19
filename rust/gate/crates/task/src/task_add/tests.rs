@@ -78,7 +78,7 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
             && plan.ends_with("\n\n## T04 - the close\n")
     );
     assert!(plan.contains("### T08 Performance checklist"));
-    // a section of the caller's, its item 6 lacking the red exit: warned, filed
+    // a section of the caller's, its item 6 lacking the red exit: warned, filed (PLAN_LINTED_BEFORE_REVIEW.red_exit_routed)
     put(
         &root,
         "section.md",
@@ -162,6 +162,7 @@ fn the_box_and_the_section_go_at_the_end_with_no_anchor() {
     // one blank line before it whatever the plan ends with (477 T39): the by-section merge's form
     assert_eq!(add_section("a\n", "T02", "x"), "a\n\nx\n\n");
     assert_eq!(add_section("a\n\n", "T02", "x"), "a\n\nx\n\n");
+    // PLAN_LINTED_BEFORE_REVIEW.red_exit_routed
     assert!(!lacks_red_exit(TEMPLATE) && lacks_red_exit("no item six"));
 }
 

@@ -271,7 +271,7 @@ fn the_task_and_block_verdict_verbs() {
     assert!(without.is_dir());
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held and PLAN_LINTED_BEFORE_REVIEW.task_line_held.
 #[test]
 fn the_decide_commands_and_the_guard_that_waits_for_them() {
     let root = repo();
@@ -363,7 +363,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     );
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.other_holds.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.other_holds and PLAN_LINTED_BEFORE_REVIEW.before_review.
 #[test]
 fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
     let root = repo();
@@ -393,6 +393,7 @@ fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
 
 // Feature 451 T25: a section with findings of three kinds is refused once with all three, each with its plan.md line and its fix - one
 // run, where the lint stopped at its first finding and a section of four took four runs (2026-11-20).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn decide_reports_every_finding_of_the_section_in_one_run() {
     let root = repo();
@@ -440,7 +441,7 @@ fn a_wording_only_section_is_named_and_a_missing_request_writes_no_bundle() {
     assert!(delta.stderr.contains("request.md is missing"));
 }
 
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged and PLAN_LINTED_BEFORE_REVIEW.before_review.
 #[test]
 fn the_delta_owes_changed_blocks_and_says_when_none_is() {
     let root = repo();

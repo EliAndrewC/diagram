@@ -36,6 +36,7 @@ fn cleared_then_changed(root: &Path, dir: &Path, number: &str) {
     .unwrap();
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn decide_passes_a_formed_deferral_and_refuses_each_unformed_one() {
     let root = repo();
@@ -58,6 +59,7 @@ fn decide_passes_a_formed_deferral_and_refuses_each_unformed_one() {
     }
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn a_decided_section_is_not_refused_later_because_its_task_landed() {
     let root = repo();
@@ -83,6 +85,7 @@ fn a_decided_section_is_not_refused_later_because_its_task_landed() {
     );
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.escape_kept.
 #[test]
 fn a_section_decided_under_the_escape_keeps_it_when_its_block_changes() {
     let root = repo();
@@ -115,6 +118,7 @@ fn a_section_decided_under_the_escape_keeps_it_when_its_block_changes() {
     assert!(decided_under(&dir).contains("plan-delta"));
 }
 
+// Asserts PLAN_LINTED_BEFORE_REVIEW.escape_kept.
 #[test]
 fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
     let root = repo();
@@ -159,6 +163,7 @@ fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
 
 // History (D15): plan-done.md is read by neither `make decide` (its section is plan.md's) nor `make plan-delta`'s lint (plan.md's
 // changed blocks), so an archived section's old deferral form never holds a landing.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.before_review.
 #[test]
 fn an_archived_section_is_never_judged() {
     let root = repo();
@@ -181,6 +186,7 @@ fn an_archived_section_is_never_judged() {
 }
 
 // Only the plan gate's own escape records count: a blocked entry of the rule, or another guard's, names no task (feature 451 T17).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.escape_kept.
 #[test]
 fn only_an_escaped_record_of_the_plan_gate_counts() {
     let root = repo();
