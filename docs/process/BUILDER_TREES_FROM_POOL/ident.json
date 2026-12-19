@@ -1,19 +1,293 @@
 {
   "label": "RULED",
+  "summary": "A builder's worktree comes from the standing pool and nothing else, so its build cache is warm",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "`BUILDER_TREE_OK` escapes or refusals of correct work (make guard-log GUARD=builder-pool) above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-18); or a pool tree or its cache found gone with no drop line on the pool's log, or a builder's tree made by hand unrefused"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/builder_pool_hooks.rs cites it: a hand-made, moved or removed pool tree is refused"
+      "what": "rust/guard/src/guards/builder_pool_hooks.rs refuses a hand-made worktree under the trees' directories and the hand removal or move of a pool tree or its cache"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task/src/builder_tree.rs makes a pool tree only where none is free, and builder_tree/standing.rs's drop is the one removal"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the guard log's builder-pool entries, live and archived, counted by case whole and over the last 50 landed tasks, with the pool log's make, adopt and drop lines, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/src/guards/builder_pool_hooks/tests.rs::a_head_is_read_by_its_verb",
+      "why": "a parser's corner: what a command's head is read as, no rule's outcome"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/alive.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/built.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/departs.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/develop.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/offered.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/owed.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/runner.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/sources.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/traced.rs",
+      "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::what_cannot_be_done_says_so_and_a_landing_s_release_never_fails",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handout",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_warm_handout_empties_the_tree_s_store_of_rendered_messages",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushed",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_conflict",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_git_that_did_not_start_is_never_read_as_no_repository",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests.rs::a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/check.rs::the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/check.rs::a_correctness_tier_s_tree_that_cannot_be_made_is_refused_naming_it",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/check.rs::the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_naming_the_file",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/check.rs::the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/count.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/credentials.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/develop.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/filed.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/gone.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/grow.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/held_filing.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/lane.rs::the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_not_count",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/lane.rs::a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/lane.rs::a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/lane.rs::the_knob_names_another_tree_and_the_pool_holds_one_lane",
+      "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/launched.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/layout.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/memuse.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/occupied.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/park.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/pause.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/pids.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/pin.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/prewarm_built.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/prewarm_cover.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/prewarm_idle.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/rehand.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/repair.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/role.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/staging_start.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/turn.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/unstarted.rs",
+      "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_pool.rs::a_held_tree_s_start_and_crates_last_while_its_hold_does",
+      "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_pool.rs::a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held",
+      "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
+    },
+    {
+      "tests": "rust/guard/shared/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
+      "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
+    }
+  ]
 }

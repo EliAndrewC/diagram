@@ -863,6 +863,9 @@ land:           ## [project] land one task or several (it ticks nothing since 48
 	  if [ $$rc = 0 ] || [ $$rc = 3 ]; then for f in $$(land_features); do [ -n "$$(land_tasks "$$f")" ] || continue; "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree landed "$$f" $$(land_tasks "$$f") || printf 'make land: the landed task'"'"'s pool tree was not released (the landing stands) - make builder-tree-release T="%s"\n' "$$(land_tasks "$$f")" >&2; done; fi; \
 	  $(SCRATCH_TREES); exit $$rc
 
+# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
+# PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
+# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 # THE BUILDER POOL (feature 451 T285, the GM 2026-11-26: "whatever tooling we use to create worktrees automatically enforces and
 # performs the correct behavior"): a builder's worktree is one of the repository's standing pool (.worktrees/b1..b6), so its build cache is warm (a cold
 # tree's first closing checks: 14-30 minutes against about one, 2026-11-26). `rust/gate/crates/task/src/builder_tree.rs`; a hand

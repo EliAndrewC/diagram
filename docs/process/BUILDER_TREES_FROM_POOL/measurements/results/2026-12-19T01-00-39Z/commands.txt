@@ -1,0 +1,5 @@
+A=~/.claude/guard-log/archive    # 2026-11-18 to 2026-12-17, every member of all 30 archives parsed (members = entries parsed, each day)
+for f in $A/*.tar.gz; do tar -xzOf $f | jq -r 'select(.guard=="builder-pool")|[.utc,.event,.rule]|@tsv'; done
+find ~/.claude/guard-log -maxdepth 1 -name '2026*.json' -print0 | xargs -0 cat | jq -r 'select(.guard=="builder-pool")|[.utc,.event,.rule]|@tsv'    # the live day, 2026-12-18
+git log main --format='%cI %s' | grep -E "^\S+ [0-9]{3} T[0-9]+:" | sed -n '1p;50p'    # the last 50 landed tasks: 2026-12-18T10:39:31-05:00 to 2026-12-18T16:32:06-05:00
+jq -r 'select(.event=="make" or .event=="adopt" or .event=="drop")|.event' "$(git rev-parse --git-common-dir)/builder-pool.log" | sort | uniq -c

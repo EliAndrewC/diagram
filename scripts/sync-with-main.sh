@@ -250,6 +250,9 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 # bring every dropped file back. The refusal names the remake that moves its work across: in the develop branch layout a tree is a
 # worktree of $MAIN, so a fresh worktree from origin/main, never a clone (476 T98; the old shape's 'git clone $MAIN $ROOT.new'); its
 # words are the landing's first pass's too (`rust/gate/crates/land/src/land/parity.rs`), changed together.
+# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
+# PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
+# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0

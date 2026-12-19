@@ -18,6 +18,18 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "docs/process/worktrees/part-3.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
@@ -27,6 +39,10 @@
     },
     {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
@@ -64,13 +80,22 @@
     {
       "file": "rust/guard/src/guards/spec_commit_hooks.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     }
   ],
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
+    "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
-    "docs/process/BUILDER_TREES_FROM_POOL/decision.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-reader.md",
@@ -82,6 +107,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/claims-index.json",
+    "docs/process/worktrees/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/count.jsonl",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
@@ -93,9 +119,11 @@
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
     "rust/gate/crates/checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/checks/src/checks/process_idents/tests/later_run.rs",
+    "rust/gate/crates/land/src/land/parity.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task/src/builder_brief.rs",
+    "rust/gate/crates/task/src/builder_tree/standing.rs",
     "rust/guard/shared/src/tree/git.rs",
     "rust/guard/shared/src/tree/unsure.rs",
     "rust/guard/src/guards/builder_confine_hooks.rs",
@@ -106,6 +134,8 @@
     "rust/guard/src/guards/make_only_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+    "scripts/container/builder-brief.md",
+    "scripts/sync-with-main.sh",
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
     "specs/477-lane-builder-followups/archive/tasks-done/484-T615-T615.md",
     "specs/477-lane-builder-followups/plan-review.json",
@@ -361,6 +391,10 @@
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
+      "file": "Makefile",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
@@ -389,6 +423,14 @@
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
+      "file": "docs/process/worktrees/part-3.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
@@ -402,6 +444,10 @@
     },
     {
       "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
@@ -455,6 +501,14 @@
     {
       "file": "rust/guard/src/guards/spec_commit_hooks/tests.rs",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
       "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",

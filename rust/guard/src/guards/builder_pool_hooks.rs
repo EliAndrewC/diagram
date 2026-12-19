@@ -1,4 +1,5 @@
-// PROCESS: BUILDER_TREES_FROM_POOL
+// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
+// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 //
 // `builder-pool-hooks` (feature 451 T285; the GM, 2026-11-26: "we should make it so that whatever tooling we use to create

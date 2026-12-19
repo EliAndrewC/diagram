@@ -282,6 +282,7 @@ fn lane_log(root: &Path, lines: &[&str]) {
 // THE LANE'S TREE GOES BY THE DROP (feature 461 T49): no release frees the lane's holder (T13), so the drop takes the lane's tree
 // itself - refused while the lane's runner holds `l7r-lane/lane.lock` or a batch of `l7r-lane/lane.jsonl` is open, the tree and its
 // cache removed otherwise, and adopted again after.
+// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
 #[test]
 fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() {
     let (dir, root) = layout_world("pool-lane-drop");

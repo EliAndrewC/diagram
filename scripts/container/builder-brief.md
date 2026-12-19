@@ -131,6 +131,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   `builder/common.md`); the session lands both (`make land T="<own task> T<n>"`), which ticks T<n> `built inside` it.
 - A builder FILES what it found, from its own tree (451 T289; `builder/common.md`, with the measurement). Do not write
   "do not file tasks" into a brief. A builder reads its plan sections by `make plan-section` alone (451 T499, T501; the same file).
+<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->
+<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->
 - A builder's tree comes from `make builder-tree T=<task> [F=<feature>]` and nothing else: it prints the tree's path for the brief, `make land` releases it, and a hand `git worktree add` is refused (451 T285).
 - A warm handout's pre-warm no longer cuts a build (451 T336): it finishes the crate in flight in its build slot (never given back mid-build: a slot let go became a compile beside the slots' count, 470 T42), and yields between crates (a build past `L7R_PREWARM_HUNG`, fifteen minutes, is killed as hung, 470 T18), so hand trees out with it on (no `L7R_PREWARM=0`); what that costs a builder's first run is in `builder/common.md`.
 

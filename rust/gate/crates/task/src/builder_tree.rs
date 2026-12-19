@@ -725,6 +725,7 @@ fn built_cold(
 }
 
 // The handout with no tree free and the pool under its cap: one more tree, made cold and said to be.
+// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 fn make_cold(
     p: &Pool,
     mut trees: Vec<Tree>,

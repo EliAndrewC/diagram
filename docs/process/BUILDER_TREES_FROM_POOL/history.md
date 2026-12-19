@@ -1,15 +1,53 @@
-# BUILDER_TREES_FROM_POOL: history
+## A fresh worktree for each builder, or a standing pool (2026-11-26, 451 T285)
 
-Append-only: one dated entry a change.
+- **Weighed**: the coordinating session making each builder's worktree by hand under a written rule to reuse them, against a pool
+  that one tool hands out and frees, with a guard refusing the hand forms; from the day the session broke that rule with each
+  builder, and the GM's words of 2026-11-26 (451 request.md, "builder worktrees (451 T285)"), which ask that the tooling do it.
+- **Taken**: the pool and the guard (commit 7af8a39d52), `made_by_pool` and `removed_by_pool`, for the reasons why.md gives.
+- **Rejected**: the three trees of that day renamed to the pool's own names: the rename chills the cache (451 T285's plan; the
+  guard's test build 41.7 s against 0.08 s), so they joined under their own.
+- **Rejected**: the landing's, the tooling landing's and the review's trees passed by name: a hand command could take the name
+  (docs/process/audits/builder-pool.md).
+- **Rejected**: a new cold tree where a free one holds uncommitted work: the cold tree is the failure the pool exists to end
+  (451 T285's plan).
+- **Reopens**: a builder's first closing checks past five minutes in a tree the pool called warm (the audit entry's falsifier).
 
-## 2026-12-07
+## The programs the guard reads: their bare names, or any spelling (2026-11-26 and -27, 451 T295, 451 T306)
 
-Made by feature 481 T09 (spec FR-001 to FR-003; plan D13, D14), label `RULED`. Moved verbatim from `docs/process/guards/04-guard-table.md` at 36af3c77ed, its relative links rewritten for this directory: the row opening "a builder's worktree comes from the pool and nothing else (f" (line 4). Cited by `rust/guard/src/guards/builder_pool_hooks.rs`.
+- **Weighed**: `git` read by its bare name alone, as every guard on the shared walk did, against one reader of a program's name
+  however it is spelled; from `/usr/bin/git worktree add` passing this guard (451 T285's plan, its found-and-left item).
+- **Taken**: the one reader (451 T295, commit fad80877be), and a program `xargs` runs read too (451 T306, commit 083959304c).
+- **Reopens**: a hand-made or removed pool tree by a spelling neither reads.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## The registry's builders' trees, or the whole registry (2026-11-27, 461 T45)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 27 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-27: cited, both: the row states both.
+- **Weighed**: `removed_by_pool` protecting the trees a builder may be handed, against every tree the registry names; from the
+  lane's tree, which the builders' reading leaves out, so that a hand removal of it or of its 39 GB cache passed.
+- **Taken**: the whole registry (commit f2579d2b4f), the builders' reading kept for what counts builders' trees.
+- **Reopens**: a tree in the registry that a session rightly removes by hand.
 
-| guard | what it does | escape |
-|---|---|---|
-| `builder_pool_hooks.rs` | a worktree made by hand under `/diagram/.worktrees/`; a pool tree or its build cache removed by hand | `BUILDER_TREE_OK` |
+## The lane's tree: no drop at all, or the drop once its lane is at rest (2026-11-27, 461 T49)
+
+- **Weighed**: `make builder-tree-drop` refusing the lane's tree as a held one, whose release is refused too, against taking it;
+  the refusal left the escape by hand as the one way to retire the tree and its 39 GB cache, while the guard named the drop.
+- **Taken**: the drop takes it once no runner of the lane lives and no batch is open, as why.md's `removed_by_pool` says.
+- **Reopens**: a lane's tree dropped under a batch, or one that no drop will take.
+
+## The develop branch layout's directory beside the old one (2026-12-01, 463 T013)
+
+- **Weighed**: `made_by_pool` reading the old `.clones/` alone, against the main checkout's `.worktrees/` as well.
+- **Taken**: both, `.worktrees/` only where the layout resolver reads the new layout, so the answers before the cutover stayed
+  as they were (commit a45a6bf34a).
+- **Reopens**: the old directory gone for good, when its half goes too (476 T100).
+
+## The guard's refusal of a lane runner's kill: a rule here, or its own decision's (2026-12-18, 490 T81)
+
+- **Weighed**: the kill half of the guard's one table row, which 481 T09 moved whole into this ident and
+  `LANE_STOPPED_BY_COMMAND` alike, kept here as a rule, against this ident holding the two rules on trees alone.
+- **Rejected**: a rule here: it would record `LANE_STOPPED_BY_COMMAND`'s decision a second time.
+- **Taken**: the two rules on trees, the card naming the owner of the third. What `removed_by_pool` passes though it chills the
+  cache, a plain `mv` and an `rm` inside the cache, is left as why.md states it, filed as 490 T82.
+- **Reopens**: `LANE_STOPPED_BY_COMMAND` retired while the guard still refuses the kill.
+- **Measurements**:
+  - `results/2026-12-19T01-00-39Z/` - the guard's firings since it was made: one refusal of `made_by_pool` and one escape, seconds apart on
+    2026-12-05, none of `removed_by_pool`, and none over the last 50 landed tasks; the pool's log holds no drop.

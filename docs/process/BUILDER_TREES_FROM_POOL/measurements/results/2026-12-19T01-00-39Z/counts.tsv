@@ -1,0 +1,9 @@
+source	case	all	last 50 landed tasks
+guard-log	blocked/hand-made-worktree	1	0
+guard-log	escaped/builder-tree-ok	1	0
+guard-log	blocked/pool-tree-removed	0	0
+guard-log	blocked/lane-runner-killed	0	0
+pool log	make	7	-
+pool log	adopt	4	-
+pool log	drop	0	-
+guard-log	the two firings	2026-12-05T04:49:23Z, 2026-12-05T04:49:30Z	-

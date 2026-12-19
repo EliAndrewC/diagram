@@ -76,6 +76,8 @@ fn find(trees: &[Tree], arg: &str) -> Option<usize> {
         .position(|t| marks::same_tree(&t.tree, Path::new(arg)))
 }
 
+// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
+// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
     if !l7r_shared::escape::enough(&env.reason) {
         return refused("builder-tree-drop: REASON needs two words or more: the tree's build cache goes with it, and the next tree made is cold\n".to_owned());
