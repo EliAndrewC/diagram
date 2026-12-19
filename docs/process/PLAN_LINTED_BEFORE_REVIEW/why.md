@@ -29,7 +29,7 @@ judgment.
   `observed <YYYY-MM-DD>, method: <how>` or a measurement's `m:<key>`; a size that was decided takes its research label, its page or
   its knob. Item 4 of an Approach block, which says whether the constraints describe the world, is stricter: any number in it is a
   figure, and only the `measured` and `m:` forms pass; why the `observed` form does not is unexplained. A performance checklist's
-  item 4 is not read, since that list prompts and holds nothing. The section's heading line is read as its Approach is. Elsewhere a
+  item 4 is not read, since that list prompts and holds nothing. Elsewhere, the section's heading line included, a
   figure is a number with a unit, a multiple (`704x`), or a count of a thing plans count by measuring, in numerals or in words;
   "one" is left out, since it names more often than it counts. Not figures: dates, ids, a rule's limit ("at most 10 keys", "past
   2x"), the plan's own parts ("two tasks"), each naming or limiting and measuring nothing. A unit figure's label must stand in its
