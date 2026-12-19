@@ -62,6 +62,7 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
         counted: 0,
         builders: 2,
         read: None,
+        lights: &Lights::new(&clone, &common),
     };
     let plain = pick(&["T3"], false);
     assert_eq!(refusal(&pool, &plain), None);
@@ -145,6 +146,7 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
         counted: 2,
         builders: 2,
         read: Some(&read),
+        lights: &Lights::new(&clone, &common),
     };
     assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
     assert_eq!(
@@ -196,6 +198,7 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
         counted: 2,
         builders: 2,
         read: None,
+        lights: &Lights::new(&clone, &common),
     };
     assert_eq!(refusal(&pool, &pick(&["T5"], false)), None);
     assert!(matches!(
@@ -213,4 +216,52 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
         refusal(&pool, &pick(&["T5"], false)),
         Some(Refusal::Count { .. })
     ));
+}
+
+// GUARD_EDIT_OK: feature 497 T07 - adding an operation, the light pick's own count: its own test
+// 497 T07: a light pick is asked against the light trees alone - served at a full Rust count, refused at the light one - and a
+// repair of a light task is light as its task is, passing the light count where the lane owes it, as it passes the Rust one.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+#[test]
+fn a_light_pick_meets_the_light_count_alone() {
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "1");
+    let dir = TempDir::new("handout-light");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
+    );
+    let held = [Tree {
+        tree: clone.join(".worktrees/light1"),
+        feature: "451".to_owned(),
+        tasks: vec!["T8".to_owned()],
+        since: String::new(),
+    }];
+    let lights = Lights::new(&clone, &common);
+    let mut pool = Pool {
+        common: &common,
+        held: &[],
+        counted: 2,
+        builders: 2,
+        read: None,
+        lights: &lights,
+    };
+    let light = pick(&["T3"], false);
+    assert_eq!(refusal(&pool, &light), None);
+    assert!(matches!(
+        refusal(&pool, &pick(&["T4"], false)),
+        Some(Refusal::Count { .. })
+    ));
+    pool.held = &held;
+    let full = refusal(&pool, &light).unwrap();
+    assert_eq!(full, Refusal::Light { held: 1, lights: 1 });
+    assert!(full.said().contains("at or past their count of 1"));
+    pool.counted = 0;
+    assert_eq!(refusal(&pool, &pick(&["T4"], false)), None);
+    let repair = pick(&["T9"], true);
+    assert_eq!(refusal(&pool, &repair), Some(full));
+    owe(&common);
+    assert_eq!(refusal(&pool, &repair), None);
 }

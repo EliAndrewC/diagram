@@ -14,7 +14,7 @@
 //   pid file and `/proc`'s `stat`, no `ps`), Y the builders working now ([`active`]): the builders' trees the pool's registry
 //   holds whose holder wrote a line of the event log within 15 minutes - a dead builder's tree, still held, is none. A builder
 //   outside the count - a lane repair's, a batch fix-up's, a correctness-tier repair's - stands after them by its mark, `6 + 1LR /
-//   6 builders active` (489 T72, the GM's form); and the run list's tasks that will get a builder as one frees follow, `6 / 6
+//   6 builders active` (489 T72, the GM's form), the light builders, which compile nothing, as `6 + 2doc / 6` (497 T07, the GM's); and the run list's tasks that will get a builder as one frees follow, `6 / 6
 //   builders active, 17 queued` (489 T72, `builder_queue::policy::queued`: held work and what waits on it left out);
 // - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
 //   state `checking`, `finding bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),

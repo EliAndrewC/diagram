@@ -19,6 +19,7 @@ pub(crate) fn env(dir: &Path) -> Env {
         cache: dir.join("cache"),
         cap: 2,
         builders: 3,
+        lights: 0,
         now: "2026-11-26T12:00:00Z".to_owned(),
         lock_tries: 1,
         discard: String::new(),

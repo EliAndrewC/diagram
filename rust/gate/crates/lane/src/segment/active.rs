@@ -75,16 +75,22 @@ fn mark(r: &Repair) -> &'static str {
 }
 
 // The builders active: those the builder count bounds, then those outside it, by [`MARKS`]. Said as the line's head opens: `6`, or
-// `6 + 1LR`, `4 + 1LR + 2FU`.
+// `6 + 1LR`, `4 + 1LR + 2FU` - the light builders, which compile nothing (497 T07), next after the first count: `6 + 2doc`, the GM's
+// form of 2026-12-19 (specs/497-lane-builder-followups-6/request.md).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Active {
     pub(super) counted: usize,
+    // The light builders (497 T07), bounded by their own count.
+    pub(super) light: usize,
     pub(super) outside: [usize; 3],
 }
 
 impl fmt::Display for Active {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.counted)?;
+        if self.light > 0 {
+            write!(f, " + {}doc", self.light)?;
+        }
         for (n, mark) in self.outside.iter().zip(MARKS).filter(|(n, _)| **n > 0) {
             write!(f, " + {n}{mark}")?;
         }
@@ -116,7 +122,10 @@ pub(super) fn count(
     let cwds = cwds(proc);
     held.retain(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)));
     let outside = repairs::runner_held_for(logs, &held);
-    out.counted = held.len() - outside.len();
+    // a light task's repair holds a light tree: outside the count by its mark, never a light builder as well (497 T07)
+    let light = |t: &&Tree| t.light() && !outside.iter().any(|(o, _)| o.tree == t.tree);
+    out.light = held.iter().filter(light).count();
+    out.counted = held.len() - out.light - outside.len();
     let readied = briefing::under_way(common);
     for (i, m) in MARKS.iter().enumerate() {
         out.outside[i] = outside

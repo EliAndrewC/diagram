@@ -29,6 +29,7 @@ fn env(dir: &Path) -> Env {
         cache: dir.join("cache"),
         cap: 1,
         builders: 3,
+        lights: 0,
         now: "2026-11-26T12:00:00Z".to_owned(),
         lock_tries: 1,
         discard: String::new(),
@@ -259,6 +260,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);
     }
     assert!(!fix.stdout.contains("ORDER:") && !fix.stdout.contains("LOADS"));
+    assert!(!fix.stdout.contains("LIGHT TREE"));
     // the tree the task already holds, every option given
     let build = ask(&[
         "T01",
@@ -682,6 +684,7 @@ mod develop;
 mod close_out;
 // 477 T108: a lane repair briefed by REPAIR= alone
 mod featureless;
+mod light;
 // 477 T602: the pick builder-next offers is the one the brief takes
 mod offered;
 mod owed;

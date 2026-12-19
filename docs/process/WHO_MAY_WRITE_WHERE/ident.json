@@ -116,22 +116,6 @@
       "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
-      "tests": "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
       "tests": "rust/guard/run_state/src/guards/make_only_hooks/tests.rs",
       "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
     },
@@ -142,6 +126,10 @@
     {
       "tests": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
       "why": "asserts BUILDER_TREES_FROM_POOL's rules, to which this card's pointer rule points; it states none of its own"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/light.rs",
+      "why": "the brief's line saying nothing compiles in a light tree (497 T07); the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
     }
   ]
 }

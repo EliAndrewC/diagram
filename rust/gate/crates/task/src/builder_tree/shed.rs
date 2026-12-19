@@ -39,7 +39,8 @@ fn clean(tree: &Path) -> bool {
 fn past(p: &Pool, trees: &[Tree], env: &Env) -> Vec<Tree> {
     let mut out: Vec<Tree> = trees
         .iter()
-        .filter(|t| !t.reserved() && t.tree.is_dir())
+        // 497 T07: a light tree holds no build cache and no place of the count's, so it stays
+        .filter(|t| !t.reserved() && !t.light() && t.tree.is_dir())
         .skip(env.cap)
         .filter(|t| t.free() && clean(&t.tree))
         .filter(|t| {

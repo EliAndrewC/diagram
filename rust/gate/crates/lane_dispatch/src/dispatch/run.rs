@@ -845,7 +845,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
     }
-    let most = l7r_base::builder_pool::read(common).len();
+    // the light builders' places too, their trees made as they are first taken (497 T07)
+    let most = l7r_base::builder_pool::read(common).len() + l7r_base::builder_pool::lights();
     made.extend(dispatch_all(
         common,
         env,

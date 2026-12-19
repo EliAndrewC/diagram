@@ -114,7 +114,11 @@ pub(super) fn stamp_now() -> String {
 #[test]
 fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
     use super::super::{active::Active, slots};
-    let a = |counted, outside| Active { counted, outside };
+    let a = |counted, outside| Active {
+        counted,
+        light: 0,
+        outside,
+    };
     assert_eq!(
         [
             slots(&a(0, [0; 3]), 0, 0),
@@ -132,4 +136,11 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
             "4 + 1LR + 2FU + 3CR / 6 builders active, 1 queued",
         ]
     );
+    // the light builders, the GM's form (497 T07)
+    let light = Active {
+        counted: 6,
+        light: 2,
+        outside: [1, 0, 0],
+    };
+    assert_eq!(slots(&light, 6, 0), "6 + 2doc + 1LR / 6 builders active");
 }

@@ -66,6 +66,8 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
             tree("b1", &["T274"]),
             tree("b2", &[]),
             tree("b3", &["T1", "T2"]),
+            // a light builder compiles nothing: no builder of the count this steps (497 T07)
+            tree("light1", &["T9"]),
             Tree {
                 feature: String::new(),
                 ..tree("land", &[builder_pool::LANE])

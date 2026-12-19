@@ -335,7 +335,7 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
         let session = idle_walk_in(&clone, 3, "", &read, |_| None::<String>).verdict;
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
-        let runner = runner_walk_in(&clone, 3, &read, |_| None::<String>).verdict;
+        let runner = runner_walk_in(&clone, (3, 0), &read, |_| None::<String>).verdict;
         (session, runner)
     };
     let is_pick = |v: &Verdict| matches!(v, Verdict::Idle(i) if i.unlisted.first().is_some_and(|u| u.tasks == "461 T81"));
@@ -444,7 +444,7 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     // the runner's walk at the count: the handout refuses every pick but the owed repair, which it lets past the count
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
     let count = |p: &crate::handout::Pick| (!p.repair).then(|| "count".to_owned());
-    let walk = runner_walk_in(&clone, 1, &read, count);
+    let walk = runner_walk_in(&clone, (1, 0), &read, count);
     let named =
         matches!(&walk.verdict, Verdict::Idle(i) if i.pick.repair && i.tasks.starts_with(repair));
     assert!(named, "{:?}", walk.verdict);

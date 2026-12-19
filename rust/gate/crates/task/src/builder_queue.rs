@@ -138,8 +138,12 @@ fn boards(
 // `make builder-next`'s count of the builders in flight among `trees` under `common` and its line: the lane's runners' own
 // builders said apart, outside the count (468 T219), and the trees held idle (477 T698: a recorded wait, no live builder) too,
 // each named.
-fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -> (usize, String) {
-    let free = trees.iter().filter(|t| t.free()).count();
+pub(crate) fn in_flight(
+    common: &Path,
+    trees: &[builder_pool::Tree],
+    builders: usize,
+) -> (usize, String) {
+    let free = trees.iter().filter(|t| t.free() && !t.light()).count();
     let outside = l7r_queue::builder_queue::repairs::runner_held(common, trees).len();
     let mut beside = if outside == 0 {
         String::new()
@@ -155,6 +159,10 @@ fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -> (u
             " (+{} held idle, outside the count: {said})",
             idle.len()
         );
+    }
+    let light = l7r_queue::builder_queue::light::held(common, proc, trees).len();
+    if light > 0 {
+        let _ = write!(beside, " (+{light} light, by their own count)");
     }
     let flying = builder_tree::count::held(common, proc, trees).len();
     (flying, format!("builder-next: {flying} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free\n"))
@@ -402,6 +410,7 @@ fn walked<'a>(
         builders,
         // 477 T249: no reading of the lane here, the repairs owed read afresh as before
         read: None,
+        lights: &queue::light::Lights::new(&p.clone, &p.common),
     };
     let mut owed = None;
     queue::served(work, &mut |pick| {

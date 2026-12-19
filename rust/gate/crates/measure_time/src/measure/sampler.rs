@@ -355,7 +355,8 @@ pub fn sample(env: &Env, secs: u64) -> Value {
     let pressure = cg("memory.pressure");
     let held: Vec<String> = builder_pool::read(&env.common)
         .iter()
-        .filter(|t| !t.free())
+        // 497 T07: a light builder compiles nothing, so it is no builder of the count this steps
+        .filter(|t| !t.free() && !t.light())
         .map(builder_pool::Tree::holder)
         .collect();
     let load1: Option<f64> = read(&env.proc.join("loadavg"))

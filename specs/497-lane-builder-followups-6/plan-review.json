@@ -54,6 +54,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T07 (the light builders: the trees, the walk, the counts; off until T09)": {
+   "sha256": "a6e9189d3a257a36b39e28b7a89e24110c364d7bf014c32c0c891ebe132e4388",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "5287da859c0271cd7d5fcd59b875b3ba4b2180894231b60ade2656f7ac997c0c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -250,6 +262,256 @@
      "why": "The GM's words of 2026-12-19, as written."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T07 (the light builders: the trees, the walk, the counts; off until T09)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T07-D1a",
+     "summary": "A light tree is a pool tree named light<N>, counted by L7R_BUILDERS_LIGHT",
+     "class": "within",
+     "why": "The GM asked for a separate pool of builders; how a tree is marked as belonging to it is a design detail."
+    },
+    {
+     "id": "T07-D1b",
+     "summary": "The light count defaults to 0: the set is built here but gives no builder until T09 turns it on",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It holds back the 'couple of builders' asked for when this part lands. The GM's own words set the condition: builders that 'do not and in fact cannot compile anything'. A light tree live before the refusal exists could compile outside the Rust count that bounds RAM and CPU. Legitimate as an order only, and on the condition that T09 carries the refusal and the hand-in's check and turns the count on to the two that T07's task line names; T09's own line is not in the bundle."
+    },
+    {
+     "id": "T07-D2a",
+     "summary": "Light tasks are kind docs or the [procedure] tag, every task of a bundle",
+     "class": "within",
+     "why": "The category the GM named is work that compiles nothing, decision rewrites included, with some standalone tasks in it and some not. A bundle holding one Rust task needs a compile, so asking it of every task follows the category."
+    },
+    {
+     "id": "T07-D2b",
+     "summary": "A task a light-back line names is never light again",
+     "class": "within",
+     "why": "Such a task has been shown to need a Rust builder, so it is outside the GM's category of work that compiles nothing; the task line says the same."
+    },
+    {
+     "id": "T07-D2c",
+     "summary": "A repair is never light, whatever its kind or tag",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM set the light builders aside for work that compiles nothing, and the task line names kind docs and the [procedure] tag with no exclusion. This one sends a docs-kind or [procedure] repair to the Rust pool even where it compiles nothing, which is the wait the request ends. The block rests it on 'the GM's Rust builders' work', but no words of the GM on repairs are in request.md, and the block gives no reason such a repair must compile. Cleared by the GM's words on repairs copied into request.md and cited, or by striking the exclusion, or by limiting it to repairs that need a compile."
+    },
+    {
+     "id": "T07-D3",
+     "summary": "The walk asks the two sets apart and ranks only work of a set with a place",
+     "class": "within",
+     "why": "This is the request's purpose: light tasks do not wait on the Rust pool."
+    },
+    {
+     "id": "T07-D4",
+     "summary": "A light task takes a light tree only and a Rust task never one; no guard built and no pre-warm in a light tree; an idle-held tree is left out of the light count",
+     "class": "within",
+     "why": "The GM asked for builders 'set aside', a separate pool with no Rust build caches, so light work does not use the Rust pool."
+    },
+    {
+     "id": "T07-D5",
+     "summary": "The Rust count, shed, cache sweep and sampler leave light trees out",
+     "class": "within",
+     "why": "The GM's reason is that the limit comes from concerns driven by the Rust tooling; counting light trees against it would undo the request."
+    },
+    {
+     "id": "T07-D6",
+     "summary": "The runner's sweep dispatches up to the light places too",
+     "class": "within",
+     "why": "Needed for the separate pool to raise throughput by itself."
+    },
+    {
+     "id": "T07-D7",
+     "summary": "The status line reads '6 + 2doc / 6'",
+     "class": "within",
+     "why": "It shows the separate set beside an unchanged Rust count and takes nothing away. The Requirement cites a request.md entry on the status line, and the bundle's request.md holds none: this is judged on the builders entry alone, and the cited words are owed in request.md or the citation struck."
+    },
+    {
+     "id": "T07-D8",
+     "summary": "The brief tells a light builder nothing compiles there; the refusal itself is T09's",
+     "class": "within",
+     "why": "It states the GM's condition; with the count at 0 no light tree runs without the enforcement."
+    },
+    {
+     "id": "T07-A2",
+     "summary": "The Rust count stays 6 and the trials stay one at a time",
+     "class": "within",
+     "why": "The GM asked for a pool beside the Rust one, not a change to it, and for trials to be able to use it, not to run several at once. One at a time does not keep a trial out of the light set."
+    },
+    {
+     "id": "T07-FL",
+     "summary": "The orphaned wrappers holding compiler tokens are filed as T12, not fixed here",
+     "class": "within",
+     "why": "A defect of the build slots' code, outside this request, and filed with its order."
+    },
+    {
+     "id": "T07-P1",
+     "summary": "The light count is carried by the take and the runner's walk, not re-read",
+     "class": "within",
+     "why": "A testing detail; it changes nothing the GM asked for."
+    },
+    {
+     "id": "T07-P2",
+     "summary": "The AFTER figures are owed once T09 turns the count on; no results file saved",
+     "class": "within",
+     "why": "There is nothing to measure at a count of 0, and the task line asks for AFTER in the same audit entry, which the block names."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T07 (the light builders: the trees, the walk, the counts; off until T09)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T07-D1a",
+     "summary": "A light tree is a pool tree named light<N>; the registry entry gains no field",
+     "class": "within",
+     "why": "How the GM's set-aside builders are told apart; no case is left out."
+    },
+    {
+     "id": "T07-D1b",
+     "summary": "The light count defaults to 0: the set is built here but gives no builder until T09 turns it on",
+     "class": "narrowing",
+     "why": "The GM asked for builders that 'cannot compile anything' and for these to be prioritized. Until T09 a light tree could still compile, so turning the set on now would give a set that is not the one he described; T09 follows and turns it on. The delay is a split of the work, not a case left out.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T07-D2a",
+     "summary": "A light task is kind docs or a conversion by its [procedure] tag",
+     "class": "within",
+     "why": "These are the request's own examples (process-decision rewrites, tasks that update no tooling), read from a tag and not guessed from prose."
+    },
+    {
+     "id": "T07-D2b",
+     "summary": "A bundle is light only when every task in it is",
+     "class": "within",
+     "why": "A bundle with one Rust task must compile, so it is not of the GM's category."
+    },
+    {
+     "id": "T07-D2c",
+     "summary": "A repair is never light: a docs task's or a conversion's repair goes to a Rust tree under the handout it has today",
+     "class": "narrowing",
+     "why": "The GM's category is work that compiles nothing, and he asked for it 'to not have to use the same pool of builders that our Rust work is using'. A repair of such a task is in that category, and here it takes a Rust tree, which D5 counts as a Rust place. The same holds for a docs repair, a conversion's repair and a bundle's. The new reason, taken as stated (the handout::own premise was not checked: the bundle is the whole reading), is that a repair waits for no Rust place but could wait for a light one. Waiting for one of a couple of places is awkward, it does not defeat the request; 'keeps the handout it has today' preserves behavior the GM did not ask to keep; and 'holds no light task back' does not answer for the Rust place the repair takes. Should say: a repair of a light task is light like its task, and whether an owed repair passes the light count, as it passes the Rust one, is the plan's to settle.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T07-D2d",
+     "summary": "A task named by a light-back line of the pool's log is not light",
+     "class": "within",
+     "why": "A task found to need a compile is outside the GM's category, who said some of these tasks do require tooling changes; separate from the repair case, and nothing writes the line before T09."
+    },
+    {
+     "id": "T07-D3",
+     "summary": "The walk asks the two sets apart; a light place needs no free tree; only work of a set with a place is ranked on",
+     "class": "within",
+     "why": "Serves 'a separate pool': a full Rust set does not hold a light task back."
+    },
+    {
+     "id": "T07-D4a",
+     "summary": "A light pick is refused at the light count alone; light tasks take light trees only and Rust tasks never do",
+     "class": "within",
+     "why": "The separate pool, held both ways."
+    },
+    {
+     "id": "T07-D4b",
+     "summary": "A new light tree gets no guard build and no pre-warm; a tree held idle is left out of the light count",
+     "class": "within",
+     "why": "'Do not have Rust build caches'; the idle rule is the Rust set's own, applied alike."
+    },
+    {
+     "id": "T07-D5",
+     "summary": "The Rust count leaves light trees out wherever it is read, the sampler's step included",
+     "class": "within",
+     "why": "The GM ties the Rust limit to RAM and CPU driven by the Rust tooling, which light trees do not run."
+    },
+    {
+     "id": "T07-D6",
+     "summary": "The runner's sweep dispatches up to the light places too",
+     "class": "within",
+     "why": "The set is filled without a hand, as the throughput asked for needs."
+    },
+    {
+     "id": "T07-D7",
+     "summary": "The status line reads 6 + 2doc / 6, with no mark when no light builder is at work",
+     "class": "within",
+     "why": "The GM's own form, and his 'extra when applicable'."
+    },
+    {
+     "id": "T07-D8",
+     "summary": "The brief in a light tree carries one line saying nothing compiles there",
+     "class": "within",
+     "why": "Tells the builder what the GM said of these builders."
+    },
+    {
+     "id": "T07-D9",
+     "summary": "The count is carried by the take and the runner's walk, not re-read",
+     "class": "within",
+     "why": "How the code is made testable; no behavior asked for changes."
+    },
+    {
+     "id": "T07-D10",
+     "summary": "AFTER figures owed in the audit register once T09 turns the count on",
+     "class": "within",
+     "why": "The GM wants the numbers evaluated by the process reviewer; they cannot exist before the set is on."
+    },
+    {
+     "id": "T07-A2",
+     "summary": "The Rust count stays at 6 and the trials stay one at a time",
+     "class": "within",
+     "why": "The GM asked for extra builders beside the Rust ones, and not for trials at the same time; the trials still get the separate pool."
+    },
+    {
+     "id": "T07-A-left",
+     "summary": "The orphaned wrappers that held compiler tokens are filed as T12 and not fixed here",
+     "class": "within",
+     "why": "Another mechanism's defect, filed with its place in the order; not part of this request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T07 (the light builders: the trees, the walk, the counts; off until T09)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T07@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T07's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T07"
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T07": {
+   "section_sha256": "c10288c725c6db9b4c640ab88f5c2ddd976f9f206f72afbcb70b27241e0fdca6",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T07@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T07's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

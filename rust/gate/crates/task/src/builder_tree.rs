@@ -78,6 +78,7 @@ use std::process::{Command, Stdio};
 use l7r_base::builder_pool::{self, Tree};
 use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
+use l7r_queue::builder_queue::light;
 use l7r_records::features::marks;
 use serde_json::json;
 
@@ -403,9 +404,9 @@ pub(crate) fn refused(why: String) -> Reply {
     reply(String::new(), why, 2)
 }
 
-// The builders' trees of `trees`, the reserved ones not counted: what the cap holds to.
+// The Rust builders' trees of `trees`, the reserved and the light ones not counted: what the cap holds to.
 fn builders(trees: &[Tree]) -> usize {
-    trees.iter().filter(|t| !t.reserved()).count()
+    trees.iter().filter(|t| !t.reserved() && !t.light()).count()
 }
 
 // `tasks` names a reserved holder: a word that, alone, makes a tree [`Tree::reserved`] - the lane's, the correctness tier's or the
@@ -438,7 +439,9 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
     let theirs = l7r_queue::builder_queue::repairs::runner_held(&p.common, trees);
     let idle = l7r_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
-    let idle = idle.iter().filter(|(t, _)| !theirs.contains(t));
+    let idle = idle
+        .iter()
+        .filter(|(t, _)| !t.light() && !theirs.contains(t));
     let outside = theirs.len() + idle.count();
     !env.lane_agent && !env.close_out && builders(trees).saturating_sub(outside) >= env.cap
 }
@@ -446,7 +449,7 @@ fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
 // The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
 fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
     let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (the recorded builder count - make builders-set N= REASON= in the clone raises it - with L7R_BUILDER_POOL over it) and none is free:");
-    for t in trees.iter().filter(|t| !t.reserved()) {
+    for t in trees.iter().filter(|t| !t.reserved() && !t.light()) {
         let _ = writeln!(
             notes,
             "  {}  held by {} since {}",
@@ -537,25 +540,36 @@ fn starting(
     Ok(start)
 }
 
-// The refusal at the stepped builder count (470 T66), the landed trees left held named first.
+// The refusal at the stepped builder count (470 T66), or for a `light` handout at the light one, the landed trees left held named
+// first.
 fn counted(
     p: &Pool,
     env: &Env,
     trees: &[Tree],
-    tasks: &[String],
-    feature: &str,
+    (tasks, feature): (&[String], &str),
+    light: bool,
     notes: &str,
 ) -> Option<Reply> {
-    let mut refusal = count::refusal(env, &p.common, trees, tasks, feature)?;
+    let mut refusal = if light {
+        count::light_refusal(env, &p.common, trees, tasks, feature)
+    } else {
+        count::refusal(env, &p.common, trees, tasks, feature)
+    }?;
     refusal.stderr = format!("{notes}{}", refusal.stderr);
     Some(refusal)
 }
 
-// Whether the take passes over pool entry `t`: held, a tool's, gone from disk (said in `notes`), or free with the runner's launched
+// Whether the take passes over pool entry `t`: held, a tool's, the other set's (`light`, 497 T07), gone from disk (said in `notes`), or free with the runner's launched
 // builder still working there (said, and `busy` set).
-fn passed_over(p: &Pool, t: &Tree, env: &Env, notes: &mut String, busy: &mut bool) -> bool {
+fn passed_over(
+    p: &Pool,
+    (t, light): (&Tree, bool),
+    env: &Env,
+    notes: &mut String,
+    busy: &mut bool,
+) -> bool {
     // 476 T92: a tool's tree - a reserved holder's, or one named for a tools' role though free - is never handed out
-    if !t.free() || t.reserved() {
+    if !t.free() || t.reserved() || t.light() != light {
         return true;
     }
     if !t.tree.is_dir() {
@@ -571,6 +585,8 @@ fn passed_over(p: &Pool, t: &Tree, env: &Env, notes: &mut String, busy: &mut boo
     false
 }
 
+// The pool's trees handed out: a free one of the task's set, else one more made cold under the cap.
+// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -607,14 +623,16 @@ fn take(
     }
     let mut notes = landed_held(p, &trees);
     // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
-    if let Some(refusal) = counted(p, env, &trees, tasks, feature, &notes) {
+    // 497 T07: a light tree where the tasks' tags say they compile nothing, whatever asks: a brief, a repair's, a close-out's
+    let light = light::Lights::at(&p.clone, &p.common, env.lights).takes(feature, tasks);
+    if let Some(refusal) = counted(p, env, &trees, (tasks, feature), light, &notes) {
         return refusal;
     }
     let mut blocked = false;
     let mut busy = false;
     for i in 0..trees.len() {
         let tree = trees[i].tree.clone();
-        if passed_over(p, &trees[i], env, &mut notes, &mut busy) {
+        if passed_over(p, (&trees[i], light), env, &mut notes, &mut busy) {
             continue;
         }
         let was = text(&git(&tree, &["rev-parse", "HEAD"]).1);
@@ -633,11 +651,16 @@ fn take(
         note(p, env, "take", &tree, &trees[i].holder());
         let _ = writeln!(
             notes,
-            "builder-tree: {} is held by {}, at {} ({}), its build cache kept: warm",
+            "builder-tree: {} is held by {}, at {} ({}), {}",
             tree.display(),
             trees[i].holder(),
             start.name,
-            start.sha.get(..10).unwrap_or(&start.sha)
+            start.sha.get(..10).unwrap_or(&start.sha),
+            if light {
+                NO_CACHE
+            } else {
+                "its build cache kept: warm"
+            }
         );
         notes.push_str(&save(p, &trees));
         // 468 T130: a held task taken is its go given, lifted from make pool-hold's hold
@@ -671,10 +694,10 @@ fn take(
         notes.push_str(launched::REFUSED);
         return refused(notes);
     }
-    if over_cap(p, &trees, env) {
+    if !light && over_cap(p, &trees, env) {
         return at_cap(&trees, env.cap, notes);
     }
-    let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
+    let cold = make_cold(p, trees, (tasks, feature), light, env, notes, turn);
     let cold = base::cold_based(p, cold, tasks, feature, &start, env);
     if start.builds {
         return built_cold(p, cold, tasks, feature, how.kept, env);
@@ -691,87 +714,14 @@ fn warmed(
     at: Option<&str>,
     env: &Env,
 ) -> String {
+    // 497 T07: a light tree has no build cache to warm
+    if builder_pool::is_light(tree) {
+        return String::new();
+    }
     let fixup = at
         .filter(|r| r.starts_with(start::BATCH))
         .map(|r| prewarm::kept_by(p, r));
     prewarm::start(p, tree, (base, based), &prewarm::By::Handout { fixup }, env)
-}
-
-// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing
-// half's builder handed a new tree started without the work its brief said stood applied); the new tree released on a refusal.
-fn built_cold(
-    p: &Pool,
-    cold: Reply,
-    tasks: &[String],
-    feature: &str,
-    kept: bool,
-    env: &Env,
-) -> Reply {
-    if cold.code != 0 {
-        return cold;
-    }
-    let tree = PathBuf::from(cold.stdout.trim());
-    let holder = builder_pool::read(&p.common)
-        .iter()
-        .find(|t| t.tree == tree)
-        .map(Tree::holder)
-        .unwrap_or_default();
-    match crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env) {
-        Ok(said) => reply(cold.stdout, format!("{}{said}", cold.stderr), 0),
-        Err(why) => {
-            let _ = release(p, tasks, feature, env);
-            refused(format!("{}{why}", cold.stderr))
-        }
-    }
-}
-
-// The handout with no tree free and the pool under its cap: one more tree, made cold and said to be.
-// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
-fn make_cold(
-    p: &Pool,
-    mut trees: Vec<Tree>,
-    tasks: &[String],
-    feature: &str,
-    env: &Env,
-    mut notes: String,
-    turn: Lock,
-) -> Reply {
-    let taken = |c: &Path| c.exists() || trees.iter().any(|t| t.tree == c);
-    // a builder's tree is the role `b<N>`, made where the resolver says (463 T063)
-    let tree = (1..10_000)
-        .map(|n| p.layout.role_tree(&format!("b{n}")))
-        .find(|c| !taken(c))
-        .unwrap_or_default();
-    let tree_text = tree.to_string_lossy().into_owned();
-    let (code, _) = git(
-        &p.clone,
-        &["worktree", "add", "-q", "--detach", &tree_text, &p.head],
-    );
-    if code != Some(0) {
-        return refused(format!(
-            "{notes}builder-tree: refused - git worktree add could not make {tree_text}\n"
-        ));
-    }
-    trees.push(Tree {
-        tree: tree.clone(),
-        feature: feature.to_owned(),
-        tasks: tasks.to_vec(),
-        since: env.now.clone(),
-    });
-    notes.push_str(&save(p, &trees));
-    notes.push_str(&crate::pool_hold::go(&p.common, tasks, feature));
-    notes.push_str(&credentials::note(&p.common, &tree));
-    note(p, env, "make", &tree, &trees[trees.len() - 1].holder());
-    drop(turn);
-    // a new tree's cache is warm for nothing: its first handout is what the next one's pre-warm is measured from
-    last_handout(&tree, &p.head, &p.head);
-    let _ = writeln!(notes, "builder-tree: {tree_text} is NEW and held by {}: COLD - its build cache is empty, so its first closing checks compile everything (14-30 minutes measured 2026-11-26); no pool tree was free ({} of {} now)", trees[trees.len() - 1].holder(), builders(&trees), env.cap);
-    if build_guard(&tree, &env.guard_secs) {
-        notes.push_str("builder-tree: its guard binary is built\n");
-    } else {
-        let _ = writeln!(notes, "builder-tree: its guard binary did NOT build (see {}/build.log): the disk floor of its first `make closing-checks`, `make done` or `make land` builds it, waiting up to L7R_GUARD_COLD_SECS (600 s) for another call's build", builder_pool::cache(&env.cache, &tree).display());
-    }
-    reply(format!("{tree_text}\n"), notes, 0)
 }
 
 // The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the builder count dropped (494 T61,
@@ -785,7 +735,10 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
         r.stdout.push_str(&shed::shed(p, env).0);
     }
     // 468 T240: each still in the pool warmed while it is idle - after the drop, whose own pre-warm would hold it there
-    for tree in idle.iter().filter(|t| t.is_dir()) {
+    for tree in idle
+        .iter()
+        .filter(|t| t.is_dir() && !builder_pool::is_light(t))
+    {
         r.stdout.push_str(&prewarm::idle(p, tree, env));
     }
     r
@@ -939,6 +892,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 
 mod base;
 mod check;
+mod cold;
 pub(crate) mod count;
 pub(crate) mod credentials;
 mod env;
@@ -966,6 +920,7 @@ pub mod task_branch;
 mod turn;
 
 pub(crate) use base::record_crates;
+use cold::{built_cold, make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start_waiting;
 use start::{cold_at, landed_held, start_of};

@@ -259,3 +259,24 @@ fn a_tree_held_idle_with_its_runner_builder_ended_counts_nothing_until_briefed_a
         refused.stderr
     );
 }
+
+// 497 T07: a light task's repair takes a light tree, past the light count where the lane owes it, as a Rust one passes its own.
+// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
+#[test]
+fn a_light_task_s_owed_repair_takes_a_light_tree_past_the_light_count() {
+    let (dir, root) = layout_world("pool-count-light");
+    let mut e = env(&dir);
+    (e.builders, e.lights) = (1, 1);
+    l7r_gate_core::ci::fixtures::put(
+        &crate::builder_tree::pool(&root).unwrap().clone,
+        "specs/9001-x/tasks.md",
+        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] another\n",
+    );
+    let take = |t: &str| run(&words(&["take", t, "9001"]), &root, &e);
+    assert_eq!(take("T01").code, 0);
+    assert_eq!(take("T02").code, 2);
+    owe(&root, "r1", "T02");
+    let repair = take("T02");
+    assert_eq!(repair.code, 0, "{}", repair.stderr);
+    assert!(repair.stdout.ends_with("/light2\n"), "{}", repair.stdout);
+}

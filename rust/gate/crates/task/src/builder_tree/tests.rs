@@ -10,6 +10,7 @@ use l7r_gate_core::write_executable;
 
 use super::{run, Env};
 
+mod light;
 mod world;
 pub(crate) use world::{
     common_of, coordinator_entry, env, into_layout, layout_world, pool_of, words, world,

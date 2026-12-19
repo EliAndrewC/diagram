@@ -454,6 +454,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/light.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task/src/builder_brief/tests/offered.rs"
     },
     {
@@ -759,6 +763,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "494 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "497 T07"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements.jsonl",

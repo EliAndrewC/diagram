@@ -25,6 +25,7 @@ mod fix;
 mod hand_in;
 mod held_idle;
 mod landing;
+mod light;
 mod merge_back;
 mod moved;
 mod onto_staging;

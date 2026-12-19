@@ -95,7 +95,13 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
             return Vec::new();
         }
         // no builder in flight: no tree held, none counted
-        let walk = walked(common, &[], &|_, _| 0, None);
+        let walk = walked(
+            common,
+            &[],
+            &|_, _| 0,
+            None,
+            l7r_base::builder_pool::lights(),
+        );
         // 477 T134: no pick is offered while every take is refused for the clone's own commits
         if matches!(walk.refused, Some(Some(handout::Refusal::Clone(_)))) {
             return Vec::new();
@@ -110,7 +116,9 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 // The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
-    free_walk(common, None).map(named).unwrap_or_default()
+    free_walk(common, None, l7r_base::builder_pool::lights())
+        .map(named)
+        .unwrap_or_default()
 }
 
 // [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it),
@@ -123,24 +131,39 @@ pub fn free_verdict(
     common: &Path,
     back: &dyn Fn(&handout::Pick) -> bool,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
-    free_walk(common, Some(back))
+    free_verdict_at(common, back, l7r_base::builder_pool::lights())
+}
+
+// [`free_verdict`] at a light count of `lights` (497 T07): a light builder's place is offered whatever the Rust set holds.
+#[must_use]
+pub fn free_verdict_at(
+    common: &Path,
+    back: &dyn Fn(&handout::Pick) -> bool,
+    lights: usize,
+) -> Option<l7r_queue::builder_queue::Verdict> {
+    free_walk(common, Some(back), lights)
 }
 
 // [`free_verdict`] (`runner`, the picks it holds back) or [`free_pick`]'s verdict (none).
 fn free_walk(
     common: &Path,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
+    lights: usize,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
     let trees = l7r_base::builder_pool::read(common);
-    let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
-    if !free || l7r_lane::pool_hold::paused(common).is_some() {
+    let free = trees
+        .iter()
+        .any(|t| t.free() && !t.light() && t.tree.is_dir());
+    // 497 T07: a light builder's place is room too, its tree made where none stands
+    let room = free || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some();
+    if !room || l7r_lane::pool_hold::paused(common).is_some() {
         return None;
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let count = |read: &l7r_lane::lane_wake::Reading, builders: usize| {
         l7r_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
-    let walk = walked(common, &held, &count, runner);
+    let walk = walked(common, &held, &count, runner, lights);
     walk.refused.is_none().then_some(walk.verdict)
 }
 
@@ -153,6 +176,7 @@ fn walked(
     held: &[l7r_base::builder_pool::Tree],
     counted: &dyn Fn(&l7r_lane::lane_wake::Reading, usize) -> usize,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
+    lights: usize,
 ) -> l7r_queue::builder_queue::Walk<Option<handout::Refusal>> {
     let tree = crate::git::pool_tree(common);
     let builders = l7r_queue::builder_queue::builders(Some(&tree));
@@ -164,6 +188,7 @@ fn walked(
         builders,
         // 477 T249: the repairs owed read over the walk's own reading, its logs parsed once
         read: Some(&read),
+        lights: &l7r_queue::builder_queue::light::Lights::at(&tree, common, lights),
     };
     let mut owed = None;
     let back = runner.unwrap_or(&|_| false);
@@ -182,7 +207,7 @@ fn walked(
         handout::refusal_in(&pool, p, &mut owed).map(Some)
     };
     if runner.is_some() {
-        l7r_queue::builder_queue::runner_walk_in(&tree, builders, &read, refused)
+        l7r_queue::builder_queue::runner_walk_in(&tree, (builders, lights), &read, refused)
     } else {
         l7r_queue::builder_queue::idle_walk_in(&tree, builders, "", &read, refused)
     }

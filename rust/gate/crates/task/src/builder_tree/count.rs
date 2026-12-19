@@ -31,7 +31,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_base::builder_pool::Tree;
-use l7r_queue::builder_queue::repairs;
+use l7r_queue::builder_queue::{light, repairs};
 use l7r_queue::handout;
 use serde_json::json;
 
@@ -47,6 +47,7 @@ pub(crate) fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a
     let idle = handout::idle::held_idle_in(common, proc, trees);
     trees
         .iter()
+        .filter(|t| !t.light()) // a light builder's is no place of the Rust count's (497 T07)
         .filter(|t| !t.free() && !t.reserved() && !theirs.iter().any(|r| r.tree == t.tree))
         .filter(|t| !idle.iter().any(|(i, _)| i.tree == t.tree))
         .collect()
@@ -55,6 +56,33 @@ pub(crate) fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a
 // THE REPAIRS THE LANE OWES A TREE NOW: `l7r_queue::handout::owed` (moved there by 470 T157, so the pool-idle Stop reads the same
 // list as the count and the memory line's yield).
 pub(super) use l7r_queue::handout::owed;
+
+// The refusal of a light tree while the light trees at work in `trees` reach their own count, `L7R_BUILDERS_LIGHT` (497 T07): asked
+// of every light handout, the lane's runner's too, since nothing else bounds the set; an owed repair's own and a close-out's fix
+// round pass it, as they pass the Rust count.
+pub(super) fn light_refusal(
+    env: &Env,
+    common: &Path,
+    trees: &[Tree],
+    tasks: &[String],
+    feature: &str,
+) -> Option<Reply> {
+    let held = light::held(common, &env.proc, trees);
+    let lights = env.lights;
+    let own = || {
+        let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
+        env.close_out || handout::passes(common, || owed(common, &holding), feature, tasks)
+    };
+    if !handout::counted(held.len(), lights, own) {
+        return None;
+    }
+    let holders: Vec<String> = held.iter().map(|t| t.holder()).collect();
+    Some(refused(format!(
+        "builder-tree: refused - no light tree handed out: {} light builders' trees are held ({}), at or past their count of {lights} (L7R_BUILDERS_LIGHT, 497 T07): ask again once one hands in (make builder-done frees its tree)\n",
+        held.len(),
+        holders.join("; ")
+    )))
+}
 
 // The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it
 // and the tasks are no repair the lane owes (the module's note); none otherwise, and none for the lane's runner's own brief

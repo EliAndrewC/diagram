@@ -64,6 +64,36 @@ pub const COORDINATOR: &str = "coordinator";
 // GUARD_EDIT_OK: feature 476 T92 - fixing the registry's reading of the tools' role trees as free builders' trees
 pub const ROLES: [&str; 6] = [COORDINATOR, "land", CHECK, "review", "pages", "tooling"];
 
+// THE LIGHT TREES (497 T07; the GM 2026-12-19: "builders set aside that do not have ... Rust build caches, because they do not and in
+// fact cannot compile anything"): a second set of builders' trees beside the Rust ones, named `light<N>`, counted on their own
+// ([`lights`]) and never against the Rust count, with no build cache. A light tree is a builder's - [`read`] holds it, so a hold is
+// found by its task as any is - and what COUNTS Rust builders leaves it out by [`Tree::light`]. Told by its directory's name, as
+// [`Tree::role`] is: the registry's entry has no field for it.
+// GUARD_EDIT_OK: feature 497 T07 - a new operation, the light builders' trees in the pool's registry
+pub const LIGHT_NAME: &str = "light";
+// The light builders at once unless `L7R_BUILDERS_LIGHT` says otherwise: NONE until 497 T09 keeps a light tree from building (its
+// guard, the tools' wrappers and the hand-in's check), which turns this to the 2 the set begins with, a GUESS. At 0 no task is
+// light, so every handout, count and line is as it was before the set (497 T07).
+// PROCESS: GUESS
+pub const LIGHT: usize = 0;
+
+// Whether the tree at `path` is a light builder's, by its directory's name: `light<N>`, or `<clone>-light<N>` beside an old clone
+// (`Layout::role_tree`).
+#[must_use]
+pub fn is_light(path: &Path) -> bool {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let role = name.rsplit_once('-').map_or(&*name, |(_, role)| role);
+    role.strip_prefix(LIGHT_NAME)
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+// The light builders at once: `L7R_BUILDERS_LIGHT`, else [`LIGHT`]. No recorded or stepped count lowers it: a light builder compiles
+// nothing, which is what the sampler steps the Rust count for.
+#[must_use]
+pub fn lights() -> usize {
+    crate::env::count(&crate::env::var("L7R_BUILDERS_LIGHT"), None, LIGHT)
+}
+
 // THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
 // builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
 // clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
@@ -140,6 +170,12 @@ impl Tree {
     #[must_use]
     pub fn reserved(&self) -> bool {
         self.lane() || self.check() || self.coordinator() || self.role()
+    }
+
+    // It is a light builder's tree, `light<N>` ([`LIGHT_NAME`], 497 T07): no build cache, outside the Rust builders' count.
+    #[must_use]
+    pub fn light(&self) -> bool {
+        is_light(&self.tree)
     }
 
     // Its directory is named for one of [`ROLES`] - `<role>` under `.worktrees/`, `<clone>-<role>` beside an old clone - so it is
@@ -405,6 +441,24 @@ pub fn cache(root: &Path, tree: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // 497 T07: a light tree is told by its name alone, held or free, and is a builder's tree, no tool's.
+    #[test]
+    fn a_light_tree_is_named_so_and_is_no_tool_s() {
+        let named = |n: &str| Tree {
+            tree: PathBuf::from("/d/.worktrees").join(n),
+            feature: String::new(),
+            tasks: Vec::new(),
+            since: String::new(),
+        };
+        assert!(named("light1").light() && named("light12").light());
+        assert!(named("repo-light2").light());
+        for other in ["b1", "light", "lightly", "light1x", "land"] {
+            assert!(!named(other).light(), "{other}");
+        }
+        assert!(!named("light1").reserved());
+        assert_eq!(lights(), LIGHT);
+    }
 
     // States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
     #[test]

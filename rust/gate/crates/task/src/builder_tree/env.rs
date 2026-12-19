@@ -22,6 +22,8 @@ pub(crate) struct Env {
     // `builder_queue::builders`), written on each
     // line of the pool's log so a report reads the count a window ran at, not the knob at report time (461 T189).
     pub builders: usize,
+    // The light builders at once (`builder_pool::lights`, 497 T07): 0 hands out no light tree.
+    pub lights: usize,
     // The time, as the registry writes it.
     pub now: String,
     // The tenths of a second a command waits its turn on the registry before taking a dead holder's.
@@ -128,6 +130,7 @@ impl Env {
             // the clone's recorded count (make builders-set, 461 T161) under both, the environment over it
             cap: builder_pool::cap(&var("L7R_BUILDER_POOL"), l7r_lane::tiers::builders_at(cwd)),
             builders: l7r_queue::builder_queue::builders(Some(cwd)),
+            lights: builder_pool::lights(),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,
             discard: var("DISCARD"),

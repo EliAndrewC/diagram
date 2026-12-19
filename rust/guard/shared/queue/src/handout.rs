@@ -23,6 +23,7 @@
 // GUARD_EDIT_OK: feature 477 T698 - adding an operation: the held-idle trees, outside the count
 pub mod idle;
 
+use crate::builder_queue::light::{self, Lights};
 use std::path::Path;
 
 use crate::builder_queue::repairs::{self, Repair};
@@ -125,12 +126,17 @@ pub struct Pool<'a> {
     // GUARD_EDIT_OK: feature 477 T249 - the caller's one reading, the owed repairs read over it
     // The caller's reading of the lane under `common`, which the repairs owed are read over ([`owed_in`]); none reads afresh.
     pub read: Option<&'a l7r_lane::lane_wake::Reading>,
+    // GUARD_EDIT_OK: feature 497 T07 - a light pick asked against the light set alone
+    // Which picks are a light builder's (497 T07): asked against the light trees of `held`, never against `builders`.
+    pub lights: &'a Lights,
 }
 
 // Why the handout would refuse a pick.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
     Count { held: usize, builders: usize },
+    // The light builders' own count, `lights`, reached by the light trees `held` (497 T07).
+    Light { held: usize, lights: usize },
     // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the take's standing refusal for the clone's own commits
     // Every take refused for the clone's own commits (477 T134).
     Clone(clone_refused::Refused),
@@ -142,6 +148,7 @@ impl Refusal {
     pub fn said(&self) -> String {
         match self {
             Self::Count { held, builders } => format!("builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"),
+            Self::Light { held, lights } => format!("builder-tree refuses a light tree: {held} light builders' trees are held, at or past their count of {lights} (L7R_BUILDERS_LIGHT, 497 T07)"),
             // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the clone's refusal in the take's words
             Self::Clone(r) => r.take(),
         }
@@ -195,10 +202,14 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
         })
         .clone()
     };
-    counted(pool.counted, pool.builders, || {
-        passes(pool.common, ask, &pick.key, &pick.tasks)
-    })
-    .then_some(Refusal::Count {
+    let passes = || passes(pool.common, ask, &pick.key, &pick.tasks);
+    // 497 T07: a light pick against the light count alone, an owed repair's own passing it as it does the Rust one
+    if pool.lights.pick(pick) {
+        let held = light::held(pool.common, Path::new("/proc"), pool.held).len();
+        let lights = pool.lights.count;
+        return counted(held, lights, passes).then_some(Refusal::Light { held, lights });
+    }
+    counted(pool.counted, pool.builders, passes).then_some(Refusal::Count {
         held: pool.counted,
         builders: pool.builders,
     })

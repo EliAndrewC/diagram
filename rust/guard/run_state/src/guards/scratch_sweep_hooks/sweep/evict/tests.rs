@@ -314,3 +314,20 @@ fn a_relative_gitdir_s_head_log_is_read() {
     std::fs::write(tree.join(".git"), "gitdir: ../../.git/worktrees/rel\n").unwrap();
     assert!(super::head_moved(&tree).is_some_and(|t| t >= cutoff()));
 }
+
+// GUARD_EDIT_OK: feature 497 T07 - the light builders' trees outside the sweep's count: their own test
+// 497 T07: a light builder's tree takes no warm tree's place in the count: the three Rust trees after it are all kept.
+#[test]
+fn a_light_tree_takes_no_warm_tree_s_place() {
+    let (_base, c) = world();
+    pool(
+        &c,
+        &[
+            ("light1", false),
+            ("p1", false),
+            ("p2", false),
+            ("p3", false),
+        ],
+    );
+    assert!(taken(&c, &[], &["p1", "p2", "p3"]).is_empty());
+}

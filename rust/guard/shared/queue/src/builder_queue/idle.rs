@@ -74,7 +74,8 @@ pub fn idle_walk_in<R>(
     read: &l7r_lane::lane_wake::Reading,
     refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
-    walk_as(clone, (builders, skip), read, false, refused)
+    let lights = l7r_base::builder_pool::lights();
+    walk_as(clone, (builders, lights, skip), read, false, refused)
 }
 
 // GUARD_EDIT_OK: feature 477 T419 - adding an operation: the lane's runner walks the run list's picks the session's walk passes over
@@ -82,20 +83,21 @@ pub fn idle_walk_in<R>(
 // the run list's picks it takes are kept, where every session's walk passes them over ([`policy::run::runners`], 477 T419); and
 // at a full builder count it walks on (477 T496), each pick asked of `refused`, whose count lets an owed repair past it.
 // GUARD_EDIT_OK: feature 477 T496 - the doc's line on the count
+// GUARD_EDIT_OK: feature 497 T07 - the light builders' count beside the Rust one
 pub fn runner_walk_in<R>(
     clone: &Path,
-    builders: usize,
+    (builders, lights): (usize, usize),
     read: &l7r_lane::lane_wake::Reading,
     refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
-    walk_as(clone, (builders, ""), read, true, refused)
+    walk_as(clone, (builders, lights, ""), read, true, refused)
 }
 
-// The walk of [`idle_walk_in`] (the session's, `runner` false) or [`runner_walk_in`] (`runner` true), over the builder count and
-// the `SCHED_OK` ground `skip` of `(builders, skip)`.
+// The walk of [`idle_walk_in`] (the session's, `runner` false) or [`runner_walk_in`] (`runner` true), over the builder count,
+// the light one and the `SCHED_OK` ground `skip` of `(builders, lights, skip)`.
 fn walk_as<R>(
     clone: &Path,
-    (builders, skip): (usize, &str),
+    (builders, lights, skip): (usize, usize, &str),
     read: &l7r_lane::lane_wake::Reading,
     runner: bool,
     mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
@@ -105,15 +107,23 @@ fn walk_as<R>(
     let _memo = super::memo::Scope::begin();
     let common = common_of(clone);
     let trees = l7r_base::builder_pool::read(&common);
-    let Some(free) = trees.iter().find(|t| t.free() && t.tree.is_dir()) else {
+    // GUARD_EDIT_OK: feature 497 T07 - the Rust set and the light set each filled by itself
+    // 497 T07: the two sets of builders are asked apart - a Rust tree free (and the count not reached), a light builder's place
+    let free = trees
+        .iter()
+        .find(|t| t.free() && !t.light() && t.tree.is_dir())
+        .map(|t| t.tree.as_path());
+    let light = light::room(&common, &trees, lights);
+    if free.is_none() && light.is_none() {
         return quiet();
-    };
+    }
     // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
     // GUARD_EDIT_OK: 477 T323 - counted only where every held tree reaches the count: the runners' repairs read for nothing else
     // GUARD_EDIT_OK: feature 477 T496 - the runner's walk asks the handout of each pick, never quiet at the count first: the handout
     // lets an owed repair past the count (`handout::own`), as `make builder-next`'s walk reads it, so a repair the session's offers
     // pass over as the runner's is the runner's to brief (lane-447's r500-r503, 2026-12-13, said the runner's, its walk quiet)
-    if !runner && held_at(read, &trees, builders).is_some() {
+    let free = free.filter(|_| runner || held_at(read, &trees, builders).is_none());
+    if free.is_none() && light.is_none() {
         return quiet();
     }
     // GUARD_EDIT_OK: feature 451 T313 - a queue.txt that cannot be read (features 269 and 280 hold a page session's file of that
@@ -138,6 +148,20 @@ fn walk_as<R>(
     } else {
         policy::run::runners(read, r.run.as_ref(), work).0
     };
+    // 497 T07: only the work of a set with a place, so a full Rust set never holds a light task back, nor a full light set a Rust one; a
+    // light task's repair is asked past the light count too, as a Rust one is past its own
+    let lights = light::Lights::at(clone, &common, lights);
+    let work: Vec<&policy::Ranked> = work
+        .into_iter()
+        .filter(|w| {
+            let pick = as_pick(&w.work);
+            if lights.pick(&pick) {
+                light.is_some() || pick.repair
+            } else {
+                free.is_some()
+            }
+        })
+        .collect();
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
@@ -157,7 +181,15 @@ fn walk_as<R>(
             ..quiet()
         };
     };
-    let i = idle_at(&r, &work[s.at..], s.above, s.pick, free, &known, builders);
+    let (_, named) = asked(&s.above, s.pick);
+    let tree = if lights.pick(&named) {
+        light.unwrap_or_else(|| {
+            light::fresh(&l7r_base::layout::Layout::from_common(&common), &trees)
+        })
+    } else {
+        free.unwrap_or(Path::new("")).to_path_buf()
+    };
+    let i = idle_at(&r, &work[s.at..], s.above, s.pick, tree, &known, builders);
     Walk {
         verdict: Verdict::Idle(i),
         passed: s.passed,
@@ -198,6 +230,9 @@ pub fn held_at(
     trees: &[l7r_base::builder_pool::Tree],
     builders: usize,
 ) -> Option<usize> {
+    // 497 T07: the light builders' trees are no place of the Rust count's
+    let trees: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
+    let trees = trees.as_slice();
     let held = trees.iter().filter(|t| !t.free()).count();
     if held < builders {
         return None;
@@ -278,12 +313,16 @@ fn asked(above: &[&policy::Ranked], pick: &policy::Ranked) -> (String, crate::ha
         .or_else(|| above.first().copied())
         .unwrap_or(pick)
         .work;
-    let asked = crate::handout::Pick {
-        repair: matches!(named.source, policy::Source::Repair(_)),
-        key: named.key.clone(),
-        tasks: named.tasks.clone(),
-    };
-    (named.name(), asked)
+    (named.name(), as_pick(named))
+}
+
+// A piece of work as the handout reads it.
+fn as_pick(work: &policy::Work) -> crate::handout::Pick {
+    crate::handout::Pick {
+        repair: matches!(work.source, policy::Source::Repair(_)),
+        key: work.key.clone(),
+        tasks: work.tasks.clone(),
+    }
 }
 
 // GUARD_EDIT_OK: feature 477 T539 - adding an operation, an unlisted pick's kind read off its command
@@ -301,15 +340,15 @@ pub fn kind_of(command: &str) -> String {
 }
 
 // The idle verdict over `pick` and the unlisted work `above` (as [`policy::handout`] made them of `work`, the ranking `r`'s less
-// what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's targets), beside the free
-// tree `free`.
+// what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's targets), beside the
+// `tree` it would take.
 // GUARD_EDIT_OK: feature 470 T164 - the name of the pick the Stop names is the walk's (served)
 fn idle_at(
     r: &policy::Ranking,
     work: &[&policy::Ranked],
     above: Vec<&policy::Ranked>,
     pick: &policy::Ranked,
-    free: &l7r_base::builder_pool::Tree,
+    tree: PathBuf,
     // GUARD_EDIT_OK: feature 470 T160 - the Makefile's targets read once over the walk
     known: &std::collections::BTreeSet<String>,
     builders: usize,
@@ -349,7 +388,7 @@ fn idle_at(
     // GUARD_EDIT_OK: feature 470 T164 - the named pick as the handout reads it, asked's
     Idle {
         pick: asked,
-        tree: free.tree.clone(),
+        tree,
         tasks,
         command,
         flag,

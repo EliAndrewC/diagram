@@ -953,7 +953,9 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
     }
 }
 
+// GUARD_EDIT_OK: feature 497 T07 - which tasks a light builder takes
 mod idle;
+pub mod light;
 // GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick the handout serves exported
 // GUARD_EDIT_OK: 477 T323 - the count asked only where it can be reached, the pool-idle Stop's full rule's too
 pub use idle::{

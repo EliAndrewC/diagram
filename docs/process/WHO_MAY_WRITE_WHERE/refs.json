@@ -214,6 +214,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests/light.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
     },
     {
@@ -250,22 +254,6 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs"
     },
     {
@@ -279,6 +267,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "497 T07"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",

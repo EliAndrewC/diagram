@@ -683,3 +683,130 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
     assert!(got.is_none());
     assert_eq!(asked, 0);
 }
+
+// GUARD_EDIT_OK: feature 497 T07 - adding an operation, the walk over the two sets of builders: its own test
+// 497 T07: the Rust set and the light set are filled apart. With the Rust count full, or no Rust tree free, the walk names the first
+// light pick, the Rust work above it passed over and the light tree it would be made at named; with the light set full it names the
+// first Rust pick; with both full it is quiet.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
+#[test]
+fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "2");
+    let (_dir, clone) = world("walk-light", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
+    );
+    let common = clone.join(".git");
+    let at = |name: &str| {
+        let p = clone.join(".worktrees").join(name);
+        std::fs::create_dir_all(&p).unwrap();
+        p.to_string_lossy().into_owned()
+    };
+    let named = |trees: &[Tree], builders: usize| {
+        l7r_base::builder_pool::write(&common, trees).unwrap();
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        let walk = |v: Verdict| match v {
+            Verdict::Idle(i) => {
+                let tree = i.tree.file_name().unwrap().to_string_lossy().into_owned();
+                (i.tasks, tree)
+            }
+            _ => (String::new(), String::new()),
+        };
+        let session = walk(idle_walk_in(&clone, builders, "", &read, |_| None::<String>).verdict);
+        let runner = walk(
+            runner_walk_in(
+                &clone,
+                (builders, l7r_base::builder_pool::lights()),
+                &read,
+                |_| None::<String>,
+            )
+            .verdict,
+        );
+        (session, runner)
+    };
+    let (b1, b2) = (at("b1"), at("b2"));
+    let (l1, l2) = (at("light1"), at("light2"));
+    let code = ("451 T3".to_owned(), "b1".to_owned());
+    let light = |n: &str| ("451 T6".to_owned(), n.to_owned());
+    let quiet = (String::new(), String::new());
+    let busy = |p: &str| tree(p, "461", &["T81"]);
+    let free = |p: &str| tree(p, "", &[]);
+    // both open: the ranking's first
+    assert_eq!(named(&[free(&b1)], 3), (code.clone(), code.clone()));
+    // the Rust count full, a Rust tree free: the session's walk names the light pick, the runner's asks the handout of each
+    assert_eq!(
+        named(&[busy(&b2), free(&b1)], 1),
+        (light("c-light1"), code.clone())
+    );
+    // no Rust tree free: both name the light pick, at a free light tree where one is on disk
+    assert_eq!(
+        named(&[busy(&b2)], 3),
+        (light("c-light1"), light("c-light1"))
+    );
+    assert_eq!(
+        named(&[busy(&b2), free(&l1)], 3),
+        (light("light1"), light("light1"))
+    );
+    // the light set full is no place of the Rust count's: the Rust pick
+    let full = [busy(&l1), busy(&l2), free(&b1)];
+    assert_eq!(named(&full, 1), (code.clone(), code));
+    // both full
+    let full = [busy(&l1), busy(&l2), busy(&b2)];
+    assert_eq!(named(&full, 1), (quiet.clone(), quiet.clone()));
+    // a light count of 0, the default: the docs task is a Rust builder's as it was, and a full Rust set is quiet
+    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
+    assert_eq!(named(&[busy(&b2)], 3), (quiet.clone(), quiet.clone()));
+    let (session, _) = named(&[busy(&b2), free(&b1)], 1);
+    assert_eq!(session, quiet);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [x] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
+    );
+    assert_eq!(named(&[free(&b1)], 3).0, light("b1"));
+}
+
+// GUARD_EDIT_OK: feature 497 T07 - adding an operation, a light task's repair in the walk: its own test
+// 497 T07: a light task's owed repair is named at a light tree with the light count reached, as a Rust task's passes the Rust count.
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
+#[test]
+fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "1");
+    let (_dir, clone) = world("walk-light-repair", "T3 fix files=a\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
+    );
+    let common = clone.join(".git");
+    let at = |name: &str| {
+        let p = clone.join(".worktrees").join(name);
+        std::fs::create_dir_all(&p).unwrap();
+        p.to_string_lossy().into_owned()
+    };
+    let trees = [
+        tree(&at("light1"), "461", &["T81"]),
+        tree(&at("b1"), "", &[]),
+    ];
+    l7r_base::builder_pool::write(&common, &trees).unwrap();
+    let walk = || {
+        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        match runner_walk_in(&clone, (3, 1), &read, |_| None::<String>).verdict {
+            Verdict::Idle(i) => (i.tasks, i.tree.file_name().unwrap().to_owned()),
+            _ => (String::new(), std::ffi::OsString::new()),
+        }
+    };
+    // the light count reached: the docs task waits, the free Rust tree no place of its own
+    assert_eq!(walk().0, "");
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r9\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234569\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}\n",
+    );
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234569\", \"repair\": \"r9\", \"why\": \"red\"}\n",
+    );
+    let (tasks, at) = walk();
+    assert!(tasks.contains("T9"), "{tasks}");
+    // the light tree it would be made at, as this layout names one
+    assert_eq!(at, "c-light1");
+}

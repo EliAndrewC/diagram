@@ -166,3 +166,29 @@ fn the_drop_takes_a_tree_s_bare_name() {
     assert_eq!(names(&root), ["b1"]);
     assert!(!dir.join("repo/.worktrees/b2").exists() && !e.cache.join("b2").exists());
 }
+
+// 497 T07: a light tree holds no build cache and no place of the count's: past the count it stays, and it pushes no Rust tree past it.
+// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+#[test]
+fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
+    let (_dir, root, e) = pool("pool-shed-light", 2, 1);
+    let light = root.join(".worktrees/light1");
+    let at = light.to_string_lossy().into_owned();
+    git(
+        &root,
+        &["worktree", "add", "-q", "--detach", &at, "staging"],
+    );
+    let mut trees = builder_pool::read_all(&common_of(&root));
+    let first = builder_pool::Tree {
+        tree: light.clone(),
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    };
+    trees.insert(0, first);
+    builder_pool::write(&common_of(&root), &trees).unwrap();
+    release(&root, "T01", &e);
+    release(&root, "T02", &e);
+    assert_eq!(names(&root), ["light1", "b1"]);
+    assert!(light.is_dir());
+}

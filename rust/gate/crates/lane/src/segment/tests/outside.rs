@@ -183,3 +183,48 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
 }
 
 mod once;
+
+// 497 T07, the GM 2026-12-19: the light builders stand after the Rust ones, `6 + 2doc / 6`, before any builder outside the count;
+// none at work, no mark.
+#[test]
+fn the_light_builders_stand_after_the_rust_ones() {
+    let dir = repo("lane-segment-light");
+    let root = dir.path();
+    let trees = [
+        ("489", "T1"),
+        ("489", "T2"),
+        ("497", "T3"),
+        ("main", "r622"),
+    ];
+    held(root, &trees);
+    owed(
+        root,
+        &[("r622", "", "integrate", "develop", "check-3128")],
+        &["r622"],
+    );
+    assert_eq!(head(root), "3 + 1LR");
+    // b1 and b2 named as light trees
+    for file in [
+        ".git/builder-pool.json",
+        ".git/l7r-events/_unassigned.jsonl",
+    ] {
+        let text = std::fs::read_to_string(root.join(file)).unwrap();
+        put(
+            root,
+            file,
+            &text
+                .replace("/b1\"", "/light1\"")
+                .replace("/b2\"", "/light2\""),
+        );
+    }
+    assert_eq!(head(root), "1 + 2doc + 1LR");
+    // the repair's own tree a light one (a light task's repair): by its repair's mark alone, never taken from the count twice
+    for file in [
+        ".git/builder-pool.json",
+        ".git/l7r-events/_unassigned.jsonl",
+    ] {
+        let text = std::fs::read_to_string(root.join(file)).unwrap();
+        put(root, file, &text.replace("/b3\"", "/light3\""));
+    }
+    assert_eq!(head(root), "1 + 2doc + 1LR");
+}

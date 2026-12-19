@@ -330,6 +330,10 @@ fn staged_pick(r: &Repair) -> Option<String> {
     })
 }
 
+// What a light tree's block says of it (497 T07).
+const LIGHT_LINE: &str =
+    "LIGHT TREE: nothing compiles here. Change documents and comments alone; code needed: stop, report it.\n";
+
 // Where a saved measurement's decision entry goes (474 T31): the push refuses a record under docs/records/measurements/ that no entry of
 // docs/process/process-decisions.md or docs/process/audits/ names (474 T15, `audit_register/measured.rs`; replayed, 95 of 143 past landings would
 // have been). Folded into a measurement's STOP POINT and a measuring line's SHAPE, not a line of its own: the blocks stand near
@@ -456,6 +460,9 @@ fn block(
             None => plan_read(a.task),
         }
     );
+    if builder_pool::is_light(tree) {
+        out.push_str(LIGHT_LINE);
+    }
     if a.jobs > 1 {
         let _ = writeln!(
             out,

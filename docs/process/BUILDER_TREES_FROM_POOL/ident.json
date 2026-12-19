@@ -156,6 +156,18 @@
     {
       "tests": "rust/guard/shared/base/src/builder_pool.rs::the_cap_is_the_variable_s_else_the_recorded_count_else_the_default",
       "why": "how many trees the pool may hold, which is MEASURED_MAX_BUILDERS's; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_brief/tests/light.rs",
+      "why": "the brief's line saying nothing compiles in a light tree (497 T07); its tree line instructs both rules, whose outcome the guard's tests assert"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_light_tree_is_named_so_and_is_no_tool_s",
+      "why": "which names are a light builder's tree (497 T07), not which trees removed_by_pool protects"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/light.rs::the_take_s_count_leaves_the_light_trees_out",
+      "why": "which held trees the builder count counts (497 T07), which is MEASURED_MAX_BUILDERS's; no rule of this card"
     }
   ]
 }

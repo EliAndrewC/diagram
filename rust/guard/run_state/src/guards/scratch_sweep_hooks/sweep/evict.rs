@@ -137,7 +137,8 @@ fn kept(c: &Config) -> Vec<String> {
                 || t.feature == "lane"
                 || t.tasks.iter().any(|k| k == "lane");
             // a reserved holder's tree (the correctness tier's, the coordinator's) is no builder's: kept, and not counted (463 T013)
-            let within = !lane && !t.reserved() && t.tree.is_dir() && handed < count;
+            // a light builder's tree takes no warm tree's place in the count (497 T07)
+            let within = !lane && !t.reserved() && !t.light() && t.tree.is_dir() && handed < count;
             handed += usize::from(within);
             if lane || within || !t.free() {
                 out.push(name);

@@ -1,0 +1,165 @@
+// WHICH TASKS A LIGHT BUILDER TAKES (497 T07; the GM 2026-12-19, specs/497-lane-builder-followups-6/request.md, "builders set aside
+// that cannot compile"): one whose line says its change compiles nothing - the kind tag `docs` (`l7r_base::change_kind`) or the
+// process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) - and nothing read from the prose, so a line with
+// neither tag is a Rust builder's. A bundle is light where every one of its tasks is.
+//
+// A TASK TURNED BACK STAYS BACK: a hand-in from a light tree that holds more than documents and comments is refused, and a
+// [`BACK`] line of the pool's log names its tasks; from then they are a Rust builder's, whatever their tags say.
+//
+// ONE READER, asked by the handout (`make builder-tree`), the walk of the ranked work and the hand-in, so a task is never offered to
+// one set and handed a tree of the other.
+// GUARD_EDIT_OK: feature 497 T07 - adding an operation, which tasks a light builder takes
+
+use std::cell::{OnceCell, RefCell};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use l7r_base::builder_pool::{lights, Tree, LIGHT_NAME};
+use l7r_base::layout::Layout;
+
+use super::staging_start::{task_line, STAGING};
+
+// The pool log's event for a light task turned back to the Rust builders: its `feature` and `tasks`.
+pub const BACK: &str = "light-back";
+// The procedure whose tasks change documents and the comments citing them.
+pub const CONVERSION: &str = "process-decision-conversion";
+// The kind tag's word for documents and records.
+const DOCS: &str = "docs";
+
+// Whether a task's `line` says its change compiles nothing: its kind tag `docs`, or the conversion's procedure tag.
+#[must_use]
+pub fn line(line: &str) -> bool {
+    let docs = matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
+    docs || l7r_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
+}
+
+// The tasks read, each feature's text once: a walk asks of many picks.
+pub struct Lights {
+    clone: PathBuf,
+    common: PathBuf,
+    texts: RefCell<BTreeMap<String, String>>,
+    back: OnceCell<Vec<Value>>,
+    // The light builders at once (`builder_pool::lights`): at 0 no task is light.
+    pub count: usize,
+}
+
+impl Lights {
+    // The reader of the coordinator's tree `clone`, its pool's log under `common`.
+    #[must_use]
+    pub fn new(clone: &Path, common: &Path) -> Self {
+        Self::at(clone, common, lights())
+    }
+
+    // [`Lights::new`] at a light count of `count`, as a caller carries it.
+    #[must_use]
+    pub fn at(clone: &Path, common: &Path, count: usize) -> Self {
+        Self {
+            count,
+            clone: clone.to_path_buf(),
+            common: common.to_path_buf(),
+            texts: RefCell::default(),
+            back: OnceCell::new(),
+        }
+    }
+
+    // Whether `tasks` of feature `key` are a light builder's, every one of them; none is, and nothing is read, while the light count is 0.
+    #[must_use]
+    pub fn takes(&self, key: &str, tasks: &[String]) -> bool {
+        self.count > 0
+            && !tasks.is_empty()
+            && tasks.iter().all(|t| {
+                // a repair spanning features names another's task `<feature>:<task>`
+                let (key, t) = t.split_once(':').unwrap_or((key, t));
+                self.tagged(key, t) && !self.back(key, t)
+            })
+    }
+
+    // Whether the handout's `pick` is a light builder's: a light task's repair is light as its task is.
+    #[must_use]
+    pub fn pick(&self, pick: &crate::handout::Pick) -> bool {
+        self.takes(&pick.key, &pick.tasks)
+    }
+
+    fn tagged(&self, key: &str, task: &str) -> bool {
+        let mut texts = self.texts.borrow_mut();
+        let text = texts
+            .entry(key.to_owned())
+            .or_insert_with(|| self.text(key));
+        task_line(text, task).is_some_and(|l| line(&l))
+    }
+
+    // The feature's tasks as `staging` holds them, where a filing lands first, else as the coordinator's tree does.
+    fn text(&self, key: &str) -> String {
+        let staged = l7r_records::features::tasks::all_text_at(&self.clone, STAGING, key);
+        if !staged.is_empty() {
+            return staged;
+        }
+        std::fs::read_dir(self.clone.join("specs"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .find(|d| super::key_of(d) == key)
+            .and_then(|d| l7r_records::features::tasks::all_text(&d).ok())
+            .unwrap_or_default()
+    }
+
+    fn back(&self, key: &str, task: &str) -> bool {
+        let lines = self.back.get_or_init(|| {
+            l7r_lane::lane_log::lines_with(
+                &self.common.join(l7r_base::names::POOL_LOG),
+                &["\"light-back\""],
+            )
+        });
+        lines.iter().any(|l| {
+            l["event"] == BACK
+                && l["feature"] == key
+                && l["tasks"]
+                    .as_array()
+                    .is_some_and(|ts| ts.iter().any(|t| t == task))
+        })
+    }
+}
+
+// The light trees of `trees` at work: held, and not held idle (477 T698, as the Rust count leaves such a tree out).
+#[must_use]
+pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
+    let held: Vec<&Tree> = trees.iter().filter(|t| t.light() && !t.free()).collect();
+    if held.is_empty() {
+        return held;
+    }
+    let idle = crate::handout::idle::held_idle_in(common, proc, trees);
+    held.into_iter()
+        .filter(|t| !idle.iter().any(|(i, _)| i.tree == t.tree))
+        .collect()
+}
+
+// Where the next light tree is made: the first `light<N>` of `layout` neither in `trees` nor on disk.
+#[must_use]
+pub fn fresh(layout: &Layout, trees: &[Tree]) -> PathBuf {
+    (1..10_000)
+        .map(|n| layout.role_tree(&format!("{LIGHT_NAME}{n}")))
+        .find(|p| !p.exists() && !trees.iter().any(|t| t.tree == *p))
+        .unwrap_or_default()
+}
+
+// The tree the next light builder would take while fewer than `lights` are at work: a free light tree on disk, else the one that
+// would be made ([`fresh`]); none at the light count. The set starts with no tree, so an empty pool is room, as no Rust set's is.
+#[must_use]
+pub fn room(common: &Path, trees: &[Tree], lights: usize) -> Option<PathBuf> {
+    if held(common, Path::new("/proc"), trees).len() >= lights {
+        return None;
+    }
+    let free = trees
+        .iter()
+        .find(|t| t.light() && t.free() && t.tree.is_dir());
+    Some(free.map_or_else(
+        || fresh(&Layout::from_common(common), trees),
+        |t| t.tree.clone(),
+    ))
+}
+
+#[cfg(test)]
+mod tests;
