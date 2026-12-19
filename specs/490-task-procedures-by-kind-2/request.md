@@ -24,6 +24,12 @@ On 477's 600+ tasks (99 open) and 485's 179 (87 open), and files of megabytes so
 
 (the GM, 2026-12-19 ~04:27Z, on trials 1 to 4's figures)
 
-The coordinating session's reading, its own choice and not the GM's words: a conversion is SUCCESSFUL when no fix to the procedure, the
-close-out or its tools has to be built before the next one, and it costs no more than trial 3's conversion (54 working minutes, 5.3M
-agent tokens). Three in a row end the trials early. The rollout still waits for the GM's go-ahead.
+His correction the same night, to the session's first reading, which had also asked that a trial cost no more than trial 3:
+
+> To be clear, it doesn't have to be less than trial 3 per se, since some process decision conversions might be inherently more work.  Like if another decision is larger, has more rules, is referenced in more places, etc then it might take longer.  But we should achieve 2-3 conversions in a row where afterward there were no obvious problems or improvements afterwards.
+
+(the GM, 2026-12-19 ~04:45Z)
+
+So a conversion is SUCCESSFUL when, after it, there is no obvious problem to fix and no obvious improvement to make; its cost is read
+against its own size (bytes, rules, sites cited), never against a fixed bar. The session aims for three in a row, its choice within his
+two or three. The rollout still waits for the GM's go-ahead.

@@ -25,6 +25,7 @@ ones) - **adopted**: one more trial, after two fixes. It took 80.8 working min, 
 for two saved data files took 21 min, and two drift fix rounds by builders 22 min and 2.6M tokens; a 490 task each ends them.
 
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
-we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row, each needing no fix to the procedure,
-the close-out or its tools before the next and costing no more than trial 3's conversion (54 working min, 5.3M agent tokens; the bar
-and the count of three are the session's choice, GUESS), or the tenth trial. None of trials 1-4 counts toward the three.
+we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
+session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the tenth trial. Cost
+is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
+beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-4 counts toward the three.
