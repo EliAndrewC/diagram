@@ -20,113 +20,17 @@
 //   that skips is given only where it is sure.
 //
 // The `.rs` reading is a comparison of the file's two sides with the comments taken out, never a line's look: a line opening `//`
-// inside a string literal is the string's, so a lexer (`strip`) tells strings, raw strings, byte strings and char literals from
+// inside a string literal is the string's, so a lexer (core's `comment_form::strip`) tells strings, raw strings, byte strings and char literals from
 // comments and lifetimes. A shell file or Makefile is the same where its lines but its `#` comments are, in order; a `#` line after
 // a line ending `\` continues a command, so it is code. What it cannot tell: a `#` line inside a shell heredoc is the heredoc's
 // data, read as a comment - the promotion's checks run over it all the same.
 
 use std::path::Path;
 
+use l7r_gate_core::comment_form::strip;
+
 // The verb.
 pub(super) const STEP: &str = "comments";
-
-// Is `c` a char a Rust identifier holds, so `r#` or `b'` after it is not a literal's opening?
-fn ident(c: char) -> bool {
-    c.is_alphanumeric() || c == '_'
-}
-
-// `src` with its comments taken out, each run of whitespace outside a literal read as one space; None where a literal or block
-// comment never ends, read as code by its caller.
-pub(super) fn strip(src: &str) -> Option<String> {
-    let s: Vec<char> = src.chars().collect();
-    let (mut out, mut i) = (String::new(), 0);
-    let gap = |out: &mut String| {
-        if !out.is_empty() && !out.ends_with(' ') {
-            out.push(' ');
-        }
-    };
-    while i < s.len() {
-        let c = s[i];
-        let next = s.get(i + 1).copied();
-        let prev_ident = i > 0 && ident(s[i - 1]);
-        if c.is_whitespace() {
-            gap(&mut out);
-            i += 1;
-        } else if c == '/' && next == Some('/') {
-            gap(&mut out);
-            i = s[i..]
-                .iter()
-                .position(|&x| x == '\n')
-                .map_or(s.len(), |n| i + n);
-        } else if c == '/' && next == Some('*') {
-            let (mut depth, mut j) = (1, i + 2);
-            while depth > 0 {
-                match (s.get(j), s.get(j + 1)) {
-                    (None, _) => return None,
-                    (Some('/'), Some('*')) => (depth, j) = (depth + 1, j + 2),
-                    (Some('*'), Some('/')) => (depth, j) = (depth - 1, j + 2),
-                    _ => j += 1,
-                }
-            }
-            gap(&mut out);
-            i = j;
-        } else if !prev_ident
-            && (c == 'r' || (c == 'b' && next == Some('r')))
-            && raw(&s, i).is_some()
-        {
-            let j = raw(&s, i)?;
-            out.extend(&s[i..j]);
-            i = j;
-        } else if c == '"' || (!prev_ident && c == 'b' && next == Some('"')) {
-            let mut j = if c == '"' { i + 1 } else { i + 2 };
-            loop {
-                match s.get(j) {
-                    None => return None,
-                    Some('\\') => j += 2,
-                    Some('"') => break,
-                    _ => j += 1,
-                }
-            }
-            out.extend(&s[i..=j]);
-            i = j + 1;
-        } else if c == '\'' || (!prev_ident && c == 'b' && next == Some('\'')) {
-            let quote = if c == '\'' { i } else { i + 1 };
-            let j = match (s.get(quote + 1), s.get(quote + 2)) {
-                // an escape: to the closing quote
-                (Some('\\'), _) => s[quote + 3..]
-                    .iter()
-                    .position(|&x| x == '\'')
-                    .map(|n| quote + 3 + n)?,
-                // one char, then its quote
-                (Some(_), Some('\'')) => quote + 2,
-                // a lifetime or a label: the quote alone
-                _ => quote,
-            };
-            out.extend(&s[i..=j]);
-            i = j + 1;
-        } else {
-            out.push(c);
-            i += 1;
-        }
-    }
-    Some(out.trim_end().to_owned())
-}
-
-// The end of the raw string `r#"..."#` (or `br`) opening at `i`, None where none opens there or it never closes.
-fn raw(s: &[char], i: usize) -> Option<usize> {
-    let mut j = if s[i] == 'b' { i + 2 } else { i + 1 };
-    let hashes = s[j..].iter().take_while(|&&x| x == '#').count();
-    j += hashes;
-    if s.get(j) != Some(&'"') {
-        return None;
-    }
-    let close: Vec<char> = std::iter::once('"')
-        .chain(std::iter::repeat_n('#', hashes))
-        .collect();
-    (j + 1..=s.len().saturating_sub(close.len()))
-        .find(|&k| s[k..k + close.len()] == close[..])
-        .map(|k| k + close.len())
-}
 
 // Is `path` a shell file or a Makefile, read by its name or its first line?
 fn shell(path: &str, text: &str) -> bool {

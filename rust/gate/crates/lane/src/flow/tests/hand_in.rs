@@ -313,6 +313,9 @@ const STATED: &str = "rust/a/src/q/tests.rs";
 const OLDER: &str = "#[test]\nfn an_older_case() {}\n";
 const CHECK: &str = "rust/gate/crates/checks/src/reader.rs";
 
+// The tree's own build, refusing the one check a hand-in asks of it only where the work changes a check.
+const REFUSES: &str = "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
+
 // 495 T16: a hand-in whose work changes a check it is asked is judged by its own tree's build, which passes it, never by the
 // hand-in's older reader. Red on the old code: 490 T96's tree (2026-12-19), its 10 baseline rows refused by the coordinator's build.
 #[test]
@@ -330,8 +333,7 @@ fn a_hand_in_that_changes_a_check_is_passed_by_its_own_tree_s_build() {
 // changes no check never asks that build. Red on the old code: the first was handed in.
 #[test]
 fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
-    let tool = "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
-    let w = with_checks("flow-hand-in-own-refusal", tool);
+    let w = with_checks("flow-hand-in-own-refusal", REFUSES);
     let was = w.tip(STAGING);
     put(&w.tree, CHECK, "fn reads_more() {}\n");
     let said = w.hand_in();
@@ -339,7 +341,23 @@ fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
     let why = "the own build refuses it";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     assert_eq!(w.tip(STAGING), was);
-    handed(&with_checks("flow-hand-in-no-check", tool).hand_in());
+    handed(&with_checks("flow-hand-in-no-check", REFUSES).hand_in());
+}
+
+// 495 T35: a hand-in that changes a check's source in its comments alone asks no build of its own tree, whose tool would refuse it:
+// the checks are the ones the hand-in's own reader holds.
+#[test]
+fn a_hand_in_of_comments_alone_in_a_check_asks_no_build() {
+    let w = with_checks("flow-hand-in-comments", REFUSES);
+    put(&w.root, CHECK, "// one\nfn reads() {}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the check"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    put(&w.tree, CHECK, "// two\n// three\nfn reads() {}\n");
+    handed(&w.hand_in());
+    let changed = w.changed(&w.tip(STAGING));
+    assert!(changed.contains(&CHECK.to_owned()), "{changed:?}");
 }
 
 // 494 T86: a hand-in that ended logs its task's line of the usage log - unknown where no home is set, the hand-in standing all the

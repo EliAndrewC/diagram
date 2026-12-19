@@ -1,10 +1,10 @@
-// A comment-only change compiles nothing in a builder's tree (485 T58, `comments.rs`): the lexer, each file's change and the
+// A comment-only change compiles nothing in a builder's tree (485 T58, `comments.rs`): each file's change and the
 // verdict over a scratch repository.
 
 use std::path::Path;
 use std::process::Command;
 
-use super::super::comments::{comments_only, run, strip, verdict};
+use super::super::comments::{comments_only, run, verdict};
 
 fn git(root: &Path, words: &[&str]) {
     let done = Command::new("git")
@@ -15,30 +15,6 @@ fn git(root: &Path, words: &[&str]) {
         .output()
         .unwrap();
     assert!(done.status.success(), "git {words:?}");
-}
-
-#[test]
-fn the_lexer_takes_out_every_comment_and_keeps_literals() {
-    let code = "fn f() { let s = \"// no\"; } // yes\n/* block /* nested */ */ g();";
-    assert_eq!(strip(code).unwrap(), "fn f() { let s = \"// no\"; } g();");
-    // doc comments are comments too (the plan review of 2026-12-15)
-    assert_eq!(strip("/// doc\n//! inner\n//// plain\nx").unwrap(), "x");
-    assert_eq!(strip("/** d */ /*! i */ /*** p */ /**/ x").unwrap(), "x");
-    // raw and byte strings, a raw identifier, escapes, chars and lifetimes
-    assert_eq!(strip("r#\"a // \"# b").unwrap(), "r#\"a // \"# b");
-    assert_eq!(strip("br\"// x\" y").unwrap(), "br\"// x\" y");
-    assert_eq!(strip("r#type // c").unwrap(), "r#type");
-    assert_eq!(strip("bar\"s\"").unwrap(), "bar\"s\"");
-    assert_eq!(strip("\"a\\\"// b\" c").unwrap(), "\"a\\\"// b\" c");
-    assert_eq!(strip("b\"// q\" z").unwrap(), "b\"// q\" z");
-    assert_eq!(
-        strip("'/' '\\'' b'/' fn f<'a>(x: &'a u8) // c").unwrap(),
-        "'/' '\\'' b'/' fn f<'a>(x: &'a u8)"
-    );
-    // what never closes is no answer
-    for open in ["/* x", "\"x", "r\"x", "'\\x"] {
-        assert_eq!(strip(open), None, "{open}");
-    }
 }
 
 #[test]

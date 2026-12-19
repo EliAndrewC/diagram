@@ -202,6 +202,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T35 (a read of the knobs and a hand-in of comments each built a tool)": {
+   "sha256": "48de9d65d0bf82e51fa79c471ef688159434068e09f160394df57a98b8060454",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "5d9eec018fcfcd2933b18bffb951f542a35cece59435cc2d63fe6b2f0ba90ea8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -622,6 +634,58 @@
      "summary": "Order: after T24 (built in T25), before trial 7; one landing, trial 7's close-out showing whether a citation still takes a builder",
      "class": "within",
      "why": "The order the task line states."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T35 (a read of the knobs and a hand-in of comments each built a tool)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-1 unbuilt tiers",
+     "summary": "make tiers with no SET= runs through UNBUILT (develop's kept build, else the tree's own binary as it stands); SET= runs as before",
+     "class": "within",
+     "why": "The task line asks that a read of the knobs run the kept build; SET= is a write, not a read, so it was never in the ask."
+    },
+    {
+     "id": "T35-2 older reader",
+     "summary": "The listing may come from develop's reader on a newer record, so a knob only staging knows is unlisted until promoted",
+     "class": "within",
+     "why": "This follows directly from running the kept build, which is develop's; a set still runs the tree's own build and nothing lands on the listing."
+    },
+    {
+     "id": "T35-3 comment-only hand-in",
+     "summary": "own_check.rs passes over a .rs source whose two sides are equal with comments stripped by the lexer, judged on the whole file and not by changed lines",
+     "class": "within",
+     "why": "It carries the task line's second half, that a comment-only hand-in builds no tool; comparing whole files keeps a // inside a string from passing as a comment."
+    },
+    {
+     "id": "T35-4 what still asks the build",
+     "summary": "A source that is new, gone, unreadable, not Rust, or with an unclosed literal or comment still asks for the build",
+     "class": "within",
+     "why": "A new or gone file is not a comment-only change, and an unreadable or unclosed one cannot be shown to be one. A comment-only edit of a non-Rust source still builds: neither the GM's request nor the spec speaks to it, the builds the plan measured were of Rust files, and the result is a wait, never a wrong verdict."
+    },
+    {
+     "id": "T35-5 lexer in core",
+     "summary": "The comment lexer moves to l7r_gate_core::comment_form::strip for both readers rather than land depending on the rustc crate",
+     "class": "within",
+     "why": "Where the code lives; it changes nothing of what was asked."
+    },
+    {
+     "id": "T35-6 estimate not borne out",
+     "summary": "The task line's 4.5 min at T28's hand-in is recorded as not shown by the events, and the fix goes to the comment-only builds measured at two other hand-ins",
+     "class": "within",
+     "why": "The task line marks the figure an estimate and asks for the cause first; the hand-in half is still fixed, not dropped."
+    },
+    {
+     "id": "T35-7 T36 filed",
+     "summary": "The first judging command of a staging-started tree, and make help and make docs, still build; filed as T36, to land before T34",
+     "class": "within",
+     "why": "The task line names make tiers and the comment-only hand-in, and both are fixed here; the other commands are outside it, and the remainder is stated openly and filed with an order."
     }
    ]
   }

@@ -6,8 +6,11 @@
 // tree's own tools ([`Land::own_tools`], 477 T85), built first where stale. Elsewhere nothing is built, as before: a tool build's
 // median is 71 s and its ninetieth percentile 359 s (530 builds), and 71 of 1,428 commits since 2026-12-16 held such a source
 // (observed 2026-12-19, method: the `tool-build` phase lines of `l7r-events/`, and `git log` of `staging` by path).
+// A source the same but for its comments asks none (495 T35): the build would answer as the one there does. 496 T23's and 495 T23's
+// hand-ins of 2026-12-19, 21 and 23 such files, built for 224 s and for 145 s and 123 s (two tries).
 
 use l7r_gate_core::build::{closure, runs_in};
+use l7r_gate_core::comment_form::strip;
 use l7r_gate_core::delta_base::{with, VAR as DELTA_BASE};
 
 use super::super::Land;
@@ -22,12 +25,24 @@ pub(super) fn tools(asked: &Asked) -> Option<Land> {
     let linked = closure::reached(asked.tree, &[CHECKS]);
     let dirs: Vec<String> = linked.iter().map(|d| format!("{d}/")).collect();
     let table: Vec<&str> = linked.iter().map(String::as_str).collect();
-    let source = super::wording::changed(asked)
-        .into_iter()
-        .find(|p| dirs.iter().any(|d| p.starts_with(d)) && runs_in(p, &table))?;
+    let source = super::wording::changed(asked).into_iter().find(|p| {
+        dirs.iter().any(|d| p.starts_with(d)) && runs_in(p, &table) && !comments_alone(asked, p)
+    })?;
     let own = Land::own_tools(asked.tree);
     own.warn(&format!("hand-in: the work changes what its checks are built from ({source}), so its tree's own build answers them, built first where stale (495 T16)"));
     Some(own)
+}
+
+// Is `path` a Rust source the base holds too, the same there once both sides' comments are taken out? A source that is new, gone or
+// cannot be read is none, so it asks for the build.
+fn comments_alone(asked: &Asked, path: &str) -> bool {
+    let show = format!("{}:{path}", asked.base);
+    let old = super::super::unfinished::git(asked.tree, &["show", &show]);
+    let new = std::fs::read_to_string(asked.tree.join(path));
+    let (Ok((0, old)), Ok(new)) = (old, new) else {
+        return false;
+    };
+    path.ends_with(".rs") && strip(&old).is_some_and(|code| strip(&new) == Some(code))
 }
 
 // `l7r-gate check <args>` over the work against its base: its exit code and what it said, from `own` where [`tools`] gave it, else
@@ -92,6 +107,50 @@ mod tests {
         assert!(said.starts_with(why), "{said}");
         std::fs::remove_file(tree.join(linked)).unwrap();
         put(&tree, "rust/gate/crates/checks/src/a.rs", "fn a() {}\n");
+        assert!(tools(&asked).is_some());
+    }
+
+    // 495 T35: a comment changes no build, so its hand-in asks none (496 T23's, comments alone, built for 224 s on 2026-12-19): a
+    // linked source the same but for its comments is passed over, and one that also changes code, is new, is gone or is no Rust
+    // file still asks.
+    #[test]
+    fn a_change_of_comments_alone_asks_no_build() {
+        let (_dir, _root, tree) = pool("hand-in-own-check-comments");
+        let (a, b) = (
+            "rust/gate/crates/checks/src/a.rs",
+            "rust/gate/crates/checks/src/b.rs",
+        );
+        let manifest = "rust/gate/crates/checks/Cargo.toml";
+        put(&tree, manifest, "[package]\n");
+        put(&tree, a, "// one\nfn a() {}\n");
+        put(&tree, b, "fn b() {}\n");
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", "the crates"]);
+        let asked = Asked {
+            tree: &tree,
+            base: "HEAD",
+            feature: "9001",
+            tasks: &[],
+            note: "",
+            message: "",
+            kind: "",
+            staged: true,
+        };
+        put(&tree, a, "// PROCESS: X.y\n// two\nfn a() {} // three\n");
+        assert!(tools(&asked).is_none());
+        // beside it, a source whose code changes
+        put(&tree, b, "fn b() { c() }\n");
+        assert!(tools(&asked).is_some());
+        std::fs::remove_file(tree.join(b)).unwrap();
+        assert!(tools(&asked).is_some());
+        put(&tree, b, "fn b() {}\n");
+        assert!(tools(&asked).is_none());
+        // a new file of comments alone has no source to compare with; a manifest's `//` is no comment
+        let new = "rust/gate/crates/checks/src/new.rs";
+        put(&tree, new, "// a note\n");
+        assert!(tools(&asked).is_some());
+        std::fs::remove_file(tree.join(new)).unwrap();
+        put(&tree, manifest, "[package]\n// x\n");
         assert!(tools(&asked).is_some());
     }
 }
