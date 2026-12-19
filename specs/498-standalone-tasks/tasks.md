@@ -3,3 +3,5 @@
 ## Tasks
 - [ ] T01 [kind: docs/tooling] what the move must touch, listed before anything is built (FR-006, FR-008, the rule on status): plan.md gets (1) the one lookup's interface and the callers to turn to it, grouped so that no two builders share a crate; (2) which open features are general and which are real; (3) what fast-changing status is still written to git, and where it goes instead. Corrects the lines of T03 to T06 where the count says otherwise
       research: rendering
+- [ ] T02 [kind: mechanism/tooling] (waits: T01 lands) ONE lookup finds a feature or a task by its number in both layouts (FR-006): specs/NNN-name as today, and open/ and closed/ with features/ and standalone-tasks/; takes an old path by the number in it, with a moved task's old reference; says so where a number is found twice or nowhere. Tests on a fixture of each layout and of one half moved
+      research: rendering
