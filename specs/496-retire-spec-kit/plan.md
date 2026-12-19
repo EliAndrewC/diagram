@@ -75,7 +75,6 @@ order, since each such filing also joins the pool's standing run list.
 - `plan/13-t25-to-t26.md`
 - `plan/15-t29.md`
 - `plan/16-t30.md`
-- `plan/17-t31.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 <!-- plan-archive: T31 to T31 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
