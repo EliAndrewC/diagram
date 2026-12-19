@@ -131,22 +131,6 @@ of main's conflict does not, promotion going on without it, nor an ordinary buil
 waits for a wide slot (observed 2026-12-19, its waits' own lines), and nothing would have served a repair that does hold promotion any
 better. Falsifier: the correctness tier's own slot wait rising while such a repair builds, the one critical slot then being shared.
 
-## Develop's tool refresh, on the critical slot (497 T11)
-
-Adopted 2026-12-19 (the GM 2026-12-17: "Can we reserve a builder slot for the promotion queue?"): the refresh of develop's tools takes
-`critical-<i>` first, then a wide slot, beside the reserved tokens it had since 477 T689. Promotion and validation both stand until it ends,
-so a wait of its is a wait of theirs. It says so itself, by `build_slot_take`'s `critical` argument (`tool-source.sh`'s `tools_refresh`),
-and not by `L7R_BUILD_CRITICAL`, which a detached process would hand on. Staging's kept build passes no such word: nothing waits on it but a
-tree standing there. Where a run that carries the mark waits for it in the foreground, that run's own mark serves it, as before.
-WHY: over the 480 refreshes that took a slot from 2026-12-17T18:18Z to 2026-12-19T19:28Z, 322 waited for it, 463.9 minutes in all against
-177.0 compiling (observed 2026-12-19, method: `holds.jsonl`'s `l7r-tools` marks joined to feature 464's `slot-wait` and `tool-build` Phase
-lines within 3 s); the two longest were 1,210 s and 834 s on 2026-12-19, lengthened by three leaked compiler tokens.
-Two further waits were judged by their minutes in the same window and left. A refresh that holds its lock through a newer develop: 83 times,
-54.0 minutes of slot wait, which this ends, and 26.7 compiling. Validation standing while the tier compares builds: it is the same wait seen
-from the lane's tree, and the lane's own runner would wait for the same build with the tree free.
-Falsifier: the correctness tier's own slot wait rising while a refresh holds the one critical slot, or a develop refresh that still waits
-more than 60 s; the first sends the refresh back to the wide slots, the second asks for a second critical slot.
-
 ## The express lane: short builds told, and a token of their own (489 T47)
 
 Adopted 2026-12-19 (the GM 2026-12-17: "this is like the express lane at the grocery store ... a 0.1-second test does not need to wait

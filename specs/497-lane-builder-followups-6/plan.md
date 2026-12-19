@@ -64,3 +64,50 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T11 (develop's tool refresh waited in line for a build slot while promotion and validation stood)
+
+- **Approach**: `build_slot_take` (`scripts/hooks/lib/build-slot.sh`) gives `critical-<i>` to any build on the critical path: one whose run
+  carries `L7R_BUILD_CRITICAL`, as before, or one its caller says is critical, the `critical` argument that until now gave the reserved
+  tokens alone. `tools_refresh` is the only caller that passes it, so develop's refresh takes the critical slot first, then a wide one,
+  and holds `critical-wait` while it waits, as any critical build does.
+  - Staging's kept build passes no such word, and its detached start drops the caller's mark as before: it never takes the slot for itself.
+    Where a run that carries the mark waits in the foreground for staging's build, that run's own mark still serves it, unchanged:
+    there the promotion itself is the waiter, and taking the mark away would put it back in line.
+  - The argument and not the mark: `tools_refresh` runs detached, and an exported mark would pass to whatever it starts.
+- **The two further waits, judged by their own minutes and left**, over 2026-12-17T18:18Z to 2026-12-19T19:28Z.
+  - A refresh that holds its lock through a newer develop: 83 of 490 builds, 54.0 minutes of slot wait, which this ends, and 26.7 compiling,
+    which the next compare would ask for anyway (observed 2026-12-19, method: `build.log`'s start lines joined to the Phase lines of feature 464's log).
+    Of those builds 43 were of a commit built before, 6.6 minutes in all (observed 2026-12-19, method: the same join).
+  - Validation forming no batch while the tier compares builds: in the 19 stands read, the tier's own rebuild stood about 62 minutes, the most
+    of it slot wait (observed 2026-12-19, method: `lane.jsonl`'s `declines` and `rebuilt` lines laid over the same Phase lines). Freeing the lane's tree gains little: the lane's runner asks the same build itself (`bring.rs`'s `outrun`).
+- **Red-first**, 2026-12-19: `tests/hooks/test-l7r-gate.4.sh` 49 passed, 1 failed on the old code (every wide and room slot held, the refresh
+  waited and `critical-0` stood empty). Staging's case and the case of a held critical slot were green before: the old code gave neither the slot.
+  Two cases of `tests/hooks/test-l7r-gate.5.sh` that named the refresh's wide slot now name the critical one: 148 passed, and 50 in the fourth shard
+  (observed 2026-12-19, method: each shard run whole on the new code).
+
+### T11 Approach (checklist part A)
+
+1. **The goal, in the world.** Develop's tools begin to build as develop moves, whatever the builders are compiling.
+2. **The constraints.** Staging's refresh never takes the kept slot (the task line); one critical slot (477 T676); no more compilers at once than the token pool allows.
+3. **Where each comes from.** G: "Can we reserve a builder slot for the promotion queue?" (2026-12-17). O: 480 refreshes, 322 of them waiting, 463.9 minutes
+   in line against 177.0 compiling, observed 2026-12-19, method: `holds.jsonl` joined to the Phase lines of feature 464's log.
+4. **Do they describe the world here?** Yes: the figures are the live machine's own, and the two waits the task cites are among them, 834 s and 1,210 s
+   (measured 2026-12-19 (the same join)).
+   Three leaked tokens lengthened those two, so they are no measure of the rule alone; the sum over two days is.
+5. **The order.** None: it needs no other task.
+6. **The exits.** Green: the cases above. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** With all four wide and room slots held, the refresh starts with no wait in `critical-0`; staging's, in the same world, waits and leaves it empty.
+10. **Before moving a constant.** n/a: the critical slot's count stays one.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect: the build that promotion and validation both wait on stood in line behind builds nothing waits on. Nothing on a map changes.
+
+**Found and left?** none
+
+**Performance work?** Yes, the builders' loop, not engine speed: it moves one build's wait and removes no work. No live refresh has run under it yet,
+so no after figure is claimed; the falsifier is in the record below.
+
+**Decided by a measurement?** No: the cause was read in the code. The figures are recorded in `docs/process/audits/build-slot/part-2.md`,
+"Develop's tool refresh, on the critical slot".
+

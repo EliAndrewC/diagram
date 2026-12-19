@@ -167,9 +167,7 @@ echo .worktrees/ >> "$M/.git/info/exclude"; git -C "$M" worktree add -q -b coord
 printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$R" > "$M/.git/builder-pool.json"
 fresh
 out10=$(L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1)
-# develop's refresh takes the critical slot, every counted one left to the builders (497 T11)
-place10() { grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1 | sed 's/.*"slot":"\([^"]*\)".*/\1/'; }
-is "tools refresh: under the mark, in the critical slot" "mark=1 small-0:free slot-0:free slot-1:free critical" "$(last "$CALLS") $(place10)"
+is "tools refresh: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "tools refresh: its Phase line, rooted at the coordinator's tree" "--root $R --src rust " "$(last "$PHASES")"
 has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
 # its one owner (470 T74): filed in 464's log as T62's, never by the mirror clone's fallback (feature.json, 9 logs on 2026-12-02)
@@ -177,13 +175,13 @@ has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " 
 has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
 has "tools refresh: its start mark, rooted at the coordinator's tree and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
-# told by the three binaries' lists (489 T47): none of their sources moved since the last green refresh, so no slot; one that did, the critical one
-again10() { rm -f "$SLOTS/holds.jsonl"; rm -rf "$TMP/tools/failed" "$TMP/tools/good" "$TMP/tools/good."*; : > "$CALLS"; L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; }
+# told by the three binaries' lists (489 T47): none of their sources moved since the last green refresh, so no slot; one that did, wide
+again10() { rm -rf "$TMP/tools/failed" "$TMP/tools/good" "$TMP/tools/good."*; : > "$CALLS"; L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; }
 for b in l7r-guard l7r-gate l7r-rust; do printf '%s: %s\n' "$b" "$TMP/tools/src/VERSION" > "$TMP/tools/target/tool/$b.d"; done
 again10
 is "tools refresh: nothing of the three moved: no slot" "mark= small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
 rm -f "$TMP/tools/target/tool/l7r-rust.d"; again10
-is "tools refresh: one binary with no list: a slot, the critical one" "mark=1 small-0:free slot-0:free slot-1:free critical" "$(last "$CALLS") $(place10)"
+is "tools refresh: one binary with no list: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
 # file or directory', exit 127, build.log 2026-11-30T04:27:02Z) runs the account's ~/.cargo/bin/cargo, as l7r-gate.sh resolves it;
