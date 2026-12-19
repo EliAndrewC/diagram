@@ -17,3 +17,5 @@
       research: rendering
 - [ ] T08 [kind: mechanism/tooling] (waits: T01 lands) fast-changing status stays out of git (the GM, 2026-12-19, request.md, tasks stay in git, fast-changing status does not): who works a task, what is held and the order of the queue are written outside it, by what T01 found still in it; a claim, a hold, a release and a change of order write no commit. A task's waits on another task are part of what it is and stay in its file
       research: rendering
+- [ ] T09 [kind: mechanism/tooling] (waits: T05 lands) a check refuses a new reference to a feature or a task by its path (FR-007), its message giving the number form; after T03 and after T04. Exceptions only as FR-007 and FR-009 name them
+      research: rendering
