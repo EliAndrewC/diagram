@@ -20,12 +20,20 @@ extern "C" {
 }
 
 // The process's malloc arenas capped at [`ARENA_MAX`] for every arena made from now on: true where glibc took it.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "called for its effect, what glibc answered of no use to its caller"
+)]
 pub fn cap() -> bool {
     // SAFETY: M_ARENA_MAX sets one of malloc's tunables, read only when a thread next asks for an arena
     unsafe { mallopt(M_ARENA_MAX, ARENA_MAX) == 1 }
 }
 
 // Every arena's free memory past its in-use top given back to the system: true where some was.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "called for its effect, what glibc answered of no use to its caller"
+)]
 pub fn trim() -> bool {
     // SAFETY: malloc_trim only releases free pages, under each arena's own lock
     unsafe { malloc_trim(0) == 1 }

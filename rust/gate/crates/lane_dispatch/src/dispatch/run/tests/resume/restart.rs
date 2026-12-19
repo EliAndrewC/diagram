@@ -428,3 +428,39 @@ fn a_reviewer_that_does_not_end_is_ended_and_its_reply_read() {
         assert_eq!(moves_named(&h.common, VERDICT)[0]["verdict"], given);
     }
 }
+
+// The bundle of a task whose line its tree does not hold says so, another feature's tasks never read for it, and an attempt the
+// runner ended says why.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
+    let h = spent("t98-no-line");
+    std::fs::remove_dir_all(h.tree.join("specs/477-lane")).unwrap();
+    let other = h.tree.join("specs/468-lane");
+    std::fs::create_dir_all(&other).unwrap();
+    std::fs::write(other.join("tasks.md"), "- [ ] T16 another feature's\n").unwrap();
+    let mv = json!({"move": crate::dispatch::reap::REAP, "agent_log": "/a/1.log", "why": "its run ended"});
+    log::append(&h.common, "2026-12-14T08:02:30Z", moves::MOVE, &mv).unwrap();
+    let asked = verdict(&h, "VERDICT: STOP\nWHY: no line.\n");
+    let bundle = std::fs::read_to_string(asked["bundle"].as_str().unwrap()).unwrap();
+    for said in [
+        "477 T16: its line was not found in the tree's specs/477-* tasks files",
+        ", ended by the runner: its run ended",
+    ] {
+        assert!(bundle.contains(said), "{said} is not in:\n{bundle}");
+    }
+    assert!(!bundle.contains("another feature's"), "{bundle}");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn an_override_under_a_live_runner_asks_no_start() {
+    let h = spent("t98-live");
+    let _ = verdict(&h, "VERDICT: STOP\nWHY: the same test is red.\n");
+    let lock = l7r_shared::tool::flock_within(&crate::locks::lock_path(&h.common), 5.0).unwrap();
+    assert!(lock.is_some());
+    let r = restart_override(&h, "T16", "the failure was the machine's");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(!r.stdout.contains("no runner lives now"), "{}", r.stdout);
+    drop(lock);
+}

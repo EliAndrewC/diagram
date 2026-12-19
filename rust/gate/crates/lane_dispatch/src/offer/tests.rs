@@ -6,7 +6,7 @@ use l7r_shared::builder_pool::{self, Tree};
 use l7r_shared::builder_queue::{Idle, Unlisted, Verdict};
 use l7r_shared::tempdir::TempDir;
 
-use super::{free_pick, named, pick};
+use super::{free_pick, named, pick, Offer, Seen};
 
 fn idle(tasks: &str, unlisted: &[&str]) -> Verdict {
     idle_next(tasks, unlisted, &[])
@@ -333,4 +333,35 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
         free_pick(&common).first().map(String::as_str),
         Some("451 T4")
     );
+}
+
+// 468 T184, T185: a name offered since the wait started is said once it has stood the grace, the longest-standing first; one the
+// wait started on never is, and one that went starts its clock again.
+#[test]
+fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
+    let offered = std::cell::RefCell::new(vec!["468 T1".to_owned()]);
+    let pick = || offered.borrow().clone();
+    let o = Offer {
+        pick: &pick,
+        grace_s: 600.0,
+    };
+    let mut seen = Seen::start(Some(&o));
+    assert_eq!(seen.poll(&o, 0.0), None);
+    offered.borrow_mut().push("468 T2".to_owned());
+    assert_eq!(seen.poll(&o, 10.0), None);
+    // gone, then back: its clock starts again
+    offered.borrow_mut().truncate(1);
+    assert_eq!(seen.poll(&o, 20.0), None);
+    offered.borrow_mut().push("468 T2".to_owned());
+    assert_eq!(seen.poll(&o, 30.0), None);
+    offered.borrow_mut().insert(0, "468 T3".to_owned());
+    assert_eq!(seen.poll(&o, 620.0), None);
+    let said = seen.poll(&o, 630.0).unwrap();
+    assert_eq!(said, "lane: make builder-next offers 468 T2 with no builder in flight (10 minutes; as this wait started it offered 468 T1) - make builder-next names it");
+    // a wait that asked nothing at its start
+    let mut bare = Seen::start(None);
+    assert_eq!(bare.poll(&o, 0.0), None);
+    let said = bare.poll(&o, 600.0).unwrap();
+    let held = said.contains("468 T3") && said.contains("it offered nothing)");
+    assert!(held, "{said}");
 }

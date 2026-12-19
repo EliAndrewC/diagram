@@ -41,3 +41,6 @@ pub fn argv(exe: &Path, common: &Path) -> Vec<String> {
         common.to_string_lossy().into_owned(),
     ]
 }
+
+#[cfg(test)]
+mod tests;

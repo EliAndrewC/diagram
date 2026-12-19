@@ -146,6 +146,7 @@ fn arrived(common: &Path, b: &Batch) -> Option<f64> {
 }
 
 // The last write of the file at `path`, in epoch seconds; none where it cannot be read.
+#[must_use]
 pub fn written(path: &str) -> Option<f64> {
     let m = std::fs::metadata(path).ok()?.modified().ok()?;
     Some(m.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64())

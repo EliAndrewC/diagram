@@ -16,6 +16,7 @@ pub fn common_dir(cwd: &Path) -> Result<Option<PathBuf>, String> {
 }
 
 // `git -C cwd args`'s stdout, where it succeeded.
+#[must_use]
 pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
     let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(args));
     done.ok()
@@ -26,6 +27,10 @@ pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
 // The tree whose queue and pool the wait's "pool idle" reads (the tier review's f225): the coordinator's
 // (`Layout::coordinator`), which the pool-idle Stop reads through the session's clone, as `dispatch::send` does - never the common
 // directory's parent, the main checkout, whose `tasks.md` lags the coordinator's filings.
+#[must_use]
 pub fn pool_tree(common: &Path) -> std::path::PathBuf {
     l7r_shared::layout::Layout::from_common(common).coordinator()
 }
+
+#[cfg(test)]
+mod tests;

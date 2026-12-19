@@ -71,3 +71,18 @@ fn a_flock_that_could_not_be_run_is_said_naming_the_file() {
     let named = said.contains(LOCK) && said.contains("flock could not be run");
     assert!(named, "{said}");
 }
+
+// 461 T116: `make lane`'s line names the holder, and says the runner waits only where the runner is not the holder.
+#[test]
+fn a_held_tree_is_said_with_its_holder_and_a_free_one_not() {
+    let dir = scratch("tree-lock-line");
+    let common = dir.path();
+    assert_eq!(status_line(common), "");
+    let mut held = take(common, "a hand landing (pid 2)").unwrap().unwrap();
+    assert_eq!(status_line(common), "lane: the lane's tree is held by a hand landing (pid 2) - the runner forms no batch until it lets go\n");
+    held.name("the lane's batch 461-7");
+    assert_eq!(
+        status_line(common),
+        "lane: the lane's tree is held by the lane's batch 461-7\n"
+    );
+}

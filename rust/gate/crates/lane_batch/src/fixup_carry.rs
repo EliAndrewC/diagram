@@ -187,6 +187,7 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
 
 // Batch `id`'s fix-up among `lines`, carried or kept, ended on the ruling `trigger`: the words the `owed` line adds, "" where no
 // fix-up arrived. Called before the batch's ref is deleted.
+#[must_use]
 pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &str) -> String {
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();

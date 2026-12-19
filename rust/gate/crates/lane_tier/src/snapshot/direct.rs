@@ -196,6 +196,7 @@ pub(super) fn on_chain<'h>(
 // So is a task its `Leaves open: X -> Y` lines leave open only to rests `dir`'s HEAD holds closed (477 T298,
 // `policy::completes::closed_rests`, the reading `make builder-next`'s owed list takes): 477 T01, left open to T270, stood open
 // after T270 was withdrawn, the lane's owed tick dropping it here.
+#[must_use]
 pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
     let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
     let tasks = if read {

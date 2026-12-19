@@ -58,6 +58,7 @@ pub fn held(common: &Path) -> bool {
 }
 
 // Whether a runner holds the lock file `lock` (the lane's, or the correctness tier's: `check::LOCK`, 461 T135).
+#[must_use]
 pub fn held_at(lock: &Path) -> bool {
     std::fs::File::open(lock).is_ok_and(|f| !free(&f))
 }
@@ -72,6 +73,7 @@ pub fn holder(common: &Path) -> Option<u32> {
 }
 
 // [`holder`] of the lock file `path` (the lane's, or the correctness tier's, 461 T135).
+#[must_use]
 pub fn holder_at(path: &Path) -> Option<u32> {
     if !held_at(path) {
         return None;
@@ -150,3 +152,6 @@ pub fn knob(env: &dyn Fn(&str) -> Option<String>, name: &str, default: f64) -> R
 // The variable a runner replacing itself hands its lock's descriptor down in ([`work_cli`], [`adopt`]; 461 T153). Among
 // [`run::STRIPPED`]: no start's spawn and no `make` of a batch inherits it.
 pub const LOCK_FD: &str = "L7R_LANE_LOCK_FD";
+
+#[cfg(test)]
+pub(crate) mod tests;

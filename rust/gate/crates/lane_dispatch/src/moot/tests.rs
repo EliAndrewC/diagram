@@ -898,3 +898,16 @@ fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
     assert_eq!(pool.last().unwrap()["carried_by"], by.as_str());
     assert!(!open(&w.common).iter().any(|r| r.id == "r359"));
 }
+
+// 477 T127: a fix-up whose stopped carry its batch's end filed is answered moot by that filing; a repair that is no fix-up is not.
+#[test]
+fn a_fix_up_filed_by_its_batch_s_end_is_answered_by_the_filing() {
+    let w = world("moot-filed", true);
+    w.add_entry(&json!({"repair": "r331", "kind": "fixup", "tasks": ["T01"], "batch": "lane-280", "why": "fixup"}));
+    w.add_lane(&json!({"event": "fixup", "batch": "lane-280", "repair": "r331"}));
+    w.add_lane(&json!({"event": "stop", "batch": "lane-280"}));
+    assert!(!super::filed(&w.common, "r51", "lane-280", "r332", NOW));
+    assert!(super::filed(&w.common, "r331", "lane-280", "r332", NOW));
+    let reason = "its delta filed as integrate repair r332 by its batch's end (477 T127)";
+    assert_eq!(mooted(&w.pool(), "r331"), Some(reason));
+}
