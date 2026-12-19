@@ -75,7 +75,7 @@
 - **Rejected**: the Makefile's record beside the tool's: it would be written twice.
 - **Rejected**: "every crate", "every test" and "every suite" as classes: in the replay they named what a run covers.
 - **Taken**: `deferral_formed`, `deferral_open`, `class_fix_shown` and `escape_kept`. The GM approved the proposal they carry out
-  (451's `request.md`, improvement 4).
+  (451's `request.md`, improvement 4); 451's FR-012 asks an escape, with a recorded reason, of every refusal its FR-009 makes.
 - **Reopens**: `DEFER_FORM_OK` taken in more than 10 of the last 50 landed tasks (20%, a GUESS; an upper bound, each escape taken as
   a task of its own).
 - **Measurements**:

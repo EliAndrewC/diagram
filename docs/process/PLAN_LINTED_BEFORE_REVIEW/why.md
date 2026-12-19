@@ -78,8 +78,9 @@ judgment.
   tasks it had no part in. A bundle's block covers every task its heading lists, and a task whose procedure replaces the plan review
   writes none. No escape: instead, write the block in `make task-add`'s form.
 - **`escape_kept`: a deferral can be right and still not fit its form.** A brief may bar its builder from filing, or nothing may wait
-  on the follow-up: both are `deferral_formed`'s cases. `deferral_open` and `class_fix_shown` take the escape because 451's FR-012
-  asks one, with a recorded reason, of every refusal its FR-009 makes; what situation it is meant to pass for either is unexplained.
+  on the follow-up: both are `deferral_formed`'s cases. `deferral_open` and `class_fix_shown` take the escape because the spec
+  that made these refusals asks one, with a recorded reason, of each (history.md); what situation it is meant to pass for either is
+  unexplained.
   Each rule without an escape says above what clears it instead. The reason's floor, two words and eight characters, is
   `GUARD_ESCAPE_STATES_REASON`'s (`docs/process/GUARD_ESCAPE_STATES_REASON/`). It is written to the guard log (guard `plan-gate`, rule `defer-form-ok`) and the bypass records only by a run that passes, since a refused section was not
   decided under it, and by `make plan-delta` only where it excused a finding. The section keeps it when its block later changes, as its
