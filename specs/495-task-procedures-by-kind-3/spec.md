@@ -224,6 +224,7 @@ not held, and run while the conversion trials go on (the review words).
 - 2026-12-19, round 2 (of the amendment): FAITHFUL.
 - 2026-12-19, round 1 (of the question lists' amendment): CHANGES REQUIRED, 3 items (T37 names 490 FR-007; T40 covers standing
   hooks; US2 scenario 1 excepts US4), applied.
+- 2026-12-19, round 2 (of the question lists' amendment): FAITHFUL.
 
 ## Assumptions
 
