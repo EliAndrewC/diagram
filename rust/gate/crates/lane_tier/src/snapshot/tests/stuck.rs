@@ -105,7 +105,6 @@ fn a_bisection_stuck_on_a_change_it_cannot_eject_names_each_red_s_source_asks_on
     assert_eq!(w.tip(DEVELOP), before);
     let owed: Vec<String> = of(&w, "owed")
         .iter()
-        .filter(|l| l["unnamed"].is_null())
         .map(|l| l["line"].as_str().unwrap().to_owned())
         .collect();
     assert_eq!(owed.len(), 1, "{owed:?}");

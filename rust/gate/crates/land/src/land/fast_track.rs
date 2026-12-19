@@ -22,7 +22,7 @@
 // [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
 // `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged (a conflicted tasks.md or plan.md by
 // `spec_files.rs`'s rules, 477 T235), `staging` takes the merge, and `develop` moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
-// that error, the caller's to say ([`Unmoved::Moved`]); a merge that stops is said with what conflicts ([`Unmoved::Conflict`], 489 T99). The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
+// that error, the caller's to say. The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
 // `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
 // spec-only test reads what the merge adds to the green commit.
 
@@ -78,27 +78,25 @@ fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, 
 // `c` put under `staging`: `staging`'s tip merged with it and the swap made, a lost swap done again on the tip that stands; the tip
 // `staging` then holds, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
 //
-// `made_of`, where not empty, is the commits `c`'s change was made of (a filing's `to`; a promotion's green commit and filings):
-// while the tip holds them all, `staging` already holds all `c` brings, so the merge keeps the tip's own tree (477 T221: a text
-// merge on develop's tip as base laid the filing's block a second time beside `staging`'s own, 477 T220 twice at 1cce64d821).
-// A promotion's two (489 T99) are two merge bases of the tip and `c`, whose own merge git hands the rules as the base, conflict
-// markers and all: check-3178's index `stage 1 is not JSON`, its 16.5 minutes of green thrown away - every one of the 20 greens
-// the lane's log held stopped so (2026-12-08 to 2026-12-18) had both sides on `staging`, replayed in a scratch clone.
-fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String, String>, String> {
+// `made_of`, where given, is the `staging` commit `c`'s change was taken from (a filing's `to`): while the tip holds it, `staging`
+// already holds all `c` brings, so the merge keeps the tip's own tree (477 T221: a text merge on develop's tip as base laid the
+// filing's block a second time beside `staging`'s own, 477 T220 twice at 1cce64d821).
+fn under_staging(
+    tree: &Path,
+    c: &str,
+    made_of: Option<&str>,
+) -> Result<Result<String, String>, String> {
     for _ in 0..=TAKE_TRIES {
         let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
         if holds(tree, c, &tip)? {
             return Ok(Ok(tip));
         }
-        let mut held = !made_of.is_empty();
-        for m in made_of {
-            held = held && holds(tree, m, &tip)?;
-        }
-        let kept = if held {
-            Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
-        } else {
+        let kept = match made_of {
+            Some(m) if holds(tree, m, &tip)? => {
+                Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
+            }
             // a tasks.md or plan.md both changed merged by the carry's rules (477 T224, `spec_files.rs`)
-            spec_files::merged(tree, None, &tip, c)?
+            _ => spec_files::merged(tree, None, &tip, c)?,
         };
         let of = match kept {
             Ok(of) => of,
@@ -234,7 +232,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             awaited.join("; ")
         )));
     }
-    let staging = match under_staging(tree, &f, &[to])? {
+    let staging = match under_staging(tree, &f, Some(to))? {
         Ok(s) => s,
         Err(why) => return Ok(Track::Waits(why)),
     };
@@ -261,7 +259,7 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
     if let Some(p) = not_spec(tree, d, c)? {
         return Err(format!("{} carries {p}, not spec-only", short(c)));
     }
-    under_staging(tree, c, &[])??;
+    under_staging(tree, c, None)??;
     match branches::advance(tree, DEVELOP, c, d)? {
         Swap::Moved => Ok(()),
         Swap::Lost(stands) => Err(format!(
@@ -271,19 +269,9 @@ pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
     }
 }
 
-// Why [`promote`] left `develop` where it stands.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Unmoved {
-    // `develop` stands at this tip, moved there by another writer or lacking in the green commit's history.
-    Moved(String),
-    // `develop` at `stands` took spec-only filings alone, and the green commit does not merge with them, or the merge with
-    // `staging`: `why` names what conflicts (489 T99).
-    Conflict { stands: String, why: String },
-}
-
 // The correctness tier's move of `develop` to `green` (a snapshot or prefix it ran green, holding `base`), `develop` standing at
 // `now` (`base` where nothing else moved it): `develop`'s new tip - `green`, or `green` merged with spec-only filings `develop` took
-// meanwhile, `staging` holding the merge (the module's doc) - or why it was not moved ([`Unmoved`]).
+// meanwhile, `staging` holding the merge (the module's doc) - or `Err` naming the tip another writer moved it to.
 //
 // # Errors
 // A git call that fails.
@@ -292,7 +280,7 @@ pub fn promote(
     green: &str,
     base: &str,
     now: &str,
-) -> Result<Result<String, Unmoved>, String> {
+) -> Result<Result<String, String>, String> {
     let mut now = now.to_owned();
     for _ in 0..=TAKE_TRIES {
         // 468 T195: by what `green` holds too, not by `now == base` alone - a filing put onto develop before the snapshot was taken
@@ -301,21 +289,20 @@ pub fn promote(
             green.to_owned()
         } else {
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
-                return Ok(Err(Unmoved::Moved(now)));
+                return Ok(Err(now));
             }
-            let of = match spec_files::merged(tree, None, green, &now)? {
-                Ok(of) => of,
-                Err(why) => return Ok(Err(Unmoved::Conflict { stands: now, why })),
+            let Ok(of) = spec_files::merged(tree, None, green, &now)? else {
+                return Ok(Err(now));
             };
             // what the merge adds to `green`, read from the trees: a criss-cross (a prefix and develop's earlier merge of the one
             // before it with the filing) has two merge bases, and one of them reads the prefix's own code as develop's
             if not_spec(tree, green, &of)?.is_some() {
-                return Ok(Err(Unmoved::Moved(now)));
+                return Ok(Err(now));
             }
             let msg = format!("develop: {} taken with the spec-only filings {} put onto develop beside it (468 T192)", short(green), short(&now));
             let m = commit(tree, &of, &[green, &now], &msg)?;
-            if let Err(why) = under_staging(tree, &m, &[green, &now])? {
-                return Ok(Err(Unmoved::Conflict { stands: now, why }));
+            if under_staging(tree, &m, None)?.is_err() {
+                return Ok(Err(now));
             }
             m
         };
@@ -324,7 +311,7 @@ pub fn promote(
             Swap::Lost(stands) => now = stands,
         }
     }
-    Ok(Err(Unmoved::Moved(now)))
+    Ok(Err(now))
 }
 
 mod record;

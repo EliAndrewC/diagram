@@ -5,7 +5,7 @@
 
 use l7r_gate_core::ci::fixtures::git;
 
-use super::{handed, World, DEVELOP, SPEC, STAGING};
+use super::{handed, World, DEVELOP, STAGING};
 
 #[test]
 fn the_promotion_adds_no_change_of_its_own_and_develop_holds_the_hand_in_s_tick() {
@@ -25,49 +25,4 @@ fn the_promotion_adds_no_change_of_its_own_and_develop_holds_the_hand_in_s_tick(
     // the box ticked on develop, by the hand-in's own commit
     assert!(w.ticked_at(&develop, "T01"), "{}", w.tasks_at(&develop));
     assert!(w.ticked_at(&hand_in, "T01"), "{}", w.tasks_at(&hand_in));
-}
-
-// CASE: A FILING PUT ONTO `develop` WHILE THE SNAPSHOT RAN, `staging` MOVED ON SINCE (489 T99; check-3178, 2026-12-18): the hand-in
-// archives T01, the filing adds T03 where T01's box stood, `staging` takes both and then T04, which waits there. The promotion's
-// merge of the hand-in and the filing met `staging` over two merge bases and the green was thrown away.
-#[test]
-fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_staging_further_on() {
-    let w = World::new("flow-promotion-filings");
-    let by = l7r_shared::tiers::By {
-        why: "the flow test files onto develop at once",
-        who: "t",
-        utc: "2026-12-18T00:00:00Z",
-    };
-    let clone = l7r_shared::tiers::clone_of(&w.common);
-    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
-    handed(&w.hand_in());
-    let hand_in = w.tip(STAGING);
-    let file = |id: &str| {
-        let boxed = format!("- [ ] {id} filed\n      research: rendering\n- [ ] T02");
-        w.file_tasks(&|text| text.replacen("- [ ] T02", &boxed, 1));
-    };
-    assert!(w.promote_during(&|| {
-        let tip = w.tip(STAGING);
-        file("T03");
-        let to = w.tip(STAGING);
-        let track = l7r_gate_land::land::fast_track::filed(&w.root, &tip, &to).unwrap();
-        assert!(
-            track.said().contains("put onto develop at once"),
-            "{track:?}"
-        );
-        file("T04");
-    }));
-    let develop = w.tip(DEVELOP);
-    git(
-        &w.root,
-        &["merge-base", "--is-ancestor", &hand_in, &develop],
-    );
-    assert!(w.ticked_at(&develop, "T01"), "{}", w.tasks_at(&develop));
-    let path = format!("{SPEC}/tasks.md");
-    let count = |rev: &str, id: &str| {
-        let text = git(&w.root, &["show", &format!("{rev}:{path}")]);
-        text.matches(&format!("{id} filed")).count()
-    };
-    let held = |rev: &str| [count(rev, "T03"), count(rev, "T04")];
-    assert_eq!([held(&develop), held(STAGING)], [[1, 0], [1, 1]]);
 }

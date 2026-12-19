@@ -32,7 +32,7 @@ use crate::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
-pub const EVENTS: [&str; 54] = [
+pub const EVENTS: [&str; 53] = [
     "start",
     "stop",
     "batch",
@@ -157,10 +157,6 @@ pub const EVENTS: [&str; 54] = [
     // that hold ended on a red review (483 T55): `id`, `snapshot`, and `ejected` (the changes its findings named, ejected) or `spent`
     // and `repair` (a finding no ejection takes out, filed as one repair)
     "review-released",
-    // GUARD_EDIT_OK: feature 489 T99 - a new operation, a correctness tier green kept where it cannot be promoted
-    // a correctness tier green that does not merge with the filings `develop` took meanwhile (489 T99, the lane's
-    // `snapshot/kept.rs`): `id`, `snapshot`, `stands`, `why` - the promotion is tried again on the same run once `develop` moves
-    "kept",
     // GUARD_EDIT_OK: feature 477 T476 - a new operation, a said stalled taking's repair found held
     // a stalled taking's repair the lane said found held by a builder (477 T476, the lane's `lane_batch/src/run/snapshot/stalled.rs`): `repair`
     // - its unheld spell ended, so found unheld again it is said again

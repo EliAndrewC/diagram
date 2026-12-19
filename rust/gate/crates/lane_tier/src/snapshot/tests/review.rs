@@ -299,38 +299,3 @@ fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_o
     assert_eq!(develop_at(&w), staging_at(&w));
     assert!(!holds(&w, &w.tip(DEVELOP), "b.txt"));
 }
-
-// 489 T99: a snapshot held for its review whose green then does not merge with a filing ends its hold as it is kept, so the tier
-// is not stopped at it; the promotion tried again names the review.
-#[test]
-fn a_held_green_that_cannot_merge_with_a_filing_ends_its_hold_and_is_kept() {
-    const NOTE: &str = "specs/451-x/note.md";
-    let w = World::new("check-review-kept");
-    staged_to_develop(&w);
-    let m = green();
-    let mut seen = None;
-    let before = w.tip(DEVELOP);
-    w.hand_in(NOTE);
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    record(&w, "check-1", "VERDICT: CLEAR\n");
-    let side = w.root.with_file_name("filing");
-    let at = side.to_string_lossy().into_owned();
-    git(
-        &w.root,
-        &["worktree", "add", "-q", "--detach", &at, &before],
-    );
-    let file = |text: &str| {
-        commit(&side, NOTE, text);
-        let sha = git(&side, &["rev-parse", "HEAD"]);
-        git(&w.root, &["update-ref", DEVELOP, &sha]);
-    };
-    file("filed\n");
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    assert_eq!(of(&w, "review-released")[0]["kept"], true);
-    // the hold ended: the next step waits on develop alone, and runs nothing
-    assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
-    file("x\n");
-    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
-    assert_eq!(of(&w, "moved")[0]["review"], "check-1");
-    assert_eq!(of(&w, "snapshot").len(), 1);
-}

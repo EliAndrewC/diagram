@@ -40,9 +40,6 @@
 //    change `staging` has reverted, and that change's repair is not yet on `staging`, the snapshot is cut short of it (and of the
 //    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut.
 //
-// 4a. A green that does not merge with the filings `develop` took meanwhile is KEPT (489 T99, `kept.rs`): what conflicts is owed on
-//    one line, and the promotion is tried again on the same run once `develop` moves.
-//
 // 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
 //    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
 //
@@ -57,7 +54,6 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_gate_land::land::branches::{self, DEVELOP, STAGING};
-use l7r_gate_land::land::fast_track::{promote, Unmoved};
 use l7r_gate_land::land::take_main::{take_main, Took};
 use l7r_shared::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
@@ -68,7 +64,6 @@ use crate::tier::{at, line, lines, TAKEN};
 mod carry;
 pub mod direct;
 mod first;
-mod kept;
 pub mod promoted;
 mod red;
 mod reverts;
@@ -220,13 +215,6 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
             Some(cut) => (cut, None),
             None => (whole.to_owned(), first.map(|(_, x)| x)),
         };
-        // 489 T99: a green kept over a conflict waits for develop to move, then is promoted on the run it has
-        if let Some(held) = kept::standing(&own, &at) {
-            if held["stands"] == d.as_str() {
-                return Ok(ran);
-            }
-            return kept::again(t, held).map(|()| true);
-        }
         ran = true;
         if !run(t, &own, &at, &d, first.as_deref())? && first.is_none() {
             return Ok(true);
@@ -427,7 +415,7 @@ fn moved_to(
 ) -> Result<bool, String> {
     // develop where it stands now: a spec-only filing may have put its lines there while the snapshot ran (468 T192)
     let now = review::develop_now(tree, d)?;
-    match promote(tree, s, d, &now)? {
+    match l7r_gate_land::land::fast_track::promote(tree, s, d, &now)? {
         Ok(to) => {
             let mut said = json!({"id": id, "snapshot": s, "from": d, "minutes": minutes, "reported": reported});
             if to != s {
@@ -443,10 +431,7 @@ fn moved_to(
             // the promotion's line, no tick (486 T06, `promoted.rs`)
             promoted::said(t, tree, id, (d, &to)).map(|()| false)
         }
-        Err(Unmoved::Conflict { stands, why }) => {
-            kept::keep(t, (id, s, d), (minutes, reported), reviewed, (&stands, &why)).map(|()| false)
-        }
-        Err(Unmoved::Moved(stands)) => Err(format!(
+        Err(stands) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
             branches::short(&stands)
         )),
