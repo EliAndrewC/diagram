@@ -84,3 +84,16 @@
 - **Measurements**:
   - `results/2026-12-19T05-28-13Z/` - 193 refusals and one escape from 2026-11-18 to 2026-12-19, 188 of them of a command that wrote a file
     before its last `git add` or `git commit`, and 4 refusals over the last 50 landed tasks; nine forms of the command tried.
+
+## Where the code and the text disagreed at the close-out (490 T92, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for five faults process-drift found in
+  `rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs`. The refusal's words offer a file that keeps its markers the escape
+  of one command, where `why.md` gives it `file_declares`. `each_git` reads no git call on the line after a `cd`.
+  `exemption_reason` does not know a declaration written in an HTML comment, as a Markdown file writes one. `index_conflicted`
+  takes a redirection or a flag's value for a path, so a commit of staged markers passes. `staged_by` reads git's paths from the
+  directory the command runs in, not the repository's root, so a conflicted file passes from a subdirectory.
+- **Rejected**: the text brought to the code: three of the five let a file with its markers be committed, which is what the
+  decision is for, and the other two send correct work to a refusal.
+- **Taken**: the text stands and the code is to follow, filed as 490 T99 (the first) and 495 T19 (the other four).
+- **Reopens**: one of the five that cannot be mended without refusing a correct commit.
