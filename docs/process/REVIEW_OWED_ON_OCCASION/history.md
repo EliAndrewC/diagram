@@ -133,3 +133,10 @@
   - `measurements/results/2026-12-19T12-44-58Z/`: 58 refusals and 17 escapes since 2026-11-19, 10 of the refusals the spec half's; none in the last 50
     landed tasks. 15 of the escapes cite an arbiter's ruling, all before `ruling_discharges` was recorded done.
 - **Reopens**: an ident made for agent dispatches in general.
+
+## Where the code and the text disagreed at the close-out (495 T23, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `When you are dispatched` in `glyph-check.md` (495 T30): lines 18-19 say the delta decides only by "an ink class new to a map's `ink_classes`, a `data-kind` new to a sheet" and leave a redrawn glyph to the declared `glyph-redrawn:`. `WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)` in `part-1.md` (495 T31): line 15 owes "else every drawing map's whole legend" where the code cannot name the redrawn elements. `detected_at` in `owed.rs` (495 T32): on a new folder, line 612 owes checks only for elements new to the whole POOL. `set -uo pipefail` in `review-gate.sh` (495 T33): lines 21-22 give "a manifest changed by a mechanical sweep" as a case for `REVIEW_GATE_OK`.
+- **Taken**: the text stands and the code is to follow, filed as 495 T30, 495 T31, 495 T32, 495 T33.
+- **Rejected**: the text brought to the code: it would accept what the faults do: none on what is owed, but a reviewer dispatched on a detected redraw finds its occasion missing from its contract; none on what the tools refuse, but a reader expects more glyph-checks than are owed and a turn-end hold that does not exist; a wrong write passes - a new map or sheet whose elements are all drawn elsewhere in the pool ships on its settlement-review or building-review alone, with no glyph-check or size-audit owed for them; none on what is refused, but a reader is pointed to the whole-gate escape for a case that owes nothing.
+- **Reopens**: a fault of 495 T30, 495 T31, 495 T32, 495 T33 that cannot be mended without refusing correct work.
