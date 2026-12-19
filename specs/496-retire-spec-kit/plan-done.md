@@ -36,3 +36,41 @@
 3. **What it must run before.** T07, the second reader and the list, waits for it with T02 to T06; it waited for nothing.
 4. **What is left and where filed.** Nothing left. The wanted rows' homes are T09's to write, and the rulings shown to the GM are T07's and T08's.
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T02 (spec FR-001: the constitution's rules are ruled before anything goes)
+
+- **Approach**: the three sections read whole at `175fe46301`, one row a rule in `inventory/b-code-and-guards.md`, its head file, and
+  in its two parts, `principle-x.md` and `guards-and-standards.md`, by unit a's rules. Every decision or check an `enforced` row names
+  was opened and its clause quoted or its code named. A rule that stands only in a document is ruled `wanted`, its home that document.
+  Nothing is deleted and no file outside this feature's directory is edited.
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** Every rule of the three sections has a ruling and a ground the session can rule on at T08, so that none is lost when the constitution goes.
+2. **The constraints.** FR-001 and US1 scenarios 1 to 3; D1's row form and its 20,000-byte bar; unit a's way of ruling; nothing deleted (FR-002).
+3. **Where each comes from.** G: the proposal the GM answered yes to on 2026-12-18 (`request.md`); the split of a clause into its rules, and the new home `rust-code.md`, are this task's choices.
+4. **Do they describe the world here?** Yes: each enforcing decision or check was opened in this tree, and the quoted words were matched against the constitution's text by a script, 10 of 10 found, measured 2026-12-18 (a match with line breaks joined).
+5. **The order.** After T01, whose rules it follows; beside T03 to T06; before T07.
+6. **The exits.** Green: every rule with one ruling, every other clause listed as holding none. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the text is read in order, not searched.
+8. **The budget.** One landing.
+9. **Done, measured.** 65 rows, each with a ruling of the three, the paths and idents they cite found in the tree but for those a row says are gone or not yet written (a script, 2026-12-18).
+10. **Before moving a constant.** n/a: no constant moves.
+11. **Before fitting things into room.** n/a: nothing is drawn.
+12. **Before any fix.** Not a defect: a task the spec orders.
+
+**Found and left?**
+
+- Three guard suites that nothing runs, one with a red case, and a guard module `make hooks-test` does not see has no suite: a red suite goes unseen by the gate. Not fixed here: this task writes rulings only, and the fix is in the Makefile and the guards. Filed as T25; lands before T24.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T02 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** One row a rule: 41 for Principle X (11 enforced, 25 wanted, 5 dropped), 10 for Principle XVIII (3, 7, 0) and 14 for the Technical Standards (2, 8, 4), counted 2026-12-18 by `awk` over the rows; the headings and clauses holding no rule are the last table of the head file.
+2. **The population and the share sampled.** The whole of the three sections, lines 1173-1460, 2188-2223 and 2276-2327 of the constitution, nothing sampled. "No owner found" rests on searches, not on a reading of every process decision.
+3. **What it must run before.** T07, the second reader and the list, waits for it with T01 and T03 to T06.
+4. **What is left and where filed.** T25, above. VI-06, DW-10 and DW-24 have another home here than in unit a, with the reason: T09's line already has it take one. The rows dropped on judgment are named in the head file for T08.
+
