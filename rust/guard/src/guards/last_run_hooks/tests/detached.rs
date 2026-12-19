@@ -1,6 +1,7 @@
 // A check outlives the call that asked for it (489 T68): a call's whole process group killed, as the harness stops one, while its
 // check stands at a gate the test opens.
 
+use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read};
 use std::os::unix::process::CommandExt;
 use std::path::Path;
@@ -245,10 +246,10 @@ fn a_crate_the_check_does_not_read_stops_no_run() {
     ] {
         let w = gated(&format!("last-run-crate-{edited}-{ended}"));
         for (name, on) in [("a", ""), ("b", "a d"), ("c", ""), ("d", "")] {
-            let deps: String = on
-                .split_whitespace()
-                .map(|d| format!("{d} = {{ path = \"../{d}\" }}\n"))
-                .collect();
+            let deps: String = on.split_whitespace().fold(String::new(), |mut folded, d| {
+                let _ = writeln!(folded, "{d} = {{ path = \"../{d}\" }}");
+                folded
+            });
             let manifest = format!("[package]\nname = \"{name}\"\n\n[dependencies]\n{deps}");
             put(&w.tree.join(format!("rust/{name}/Cargo.toml")), &manifest);
         }
