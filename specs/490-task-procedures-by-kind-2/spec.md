@@ -101,11 +101,20 @@ order (2026-12-12)").
    GM, 2026-12-16, 485's request.md, "2026-12-16: the close-out's decision quiz (485 T130)").
 4. A task whose change reaches past the decision's directory and its citing comments is not of the conversion kind: it runs the
    default, or is split into a conversion and a default task (485's choice).
-5. Conversions run one at a time until the process is nailed down, as the GM judges: "should go 1 at a time until we have the process nailed down" (the GM, 2026-12-16 ~12:4xZ,
-   485's request.md, "2026-12-16: conversions one at a time until the process holds"). After the one trial close-out on the fixed
-   system (filed as 485 T138), the session stops and reports to the GM before the next close-out: "I want you to stop and talk to
-   me about how it went, and then we'll talk together and then proceed" (the GM, 2026-12-16 ~14:0xZ, 485's request.md, "2026-12-16: finish the fix-ups, one trial close-out, then
-   stop and talk").
+5. Conversions run one at a time until the process is nailed down, as the GM judges: "should go 1 at a time until we have the
+   process nailed down" (the GM, 2026-12-16 ~12:4xZ, 485's request.md, "2026-12-16: conversions one at a time until the process
+   holds"). They are the conversion trials, at most ten, "one at a time with possible fixes in between": "instead of the five that
+   we had set aside for this one, it will basically be extended to 10" (the GM, 2026-12-19 ~04:27Z, `request.md`, "2026-12-19: ten
+   trials, not five, and two or three good ones in a row before a rollout", cited here as "the trials' words"). His bar: "we
+   should achieve 2-3 conversions in a row where afterward there were no obvious problems or improvements afterwards" (~04:45Z,
+   the trials' words); the session aims for three, its choice within his two or three. A trial's cost is read against its
+   decision's own size, with no fixed bar: "some process decision conversions might be inherently more work" (the same). The
+   trials end at that run or at the tenth, and the rollout then waits for the GM: "I still want you to stop and wait for my
+   go-ahead before running, like, a big rollout" (the GM, 2026-12-18, `request.md`, "2026-12-18: the conversion trials go first,
+   and the rollout waits for his go"). Between trials the session does not stop for him: "if you do see improvements, then go
+   ahead and make the improvements and then do trial four and so on" (the same), his later word than the stop he asked for after
+   the first (485 T138, now 490 T01). Trials 1 to 5 are 490's tasks and those from 6 on are filed in 495 (US6); this scenario and
+   FR-008 hold them all, whichever feature files them.
 
 ### User Story 3 - The kinds named, and how they relate to the categories a task carries (Priority: P2)
 
@@ -155,8 +164,12 @@ in place of the close-out-cycle agent, "scripting the close-out sequence since m
 
 490 receives 485's open tasks at 489's move, filled to at most 50 tasks (489 FR-011; 50 is 489's GUESS), the rest going to a
 further successor 489's move claims, whose spec is drafted as this one is. 490 then files its own tasks until its 99th; its 100th
-is refused as any feature's is (489 FR-001), and goes to 490's successor by the GM's routes (489 FR-013). This feature builds none
-of the move or the cap.
+is refused as any feature's is (489 FR-001), and new work in its scope goes to 495, its successor. 490 is closed by the first and
+preferred of 489 FR-013's routes, its open tasks moved into 495 and, past 489's fill, a further successor ("I think that we should
+close out the feature entirely as a preference", the request), once 490 T92 (trial 5) is ticked and the 490 tasks in builders'
+trees have landed, so that no task is renumbered under a running builder or a resumable workflow; until then 490 stays Open and
+files nothing more. That route and its time are the session's choice on the GM's stated preference. This feature builds none of
+the move or the cap.
 
 **Acceptance Scenarios**:
 
@@ -170,8 +183,7 @@ of the move or the cap.
 - A task filed with a kind that has no procedure yet runs the default (US1 scenario 2).
 - A conversion whose `process-format` third run still finds old text goes to the round arbiter as the stopping rule says; the
   arbiter's ruling binds, and no plan review is asked in its place.
-- 490 reaching 99 tasks while every open task is being worked or scheduled: the GM's exception, 489 FR-013, applies as to any
-  feature.
+- 490 at 99 tasks with tasks still open: closed by the move, at the time US6 gives.
 
 ## Requirements
 
@@ -190,9 +202,11 @@ of the move or the cap.
   refuses its declared scope (US2 scenarios 1 and 4).
 - **FR-007**: An initial list of kinds and a reading of how they relate to the change kind and the brief's KIND are written and put
   to the GM; the final grouping is not required (US3).
-- **FR-008**: Conversions run one at a time until the process is nailed down, as the GM judges; after the one trial close-out on
-  the fixed system (485 T138) the session stops and reports to the GM before the next close-out, and proceeds as he then directs
-  (US2 scenario 5).
+- **FR-008**: Conversions run one at a time until the process is nailed down, as the GM judges: at most ten trials, with fixes
+  between, ending at a run of successful ones - the GM's two or three in a row, the session aiming for three (its choice) - each
+  leaving "no obvious problems or improvements afterwards"; a trial's cost is read against its decision's own size, with no fixed
+  bar; the rollout waits for the GM's go-ahead. This holds every trial, 490's 1 to 5 and those from 6 on, which 495 files (495
+  FR-004) (US2 scenario 5).
 - **FR-009**: The verdict-apply kind has its procedure under FR-001; a conversion's format fix round is applied under it by the
   `verdict-apply` agent the close-out dispatches, and no verdict-apply task is filed (485 T132; US4).
 - **FR-010**: The conversion's close-out sequence runs as a script in place of the close-out-cycle agent; the `process-format`
@@ -213,9 +227,11 @@ of the move or the cap.
   reviews 6.6, the quiz 6.0, process-format 2.6; 485's request.md, the measurement), set beside them and reported to the GM; no
   target is set.
 - **SC-005** (FR-007): the GM has the list and the reading as a question, and his answer, when given, is in request.md.
-- **SC-006** (FR-005, FR-008, FR-010): the five conversions after the format review's changes are measured for their token spend
-  as the first five were (the GM: "do 5 more process conversions with the new system and measure its token spend", 2026-12-16
-  ~05:20Z, 485's request.md), run as FR-008 says, the trial's report to the GM first; no target is set.
+- **SC-006** (FR-005, FR-008, FR-010): each conversion trial after the format review's changes, at most ten counting those filed
+  in 495, is measured for its time, turns and token spend as the first five were (the GM: "do 5 more process conversions with the
+  new system and measure its token spend", 2026-12-16 ~05:20Z, 485's request.md; the five "extended to 10", the trials' words),
+  its figures set beside its decision's size; the trials end as FR-008 says, and no conversion past them runs before the GM's
+  go-ahead; no target is set.
 
 ## Review history
 
