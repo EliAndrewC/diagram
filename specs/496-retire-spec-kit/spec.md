@@ -11,7 +11,8 @@
 **Approved**: the GM, 2026-12-18, "Yes, please open the feature to retire Spec Kit and file the two measurements."
 
 **Input**: both sections of `request.md` as it stood at 0ca936b87f: "2026-12-18: the GM on Spec Kit, and on features and tasks"
-(cited here as "his words") and "2026-12-18: what the session proposed, and his yes" (cited as "the proposal"). Three sources
+(cited here as "his words") and "2026-12-18: what the session proposed, and his yes" (cited as "the proposal"); amended to its
+section "2026-12-19: no sign-off on the deletions", as it stood at d3f62ecd75 (cited as "his words of 2026-12-19"). Four sources
 stand behind this spec, and each requirement says which it rests on:
 
 - **His words**, mostly the reason and a question: "I wonder if we should just get rid of Spec Kit entirely", the parts he does
@@ -22,6 +23,8 @@ stand behind this spec, and each requirement says which it rests on:
 - **The proposal**, which his yes answers: delete the 14 commands, the scripts and the extensions; move our own templates and data
   files out of its folder; rename "speckit" in our code after the `l7r_shared` split (494 T39, T40); sort the constitution rule by
   rule; "Its first task rules on every constitution rule, and nothing is deleted until you've seen what would be dropped."
+- **His words of 2026-12-19**, which replace that last condition, his seeing the list: "I don't need to sign off on the speckit
+  deletions, I trust you to handle them based on the plan you've outlined." The rest of the plan he trusts stands.
 - **The session's choices**, neither his words nor the proposal's, each marked "a choice" where it stands: the constitution's
   change log is not carried, its citations are repointed, Spec Kit's unused templates go with its scripts, and what this spec adds.
 
@@ -47,9 +50,9 @@ What stands today (observed 2026-12-18 at 0ca936b87f, method: `git ls-files`, `w
 
 ## Scope
 
-In: (1) an inventory ruling every rule of the constitution, the list of what would go shown to the GM before anything is deleted
-(US1); (2) the rulings carried out, the constitution deleted and its citations repointed (US2); (3) Spec Kit's commands, scripts,
-extensions and unused templates deleted (US3); (4) our own templates and data files moved out of `.specify/` (US4); (5) the name
+In: (1) an inventory ruling every rule of the constitution, and the coordinating session's rulings on the list of what would go,
+before anything is deleted (US1); (2) the rulings carried out, the constitution deleted and its citations repointed (US2); (3) Spec
+Kit's commands, scripts, extensions and unused templates deleted (US3); (4) our own templates and data files moved out of `.specify/` (US4); (5) the name
 "speckit" replaced in our code and make targets, after the split (US5).
 
 Out:
@@ -64,12 +67,12 @@ Out:
 
 ## User Scenarios & Testing
 
-### User Story 1 - Every rule ruled, and the GM sees what would go (Priority: P1)
+### User Story 1 - Every rule ruled, and what would go checked before it goes (Priority: P1)
 
 The first task is the inventory. It takes the constitution whole - the principles and their clauses, the Technical Standards, the
 Development Workflow and the Governance section - and gives each rule one ruling. A rule is one obligation a session, a tool or a
 document is held to; a clause holding several is split into them (a choice, so that a part nothing enforces is not lost under one
-that is). The GM sees the list before anything is deleted.
+that is). The coordinating session rules on the list, in the GM's place, before anything is deleted (a choice: FR-002).
 
 **Acceptance Scenarios**:
 
@@ -80,13 +83,13 @@ that is). The GM sees the list before anything is deleted.
    it, and the inventory's author has opened that decision or check and found the rule there, not judged it by its title.
 3. **Given** a rule ruled still wanted, **When** its row is read, **Then** it names the decision or document that owns the subject
    and will hold it.
-4. **Given** the inventory done, **When** the GM is shown the list, **Then** it gives every rule ruled dropped (US3 scenario 3's
-   among them), with why it no longer matters, and every rule ruled already enforced, with what enforces it, and says
-   that the change log is not carried.
-5. **Given** the GM has not answered the list, **When** any task of this feature would delete a file or a rule, **Then** it waits;
-   the moves of US4 and the rename of US5, which delete nothing, do not wait on it.
-6. **Given** the GM's answer changes a ruling, **When** the rulings are carried out, **Then** the row says what he said and is
-   followed.
+4. **Given** the inventory done, **When** the list is read, **Then** it gives every rule ruled dropped (US3 scenario 3's
+   among them), with why it no longer matters, and every rule ruled already enforced, with what enforces it, says that the change
+   log is not carried, and marks each rule dropped on judgment, not on a RETIRED mark in its own text.
+5. **Given** the session has not ruled on each row so marked, **When** any task of this feature would delete a file or a rule,
+   **Then** it waits; the moves of US4 and the rename of US5, which delete nothing, do not wait on it. No task waits on the GM.
+6. **Given** the session's ruling changes a row, **When** the rulings are carried out, **Then** the row gives the new ruling with its
+   ground and is followed.
 
 ### User Story 2 - The constitution goes, and no rule still wanted goes with it (Priority: P1)
 
@@ -104,14 +107,14 @@ that is). The GM sees the list before anything is deleted.
 
 **Acceptance Scenarios**:
 
-1. **Given** the list seen (US1 scenario 5), **When** the deletion lands, **Then** the 14 `speckit-*` skills, and `.specify/`'s
+1. **Given** the list ruled on (US1 scenario 5), **When** the deletion lands, **Then** the 14 `speckit-*` skills, and `.specify/`'s
    `scripts/`, `extensions/`, `extensions.yml`, `integrations/`, `workflows/`, `integration.json` and `init-options.json` are gone,
    with the code of ours that served only them: `l7r-gate speckit` (`rust/gate/crates/author/src/speckit.rs`) and its tests.
 2. **Given** a template under `.specify/templates/`, **When** it is ruled ours or unused, **Then** it is ours where anything outside
    Spec Kit's own commands and scripts reads it, by a search the task records, and unused otherwise.
 3. **Given** any file this feature deletes - a skill, a script, an extension or its settings, a template - carrying a rule this
-   project wrote into it, **When** the inventory is made, **Then** that rule is a row in it like the constitution's, ruled and shown
-   to the GM with them. The search that finds them: each file to be deleted whose sha256 is not the one Spec Kit recorded at its
+   project wrote into it, **When** the inventory is made, **Then** that rule is a row in it like the constitution's, ruled and
+   listed with them. The search that finds them: each file to be deleted whose sha256 is not the one Spec Kit recorded at its
    install (`.specify/integrations/claude.manifest.json` and `speckit.manifest.json`), or that they do not list, is read whole. Known
    today: `speckit-specify/SKILL.md` (no feature branch, the claimed number, the request saved verbatim, the speed-feature and port
    rules), `extensions.yml` (no feature branches), `setup-plan.sh` (never over an existing plan) and `tasks-template.md` (the three
@@ -163,10 +166,12 @@ that is). The GM sees the list before anything is deleted.
 - **FR-001**: The feature's first task is an inventory giving every rule of the constitution, in all its sections, one ruling with
   its ground: already enforced by a process decision or check, so deleted; still wanted, so moved to the decision or document that
   owns it; no longer matters, so dropped (the proposal; US1 scenarios 1 to 3).
-- **FR-002**: Nothing is deleted before the GM has seen the list of what would go. "Nothing" is read literally: Spec Kit's commands
-  and files wait as the constitution does. The list gives the rules dropped and the rules deleted as already enforced, the
-  constitution's and FR-007's, and names the change log. That he has seen it is shown by a message of his that
-  answers it; his approval of each row is not asked. (The proposal; the list's extent and the evidence are choices; US1 scenarios 4 to 6, US3 scenario 3.)
+- **FR-002**: Nothing is deleted before the coordinating session has ruled on the list of what would go, and nothing waits on the GM
+  seeing or answering it (his words of 2026-12-19). "Nothing" is read literally: Spec Kit's commands and files wait as the
+  constitution does. The list gives the rules dropped and the rules deleted as already enforced, the constitution's and FR-007's, and
+  names the change log. The session reads it whole, rules on each row dropped on judgment, not on a RETIRED mark, and records each
+  ruling and its ground in the inventory. (The list, the proposal; its extent, the session's check in his place and its record,
+  choices; US1 scenarios 4 to 6, US3 scenario 3.)
 - **FR-003**: A rule still wanted stands in its new home, with the GM's words it quotes, before the constitution is deleted or in the
   same landing (the proposal; US2 scenario 1).
 - **FR-004**: The constitution is deleted once its rulings are carried out, and its change log is carried nowhere; git history holds
@@ -201,9 +206,9 @@ that is). The GM sees the list before anything is deleted.
 - **SC-001** (FR-001, FR-007): every heading and numbered clause of the constitution, and every file US3 scenario 3's search gives,
   is covered by at least one inventory row or marked as holding no rule of ours, checked by a second reader who looks for a rule
   with no row.
-- **SC-002** (FR-002): the list shown to the GM holds every inventory row ruled dropped or already enforced, the constitution's and
-  FR-007's, and names the change log; his answer to it is dated and quoted in this feature's record, and the first commit that
-  deletes anything comes after it.
+- **SC-002** (FR-002): the list holds every inventory row ruled dropped or already enforced, the constitution's and FR-007's, and
+  names the change log; every row it marks as dropped on judgment has the session's ruling, its ground and its date in the
+  inventory, and the first commit that deletes anything comes after them.
 - **SC-003** (FR-004, FR-005): `constitution.md` is gone, and a search for "constitution" and for "Principle" or a bracketed "(N)" with a
   Roman numeral, each in any case, over tracked files finds only FR-005's exceptions and uses of the words that do not mean this
   document.

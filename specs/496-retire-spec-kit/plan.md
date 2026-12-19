@@ -2,15 +2,15 @@
 
 **Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-18 | **Spec**: `spec.md` (FAITHFUL, 2026-12-18 round 3, 7b6bbaf521)
 
-**Input**: `spec.md`; `request.md`, both sections, as it stood at 775383552b. A bare `T<n>` is this feature's. Where this plan says "the
+**Input**: `spec.md`; `request.md`, both sections, as it stood at 775383552b, and its section of 2026-12-19, at d3f62ecd75. A bare `T<n>` is this feature's. Where this plan says "the
 session's choice", neither the GM nor the proposal he approved says it. Out: the extraction into another project, and what
 features, tasks and backlogs become (489 T92, T93).
 
 ## Summary
 
-The inventory comes first and only reads and writes the rulings (T01 to T07). The GM is shown the list, and nothing is deleted before
-he answers it (T08). Then the rules still wanted go to their homes (T09 to T11), the citations follow (T12, T13), the constitution is
-deleted (T14), the live documents give our own route (T15) and Spec Kit's files are deleted (T16). Our own files move to `.tooling/`
+The inventory comes first and only reads and writes the rulings (T01 to T07). The session rules on the list in the GM's place, and
+nothing is deleted before it has (T08). Then the rules still wanted go to their homes (T09 to T11), the citations follow (T12, T13),
+the constitution is deleted (T14), the live documents give our own route (T15) and Spec Kit's files are deleted (T16). Our own files move to `.tooling/`
 (T17 to T20). Last, the name leaves our code, once 494 T39 and T40 land (T21 to T23), and T24 runs the closing searches. The task
 lines are in `plan/d10-task-list.md`.
 
@@ -29,7 +29,7 @@ It stands until T14 deletes it, so this plan answers it.
 - **I, II, III, VII, VIII, IX, XI, XII, XIX**: N/A - no interface, pool content, in-world text, generator or map change; their rules
   are ruled by the inventory like the rest.
 - **IV, V**: PASS - a GM quotation moves whole, with its date, to one home (D4); no SOURCE block is edited, and no words of
-  his already in `request.md` (T08 adds his answer).
+  his in `request.md`.
 - **VI, XIII**: PASS - each task line says what proves it; `make done` is green at each landing, each deleting or moving line naming
   what must change in the same landing (D5 to D7).
 - **X, XVIII**: PASS - red-first tests; the shared ledgers' test is SC-006's (D7).
@@ -66,14 +66,16 @@ scripts, the specs and records left out) gives: **ours**, `trial-template.md`, `
 `plan-template.md` (read by the `docs_mechanism` check) and `spec-template.md` (read by the `spec_figures` tests); **unused**,
 `tasks-template.md`, `checklist-template.md` and `constitution-template.md`, the second named only by a baseline row.
 
-**D3 - the list and the GM's answer** (FR-002; US1 scenarios 4 to 6). T07 is done by a builder who ruled no row: it looks for a
+**D3 - the list and the session's rulings on it** (FR-002; US1 scenarios 4 to 6). T07 is done by a builder who ruled no row: it looks for a
 rule with no row, then writes `inventory/list.md`: every dropped rule with why, every enforced rule with what enforces it, and the
-change log, named as not carried. T08 is the session's, not a builder's: it puts the list before the GM by `make gm-question`, quotes his
-answer with its date in `request.md`, and changes the rows he changes. T08 is ticked only on a message of his that answers the list.
-Every task that deletes waits on T08, in its `(waits: ...)` and in words.
+change log, named as not carried; a rule dropped on judgment, not on a RETIRED mark, is marked so. T08 is the coordinating session's, not
+a builder's, and asks the GM nothing: "I don't need to sign off on the speckit deletions, I trust you to handle them based on the plan
+you've outlined" (the GM, 2026-12-19). The session reads the list whole, rules on each row so marked (it stays dropped, or becomes
+`wanted` or `enforced`), and records the ruling, its ground and its date on the row in the inventory; T08 is ticked on those recorded
+rulings. That check in his place is the session's choice. Every task that deletes waits on T08, in its `(waits: ...)` and in words.
 
 **D4 - the homes** (FR-003). T09 to T11 write each `wanted` row, with its GM words, into its home, and mark the row with where it
-now stands. They delete nothing, but wait on T08, since his answer may change a ruling (the session's choice). Three tasks is a GUESS:
+now stands. They delete nothing, but wait on T08, which may change a ruling (the session's choice). Three tasks is a GUESS:
 the rows are not counted until the inventory is done, so T08 records the count for each unit and the session files another task where
 one builder could not hold a share. Such a task takes a number outside the ranges T12 and T13 wait on, so its line says it lands before
 each of the two, by number, in the words the queue reads (`set_down_hooks.rs`'s `BEFORE`).
@@ -85,7 +87,7 @@ review agent names a file its reader can open. T13 also rules each line of the p
 `docs/process/spec-kit-and-reviews.md` and its parts `docs/process/feature-work.md` (the session's choice: it says what the file is
 about), after the homes are written, since that file holds rule text a row may name as its home. T14
 first compares the constitution with the commits the inventory read: a rule added since gets a row, and where one would go, T14's
-builder stops there and hands back, deleting nothing, until the session has shown it to the GM as T08's were and he has answered. Then it deletes the file and runs SC-003's search, which must be clean but
+builder stops there and hands back to the session, deleting nothing, until the session has ruled on it as on T08's rows. Then it deletes the file and runs SC-003's search, which must be clean but
 for FR-005's exceptions and the files T16 deletes, each named in the record; T24 runs it again over the whole tree with FR-005's
 exceptions alone. In the same landing: `docs_mechanism.rs`'s OPERATIVE list and
 the house-style case table's constitution row.
@@ -93,7 +95,7 @@ the house-style case table's constitution row.
 **D6 - Spec Kit's files and our own route** (FR-006 to FR-008; US3). T15 writes the route in `CLAUDE.md` first, then the other live
 documents: `make claim`, the GM's words in `request.md`, the spec and its `spec-fidelity` review, the plan sections, the tasks.
 It changes the sentences that give a route or only name Spec Kit, and leaves every sentence that states a rule, so it does not wait on
-the answer. T16 deletes the 14 skills, the scripts, extensions, integrations,
+T08. T16 deletes the 14 skills, the scripts, extensions, integrations,
 workflows and their settings, the unused templates and `l7r-gate speckit`. In the same landing: the `author` crate's `reads` line, the
 baseline row of `checklist-template.md` in `docs/settings/process-citation-baseline.jsonl`, the event log's "a speckit skill" arm with
 its hook test, and `CLAUDE.md`'s Folders line.
@@ -124,7 +126,7 @@ because the name is free, fits files that are no map's, and is not mistaken for 
 - **The end** (T20): once every tree of `git worktree list` holds T18's commit and T16 has landed, the fallback, the links and the old
   ignore lines go, and the gate, a claim, a trial's start and the archive's search are run in a tree with no `.specify/` (SC-005).
 
-T17 to T19 delete nothing and do not wait on the GM's answer (US1 scenario 5), so they may be built beside the inventory.
+T17 to T19 delete nothing and do not wait on T08 (US1 scenario 5), so they may be built beside the inventory.
 
 **D8 - the new names** (FR-011; US5; the session's choice). The shared module `speckit` becomes `features`, in whichever crate 494 T40
 leaves it. `make speckit-todo` and `l7r-gate speckit-todo` become `make open-features` and `l7r-gate open-features`, the `cohort`
