@@ -80,7 +80,6 @@ decision's rules (the plan's choice).
 - `plan/02-t10.md`
 - `plan/03-t13.md`
 - `plan/06-t19.md`
-- `plan/08-t21-to-t29.md`
 - `plan/09-t30-to-t32.md`
 - `plan/10-t34-to-t36.md`
 - `plan/15-t53.md`
