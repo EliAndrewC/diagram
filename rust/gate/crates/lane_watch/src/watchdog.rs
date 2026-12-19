@@ -39,6 +39,7 @@ pub mod heal;
 pub mod judge;
 pub mod orphan;
 pub mod stall;
+pub mod still;
 
 pub use find::Finding;
 
@@ -271,11 +272,12 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 #[must_use]
 pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let (every_s, idle_s, orphan_s, bounds) = match knobs(env).and_then(|(e, i, _)| {
+    let (every_s, idle_s, orphan_s, still_s, bounds) = match knobs(env).and_then(|(e, i, _)| {
         Ok((
             e,
             i,
             locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
+            locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
             stall::Bounds::of(env)?,
         ))
     }) {
@@ -318,6 +320,17 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), orphan_s, Path::new("/proc")),
+        // 489 T78: the sessions' commands that stand still, once and then hourly
+        still: &|| {
+            let home = env("HOME");
+            still::still(
+                common,
+                Path::new("/proc"),
+                (now(), still_s),
+                &lines(common),
+                &|sid| find::transcript(home.as_deref(), Some(sid)),
+            )
+        },
         // 477 T750: a recorded lane hold is a deliberate stop
         held: &|| l7r_lane::deliberate::held(common),
         // 477 T617: the stalls the lane's records show, once and then hourly

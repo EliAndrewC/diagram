@@ -477,7 +477,7 @@ fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     let held = decide();
     let pid = child.0.id();
     assert!(
-        matches!(&held[..], [Answer::StopBlock(r)] if r.contains("b83live") && r.contains(&format!("tail --pid={pid}")) && r.contains("BACKGROUND_STOP_OK=\"<reason>\"")),
+        matches!(&held[..], [Answer::StopBlock(r)] if r.contains("b83live") && r.contains(&format!("tail --pid={pid}")) && r.contains("BACKGROUND_STOP_OK=\"<reason, two words or more>\"")),
     );
     child.0.kill().unwrap();
     child.0.wait().unwrap();
@@ -552,7 +552,7 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
     assert!(matches!(&held, Said::Running(r, d) if d == "451 T84: ba bb"
             && r.starts_with("builder-stop: your own background work still runs: ba (pid 100), bb (pid 200).")
             && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a Bash call")
-            && r.ends_with("BACKGROUND_STOP_OK=\"<reason>\".\n")),);
+            && r.ends_with("BACKGROUND_STOP_OK=\"<reason, two words or more>\".\n")),);
     assert_eq!(
         at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
         Said::Passed(
@@ -584,6 +584,49 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
         at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
         Said::Held(..)
     ));
+}
+
+// 489 T78, RED FIRST: the background rule holds every agent - an ad-hoc one whose brief names no task, a defined one, a helper a
+// builder dispatched - and names the kill of the shell's whole tree beside the wait, the incident's hung `find | head` having no end
+// to wait for; with nothing live each stops unasked, as before.
+#[test]
+fn any_agent_s_live_background_shell_holds_its_stop() {
+    let w = World::new("bg-any");
+    let out = w.tree.join("tasks/hung.output");
+    let procs = table(
+        &w.tree.join("proc"),
+        &[
+            (100, 50, 'S', &out),
+            (101, 100, 'S', Path::new("pipe:[1]")),
+            (102, 100, 'S', &out),
+            (103, 101, 'Z', &out),
+        ],
+    );
+    let never = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
+    let mut adhoc = w.input("report written");
+    adhoc["agent_type"] = json!("measure-reader");
+    let mut defined = w.input("report written");
+    defined["agent_type"] = json!("spec-fidelity");
+    for (input, depth, brief, named) in [
+        (&adhoc, 1, "task breakdown", "measure-reader a1: hung"),
+        (&defined, 1, "task breakdown", "spec-fidelity a1: hung"),
+        (
+            &adhoc,
+            2,
+            "451 T84 part 1: the lock",
+            "measure-reader a1: hung",
+        ),
+    ] {
+        w.meta(depth, brief);
+        put(&w.own, &launched("hung", &out, true));
+        let said = judge_at(input, &w.tree, None, &never, &procs);
+        let held =
+            matches!(&said, Said::Running(r, d) if d == named && r.contains("`kill 102 101 100`"));
+        assert!(held, "{said:?}");
+        put(&w.own, "");
+        let said = judge_at(input, &w.tree, None, &never, &procs);
+        assert_eq!(said, Said::Quiet, "{named}");
+    }
 }
 
 // 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the

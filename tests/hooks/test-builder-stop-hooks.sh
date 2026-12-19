@@ -58,5 +58,16 @@ printf '{"review-tier": {"state": "develop-to-main"}}\n' > "$C/docs/settings/swi
 stop general-purpose "done"
 [ -z "$OUT" ] && [ "$RC" = 0 ] && ok "past review-tier builder, no section owed" || no "past review-tier builder" "rc=$RC $OUT"
 
+echo "== an agent's own live background shell holds its stop (489 T78)"
+B="$T/tasks/bhung.output"; mkdir -p "$T/tasks"
+tail -f /dev/null > "$B" 2>&1 & LIVE=$!
+jq -nc --arg o "$B" '{type: "user", message: {content: [{type: "tool_result", tool_use_id: "t1", content: "Command running in background with ID: bhung. Output is being written to: \($o). You will be notified when it completes."}]}}' > "$OWN"
+printf '{"agentType":"measure-reader","description":"task breakdown","spawnDepth":1}\n' > "${OWN%.jsonl}.meta.json"
+stop spec-fidelity "report written"
+if grep -q '"decision"' <<<"$OUT" && grep -q "tail --pid=$LIVE " <<<"$OUT" && grep -q "kill $LIVE" <<<"$OUT"; then ok "held, told the wait and the kill"; else no "held" "rc=$RC $OUT"; fi
+kill "$LIVE"; wait "$LIVE" 2>/dev/null
+stop spec-fidelity "report written"
+[ -z "$OUT" ] && [ "$RC" = 0 ] && ok "passes once it has ended" || no "passes once it has ended" "rc=$RC $OUT"
+
 echo; echo "builder-stop-hooks: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

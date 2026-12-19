@@ -12,3 +12,9 @@ review-tier `builder` since 464 T117, 2026-11-30) and the background hold (464 T
 session's turn ended on a detached `make` that nothing will report) nor `BUILDER_PRE_REVIEW` (the review tier's setting, which
 the not-ready hold reads): the two holds are one rule, that a dispatched builder stops with its work finished, and they share
 the guard's builder test, context-cap exit and recording. Cited by `builder_stop_hooks.rs` and `builder_stop_hooks/background.rs`.
+
+## 2026-12-19
+
+489 T78: the background hold widened from a builder the session dispatched to every agent, its refusal naming the kill of a run that
+will never end beside the wait. A measure-reader had ended on 2026-12-18 with a hung `find` of its own running, seen by the GM an hour
+and a half later.

@@ -18,6 +18,7 @@ covers: HAND_IN_S
 covers: QUEUED_S
 covers: AGAIN_S
 covers: MEMORY_S
+covers: STILL_S
 ---
 `rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
@@ -33,6 +34,12 @@ live builder (no process standing in it, no running agent's brief naming it) is 
 enough to pass the seconds between `make builder-brief` taking a tree and its builder's launch; short against r497's 45 minutes
 and more of frozen promotion (observed 2026-12-13, method: 477 T487's task line). Its wakes are judged by condition with the
 rest: a low share for `orphan` says a live builder is being read as gone, and the liveness reading, not the ceiling, is mended.
+
+`STILL_S` = 1200 s (`LANE_WATCHDOG_STILL_S`, a GUESS; 489 T78, `watchdog/still.rs`): a command of any session's Bash tool under the
+checkout whose process tree has spent no CPU, written no output and started or ended no process this long is the `still` condition,
+said once and then each `AGAIN_S`. Past a foreground wait's 170 s; a wait for a build slot writes a line each minute, so is not
+still; short against the hour and a half a hung `find` stood on 2026-12-18 (observed, method: 489 T78's task line). Its wakes are
+judged by condition with the rest, but ending a command is no act the judgment reads, so its share is a floor.
 
 `TIER_RED_S` = 1200 s, `HAND_IN_S` = 3600 s, `QUEUED_S` = 1800 s and `AGAIN_S` = 3600 s (`LANE_WATCHDOG_TIER_RED_S`,
 `LANE_WATCHDOG_HAND_IN_S`, `LANE_WATCHDOG_QUEUED_S`, `LANE_WATCHDOG_AGAIN_S`, each a GUESS; 477 T617, `watchdog/stall.rs`): the

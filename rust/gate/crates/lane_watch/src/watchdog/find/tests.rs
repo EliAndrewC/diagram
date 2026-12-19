@@ -18,6 +18,13 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
         orphans: &|| vec![held_b4()],
+        still: &|| {
+            vec![super::Finding {
+                kind: "still",
+                line: "watchdog: still".to_owned(),
+                evidence: json!({}),
+            }]
+        },
         stalls: &|| {
             vec![super::Finding {
                 kind: "tier-red",
@@ -31,13 +38,13 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
     assert_eq!(
         kinds,
-        ["owed-due", "pick", "dispatch", "orphan", "tier-red", "unwoken"]
+        ["owed-due", "pick", "dispatch", "orphan", "still", "tier-red", "unwoken"]
     );
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
     // 477 T548: the lane's owed lines and the heartbeat's stall are the wait's own step's, no finding
-    assert!(all[5].line.contains("#3, #4"), "{}", all[5].line);
+    assert!(all[6].line.contains("#3, #4"), "{}", all[6].line);
     let (gone, b4) = (
         &all[3].line,
         "/w/b4 (held by 477 T440 since 2026-12-13T13:57:00Z)",
@@ -48,13 +55,16 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 5);
+    assert_eq!(find(&r).len(), 6);
     // 477 T750: under a recorded lane hold the lane's stall is the hold working, no finding; what the hold did not stop - the
     // owed dispatch, the open items with nothing running - is still said
     busy.set(false);
     held.set(true);
     let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
-    assert_eq!(kinds, ["owed-due", "pick", "dispatch", "orphan", "unwoken"]);
+    assert_eq!(
+        kinds,
+        ["owed-due", "pick", "dispatch", "orphan", "still", "unwoken"]
+    );
     let none = Readers {
         due: &Vec::new,
         free_pick: &Vec::new,
@@ -62,6 +72,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         open: &Vec::new,
         busy: &bool::default,
         orphans: &Vec::new,
+        still: &Vec::new,
         stalls: &Vec::new,
         held: &bool::default,
     };

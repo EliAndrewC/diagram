@@ -4,6 +4,7 @@
 // dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 // What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
 // no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].
+// A session's command that stands still (489 T78, `super::still`) is asked too, a lane hold standing or not.
 // A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it. And (477 T617, [`super::stall`])
 // the stalls the lane's records show past their bounds - the correctness tier red with nothing ejected or filed, a hand-in waiting
 // an hour, validation queued with no batch open and `origin/main` unmoved - once and then hourly.
@@ -37,6 +38,8 @@ pub struct Readers<'a> {
     pub busy: &'a dyn Fn() -> bool,
     // The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
     pub orphans: &'a dyn Fn() -> Vec<l7r_base::builder_pool::Tree>,
+    // The sessions' commands that stand still past their bound, not said this hour (489 T78, [`super::still`]).
+    pub still: &'a dyn Fn() -> Vec<Finding>,
     // The lane's stalls past their bounds, not said this hour (477 T617, [`super::stall`]).
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
     // 477 T750: whether a deliberate stop stands - a recorded lane hold, `l7r_lane::deliberate::held`.
@@ -108,6 +111,7 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"trees": trees}),
         });
     }
+    out.extend((r.still)());
     if !(r.held)() {
         out.extend((r.stalls)());
     }

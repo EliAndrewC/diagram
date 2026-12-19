@@ -6,7 +6,8 @@
 // WHO IS HELD: a `SubagentStop` of a builder - `agent_id` present, its `agent_type` no `.claude/agents/<type>.md` of the clone, as
 // `context_cap_hooks` reads one (D8) - dispatched by the session itself (its meta file's `spawnDepth` 1: a builder's own helper is not
 // held), whose brief names a feature and a task (its meta `description` opening `<feature> T<n>`, or a bundle's, its first member - 449 T268), that task started
-// (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes before any file but the meta is read.
+// (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes once its own background work is
+// read (the rule at the end of this header).
 //
 // WHAT HOLDS IT: the gate's own reading of the verdict store `make plan-verdict` writes, asked per task (`l7r-gate plan decided <root>
 // <feature> <task>`, `task::task_refusal`): the task's plan section carries no current CLEAR verdict (a wording-only section, its task
@@ -22,8 +23,8 @@
 // ONLY AT REVIEW-TIER `builder` (464 T117): past it (`tiers::review_tier_at` of the tree) a builder writes no plan section and runs no
 // `make decide`, so the not-ready rule holds nothing and the gate is not asked; the background rule below still holds.
 //
-// FIRST, ANY BUILDER THE SESSION DISPATCHED (464 T83, `background.rs`): its stop is held while a background shell it launched still
-// runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
+// FIRST, ANY AGENT (464 T83, every agent since 489 T78, `background.rs`): its stop is held while a background shell it launched
+// still runs, whatever its kind or task, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
 //
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
@@ -173,10 +174,6 @@ pub(crate) fn judge_at(
     else {
         return Said::Quiet;
     };
-    let kind = field(input, "agent_type");
-    if plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind) {
-        return Said::Quiet;
-    }
     let own = match field(input, "agent_transcript_path") {
         "" => own_transcript(field(input, "transcript_path"), agent),
         p => Some(PathBuf::from(p)),
@@ -184,9 +181,13 @@ pub(crate) fn judge_at(
     let Some(own) = own else {
         return Said::Quiet;
     };
-    let Some((feature, task)) = brief_of(&own) else {
-        return Said::Quiet;
-    };
+    // GUARD_EDIT_OK: 489 T78 - a new operation: the background rule asked of every agent, before any test of a builder
+    let kind = field(input, "agent_type");
+    let brief = brief_of(&own)
+        .filter(|_| !(plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind)));
+    let who = brief
+        .as_ref()
+        .map_or_else(|| format!("{kind} {agent}"), |(f, t)| format!("{f} {t}"));
     let past_cap = || context(&own).filter(|t| *t > CONTEXT_CAP_TOKENS);
     let live = background::live(&own, procs);
     if !live.is_empty() {
@@ -197,25 +198,19 @@ pub(crate) fn judge_at(
             .join(" ");
         match escape_or_refuse(field(input, "last_assistant_message"), background::TOKEN) {
             Escape::Escaped(why) => {
-                return Said::Passed(
-                    "background-stop-ok",
-                    format!("{feature} {task}: {ids}: {why}"),
-                )
+                return Said::Passed("background-stop-ok", format!("{who}: {ids}: {why}"))
             }
             Escape::Refused(text) => return Said::NoReason(background::TOKEN, text),
             Escape::None => {}
         }
         if let Some(tokens) = past_cap() {
-            return Said::Passed(
-                "past-cap",
-                format!("{feature} {task}: {tokens} tokens, {ids} running"),
-            );
+            return Said::Passed("past-cap", format!("{who}: {tokens} tokens, {ids} running"));
         }
-        return Said::Running(
-            background::refusal(&live),
-            format!("{feature} {task}: {ids}"),
-        );
+        return Said::Running(background::refusal(&live), format!("{who}: {ids}"));
     }
+    let Some((feature, task)) = brief else {
+        return Said::Quiet;
+    };
     // `BACKGROUND_STOP_OK` holds `STOP_OK`: it escapes the background rule alone, never the not-ready one
     let said = field(input, "last_assistant_message").replace(background::TOKEN, "");
     match escape_or_refuse(&said, TOKEN) {
