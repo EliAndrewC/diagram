@@ -207,15 +207,42 @@ tools_staging() {
   return 0
 }
 
+# tools_unedited <tree> <sha> <path>...: true where the tree's <path>s are commit <sha>'s, uncommitted and untracked files included
+tools_unedited() {
+  local tree=$1 sha=$2
+  shift 2
+  git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
+}
+
+# tools_develop_owed: true where develop's tip (TOOLS_WANT, `tools_check` first) has no kept build and has not failed to make one
+tools_develop_owed() {
+  [ -n "$TOOLS_WANT" ] && ! tools_kept "$TOOLS_WANT" || return 1
+  tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_WANT" ]
+}
+
+# tools_develop_wait <clone> <tree> <path>...: as `tools_staging_wait`, for a tree whose <path>s are develop's tip's (489 T67): a pool
+# tree is handed out there while the refresh `tools_check` started may still be compiling. The lock is asked a second at a time, since
+# the refresh holds it on through any newer develop: the tree leaves once its own commit's build is kept. Where the lock comes free with
+# the build still owed, the refresh runs here, at develop's tip as it then stands, so an older tip never replaces a newer good build.
+tools_develop_wait() {
+  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+  shift 2
+  tools_develop_owed && tools_unedited "$tree" "$TOOLS_WANT" "$@" || return 1
+  echo "l7r-gate: waiting for the shared build of develop's tools, ${TOOLS_WANT:0:10}, in place of this tree's own (489 T67)" >&2
+  while tools_develop_owed && [ "$SECONDS" -lt "$end" ]; do
+    L7R_TOOLS_DIR="$TOOLS" setsid -w flock -E 75 -w 1 "$TOOLS/lock" bash "$lib" develop "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1
+    [ $? -eq 75 ] || break
+  done
+  return 0
+}
+
 # tools_staging_wait <clone> <tree> <path>...: a tree that matched no kept build, its <path>s staging's tip's own (it edited no tool),
 # waits for staging's shared build where that is still owed, and true once it was looked at: the tree would else build the same program
 # at the same time. False, nothing waited on, for any other tree.
 tools_staging_wait() {
   local clone=$1 tree=$2
   shift 2
-  tools_staging_owed "$clone" || return 1
-  git -C "$tree" diff --quiet "$TOOLS_REF" -- "$@" 2>/dev/null \
-    && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ] || return 1
+  tools_staging_owed "$clone" && tools_unedited "$tree" "$TOOLS_REF" "$@" || return 1
   echo "l7r-gate: waiting for the shared build of staging's tools, ${TOOLS_REF:0:10}, in place of this tree's own (495 T36)" >&2
   tools_staging "$clone" wait
 }
@@ -567,6 +594,14 @@ if [ "${1:-}" = staging ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_develop "$2"
   tools_staging_owed "$2" && tools_staged "$2" "$TOOLS_REF"
   exit 0
+fi
+
+# `develop <clone>`, under the lock: the refresh of develop's tip as it stands now, where its build is still owed
+if [ "${1:-}" = develop ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_at "$HOME"
+  tools_develop "$2"
+  tools_develop_owed || exit 0
+  set -- refresh "$2" "$TOOLS_WANT"
 fi
 
 # `refresh <clone> <sha>`, under the lock: after each build develop is read again and its newer tip built (lane-40 f70): a move made

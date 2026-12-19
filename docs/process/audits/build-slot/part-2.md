@@ -61,6 +61,10 @@ back to never-cut, the critical take staying.
 changed here; the five levers, 68% of those seconds at the most, are filed as 489 T63 to T67. T65 and T66 each need 451 T41's rule
 (a verdict comes from the code it judges) decided first.
 
+T67 adopted 2026-12-19: a tree standing at `develop`'s tip, its tools unedited, waits for that tip's shared build in place of its own
+(cause C of the record: 11 builds, 1,526 s of compile, little of it wall time). Falsifier: such waits running longer than the builds
+they replace, read from the `tool-build` lines of the next like window, sends the tree back to building its own.
+
 ## The lane two wide (489 T57)
 
 Adopted 2026-12-18 on the GM's go-ahead (489#2; his words, `specs/489-lane-builder-followups-2/request.md`, "2026-12-18: the queuing

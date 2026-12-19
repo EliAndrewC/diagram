@@ -726,6 +726,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T67 (489 T62: 11 tool builds in trees standing at a develop commit whose shared build was still compiling)": {
+   "sha256": "b283fea9ec84f1ef7c7b910a585cefadd3787ad3648ace199715065cf3945826",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "d5997c029e888a5a0b1cb22f10c67958abbe707bc54a5dcd6c11b306309e15d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5658,6 +5670,58 @@
      "why": "Thresholds that test the change after landing; nothing asked for is reduced."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T67 (489 T62: 11 tool builds in trees standing at a develop commit whose shared build was still compiling)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The launcher's stale arm joins develop's refresh; the handout stays at develop's tip rather than at the newest kept build's commit.",
+     "class": "within",
+     "why": "The task line offers the two routes as alternatives and this takes the second whole. It serves the GM's compile-time direction (2026-12-16, 2026-12-18) and excepts no case."
+    },
+    {
+     "id": "D2",
+     "summary": "Only develop's current tip is waited for: a tree whose tip develop has left, its tools changed and its build not yet kept, builds its own as before.",
+     "class": "within",
+     "why": "No words of the GM and no FR promise that every such tree is spared a build; the task line is the session's own build. What is left is today's behavior, a correct program compiled twice: a saving not taken, not a wrong outcome. The plan states it openly. Goal item 1 reads wider than this decision."
+    },
+    {
+     "id": "D3",
+     "summary": "A tree that edited a tool, and a hook's gate query, wait for nothing.",
+     "class": "within",
+     "why": "An edited tree needs its own build, and the task concerns builds with no tool edit. The hook half is the GM's 2026-12-17 words: skip the hook if it is not compiled."
+    },
+    {
+     "id": "D4",
+     "summary": "The tree asks each second and leaves once its own commit's build is kept, though the refresh holds its lock on through a newer develop; the wait is bounded by the existing L7R_TOOLS_WAIT_SECS.",
+     "class": "within",
+     "why": "Mechanism of the join; it shortens the builder's wait and moves no constant."
+    },
+    {
+     "id": "D5",
+     "summary": "Where the lock comes free with the build still owed, the tree's call runs the refresh itself, reading develop again under the lock.",
+     "class": "within",
+     "why": "The one build made is the shared one, and the re-read keeps an older commit's build from replacing the good one."
+    },
+    {
+     "id": "D6",
+     "summary": "A develop that does not build is tried once and the last good build stays in use.",
+     "class": "within",
+     "why": "Keeps the standing 464 T62 behavior; nothing asked is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "No before-and-after timing is claimed; done is the suite's case that the shared build is built once and the tree builds none of its own.",
+     "class": "within",
+     "why": "The case tests the outcome the task names, and the plan says plainly that it saves compile and little of the builder's wait."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6902,6 +6966,56 @@
      "summary": "The falsifier's thresholds, including more than 1 wrong 'nothing to compile' in 100, are labeled guesses",
      "class": "within",
      "why": "Thresholds that test the change after landing; nothing asked for is reduced."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "f8e588760de0a3039299ebeae878e9cd44b1c433d19974cbe7a05dbeec70401b",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The launcher's stale arm joins develop's refresh; the handout stays at develop's tip rather than at the newest kept build's commit.",
+     "class": "within",
+     "why": "The task line offers the two routes as alternatives and this takes the second whole. It serves the GM's compile-time direction (2026-12-16, 2026-12-18) and excepts no case."
+    },
+    {
+     "id": "D2",
+     "summary": "Only develop's current tip is waited for: a tree whose tip develop has left, its tools changed and its build not yet kept, builds its own as before.",
+     "class": "within",
+     "why": "No words of the GM and no FR promise that every such tree is spared a build; the task line is the session's own build. What is left is today's behavior, a correct program compiled twice: a saving not taken, not a wrong outcome. The plan states it openly. Goal item 1 reads wider than this decision."
+    },
+    {
+     "id": "D3",
+     "summary": "A tree that edited a tool, and a hook's gate query, wait for nothing.",
+     "class": "within",
+     "why": "An edited tree needs its own build, and the task concerns builds with no tool edit. The hook half is the GM's 2026-12-17 words: skip the hook if it is not compiled."
+    },
+    {
+     "id": "D4",
+     "summary": "The tree asks each second and leaves once its own commit's build is kept, though the refresh holds its lock on through a newer develop; the wait is bounded by the existing L7R_TOOLS_WAIT_SECS.",
+     "class": "within",
+     "why": "Mechanism of the join; it shortens the builder's wait and moves no constant."
+    },
+    {
+     "id": "D5",
+     "summary": "Where the lock comes free with the build still owed, the tree's call runs the refresh itself, reading develop again under the lock.",
+     "class": "within",
+     "why": "The one build made is the shared one, and the re-read keeps an older commit's build from replacing the good one."
+    },
+    {
+     "id": "D6",
+     "summary": "A develop that does not build is tried once and the last good build stays in use.",
+     "class": "within",
+     "why": "Keeps the standing 464 T62 behavior; nothing asked is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "No before-and-after timing is claimed; done is the suite's case that the shared build is built once and the tree builds none of its own.",
+     "class": "within",
+     "why": "The case tests the outcome the task names, and the plan says plainly that it saves compile and little of the builder's wait."
     }
    ],
    "verdict": "CLEAR"

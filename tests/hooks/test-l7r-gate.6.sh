@@ -309,5 +309,39 @@ is "develop promoted to staging's tip: its kept build is the good one" "$st4 dev
   "$(cat "$TOOLS/good/commit") $(L7R_GATE_TOOLS=1 cgate lane)"
 is "develop promoted to staging's tip: not built again" 1 "$(staged_build s4)"
 
+# 10. A TREE AT DEVELOP WAITS FOR DEVELOP'S BUILD (489 T67): a pool tree is handed out at develop's tip, whose shared build may still be
+# compiling; its first command built the same program beside it (11 builds, 1,526 s, 2026-12-17 and 18)
+develop v20 rust/gate/lib.rs v20; tree
+is "a tree at develop, its shared build not made yet: waited for and run" "develop v20 l7r-gate x" "$(lgate x)"
+is "a tree at develop, its shared build not made yet: built once, none its own" "1 0" "$(staged_build v20) $(owns)"
+develop v21 rust/gate/lib.rs v21; tree; echo b > "$L/rust/gate/lib.rs"
+is "a tree at develop that edits a tool: its own" "own x" "$(lgate x)"
+refresh
+
+# the refresh goes on to a newer develop under the one lock: the tree runs its own commit's build once kept, not waiting for the next
+develop v22 rust/gate/lib.rs v22; dev22=$(git -C "$C" rev-parse develop); tree
+exec 7> "$TOOLS/lock"; flock 7
+lgate x > "$TMP/waited" 7>&- & waiter=$!
+for _ in $(seq 100); do [ -s "$TMP/waited" ] && break; sleep 0.02; done
+is "a tree at develop while the refresh holds the lock: no build of its own" "0 0" "$(wc -c < "$TMP/waited" | tr -d ' ') $(owns)"
+mkdir "$TMP/kept"; cp "$TOOLS/good/"l7r-* "$TMP/kept/"; echo "$dev22" > "$TMP/kept/commit"; echo "$C" > "$TMP/kept/clone"
+printf '#!/usr/bin/env bash\necho "kept $*"\n' > "$TMP/kept/l7r-gate"; mv -T "$TMP/kept" "$TOOLS/good.$dev22"
+timeout 20 tail --pid="$waiter" -f /dev/null
+is "its commit's build kept, the lock still held: run at once" "kept x" "$(cat "$TMP/waited")"
+exec 7>&-; wait "$waiter"; refresh
+
+# develop's tools that do not build: the tree's own, tried once; a hook's query never waits (489 T01)
+develop v23 BREAK x; develop v24 rust/gate/lib.rs v24; tree
+is "develop's tools do not build: the tree's own" "own x" "$(lgate x)"
+tree; lgate x > /dev/null
+is "develop's tools do not build: tried once" 1 "$(staged_build v24)"
+git -C "$L" rm -q BREAK; echo v25 > "$L/VERSION"; git -C "$L" add -A; git -C "$L" commit -qm v25
+git -C "$L" update-ref refs/heads/develop HEAD
+exec 7> "$TOOLS/lock"; flock 7
+tree; L7R_GATE_HOOK=1 lgate x > /dev/null 7>&-
+is "a hook's query at develop, its tools not built yet: skipped, not waited on" 75 $?
+exec 7>&-
+for _ in $(seq 100); do flock -n "$TMP/b1-target/tool/.gate-detached.lock" true && break; sleep 0.1; done
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

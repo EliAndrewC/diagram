@@ -199,10 +199,11 @@ elif stale; then
       tools_check "$TOOLS_CLONE"; tools_first "$TOOLS/on"
       from=("${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
       same() { tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-same.${BIN##*/}" "${from[@]}"; }
-      # a tree standing at staging, its tools unedited, waits for staging's shared build where that is not made yet (495 T36); a hook's
-      # query waits for none (489 T01, below)
+      # a tree standing at develop or at staging, its tools unedited, waits for that branch's shared build where it is not made yet
+      # (489 T67, 495 T36); a hook's query waits for none (489 T01, below)
+      joined() { { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || { tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; }; }
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] \
-        && { same || { [ -z "$HOOK" ] && tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; }; }; then
+        && { same || { [ -z "$HOOK" ] && joined; }; }; then
         [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
         L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
