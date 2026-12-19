@@ -144,11 +144,13 @@ builds none of the cap.
 ## Success Criteria
 
 - **SC-001** (FR-001): every `485 T<n>` to `495 T<n>` row of `specs/task-map.tsv` names an open or done box of 495's tasks.md, and
-  `make` targets given `485 T<n>` act on that box.
+  `make` targets given `485 T<n>` act on that box. This measures the 15 tasks 489's move placed; of the tasks beside them,
+  those filed in 490's place are SC-003's, the trials among them and the tasks received from 490 SC-004's.
 - **SC-002** (FR-002): before this spec's FAITHFUL, `make builder-next` offers no task of 495; after it, the holds on 495's tasks
   are exactly those that stood before.
-- **SC-003** (FR-003): each task of 495 closes under its kind's close-out, or the default's, its record readable where that close-out
-  records it.
+- **SC-003** (FR-003): each task of 495, moved into it or filed in it, closes under its kind's close-out, or the default's, its
+  record readable where that close-out records it; and one filed in 490's place names on its line the requirement of 490's, or the
+  trials' words, that it carries on.
 - **SC-004** (FR-004): 489's SC-001 test, a feature of 99 tasks refused its 100th, passes; the cap is one setting for every
   feature (489 FR-003), so it holds for 495 unchanged, and 495 builds no test of its own. 490's spec names 495 on its Successors
   line, the line that test's refusal reads; and every conversion trial past the fifth is a task of 495, its line giving its number
