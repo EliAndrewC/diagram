@@ -914,3 +914,38 @@ fn a_bundle_a_process_format_agent_was_sent_on_is_a_run() {
     let runs = all(&format!("BUNDLE: {other}\n"));
     assert_eq!(runs.last().unwrap(), "20261203T000000Z");
 }
+
+// RED FIRST (495 T22): a close-out's closing run follows a run that passed, so its findings on text written since are fixed with no
+// further run though it is the ident's second; one on text the passed run saw is the arbiter's, and a second run after findings
+// is run again.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn a_run_after_a_passed_one_ends_on_new_ground() {
+    let root = repo();
+    let card = "docs/process/X_Y/CLAUDE.md";
+    bundle(&root, "20261201T000000Z", "X_Y", &[(card, "The rule.\n")]);
+    let refused = |previous: &str, words: &str| {
+        let at = bundle(&root, "20261202T000000Z", "X_Y", &[]);
+        let held = format!("# process-format, X_Y\n\n## The previous run's verdict (/v.md)\n\n````text\n{previous}\n````\n\n## The diff since the previous run\n\nprocess-format: X_Y - 0 finding(s)\n");
+        std::fs::write(&at, held).unwrap();
+        let found = broken(card, words);
+        let text = format!("BUNDLE: {at}\nprocess-format: X_Y - 1 finding(s)\n{found}");
+        std::fs::write(root.join("f"), &text).unwrap();
+        let evidence = Evidence {
+            format: "f",
+            triage: "t",
+        };
+        let got = refusals(&root, "X_Y", &evidence);
+        let why = got.into_iter().find(|w| w.starts_with("FORMAT="));
+        // `make builder-brief`'s opening check reads the same ending
+        let run = new_ground_run(&root.join(".git"), "X_Y", &text);
+        assert_eq!(run.is_some(), why.is_none(), "{why:?}");
+        why.unwrap_or_default()
+    };
+    let passed = "BUNDLE: /b.md\nprocess-format: X_Y - 0 finding(s)\nterse_card: HOLDS";
+    assert_eq!(refused(passed, "Written since."), "");
+    let seen = refused(passed, "The rule.");
+    assert!(seen.contains("on text an earlier run saw"), "{seen}");
+    let again = refused(&passed.replace("- 0 ", "- 1 "), "Written since.");
+    assert!(again.contains("does not pass"), "{again}");
+}

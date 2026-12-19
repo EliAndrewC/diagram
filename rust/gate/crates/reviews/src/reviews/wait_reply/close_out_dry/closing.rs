@@ -1,0 +1,197 @@
+// 495 T22: the close-out's closing format run - the text it wrote after its last process-format run (a drift fix, the entry naming the
+// filed faults) judged once before the record.
+
+use serde_json::{json, Value};
+
+use super::drift::drifted;
+use super::{ends, of_type, prompt_of, scene_run, set_aside, CLAIMS};
+
+const FAULT: &str = "rust/guard/src/guards/stray.rs::(file)#X";
+const BUNDLE: &str = "runner format-close bundle";
+const JUDGE: &str = "process-format format-close";
+const SAVED: &str = "/t/l7r-close-out/485-T136-format-close.md";
+const NEW: &str = "/t/l7r-close-out/485-T136-format-close-new.md";
+
+// A run passed by process-format run 1 whose drift step files and names one fault of the code, the closing run owed and finding
+// `count`, `over` the scene's other lists and `steps` the runner's other steps.
+fn closing(args: &Value, count: i64, over: &Value, steps: &Value) -> (String, Vec<Value>) {
+    let mut runner = json!({
+        "drift1 bundle": [{"line": "BUNDLE", "path": CLAIMS}],
+        "drift1 code 1 file": [{"line": "T901"}],
+        "format-close bundle": [{"line": "BUNDLE", "path": "/c/l7r-process-format/9"}],
+        "format-close sort": [{"line": "", "text": "", "count": count, "path": NEW}],
+        "X-format-close ask": [{"line": "ask:X-format-close", "path": "/b/MANIFEST.md"}],
+    });
+    let add = |to: &mut Value, from: &Value| {
+        let from = from.as_object().unwrap().clone();
+        to.as_object_mut().unwrap().extend(from);
+    };
+    add(&mut runner, steps);
+    let fault = "DRIFTED - x; fix: code; effect: a safe write is refused";
+    let counts = if args["format"].is_null() {
+        json!([0, count])
+    } else {
+        json!([count])
+    };
+    let mut scene = json!({
+        "format": counts,
+        "drift": [drifted(&[(FAULT, fault)])],
+        "arbiter": [{"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"}],
+        "runner": runner,
+    });
+    add(&mut scene, over);
+    scene_run(args, "", &scene)
+}
+
+fn at(calls: &[Value], label: &str) -> usize {
+    let found = calls.iter().position(|c| c["label"] == label);
+    found.unwrap_or_else(|| panic!("no {label}"))
+}
+
+// RED FIRST: 5 of the 12 findings of the check 494 T61 owed on trial 4's decision stood in text its close-out wrote after its last
+// format run (490 T92's figures, section 6)
+#[test]
+fn the_text_written_after_the_last_format_run_is_judged_once_before_the_record() {
+    let none = json!({});
+    let (result, calls) = closing(&none, 0, &none, &none);
+    ends(&result, "; fallback none");
+    assert_eq!(of_type(&calls, "process-format"), 2);
+    let ran = prompt_of(&calls, BUNDLE);
+    let cmd = "make process-format-bundle IDENTS=X CHANGED=1 PREVIOUS=/t/l7r-close-out/485-T136-format1.md";
+    assert!(ran.contains(cmd), "{ran}");
+    let order = [
+        "runner drift1 naming",
+        "runner triage2 bundle",
+        BUNDLE,
+        JUDGE,
+        "runner record",
+    ];
+    let order = order.map(|l| at(&calls, l));
+    assert!(order.is_sorted(), "{order:?}");
+    let judge = prompt_of(&calls, JUDGE);
+    assert!(judge.contains("/c/l7r-process-format/9/X.md"), "{judge}");
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.contains(&format!("FORMAT={SAVED} ")), "{record}");
+    assert_eq!(of_type(&calls, "verdict-apply"), 0);
+    assert!(result.contains("closing run PASS;"), "{result}");
+
+    // nothing written since, refs.json left out: no run, and the last run's verdict recorded
+    let no = "process-format-bundle: none owed - no file of X but refs.json changed";
+    for said in [json!({"line": "NONE"}), json!({"line": "", "text": no})] {
+        let steps = json!({"format-close bundle": [said]});
+        let (result, calls) = closing(&none, 0, &none, &steps);
+        ends(&result, "; fallback none");
+        assert_eq!(of_type(&calls, "process-format"), 1);
+        let record = prompt_of(&calls, "runner record");
+        assert!(record.contains("485-T136-format1.md"), "{record}");
+        assert!(result.contains("closing run none owed;"), "{result}");
+    }
+}
+
+// Its findings are applied once; what verdict-apply leaves and what stands on text an earlier run saw go to the arbiter in one ask,
+// with no fix-reader, no builder and no further run
+#[test]
+fn the_closing_run_s_findings_are_applied_once_and_the_rest_ruled() {
+    let none = json!({});
+    let (result, calls) = closing(&none, 2, &none, &none);
+    ends(&result, "; fallback none");
+    assert_eq!(of_type(&calls, "process-format"), 2);
+    let sent = prompt_of(&calls, "verdict-apply apply-close");
+    assert!(sent.contains(&format!("VERDICT={NEW}")), "{sent}");
+    assert_eq!(of_type(&calls, "round-arbiter"), 0);
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.contains(&format!("FORMAT={SAVED} ")), "{record}");
+
+    let aside = "reasons_sourced at docs/process/X/why.md (its source is not in the verdict)";
+    let mut over = json!({"apply": [1], "applied": [set_aside(&[aside])]});
+    let old = "terse_card at docs/process/X/CLAUDE.md: \"w\" (first seen in run 1)";
+    let steps = json!({"format-close sort": [{"text": old, "count": 1, "path": NEW}]});
+    let (result, calls) = closing(&none, 2, &over, &steps);
+    ends(&result, "; fallback none");
+    for no in ["fix-reader", "builder"] {
+        assert_eq!(of_type(&calls, no), 0, "{no}");
+    }
+    let ask = prompt_of(&calls, "runner X-format-close ask");
+    // a finding's own quotation ends no shell word
+    let bare = old.replace('"', "");
+    assert!(ask.contains(aside) && ask.contains(&bare), "{ask}");
+    let record = prompt_of(&calls, "runner record");
+    let ruled = "RULED=ask:X-format-close\n";
+    let back = "run it again with FORMAT=/t/l7r-close-out/485-T136-X-format-close-ruling.md";
+    assert!(record.contains(ruled) && record.contains(back), "{record}");
+
+    // any other ruling stops for the session's fixes, the ruling the format verdict of its resume
+    over["arbiter"] =
+        json!([{"verdict": "continue", "count": 0, "text": "{\"ruling\": \"continue\"}"}]);
+    let (result, calls) = closing(&none, 2, &over, &steps);
+    let resume = "format: '/t/l7r-close-out/485-T136-X-format-close-ruling.md'";
+    let ok = result.contains("STOPPED at step 4") && result.contains(resume);
+    assert!(ok, "{result}");
+    assert!(prompt_of(&calls, "runner record").is_empty());
+
+    // an apply refused leaves every finding; a card's size alone leaves none
+    let (_, calls) = closing(&none, 2, &json!({"apply": [-1]}), &none);
+    let ask = prompt_of(&calls, "runner X-format-close ask");
+    assert!(ask.contains("verdict-apply refused"), "{ask}");
+    let over = json!({"apply": [1], "applied": [super::SIZE_ALONE]});
+    let (result, calls) = closing(&none, 2, &over, &none);
+    ends(&result, "; fallback none");
+    assert_eq!(of_type(&calls, "round-arbiter"), 0);
+}
+
+// After a third run, the verdict it follows is that run's new ground alone, so a finding the arbiter accepted is not judged again
+#[test]
+fn a_closing_run_after_the_third_follows_its_new_ground() {
+    let none = json!({});
+    let over = json!({"format": [1, 1, 1, 0]});
+    let (result, calls) = closing(&none, 0, &over, &none);
+    ends(&result, "; fallback none");
+    let ran = prompt_of(&calls, BUNDLE);
+    let follows = "PREVIOUS=/t/l7r-close-out/485-T136-format3-new.md";
+    assert!(ran.contains(follows), "{ran}");
+}
+
+// A resume given its format owes the run as any close-out does, against the last run's verdict on disk - the session's fixes of a third
+// run's ruling are read though its drift step wrote nothing - but for the closing run's own ruling, which binds with no second run
+#[test]
+fn a_resume_is_judged_but_for_the_closing_run_s_own_ruling() {
+    let none = json!({});
+    let quiet = json!({"drift1 bundle": [{"line": "NONE"}]});
+    let given = json!({"format": "/t/485-T136-X-format-ruling.md"});
+    for steps in [&none, &quiet] {
+        let (result, calls) = closing(&given, 0, &none, steps);
+        ends(&result, "; fallback none");
+        let ran = prompt_of(&calls, BUNDLE);
+        let names = "grep -ls '^BUNDLE:' /t/485-T136-X-format-ruling.md /t/l7r-close-out/485-T136-format-close-new.md";
+        assert!(ran.contains(names), "{ran}");
+        let record = prompt_of(&calls, "runner record");
+        assert!(record.contains(&format!("FORMAT={SAVED} ")), "{record}");
+    }
+
+    let own = "/t/l7r-close-out/485-T136-X-format-close-ruling.md";
+    let (result, calls) = closing(&json!({"format": own}), 0, &none, &none);
+    ends(&result, "; fallback none");
+    assert!(prompt_of(&calls, BUNDLE).is_empty());
+    let record = prompt_of(&calls, "runner record");
+    assert!(record.contains(&format!("FORMAT={own} ")), "{record}");
+}
+
+#[test]
+fn each_step_of_the_closing_run_stops_by_name() {
+    let none = json!({});
+    let no = json!([{"ok": false, "line": "disk full"}]);
+    for step in [
+        "format-close bundle",
+        "format-close verdict",
+        "format-close sort",
+        "X-format-close ask",
+    ] {
+        let over = json!({"apply": [-1]});
+        let (result, calls) = closing(&none, 1, &over, &json!({step: no}));
+        let ok = result.contains("STOPPED at step 4")
+            && result.contains("disk full")
+            && result.contains(&format!("rerun: '{step}'"));
+        assert!(ok, "{step}: {result}");
+        assert!(prompt_of(&calls, "runner record").is_empty());
+    }
+}

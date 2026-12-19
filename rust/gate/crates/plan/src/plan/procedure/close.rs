@@ -62,7 +62,7 @@ pub(super) fn ident_of(line: &str) -> Option<String> {
 // ([`format_ruled`], 485 T79), whatever its ruling ([`RULINGS`], `{"ruling": "continue", ...}`, `.claude/agents/round-arbiter.md`'s reply), as the stopping rule binds it (485 T29:
 // ask:gpf-format-run3's `continue` was refused, holding 485 T24's finished close-out), or the agent's reply (`.claude/agents/process-format.md`'s "Your reply") on
 // the newest bundle written for the ident whose second line counts `0 finding(s)` for the ident with no rule ruled BROKEN - or,
-// on a third run or later (two earlier bundles), whose every finding is new ground ([`new_ground`]), fixed with no further run
+// on a run no other follows ([`last_run`]), whose every finding is new ground ([`new_ground`]), fixed with no further run
 // (`docs/process/process-format.md`'s `new_ground_fixed`, 485 T13). None passes; the refusal's text otherwise.
 fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
     let common = &l7r_records::checks::common_dir(root);
@@ -77,7 +77,7 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
     let clean = !lines.iter().any(|l| l.ends_with(": BROKEN"))
         && lines.contains(&format!("process-format: {ident} - 0 finding(s)").as_str());
     let earlier = earlier(&all, named.as_deref());
-    if !clean && earlier.len() < 2 {
+    if !clean && !last_run(common, ident, named.as_deref(), &earlier) {
         return Some(format!("does not pass (its reply counts findings for {ident}, or rules a rule BROKEN) - fix and run process-format again under its stopping rule, or give the round arbiter's ruling on the format trigger"));
     }
     match (&named, all.last()) {
@@ -216,6 +216,24 @@ fn earlier<'a>(all: &'a [String], named: Option<&str>) -> Vec<&'a str> {
         .collect()
 }
 
+// Whether the run `named` is one no other follows: a third run or later (two of `earlier`), or a run whose bundle carries a
+// previous verdict counting no finding - a close-out's closing run (`closing_run`, 495 T22), which follows a run that passed and
+// so may be the ident's second.
+fn last_run(common: &Path, ident: &str, named: Option<&str>, earlier: &[&str]) -> bool {
+    let follows_a_pass = |run: &str| {
+        let path = common.join(RUNS).join(run).join(format!("{ident}.md"));
+        let bundle = std::fs::read_to_string(path).unwrap_or_default();
+        let passed = format!("process-format: {ident} - 0 finding(s)");
+        bundle
+            .lines()
+            .skip_while(|l| !l.starts_with("## The previous run's verdict ("))
+            .skip(1)
+            .take_while(|l| !l.starts_with("## "))
+            .any(|l| l.trim() == passed)
+    };
+    earlier.len() >= 2 || named.is_some_and(follows_a_pass)
+}
+
 // What a run saw: its bundle's text, and the ident's files kept beside it, `{path: text}` (`<IDENT>.files.json`, 490 T68), Null
 // for a bundle written before them. WHY: a later run's bundle holds a changed file in its diff alone, so text round 1's fix wrote
 // and run 2 judged was in no `### <file>` section and passed as new ground.
@@ -248,7 +266,7 @@ fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<Seen> {
 }
 
 // The run and the files found at fault of a process-format reply `text` on `ident` that ends the stopping rule by
-// `new_ground_fixed` (490 T51): on the ident's newest bundle under `common`, a third run or later, counting findings, every one
+// `new_ground_fixed` (490 T51): on the ident's newest bundle under `common`, a run no other follows ([`last_run`]), counting findings, every one
 // new ground ([`new_ground`]) - the class [`format_refusal`] passes; None otherwise. Whether the fix stands is the caller's.
 #[must_use]
 pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String, Vec<String>)> {
@@ -257,7 +275,10 @@ pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String,
     let counted = format!("process-format: {ident} - ");
     let earlier = earlier(&all, Some(&named));
     let found = findings(text);
-    if earlier.len() < 2 || found.is_empty() || !text.lines().any(|l| l.starts_with(&counted)) {
+    if !last_run(common, ident, Some(&named), &earlier)
+        || found.is_empty()
+        || !text.lines().any(|l| l.starts_with(&counted))
+    {
         return None;
     }
     let seen = bundles(common, ident, &earlier);

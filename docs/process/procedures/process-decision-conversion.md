@@ -147,8 +147,7 @@ left open and the close-out ticks it after `make procedure-close` (485 T75; 485 
 run of the saved `close-out` workflow, its dispatches being ones a builder may not make (483 T36's line). A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
-`docs/records/measurements/` in a conversion's diff (485 T32; 485 T24's procedure changes were ruled to ride with it once,
-ask:t24-procedure-close).
+`docs/records/measurements/` in a conversion's diff (485 T32).
 
 ## Close-out
 
@@ -174,8 +173,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
 - No decision quiz (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): it was the trials'
   check (plan D7), so the close-out runs none and `make procedure-close` asks none; `make decision-quiz IDENT=<IDENT>` stays
   for a hand run.
-  - Pitfall: what the quiz caught, a reason restated from memory (the pilot's Q9), is now the working checklist's sourced
-    reasons and process-format's to catch.
+  - Pitfall: what it caught (the pilot's Q9) is now `reasons_sourced`'s to catch.
 - The process claims triage: `make claims-triage KIND=process`, its reply recorded by `make claims-triaged KIND=process
   BUNDLE=<dir> REPLY=<file>`, each claim it names TOUCHES going on to `process-drift`. Kept beside process-format because that
   judges the directory against its sources, never whether each `PROCESS:` citation in the code still matches the rewritten
@@ -190,12 +188,14 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - DRIFTED claims whose fix is code are filed, one task a source file (494 T62; `DETECTION=1` where one lets a wrong write
     through), named in `history.md` by a runner step and settled for this close (490 T80); one on the text goes to
     `verdict-apply`, a builder taking what it leaves (490 T91), then the arbiter; effect `none` starts no second run.
+- The closing run (process-format.md's `closing_run`, 495 T22): what was written after the last format run judged once, on its
+  diff; what is left goes to the arbiter as `<IDENT>-format-close`.
 - The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
   decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
   wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites
   missed (found later by a check or a review, each with what found it), the duplicates and how each was cited, and each change the run shows this
   procedure needs, read from the source notes' site list and the hand-in. A run whose figures are missing is no trial result.
-  The session commits the file, and each procedure change, in its own commit, never in the task's hand-in (485 T32).
+  The session commits it and each procedure change apart from the hand-in (485 T32).
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last,
     and a site found after it is added to the file with what found it.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>

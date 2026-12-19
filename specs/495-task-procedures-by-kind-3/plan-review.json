@@ -95,6 +95,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T22 (no format run reads what a close-out writes after its last one: 490 T92's figures, section 6, 2026-12-19)": {
+   "sha256": "ee1c05218ec61fcd648c6502c870e463e39ff7cc2e15ee8995b72ced0842194c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "24e7dfebc2e1d987e8153b70042d96c00dd61a6f6a40730d3ca1f6d0aca44472",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -262,6 +274,161 @@
      "summary": "make process-format-bundle refuses any command-line parameter but IDENTS= and PREVIOUS=, exit 2, nothing bundled.",
      "class": "within",
      "why": "The task line's part (2): 'refuse an unknown parameter (IDENT= for IDENTS=) of process-format-bundle'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T22 (no format run reads what a close-out writes after its last one: 490 T92's figures, section 6, 2026-12-19)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "After the last drift step and before the record, one process-format run on the diff alone; no bundle and no run where nothing but refs.json changed; its verdict is the record's FORMAT=",
+     "class": "within",
+     "why": "The task line's own shape, carried by FR-003 (each task's own line)."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "New ground applied by verdict-apply once; what it sets aside and findings on older text go to the arbiter in one ask, <IDENT>-format-close, with no fix-reader, builder or further run",
+     "class": "within",
+     "why": "The task line: findings applied once, the rest to the arbiter as the third run; one run, under 483 FR-033's stopping rule."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "CHANGED=1 is a flag of the bundle tool, not a comparison in the script",
+     "class": "within",
+     "why": "Where the comparison lives; the condition is the task line's."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "After a third run PREVIOUS= is that run's new ground alone",
+     "class": "within",
+     "why": "Sets what the run treats as previous so that a binding ruling is not judged again; the changed text is still read."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "The third run's own fixes are read by the closing run",
+     "class": "within",
+     "why": "The task line's condition: the directory differs from what the last run read."
+    },
+    {
+     "id": "T22-D6a",
+     "summary": "A resume after the CLOSING run's own ruling starts no second closing run unless its own drift step wrote",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task line: one run, the rest to the arbiter as the third run. A second run on the fixes of that ruling would be the further round the stopping rule (483 FR-033) excludes."
+    },
+    {
+     "id": "T22-D6b",
+     "summary": "A resume after an EARLIER format run's ruling (the third run's), its fixes made by the session, also owes no closing run unless its own drift step wrote",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The bullet covers every resume given its `format`, but its reason (a continue on the closing run would else start another) covers only a closing run's resume. Here no closing run has happened, the directory differs from what the last run read (the third run's own fixes and the session's fixes of the ruling), and the task line owes one run. Where drift writes nothing that text is recorded as checked and read by no format run: the fault T22 exists to end, against its goal (every line read) and against the block's own bullet that the third run's fixes are read; the stated limit does not name it. Ruled on the block's words alone. Put right: skip the run only where the resumed ruling is the closing run's own (<IDENT>-format-close); any other resume owes it wherever the directory differs."
+    },
+    {
+     "id": "T22-D7",
+     "summary": "last_run in close.rs passes a verdict of fixed new ground whose bundle carries a previous verdict with no findings; builder-brief's opening check shares it",
+     "class": "within",
+     "why": "Without it the record refuses the closing run the task line asks for after a first run that passed; new ground must still be fixed."
+    },
+    {
+     "id": "T22-D8",
+     "summary": "Quotes and backticks of the findings are cut from the arbiter ask's WHY=",
+     "class": "within",
+     "why": "A fault of the path this task uses, fixed as found."
+    },
+    {
+     "id": "T22-D9",
+     "summary": "Stated limit: the closing run's own edits are read by no later triage of the same close-out",
+     "class": "within",
+     "why": "Follows from the task line's one run, its findings applied once, before the record; claims-owed still lists a claim whose text moved."
+    },
+    {
+     "id": "T22-D10",
+     "summary": "builder-checks' lane_tier compile red, from staging's merge 4637301b32, recorded as no file of this task's",
+     "class": "within",
+     "why": "A recorded state of the tree outside the task line; it narrows nothing the task asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T22 (no format run reads what a close-out writes after its last one: 490 T92's figures, section 6, 2026-12-19)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "One closing process-format run after the last drift step and before the record, only where a file other than refs.json differs from what the last run read",
+     "class": "within",
+     "why": "The task line's own shape, placement and condition."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "New-ground findings applied by verdict-apply once; what it sets aside and findings on older text go to the arbiter in one ask under its own subject <IDENT>-format-close; no fix-reader, builder or further run",
+     "class": "within",
+     "why": "The line says findings applied once, the rest to the arbiter as the third run; a separate subject only keeps one ruling a trigger."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "The comparison is CHANGED=1 on the bundle tool, not in the script",
+     "class": "within",
+     "why": "Where the line's condition is computed; the condition is unchanged."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "After a third run the closing run follows that run's new ground alone, so a finding the arbiter accepted is not judged again",
+     "class": "within",
+     "why": "The line has the run judge the diff alone; an accepted finding is already ruled on and binding."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "The third run's own fixes are read by the closing run too",
+     "class": "within",
+     "why": "The line's condition is that the directory differs from what the last run read; this follows it literally."
+    },
+    {
+     "id": "T22-D6a",
+     "summary": "A resume given the closing run's own ruling (<IDENT>-format-close) owes no second closing run",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line allows one run with the rest going to the arbiter, and FR-033's stopping rule is what ends the rounds; a second closing run after its ruling would be the round both exclude. It covers that one ruling and no other."
+    },
+    {
+     "id": "T22-D6b",
+     "summary": "A resume given an earlier format run's ruling (the third run's), its fixes made by the session, owes the closing run as any close-out does",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE item is corrected: the exception is gone, and those fixes are read as the line asks."
+    },
+    {
+     "id": "T22-D7",
+     "summary": "make procedure-close passes a closing run taken as the ident's second run (previous verdict in the bundle, no findings)",
+     "class": "within",
+     "why": "Without it a close-out that did what the line asks would be refused at its record."
+    },
+    {
+     "id": "T22-D8",
+     "summary": "Quotes and backticks cut from the arbiter ask's WHY",
+     "class": "within",
+     "why": "A defect in the step this task uses, fixed as found."
+    },
+    {
+     "id": "T22-D9",
+     "summary": "Stated limit: the closing run's own edits are read by no later triage in the same close-out",
+     "class": "within",
+     "why": "Follows from the line's one run, its findings applied once, then the record; stated openly, with claims-owed still listing a moved claim."
+    },
+    {
+     "id": "T22-D10",
+     "summary": "The green exit is that every selected test of reviews, checks and plan passes, rather than the whole builder-checks target green",
+     "class": "within",
+     "why": "The line asks only red-first cases; the remaining red is named as staging's merge, outside this task's files, with its repair handed in by 494 T58."
     }
    ]
   }

@@ -77,27 +77,8 @@ fn fenced(text: &str) -> String {
     format!("{fence}text\n{text}\n{fence}\n")
 }
 
-// One ident's bundle, written to `path`: a first run's, as the tests build it.
-#[cfg(test)]
-pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
-    bundle_with(root, name, path, None).0
-}
-
-// One ident's bundle, written to `path`, a later run's where `previous` names the run before it (485 T131), and the ident's files
-// it was built from, kept beside it for the run after (490 T68).
-fn bundle_with(
-    root: &Path,
-    name: &str,
-    path: &Path,
-    previous: Option<&Previous>,
-) -> (String, BTreeMap<String, String>) {
-    let standards = std::fs::read_to_string(root.join(STANDARDS)).unwrap_or_default();
-    let mut md = format!(
-        "# process-format, {name} (483 T14)\n\nBUNDLE: {}\nIDENT: {name}\n\nRule every judged rule of the standards below on this ident's files, by your agent file, and reply in its form. The checked rules ({}) are check-process-idents'; report one only where these files show it broken.\n\n## The standards ({STANDARDS})\n\n{}",
-        path.display(),
-        CHECKED_HERE.iter().chain(&HELD_ELSEWHERE).copied().collect::<Vec<_>>().join(", "),
-        fenced(&standards)
-    );
+// The files of the ident `name` a bundle is built from, by path, with their text, and the run directories it names alone.
+fn texts(root: &Path, name: &str) -> (BTreeMap<String, String>, Vec<String>) {
     let dir = root.join(DIR).join(name);
     let mut all = Vec::new();
     files(&dir, &mut all);
@@ -121,6 +102,32 @@ fn bundle_with(
         let text = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
         now.insert(format!("{}{rel}", place(name)), text);
     }
+    (now, runs)
+}
+
+// One ident's bundle, written to `path`: a first run's, as the tests build it.
+#[cfg(test)]
+pub(super) fn bundle_text(root: &Path, name: &str, path: &Path) -> String {
+    bundle_with(root, name, path, None).0
+}
+
+// One ident's bundle, written to `path`, a later run's where `previous` names the run before it (485 T131), and the ident's files
+// it was built from, kept beside it for the run after (490 T68).
+fn bundle_with(
+    root: &Path,
+    name: &str,
+    path: &Path,
+    previous: Option<&Previous>,
+) -> (String, BTreeMap<String, String>) {
+    let standards = std::fs::read_to_string(root.join(STANDARDS)).unwrap_or_default();
+    let mut md = format!(
+        "# process-format, {name} (483 T14)\n\nBUNDLE: {}\nIDENT: {name}\n\nRule every judged rule of the standards below on this ident's files, by your agent file, and reply in its form. The checked rules ({}) are check-process-idents'; report one only where these files show it broken.\n\n## The standards ({STANDARDS})\n\n{}",
+        path.display(),
+        CHECKED_HERE.iter().chain(&HELD_ELSEWHERE).copied().collect::<Vec<_>>().join(", "),
+        fenced(&standards)
+    );
+    let dir = root.join(DIR).join(name);
+    let (now, runs) = texts(root, name);
     // a later run's verdict and diff, and the files it carries whole: those changed since or its verdict names (485 T131)
     let before = previous.map(|p| &p.files);
     if let Some(prev) = previous {
@@ -221,7 +228,7 @@ fn common(root: &Path) -> Option<PathBuf> {
 }
 
 // `--format-bundle [--idents A,B] [ROOT]`.
-fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>) -> Outcome {
+fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>, changed: bool) -> Outcome {
     let idents: Vec<String> = match named {
         Some(list) => list
             .split([',', ' '])
@@ -247,6 +254,14 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>) -> Outco
     };
     if idents.is_empty() {
         return Outcome::out("process-format-bundle: no new-layout ident in the delta and none named (IDENTS=) - nothing to bundle\n".to_owned());
+    }
+    // a close-out's closing run is owed only where it wrote since its last (495 T22)
+    if changed
+        && previous
+            .as_ref()
+            .is_some_and(|p| !super::later::moved(p, &texts(root, &idents[0]).0))
+    {
+        return Outcome::out(format!("process-format-bundle: none owed - no file of {} but refs.json changed since the bundle its last run read\n", idents[0]));
     }
     let Some(git) = common(root) else {
         return Outcome::refuse(format!(
@@ -297,7 +312,7 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>) -> Outco
 // The two modes, `args` after the mode word: `--idents <list>` (bundle alone) and the root.
 pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
     let usage = || {
-        Outcome::usage("usage: l7r-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B [--previous <verdict file>]] [ROOT]\n")
+        Outcome::usage("usage: l7r-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B [--previous <verdict file> [--changed]]] [ROOT]\n")
     };
     let mut rest = args;
     let mut named = None;
@@ -316,6 +331,10 @@ pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
         previous = Some(file.as_str());
         rest = &rest[2..];
     }
+    let changed = previous.is_some() && rest.first().map(String::as_str) == Some("--changed");
+    if changed {
+        rest = &rest[1..];
+    }
     if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
         return usage();
     }
@@ -323,6 +342,6 @@ pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
     if mode == "--format-owed" {
         owed_cli(&root)
     } else {
-        bundle_cli(&root, named, previous)
+        bundle_cli(&root, named, previous, changed)
     }
 }

@@ -327,3 +327,48 @@ fn a_run_after_a_later_run_carries_only_what_changed_since_it() {
     let none = "No entry of history.md changed since the previous run";
     assert!(md.contains(none), "{md}");
 }
+
+// RED FIRST (495 T22): `--changed` writes a later run's bundle only where a file of the ident but refs.json differs from what the
+// previous run read - a file rewritten, added or gone - so a close-out judges the text it wrote after its last run, and only then.
+#[test]
+fn a_changed_run_is_bundled_only_where_the_text_moved_since() {
+    let root = repo("pf-later-changed");
+    new_ident(&root, "NEW_RULE");
+    let verdict = previous(&root, VERDICT).display().to_string();
+    let args = [
+        "--format-bundle",
+        "--idents",
+        "NEW_RULE",
+        "--previous",
+        &verdict,
+        "--changed",
+    ];
+    let ran = || run(&root, &args);
+    let file = |name: &str| format!("{DIR}/NEW_RULE/{name}");
+    let none = "process-format-bundle: none owed - no file of NEW_RULE but refs.json changed since the bundle its last run read";
+    let out = ran();
+    let ok = out.code == 0 && out.stdout.starts_with(none);
+    assert!(ok, "{} {}", out.stdout, out.stderr);
+    put(&root, &file("refs.json"), "{\"citations\": [1]}\n");
+    assert!(ran().stdout.starts_with(none));
+    for (name, text) in [("why.md", "Why, again.\n"), ("more.md", "Added.\n")] {
+        let before = std::fs::read_to_string(root.join(file(name))).ok();
+        put(&root, &file(name), text);
+        let md = written(&ran());
+        assert!(md.contains("LATER RUN of NEW_RULE"), "{name}");
+        match before {
+            Some(was) => put(&root, &file(name), &was),
+            None => std::fs::remove_file(root.join(file(name))).unwrap(),
+        }
+        assert!(ran().stdout.starts_with(none), "{name}");
+    }
+    std::fs::remove_file(root.join(file("ident.json"))).unwrap();
+    assert!(written(&ran()).contains("LATER RUN of NEW_RULE"));
+    // it compares with a previous run, so it is asked with one
+    let bare = run(
+        &root,
+        &["--format-bundle", "--idents", "NEW_RULE", "--changed"],
+    );
+    let ok = bare.code == 2 && bare.stderr.contains("[--changed]");
+    assert!(ok, "{}", bare.stderr);
+}

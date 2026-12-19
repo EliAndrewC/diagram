@@ -833,3 +833,6 @@ mod drift;
 
 // a feature at the task cap, and one task a source file (494 T62)
 mod cap;
+
+// the text written after the last format run (495 T22)
+mod closing;

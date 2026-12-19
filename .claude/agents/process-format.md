@@ -31,7 +31,8 @@ An ident is run at most three times, its third run's findings on text an earlier
 A LATER RUN's bundle (485 T131: its section `## LATER RUN of <IDENT>`) carries the previous run's verdict and the diff since:
 rule each judged rule on the text the diff adds or changes, and each BROKEN item of that verdict again - HOLDS where the fix
 answered it, BROKEN where it did not; text the diff leaves unchanged is context, and no finding of yours. A rule that neither
-the diff nor a previous BROKEN item touches is `<rule>: HOLDS` on its one line.
+the diff nor a previous BROKEN item touches is `<rule>: HOLDS` on its one line. A close-out's closing run (`closing_run`, 495 T22),
+on what it wrote after the last of the three, is judged as a later run.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 

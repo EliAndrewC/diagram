@@ -362,7 +362,7 @@ const rulingOf = text => {
   return parses(text.trim()) || text.split('\n').map(l => parses(l.trim())).find(Boolean) || text
 }
 const arbiter = async (subject, why, phaseName) => {
-  const ask = await run(`${subject} ask`, `Run: cd ${TREE} && make arbiter-ask SUBJECT=${subject} WHY="${F} ${T}'s close-out: ${why}" F=${F}\nReturn the MANIFEST's path it printed in path, the trigger id in line.`, phaseName)
+  const ask = await run(`${subject} ask`, `Run: cd ${TREE} && make arbiter-ask SUBJECT=${subject} WHY="${F} ${T}'s close-out: ${quotable(why)}" F=${F}\nReturn the MANIFEST's path it printed in path, the trigger id in line.`, phaseName)
   if (failed(ask)) return { stop: said(ask) }
   const manifest = fileAt(ask.path, 'MANIFEST.md')
   if (!manifest) return unnamed(`${subject} ask`, ask)
@@ -374,12 +374,17 @@ const arbiter = async (subject, why, phaseName) => {
   return { accept: r.count === 1, trigger: ask.line, file, verdict: r.verdict }
 }
 
+// The findings of run `step`'s verdict `file` sorted by the diff in its bundle `b` (third_run_classed): the new ground written as a
+// verdict of its own, which the closing run follows (495 T22), so one is written with no finding too; the old ones returned.
+const newOf = step => `${OUT}/${F}-${T}-${step}-new.md`
+const sorted = (step, file, b) => run(`${step} sort`, `Sort the findings of ${file} as your file says, by the diff in its bundle ${fileAt(b.path, `${ID}.md`)}. Write the NEW GROUND findings as a verdict to ${newOf(step)}, also where there are none: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`, 'Format')
+
 // 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
 // Runs 2 and 3 are bundled with PREVIOUS= the last run's verdict (485 T131): the diff since and its BROKEN items alone judged.
 let format = null
 let ruled = ''
 let formatRuled = ''
-// an accept's ruling file: FORMAT= where procedure-close holds run 3's findings old (485 T163)
+// an accept's ruling file: FORMAT= where procedure-close holds run 3's or the closing run's findings old (485 T163)
 let formatRuling = ''
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
 let runNo = A.format ? 4 : Number(A.run || 1)
@@ -403,7 +408,7 @@ for (; runNo <= 3; runNo++) {
   }
   // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter), sorted by
   // its own bundle's diff, the text since run 2 (490 T68)
-  const sort = await run('format3 sort', `Sort the findings of ${file} as your file says, by the diff in its bundle ${fileAt(b.path, `${ID}.md`)}. Write the NEW GROUND findings as a verdict to ${OUT}/${F}-${T}-format3-new.md: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`, 'Format')
+  const sort = await sorted('format3', file, b)
   if (failed(sort)) return stopped(1, said(sort), file)
   if (sort.count > 0) {
     const ap = await judge['verdict-apply']('apply3', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=3 IDENT=${ID} VERDICT=${sort.path}${HELD ? ' HELD=1' : ''}`, 'Format')
@@ -509,9 +514,9 @@ const driftText = async (pass, dfile, text) => {
   const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${filesIn} KIND=local/tooling TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
-// THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after the last process-format run, so nothing reads it again but
-// check process-idents. 490 T92's pasted each claim's note whole, a bullet of over 3,000 bytes with an escape outside backticks, which
-// that check refused; it had no Rejected, and its Reopens was the fix, which decisions_weighed rules BROKEN. So a claim is one sentence, its
+// THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after process-format's three runs, and the closing run
+// reads it once (495 T22). 490 T92's pasted each claim's note whole, a bullet of over 3,000 bytes with an escape outside backticks, which
+// check process-idents refused; it had no Rejected, and its Reopens was the fix, which decisions_weighed rules BROKEN. So a claim is one sentence, its
 // symbol and its fault's first clause; the Rejected says what the faults do; the Reopens is what would overturn the choice.
 // PROCESS: GUESS
 // GUESS knob: a clause's longest, in characters - 490 T92's five read whole in it, each under two lines of a history file.
@@ -617,6 +622,52 @@ for (let pass = 1; pass <= 2; pass++) {
   ruled = ruled || ar.trigger
 }
 
+// THE CLOSING RUN (495 T22, process-format.md's closing_run): the format runs end before the drift step, whose fixes and history entry no
+// run read - 5 of the 12 findings of the check 494 T61 owed on trial 4's decision stood in text its close-out wrote after run 3. So
+// where a file but refs.json differs from what the last run read, one more run judges that diff. It ends as a third run does: its
+// new ground applied once, the old and what verdict-apply leaves to the arbiter in one ask - no fix-reader, builder or further run.
+// After a third run it follows that run's new ground alone, so a finding the arbiter accepted is not judged again. A resume given its
+// `format` owes it too, so the fixes of a third run's ruling are read, but for the closing run's own ruling, which a second would follow.
+// The limit: what the drift step of a resume on that last ruling writes is read by no run, as the closing run's own edits are.
+let closed = 'none owed'
+if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
+  const kept = [A.format, newOf('format-close'), `${OUT}/${F}-${T}-format-close.md`, newOf('format3'), verdictFile(3), verdictFile(2), verdictFile(1)]
+  const last = A.format ? `"$(grep -ls '^BUNDLE:' ${kept.join(' ')} | head -1)"` : classed ? newOf('format3') : format
+  const b = await run('format-close bundle', `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID} CHANGED=1 PREVIOUS=${last}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Format')
+  if (failed(b)) return stopped(4, said(b), format)
+  if (b.line !== 'NONE' && !/process-format-bundle: none owed\b/.test(`${b.line || ''} ${b.text || ''}`)) {
+    const fv = await judged('process-format', 'format-close', b, `${ID}.md`, 'rule the ident in it', 'Format')
+    if (fv.stop) return stopped(4, fv.stop, format)
+    const v = fv.reply
+    const file = `${OUT}/${F}-${T}-format-close.md`
+    const w = await run('format-close verdict', `Write this text to ${file}, verbatim:\n<<<TEXT\n${v.text}\nTEXT>>>`, 'Format')
+    if (failed(w)) return stopped(4, said(w), format)
+    format = file
+    formatRuling = ''
+    closed = 'PASS'
+    if (v.count !== 0) {
+      const sort = await sorted('format-close', file, b)
+      if (failed(sort)) return stopped(4, said(sort), file)
+      const rest = sort.text.trim() ? [sort.text.trim()] : []
+      if (sort.count > 0) {
+        const ap = await judge['verdict-apply']('apply-close', `TREE=${TREE} FEATURE=${F} TASK=${T} ROUND=close IDENT=${ID} VERDICT=${newOf('format-close')}${HELD ? ' HELD=1' : ''}`, 'Format')
+        if (!ap) return stopped(4, 'verdict-apply on the closing run gave no reply', file)
+        if (ap.count < 0) rest.push(`every finding of ${newOf('format-close')} (verdict-apply refused: ${ap.verdict})`)
+        if (ap.count > 0) rest.push(...asides(ap, 'the closing run').items)
+      }
+      closed = 'findings applied'
+      if (rest.length) {
+        const ar = await arbiter(`${ID}-format-close`, rest.join('; '), 'Format')
+        if (ar.stop) return stopped(4, ar.stop, file)
+        if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the closing run's findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
+        formatRuling = ar.file
+        ruled = ruled || ar.trigger
+        closed = `accept (${ar.trigger})`
+      }
+    }
+  }
+}
+
 // 5-8. the record and tick, the ledger rows, the figures, the filing
 phase('Record')
 const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line. Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`, 'Record')
@@ -631,4 +682,4 @@ if (A.procedure === 'process-decision-conversion') {
 }
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
 const fileLine = filed ? filed.line : 'no reply'
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`

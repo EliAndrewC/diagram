@@ -99,6 +99,13 @@ of run 3's 103 fell on text there from the start).
 - `old_text_to_arbiter`: the third run's findings on text an earlier run saw go to the round arbiter in one ask (`make arbiter-ask
   SUBJECT=<IDENT>-format WHY="<the findings>" FILES="<the verdicts>"`), whose ruling - continue, accept or process fault - binds;
   a fourth run only where it rules one.
+- `closing_run`: the text a close-out writes after its last run (a drift fix, the entry naming the faults it filed, the third run's
+  fixes) is judged by one more run before the record, where a file of the directory but `refs.json` differs from what the last
+  run read (`make process-format-bundle IDENTS=<IDENT> CHANGED=1 PREVIOUS=<that run's verdict file>`, which writes no bundle where
+  none does). It ends as a third run does, whatever its number: its new ground is fixed once, the rest goes to the arbiter, and no
+  run follows. WHY: 5 of the 12 findings of a later check of `BUILDER_TREES_FROM_POOL` stood in text its close-out wrote after
+  its last run (495 T22; measured 2026-12-19,
+  `docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md`, section 6).
 
 ## The conversion's source notes
 

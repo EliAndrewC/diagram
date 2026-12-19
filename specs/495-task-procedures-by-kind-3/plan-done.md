@@ -130,3 +130,57 @@ initializer, is not matched, so its row is refused as before. A moved setting is
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T22 (no format run reads what a close-out writes after its last one: 490 T92's figures, section 6, 2026-12-19)
+
+- **Approach**: in `.claude/workflows/close-out.js`, after the last drift step and before the record, the steps `format-close ...`: `make
+  process-format-bundle IDENTS= CHANGED=1 PREVIOUS=<the last run's verdict>` writes no bundle where no file of the directory but `refs.json`
+  differs from what that run read, and the close-out goes on; else one `process-format` run judges the diff alone. Its findings are
+  sorted as the third run's are: the new ground applied by verdict-apply once; what that sets aside and the findings on older text go to
+  the round arbiter in one ask, `<IDENT>-format-close` (its own subject, since a trigger is ruled once), with no fix-reader, no builder
+  and no further run. Its verdict is the record's `FORMAT=`.
+- **CHANGED=1 is a flag of the bundle tool**, not a comparison in the script: a script reaches no shell, and the tool holds what each run read
+  (`<IDENT>.files.json`).
+- **After a third run it follows that run's new ground alone** (`format3-new.md`), so a finding the arbiter accepted is not judged again.
+- **The third run's own fixes are read too**, as the task line says it (the directory differs from what the last run read), though
+  `new_ground_fixed` has no further run follow them; process-format.md's new `closing_run` says so.
+- **A resume given its `format`** (a ruling whose fixes the session made) owes the run as any close-out does, so a third run's ruling has its
+  fixes read; only where the ruling given is the closing run's own (`<IDENT>-format-close`) is there none, a second closing run being the
+  round the stopping rule excludes.
+- **`make procedure-close` takes it as the ident's second run**: `close.rs` passed a verdict of new ground, fixed, only from a third run on,
+  so a closing run after a first run that passed was refused. `last_run` passes one whose bundle carries a previous verdict with no
+  findings too; `make builder-brief`'s opening check reads the same function.
+- **Fixed in passing**: the arbiter ask's `WHY="..."` carried the findings' own quotes and backticks into a shell; they are cut.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: tooling, no map drawn | | | | |
+
+### T22 Approach (checklist part A)
+
+1. **The goal, in the world.** A decision recorded as closed out has had every line of its text read by the format check, so a later check of
+   it finds no fault its own close-out wrote.
+2. **The constraints.** The stopping rule (483 FR-033): the run is one, judges the diff alone and starts no round. One ruling a trigger,
+   binding. The evidence rule of `make procedure-close` (PLAN_REVIEWED_BEFORE_TICK.reviewer_records): the newest bundle's verdict.
+3. **Where each comes from.** O: 490 T92's figures, section 6 (measured 2026-12-19, each quoted passage searched in each commit) - of 12 findings on trial 4's decision, 5 stood in text its close-out wrote
+   after format run 3 (cd9d5727f4, d6c79a954c). The shape of the run: the task line.
+4. **Do they describe the world here?** On the old code the new cases failed: `close_out_dry` 36 passed and 5 failed, `later_run` 4 and 1,
+   `procedure::close` 31 and 1 (measured 2026-12-19, `make rust-test CRATE= ONLY=`); the resume case the plan review asked for, 40 and 1, then 41 and 0.
+5. **The order.** After T20 (landed on staging), before T23's conversion trial.
+6. **The exits.** Green: those cases pass and every test `make builder-checks` selects of reviews, checks and plan passes. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks` over the three crates (2026-12-19): every test of reviews (388), 258 of checks' 539 and 375 of plan's 387
+   that reach the change pass, none failing. Its compile of the crates built on them is red on `lane_tier` alone, a test of staging's merge
+   4637301b32 that imports names its module lacks, red in the correctness tier too and no file of this task's.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: text passed by no check stands in a decision recorded as checked.
+
+**Found and left?** none: the `lane_tier` test that staging's merge left uncompiled is mended by 494 T58's repair r640 (7fdefcee50), handed in. A limit, stated: the closing run's own edits are read by no later triage in the same close-out, as the run
+is the last step before the record; `make claims-owed KIND=process` still lists a claim whose decision text they move.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+

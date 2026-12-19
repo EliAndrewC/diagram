@@ -144,6 +144,18 @@ pub(super) fn section(name: &str, previous: &Previous, now: &BTreeMap<String, St
     md
 }
 
+// Whether a file of `now` but `refs.json`, which `make process-refs` writes, differs from what the previous run read: rewritten, added
+// or gone (495 T22).
+pub(super) fn moved(previous: &Previous, now: &BTreeMap<String, String>) -> bool {
+    let text = |of: &BTreeMap<String, String>| -> BTreeMap<String, Vec<String>> {
+        of.iter()
+            .filter(|(path, _)| !path.ends_with("/refs.json"))
+            .map(|(path, t)| (path.clone(), t.lines().map(str::to_owned).collect()))
+            .collect()
+    };
+    text(&previous.files) != text(now)
+}
+
 // Whether two texts hold the same lines.
 pub(super) fn same(a: &str, b: &str) -> bool {
     a.lines().eq(b.lines())

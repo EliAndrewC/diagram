@@ -81,6 +81,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/process-format.md",
     "docs/process/worktrees/part-3.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -124,7 +125,7 @@
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
     "specs/494-lane-builder-followups-5/archive/plan-done/010-T61-T61.md",
     "specs/494-lane-builder-followups-5/tasks.md",
-    "specs/495-task-procedures-by-kind-3/tasks.md"
+    "specs/495-task-procedures-by-kind-3/tasks-done.md"
   ],
   "names": [
     {

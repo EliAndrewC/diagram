@@ -232,4 +232,8 @@ fn the_make_target_refuses_a_parameter_it_does_not_take() {
         out.contains("[--format-bundle][--idents][A_RULE B_RULE][--previous][v.md]"),
         "{out}"
     );
+    // 495 T22: the closing run's flag is one it takes
+    let (code, out, err) = make(&["IDENTS=A_RULE", "PREVIOUS=v.md", "CHANGED=1"]);
+    assert_eq!(code, Some(0), "{err}");
+    assert!(out.contains("[--previous][v.md][--changed]"), "{out}");
 }

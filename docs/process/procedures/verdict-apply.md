@@ -61,5 +61,7 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   the round arbiter's ruling on its format trigger, judges the edit: the close-out cycle runs the bundle and the dispatch again
   after the step's reply. That run's passing verdict, or the ruling, is the conversion task's `FORMAT=` to
   `make procedure-close`, which records it as the plan review's verdict is - the close-out that replaces the plan review here.
+  - The closing run's findings (`closing_run`, 495 T22) are applied by this step once; what it sets aside goes to the round
+    arbiter, not to the `fix-reader` or a builder, and no run follows.
   - Pitfall: a set-aside finding, a size alone excepted, is still open: it is completed and applied, or built, before the next run, or
     that run finds it again.
