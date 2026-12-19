@@ -738,6 +738,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T66 (489 T62: 56 rebuilds of l7r-rust where a builder edited only a crate it builds on)": {
+   "sha256": "a34723f07609aec24b6286e21c2b1e16d43dc13c3c9a3f8a21d77d1388f6ec4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "d9f7a9b0b4f42b14c1bde654389bb9e8de40bf649ab0c4a159799c0a244965bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)#2": {
+   "sha256": "790435f3cfd4407716a9d5d84ebc6cdb65337582e4bd031d8ac7108375f57639",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5720,6 +5738,72 @@
      "summary": "No before-and-after timing is claimed; done is the suite's case that the shared build is built once and the tree builds none of its own.",
      "class": "within",
      "why": "The case tests the outcome the task names, and the plan says plainly that it saves compile and little of the builder's wait."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T66 (489 T62: 56 rebuilds of l7r-rust where a builder edited only a crate it builds on)",
+    "### T66 Approach (checklist part A)",
+    "### T66 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-rule",
+     "summary": "In a builder's tree on a task/ branch, l7r-rust runs develop's kept build whose sources are HEAD's while the rustc, core and tree crates are unedited; anything else builds as before",
+     "class": "within",
+     "why": "The rule ask:t65-t66-kept-tool-build allows for T66, and the GM's 2026-12-18 wish to bring builders' compile times down. Check and lane trees keep building their own, which the ruling's clause (c) wants."
+    },
+    {
+     "id": "T66-workspace-files",
+     "summary": "An edit of rust/Cargo.toml, Cargo.lock or .cargo/config.toml also builds the tree's own l7r-rust, which the ruling does not list",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows 'unless rustc, core or tree is edited', but the ruling's clause (a) already implies it: the kept build must match the sources of the command's crates, else build as today. These files set the program's flags and library versions, so after such an edit the kept build is no longer the program the tree's sources make. The builds the task is about, an edit of only a shared crate, still run the kept one."
+    },
+    {
+     "id": "T66-head-in-develop",
+     "summary": "The develop commit the tree stands on is read as HEAD; a HEAD outside develop (work committed, or a tree started on staging) builds as before",
+     "class": "within",
+     "why": "The ruling allows the kept build only where it matches the develop commit the tree stands on, and says build as today with none. A HEAD outside develop is that fallback."
+    },
+    {
+     "id": "T66-line",
+     "summary": "One line names the kept build's commit and L7R_GATE_OWN_BUILD=1; builder-checks has it said once; the binary repeats it after a refusal, the launcher still exec'ing it",
+     "class": "within",
+     "why": "Clause (b) of the ruling: the commit, the one setting, and the repeat on a refusal. Which program prints the repeat is an implementation choice."
+    },
+    {
+     "id": "T66-dependents",
+     "summary": "The edited crates' tests and the dependents' compile stay cargo runs in the tree; rust check --dependents already names the rustc crate and a test now pins it",
+     "class": "within",
+     "why": "The ruling asks that the edited crates' tests compile the tree's code and that builder-checks compile the dependents, l7r-rust's own among them, or cite where it already does."
+    },
+    {
+     "id": "T66-promotion",
+     "summary": "Promotion's tools come from the hand-in: tools_build checks out the branch's commit and builds it, pinned by a case on staging; detached trees never meet the rule",
+     "class": "within",
+     "why": "Clause (c) of the ruling asks for a test or cited code before landing, and the plan gives both."
+    },
+    {
+     "id": "T66-no-fresh",
+     "summary": "No L7R_GATE_FRESH is handed on, so a later call asks again and an edit of l7r-rust's own crates is built",
+     "class": "within",
+     "why": "It keeps the ruling's exception for rustc, core and tree true within one command."
+    },
+    {
+     "id": "T66-race-fix",
+     "summary": "Fixed in passing: the launcher looks at the kept builds once more after its waits, so a shared build finished in between is used and not built again",
+     "class": "within",
+     "why": "It removes a needless tool build of the kind the task is there to remove, and known defects are fixed as found."
+    },
+    {
+     "id": "T66-recount",
+     "summary": "The count of rows D and E a day later is handed to the session, not filed as a task",
+     "class": "within",
+     "why": "The ruling itself gives the recount to the session, and it cannot run before the landing. The plan works within the ruling's bound and the task line carries the rest of it: promotion reds are counted too, and 451 T41's rule returns if they cost more than the builds saved."
     }
    ]
   }

@@ -11,7 +11,8 @@
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
-# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. A tree whose
+# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it (but a builder's
+# l7r-rust beside an edit of a crate it only builds on, 489 T66, `tools_beside`). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
 # which names it as the run's fresh build (461 T215). Under `origin` nothing here acts: the record off, every call as before.
 #
@@ -291,6 +292,49 @@ tools_same() {
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     fi
   done < <(printf '%s\n' "$TOOLS/good"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+  rm -f "$stamp.new" "$stamp"
+  return 1
+}
+
+# tools_beside_kept <tree> <stamp> <own path>...: TOOLS_BIN, l7r-rust of the kept build `tools_beside` matched before, true while that build
+# stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call.
+tools_beside_kept() {
+  local tree=$1 stamp=$2 sha= head=
+  shift 2
+  TOOLS_BIN=
+  [ -r "$stamp" ] && { read -r sha; read -r head; } < "$stamp"
+  [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/l7r-rust" ] && [ "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" = "$head" ] \
+    && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] || return 1
+  TOOLS_BIN=$TOOLS/good.$sha/l7r-rust
+}
+
+# tools_beside <tree> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept l7r-rust of the develop commit a BUILDER'S tree
+# stands on, where the tree edited only crates l7r-rust builds on (489 T66; ruling `ask:t65-t66-kept-tool-build`, 2026-12-19). Its
+# <own path>s - the rustc, core and tree crates and the workspace's files, the program's own flags and versions - are HEAD's,
+# uncommitted and untracked files included; HEAD is a commit of develop; and a kept build's commit holds HEAD's <own path>s and
+# <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
+# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E). A BUILDER'S TREE ALONE, read from its `task/` branch:
+# the check and lane trees stand detached, so what promotes or lands a hand-in is judged by the build of the tree that holds it. The
+# stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names.
+tools_beside() {
+  local tree=$1 stamp=$2 own=() d sha head
+  shift 2
+  while [ "$1" != -- ]; do own+=("$1"); shift; done
+  shift
+  TOOLS_BIN=
+  case $(git -C "$tree" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) ;; *) return 1 ;; esac
+  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null || return 1
+  # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
+  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
+  if tools_unedited "$tree" HEAD "${own[@]}"; then
+    while IFS= read -r d; do
+      tools_first "${d%/}/commit"; sha=$TOOLS_LINE
+      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/l7r-rust" ] || continue
+      git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" "$@" 2>/dev/null || continue
+      printf '%s\n%s\n' "$sha" "$head" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      TOOLS_BIN=$TOOLS/good.$sha/l7r-rust; return 0
+    done < <(printf '%s\n' "$TOOLS/good.$head"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+  fi
   rm -f "$stamp.new" "$stamp"
   return 1
 }

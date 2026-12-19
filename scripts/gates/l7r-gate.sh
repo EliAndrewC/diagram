@@ -200,8 +200,25 @@ elif stale; then
       from=("${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
       same() { tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-same.${BIN##*/}" "${from[@]}"; }
       # a tree standing at develop or at staging, its tools unedited, waits for that branch's shared build where it is not made yet
-      # (489 T67, 495 T36); a hook's query waits for none (489 T01, below)
-      joined() { { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || { tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; }; }
+      # (489 T67, 495 T36); a hook's query waits for none (489 T01, below). The last look is for a build made since the first, whose
+      # making neither wait finds owed any more (489 T66)
+      joined() { { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || { tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || same; }
+      # A BUILDER'S EDIT OF A CRATE l7r-rust ONLY BUILDS ON (489 T66, `tools_beside`): its develop commit's kept l7r-rust runs, and one
+      # line says whose build judges - said once a make where the recipe sets `L7R_GATE_KEPT_SAID`, and handed to the program, which
+      # repeats it under a refusal (`rust/gate/crates/rustc/src/own_tool.rs`). `L7R_GATE_OWN_BUILD=1` builds and runs the tree's own. A
+      # print-fresh call names the tree's own: what a suite is to test. No L7R_GATE_FRESH is handed on: a later call asks again, so an
+      # edit of l7r-rust's own crates made meanwhile is built.
+      stamp="$TARGET/tool/.tools-same.beside-l7r-rust"
+      own=("${SOURCES[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
+      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && [ "$BIN" = "$TARGET/tool/l7r-rust" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] \
+        && { tools_beside_kept "$TREE" "$stamp" "${own[@]}" || { ! same && tools_beside "$TREE" "$stamp" "${own[@]}" -- "${GUARD_SRC[@]}"; }; }; then
+        L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
+        L7R_GATE_KEPT="l7r-gate: l7r-rust is develop's kept build, ${sha:0:10}, without this tree's edits of the crates it builds on (the checks it runs compile them); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T66)"
+        [ -n "${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
+        export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
+        exec "$TOOLS_BIN" "$@"
+      fi
+      tools_first "$TOOLS/on"
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] \
         && { same || { [ -z "$HOOK" ] && joined; }; }; then
         [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }

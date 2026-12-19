@@ -65,6 +65,13 @@ T67 adopted 2026-12-19: a tree standing at `develop`'s tip, its tools unedited, 
 (cause C of the record: 11 builds, 1,526 s of compile, little of it wall time). Falsifier: such waits running longer than the builds
 they replace, read from the `tool-build` lines of the next like window, sends the tree back to building its own.
 
+T66 adopted 2026-12-19 on ruling `ask:t65-t66-kept-tool-build` (451 T41's rule relaxed within a bound): in a builder's tree - on its
+`task/` branch, its HEAD a commit of `develop` - that edited a crate `l7r-rust` only builds on, the launcher runs that commit's kept
+`l7r-rust` (cause E of the record: 56 builds, 2,871 s, and 2,496 s of slot wait in 18.3 h). An edit of the rustc, core or tree crate or
+of the workspace's files builds the tree's own; so does `L7R_GATE_OWN_BUILD=1`, which the launcher's line and every refusal name. The
+price: a fault the edit puts into `l7r-rust` itself is first met on staging, unless a test of the crates reaches it. Falsifier: rows D
+and E counted again after a day; where the promotion reds the kept build caused cost more than it saved, 451 T41's rule stands again.
+
 ## The lane two wide (489 T57)
 
 Adopted 2026-12-18 on the GM's go-ahead (489#2; his words, `specs/489-lane-builder-followups-2/request.md`, "2026-12-18: the queuing

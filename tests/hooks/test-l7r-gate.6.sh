@@ -14,7 +14,7 @@ is() { # label wanted got
   if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
 }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD
+unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_KEPT L7R_GATE_KEPT_SAID L7R_GATE_OWN_BUILD
 
 M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/docs/settings" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
@@ -53,7 +53,7 @@ v=$(cat VERSION); echo "$v" >> "$OWN_CALLS.tools"
 [ -e BREAK ] && exit 101
 mkdir -p "$CARGO_TARGET_DIR/tool"
 printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "develop %s guard"\n' "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
-for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
+for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\n[ "$1" = handed ] && { echo "$L7R_GATE_KEPT|$L7R_GATE_TREE|$L7R_GATE_BUILD"; exit; }\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
 chmod +x "$TMP/cargo-own" "$TMP/cargo-tools"
@@ -342,6 +342,56 @@ tree; L7R_GATE_HOOK=1 lgate x > /dev/null 7>&-
 is "a hook's query at develop, its tools not built yet: skipped, not waited on" 75 $?
 exec 7>&-
 for _ in $(seq 100); do flock -n "$TMP/b1-target/tool/.gate-detached.lock" true && break; sleep 0.1; done
+
+# 11. THE RUST CHECKS' PROGRAM BESIDE AN EDIT OF A CRATE IT ONLY BUILDS ON (489 T66): a builder's tree at a develop commit that edits
+# the guard's shared crate runs that commit's kept l7r-rust - 56 rebuilds, 2,871 s, 2026-12-17 and 18 - and one line says so; an edit of
+# the rustc, core or tree crate or of the workspace's files, a tree that is no builder's, a HEAD outside develop and a commit with no
+# kept build each build the tree's own, as does the setting the line names
+btree() { tree "$@"; git -C "$L" checkout -q -B task/489-T66; }   # a builder's tree: on its task branch, as the handout leaves it
+shared_edit() { echo "${1:-b}" > "$L/rust/guard/shared/lib.rs"; }
+said() { L7R_GATE_TARGET="$TMP/b1-target" "$L/scripts/gates/l7r-gate.sh" "$@" 2>&1 >/dev/null; }
+develop v30 rust/gate/crates/core/lib.rs v30; refresh; dev30=$(git -C "$C" rev-parse develop)
+btree; shared_edit
+is "a builder's shared-crate edit: develop's kept l7r-rust" "develop v30 l7r-rust y" "$(lgate rust y)"
+is "a builder's shared-crate edit: no build of its own" 0 "$(owns)"
+line="l7r-gate: l7r-rust is develop's kept build, ${dev30:0:10}, without this tree's edits of the crates it builds on (the checks it runs compile them); L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T66)"
+is "its one line names the build's commit and the setting" "$line" "$(said rust y)"
+is "the program is handed the line, the tree and the build's id" "$line|$L|{\"commit\": \"$dev30\", \"dirty\": {}}" "$(lgate rust handed)"
+is "said already in this make: not said again, still handed on" "|$line" "$(L7R_GATE_KEPT_SAID=1 said rust y)|$(L7R_GATE_KEPT_SAID=1 lgate rust handed | cut -d'|' -f1)"
+shared_edit c
+is "another shared-crate edit: the kept build still" "develop v30 l7r-rust y 0" "$(lgate rust y) $(owns)"
+is "the setting: the tree's own" "own y" "$(L7R_GATE_OWN_BUILD=1 lgate rust y)"
+btree; shared_edit
+is "print-fresh: the tree's own build, which a suite tests" "$TMP/b1-target/tool/l7r-rust" "$(L7R_GATE_PRINT_FRESH=1 lgate rust)"
+btree; shared_edit
+is "l7r-gate over the same edit: its own" "own x" "$(lgate x)"
+for k in core tree rustc; do
+  btree; shared_edit; lgate rust y > /dev/null; before=$(owns)
+  mkdir -p "$L/rust/gate/crates/$k"; echo n > "$L/rust/gate/crates/$k/new.rs"
+  is "an edit of the $k crate, after a kept answer: its own" "0 own y" "${before:-0} $(lgate rust y)"
+done
+btree; shared_edit; echo b > "$L/rust/Cargo.lock"
+is "an edit of the workspace's lockfile: its own" "own y" "$(lgate rust y)"
+tree; shared_edit
+is "a tree on no task branch (check, lane): its own" "own y" "$(lgate rust y)"
+btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
+is "a HEAD outside develop: its own" "own y" "$(lgate rust y)"
+btree; shared_edit; lgate rust y > /dev/null; git -C "$L" commit -qam shared
+is "the edit committed, after a kept answer: its own" "own y" "$(lgate rust y)"
+develop v31 rust/gate/crates/core/lib.rs v31; refresh; btree "$dev30"; shared_edit
+is "a tree behind develop: its own commit's kept build" "develop v30 l7r-rust y" "$(lgate rust y)"
+btree "$dev30"; shared_edit; rm -rf "$TOOLS/good.$dev30"
+is "its commit's build not kept: its own, not a newer develop's" "own y" "$(lgate rust y)"
+# what promotion runs is built from the hand-in: the commit that holds the edit, on staging and then on develop
+staging s5 rust/guard/shared/lib.rs s5; tree staging
+is "the hand-in on staging: its tree's l7r-rust is built from it" "develop s5 l7r-rust y" "$(lgate rust y)"
+
+# a shared build made between the tree's look at the kept ones and its ask whether one is owed: run, not built beside (489 T66). The
+# git shim holds the tree's compare until staging's look has settled, 10 s at the most
+staging s6 rust/gate/lib.rs s6; tree staging; mkdir -p "$TMP/shim"
+printf '#!/usr/bin/env bash\ncase "$*" in "-C %s diff --quiet"*) for _ in $(seq 100); do [ "$(head -1 "%s/staging/at" 2>/dev/null)" = %s ] && break; sleep 0.1; done ;; esac\nexec %s "$@"\n' \
+  "$L" "$TOOLS" "$(git -C "$C" rev-parse staging)" "$(command -v git)" > "$TMP/shim/git"; chmod +x "$TMP/shim/git"
+is "staging's shared build made during the tree's look: run, none its own" "develop s6 l7r-gate x 0" "$(PATH="$TMP/shim:$PATH" lgate x) $(owns)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

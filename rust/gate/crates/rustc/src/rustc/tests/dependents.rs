@@ -130,3 +130,14 @@ fn the_flag_is_a_check_s_alone() {
     assert_eq!(done.code, 2, "{}{}", done.stdout, done.stderr);
     assert!(checked(&world, &root).is_empty(), "{:?}", calls(&world));
 }
+
+// An edit of a crate `l7r-rust` builds on is run by develop's kept build in a builder's tree (489 T66), so the real tree's dependents
+// of each such crate name l7r-rust's own: its compile over the edit is this step's.
+#[test]
+fn a_shared_crate_s_dependents_name_the_checks_own_crate() {
+    for shared in ["base", "lane", "queue", "records"] {
+        let named = [format!("rust/guard/shared/{shared}")];
+        let found = super::super::dependents::of(&crate::top(), &named);
+        assert!(found.contains(&"rust/gate/crates/rustc".to_owned()));
+    }
+}
