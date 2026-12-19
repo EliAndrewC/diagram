@@ -287,3 +287,57 @@ fn a_hand_in_s_release_drops_the_free_trees_past_the_builder_count() {
     assert!(pool.iter().all(|t| t.tree != spare));
     assert!(pool.iter().any(|t| t.tree == w.tree && t.free()));
 }
+
+// `staging` holding the `checks` crate's manifest, FLOW_RULE and an older test stating no rule, the gate's tools `tool` there; the
+// pool tree brought to it.
+fn with_checks(tag: &str, tool: &str) -> World {
+    let w = World::new(tag);
+    let own = "docs/process/FLOW_RULE";
+    let card = "the summary\n\n- `bites`: it bites.\n";
+    put(&w.root, &format!("{own}/CLAUDE.md"), card);
+    put(&w.root, &format!("{own}/why.md"), "Why.\n");
+    put(&w.root, &format!("{own}/ident.json"), "{}\n");
+    put(&w.root, STATED, OLDER);
+    let manifest = "[package]\nname = \"l7r_gate_checks\"\n";
+    put(&w.root, "rust/gate/crates/checks/Cargo.toml", manifest);
+    l7r_gate_core::write_executable(&w.root.join(super::TOOL), tool);
+    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the ident and the checks"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    w
+}
+
+const STATED: &str = "rust/a/src/q/tests.rs";
+const OLDER: &str = "#[test]\nfn an_older_case() {}\n";
+const CHECK: &str = "rust/gate/crates/checks/src/reader.rs";
+
+// 495 T16: a hand-in whose work changes a check it is asked is judged by its own tree's build, which passes it, never by the
+// hand-in's older reader. Red on the old code: 490 T96's tree (2026-12-19), its 10 baseline rows refused by the coordinator's build.
+#[test]
+fn a_hand_in_that_changes_a_check_is_passed_by_its_own_tree_s_build() {
+    let w = with_checks("flow-hand-in-own-check", "#!/bin/sh\nexit 0\n");
+    let new = "\n// Asserts FLOW_RULE.bites.\n#[test]\nfn a_new_case() {}\n";
+    put(&w.tree, STATED, &format!("{OLDER}{new}"));
+    put(&w.tree, CHECK, "fn reads_more() {}\n");
+    handed(&w.hand_in());
+    let changed = w.changed(&w.tip(STAGING));
+    assert!(changed.contains(&CHECK.to_owned()), "{changed:?}");
+}
+
+// 495 T16: ...and refused by it where it refuses, nothing committed, though the hand-in's own reader finds nothing; a hand-in that
+// changes no check never asks that build. Red on the old code: the first was handed in.
+#[test]
+fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
+    let tool = "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
+    let w = with_checks("flow-hand-in-own-refusal", tool);
+    let was = w.tip(STAGING);
+    put(&w.tree, CHECK, "fn reads_more() {}\n");
+    let said = w.hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    let why = "the own build refuses it";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    handed(&with_checks("flow-hand-in-no-check", tool).hand_in());
+}

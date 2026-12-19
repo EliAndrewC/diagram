@@ -1,11 +1,69 @@
 {
  "feature": "495-task-procedures-by-kind-3",
- "tasks": {},
+ "tasks": {
+  "T16": {
+   "section_sha256": "4afd79f413f6b2e210f829e0a0dcff2a04ba14fb834f0fe60bfb54e46bdd142b",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Where the work changes a source of the checks crate, or of a crate it links by path, the five delta checks the hand-in asks are asked of the tree's own build, built first where stale.",
+     "class": "within",
+     "why": "This is the task line's remedy: where the delta holds the sources of a check the hand-in asks, the tree's own build's answer is the one to take."
+    },
+    {
+     "id": "D2",
+     "summary": "The trigger is the whole checks crate and its path-linked crates, and it moves all five checks together, not only the check whose source changed.",
+     "class": "within",
+     "why": "It reaches further than the one changed check, so no changed check is missed. All five checks are still asked and none is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Any other hand-in is asked of the coordinator's built tool as before.",
+     "class": "within",
+     "why": "The task line limits the change to a delta that holds a check's sources."
+    },
+    {
+     "id": "D4",
+     "summary": "A hand-in may now build the tool, only for work that changes what the checks are built from; no lint, gate or claims are added.",
+     "class": "within",
+     "why": "Taking the tree's own build's answer needs that build. The constraint as the plan states it, 462 T592's no lint, no gate and no claims at the hand-in, is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "The old reader is not asked first with a build only on its refusal, though that is cheaper.",
+     "class": "within",
+     "why": "The cheaper order would take the old reader's pass over the tree's own build's refusal, against the task line. The plan takes the fuller reading."
+    },
+    {
+     "id": "D6",
+     "summary": "The wording-only check and the tick, which the hand-in also runs, stay on the coordinator's built tool even where the work changes them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately. The tick is an act of the hand-in and not a check of the change, so the line does not reach it. The wording-only check is arguably a check the hand-in asks, but the line's remedy is to take the tree's own build's answer, and the plan states that build has no check command giving one, so there is no answer to take; the five checks that do have one, the failing process-idents among them, are all covered. This rests on the plan's statement that neither is an l7r-gate check, which the bundle does not let the reviewer confirm."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
  "blocks": {
   "preamble": {
    "sha256": "366f150a02d83674619bdda7b8790e3ab60a6e6f4e85628dca65a3e9fc9aff93",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T16 (a hand-in refused a correct change to a check it asks: 490 T96, 2026-12-19)": {
+   "sha256": "97dbcb5d4a4bc133ba66e56919dbcc89145c13121f5b271c7c3afcee511597f0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "2b95169ce4ddaab5690273133595f20c9cc2d3b946db496ad7926b56ecb01572",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   }
  },
@@ -17,6 +75,53 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T16 (a hand-in refused a correct change to a check it asks: 490 T96, 2026-12-19)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Where the work changes a source of the checks crate, or of a crate it links by path, the five delta checks the hand-in asks are asked of the tree's own build, built first where stale.",
+     "class": "within",
+     "why": "This is the task line's remedy: where the delta holds the sources of a check the hand-in asks, the tree's own build's answer is the one to take."
+    },
+    {
+     "id": "D2",
+     "summary": "The trigger is the whole checks crate and its path-linked crates, and it moves all five checks together, not only the check whose source changed.",
+     "class": "within",
+     "why": "It reaches further than the one changed check, so no changed check is missed. All five checks are still asked and none is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "Any other hand-in is asked of the coordinator's built tool as before.",
+     "class": "within",
+     "why": "The task line limits the change to a delta that holds a check's sources."
+    },
+    {
+     "id": "D4",
+     "summary": "A hand-in may now build the tool, only for work that changes what the checks are built from; no lint, gate or claims are added.",
+     "class": "within",
+     "why": "Taking the tree's own build's answer needs that build. The constraint as the plan states it, 462 T592's no lint, no gate and no claims at the hand-in, is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "The old reader is not asked first with a build only on its refusal, though that is cheaper.",
+     "class": "within",
+     "why": "The cheaper order would take the old reader's pass over the tree's own build's refusal, against the task line. The plan takes the fuller reading."
+    },
+    {
+     "id": "D6",
+     "summary": "The wording-only check and the tick, which the hand-in also runs, stay on the coordinator's built tool even where the work changes them.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately. The tick is an act of the hand-in and not a check of the change, so the line does not reach it. The wording-only check is arguably a check the hand-in asks, but the line's remedy is to take the tree's own build's answer, and the plan states that build has no check command giving one, so there is no answer to take; the five checks that do have one, the failing process-idents among them, are all covered. This rests on the plan's statement that neither is an l7r-gate check, which the bundle does not let the reviewer confirm."
+    }
+   ]
   }
  ]
 }
