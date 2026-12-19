@@ -5,3 +5,5 @@
       research: rendering
 - [ ] T02 [bugfix] [kind: local/tooling] make builder-next offers a task whose wait clause names two tasks still open: on 2026-12-19 at 16:27Z it offered 495 T40, whose line opens "(waits: T38, T39 land)" with both open, and the runner tried to brief it; "(waits: T37 lands)" on T38 was kept back. 495 T40, T41 and T42 stand on pool-hold meanwhile: clear those holds with this fix. The readers: the set-down rule of the scheduling policy and pool_hold/run/prioritize.rs, whose WAITS pattern does take the clause, so the two disagree. A test with both forms
       research: rendering
+- [ ] T03 [bugfix] [kind: local/tooling] builder-stop asks a docs task for a CLEAR plan review after its filing checklist took the place of one: on 2026-12-19 it refused the stop of the builder of 495 T37 after its hand-in e3ef35560f, though make decide F=495 T=T37 had answered that no review is owed and no bundle is built. The guard reads the filing checklist (rust/gate/crates/plan/src/plan/checklist.rs) as make decide does; its section had just been archived too, which may be the cause (not looked into). 495 T38 to T42 are such tasks
+      research: rendering
