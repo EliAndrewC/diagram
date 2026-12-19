@@ -107,6 +107,12 @@ pub(in crate::run) fn superseded_after(
     if changes.iter().any(|c| !on.contains(c)) {
         return Ok(false);
     }
+    end(l, b, &changes, gate).map(|()| true)
+}
+
+// The superseded batch `b` ended, its `changes` all on `origin/main` ([`superseded_after`]): its `landed` line, its fix-up's end
+// and its one `owed` line.
+fn end(l: &Lane, b: &Batch, changes: &[String], gate: Option<f64>) -> Result<(), String> {
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
     let (mut line, ejected, minutes, runs) = landed_line(&b.lines, &b.id, &[], runs);
     line["ended"] = json!({"by": "the lane's runner", "why": SUPERSEDED, "on_main": changes});
@@ -140,8 +146,7 @@ pub(in crate::run) fn superseded_after(
     l.append(
         "owed",
         &json!({"batch": b.id, "why": SUPERSEDED, "line": words}),
-    )?;
-    Ok(true)
+    )
 }
 
 // A line's `utc` in seconds since the epoch.

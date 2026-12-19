@@ -418,23 +418,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/halved.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/limits.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/rows.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/stuck.rs"
+      "name": "rust/gate/crates/lane_batch/src/run/tests/fixup/e2e.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

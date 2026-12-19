@@ -176,18 +176,18 @@ pub(in crate::run) fn answered(line: &Value, entry: &Value) -> Option<Vec<String
     Some(units)
 }
 
-// [`ACROSS`]'s value for an attempt of batch `id` over the commits `shas` in `tree`, its fix-up's `fixup` line `line`, the reds
-// that fix-up answered `units` ([`answered`]) and its `commit` (none where it was dropped): where the attempt is the fix-up's own
+// [`ACROSS`]'s value for an attempt of batch `id` over the commits `shas`, the main beneath the red attempt `then` and beneath it
+// `now` (each a merge base with `origin/main`, "" where there is none), its fix-up's `fixup` line `line`, the reds
+// that fix-up answered `units` ([`answered`]) and its `commit`: where the attempt is the fix-up's own
 // (the module's doc) and its reds' classes keep a check
 //   - or, `partial` (`land-tier-checks` `fixup-partial`, 468 T203), every check of [`PARTIAL`], each at its own scope
 //     ([`partial`]); else none.
 pub(in crate::run) fn kept(
-    tree: &Path,
     (id, line, units): (&str, &Value, &[String]),
-    (commit, partial): (Option<&str>, bool),
+    (commit, partial): (&str, bool),
+    (then, now): (&str, &str),
     shas: &[&str],
 ) -> Option<String> {
-    let commit = commit?;
     let checks = if partial {
         self::partial(units)
     } else {
@@ -198,14 +198,7 @@ pub(in crate::run) fn kept(
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    let main = |rev: &str| {
-        git(tree, &["merge-base", rev, "origin/main"])
-            .1
-            .trim()
-            .to_owned()
-    };
-    let then = main(line["base"].as_str()?);
-    let same = carried == shas && !then.is_empty() && then == main("HEAD");
+    let same = carried == shas && !then.is_empty() && then == now;
     let scope = if partial {
         String::new()
     } else if untouched(units) {
@@ -232,11 +225,20 @@ pub(in crate::run) fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Opti
         .as_str()
         .map_or(Value::Null, |r| entry_of(l, r));
     let units = answered(line, &entry)?;
+    // none where the fix-up was dropped or has not arrived
+    let commit = Fix::read(l, id).commit?;
+    let main = |rev: &str| {
+        git(tree, &["merge-base", rev, "origin/main"])
+            .1
+            .trim()
+            .to_owned()
+    };
+    let then = main(line["base"].as_str()?);
     let partial = l7r_lane::tiers::fixup_partial(l.common);
     kept(
-        tree,
         (id, line, &units),
-        (Fix::read(l, id).commit.as_deref(), partial),
+        (&commit, partial),
+        (&then, &main("HEAD")),
         shas,
     )
 }
@@ -258,3 +260,6 @@ pub(in crate::run) fn told(
     env.extend(of(l, id, tree, shas).map(|k| (ACROSS, k)));
     env
 }
+
+#[cfg(test)]
+mod tests;

@@ -314,3 +314,19 @@ fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
     let kept = git(dir.path(), &["rev-parse", "refs/l7r/fixup-ended/lane-13"]);
     assert_eq!(kept, fix.commit);
 }
+
+// 465 T19 (lane-54's r94): a fix-up a run of the batch dropped, the batch having landed nothing, is kept at the batch's end and said,
+// never carried.
+#[test]
+fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
+    let (dir, fix) = world("lane-end-dropped");
+    let common = dir.path().join(".git");
+    let lines = [
+        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 2}),
+    ];
+    let said = super::at_end(&common, &lines, "lane-13");
+    let words =
+        "is kept at refs/l7r/fixup-ended/lane-13, not carried: a run of the batch dropped it";
+    assert!(said.contains(words), "{said}");
+}

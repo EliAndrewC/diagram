@@ -55,7 +55,6 @@
 // nothing: the halving reads it green (none of its changes holds the red it seeks) and its changes stay, so once the halving ends
 // what is still unlanded runs as one and, red in those reds alone, asks the fix-up (d). No fix-up is asked inside a halving.
 
-use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -74,8 +73,16 @@ pub(super) mod fixed;
 mod fold;
 pub(super) mod head;
 pub(super) mod late;
+mod poll;
+mod state;
+mod step;
 pub(super) mod stuck;
 mod unbriefed;
+
+pub(super) use poll::poll;
+pub(super) use step::owed;
+
+use state::asked;
 
 pub use crate::batch_ref::{holds, REF};
 // The fix-up entry's kind and `why`.
@@ -109,15 +116,7 @@ pub(super) fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
 // nothing - read green by the halving, its changes kept for the fix-up (461 T165 (d)).
 pub(super) fn held(out: &Redden) -> bool {
     let only = !out.units.is_empty() && out.units.iter().all(|u| out.one_pass.contains(u));
-    only && (out.verdict != Verdict::Unplaced || !riding(out).is_empty())
-}
-
-// The one-pass units of `out` the fix-up answers wherever the record places them, read by their unit's form: the owed guard
-// messages (464 T142, `Red::rides`) and the first-pass rows a fix-up fixes (462 T627, only those of the rows are one-pass).
-fn riding(out: &Redden) -> Vec<&String> {
-    let rides =
-        |u: &&String| u.starts_with(attribute::MESSAGE_UNIT) || u.starts_with(attribute::ROW_UNIT);
-    out.one_pass.iter().filter(rides).collect()
+    only && (out.verdict != Verdict::Unplaced || !step::riding(&out.one_pass).is_empty())
 }
 
 // A FIRST-PASS REFUSAL A FIX-UP CAN FIX OWES IT (462 T627; batch lane-63, 2026-12-01: its first pass refused on spec-lint in
@@ -129,8 +128,7 @@ fn riding(out: &Redden) -> Vec<&String> {
 // of another kind beside it (the algorithmically easier route: no ejection is read past a refusal), a spent fix-up, a halving
 // (the caller's: a prefix's refusal is no red it seeks).
 pub(super) fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool {
-    let one = |u: &String| red.one_pass.contains(u);
-    !rows.is_empty() && rows.iter().all(one) && red.units.iter().all(one) && !Fix::read(l, id).spent
+    step::fixes(rows, &red.units, &red.one_pass, Fix::read(l, id).spent)
 }
 
 // The whole text of each first-pass row among `units` that the attempt file `attempt` holds (the unit cuts it): what the fix-up's
@@ -143,19 +141,6 @@ fn rows_whole(tree: &Path, attempt: &str, units: &[String]) -> String {
         .filter_map(attribute::Red::row_text)
         .collect::<Vec<_>>()
         .join("\n")
-}
-
-// The owed guard messages of `out` the record places on no one change: none the run's ejection answers.
-fn unplaced_messages(out: &Redden) -> Vec<String> {
-    let on_one = |u: &String| match &out.verdict {
-        Verdict::Placed(placed) => placed.iter().any(|(_, units)| units.contains(u)),
-        _ => false,
-    };
-    riding(out)
-        .into_iter()
-        .filter(|u| u.starts_with(attribute::MESSAGE_UNIT) && !on_one(u))
-        .cloned()
-        .collect()
 }
 
 // THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
@@ -173,6 +158,11 @@ pub(super) fn own(
     };
     let args = ["diff-tree", "--no-commit-id", "--name-only", "-r", &commit];
     let files = git(tree, &args).1.lines().map(str::to_owned).collect();
+    owned(files, reds, changes)
+}
+
+// [`own`] over the files `files` of the fix-up's delta.
+fn owned(files: Vec<String>, reds: &[Red], changes: &[Change]) -> Vec<String> {
     let fix = Change {
         files,
         tasks: Vec::new(),
@@ -198,42 +188,28 @@ pub(super) struct Fix {
     pub commit: Option<String>,
 }
 
-// The last `fixup` line of batch `id` among `lines`.
-fn asked<'a>(lines: &'a [Value], id: &str) -> Option<&'a Value> {
-    let own = |l: &&Value| l["event"] == KIND && l["batch"] == id;
-    lines.iter().rev().find(own)
+// What the ref of the `fixup` line `line` holds, where it names one ([`state::At`]).
+fn at(common: &Path, line: &Value) -> Option<state::At> {
+    let name = line["ref"].as_str()?;
+    let sha = |rev: &str| {
+        let said = git(common, &["rev-parse", "--verify", "-q", rev]).1;
+        said.trim().to_owned()
+    };
+    Some(state::At {
+        tip: sha(name),
+        parent: sha(&format!("{name}^")),
+    })
 }
 
 // The fix-up's commit, where it arrived: the commit at the `fixup` line's `ref` whose parent is its `base` (the module's doc).
 fn arrived(common: &Path, line: &Value) -> Option<String> {
-    let name = line["ref"].as_str()?;
-    let tip = git(common, &["rev-parse", "--verify", "-q", name]).1;
-    let parent = git(
-        common,
-        &["rev-parse", "--verify", "-q", &format!("{name}^")],
-    )
-    .1;
-    (parent.trim() == line["base"].as_str()? && !tip.trim().is_empty())
-        .then(|| tip.trim().to_owned())
+    state::taken(line, at(common, line)?)
 }
 
 // Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
 pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
     let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
-    line.is_some_and(|x| commit_of(l.common, &b.lines, &b.id, x).is_none())
-}
-
-// Batch `id`'s fix-up commit asked by `line`: the last `fixed` line's among `lines` where one records it (464 T21: a snapshot
-// batch's ref moves once a revert or a cut re-forms its candidate, so a later run of the batch reads the commit from here), else
-// the commit at the ref as it [`arrived`].
-fn commit_of(common: &Path, lines: &[Value], id: &str, line: &Value) -> Option<String> {
-    let own = |x: &&Value| x["event"] == "fixed" && x["batch"] == id;
-    let logged = lines
-        .iter()
-        .rev()
-        .find(own)
-        .and_then(|x| x["commit"].as_str());
-    logged.map(str::to_owned).or_else(|| arrived(common, line))
+    line.is_some_and(|x| state::commit(&b.lines, &b.id, x, |x| at(l.common, x)).is_none())
 }
 
 // An ENDED batch's fix-up (464 T69 (4), `make lane-end`): the commit that arrived, its repair entry, and whether a run of the batch
@@ -248,68 +224,12 @@ pub(crate) struct Ended {
 // Batch `id`'s fix-up among its `lines`, where one was asked and its commit arrived.
 pub(crate) fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
     let line = asked(lines, id)?;
-    let commit = commit_of(common, lines, id, line)?;
-    let dropped = lines
-        .iter()
-        .any(|l| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0);
+    let commit = state::commit(lines, id, line, |x| at(common, x))?;
     Some(Ended {
         commit,
         repair: line["repair"].as_str().unwrap_or("its repair").to_owned(),
-        dropped,
+        dropped: state::dropped(lines, id),
     })
-}
-
-// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it awaits its fix-up and the commit arrived, its
-// changes run as its next attempt, the commit on top; true where it ran - or where, still waiting, every change is on `origin/main`
-// and it ended as superseded ([`stuck`], 464 T158; a wait past the ceiling said again there).
-//
-// # Errors
-//
-// The run's own.
-pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
-    if b.state != BatchState::Fixing {
-        return Ok(false);
-    }
-    // an attempt a killed runner left, its end written first (477 T646, `orphan`): the next poll reads the batch as it then stands
-    if super::orphan::adopt(l, b, std::process::id())? {
-        return Ok(true);
-    }
-    // a red reply recorded after the fix-up's commit arrived owes it again on that commit, and the second is squashed (468 T40)
-    // a batch `settle` has just written is read again; were none read (a log `lane_log::lines_of` cannot read gives no line), stop:
-    // the batch as it was lacks the lines settle wrote, and would run the attempt the re-owed fix-up must wait for (lane-77 f125)
-    let fresh;
-    let b = if late::settle(l, b)? {
-        let Some(x) = late::reread(l, &b.id) else {
-            return Ok(false);
-        };
-        fresh = x;
-        &fresh
-    } else {
-        b
-    };
-    // a red reply recorded after a fix-up owed beside the review joins that one repair (468 T30, [`reply_after`])
-    reply_after(l, b, &super::snapshot::review::reply_units(l.common, b))?;
-    // a head start made beside the review and whole, taken once that gate and the reply are in (468 T207, f262, `head::held`);
-    // else a fix-up the runner held for its brief at a gate's end that never briefed it (468 T97, [`unbriefed`]): briefed now
-    if !head::held(l, b)? {
-        unbriefed::brief(l, b)?;
-    }
-    // still waiting: ended where main holds every change, else said again past the ceiling (464 T158, [`stuck`])
-    if waits(l, b) {
-        if stuck::superseded(l, b)? {
-            return Ok(true);
-        }
-        stuck::reowe(l, b)?;
-        return Ok(false);
-    }
-    // ... and one owed beside the tier review waits for its reply too (468 T25), so the attempt reads both
-    if super::snapshot::review::waits(l.common, b) {
-        return Ok(false);
-    }
-    // the batch reads `gating` from here, its attempt under way (464 T82)
-    l.append("taken", &json!({"batch": b.id, "why": KIND}))?;
-    let left = crate::left::remaining(b, &BTreeSet::new());
-    super::again(l, b, &left).map(|()| true)
 }
 
 // The batch's end: its fix-up, where one arrived and `origin/main` lacks its delta, carried onto `staging` or kept, said on one
@@ -332,17 +252,7 @@ pub(super) fn ended(l: &Lane, id: &str) {
 impl Fix {
     // Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no carry of it stopped.
     pub(super) fn read(l: &Lane, id: &str) -> Self {
-        let lines = log::read(l.common);
-        let line = asked(&lines, id);
-        let dropped = |l: &Value| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0;
-        let commit = line
-            .filter(|_| !lines.iter().any(dropped))
-            .and_then(|x| commit_of(l.common, &lines, id, x));
-        Self {
-            spent: line.is_some(),
-            waiting: false,
-            commit,
-        }
+        state::fix(&log::read(l.common), id, |x| at(l.common, x))
     }
 
     // THE ARRIVAL RECORDED (464 T21) by a snapshot batch's run, whose candidate is the ref itself and so already holds the commit: one
@@ -414,19 +324,31 @@ impl Fix {
         let carry = in_tree(tree, &["--no-print-directory", "carry", &arg], &[]).output();
         let (code, out, err) = outcome(carry);
         let conflict = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
-        let refused = code == -1 || format!("{out}{err}").contains(CARRY_REFUSED);
-        if code != 0 && conflict.trim().is_empty() && refused {
+        let came = state::carried(code, &format!("{out}{err}"), &conflict);
+        self.topped(l, (id, tree, &before), &commit, (code, &err, &came))
+    }
+
+    // What the carry of `commit` onto `tree` came to (`came`, its exit `code` and stderr `err`), as [`Self::top`] says: the tree
+    // put back at `before` where it was dropped.
+    fn topped(
+        &mut self,
+        l: &Lane,
+        (id, tree, before): (&str, &Path, &str),
+        commit: &str,
+        (code, err, came): (i32, &str, &state::Carry),
+    ) -> Result<(), String> {
+        if *came == state::Carry::Stopped {
             let fields = json!({"batch": id, "code": code, "conflict": [], "fixup": commit});
             l.append("carry", &fields)?;
             return Err(format!(
                 "lane: batch {id}: the carry of its fix-up {} stopped (exit {code}) on the lane's own tree, no change named - the batch stays open and the fix-up kept, resumed at the next make lane-start: {}",
-                short(&commit),
+                short(commit),
                 err.trim()
             ));
         }
-        if code != 0 {
+        if *came == state::Carry::Dropped {
             let _ = git(tree, &["cherry-pick", "--abort"]);
-            let _ = git(tree, &["reset", "-q", "--hard", &before]);
+            let _ = git(tree, &["reset", "-q", "--hard", before]);
             self.commit = None;
         }
         l.append(
@@ -436,20 +358,6 @@ impl Fix {
     }
 }
 
-// The runner's line where batch `id`'s red `out` holds owed guard `messages` no ejection answers and its one fix-up is spent (464
-// T142): nothing ejected - a bisection would eject a change for the base's wording - and the review named whole, run where its
-// renderings are: the lane's `tree`. Its verdicts reach the candidate only through `origin/main` (the lane's tree is brought there
-// at every attempt), so the line says so.
-fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -> String {
-    format!(
-        "lane: batch {id} red at attempt {} in guard message(s) owed a review that no change of the set carries ({}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} run make guard-messages BUNDLE=1, dispatch ONE message-check on its bundle, record each verdict (make guard-messages KEY=<key> VERDICT=PASS|FAIL BY=\"<the agent's id>\"), land that record on main, then make lane-start: {}",
-        out.n,
-        shown(messages),
-        tree.display(),
-        out.attempt
-    )
-}
-
 // The reds as the `owed` line names them: the first [`NAMED`], the rest counted.
 pub(super) fn shown(units: &[String]) -> String {
     let first = units[..units.len().min(NAMED)].join(", ");
@@ -457,121 +365,6 @@ pub(super) fn shown(units: &[String]) -> String {
         return first;
     }
     format!("{first} (+{} more)", units.len() - NAMED)
-}
-
-// THE FIX-UP ASKED (the module's doc): true where the red attempt `out` of `todo` in `tree` is red only in what one pass fixes,
-// each red naming a change - the batch as carried kept at its ref, the one entry filed, the `fixup` line and the one `owed` line
-// written, the fix told to end the run with the batch open (`halving`: a halving under way; 464 T02 asks it of a snapshot batch too). False where the red goes on by today's rules: a halving under way, a fix-up
-// already asked, a red the record places on no change (but one a red tier review rides, 464 T20), a ref that cannot be kept, or a red of another kind - where the record
-// places every red on one change, `out`'s verdict narrowed to the changes holding one (the module's doc, both kinds).
-//
-// # Errors
-//
-// The entry or a line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
-pub(super) fn owed(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    todo: &[&HandIn],
-    out: &mut Redden,
-    halving: bool,
-    fix: &mut Fix,
-) -> Result<bool, String> {
-    // THE FIX-UP OWED WHILE THE GATE RAN (468 T18, `stream`): it answers the attempt whatever else it shows - its `fixup` line
-    // written again, the attempt's whole red on it, so the batch reads `awaiting its fix-up` past the attempt's `run` line; no second
-    // entry and no second wake
-    if let Some(mut line) = early_at(l.common, id, out.n, &out.attempt) {
-        if let Some(fields) = line.as_object_mut() {
-            fields.remove("utc");
-            fields.remove("event");
-            fields.remove(EARLY);
-            fields.insert("units".to_owned(), json!(out.units));
-            fields.insert("ended".to_owned(), json!(true));
-        }
-        l.append(KIND, &line)?;
-        fix.spent = true;
-        fix.waiting = true;
-        // the attempt has ended, so the lane's lint head start is made now (468 T73, `head`); an early line names its repair
-        // (`early_at` takes no other)
-        let r = line["repair"].as_str().unwrap_or_default();
-        // no builder can be at work only where the runner holds its brief: the early `owed` line woke no session (468 T93)
-        let free = builder::deferred(l.common, (id, r));
-        // 468 T227: the runner's builder started at the early red, its head start made then in a tree of its own - none again
-        // here, where its cherry-pick would meet the builder's own fixes
-        if !free && builder::started(&log::read(l.common), id, r).is_some() {
-            return Ok(true);
-        }
-        let head::Head::Words(words) =
-            head::start(l, (id, r), (tree, &out.lint), &out.attempt, free)?
-        else {
-            // 468 T93: the head start taken whole as the fix-up's commit, no builder owed
-            return Ok(true);
-        };
-        // 468 T87: the runner's builder, its brief held to the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS), started now
-        if free {
-            // the one line a session may read where the runner's brief or start fails (f168): the early line's brief and fold
-            // words, deferred and so never read, said again here with the head start's
-            let said = format!(
-                "lane: batch {id}'s fix-up (repair {r}), its gate ended ({}): {} - ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of {} the batch's next attempt - brief it: {}{}{words}",
-                shown(&out.units),
-                out.attempt,
-                line["ref"].as_str().unwrap_or_default(),
-                brief_of(l, r),
-                line[FOLDED].as_str().unwrap_or_default(),
-            );
-            builder::owe(l.common, l.env, (id, r), &brief_of(l, r), &said)?;
-        } else if let Some(words) = words.strip_prefix("; ") {
-            let said = format!("lane: batch {id}'s fix-up (repair {r}), its gate ended: {words}");
-            l.append("owed", &json!({"batch": id, "line": said}))?;
-        }
-        return Ok(true);
-    }
-    let one = out.one_pass.clone();
-    // a red review's units ride the red (464 T20): the fix-up answers them and every one-pass red, placed or not, since a
-    // bisection, the road an unplaced red takes, pushes its prefixes with the review's findings open (batch lane-15, 2026-11-29);
-    // and so does an owed guard message (464 T142): one the base holds is red in every prefix, so a bisection ejects a change of
-    // the set for it - lane-42's nine no-branch-hooks wordings, none of its seven changes' (2026-11-30)
-    let messages = unplaced_messages(out);
-    let unplaced =
-        out.verdict == Verdict::Unplaced && out.review.is_empty() && riding(out).is_empty();
-    if fix.spent && !halving && !messages.is_empty() {
-        return super::stopped(l, id, spent_on_messages(id, out, &messages, tree));
-    }
-    if halving || fix.spent || one.is_empty() || unplaced {
-        return Ok(false);
-    }
-    if out.units.iter().any(|u| !one.contains(u)) {
-        match &mut out.verdict {
-            Verdict::Placed(placed) => {
-                placed.retain(|(_, units)| units.iter().any(|u| !one.contains(u)));
-            }
-            // on several changes or none: the reds no fix-up answers read alone (461 T165 (a), (c)) - placed on one change each,
-            // ejected directly; else their candidates or every change halved, a change red only in its one-pass reds held
-            verdict => *verdict = out.stray.clone(),
-        }
-        return Ok(false);
-    }
-    let Some((r, name, brief)) = ask(l, (id, tree), todo, (out.n, &out.units, &out.attempt), None)?
-    else {
-        return Ok(false);
-    };
-    // the lane's lint head start, made before the builder is asked (468 T73, `head`); taken whole, no builder is (468 T93)
-    fix.spent = true;
-    fix.waiting = true;
-    let head::Head::Words(head) = head::start(l, (id, &r), (tree, &out.lint), &out.attempt, true)?
-    else {
-        return Ok(true);
-    };
-    let line = format!(
-        "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}{head}",
-        out.n,
-        shown(&out.units),
-        todo.len(),
-        out.attempt
-    );
-    // 468 T87: started by the runner where the knob says so, its lint head start made above
-    builder::owe(l.common, l.env, (id, &r), &brief_of(l, &r), &line)?;
-    Ok(true)
 }
 
 // The `fixup` line's field of a fix-up owed while the gate ran (468 T18, `stream`).
@@ -610,7 +403,7 @@ fn ask(
     todo: &[&HandIn],
     (n, units, attempt): (usize, &[String], &str),
     early: Option<&str>,
-) -> Result<Option<(String, String, String)>, String> {
+) -> Result<Option<step::Asked>, String> {
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     let name = format!("{REF}{id}");
     if git(l.common, &["update-ref", &name, &base]).0 != Some(0) {
@@ -673,7 +466,11 @@ fn ask(
     }
     let brief = format!("{brief}{folded}");
     l.append(KIND, &fields)?;
-    Ok(Some((r, name, brief)))
+    Ok(Some(step::Asked {
+        repair: r,
+        name,
+        brief,
+    }))
 }
 
 // THE FIX-UP OWED WHILE THE GATE RUNS (468 T18, `stream`'s doc): batch `id`'s attempt `n` of `todo` in `tree` red so far in `units`,
@@ -706,7 +503,8 @@ pub(super) fn early(
     (attempt, t0, beside): (&str, &str, Option<&head::Lint>),
 ) -> Result<(), String> {
     // a ref that cannot be kept owes nothing now: the attempt's end asks as before
-    ask(l, (id, tree), todo, (n, units, attempt), Some(t0))?.map_or(Ok(()), |(r, name, brief)| {
+    ask(l, (id, tree), todo, (n, units, attempt), Some(t0))?.map_or(Ok(()), |asked| {
+        let step::Asked { repair: r, name, brief } = asked;
         let line = format!(
             "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
             shown(units),
@@ -889,3 +687,6 @@ pub(super) fn reply_after(l: &Lane, b: &Batch, units: &[String]) -> Result<(), S
     )
     .map(|_| ())
 }
+
+#[cfg(test)]
+pub(super) mod tests;

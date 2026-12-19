@@ -543,7 +543,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
                 attempt,
             } => b.held(&todo, &waiting, rows, commands, attempt),
             Attempt::Refused(out, named) => b.refused(l, id, &tree, &todo, &out, &named)?,
-            Attempt::Red(out) => flaky::red(l, id, &tree, &todo, out, &mut b)?,
+            Attempt::Red(out) => red::red(l, id, &tree, &todo, out, &mut b)?,
             // a snapshot batch's alone (`unowned::read`), so never met here: the batch ends
             Attempt::Unowned(line) => {
                 said = line;
@@ -659,42 +659,40 @@ impl Run {
         }
     }
 
-    // A red set: a halving told it (461 T24: a red half is halved again, its record not read again); else the record read -
-    // placed changes ejected and the rest run again, a refusal's named changes ejected as one entry (461 T15), and a red it
-    // cannot place halved over every change that ran.
+    // A red set's end carried out (`end`, as [`red::next`] decides it): a halving told its set's reading (461 T24: a red half is halved
+    // again, its record not read again); the changes the record places ejected and the rest run again; or a halving begun.
     fn red(
         &mut self,
         l: &Lane,
         id: &str,
         tree: &Path,
         todo: &[&HandIn],
-        out: Redden,
+        (out, end): (Redden, red::Fin),
     ) -> Result<(), String> {
-        if let Some((h, _, reds)) = self.halving.as_mut() {
-            // red only in one-pass reds placed on its changes, before the batch's fix-up: read green, its changes kept (461 T165 (d))
-            h.record(!self.fix.spent && fixup::held(&out), out.n);
-            reds.push(out);
-            return Ok(());
+        match end {
+            red::Fin::Done => {}
+            red::Fin::Record(green) => {
+                if let Some((h, _, reds)) = self.halving.as_mut() {
+                    h.record(green, out.n);
+                    reds.push(out);
+                }
+            }
+            red::Fin::Eject(placed) => {
+                let ejected = eject(l, id, tree, todo, &out, &placed)?;
+                self.left.retain(|h| !ejected.contains(&h.commit));
+            }
+            red::Fin::Halve { named, riders, how } => {
+                let candidates: Vec<&str> =
+                    named.iter().map(|&i| todo[i].commit.as_str()).collect();
+                l.append(
+                    "attribute",
+                    &json!({"batch": id, "candidates": candidates, "how": how}),
+                )?;
+                let pool: Vec<HandIn> = todo.iter().map(|&h| h.clone()).collect();
+                let halving = Halving::narrowed(named, riders, out.n, halve::LANE_RETRY);
+                self.halving = Some((halving, pool, vec![out]));
+            }
         }
-        let Verdict::Placed(placed) = &out.verdict else {
-            // the candidates a red unit names halved, the others riding (461 T78); else every change that ran
-            let (named, how) = match &out.verdict {
-                Verdict::Candidates(c) => (c.clone(), "candidates"),
-                _ => ((0..todo.len()).collect(), "none"),
-            };
-            let riders: Vec<usize> = (0..todo.len()).filter(|i| !named.contains(i)).collect();
-            let candidates: Vec<&str> = named.iter().map(|&i| todo[i].commit.as_str()).collect();
-            l.append(
-                "attribute",
-                &json!({"batch": id, "candidates": candidates, "how": how}),
-            )?;
-            let pool: Vec<HandIn> = todo.iter().map(|&h| h.clone()).collect();
-            let halving = Halving::narrowed(named, riders, out.n, halve::LANE_RETRY);
-            self.halving = Some((halving, pool, vec![out]));
-            return Ok(());
-        };
-        let ejected = eject(l, id, tree, todo, &out, placed)?;
-        self.left.retain(|h| !ejected.contains(&h.commit));
         Ok(())
     }
 }
@@ -866,6 +864,7 @@ mod landed;
 mod names;
 mod orphan;
 pub mod park;
+mod red;
 mod seam;
 pub(crate) mod snapshot;
 mod spec_taken;

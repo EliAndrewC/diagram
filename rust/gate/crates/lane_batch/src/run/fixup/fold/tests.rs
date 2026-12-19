@@ -2,7 +2,11 @@
 
 use serde_json::{json, Value};
 
-use super::{pending, remeasured};
+use l7r_base::tempdir::TempDir;
+
+use super::super::tests::{lane, of, strings};
+use super::{entry_of, fold, pending, remeasured, Folded};
+use crate::repairs;
 
 fn fixup(batch: &str, repair: &str) -> Value {
     json!({"event": "fixup", "batch": batch, "repair": repair})
@@ -74,4 +78,78 @@ fn a_red_a_gate_measures_is_left_and_a_finding_or_a_row_is_folded() {
     ] {
         assert!(!remeasured(unit), "{unit}");
     }
+}
+
+// 468 T58, T84: what the `owed` line says of a fold - the commit parked, carried already, or its builder told to stop.
+#[test]
+fn a_fold_s_words_say_the_reds_taken_those_left_and_what_became_of_the_commit() {
+    let sha = "c0ffee0123456789";
+    let mut one = Folded {
+        added: 0,
+        left: 2,
+        commit: Some(sha),
+        parked: true,
+    };
+    assert_eq!(one.words("r1", "lane-1"), format!("fix-up r1 of batch lane-1, ended superseded, folded in (0 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its commit c0ffee0123 parked at refs/l7r/fixup-ended/lane-1, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {sha}"));
+    one.parked = false;
+    one.left = 0;
+    one.added = 1;
+    assert_eq!(one.words("r1", "lane-1"), "fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added): its commit c0ffee0123 stands on no done ref (carried already)");
+    one.commit = None;
+    assert!(one.words("r1", "lane-1").ends_with("its builder, where still at work, stops now - tell it: a hand-in of its work is parked at refs/l7r/fixup-ended/lane-1 for this fix-up, never carried"));
+}
+
+// 468 T58, T84: the superseded fix-up's review finding is amended into the new entry, the reds a gate measures left, and one
+// `folded` line written; folded once.
+#[test]
+fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measured_reds() {
+    let t = TempDir::new("lane-fold");
+    let l = lane(t.path());
+    for (batch, units) in [
+        ("lane-1", &["a.txt cover-run", "review f1 edge"][..]),
+        ("lane-2", &["c.txt cover-run"]),
+    ] {
+        let entry = repairs::Entry {
+            feature: "461-x".to_owned(),
+            tasks: strings(&["T01"]),
+            kind: "fixup".to_owned(),
+            ejected: Vec::new(),
+            batch: batch.to_owned(),
+            why: "fixup".to_owned(),
+            units: strings(units),
+            attempt: "/a".to_owned(),
+        };
+        repairs::file_with(t.path(), "2026-12-02T00:00:00Z", &entry, &[]).unwrap();
+    }
+    for (event, line) in [
+        ("fixup", fixup("lane-1", "r1")),
+        ("landed", superseded("lane-1")),
+    ] {
+        l.append(event, &line).unwrap();
+    }
+    let done = json!({"event": "done", "commit": "c0ffee0123456789", "repair_of": "r1"});
+    let pool = t.path().join(l7r_base::names::POOL_LOG);
+    std::fs::write(pool, format!("{done}\n")).unwrap();
+    let said = fold(&l, "r2", "lane-2").unwrap();
+    assert!(said.starts_with("; fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added; 1 a gate measures left"), "{said}");
+    let end = "stands on no done ref (carried already)";
+    assert!(said.ends_with(end), "{said}");
+    let line = of(t.path(), "folded").pop().unwrap();
+    assert_eq!(
+        (
+            &line["units"],
+            &line["left"],
+            &line["into"],
+            &line["parked"]
+        ),
+        (
+            &json!(["review f1 edge"]),
+            &json!(["a.txt cover-run"]),
+            &json!("r2"),
+            &json!([])
+        )
+    );
+    let units = entry_of(&l, "r2")["units"].clone();
+    assert_eq!(units, json!(["c.txt cover-run", "review f1 edge"]));
+    assert_eq!(fold(&l, "r2", "lane-2"), Ok(String::new()));
 }

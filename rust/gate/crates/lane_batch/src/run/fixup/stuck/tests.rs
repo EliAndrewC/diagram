@@ -212,3 +212,112 @@ fn a_stop_wait_beside_a_make_is_still_at_work() {
     let said = owed(t.path());
     assert_eq!(said[0]["why"], AT_WORK);
 }
+
+// A pool `brief` line of repair r9 at `utc`, its tree `tree`, written to the pool's log under `common`.
+fn briefed(common: &Path, tree: &Path, utc: &str) -> Value {
+    let line = json!({"utc": utc, "event": "brief", "tree": tree.to_string_lossy(), "detail": "461 T01,T02", "repair": "r9"});
+    let pool = common.join(l7r_base::names::POOL_LOG);
+    std::fs::write(pool, format!("{line}\n")).unwrap();
+    line
+}
+
+// 468 T38 (lane-72, r112): the fix-up's tree is kept held while its builder may be at work, and said so; one the pool no longer holds
+// for it has nothing to free.
+#[test]
+fn the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held() {
+    let t = TempDir::new("lane-stuck-kept");
+    let l = lane_at(t.path());
+    let tree = t.path().join("fixup-tree");
+    let brief = briefed(t.path(), &tree, "2026-11-28T00:00:02Z");
+    let at = tree.display();
+    assert_eq!(kept(&l, Some(&brief)), format!("{at} is no longer held for 461 T01,T02 (its builder handed in or released it) - nothing to free"));
+    let held = l7r_base::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "461".to_owned(),
+        tasks: vec!["T01".to_owned(), "T02".to_owned()],
+        since: "2026-11-28T00:00:02Z".to_owned(),
+    };
+    l7r_base::builder_pool::write(t.path(), &[held]).unwrap();
+    assert_eq!(kept(&l, Some(&brief)), format!("{at} stays held for 461 T01,T02 - its builder may still be at work there: tell it to hand in what it has now (make builder-done), since the next fix-up the lane asks takes its reds and that commit as a head start, never a carry (468 T58); free it by name once that builder has stopped: make builder-tree-release T=T01,T02 F=461"));
+}
+
+#[test]
+fn a_batch_holding_a_change_main_lacks_is_not_superseded() {
+    let t = TempDir::new("lane-stuck-lacks");
+    let l = lane_at(t.path());
+    assert_eq!(superseded(&l, &batch(&["c1"], Vec::new())), Ok(false));
+    assert!(crate::log::read(t.path()).is_empty());
+}
+
+// 464 T158, T166 (lane-45's f81), 468 T166: the end's one `landed` line, nothing landed by the lane, and its one `owed` line - the
+// fix-up and its tree, the ejection that stands, the gate main overtook; a batch with no fix-up asked is owed its review no more.
+#[test]
+fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_overtook() {
+    let t = TempDir::new("lane-stuck-end");
+    let l = lane_at(t.path());
+    let lines = vec![
+        json!({"event": "run", "batch": "lane-9", "n": 1, "minutes": 2.0}),
+        json!({"event": "eject", "batch": "lane-9", "change": "c2"}),
+        json!({"event": KIND, "batch": "lane-9", "repair": "r9"}),
+    ];
+    let on = ["c1".to_owned()];
+    assert_eq!(end(&l, &batch(&["c1", "c2"], lines), &on, None), Ok(()));
+    let landed = crate::log::read(t.path())[0].clone();
+    assert_eq!(
+        (&landed["event"], &landed["landed"], &landed["ended"]),
+        (
+            &json!("landed"),
+            &json!([]),
+            &json!({"by": "the lane's runner", "why": SUPERSEDED, "on_main": ["c1"]})
+        )
+    );
+    let said = owed(t.path()).pop().unwrap();
+    assert_eq!(said["why"], SUPERSEDED);
+    let line = said["line"].as_str().unwrap();
+    assert!(line.starts_with("lane: batch lane-9 ended by the lane's runner as superseded - its 1 change(s) are all on origin/main (landed by another route), so its fix-up r9 is owed no more: nothing landed by the lane, its 1 earlier ejection(s) standing (1 run(s), 2 minutes); its fix-up's tree: no pool tree was briefed for it;"), "{line}");
+    assert_eq!(end(&l, &batch(&["c1"], Vec::new()), &on, Some(3.5)), Ok(()));
+    let line = owed(t.path()).pop().unwrap()["line"].to_string();
+    assert!(line.contains("so its tier review is owed no more: nothing landed by the lane (0 run(s), 0 minutes), its gate beside the review stopped at 3.5 minutes; the next step"), "{line}");
+}
+
+// 464 T158: once a ceiling, never silent, and a brief naming the repair restarts the clock.
+#[test]
+fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_restarts_its_clock() {
+    let t = TempDir::new("lane-stuck-ceiling");
+    let asked = "2026-11-28T00:00:00Z";
+    let t0 = l7r_base::iso::parse(asked).unwrap();
+    let mut b = batch(
+        &["c1"],
+        vec![
+            json!({"event": KIND, "batch": "lane-9", "utc": asked, "repair": "r9", "ref": "refs/l7r/batch/lane-9"}),
+            json!({"event": "owed", "batch": "lane-9", "line": "x - brief it: make builder-brief T=T01 F=461 KIND=fixup"}),
+        ],
+    );
+    // how many lines a poll says at `minutes` past the asking, the batch read with those said before it
+    let poll = |b: &mut Batch, minutes: f64| -> usize {
+        let now = move || t0 + minutes * 60.0;
+        let l = Lane {
+            now: &now,
+            ..lane_at(t.path())
+        };
+        let was = owed(t.path()).len();
+        assert_eq!(reowe(&l, b), Ok(()));
+        let said = owed(t.path()).split_off(was);
+        b.lines.extend(said.iter().cloned());
+        said.len()
+    };
+    assert_eq!(
+        [44.0, 46.0, 80.0, 92.0].map(|m| poll(&mut b, m)),
+        [0, 1, 0, 1]
+    );
+    let first = owed(t.path())[0]["line"].as_str().unwrap().to_owned();
+    assert!(first.starts_with("lane: batch lane-9's fix-up r9 is owed 46 minutes with no commit on refs/l7r/batch/lane-9, never briefed - past the 45-minute ceiling no fix-up builder is read as alive:"), "{first}");
+    let want = "brief a fresh one: make builder-brief T=T01 F=461 KIND=fixup";
+    assert!(first.contains(want), "{first}");
+    // briefed two hours in: read as alive for the ceiling, then said again
+    briefed(t.path(), &t.path().join("tree"), "2026-11-28T02:00:00Z");
+    assert_eq!([160.0, 170.0].map(|m| poll(&mut b, m)), [0, 1]);
+    let last = owed(t.path()).pop().unwrap()["line"].to_string();
+    let want = ", briefed 50 minutes ago (2026-11-28T02:00:00Z) - past";
+    assert!(last.contains(want), "{last}");
+}

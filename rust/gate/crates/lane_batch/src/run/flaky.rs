@@ -42,7 +42,7 @@ use std::process::Stdio;
 
 use serde_json::json;
 
-use super::{change_of, features, git, in_tree, spec_of, HandIn, Lane, Redden, Run, ATTEMPTS};
+use super::{change_of, features, git, in_tree, spec_of, HandIn, Lane, Redden, ATTEMPTS};
 use crate::attribute::{self, Change};
 use crate::log;
 use crate::place::Place;
@@ -87,34 +87,6 @@ fn kept(output: &str, suites: &[String]) -> Vec<String> {
         })
         .map(|(_, log)| log.split(')').next().unwrap_or_default().to_owned())
         .collect()
-}
-
-// A red attempt of batch `id`, from `run_batch`'s one call: its suites run again alone ([`alone`]), then, unless the set runs
-// again, the red handed on to `b` as before (`Run::red`: placed, halved or ejected).
-//
-// # Errors
-//
-// [`alone`]'s, or the ejection's own.
-pub(super) fn red(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    todo: &[&HandIn],
-    mut out: Redden,
-    b: &mut Run,
-) -> Result<(), String> {
-    if alone(l, id, tree, todo, &mut out)? {
-        return Ok(());
-    }
-    // a red the fix-up's own delta holds drops it, the set run again by the rules before it (461 T156)
-    if b.fix.own_red(l, id, &out.own)?.is_some() {
-        return Ok(());
-    }
-    // what is still red after the re-run: a batch red only in what one pass fixes waits for its fix-up (461 T120)
-    if super::fixup::owed(l, id, tree, todo, &mut out, b.halving.is_some(), &mut b.fix)? {
-        return Ok(());
-    }
-    b.red(l, id, tree, todo, out)
 }
 
 // The red attempt `out` of `todo` in `tree` (the module's doc): true where its failed suites went green alone and the set runs

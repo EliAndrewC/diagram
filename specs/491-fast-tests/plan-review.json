@@ -120,6 +120,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T06 (plan D1, D6: the one-pass red's fix-up on T03's seam)": {
+   "sha256": "0693f1817098c051509283eb52d5449bc2bb8b60a0e1525ee15c5c672f7ea22f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "afe78586941064cef8b9e12d549809290b4539ef0877dcc6df57be06d645aa1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2866ac58dbb866cc2605f4845de267141e8d5db92a33447142460d69b5cbe197",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -658,6 +676,72 @@
      "summary": "The census after is T10's, not this task's",
      "class": "within",
      "why": "FR-006 asks for before and after measured per module landing with its record; the block defers the group's after figure to the module's measuring task and gives no after census as if measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T06 (plan D1, D6: the one-pass red's fix-up on T03's seam)",
+    "### T06 Approach (checklist part A)",
+    "### T06 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-1",
+     "summary": "The fix-up and the waiting batch's step split into reader, decider (step.rs next over Desc) and actor, in step.rs, poll.rs, state.rs and red.rs, the run's order unchanged",
+     "class": "within",
+     "why": "D1's seam applied to the group D6 and the task line name; FR-001 and FR-004 carry it."
+    },
+    {
+     "id": "T06-2",
+     "summary": "One end-to-end test kept, 41 of 42 removed; the module then holds 4 of its 5 KEPT_E2E",
+     "class": "within",
+     "why": "FR-003 and D4 set a maximum, not a minimum, and leave the choice to the task; the block names what the kept test takes over and the map has a row a test."
+    },
+    {
+     "id": "T06-3",
+     "summary": "The actor's own unit tests run on a bare directory where git fails harmlessly",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 says the unit tests run no git subprocess; with git on PATH these attempt one that fails. The request asks for fast tests, not for no git call, and says the most complete version is not needed; what it names as the cost is expensive tests, the git worlds, and none is built here. SC-001, the accepted measure of FR-001, is that the tests pass with git and make absent from PATH, and the block reports its 62 unit tests doing so. It covers the actor alone: a decision is still tested on a description. The timing given is with git absent, so the cost with git present is not shown."
+    },
+    {
+     "id": "T06-4",
+     "summary": "Tests to cut chosen by reading, no coverage run first; an unreached line is the landing tier's red, repaired by the batch's fix-up",
+     "class": "within",
+     "why": "Read from the block's text alone: coverage is still measured, at the landing, and a gap there is red, so FR-002's measurement is placed later and not dropped; FR-002 is among the constraints the block binds itself to. It says line where FR-002 says branch, and does not claim FR-002 is relaxed to lines."
+    },
+    {
+     "id": "T06-5",
+     "summary": "fixup::refused's decision pulled out as step::fixes, its test left to T13",
+     "class": "within",
+     "why": "The test is among another task's rows, not this task's group; it is assigned, not dropped."
+    },
+    {
+     "id": "T06-6",
+     "summary": "refused now always reads whether the fix-up is spent, where it stopped short before",
+     "class": "within",
+     "why": "D1's reader reads the state once before the decider; the extra read writes nothing and the decision is the same, so FR-004's unchanged behavior holds."
+    },
+    {
+     "id": "T06-7",
+     "summary": "The slow-gate test (25.2 s) mapped to a step test, its real-time pacing left to T07's stream",
+     "class": "within",
+     "why": "The task line maps it as any other and leaves 477 T642 to T642; FR-004 asks for the test that now checks its decision, and one is named."
+    },
+    {
+     "id": "T06-8",
+     "summary": "Four of the 41 that used no git are moved whole beside their code, not rewritten",
+     "class": "within",
+     "why": "FR-001 is already met by them; nothing is lost."
+    },
+    {
+     "id": "T06-9",
+     "summary": "The census after is left to T10; T06 records its own before and after",
+     "class": "within",
+     "why": "FR-005 and FR-006 measure a module, and runner::run is one module over several tasks; the measurement is assigned, not dropped."
     }
    ]
   }

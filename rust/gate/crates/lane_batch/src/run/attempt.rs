@@ -290,7 +290,7 @@ pub(super) fn read_refusal(
         return again::claims_stopped(l, id, n, line, &at);
     }
     // A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, `fixup`'s doc): read as its red, which drops it and runs
-    // the set again (`flaky::red`), before any row is routed to a change or stops the runner
+    // the set again (`red::red`), before any row is routed to a change or stops the runner
     if !matches!(refused, Refusal::None)
         && red.own.iter().any(|u| u.starts_with(attribute::ROW_UNIT))
     {
@@ -356,3 +356,6 @@ pub(super) fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> 
     )?;
     Err(line)
 }
+
+#[cfg(test)]
+mod tests;

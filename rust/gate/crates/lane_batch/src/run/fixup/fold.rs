@@ -74,6 +74,43 @@ fn answered(l: &Lane, repair: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+// What one superseded fix-up's fold came to: how many of its reds were added to the new entry and left to the next gate, the commit
+// it was answered with, and whether that was parked off a done ref.
+struct Folded<'a> {
+    added: usize,
+    left: usize,
+    commit: Option<&'a str>,
+    parked: bool,
+}
+
+impl Folded<'_> {
+    // The words the `owed` line says of fix-up `was` of batch `of`, so folded.
+    fn words(&self, was: &str, of: &str) -> String {
+        let gate = if self.left == 0 {
+            String::new()
+        } else {
+            format!(
+                "; {} a gate measures left to this batch's gate at develop's tip, which shows again each still red",
+                self.left
+            )
+        };
+        let head = format!(
+            "fix-up {was} of batch {of}, ended superseded, folded in ({} red(s) added{gate})",
+            self.added
+        );
+        let tail = match self.commit {
+            Some(c) if self.parked => format!(
+                "its commit {} parked at {}{of}, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {c}",
+                short(c),
+                folded::KEPT
+            ),
+            Some(c) => format!("its commit {} stands on no done ref (carried already)", short(c)),
+            None => format!("its builder, where still at work, stops now - tell it: a hand-in of its work is parked at {}{of} for this fix-up, never carried", folded::KEPT),
+        };
+        format!("{head}: {tail}")
+    }
+}
+
 // THE FOLD (the module's doc): every [`pending`] superseded fix-up folded into repair `r`, just filed for batch `batch` - its units
 // amended into `r`'s entry, its commit parked, its [`folded::EVENT`] line written. The words the `owed` line asking `r` adds, ""
 // where none was folded.
@@ -99,28 +136,13 @@ pub(super) fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
             .as_deref()
             .map(|c| folded::park(l.common, c, &of))
             .unwrap_or_default();
-        let gate = if left.is_empty() {
-            String::new()
-        } else {
-            format!(
-                "; {} a gate measures left to this batch's gate at develop's tip, which shows again each still red",
-                left.len()
-            )
+        let one = Folded {
+            added: added.len(),
+            left: left.len(),
+            commit: commit.as_deref(),
+            parked: !parked.is_empty(),
         };
-        let head = format!(
-            "fix-up {was} of batch {of}, ended superseded, folded in ({} red(s) added{gate})",
-            added.len()
-        );
-        let tail = match &commit {
-            Some(c) if !parked.is_empty() => format!(
-                "its commit {} parked at {}{of}, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {c}",
-                short(c),
-                folded::KEPT
-            ),
-            Some(c) => format!("its commit {} stands on no done ref (carried already)", short(c)),
-            None => format!("its builder, where still at work, stops now - tell it: a hand-in of its work is parked at {}{of} for this fix-up, never carried", folded::KEPT),
-        };
-        said.push(format!("{head}: {tail}"));
+        said.push(one.words(&was, &of));
         l.append(
             folded::EVENT,
             &json!({"repair": was, "batch": of, "into": r, "into_batch": batch, "units": added, "left": left, "commit": commit, "parked": parked}),
