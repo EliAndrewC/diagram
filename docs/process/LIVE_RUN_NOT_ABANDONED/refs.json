@@ -112,6 +112,7 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -292,6 +293,42 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.pass_silent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runner_set_aside"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.wait_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
+    },
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
