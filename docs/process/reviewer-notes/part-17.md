@@ -81,6 +81,6 @@ Said of the red-first run (RN-215), whose end saves 1 to 3% of builder time. For
 Before a hook is made faster, ask whether it is needed at all (the GM, 2026-12-19):
 
 <!-- item: RN-217 -->
-The GM's words: the same section, from "when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook".
+The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: small savings compound; ask first whether a hook is needed (494 T93, T94)", from "when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook".
 
 The incident: the prompt hook's tree sync dates from one clone a session. 477 T301 cut its time, 477 T184 logged its steps, 494 T45 took its GitHub fetch out, and the session filed 494 T93 to make it faster still; he asked whether it was needed, and it was not. Its setup also set his name, email and merge settings again at every prompt. For the reviewer: each hook and each step of one is asked, in this order, what would break without it, whether that reason still stands, whether something else does it already, whether it can run once or elsewhere, and only then how fast it is; a hook's speed task answers the first three before it measures.
