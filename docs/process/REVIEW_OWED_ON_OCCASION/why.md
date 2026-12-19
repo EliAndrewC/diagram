@@ -1,9 +1,8 @@
-Every map whose file had changed once owed a whole review, so a change to the shared engine could owe one for every map in the pool,
-and the cost grew with the pool. Most of what those reviews found, geometry or paperwork, a test can hold. What is left is judgment,
-whose answer changes only when the thing judged is new or changed, so that is when it is asked.
+Most of what a map review finds, geometry or paperwork, a test can hold. What is left is judgment, whose answer changes only
+when the thing judged is new or changed, so that is when it is asked.
 
 - **`change_detected`: the delta is read, not the author's memory.** An element already drawn elsewhere in the pool is still new to
-  its map. A map that only moved owes nothing, and no report: looking at the map tells more.
+  its map.
   - A map is new when its folder is not in the base, unless the delta renamed it.
   - Engine code is read item by item, because a path tells only that something changed. Each element the changed item draws owes its
     check on the first map drawing it. Where the code cannot say which, a compound's elements are compared as drawn, and the map's
@@ -13,11 +12,13 @@ whose answer changes only when the thing judged is new or changed, so that is wh
   `glyph-redrawn` and `placement-changed` (a `glyph-check`), `new-form` and `new-tier` (`settlement-review`), `layout-revised`
   (`building-review`), `new-program` (`building-review` and `size-audit`), `gm-fix` (`fix-check`) and `none`.
   - A line already on main owes nothing again, so a feature landing in batches owes each batch's alone.
+  - The message a commit will carry is read before the commit exists, so a hand-in can answer with its `Occasion:` line.
 - **`hand_drawn_exempt`: those maps are to be redrawn by the engine**, so a review of one is spent on a drawing about to go. The
   hand-drawn sheets, magistracies and shrines, stay as they are and keep their review.
 - **`undeclared_refused`: silence is the case to stop**, such as a tannery moved from the town to the waterside with nobody asked to
   look.
   - The line must be the started task's own, so that a landed feature's old lines never pass new code.
+  - The delta is read from the hand-in's own base, so a task is not asked another's review.
   - It covers the engines' drawing and placement code and a map's own spec. A change that redraws an element is owed from the code
     and asks for no line. Comments, tests, types and moved files are no change.
 - **`line_runnable`: a line naming no real element, map or reason becomes a review nobody can dispatch.**
@@ -41,10 +42,12 @@ whose answer changes only when the thing judged is new or changed, so that is wh
   marks as they stand, so a later redraw is owed again. Only a `glyph-check` can be discharged, and only on a sheet: only a
   sheet's marks are read by element.
 - **`dispatch_answered`: a refused dispatch is easily taken for a sent one**, and the session then waits on a check that is not
-  running. It holds every agent type, not the map reviews alone, because the same wait follows any of them. It reads back to the last
-  turn that ended, since a message typed while a turn runs does not end it.
-- **The escape** is for a push that is truly exempt, such as a spec superseded before it was built. It opens the whole gate, the spec
-  half too (`SPEC_REVIEWED_BEFORE_BUILD`), and skips the refusal alone: what the gate records is still recorded. Its floor is
+  running. The refusal names the check it refused, so that none is miscounted. It holds every agent type,
+  not the map reviews alone, because the same wait follows any of them. It reads back to the last turn that ended, since a message
+  typed while a turn runs does not end it.
+- **The escape** is for a push that is truly exempt, such as a spec superseded before it was built or, of the map reviews, a
+  change another task declared. A review a ruling let go takes `make review-discharge` instead. It opens the whole gate, the
+  spec half too (`SPEC_REVIEWED_BEFORE_BUILD`), and skips the refusal alone: what the gate records is still recorded. Its floor is
   `GUARD_ESCAPE_STATES_REASON`'s.
 
 When a review may be dispatched is other decisions': on a green gate (`REVIEW_ON_GREEN_GATE`), one to an agent

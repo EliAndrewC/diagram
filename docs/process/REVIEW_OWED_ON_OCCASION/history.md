@@ -42,10 +42,10 @@
 ## A refused dispatch nobody sent again (2026-10-18, 385 T22)
 
 - **Weighed**: where the reading of a turn's refused dispatches begins, the GM's last message or the last turn end (385 plan, D44);
-  from a dispatch refused, left unsent and waited on for about 5 hours (the ruling on hour:385-approach-checklist@11).
+  from a dispatch refused, left unsent and waited on for about 5 hours (the ruling on hour:385-approach-checklist@11), the
+  session having counted three refused where there were four.
 - **Rejected**: the last message: that day's refusals came after a message taken into the running turn, so it would have missed them.
-- **Taken**: the last turn end, in `dispatch_answered`, and a refusal that names its check, since the session had counted three
-  refused where there were four.
+- **Taken**: the last turn end, in `dispatch_answered`, and a refusal that names its check.
 - **Reopens**: a refused dispatch still waited on after a turn ended.
 
 ## A drawing that is not current (2026-11-19, 449 T231; 2026-11-28, 462 T590)
@@ -77,12 +77,12 @@
 - **Weighed**: a declared line alone, against the changed code read; then, where the code names no element, the map's whole legend
   against its marks compared.
 - **Rejected**: the line alone: a redrawn sluice owed nothing until a line was written by hand (449 T237).
-- **Rejected**: the whole legend wherever one changed item names its elements only when it runs: 57 units where one porch was new
-  (ask:glyph-wave-449-T289), and 53 where 48 stood on marks unchanged or only moved (ask:glyph-occasions-emit-449-T351).
+- **Rejected**: the whole legend wherever one changed item's elements were not read: 55 other units owed on the county sheet where
+  the changed code named the porch literally (ask:glyph-wave-449-T289), and 53 where 48 stood on marks unchanged or only moved, the
+  item naming its elements only when it runs (ask:glyph-occasions-emit-449-T351).
 - **Taken**: the elements the changed lines name, then the marks compared, then the whole legend, in `change_detected`; on the
   second case 23 units where there had been 53 (that ask's fix note).
-- **Taken**: an arbiter's accept recorded for the units it names, as `ruling_discharges`, since a push still listed what a ruling
-  had let go.
+- **Taken**: an arbiter's accept recorded for the units it names, as `ruling_discharges` (449 T377).
 - **Reopens**: a redrawn element that owed no check, or a whole legend owed again for one element.
 
 ## Which line answers a change (2026-11-20, 449 T238)
@@ -91,7 +91,7 @@
 - **Rejected**: any section: one whose lines had all landed, or another feature's, passed undeclared placement code.
 - **Rejected**: the task named anywhere: "found by" another task, inside its line, answered for it.
 - **Taken**: the started task's own line, in `undeclared_refused`, its reach widened to the engines' placement code; and a line
-  naming no element, map or sheet refused with its form, as `line_runnable`, since it owed a unit on no map.
+  naming no element, map or sheet refused with its form, as `line_runnable`.
 - **Reopens**: placement code shipped on another task's line.
 
 ## What a stale drawing hides (2026-11-23, 451 T164)
@@ -107,8 +107,8 @@
 - **Weighed**: the marks of the tree the gate runs in, against those of the work being judged.
 - **Rejected**: the shared started-task mark under `make verify`: it named another feature's task, or none, so declared work read
   as undeclared (the comment in `scripts/gates/review-tree.sh`).
-- **Taken**: the run's own task (451 T166); the hand-in's own base, so a task is not asked another's review (461 T42); and the
-  message the commit will carry, read before the commit exists (461 T194), all in `occasion_declared` and `undeclared_refused`.
+- **Taken**: the run's own task (451 T166); the hand-in's own base (461 T42); and the message the commit will carry
+  (461 T194), all in `occasion_declared` and `undeclared_refused`.
 - **Rejected**: the pending message only named in the refusal: the hand-in would still have had no way to answer (commit c852f7806d).
 - **Reopens**: a push asked for another task's review.
 
