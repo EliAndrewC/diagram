@@ -6,3 +6,6 @@
 - [x] T02 [kind: docs/tooling] the inventory, unit b: constitution Principles X and XVIII and the Technical Standards, in inventory/b-code-and-guards.md, by unit a's rules (plan D1; spec FR-001); deletes nothing. T01's note: VI-06 (saved fixtures) and DW-10 (test first) are ruled in unit a too, as Principle X repeats them; read those rows first and say where this unit's home differs.
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T03 [kind: docs/tooling] the inventory, unit c: constitution Principles XII and XIX, in inventory/c-research-and-placement.md, by unit a's rules (plan D1; spec FR-001); the research doctrine and its parts are read for what already holds each rule; deletes nothing
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

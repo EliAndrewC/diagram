@@ -7,8 +7,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 T02 to T24 are written out in `plan/d10-task-list.md`; the session files them from it by `make task-add`, in its order.
 
 ## Tasks
-- [ ] T03 [kind: docs/tooling] the inventory, unit c: constitution Principles XII and XIX, in inventory/c-research-and-placement.md, by unit a's rules (plan D1; spec FR-001); the research doctrine and its parts are read for what already holds each rule; deletes nothing
-      research: rendering
 - [ ] T04 [kind: docs/tooling] the inventory, unit d: the constitution's opening before Principle I, its Principles XIII, XIV, XV and XVI and the Governance section, in inventory/d-defects-and-fidelity.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
 - [ ] T05 [kind: docs/tooling] the inventory, unit e: constitution Principles I to V, VII to IX, XI and XVII, in inventory/e-writing-and-pool.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
@@ -52,4 +50,6 @@ T02 to T24 are written out in `plan/d10-task-list.md`; the session files them fr
 - [ ] T24 [kind: docs/tooling] (waits: T01-T23 land) the closing searches over the whole tree (plan D9; spec SC-003, SC-005, SC-007, SC-008): SC-003's with FR-005's exceptions alone, each run and its result recorded, each hit named as one of the spec's exceptions or fixed here; nothing is renamed or reworded for holding the word "specify", the SPECIFY_* settings included (the GM 2026-12-18, request.md)
       research: rendering
 - [ ] T25 [kind: local/tooling] make hooks-test runs no suite for three files and says nothing: tests/hooks/test-check-tool-signals.sh, test-disk-floor.sh and test-record-edit-gate.sh stand on no roster (hookrun.sh --orphans reads shards alone), and test-disk-floor.sh has a red case (15 passed, 1 failed, the cache-clean case, run by hand 2026-12-18); rust/guard/src/guards/scratch_sweep_hooks.rs has no link in tests/hooks/ and so no GUARD WITHOUT A TEST line. Put the three on the roster, mend the red case, and have hooks-test refuse a suite no roster name runs and a guard of guards() with no suite
+      research: rendering
+- [ ] T26 [kind: mechanism/tooling] nothing refuses a research footnote of no allowed form: make footnote-census counts 64 such notes of the record and says 'the gate will name them' (run 2026-12-18), and footnote_form in rust/gate/crates/research/src/citations.rs has no other caller since tests/interactive/test_footnotes.py went with pytest; nor was a Rust check found for a registry entry with no URL, an unmarked foreign quotation or a note settled without two dated passes; research-doctrine/part-2.md and part-3.md still name the deleted tests as what holds them
       research: rendering

@@ -74,3 +74,41 @@
 3. **What it must run before.** T07, the second reader and the list, waits for it with T01 and T03 to T06.
 4. **What is left and where filed.** T25, above. VI-06, DW-10 and DW-24 have another home here than in unit a, with the reason: T09's line already has it take one. The rows dropped on judgment are named in the head file for T08.
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T03 (spec FR-001: the constitution's rules are ruled before anything goes)
+
+- **Approach**: the two principles read whole at `e491278116`, one row a rule in `inventory/c-research-and-placement.md`, its head file,
+  and in its three parts, `grounding.md`, `citations.md` and `principle-xix.md`, by unit a's rules. Every decision or check an
+  `enforced` row names was opened and its clause quoted or its code named. A rule that stands only in a document is ruled `wanted`,
+  its home that document. Nothing is deleted and no file outside this feature's directory is edited.
+
+### T03 Approach (checklist part A)
+
+1. **The goal, in the world.** Every rule of the two principles has a ruling and a ground the session can rule on at T08, so that none is lost when the constitution goes.
+2. **The constraints.** FR-001 and US1 scenarios 1 to 3; D1's row form and its 20,000-byte bar; unit a's way of ruling; nothing deleted (FR-002).
+3. **Where each comes from.** G: the proposal the GM answered yes to on 2026-12-18 (`request.md`); the split of a clause into its rules, and ruling an agent's check `enforced` where the push refuses the work until it has an answer, are this task's choices.
+4. **Do they describe the world here?** Yes: each enforcing decision or check was opened in this tree, and the quoted words were matched against the constitution's text by a script, 12 of 12 found, measured 2026-12-18 (a match with line breaks joined).
+5. **The order.** After T01, whose rules it follows; beside T04 to T06; before T07.
+6. **The exits.** Green: every rule with one ruling, every other clause listed as holding none. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the text is read in order, not searched.
+8. **The budget.** One landing.
+9. **Done, measured.** 77 rows, each with a ruling of the three, the paths they cite found in the tree but for a test a row says is gone (a script, 2026-12-18).
+10. **Before moving a constant.** n/a: no constant moves.
+11. **Before fitting things into room.** n/a: nothing is drawn.
+12. **Before any fix.** Not a defect: a task the spec orders.
+
+**Found and left?**
+
+- Nothing refuses a research footnote of no allowed form, and `make footnote-census` says the gate will: a malformed note reaches the record's reader unseen. Not fixed here: this task writes rulings only, and the fix is in the research crate and the record's notes. Filed as T26; lands before T24.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T03 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** One row a rule: 67 for Principle XII (20 enforced, 42 wanted, 5 dropped) and 10 for Principle XIX (1, 8, 1), counted 2026-12-18 by a script over the rows; the headings and clauses holding no rule are the last table of the head file.
+2. **The population and the share sampled.** The whole of both sections, lines 1515-1856 and 2254-2275 of the constitution, nothing sampled. "No owner found" rests on searches, not on a reading of every process decision.
+3. **What it must run before.** T07, the second reader and the list, waits for it with T01, T02 and T04 to T06.
+4. **What is left and where filed.** T26, above. The rows dropped on judgment are named in the head file for T08, and what T10 is to correct and carry in its "For T10".
+
