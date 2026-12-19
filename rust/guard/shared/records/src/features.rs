@@ -26,7 +26,7 @@
 //
 // WHY HERE, IN THE GUARD (feature 449 T118): `set_down_hooks` asks whether a status line closes a feature and `feature_approval_hooks`
 // reads the same status line and boxes at a past revision, and the guard cannot build on the gate's crates; the gate's CI merge
-// (`ci::features`), the glyph hour (`reviews::glyph`) and `l7r-gate speckit-todo` (the `cohort` crate) build on this one copy (FR-003),
+// (`ci::features`), the glyph hour (`reviews::glyph`) and `l7r-gate open-features` (the `cohort` crate) build on this one copy (FR-003),
 // as T117 put the review ledger's lint here.
 //
 // The reads keep Python's: a file read as `read_text(errors="replace")` (invalid UTF-8 replaced, `\r\n` and `\r` read as `\n`),

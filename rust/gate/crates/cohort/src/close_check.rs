@@ -1,7 +1,7 @@
 // `l7r-gate close-check`: the closing check's command line (feature 375 FR-009/FR-014), ported from `scripts/gates/close_check.py` by
 // feature 449 T127. The reasons are `reviews::closing`'s, which `gm_review` asks in process; the command lives here, beside the push
 // that runs its `--push` row and the `touched_features` and feature state that form reads in process (where the Python asked
-// `plan_door.py` and `l7r-gate speckit-todo --each-state` by command).
+// `plan_door.py` and `l7r-gate open-features --each-state` by command).
 //
 // ```text
 // close-check <feature dir>              the reasons it may not close, one a line (none: it may)
@@ -67,10 +67,10 @@ fn resolve(p: &str, cwd: &Path) -> PathBuf {
     out
 }
 
-// Each directory's state by `make speckit-todo`'s one rule, all before any is asked, as `_states` ran one process for them all.
+// Each directory's state by `make open-features`'s one rule, all before any is asked, as `_states` ran one process for them all.
 fn states(dirs: &[PathBuf]) -> Result<Vec<String>, String> {
     dirs.iter()
-        .map(|d| state(d).map_err(|e| format!("speckit-todo --each-state: {}: {e}", d.display())))
+        .map(|d| state(d).map_err(|e| format!("open-features --each-state: {}: {e}", d.display())))
         .collect()
 }
 

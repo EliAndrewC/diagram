@@ -81,7 +81,7 @@ pub fn name(d: &Path) -> String {
     }
 }
 
-// The one GM-review box a feature carries, in the one form `l7r-gate speckit-todo --holding` honors.
+// The one GM-review box a feature carries, in the one form `l7r-gate open-features --holding` honors.
 fn gm_box(d: &Path) -> R<String> {
     Ok(format!(
         "- [ ] GM review (make gm-reviewed F={}) [lands-open]",

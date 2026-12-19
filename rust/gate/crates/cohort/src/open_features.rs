@@ -1,4 +1,4 @@
-// `l7r-gate speckit-todo` - every spec-kit feature not yet closed, by state (feature 330; ported from `scripts/speckit-todo.py` by
+// `l7r-gate open-features` - every spec-kit feature not yet closed, by state (feature 330; ported from `scripts/speckit-todo.py` by
 // feature 449 T118, `ask:449-T83-scope`).
 //
 // The GM, 2026-10-08: *"we then need some way to mechanically easily see what spec kit features are open"* - once the old future-work
@@ -7,14 +7,14 @@
 // over it, the report and the push's `--check`.
 //
 // ```text
-// speckit-todo [--root <repo>] [--all]            --all adds the closed features and why each is closed
-// speckit-todo [--root <repo>] --affects T,U      only the features carrying any of those tags, same layout
-// speckit-todo [--root <repo>] --by-affects       the open features grouped by tag (a feature under each of its tags)
-// speckit-todo [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown
-// speckit-todo --state <specs/NNN-slug>           one feature's state
-// speckit-todo --closed-by-status <dir>           `yes` when the spec's status line closes it, else `no`
-// speckit-todo --holding <dir>                    the open boxes that hold the landing, one a line (none: it may land)
-// speckit-todo [--root <repo>] --each-state <dir>...  each directory's state, one a line; one that cannot be read is an
+// open-features [--root <repo>] [--all]            --all adds the closed features and why each is closed
+// open-features [--root <repo>] --affects T,U      only the features carrying any of those tags, same layout
+// open-features [--root <repo>] --by-affects       the open features grouped by tag (a feature under each of its tags)
+// open-features [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown
+// open-features --state <specs/NNN-slug>           one feature's state
+// open-features --closed-by-status <dir>           `yes` when the spec's status line closes it, else `no`
+// open-features --holding <dir>                    the open boxes that hold the landing, one a line (none: it may land)
+// open-features [--root <repo>] --each-state <dir>...  each directory's state, one a line; one that cannot be read is an
 //                                                 `error: <why>` line and the exit is 1
 // ```
 //
@@ -43,7 +43,7 @@ use l7r_records::features::{
 use crate::Reply;
 
 // The name the usage log records a run under (feature 406 T01).
-const USAGE_LOG_TOOL: &str = "speckit-todo";
+const USAGE_LOG_TOOL: &str = "open-features";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -57,7 +57,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 fn raised(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("Traceback (most recent call last):\n  l7r-gate speckit-todo\n{why}\n"),
+        format!("Traceback (most recent call last):\n  l7r-gate open-features\n{why}\n"),
         1,
     )
 }
@@ -86,7 +86,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("usage: l7r-gate speckit-todo [--root ROOT] [--all] [--check] [--affects TAGS] [--by-affects] [--state DIR] [--closed-by-status DIR] [--holding DIR] [--each-state DIR ...]\nl7r-gate speckit-todo: error: {why}\n"),
+                format!("usage: l7r-gate open-features [--root ROOT] [--all] [--check] [--affects TAGS] [--by-affects] [--state DIR] [--closed-by-status DIR] [--holding DIR] [--each-state DIR ...]\nl7r-gate open-features: error: {why}\n"),
                 2,
             )
         }
@@ -126,8 +126,8 @@ fn holding_text(dir: &str, ticks: &str, landed: Option<&str>) -> Result<String, 
     Ok(held?.into_iter().map(|l| l + "\n").collect())
 }
 
-// `speckit-todo --holding <dir>` as the landing asks it, in process since feature 449 T121 (`ask:449-T83-scope`: the Rust land calls
-// `speckit-todo` in process): the same reply and the same usage line as the command `land.py` ran, its `L7R_LAND_TICKS` handed in.
+// `open-features --holding <dir>` as the landing asks it, in process since feature 449 T121 (`ask:449-T83-scope`: the Rust land calls
+// `open-features` in process): the same reply and the same usage line as the command `land.py` ran, its `L7R_LAND_TICKS` handed in.
 #[must_use]
 pub fn holding_reply(dir: &str, ticks: &str, cwd: &Path) -> Reply {
     match holding_text(dir, ticks, None) {
@@ -159,7 +159,7 @@ fn each_state(dirs: &[String], root: Option<&str>) -> Reply {
             Ok(s) => out += &(s + "\n"),
             Err(why) => {
                 let _ = writeln!(out, "error: {why}");
-                let _ = writeln!(err, "speckit-todo: {}: {why}", d.display());
+                let _ = writeln!(err, "open-features: {}: {why}", d.display());
             }
         }
     }
@@ -229,7 +229,7 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
             return Ok(reply(
                 String::new(),
                 format!(
-                    "speckit-todo: AFFECTS names no tag it knows: {named}\nTags: {}.\n",
+                    "open-features: AFFECTS names no tag it knows: {named}\nTags: {}.\n",
                     known_tags(&vocab)
                 ),
                 2,
@@ -292,7 +292,7 @@ fn check_message(missing: &[&Feature], vocab: &Vocabulary) -> String {
         .map(|f| format!("  specs/{}/spec.md  ({})", f.name, problem(f)))
         .collect();
     format!(
-        "speckit-todo: {} open feature(s) do not say what they affect:\n{}\n\
+        "open-features: {} open feature(s) do not say what they affect:\n{}\n\
          Add this line under the **Status** line, naming every tag it touches, comma-separated:\n  **Affects**: hamlet, magistracy\n\
          Tags: {}.\n\
          A new tag is one entry in .specify/affects.json. The stage is derived - the earliest among the tags, a tier not\n\
@@ -343,7 +343,7 @@ fn placeholder_message(off: &[&Feature], vocab: &Vocabulary) -> Result<String, S
         });
     }
     Ok(format!(
-        "speckit-todo: {} feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n{}\n\
+        "open-features: {} feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n{}\n\
          (the GM, 2026-10-10: everything owed when a tier is scripted is one feature, not exhaustive; tag it with a\n\
          scripted kind too - hamlet, magistracy - if it is owed now.)\n",
         off.len(),

@@ -126,7 +126,7 @@ a scripted map, but the tree says it first.
 
 **The exemplars carry forms the GM's rule of 2026-09-28 eliminates** (anything attested only in modern times; feature
 280). They are not redrawn: a converted tier must NOT copy them. The forms owed, by map, are in
-the features filed for them (the frozen hamlets and villages, the towns, the cities - `make speckit-todo` lists them),
+the features filed for them (the frozen hamlets and villages, the towns, the cities - `make open-features` lists them),
 each headed "feature 280"; read the one for the tier before drawing its first scripted map.
 
 **What a tier's generator must carry as PLACEMENT RULES, because no review judges it any more** (feature 294, GM

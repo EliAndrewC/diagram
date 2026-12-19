@@ -263,7 +263,7 @@ git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 printf -- '- [ ] T01 hidden work\n' > "$FIX/specs/300-closed-by-status/tasks.md"; commit "a task under Done"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "300-closed-by-status/spec.md: an unticked task added under a status line that still says closed" && ok "FR-012: an unticked task added under a Done status is refused" || no "hidden open work landed" "(rc=$RC) $OUT"
-[ "$(printf '%s' "$OUT" | grep -n "do the work and tick the task" | cut -d: -f1)" -lt "$(printf '%s' "$OUT" | grep -n "A feature is filed only when" | cut -d: -f1)" ] && ok "...its refusal, too, leads with doing the work (tick the task) before the approval route" || no "FR-012's refusal leads with the approval"
+[ "$(printf '%s' "$OUT" | grep -n "If you will do the task now, do it, tick it, then push" | cut -d: -f1)" -lt "$(printf '%s' "$OUT" | grep -n "A feature is filed only when" | cut -d: -f1)" ] && ok "...its refusal, too, leads with doing the work (tick the task) before the approval route" || no "FR-012's refusal leads with the approval"
 printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"\n' >> "$FIX/specs/300-closed-by-status/spec.md"; commit "foreign approval under Done"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "a task added under a closed status; the approval line it adds quotes words" && ok "...and a foreign approval gets FR-012's own wording, not 'reopened'" || no "FR-012's not-found wording is wrong" "(rc=$RC) $OUT"
@@ -283,7 +283,7 @@ git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 # GUARD_EDIT_OK: feature 375 amendment 8 - the GM-review box `make accept` writes is tracked by make gm-review, not hidden work
 printf -- '- [ ] GM review (make gm-reviewed F=300) [lands-open]\n' >> "$FIX/specs/300-closed-by-status/tasks.md"; commit "a row for the GM"
 push
-[ "$RC" -eq 0 ] && ok "...but the GM-review box make accept writes lands under Done: make gm-review holds it, not speckit-todo" || no "the GM-review box was refused as hidden work" "(rc=$RC) $OUT"
+[ "$RC" -eq 0 ] && ok "...but the GM-review box make accept writes lands under Done: make gm-review holds it, not open-features" || no "the GM-review box was refused as hidden work" "(rc=$RC) $OUT"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 # 477 T14: the fixture has no gate launcher, so the close check of a feature whose one open box is the GM's is never answered
 mkdir -p "$FIX/specs/303-gm-box-only"

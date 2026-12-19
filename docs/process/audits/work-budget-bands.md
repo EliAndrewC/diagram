@@ -19,4 +19,4 @@ covers: CALIBRATION_N
 covers: BAR
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/measure/src/measure/work_budget_review.rs, trials/src/measure/{budget_change,work_budget,work_budget_bundle}.rs, cohort/src/speckit_todo/work_budget_view.rs, rustc/src/rustc/times.rs, tree/src/measure/ratchet.rs. Root CLAUDE.md, "Work budgets".
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/measure/src/measure/work_budget_review.rs, trials/src/measure/{budget_change,work_budget,work_budget_bundle}.rs, cohort/src/open_features/work_budget_view.rs, rustc/src/rustc/times.rs, tree/src/measure/ratchet.rs. Root CLAUDE.md, "Work budgets".

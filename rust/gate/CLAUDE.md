@@ -25,7 +25,7 @@ a new crate gets its row below and its own file.
 | [`downloads`](crates/downloads/CLAUDE.md) | `record downloads`, `record access-tags`, the archive's inbox | core |
 | [`checks`](crates/checks/CLAUDE.md) | `l7r-gate check <name>`: the text checks, the spec lint, the documents' and agent files' checks, the process checks | core, tree, downloads, registry, research, claims |
 | [`plan`](crates/plan/CLAUDE.md) | `l7r-gate plan <verb>`: sections and blocks, what a plan owes, a verdict, the review bundle, the plan lint | core, tree |
-| [`cohort`](crates/cohort/CLAUDE.md) | the landing cohort, `push-checks` and `push-gate`, `speckit-todo` | core, tree, plan, reviews, research |
+| [`cohort`](crates/cohort/CLAUDE.md) | the landing cohort, `push-checks` and `push-gate`, `open-features` | core, tree, plan, reviews, research |
 | [`author`](crates/author/CLAUDE.md) | the authoring tools: `l7r-gate claim`, `trial-start`, `trial-review`, `speckit` | core |
 | [`pages`](crates/pages/CLAUDE.md) | the page sessions' tools: `l7r-gate page-session` | core, reviews |
 | [`diffrun`](crates/diffrun/CLAUDE.md) | `l7r-gate diff-run`: the shared differential runner | core |

@@ -146,7 +146,7 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
     put(&root, ".specify/affects.json", "{");
     assert!(run(&root, &["--push"])
         .stderr
-        .contains("speckit-todo --each-state"));
+        .contains("open-features --each-state"));
 }
 
 // 461 T37: at a hand-in the push asks the features the work applied on the base it names touches - a feature a staged batch below

@@ -100,7 +100,7 @@ expect_out "IN PROGRESS"
 }
 
 case_11b() {  # split from case_11 (feature 383 amendment 3, plan D27): its 17 pushes in a row were the suite's long pole
-# feature 330 (FR-002): ONE state rule with `make speckit-todo` - a feature its status line closes is not in progress,
+# feature 330 (FR-002): ONE state rule with `make open-features` - a feature its status line closes is not in progress,
 # though a box is unticked; the same open box under a status that does not close it is still refused
 D=$(topology fr)
 ( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T02 the report\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \

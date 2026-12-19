@@ -52,6 +52,14 @@ fn categories_go_to_buckets_and_gaps_to_tasks() {
         assert_eq!(named_task(text, &p), want, "{text}");
     }
     assert_eq!(named_task("plan-x-T11", &named_pattern("")), "T11");
+    // a Skill row written before the rename (496 T22) and one after it are one column
+    for cat in ["spec-kit step", "feature step"] {
+        let row = json!({"tool": "Skill", "cat": cat})
+            .as_object()
+            .cloned()
+            .unwrap();
+        assert_eq!(bucket(&pre_cat(&row, "done")), "feature step", "{cat}");
+    }
 }
 
 #[test]
@@ -612,13 +620,13 @@ fn the_columns_book_make_runs_compile_and_until() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let out = &r.stdout;
     for want in [
-        "| task | total | model | tests | compile | waiting on a build slot | hook suites | map generation | gate | land | review | docs | spec-kit step | tools | background run |",
+        "| task | total | model | tests | compile | waiting on a build slot | hook suites | map generation | gate | land | review | docs | feature step | tools | background run |",
         // the wait from the 08:06:40 `Stop` (no `inflight`: before the field) booked to the session's own runs in flight (T09): the
         // landing to its `BgEnd` at 08:12, outranking the `rust-test` beside it, the rest to the last line (08:19) held by the agent
         // `a1`, whose own lines with no start line logged are a span of it (451 T382), an agent of no known kind
         "| T05 | 20 | 1 | 2 | 4 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |",
         "a background shell 5 min, an agent 7 min, a monitor alone 0 min, none 0 min (feature 451 T09)",
-        "| task | runs | minutes | tests | compile | waiting on a build slot | hook suites | map generation | gate | land | review | docs | spec-kit step | other | in the background |",
+        "| task | runs | minutes | tests | compile | waiting on a build slot | hook suites | map generation | gate | land | review | docs | feature step | other | in the background |",
         "| T05 | 3 | 14.5 | 4.8 | 4.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5.7 | 0.0 | 0.0 | 0.0 | 0.0 | 8.5 |",
         "| T06 | 7 | 16.5 | 15.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.2 | 0.0 | 0.3 | 0.0 | 0.0 | 0.0 | 13.5 |",
         "| all | 10 | 31.0 | 19.8 | 5.0 | 0.0 | 0.0 | 0.0 | 0.2 | 5.7 | 0.3 | 0.0 | 0.0 | 0.0 | 22.0 |",

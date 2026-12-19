@@ -28,7 +28,7 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
         "task-unstart: no single specs/99999* directory\n"
     );
     let none = cli(&words(&["9001", "T01"]), &root);
-    assert_eq!((none.code, none.stderr.as_str()), (2, "task-unstart: refused - 9001-x T01 has no start mark in any tree: nothing to unstart (make speckit-todo lists what is started)\n"));
+    assert_eq!((none.code, none.stderr.as_str()), (2, "task-unstart: refused - 9001-x T01 has no start mark in any tree: nothing to unstart (make open-features lists what is started)\n"));
     assert_eq!(start(&words(&["9001", "T02"]), &root, &env).code, 0);
     assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
     let common = root.join(".git");

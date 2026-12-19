@@ -421,7 +421,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
 }
 
 // THE STARTED-TASK MARK GOES WITH ITS FEATURE (feature 451 T29, found landing T06, 2026-11-20): a mark names a task being worked, and
-// the push's holding box (`speckit-todo --holding`) holds a push that carries its edits. 449 was set down with T241 parked while the
+// the push's holding box (`open-features --holding`) holds a push that carries its edits. 449 was set down with T241 parked while the
 // mark still named 449 T241, so T06's landing was refused and its ticks reverted. The marks of this feature that this tree wrote - and
 // the main worktree's one-mark file of before, where it names this feature (451 T254, `features::marks::clear`) - are removed after the
 // set-down's row is written; another feature's, another worktree's, or one that cannot be read, stay as they are - a failed clear

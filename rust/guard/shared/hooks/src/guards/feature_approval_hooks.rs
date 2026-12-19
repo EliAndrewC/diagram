@@ -23,7 +23,7 @@ use crate::protocol::{Answer, Event, Guard};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_records::tree::realpath;
-// the status line, the closing words and the task box are `make speckit-todo`'s, one copy (feature 449 T118)
+// the status line, the closing words and the task box are `make open-features`'s, one copy (feature 449 T118)
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within, Said};
 use l7r_base::transcript::norm;
@@ -237,7 +237,7 @@ fn push_repo(cmd: &str, at: usize, base: &str) -> String {
     git(&dest, &["rev-parse", "--show-toplevel"]).out
 }
 
-// A feature's state at a revision: `make speckit-todo`'s reading of its status line and tasks, and what the guard compares; also
+// A feature's state at a revision: `make open-features`'s reading of its status line and tasks, and what the guard compares; also
 // `hm_approval._state_at` for the glyph clock's reopening walk (`l7r-gate reviews`, feature 449 T89, `ask:449-T89-reviews`).
 pub struct AtRev {
     // `closed`, `done - GM review pending` or `open`.
@@ -270,7 +270,7 @@ static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
 
 // What `specs/<dir>` of the tree `top` answers its close check, which the state rule asks of a feature whose only open box is the GM
 // review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
-// its history, so no revision can answer it, and the guard and `make speckit-todo` then agree on the feature's state (477 T10).
+// its history, so no revision can answer it, and the guard and `make open-features` then agree on the feature's state (477 T10).
 // In the gate's process the check it handed in (`features::close_check`); in the guard's, the tree's gate launcher's
 // `close-check --reasons-json`.
 fn close_owed(top: &str, dir: &str) -> Close {
@@ -294,7 +294,7 @@ fn close_owed(top: &str, dir: &str) -> Close {
 // [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher, waited on `limit`.
 // WHY a launcher that never answers leaves the check unasked, not owed (477 T14): read as owed, a feature whose only open box is the
 // GM's read open at a push's base whenever the launcher timed out or rebuilt a stale gate, so a task added to the closed feature
-// passed without the GM's approval, where `make speckit-todo` would have read it closed.
+// passed without the GM's approval, where `make open-features` would have read it closed.
 fn owes_close(
     top: &str,
     dir: &str,
@@ -368,7 +368,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
         .count();
-    // `make speckit-todo`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04), where its close check
+    // `make open-features`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04), where its close check
     // passes (477 T07, T10) or could not be asked (477 T14)
     let last = total > 0 && ticked + 1 == total;
     let done = status_closed || (total > 0 && ticked == total);
@@ -497,7 +497,7 @@ fn why_kind(kind: &str) -> String {
         "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", l7r_records::features::TASK_CAP - 1),
         "reopened" => "closed before, and this push lands it OPEN".to_owned(),
         "reopened-not-found" => "reopened and left open; the approval line it adds quotes words the GM did not write in this session".to_owned(),
-        "hidden-open" => "an unticked task added under a status line that still says closed - speckit-todo would never show it".to_owned(),
+        "hidden-open" => "an unticked task added under a status line that still says closed".to_owned(),
         "hidden-open-not-found" => "a task added under a closed status; the approval line it adds quotes words the GM did not write in this session".to_owned(),
         other => other.to_owned(),
     }
@@ -523,7 +523,7 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
         text +="\nReopening a feature to do its work yourself needs no approval: finish the work and close the feature\nagain (status Done, or every task ticked), THEN push. Only a feature you mean to land OPEN needs the GM's approval below.\n";
     }
     if kinds.contains("hidden-open") {
-        text += "\nAdding a task under a closed status to do it yourself needs no approval: do the work and tick the task,\nTHEN push. Only work you mean\nto land undone needs the GM's approval below - and then its status line should say it is open.\n";
+        text += "\nIf you will do the task now, do it, tick it, then push: no approval is needed. To land it undone, you need the\nGM's approval below, and the status line must say open.\n";
     }
     if input.contains("spec.md") {
         text += "\nThis command itself touches a spec.md, but the guard judged the file as it stands NOW, before the command\nruns: an approval line the command would write is not seen. Write and commit the approval line in its own\ncommand first, then run the git add / commit / sync-with-main.sh step on its own.\n";

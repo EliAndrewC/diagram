@@ -152,7 +152,7 @@ pub fn run_cat(r: &Run, commands: &HashMap<String, String>) -> (String, String) 
         _ => (bucket, None),
     };
     // a landing is a landing whatever its command line ran first (451 T298: `make format && make land` was booked `make format`,
-    // tests; `make task-start && make land` a spec-kit step, measured 2026-11-26)
+    // tests; `make task-start && make land` a feature step, measured 2026-11-26)
     if makes.iter().any(|m| m == "land") {
         return ("landing".to_owned(), "make land".to_owned());
     }

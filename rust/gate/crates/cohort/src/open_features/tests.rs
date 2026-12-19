@@ -1,4 +1,4 @@
-// `l7r-gate speckit-todo` over scratch trees: every flag, the report's groupings, no session clone read, the check's two refusals and
+// `l7r-gate open-features` over scratch trees: every flag, the report's groupings, no session clone read, the check's two refusals and
 // the work budget's view (feature 449 T118); `scratchpad/t83s2/` compares it with the Python it replaced, byte for byte.
 
 use std::path::{Path, PathBuf};
@@ -86,7 +86,7 @@ fn the_report_groups_the_open_by_stage_and_lists_the_closed() {
         .ends_with("open: 2 filed, 1 planned, 1 in progress; closed: 2\n"));
     let log = std::fs::read_to_string(dir.join(".git/tool-usage.jsonl")).unwrap();
     assert!(
-        log.contains("\"tool\": \"speckit-todo\", \"kind\": \"check\", \"outcome\": \"passed\"")
+        log.contains("\"tool\": \"open-features\", \"kind\": \"check\", \"outcome\": \"passed\"")
     );
     let by = run(&dir, &["--root", &dir.to_string_lossy(), "--by-affects"]);
     assert!(by
@@ -98,7 +98,7 @@ fn the_report_groups_the_open_by_stage_and_lists_the_closed() {
     let by = run(&bare, &["--root", &bare.to_string_lossy(), "--by-affects"]);
     assert!(by
         .stdout
-        .contains("  affects NOTHING NAMED (make speckit-todo CHECK=1 says how to set it) (1)\n"));
+        .contains("  affects NOTHING NAMED (make open-features CHECK=1 says how to set it) (1)\n"));
 }
 
 #[test]
@@ -115,7 +115,7 @@ fn a_tag_filter_keeps_the_features_carrying_it_and_refuses_an_unknown_tag() {
     assert_eq!(bad.code, 2);
     assert_eq!(
         bad.stderr,
-        "speckit-todo: AFFECTS names no tag it knows: castles\nTags: hamlet, village, town, tooling, every tier.\n"
+        "open-features: AFFECTS names no tag it knows: castles\nTags: hamlet, village, town, tooling, every tier.\n"
     );
     let none = run(&dir, &["--root", &root, "--affects", " , "]);
     assert!(none.stderr.contains("knows:  , \n"));
@@ -142,11 +142,11 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
     put(&dir, "specs/11-v/spec.md", "# V\n");
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
-    assert!(r.stderr.starts_with("speckit-todo: 3 open feature(s) do not say what they affect:\n  specs/11-v/spec.md  (no **Affects** line)\n  specs/7-x/spec.md  (no spec.md - write one first)\n  specs/8-y/spec.md  (unknown: castles)\nAdd this line"));
+    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/11-v/spec.md  (no **Affects** line)\n  specs/7-x/spec.md  (no spec.md - write one first)\n  specs/8-y/spec.md  (unknown: castles)\nAdd this line"));
     assert!(r
         .stderr
         .contains("Tags: hamlet, village, town, tooling, every tier.\nA new tag"));
-    assert!(r.stderr.contains("speckit-todo: 3 feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n  specs/10-w/  (owed at village): carry its text into specs/380-village/spec.md under '## Carried items' and close it '**Status**: Superseded by 380 (<date>): carried word for word ...'\n"));
+    assert!(r.stderr.contains("open-features: 3 feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n  specs/10-w/  (owed at village): carry its text into specs/380-village/spec.md under '## Carried items' and close it '**Status**: Superseded by 380 (<date>): carried word for word ...'\n"));
     assert!(r.stderr.contains("  specs/3-going/  (owed at town, which has no placeholder yet): make it the town tier's placeholder - add \"town\": \"3-going\" under \"placeholders\" in .specify/affects.json\n"));
     assert!(r
         .stderr
@@ -469,7 +469,7 @@ fn the_landing_asks_the_holding_box_in_process() {
     assert!(held.stdout.contains("<- the active task"), "{held:?}");
     assert_eq!(super::holding_reply(&at, "T2 T9", &dir).stdout, "");
     let usage = std::fs::read_to_string(dir.join(".git/tool-usage.jsonl")).unwrap();
-    assert!(usage.contains("\"speckit-todo\""));
+    assert!(usage.contains("\"open-features\""));
     put(&dir, ".git/active-task", "[1]");
     assert_eq!(super::holding_reply(&at, "", &dir).code, 1);
 }

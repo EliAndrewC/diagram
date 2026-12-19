@@ -127,8 +127,8 @@ Every second of an actor's time is booked to a **category**, and categories are 
   agent"; a gap ending at a `Stop` "writing its reply"; any other tool "other tools (<tool>)". The main session's and the builders'
   are kept apart ("main session: reading code", "builders: reading code"). A tool's own run joins its turn's category.
 - **A Bash run, by its make target**: the guard's table `BUCKETS` (`rust/guard/shared/queue/src/guards/event_log_hooks/buckets.rs`) puts
-  each target in one of seven buckets: `tests`, `gate`, `land`, `review`, `docs`, `spec-kit step` and `other`. Where a command runs
-  several targets, the first in `PRECEDENCE` (`where_time/columns.rs`: land, gate, tests, review, docs, spec-kit step, other) wins.
+  each target in one of seven buckets: `tests`, `gate`, `land`, `review`, `docs`, `feature step` and `other`. Where a command runs
+  several targets, the first in `PRECEDENCE` (`where_time/columns.rs`: land, gate, tests, review, docs, feature step, other) wins.
   A run's own `Phase` lines then split out its compile, hook suites and map generation, and a landing's gate.
 - **A run with no make target, by its program** (`task_time/program.rs`): a wait loop (`sleep`, `until`/`while` with `sleep`) is
   "wait loops (held open, no work)", or "wait loops on page sessions (held open, no work)" where it waits on a page session's run

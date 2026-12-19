@@ -25,7 +25,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   never grows without the GM). Once the GM says yes, the `spec.md` carries
   `**Approved**: the GM, YYYY-MM-DD, "<their words, verbatim>"`; from 377 on, a commit staging a new feature without
   it, or with words the GM did not write in the session, is refused (`feature-approval-hooks.sh`). An overflow feature, a successor of one at its task cap, carries `**Approved**: overflow of <its number> (the GM, 2026-12-18)` instead (the GM, 2026-12-18; 489 T53). Ask `make
-  speckit-todo` what is open: filed, planned, in progress. Each spec names what it touches in an `**Affects**:` line (tags from
+  open-features` what is open: filed, planned, in progress. Each spec names what it touches in an `**Affects**:` line (tags from
   `.specify/affects.json`: the diagram kinds, tooling, research, ...), and its stage - `now`, `village`, `town`, `provincial city`,
   `capital` - is derived as the earliest among its tags (`BY=affects` groups by tag, `AFFECTS=<tag>` lists only that tag's; `CHECK=1`, run at the push, holds it). Everything owed when a tier is scripted is ONE feature, that tier's placeholder
   (`placeholders` in `.specify/affects.json`: 380 village, 381 town, 382 provincial city; GM 2026-10-10): a new item owed at

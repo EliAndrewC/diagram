@@ -24,7 +24,7 @@
 // `landed`, `complete` or `withdrawn` after its owner (the spec: "an old line counts as live unless a later line for the same owner and
 // item says it is done" - old lines put the word in the item or a sixth field, so the whole line is read). A forgotten claim is released
 // by a later line: by name with a reason, or by `sweep`, which writes one release line for each live claim whose feature `make
-// speckit-todo` reads as closed (plan review of 376, which ruled an implicit retirement by the feature's state outside the spec).
+// open-features` reads as closed (plan review of 376, which ruled an implicit retirement by the feature's state outside the spec).
 //
 // The OWNER is the tree's directory name, so a session cannot claim as another; another owner's stale claim is released only by name
 // and with a reason (`--release OWNER --why`), which the line records. A claim is read, checked and appended under `flock` on
@@ -176,8 +176,8 @@ fn strip_start(text: &str) -> &str {
     text.trim_start_matches(l7r_base::py_text::is_space)
 }
 
-// Every feature number `make speckit-todo` reads as closed in the main checkout's specs/ (and this tree's), in process (the guard's
-// `l7r_records::features`, which `l7r-gate speckit-todo --each-state` serves, where the Python asked that command once). The top's vocabulary
+// Every feature number `make open-features` reads as closed in the main checkout's specs/ (and this tree's), in process (the guard's
+// `l7r_records::features`, which `l7r-gate open-features --each-state` serves, where the Python asked that command once). The top's vocabulary
 // read once: a broken one retires nothing, as the command's raise did; a directory that cannot be read is skipped, as its `error:` line
 // was. A top with no gate of its own retires nothing, as the Python's run of its missing `scripts/gates/l7r-gate.sh` did.
 fn settled_features(top: &Path) -> BTreeSet<String> {
@@ -313,7 +313,7 @@ fn append(sheet: &Path, lines: &[String]) -> Result<(), String> {
         .map_err(fail)
 }
 
-// One release line for each live claim whose feature `make speckit-todo` reads as closed - the later line the spec asks for, written
+// One release line for each live claim whose feature `make open-features` reads as closed - the later line the spec asks for, written
 // once, not a rule applied silently on every read.
 //
 // # Errors
@@ -342,7 +342,7 @@ pub fn sweep(top: &Path, sheet: &Path, today: &str) -> Result<String, String> {
         .map(|((o, f), qs)| {
             let qs: Vec<&str> = qs.iter().map(String::as_str).collect();
             format!(
-                "{o} | {f} | Q={} | released by {name}: feature {f} is closed (make speckit-todo) | {today}",
+                "{o} | {f} | Q={} | released by {name}: feature {f} is closed (make open-features) | {today}",
                 qs.join(",")
             )
         })

@@ -402,7 +402,7 @@ fn a_task_hidden_under_a_closed_status_and_the_gm_review_box() {
     let got = run_push(&at, &tr);
     assert!(
         refused(&got, "an unticked task added")
-            && refused(&got, "Adding a task under a closed status")
+            && refused(&got, "If you will do the task now, do it, tick it")
     );
     spec(
         &at,
@@ -587,7 +587,7 @@ fn launcher(at: &str) {
     .unwrap();
 }
 
-// 477 T10: a feature whose only open box is the GM review reads closed only when its close check passes, as `make speckit-todo`
+// 477 T10: a feature whose only open box is the GM review reads closed only when its close check passes, as `make open-features`
 // reads it (477 T07): one that owes it reads open, so a task added to it (385 and 413, owing implementation-check entries) reopens
 // nothing, while one whose check passes is still refused as reopened.
 #[test]

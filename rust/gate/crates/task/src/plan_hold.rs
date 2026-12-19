@@ -6,7 +6,7 @@
 // remembered, not made; `make task-start` is the one place a task becomes active, so the hold is asked there.
 //
 // A feature is HELD when its spec's `**Status**:` paragraph says `ON HOLD` and `until feature NNN`, while NNN is open by `make
-// speckit-todo`'s own rule. A held feature's ENGINE task has no escape; any other starts with `HOLD_OK="<reason>"`. A task is NOT an
+// open-features`'s own rule. A held feature's ENGINE task has no escape; any other starts with `HOLD_OK="<reason>"`. A task is NOT an
 // engine task only when it is sure: it names a path outside the engine and no engine path or module, and is not `research: physical`;
 // anything else - a task not found, a task that names nothing - is unsure, and unsure counts as engine (plan D9).
 

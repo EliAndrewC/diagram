@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T22 (the command `speckit-todo` and the log category \"spec-kit step\" named for the tool the feature retires)": {
+   "sha256": "a5cd6085de0debfeb3700243ce2fe04e733ae65c406442ed4d29af7a2917bee7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "96d395df75a0439944fabacf5884c91b7901d7402f045f443b874d057a047f41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -659,6 +671,60 @@
      "why": "Follows from D7: the words and the suite hold with the state moved or not, and must be right before the links go."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T22 (the command `speckit-todo` and the log category \"spec-kit step\" named for the tool the feature retires)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-1",
+     "summary": "speckit-todo becomes open-features (make, l7r-gate, cohort module open_features); neither old command is kept",
+     "class": "within",
+     "why": "The proposal the GM approved renames speckit in our code; D8 gives these names and says no old name is kept beside the new."
+    },
+    {
+     "id": "T22-2",
+     "summary": "Every live caller, document, message and fixture follows, with the live list docs/records/measurement-ruled-out.jsonl; records of past work stay",
+     "class": "within",
+     "why": "FR-011 and the task line ask for every live name; the records kept are FR-005's. The list in the block is shorter than FR-005's (it leaves out the GM's quoted words, history.md and the captured commands in tests/hooks/fixtures/); it cites FR-005, so it is read as FR-005 whole and as no license to edit those."
+    },
+    {
+     "id": "T22-3",
+     "summary": "The category is written 'feature step'; one constant OLD_FEATURE_STEP keeps the old words so old rows read to the same column, folded where a row is read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It keeps the old name in code, against a plain rename. Rows already written hold the old words and past records are not rewritten, so without it the reports would split one category in two, against the GM's 'keep doing more or less what we are doing'. It is FR-011's exception and no wider: one constant, read only, nothing writes it."
+    },
+    {
+     "id": "T22-4",
+     "summary": "The guard's make-target table (event_log_hooks/buckets.rs) keeps speckit-todo beside open-features",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from T22-3: the row is there to categorize old rows whose category is worked out again from the make target they recorded. Without it those rows lose their category. It keeps no old command alive, since make speckit-todo fails as unknown, so D8's 'no old name is kept' holds for the command."
+    },
+    {
+     "id": "T22-5",
+     "summary": "make tool-yield shows runs recorded under the old tool name as a row of their own",
+     "class": "within",
+     "why": "tool-yield goes on grouping by the name a row recorded; no run is lost or miscounted. The request, FR-011, D8 and the task line promise one column for the log category, not for the tool's usage history."
+    },
+    {
+     "id": "T22-6",
+     "summary": "feature-approval-hooks' refusal message loses the clause naming the command and has a shorter sentence on doing the work",
+     "class": "within",
+     "why": "The old name goes as asked; what is refused and what is asked for are stated unchanged, so no behavior changes. A difference in message wording alone is not a departure."
+    },
+    {
+     "id": "T22-7",
+     "summary": "Comments naming speckit-todo.py or 'spec-kit feature' are left to T23, and messages naming Spec Kit to T29",
+     "class": "within",
+     "why": "A split of the work between tasks, not an omission: D8 gives the code comments to T23, and SC-007 still holds the whole rename to a search at the end."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -782,6 +848,58 @@
      "summary": "Citations in rust/, scripts/, tests/, the Makefile and make task-add's text left to T12; tasks-template.md and constitution-template.md left for T16 to delete",
      "class": "within",
      "why": "D5 gives code to T12 and names the files T16 deletes as outstanding until then; T24 repeats the search over the whole tree, so nothing asked is left out"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "0ba01742cfffb0bdf97c7875d5ea46be20248c463e954eff7c96e4b4a847eb53",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-1",
+     "summary": "speckit-todo becomes open-features (make, l7r-gate, cohort module open_features); neither old command is kept",
+     "class": "within",
+     "why": "The proposal the GM approved renames speckit in our code; D8 gives these names and says no old name is kept beside the new."
+    },
+    {
+     "id": "T22-2",
+     "summary": "Every live caller, document, message and fixture follows, with the live list docs/records/measurement-ruled-out.jsonl; records of past work stay",
+     "class": "within",
+     "why": "FR-011 and the task line ask for every live name; the records kept are FR-005's. The list in the block is shorter than FR-005's (it leaves out the GM's quoted words, history.md and the captured commands in tests/hooks/fixtures/); it cites FR-005, so it is read as FR-005 whole and as no license to edit those."
+    },
+    {
+     "id": "T22-3",
+     "summary": "The category is written 'feature step'; one constant OLD_FEATURE_STEP keeps the old words so old rows read to the same column, folded where a row is read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It keeps the old name in code, against a plain rename. Rows already written hold the old words and past records are not rewritten, so without it the reports would split one category in two, against the GM's 'keep doing more or less what we are doing'. It is FR-011's exception and no wider: one constant, read only, nothing writes it."
+    },
+    {
+     "id": "T22-4",
+     "summary": "The guard's make-target table (event_log_hooks/buckets.rs) keeps speckit-todo beside open-features",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from T22-3: the row is there to categorize old rows whose category is worked out again from the make target they recorded. Without it those rows lose their category. It keeps no old command alive, since make speckit-todo fails as unknown, so D8's 'no old name is kept' holds for the command."
+    },
+    {
+     "id": "T22-5",
+     "summary": "make tool-yield shows runs recorded under the old tool name as a row of their own",
+     "class": "within",
+     "why": "tool-yield goes on grouping by the name a row recorded; no run is lost or miscounted. The request, FR-011, D8 and the task line promise one column for the log category, not for the tool's usage history."
+    },
+    {
+     "id": "T22-6",
+     "summary": "feature-approval-hooks' refusal message loses the clause naming the command and has a shorter sentence on doing the work",
+     "class": "within",
+     "why": "The old name goes as asked; what is refused and what is asked for are stated unchanged, so no behavior changes. A difference in message wording alone is not a departure."
+    },
+    {
+     "id": "T22-7",
+     "summary": "Comments naming speckit-todo.py or 'spec-kit feature' are left to T23, and messages naming Spec Kit to T29",
+     "class": "within",
+     "why": "A split of the work between tasks, not an omission: D8 gives the code comments to T23, and SC-007 still holds the whole rename to a search at the end."
     }
    ],
    "verdict": "CLEAR"

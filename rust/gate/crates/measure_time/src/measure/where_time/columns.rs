@@ -43,6 +43,7 @@ use serde_json::Value;
 use super::super::events::{
     cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Raised, Tally,
 };
+use super::super::feature_report::tables::OLD_FEATURE_STEP;
 use super::super::lean;
 use super::task_at;
 
@@ -59,7 +60,7 @@ pub const RUN_COLUMNS: [&str; 11] = [
     "land",
     "review",
     "docs",
-    "spec-kit step",
+    "feature step",
     "other",
 ];
 // The runs table's column of the background minutes, already in their buckets.
@@ -77,7 +78,7 @@ pub fn cat_bucket(cat: &str) -> &'static str {
         "land" => "land",
         "review" => "review",
         "docs" => "docs",
-        "spec-kit step" => "spec-kit step",
+        "feature step" | OLD_FEATURE_STEP => "feature step",
         _ => "other",
     }
 }
@@ -100,7 +101,7 @@ pub const PRECEDENCE: [&str; 7] = [
     "tests",
     "review",
     "docs",
-    "spec-kit step",
+    "feature step",
     "other",
 ];
 

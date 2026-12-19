@@ -31,12 +31,17 @@ static TOKENS: LazyLock<Regex> =
     LazyLock::new(|| re(r"([\d.]+)([kM]?) in .*?/ ([\d.]+)([kM]?) out"));
 static WALL: LazyLock<Regex> = LazyLock::new(|| re(r"^([\d.]+)\s*s"));
 
-// A tool call's category, an Agent call's as `dispatching: <category>` (`_tool_cat`).
+// The category `feature step` as the event log wrote it until 496 T22: old rows are read by it still.
+pub const OLD_FEATURE_STEP: &str = "spec-kit step";
+
+// A tool call's category, an Agent call's as `dispatching: <category>` (`_tool_cat`), the old name of a renamed one as the new.
 #[must_use]
 pub fn tool_cat(e: &Event) -> String {
     let cat = or_text(get(e, "cat"), "other tool");
     if is(e, "tool", "Agent") {
         format!("dispatching: {cat}")
+    } else if cat == OLD_FEATURE_STEP {
+        "feature step".to_owned()
     } else {
         cat
     }

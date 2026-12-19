@@ -34,7 +34,7 @@ fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its
     );
     let dir = dir.path();
     let wrote = filed("specs/470-c/");
-    let row = "speckit-todo: | specs/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py:3: here, l7r/diagram/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/470-c/spec.md.";
+    let row = "open-features: | specs/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py:3: here, l7r/diagram/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/470-c/spec.md.";
     let files = paths(dir, row);
     assert_eq!(
         files,

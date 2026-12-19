@@ -9,7 +9,7 @@
 // touches that reads closed. Owed: `specs/NNN-*/report.md` (FR-009), every measurement another spec CARRIED to it
 // (`Carried: SC-nnn -> NNN <key>`, FR-014) as a key of its `measurements.json`, a `research record` feature's implementation check
 // (feature 378) and no open arbiter tooling fix (feature 379). A feature already closed when the check landed is not asked
-// (`closed-before-375.txt`, written at that commit from what `make speckit-todo` read closed - never a number range: 372 and 374
+// (`closed-before-375.txt`, written at that commit from what `make open-features` read closed - never a number range: 372 and 374
 // were open, and are asked).
 //
 // WHERE (feature 449 T127): here in `reviews`, which builds on `core` alone, so that `gm_review`'s last-box close calls it in process

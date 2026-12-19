@@ -307,7 +307,7 @@ pub fn category(tool: &str, ti: &Map<String, Value>) -> &'static str {
             &text_of(ti.get("subagent_type")),
             &text_of(ti.get("prompt")),
         ),
-        "Skill" if text_of(ti.get("skill")).starts_with("speckit-") => "spec-kit step",
+        "Skill" if text_of(ti.get("skill")).starts_with("speckit-") => "feature step",
         _ => "other tool",
     }
 }

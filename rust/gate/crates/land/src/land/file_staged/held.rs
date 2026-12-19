@@ -6,7 +6,7 @@
 //
 // The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
 // [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
-// [`l7r_gate_cohort::speckit_todo::affects_problem`] (`speckit-todo --check`'s per-feature test), plus a directory with no spec.md
+// [`l7r_gate_cohort::open_features::affects_problem`] (`open-features --check`'s per-feature test), plus a directory with no spec.md
 // at all, which the Affects check names only where the repository has a vocabulary. Judged of every feature directory the
 // filing's delta (`staging`'s tip to what it would move to) touches, as the review gate judges every directory a delta touches,
 // read from that commit's own files: the clone's untracked drafts never count. A request.md alone, or tasks.md, in a directory
@@ -24,7 +24,7 @@ use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
 use l7r_gate_arbiter::arbiter::spec_owes;
-use l7r_gate_cohort::speckit_todo::affects_problem;
+use l7r_gate_cohort::open_features::affects_problem;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
 
 use super::super::unfinished::git;

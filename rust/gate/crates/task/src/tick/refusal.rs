@@ -116,10 +116,10 @@ impl<'a> Ask<'a> {
 // What the process's environment says of a name.
 pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 
-// The feature directory's state, by `make speckit-todo`'s one rule, in process (the Python ran `speckit-todo --each-state`, which
+// The feature directory's state, by `make open-features`'s one rule, in process (the Python ran `open-features --each-state`, which
 // raised on a nonzero exit).
 pub(crate) fn state(d: &Path) -> Result<String, String> {
-    l7r_records::features::state(d).map_err(|why| format!("speckit-todo: {}: {why}", d.display()))
+    l7r_records::features::state(d).map_err(|why| format!("open-features: {}: {why}", d.display()))
 }
 
 // Why `make tick` may not tick in `d`, or "": its spec waits on a feature still open (`**Waits on**: NNN`, feature 375 D18).

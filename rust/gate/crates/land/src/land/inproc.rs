@@ -1,4 +1,4 @@
-// What the landing asks in process, by the ruling (`ask:449-T83-scope`: "calling the ledger, `speckit-todo` and the claims
+// What the landing asks in process, by the ruling (`ask:449-T83-scope`: "calling the ledger, `open-features` and the claims
 // in-process"): the review ledger's owed rows (T117), the holding box (T118), and the claims' commands, scope split and checks in flight
 // (T82). Behind one seam so the landing's tests hand in the answers a scratch tree cannot give (a claims round, a ledger pass); the
 // real answers are each the function the command runs, so the reply and the usage line are the command's.
@@ -13,7 +13,7 @@ pub(super) trait Inproc {
     fn claims(&self, args: &[String]) -> Reply;
     // `l7r-gate reviews ledger-owed <args>`, run from `root`.
     fn ledger(&self, args: &[String], root: &Path) -> Reply;
-    // `l7r-gate speckit-todo --holding <dir>`, the landing's tasks in `L7R_LAND_TICKS`, run from `root`.
+    // `l7r-gate open-features --holding <dir>`, the landing's tasks in `L7R_LAND_TICKS`, run from `root`.
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply;
     // The claims bundles in flight (`claims_flight.live`).
     fn in_flight(&self, root: &Path) -> Result<Vec<String>, String>;
@@ -47,7 +47,7 @@ impl Inproc for Real {
     }
 
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply {
-        l7r_gate_cohort::speckit_todo::holding_reply(dir, ticks, root)
+        l7r_gate_cohort::open_features::holding_reply(dir, ticks, root)
     }
 
     fn in_flight(&self, root: &Path) -> Result<Vec<String>, String> {

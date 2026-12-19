@@ -148,10 +148,10 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "fragment-move",
         ],
     ),
-    // SPEC-KIT STEP: the feature's own bookkeeping (data-model's row; the old categorizer's `tick` and `claim`; `plan-verdict` is now a
+    // FEATURE STEP: the feature's own bookkeeping (data-model's row; the old categorizer's `tick` and `claim`; `plan-verdict` is now a
     // review's).
     (
-        "spec-kit step",
+        "feature step",
         &[
             "tick",
             "claim",
@@ -162,6 +162,8 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "trial",
             "trial-review",
             "use-feature",
+            "open-features",
+            // its name until 496 T22, kept for past logs
             "speckit-todo",
         ],
     ),

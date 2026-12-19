@@ -8,7 +8,7 @@
 //
 // SEVERAL IN FLIGHT. The wall clock books each second once, and D3 names no rule for several runs, so each second goes to ONE run, by
 // rank, the latest started breaking a tie: a Bash run whose bucket is a named column first, in [`PRECEDENCE`]'s order (land, gate, tests,
-// review, docs, spec-kit step) - the session's own landing is what it waits on before a builder's - then an agent, then a Bash run no
+// review, docs, feature step) - the session's own landing is what it waits on before a builder's - then an agent, then a Bash run no
 // named column claims (`background run`: most are the session's poll-waits on its builders, T08's 709 minutes of them), then a monitor,
 // which watches another run and is named on nearly every `Stop` (the `shzmgedar` monitor). A Bash run's second is split into compile and
 // a landing's gate as a call's is ([`Split`]); an agent's goes to the column a foreground wait on it has (`waiting: <its kind>`, so a

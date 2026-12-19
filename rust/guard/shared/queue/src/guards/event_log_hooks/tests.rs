@@ -52,7 +52,7 @@ fn a_call_has_its_target_and_its_category() {
     );
     assert_eq!(
         category("Bash", &ti(json!({"command": "make tick"}))),
-        "spec-kit step"
+        "feature step"
     );
     assert_eq!(
         category("Bash", &ti(json!({"command": "ls"}))),
@@ -60,7 +60,7 @@ fn a_call_has_its_target_and_its_category() {
     );
     assert_eq!(
         category("Skill", &ti(json!({"skill": "speckit-plan"}))),
-        "spec-kit step"
+        "feature step"
     );
     assert_eq!(category("Skill", &ti(json!({"skill": "x"}))), "other tool");
     assert_eq!(
@@ -89,7 +89,7 @@ fn each_events_line_carries_its_fields() {
     );
     assert_eq!(
         Value::Object(bash).to_string(),
-        r#"{"t":"T","sid":"s","ev":"PreToolUse","tool":"Bash","id":"u","cat":"spec-kit step","by":"a1","make":"tick","task":"T07","ms":12}"#
+        r#"{"t":"T","sid":"s","ev":"PreToolUse","tool":"Bash","id":"u","cat":"feature step","by":"a1","make":"tick","task":"T07","ms":12}"#
     );
     let quick = line(
         &json!({"tool_name": "Bash", "tool_input": {"command": "make quick"}}),
@@ -413,7 +413,10 @@ fn the_category_table_books_a_target_by_its_bucket() {
         ("decide", "review"),
         ("record", "docs"),
         ("render-sync", "docs"),
-        ("tick", "spec-kit step"),
+        ("tick", "feature step"),
+        ("open-features", "feature step"),
+        // its name in the rows of past logs (496 T22)
+        ("speckit-todo", "feature step"),
         ("rust-hamlet", "other"),
         ("frobnicate", "other"),
         ("", "other"),

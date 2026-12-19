@@ -66,7 +66,7 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
                 let lead = b["task"].as_str().unwrap_or_default();
                 format!("task-unstart: refused - {task} is a member of the bundle started under {lead}, whose one mark is {lead}'s (451 T141): make task-unstart F={number} T={lead} unstarts the bundle\n")
             }
-            None => format!("task-unstart: refused - {name} {task} has no start mark in any tree: nothing to unstart (make speckit-todo lists what is started)\n"),
+            None => format!("task-unstart: refused - {name} {task} has no start mark in any tree: nothing to unstart (make open-features lists what is started)\n"),
         }));
     };
     let tree = mark["tree"].as_str().unwrap_or_default();

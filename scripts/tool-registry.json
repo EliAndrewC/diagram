@@ -137,9 +137,9 @@
       "kind": "step",
       "what": "make tick - the plan's finished sections archived to plan-done.md, and the ticked tasks to tasks-done.md (feature 449 T142), at a tick"
     },
-    "speckit-todo": {
+    "open-features": {
       "kind": "check",
-      "what": "rust/gate/crates/cohort/src/speckit_todo.rs (`l7r-gate speckit-todo`) - CHECK=1 refuses a push whose features lack an **Affects**: line; each run recorded passed or refused"
+      "what": "rust/gate/crates/cohort/src/open_features.rs (`l7r-gate open-features`) - CHECK=1 refuses a push whose features lack an **Affects**: line; each run recorded passed or refused"
     },
     "ratchet": {
       "kind": "check",

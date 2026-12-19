@@ -395,7 +395,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
         "docs/records/work-budget/",
         budget,
         "keep",
-        "read by rust/gate/crates/cohort/src/speckit_todo/work_budget_view.rs",
+        "read by rust/gate/crates/cohort/src/open_features/work_budget_view.rs",
     );
     idents_and_rest(root, &docs, &cite, &mut out);
     out

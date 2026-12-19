@@ -24,7 +24,9 @@ fn a_line_is_booked_by_its_make_else_its_frozen_cat() {
         ("land", "land"),
         ("review", "review"),
         ("docs", "docs"),
-        ("spec-kit step", "spec-kit step"),
+        ("feature step", "feature step"),
+        // a row written before the rename (496 T22)
+        ("spec-kit step", "feature step"),
         ("other tool", "other"),
         ("edit", "other"),
     ] {
@@ -228,7 +230,7 @@ fn a_landing_is_booked_land_and_its_gate_split_out() {
     assert_eq!(makes(&["decide", "quick"]), "tests");
     assert_eq!(makes(&["where-time", "plan-delta"]), "review");
     assert_eq!(makes(&["tick", "feature-report"]), "docs");
-    assert_eq!(makes(&["no-such", "task-start"]), "spec-kit step");
+    assert_eq!(makes(&["no-such", "task-start"]), "feature step");
     assert_eq!(makes(&["no-such", "nor-this"]), "other");
     assert_eq!(makes(&["claims-owed", ".DEFAULT_GOAL"]), "gate");
     // the real launch shape: the landing's task (T07) is not the line's (T33), so only its `makes` ties its phases

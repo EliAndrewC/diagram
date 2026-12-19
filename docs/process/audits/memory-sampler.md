@@ -51,7 +51,7 @@ window (21:08:12Z to 21:43:55Z on 2026-11-27, pid 3387947 listing `lane` after 4
 **Where the samples are.** `<git common dir>/l7r-events/samples/mem-samples.jsonl`, a folder of its own under the event logs'
 directory and not a file beside them: every reader of `l7r-events/` takes a `.jsonl` there for a feature's event log (the
 hook's launch lookup scans the most recently written first, `make task-time` and the step-back bundle read each, and
-`make speckit-todo` calls a clone active by the newest file's time), and none descends into a folder.
+`make open-features` calls a clone active by the newest file's time), and none descends into a folder.
 
 **What a row means.** A row of the report is the samples at which that many pool trees were HELD by the registry. A held tree's
 builder may be reading, waiting on a review or gone, so a row is "at most N builders at work"; the `rustc` column and the load

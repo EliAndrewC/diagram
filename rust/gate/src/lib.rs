@@ -8,7 +8,7 @@ pub use l7r_gate_author as author;
 pub use l7r_gate_checks::checks;
 pub use l7r_gate_ci::ci;
 pub use l7r_gate_claims::claims;
-pub use l7r_gate_cohort::{close_check, cohort, make_docs, push, speckit_todo};
+pub use l7r_gate_cohort::{close_check, cohort, make_docs, open_features, push};
 pub use l7r_gate_core::{codeid, difflib, logs, Reply};
 pub use l7r_gate_land::land;
 pub use l7r_gate_measure::{measure, preflight};
@@ -273,7 +273,7 @@ fn dispatch(args: &[String]) -> Reply {
         Some("checks-close") => checks_door::close_cli(&args[1..]),
         Some("reviews") => reviews::cli(&args[1..]),
         Some("gm-review") => reviews::gm_review::cli(&args[1..], claims::impl_check::missing_each),
-        Some("speckit-todo") => speckit_todo::cli(&args[1..], Path::new(".")),
+        Some("open-features") => open_features::cli(&args[1..], Path::new(".")),
         Some("close-check") => close_check::cli(&args[1..], claims::impl_check::missing_each),
         Some("impl-check") => claims::impl_check::cli(&args[1..], &top()),
         Some("claims") => claims::cli(&args[1..]),
@@ -357,7 +357,7 @@ mod tests {
             ["200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)"]
         );
         let at = d.to_string_lossy().into_owned();
-        let r = cli(&["speckit-todo".to_owned(), "--state".to_owned(), at]);
+        let r = cli(&["open-features".to_owned(), "--state".to_owned(), at]);
         assert_eq!(r.stdout, "in progress\n", "{}", r.stderr);
         std::fs::write(d.join("report.md"), "r").unwrap();
         assert!(super::close_owed(&d).unwrap().is_empty());
@@ -543,7 +543,7 @@ mod tests {
             .starts_with("usage: pool index"));
         assert_eq!(cli(&["tick".to_owned()]).code, 2);
         assert_eq!(
-            cli(&["speckit-todo".to_owned(), "--bogus".to_owned()]).code,
+            cli(&["open-features".to_owned(), "--bogus".to_owned()]).code,
             2
         );
     }

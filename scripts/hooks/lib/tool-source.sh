@@ -222,7 +222,7 @@ tools_crate_of() {
   esac
   case $2 in
     check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane) c=lane ;;
-    cohort|close-check|make-docs|push-gate|push-checks|speckit-todo) c=cohort ;;
+    cohort|close-check|make-docs|push-gate|push-checks|open-features) c=cohort ;;
     ci|switches|github-token) c=ci ;;
     measure|preflight|work-budget-bundle|budget-change) c=measure ;;
     arbiter|checks-close) c=arbiter ;;

@@ -21,14 +21,14 @@ const LANDING: &str = "glyph-landing";
 pub const PAIRING: &str = "pairing-state.json";
 // How far back the reopening is looked for (feature 375 amendment 10: no feature directory had more than 57 commits in an hour).
 const REOPEN_WALK: usize = 200;
-// The states `make speckit-todo` reads as closed.
+// The states `make open-features` reads as closed.
 const CLOSED: [&str; 2] = ["closed", "done - GM review pending"];
 
 fn nowhere() -> PathBuf {
     PathBuf::from("/nonexistent")
 }
 
-// The feature whose hour a glyph check keeps, or "" (D54): `.specify/feature.json` names one, it exists, and `make speckit-todo`
+// The feature whose hour a glyph check keeps, or "" (D54): `.specify/feature.json` names one, it exists, and `make open-features`
 // does not read it closed.
 #[must_use]
 pub fn active_feature(root: &Rooted) -> String {

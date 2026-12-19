@@ -15,7 +15,7 @@ covers: push check make-docs
 covers: push check ledger-owed
 covers: push check spec-lint selftest
 covers: push check spec-lint
-covers: push check speckit-todo check
+covers: push check open-features check
 covers: push check conflict selftest
 covers: push check conflict
 covers: push check gate-stamp selftest

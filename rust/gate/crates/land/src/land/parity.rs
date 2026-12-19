@@ -4,9 +4,9 @@
 // delta touches and the one `.specify/feature.json` names (feature 133's rule), where the first pass ([`super::ready`]'s `hold`)
 // asked the landed feature alone.
 //
-// The in-progress rule asks each directory what the push asks it, through the same readers: `speckit-todo --holding` (the landing's
+// The in-progress rule asks each directory what the push asks it, through the same readers: `open-features --holding` (the landing's
 // in-process `holding`, `l7r_records::features::holding_with`, handed the landing's tasks as the push's `L7R_LAND_TICKS` carries them, an
-// error read as held - the push's `|| echo fail-closed`), then `speckit-todo --closed-by-status` (`l7r_records::features::closed_by_status`,
+// error read as held - the push's `|| echo fail-closed`), then `open-features --closed-by-status` (`l7r_records::features::closed_by_status`,
 // an error read as not closed), the pointer read by `json-field` (`l7r_gate_core::logs::json_field`). Only the loop over the
 // directories is this file's copy of the shell's; the landed feature is left to `hold`, which asks it with the landing's ready ruling.
 // A directory other than the landed one held is always the push's refusal: its exception is a delta of that feature's own `specs/`

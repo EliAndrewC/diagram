@@ -23,7 +23,7 @@
 // ([`writers`], 451 T242).
 //
 // What the port asks in process, by the ruling: the review ledger's owed rows (`reviews ledger-owed`, T117), the holding box
-// (`speckit-todo --holding`, T118) and the claims (`claims carry|known|rekey|report`, the scope split and the claims in flight, T82),
+// (`open-features --holding`, T118) and the claims (`claims carry|known|rekey|report`, the scope split and the claims in flight, T82),
 // each through the same function its command runs, so its reply and its usage line are the command's; and the tick's checks,
 // the first pass's of every task (`l7r_gate_task::tick`, feature 449 T131, `ask:449-phase3-remainder`, where this
 // ran `scripts/tick-task.py` by path). The make-targets page's check and write are asked in process too (`l7r_gate_cohort::make_docs`, feature 449 T135). What stays a process, as `land.py` ran it: `make`, `scripts/sync-with-main.sh`, the three `*-gate.sh`, and the gate's
@@ -516,7 +516,7 @@ impl Land {
         }
         if engine_landed {
             // the distance from the goal, at every engine landing (443 FR-007, plan D8)
-            let view = l7r_gate_cohort::speckit_todo::work_budget_view::lines(&self.root)?;
+            let view = l7r_gate_cohort::open_features::work_budget_view::lines(&self.root)?;
             self.say(&view.join("\n"));
         }
         Ok(())

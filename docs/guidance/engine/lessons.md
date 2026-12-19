@@ -1,7 +1,7 @@
 # Method lessons from the diagram work - things not to repeat
 
 **Load this file when:** a fix is not working and you are about to try another one. These are not tasks (open work is
-in a filed feature - `make speckit-todo` lists them): they are records of attempts that failed, claims that turned out to be wrong, and the shapes those
+in a filed feature - `make open-features` lists them): they are records of attempts that failed, claims that turned out to be wrong, and the shapes those
 failures take ("record a fix that FAILED, at the point of change"; "when stuck, the next step is a MEASUREMENT, not
 another speculative edit"). The value is in recognizing the SHAPE of a failure you are currently inside, which an
 index cannot give you, so read the headings through once.

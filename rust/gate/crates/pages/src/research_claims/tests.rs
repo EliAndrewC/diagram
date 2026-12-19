@@ -185,8 +185,8 @@ fn the_sweep_releases_each_live_claim_of_a_closed_feature() {
     );
     let text = std::fs::read_to_string(&s).unwrap();
     assert!(text.ends_with(
-        "me | 378 | Q=0070,0071 | released by me: feature 378 is closed (make speckit-todo) | 2026-11-14\n\
-         other | 376 | Q=0060 | released by me: feature 376 is closed (make speckit-todo) | 2026-11-14\n"
+        "me | 378 | Q=0070,0071 | released by me: feature 378 is closed (make open-features) | 2026-11-14\n\
+         other | 376 | Q=0060 | released by me: feature 376 is closed (make open-features) | 2026-11-14\n"
     ));
     assert_eq!(
         sweep(&top, &s, "d").unwrap(),

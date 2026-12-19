@@ -264,8 +264,8 @@ and the magistracy gate axis, which became "Standing it in plain sight" above ra
 
 **Two findings were referred to the ENGINE rather than fixed here**, because both are `s.kiln`
 defects that this map merely became the first to exhibit, and fixing them under a one-off content
-edit would put a shared glyph change on four other sheets' account. Both are logged in
-the filed features (`make speckit-todo`):
+edit would put a shared glyph change on four other sheets' account. Both are in
+the filed features (`make open-features`):
 
 - the kiln's **smoke wisp is drawn in the glyph's local frame**, so on this sheet it trails NNW into
   a declared NW wind - the siting is right and the ink contradicts it;

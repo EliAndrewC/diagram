@@ -23,7 +23,7 @@
 //
 // WHY A FOLDER OF ITS OWN under `l7r-events/`: every reader of that directory takes a `.jsonl` there for a feature's event log -
 // the hook's launch lookup scans the most recently written first (`event_log_hooks.rs`, `launch_line`), `make task-time` and the
-// step-back bundle read every one, and `make speckit-todo` calls a clone active by the newest file's time - so a file written
+// step-back bundle read every one, and `make open-features` calls a clone active by the newest file's time - so a file written
 // every ten seconds beside them would be scanned by every hook and keep an idle clone "active". None of them descends.
 //
 // THE OTHER CONTAINERS (461 T230, `others.rs`): each sample also holds the host's pressure beside this container's own (`host`,

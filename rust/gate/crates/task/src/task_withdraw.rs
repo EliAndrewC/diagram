@@ -4,7 +4,7 @@
 //
 // WHAT IT WRITES, and commits none of it:
 // - THE BOX TICKED, its line's text kept and ` Withdrawn YYYY-MM-DD: <why>` appended. A ticked box at column 0 is the form every
-//   reader of a closed task already takes - the state rule and `make speckit-todo` count it ticked, the feature report counts it of
+//   reader of a closed task already takes - the state rule and `make open-features` count it ticked, the feature report counts it of
 //   the total, the next tick archives its block to tasks-done.md - so no reader is taught a new mark; the word is a spec's own
 //   closing status (`features::CLOSING`). It gets no `verify: DONE.` line: nothing was verified.
 // - ITS UNFILLED PLAN STUB REMOVED from plan.md, or the rolled-over part holding it (477 T329): the template `make task-add` wrote
