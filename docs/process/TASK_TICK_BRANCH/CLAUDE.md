@@ -1,9 +1,11 @@
 A task is done when its box stands ticked on `develop`, ticked inside the hand-in that carries its work
 
 - `done_on_develop`: a task is done once its box stands ticked on `develop`, where the owed list and task-time read it; one
-  left open (`Leaves open:`) is owed its tick once its rests close.
-- `tick_in_hand_in`: a hand-in ticks each task it completes or builds inside, in its one commit, every tick check asked but
-  the landed check; a box already ticked is passed over, a build half ticks nothing. A refused tick refuses the hand-in.
+  left open (`Leaves open:`) is owed its tick once its rests close, and one open under the ticked task it was built inside is
+  owed it at once, a line of `make owed`.
+- `tick_in_hand_in`: a hand-in ticks each task it completes or builds inside (`ALSO=`, or a `Built here:` line of its CLEAR plan
+  section), in its one commit, every tick check asked but the landed check; a box already ticked is passed over, a build half
+  ticks nothing. A refused tick refuses the hand-in.
 - `tick_filed_to_staging`: `make tick` commits the tick's own writes and files them onto `staging` by ref, a stopped filing
   left for `COMMITTED=1`; refused in a pool tree, on `main`, or where the filing would file nothing.
 - `promotion_ticks_nothing`: the promotion and the direct route onto `main` write no tick.

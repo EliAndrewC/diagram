@@ -133,9 +133,11 @@ kind that changes source stops at the FIRST TIER's checks.
   it (477 T20); a put-back `git checkout -- specs/` over the changed `tasks.md` carries `DISCARD_OK="<reason>"`. WHY: on
   2026-12-03 3 of the first 9 verification tasks ended "already built", each costing the session three commands.
 - A builder that ABSORBS a filed task T<n> (builds its work inside its own task): at review-tier `builder` it writes `Built here:
-  T<n> - <what was built>` in its own plan section and leaves T<n>'s stub unfilled (451 T307); past it, it adds `ALSO=T<n>` to
-  `make builder-done` (468 T161). Either way it names T<n> in FOR THE SESSION, and the session lands both. WHY: without it T<n>'s
-  tick is refused for its stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115).
+  T<n> - <what was built>` on a line of its own in its own plan section, before its plan review, and leaves T<n>'s stub unfilled
+  (451 T307); past it, it adds `ALSO=T<n>` to `make builder-done` (468 T161). Either way its hand-in ticks T<n> in the same commit
+  (494 T79): the session owes nothing for it, so FOR THE SESSION does not name it. WHY: without it T<n>'s tick is refused for its
+  stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115); left to the session, 496 T25 stood
+  open for 5 h 26 min on 2026-12-19.
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
   its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
   call. WHY: lane-371's fix-up r434 split its crates to two forks, waited ~74 minutes and ended with nothing handed in.

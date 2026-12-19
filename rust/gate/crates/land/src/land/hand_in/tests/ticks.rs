@@ -117,3 +117,60 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
     let tasks = std::fs::read_to_string(tree.join(AT)).unwrap();
     assert!(tasks.contains("- [ ] T01 one"), "{tasks}");
 }
+
+// 494 T79: what T01's plan section names as built here, its review CLEAR (`clear`) or none.
+fn section(tree: &std::path::Path, clear: bool) {
+    let plan = "# Plan\n\n### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
+    put(tree, "specs/9001-x/plan.md", plan);
+    let text = l7r_base::plan_text::task_sections(plan)["T01"].clone();
+    let sha = l7r_base::sha256::hex(text.as_bytes());
+    let verdict = if clear { "CLEAR" } else { "BLOCKED" };
+    let review = serde_json::json!({"tasks": {"T01": {"verdict": verdict, "section_sha256": sha}}});
+    let record = "specs/9001-x/plan-review.json";
+    put(tree, record, &review.to_string());
+}
+
+// T01's hand-in with `msg`, its section as [`section`] writes it and its brief of `kind`: whether T02 is ticked by it, and its message.
+fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, String) {
+    let (_dir, root, tree) = super::pool(tag);
+    let tasks = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n- [x] T03 three\n- [ ] T04 four\n";
+    commit(&root, "the tasks", &[(AT, tasks)]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    handed_out(&root, &tree);
+    let brief =
+        serde_json::json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": kind});
+    put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
+    put(&tree, "rust/a.rs", "fn a() {}\n");
+    section(&tree, clear_section);
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let base = l7r_base::builder_pool::hand_in_base(Some("staged"));
+    landed(&super::run(&args, &tree, (msg, "", ""), &base, &clear));
+    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
+    let ticked = l7r_records::features::tasks::archived(&all, "T02");
+    (ticked, git(&root, &["log", "-1", "--format=%B", DONE]))
+}
+
+#[test]
+fn a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_waits() {
+    let msg = "9001 T01: the work";
+    let line = "Built here: T02 - as T01's plan section says";
+    let (ticked, body) = built_here("hand-in-section", true, "fix", msg);
+    assert!(ticked && body.contains(line), "{body}");
+    // T03, ticked already, is named by no line
+    assert_eq!(body.matches("Built here:").count(), 1, "{body}");
+    // one ALSO= names too is named once, in ALSO's words
+    let also = l7r_gate_task::builder_done::also(msg, "T02").unwrap();
+    let (ticked, body) = built_here("hand-in-section-also", true, "fix", &also);
+    assert!(ticked && !body.contains(line), "{body}");
+    assert_eq!(body.matches("Built here:").count(), 1, "{body}");
+    // a section not CLEAR, a task its message leaves open, a build half: none added
+    let left = format!("{msg}\n\nLeaves open: T01 -> T04");
+    for (tag, clear_section, kind, msg) in [
+        ("hand-in-section-unclear", false, "fix", msg),
+        ("hand-in-section-left", true, "fix", left.as_str()),
+        ("hand-in-section-half", true, "build-half", msg),
+    ] {
+        let (ticked, body) = built_here(tag, clear_section, kind, msg);
+        assert!(!ticked && !body.contains("Built here:"), "{tag}: {body}");
+    }
+}

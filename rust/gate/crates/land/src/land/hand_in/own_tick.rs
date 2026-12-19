@@ -2,7 +2,8 @@
 // first pass is clear, and before the one commit, the tree (base plus work) is ticked by the tick `make tick` ticks with
 // (`l7r_gate_task::tick::tick`, in process) for each task the hand-in completes - its own tasks its message completes
 // (`Completes:`/`Leaves open:`, the measurement's account, `completes::ticked`) and each it builds inside it (`Built here:`, which
-// `make builder-done ALSO=` writes, `on_main::inside`) - every check that tick runs at the promotion today run here, the landed
+// `make builder-done ALSO=` writes, and the hand-in itself for a task its CLEAR plan section names, `section_built.rs`;
+// `on_main::inside`) - every check that tick runs at the promotion today run here, the landed
 // check alone left out (`--landing`'s form, as the promotion's tick leaves it: main does not hold the work yet). Its writes - the
 // box, the verify note, the archive move - are staged by the commit's `git add -A` into the hand-in's one commit, so the task's state
 // is written once, by its hand-in, with its work.

@@ -128,7 +128,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - The memory sampler starts with a handout: `make builder-tree` starts the repository's sampler (its log under the git common directory) where none runs, and the hand-started
   shell loop of 2026-11-26 is retired - `make sampler` says whether it runs, `make sampler-report` reads a batch's window (451 T274).
 - A builder that ABSORBS a filed task writes `Built here: T<n> - <what was built>` in its section (451 T307 part 2,
-  `builder/common.md`); the session lands both (`make land T="<own task> T<n>"`), which ticks T<n> `built inside` it.
+  `builder/common.md`), and its hand-in ticks T<n> `built inside` it (494 T79); one left open under its ticked host is a line of
+  `make owed`, naming its `make tick`.
 - A builder FILES what it found, from its own tree (451 T289; `builder/common.md`, with the measurement). Do not write
   "do not file tasks" into a brief. A builder reads its plan sections by `make plan-section` alone (451 T499, T501; the same file).
 <!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->

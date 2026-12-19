@@ -582,10 +582,12 @@ pub(super) fn run_named(
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
     let began = SystemTime::now();
-    let f = match builder_done::found(args, cwd, msg, guard) {
+    let mut f = match builder_done::found(args, cwd, msg, guard) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
+    // 494 T79: what its tasks' CLEAR plan sections name as built here, ticked with them as `ALSO=`'s are
+    section_built::named(&mut f);
     stepped(&f, "found", began, 0);
     // a make task-add still running in the tree: its text set aside for the whole run, named, and put back at its end (468 T36)
     let aside = match l7r_gate_task::task_add::in_flight::left_out(f.tree()) {
@@ -973,6 +975,7 @@ use rerun::rerun;
 mod review_again;
 mod rows;
 pub(super) use rows::MARK;
+mod section_built;
 mod since_base;
 mod spec_lint;
 mod staged;

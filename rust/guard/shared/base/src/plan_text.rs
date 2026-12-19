@@ -140,6 +140,30 @@ pub fn leading_tasks(title: &str) -> Vec<&str> {
     }
 }
 
+// The line of a section that names a task built inside it, at a line's start or as a list item: `Built here: T<n> - <what>`, `<what>`
+// not empty - or in the section template's bold field form, `- **Built here**: T<n> - <what>`. WHY the bold form (483 T27): 483
+// T15's sections wrote it after the template's `- **Approach**:` field, and with it unread T17 found no host and its tick was
+// refused for its stub. Read here by the gate's plan crate and by `make owed` (494 T79), which can build on no gate crate.
+static BUILT_HERE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?m)^(?:- )?(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - (\S[^\n]*)$")
+});
+
+// Each `Built here:` line of `section`: (its offset, the task it names, what was built).
+#[must_use]
+pub fn built_here(section: &str) -> Vec<(usize, String, String)> {
+    BUILT_HERE
+        .captures_iter(section)
+        .map_while(Result::ok)
+        .filter_map(|c| {
+            Some((
+                c.get(0)?.start(),
+                c[1].to_owned(),
+                c[2].trim_end().to_owned(),
+            ))
+        })
+        .collect()
+}
+
 // (key, text, offset) of every block (D60, FR-043): each heading line to the next heading, and the text before the first as `preamble`.
 #[must_use]
 pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
@@ -169,7 +193,8 @@ pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
 #[cfg(test)]
 mod tests {
     use super::{
-        blocks, leading_task, leading_tasks, ordered_sections, section_places, task_sections,
+        blocks, built_here, leading_task, leading_tasks, ordered_sections, section_places,
+        task_sections,
     };
 
     #[test]
@@ -189,6 +214,16 @@ mod tests {
         let keys: Vec<&str> = b.iter().map(|x| x.0.as_str()).collect();
         assert!(keys.contains(&"## T03") && keys.contains(&"## T03#2"));
         assert_eq!(blocks("no heads")[0].1, "no heads");
+    }
+
+    #[test]
+    fn a_built_here_line_names_its_task_in_each_of_its_forms() {
+        let section = "Built here: T5 - a\n- Built here: T6a - b \n- **Built here**: T7 - c\nso Built here: T8 - d\nBuilt here: T9 -\n";
+        let got = built_here(section);
+        assert_eq!(got[0], (0, "T5".to_owned(), "a".to_owned()));
+        assert_eq!(got[1].2, "b");
+        let ids: Vec<&str> = got.iter().map(|(_, t, _)| t.as_str()).collect();
+        assert_eq!(ids, ["T5", "T6a", "T7"]);
     }
 
     // A task's section as the places it stands (451 T80): one place where its headings stand together, one a run where they stand

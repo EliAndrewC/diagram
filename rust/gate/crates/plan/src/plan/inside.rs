@@ -16,26 +16,8 @@ use super::sections::{re, task_sections};
 use super::status::{section_clear, section_current, RECORD};
 use super::template::without_stub;
 
-// The line, at a line's start or as a list item: `Built here: T<n> - <what>`, `<what>` not empty - or in the section template's
-// bold field form, `- **Built here**: T<n> - <what>`. WHY the bold form (483 T27): 483 T15's sections wrote it after the
-// template's `- **Approach**:` field, and with it unread T17 found no host and its tick was refused for its stub.
-static LINE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?m)^(?:- )?(?:Built here|\*\*Built here\*\*): (T[0-9]+[a-z]?) - (\S[^\n]*)$")
-});
-
-// Each `Built here:` line of `section`: (its offset, the task it names, what was built).
-pub(super) fn named(section: &str) -> Vec<(usize, String, String)> {
-    LINE.captures_iter(section)
-        .map_while(Result::ok)
-        .filter_map(|c| {
-            Some((
-                c.get(0)?.start(),
-                c[1].to_owned(),
-                c[2].trim_end().to_owned(),
-            ))
-        })
-        .collect()
-}
+// Each `Built here:` line of a section ([`l7r_base::plan_text::built_here`], the form's one reading).
+pub(super) use l7r_base::plan_text::built_here as named;
 
 // Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span
 // to its line's end, the task it names, the words from it to there). WHY (477 T466): 477 T424's section named T437 mid-line ("... no
@@ -120,6 +102,20 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
         clear: false,
         archived: false,
     }))
+}
+
+// The tasks `host`'s section in `dir`'s open plan names as built inside it, in its order, where that section carries a current CLEAR
+// verdict; none where it does not, or no such section stands. Its hand-in ticks them with it (494 T79, the land crate's
+// `hand_in/section_built.rs`), as it does those `make builder-done ALSO=` names.
+#[must_use]
+pub fn builds(dir: &Path, host: &str) -> Vec<String> {
+    let by_host = |h: &str, section: &str| (h == host).then(|| section.to_owned());
+    let found = hosted(dir, by_host).filter(|h| h.clear && !h.archived);
+    let Some(Host { what: section, .. }) = found else {
+        return Vec::new();
+    };
+    let tasks = named(&section).into_iter().map(|(_, t, _)| t);
+    tasks.filter(|t| t != host).collect()
 }
 
 // The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict.

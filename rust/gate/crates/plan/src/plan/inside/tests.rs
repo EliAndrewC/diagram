@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::{box_suffix, built_inside, built_inside_box, named, Host};
+use super::{box_suffix, builds, built_inside, built_inside_box, named, Host};
 use crate::checks::scratch;
 use crate::plan::sections::{digest, task_sections};
 use crate::plan::template::{stubs, without_stub};
@@ -90,6 +90,22 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     )
     .unwrap();
     assert!(built_inside(d, "T12").unwrap().clear);
+}
+
+// 494 T79: a host's own `Built here:` tasks, read for its hand-in's tick: none before its review is CLEAR, nor once it is archived.
+#[test]
+fn a_host_builds_what_its_clear_open_section_names() {
+    let dir = scratch("builds");
+    let d = dir.path();
+    let plan = format!("{HOST}Built here: T10 - itself\n");
+    std::fs::write(d.join("plan.md"), &plan).unwrap();
+    assert!(builds(d, "T10").is_empty());
+    let review = review_of(&plan, "T10").to_string();
+    std::fs::write(d.join("plan-review.json"), review).unwrap();
+    assert_eq!(builds(d, "T10"), ["T11", "T12"]);
+    assert!(builds(d, "T11").is_empty());
+    std::fs::rename(d.join("plan.md"), d.join("plan-done.md")).unwrap();
+    assert!(builds(d, "T10").is_empty());
 }
 
 #[test]

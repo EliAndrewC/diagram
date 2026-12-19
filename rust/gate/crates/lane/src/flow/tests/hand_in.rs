@@ -384,3 +384,45 @@ fn a_hand_in_that_ended_logs_its_task_s_usage_line_and_a_refused_one_none() {
     assert_eq!(line["percent"], "unknown");
     assert_eq!(line["turns"], "unknown");
 }
+
+// 494 T79 (the 496 T31 shape, 0f8776f15a, 2026-12-19): the task's plan section, CLEAR at review-tier `builder`, says another filed task
+// was built inside it (`Built here: T02 - ...`), and MSG says nothing of it. The one commit ticks both, T02's box saying where it was
+// built and its stub gone, with no session step. Red before T79: T02 stood open after the promotion, until a session's `make tick`.
+#[test]
+fn a_hand_in_ticks_the_task_its_clear_plan_section_names_as_built_here() {
+    let w = World::new("flow-hand-in-built-here");
+    let by = l7r_lane::tiers::By {
+        why: "the flow test asks the plan review",
+        who: "t",
+        utc: "2026-12-19T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::REVIEW_TIER, "builder", by).unwrap();
+    let stub = l7r_gate_plan::plan::template::stubs("T02")[1].clone();
+    let plan = format!("# Plan - feature 900, the flow test's feature\n\n## T01 the flow's first task\n\nBuilt here: T02 - the same work, which it absorbed\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\n{stub}");
+    put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
+    let mut blocks = serde_json::Map::new();
+    for (key, text, _) in l7r_base::plan_text::blocks(&plan) {
+        let sha = l7r_base::sha256::hex(text.as_bytes());
+        let entry = serde_json::json!({"verdict": "CLEAR", "sha256": sha, "text": text});
+        blocks.insert(key, entry);
+    }
+    let section = l7r_base::plan_text::task_sections(&plan)["T01"].clone();
+    let sha = l7r_base::sha256::hex(section.as_bytes());
+    let review = serde_json::json!({"feature": "900-flow", "blocks": blocks,
+        "tasks": {"T01": {"verdict": "CLEAR", "section_sha256": sha, "section_text": section}}});
+    let record = format!("{SPEC}/plan-review.json");
+    put(&w.tree, &record, &format!("{review}\n"));
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
+    assert!(w.ticked_at(&tip, "T02"), "{}", w.tasks_at(&tip));
+    assert!(w.tasks_at(&tip).contains(" built inside T01"));
+    let body = git(&w.root, &["log", "-1", "--format=%B", &tip]);
+    assert!(
+        body.contains("Built here: T02 - as T01's plan section says\n"),
+        "{body}"
+    );
+    assert!(w.promote());
+    assert!(w.ticked_at(&w.tip(DEVELOP), "T02"));
+}

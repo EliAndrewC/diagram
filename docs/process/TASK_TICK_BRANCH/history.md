@@ -119,3 +119,16 @@
   - `measurements/results/2026-12-15T20-14-34Z/` - of the last 50 task hand-ins on `develop` (since 2026-12-15T00:33-05:00),
     46 ticked their own task, 4 left it open by their `Leaves open:` line, 0 completed it without its tick; 0 `make tick`, 0
     promotion and 0 `main` tick commits in the span.
+
+## A task built inside another: ticked by the session, or by the hand-in that carries it (2026-12-19, 494 T79)
+
+- **Weighed**: the hand-in reading `Built here:` lines from its message alone, the session ticking a task only the plan section
+  names, against the hand-in reading the CLEAR section too (494 T79's line, from the GM's words there).
+- **Rejected**: the session's step: 496 T25, built inside T31 (0f8776f15a, 2026-12-19 07:38Z), stood open until a session ticked it
+  at 13:04Z, and 490 T99, built inside T93 (51c4afc42a, 11:50Z), was left too.
+- **Rejected**: the builder told to add `ALSO=` as well: the section already says it and the review has ruled on it, so a second
+  telling could only be forgotten or disagree.
+- **Taken**: the hand-in adds each task its CLEAR section names to its message, its done refs and its ticks, as `ALSO=` does, and
+  `make owed` names one left open under its ticked host, for the reasons why.md's `tick_in_hand_in` and `done_on_develop` give.
+- **Reopens**: a task left open on `develop` under the ticked host whose section names it, for any of the last 50 task hand-ins on
+  `develop` (1 of the last 50, the window a GUESS).

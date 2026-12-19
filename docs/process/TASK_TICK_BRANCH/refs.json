@@ -42,6 +42,10 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
+      "file": "rust/gate/crates/land/src/land/hand_in/section_built.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
       "file": "rust/gate/crates/land/src/land/ticked.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing"
     },
@@ -104,6 +108,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/owed/built_inside.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     }
   ],
   "named_by": [
@@ -112,6 +120,7 @@
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -134,6 +143,7 @@
     "rust/gate/crates/land/src/land/hand_in/direct.rs",
     "rust/gate/crates/land/src/land/hand_in/own_tick.rs",
     "rust/gate/crates/land/src/land/hand_in/own_tick/tests.rs",
+    "rust/gate/crates/land/src/land/hand_in/section_built.rs",
     "rust/gate/crates/land/src/land/tests.rs",
     "rust/gate/crates/land/src/land/tests/mixed.rs",
     "rust/gate/crates/land/src/land/tests/snapshot_box.rs",
@@ -179,6 +189,8 @@
     "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
     "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
     "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs",
+    "rust/guard/src/guards/escalation_hooks/owed/built_inside.rs",
+    "rust/guard/src/guards/escalation_hooks/owed/built_inside/tests.rs",
     "specs/477-lane-builder-followups/arbiter.jsonl",
     "specs/477-lane-builder-followups/archive/plan-done/358-T480-T481.md",
     "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
@@ -237,6 +249,9 @@
     "specs/491-fast-tests/archive/plan-done/007-T11-T11.md",
     "specs/491-fast-tests/plan-review.json",
     "specs/491-fast-tests/plan.md",
+    "specs/494-lane-builder-followups-5/archive/plan-done/020-T79-T79.md",
+    "specs/494-lane-builder-followups-5/archive/tasks-done/016-T79-T79.md",
+    "specs/494-lane-builder-followups-5/plan-review.json",
     "specs/494-lane-builder-followups-5/tasks.md",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
     "specs/495-task-procedures-by-kind-3/tasks.md"
@@ -319,6 +334,18 @@
       "name": "486 T14"
     },
     {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "490 T99"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "494 T79"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "496 T25"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/land/src/land/carry/tests/union.rs"
     },
@@ -349,6 +376,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/land/src/land/hand_in/own_tick.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/land/src/land/hand_in/section_built.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -640,6 +671,14 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/guard/src/guards/escalation_hooks/owed/built_inside.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "461 T200"
     },
     {
@@ -901,6 +940,10 @@
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
@@ -974,6 +1017,10 @@
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/own_tick/tests.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/section_built.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
@@ -1153,6 +1200,14 @@
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
+      "file": "rust/guard/src/guards/escalation_hooks/owed/built_inside.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/owed/built_inside/tests.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
       "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
@@ -1197,7 +1252,11 @@
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
-      "file": "specs/494-lane-builder-followups-5/tasks.md",
+      "file": "specs/494-lane-builder-followups-5/archive/plan-done/020-T79-T79.md",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "specs/494-lane-builder-followups-5/archive/tasks-done/016-T79-T79.md",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {

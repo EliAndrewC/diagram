@@ -85,6 +85,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `promise/defer.rs` (461 T229) a final message deferring an open task of 461 or 464 (`should be fixed soon`, `until T<n> lands`, `is still open`, `left to the queue`) held until it is `[blocking]`, briefed or a `DEFER_OK` line says why not; |
 |  | `promise/estimate.rs` (470 T123) a final message giving the GM an hour range for the work left (`6 to 12 hours from done`) held unless two or more remaining pieces are listed under it or under a lead-in naming what remains, `ESTIMATE_OK` the escape; |
 |  | `owed.rs` the owed list and the rulings in the clone's git directory, their commands (a FILE ruling tags its named task `[bugfix]`, 461 T224), the open items' one line at every prompt (`note`) and `--escalation promise-scan`, the replay over a day's final messages; |
+|  | `owed/built_inside.rs` (494 T79): `make owed`'s lines for each task open on `develop` under the ticked host whose plan section says `Built here:` of it, with its `make tick`; one `staging` holds ticked passed over |  |
 |  | `review_round_hooks` (T045) - a later spec-fidelity round reads the diff, routed to its twin; |
 |  | `make_only_hooks` (T028) - every operation goes through make; |
 |  | `guard_file_hooks` (T029) - an edit of a guard file is deliberate; |

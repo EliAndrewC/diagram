@@ -3,22 +3,28 @@ from its work can disagree with it: a revert of the work leaves the box ticked, 
 archived tick. So the box ticks inside the hand-in that carries the work, and goes wherever that commit goes.
 
 - **`done_on_develop`: done when the work reaches `develop`, not `main`.** The GM's interim ruling of 2026-12-08 (`history.md`
-  names it) reasons that work branches off `develop`, so a task whose work stands there is done. The line stops short of `staging` because `staging` holds work the correctness tier has
-  not passed (`waits_read_develop`). The queue's owed list reads it so: a task whose hand-in `develop` holds with its box still
-  open is owed its tick, one on `staging` alone its promotion. A task its hand-in leaves open (`Leaves open: T -> rest`) is
-  not done by that hand-in: it waits on its rest as a `waits=` would, and is owed its tick once every rest is closed (ticked or
-  withdrawn), as one its message completed is. The task-time measure counts a task landed at its earliest tick
-  on `develop`'s first parent or on `main`'s, not at the later `make land` end line, which no longer ticks.
+  names it) reasons that work branches off `develop`, so a task whose work stands there is done. The line stops short of
+  `staging` because `staging` holds work the correctness tier has not passed (`waits_read_develop`). The queue's owed list
+  reads it so: a task whose hand-in `develop` holds with its box still open is owed its tick, one on `staging` alone its
+  promotion. A task its hand-in leaves open (`Leaves open: T -> rest`) is not done by that hand-in: it waits on its rest as a
+  `waits=` would, and is owed its tick once every rest is closed (ticked or withdrawn), as one its message completed is. A
+  task still open on `develop` under the ticked task it was built inside is owed its tick too, and `make owed` names it with
+  its command, unless `staging` holds it ticked: then the tick is filed and waits only on the promotion. The task-time measure
+  counts a task landed at its earliest tick on `develop`'s first parent or on `main`'s, not at the later `make land` end line,
+  which no longer ticks.
 - **`tick_in_hand_in`: the work and its tick are one commit.** The tick is `make tick`'s own, run in the tree after the apply
   verifies and the first pass is clear, so every check a tick asks (the plan review, the closing check, an open round-arbiter
   fix, the completes lines) is asked at the hand-in; the landed check alone is left out, since `main` does not hold the work
-  yet. A refused tick refuses the hand-in, the tree put back as a refused apply leaves it, so `staging` never holds work without
-  its tick: answer the refusal the hand-in prints and run `make builder-done` again. A box already ticked is passed over, not
-  refused: a lost swap's carry and a resume apply a commit that already holds its tick, and a filing may have ticked it. A
-  build half ticks nothing, since its commit stays off `staging` and its closing half's hand-in carries the tick. Where the
-  ticks close their feature, its report is written into the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins
-  ticking one `tasks.md` meet at the carry's rules as two edits of one file do, the pointer line a feature's first tick writes
-  laid on each side so they differ in their boxes alone.
+  yet. A refused tick refuses the hand-in, the tree put back as a refused apply leaves it, so `staging` never holds work
+  without its tick: answer the refusal the hand-in prints and run `make builder-done` again. A task built inside another is
+  read from the plan section as well as from `ALSO=`, since under a builder's own plan review the section is where the builder
+  says it and the reviewer rules on it: read from the message alone, such a task stayed open until a session noticed. A
+  section with no CLEAR verdict adds none, since nobody has ruled on its line, and a task the message leaves open adds none,
+  since its own tick waits. A box already ticked is passed over, not refused: a lost swap's carry and a resume apply a commit
+  that already holds its tick, and a filing may have ticked it. A build half ticks nothing, since its commit stays off
+  `staging` and its closing half's hand-in carries the tick. Where the ticks close their feature, its report is written into
+  the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits
+  of one file do, the pointer line a feature's first tick writes laid on each side so they differ in their boxes alone.
 - **`tick_filed_to_staging`: a tick with no hand-in takes the hand-ins' route.** A session's own task or a research box has no
   hand-in to ride, so the tick's writes are one commit filed by the filing's own by-ref door, which merges as every filing does.
   Only the tick's own writes (`tasks.md`, `plan.md`, their parts, the archive) go in the commit; any other tracked change in the

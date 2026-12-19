@@ -132,3 +132,9 @@ His words, whole (T45's line of tasks.md shortens the first):
 > I think that the tree syncing is no longer necessary, isn't it? Because doesn't that date back to when we were doing clones, where like every session got its own clone based on what was the session name? So, can't we just completely get rid of the sync that happens on user prompts now, right? And then for that four seconds of setup and about a dozen small lookups, can you break that down for me? And then also just tell me what things outside the sync actually exist, even if they are not currently being logged such that you can't break them down exactly by time.
 
 (the GM, 2026-12-19, at about 15:15Z. Copied from the session's transcript)
+
+## 2026-12-19: a task built inside another is ticked with no session step (494 T79)
+
+> [...] our tooling should kind of already know and be built around the idea that develop is what matters for things getting ticked [...]
+
+(the GM, 2026-12-19. Copied from T79's line of tasks.md, which quotes this much of it; the rest is not recorded there)

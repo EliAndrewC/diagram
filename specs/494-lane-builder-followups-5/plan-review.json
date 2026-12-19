@@ -949,6 +949,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T79 (496 T25 and 490 T99, built inside other tasks on 2026-12-19, stood open until a session ticked them)": {
+   "sha256": "1b3a070b0d5cdc7870b9855a426d5dd535d83fa832db6b0bb58a75ed2f6cfa07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "85f4eea5910591ca1d791224b847465240b46afc368ccbec2a0c04580aeb645c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2626,6 +2638,85 @@
      "summary": "No flow test; the red-first cases are the crate's tests",
      "class": "within",
      "why": "The task line asks for red-first on the shape, and the plan's cases cover it: develop moved with main still conflicting, and no refusal recorded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T79 (496 T25 and 490 T99, built inside other tasks on 2026-12-19, stood open until a session ticked them)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-1",
+     "summary": "The hand-in reads the CLEAR plan section of each task it completes and ticks the open tasks its Built here: lines name, in the one commit, by the route ALSO= already uses",
+     "class": "within",
+     "why": "This is the task's part (1) and what the GM's words ask: the tooling already knows what was built, so no session step is needed to tick it."
+    },
+    {
+     "id": "T79-2a",
+     "summary": "A section with no current CLEAR verdict adds no tick; a task already ticked adds none",
+     "class": "within",
+     "why": "The task names the CLEAR plan section as the source, and an already ticked task has nothing left to tick."
+    },
+    {
+     "id": "T79-2b",
+     "summary": "A hand-in that leaves the host task open, or a build half, adds no tick for the tasks named inside",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A deferral, not a loss: the host is not finished, and the hand-in that completes it reads the same section and ticks then. Ticking earlier could mark unbuilt work done, which defeats the purpose of a tick that tells the truth. No session step is added."
+    },
+    {
+     "id": "T79-2c",
+     "summary": "A batch's fix-up adds no tick from the section",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule ticks with the hand-in that carries the task's work. A fix-up repairs work whose own hand-in has already read the section and added the tick, so nothing is left for it to add. Should one be missed, the owed line of (4) names it."
+    },
+    {
+     "id": "T79-2d",
+     "summary": "An integrate repair adds no tick from the section",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the fix-up: it re-lays a commit already handed in, whose message already holds the Built here: line this change writes. The tick travels with that commit, and the owed line of (4) names one that is missed."
+    },
+    {
+     "id": "T79-3",
+     "summary": "The line written in the message says 'as T<host>'s plan section says' and does not copy the section's words",
+     "class": "within",
+     "why": "Wording of a generated line, chosen so completes.rs does not misread it; the tick is unaffected."
+    },
+    {
+     "id": "T79-4",
+     "summary": "make owed reads develop for a task open under a ticked host whose section names it, prints its make tick, and passes over one staging already holds ticked",
+     "class": "within",
+     "why": "The task's part (3), and it reads develop as the GM's words say. It only prints: it refuses and blocks nothing. One ticked on staging needs no act, only its promotion."
+    },
+    {
+     "id": "T79-5",
+     "summary": "One reading of the Built here: form, moved to l7r_base::plan_text so the guard can use it",
+     "class": "within",
+     "why": "Placement of shared code serving parts (1) and (3); no behavior beyond them."
+    },
+    {
+     "id": "T79-6",
+     "summary": "common.md, the report form, builder-brief.md and part-3.md drop the session's step; TASK_TICK_BRANCH says what is read and why",
+     "class": "within",
+     "why": "The task's part (2). The further files state the same step and would contradict the new behavior if left."
+    },
+    {
+     "id": "T79-7",
+     "summary": "The builder is not asked to give ALSO= as well",
+     "class": "within",
+     "why": "The section is the single source, which is the GM's point that the tooling should already know."
+    },
+    {
+     "id": "T79-8",
+     "summary": "The 3 tasks already open on develop are left for the session to tick through the owed line",
+     "class": "within",
+     "why": "They were handed in before this change, so no hand-in remains to tick them. The plan names all three and the route, and make tick is refused in the builder's tree."
     }
    ]
   }

@@ -414,6 +414,7 @@
     "specs/490-task-procedures-by-kind-2/spec/01-user-scenarios.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
+    "specs/494-lane-builder-followups-5/archive/plan-done/020-T79-T79.md",
     "specs/495-task-procedures-by-kind-3/archive/plan-done/001-T16-T28.md",
     "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
     "specs/496-retire-spec-kit/inventory/f-spec-kit-files.md",
@@ -1574,6 +1575,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "specs/494-lane-builder-followups-5/archive/plan-done/020-T79-T79.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {

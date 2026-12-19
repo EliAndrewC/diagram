@@ -19,6 +19,14 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/land/src/land/hand_in/section_built.rs cites it: what a hand-in's CLEAR plan section names as built here is ticked with it"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/guards/escalation_hooks/owed/built_inside.rs cites it: make owed names a task left open under its ticked host"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/land/src/land/file_staged/tick.rs cites it: make tick files its commit onto staging, refused in a pool tree"
     },
     {
@@ -45,6 +53,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the escalation Stop hook's own holds and the owed list's; the card is cited for make owed's lines of tasks left open, asserted by owed/built_inside/tests.rs"},
     {"tests": "rust/gate/crates/land/src/land/carry/tests/union.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/carry/union/tests.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land/src/land/cheap/tests/hand_in.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},

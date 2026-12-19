@@ -519,7 +519,9 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
 }
 
 fn open_list(clone: &Path) -> Reply {
-    let open = open_items(clone);
+    let mut open = open_items(clone);
+    // GUARD_EDIT_OK: feature 494 T79 - and each task left open under the ticked host it was built inside
+    open.extend(built_inside::lines(clone));
     if open.is_empty() {
         return ok("nothing is owed".to_owned());
     }
@@ -742,6 +744,8 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
     })
 }
 
+// GUARD_EDIT_OK: feature 494 T79 - make owed names a task left open under its ticked host; no refusal changed
+mod built_inside;
 // GUARD_EDIT_OK: feature 494 T51 - a filing put off is refused, its own module
 mod filing;
 #[cfg(test)]
