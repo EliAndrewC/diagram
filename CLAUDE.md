@@ -111,6 +111,8 @@ section (463 step 11 rewords them).
   alone; a builder hands in with `make builder-done`.
 - The three branches: a hand-in lands on `staging`; PROMOTION moves it to `develop` once the correctness tier's checks pass;
   VALIDATION (the lane, its gate and review) lands `develop` on main; nobody commits to either by hand.
+  A fault first found at validation is no reason for an earlier check: one moves to a builder, the filing or promotion only
+  where what slips through keeps breaking `develop` for others (the GM, 2026-12-19; RN-213).
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against `/host-l7r-repo`.
   `git -C <path>` for every git call, one tree per command, no bare `cd`.
 - Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one.

@@ -24,6 +24,10 @@ The GM's rulings behind the default, his words (`specs/461-landing-lane/request.
 Weighed and not taken (the session's): the whole `make rust-test` and `make hooks-test` at this tier - every suite and every crate
 built on a changed one run at the develop-to-main promotion instead (`full`, 461 FR-008; `docs/process/audits/land-tier-checks.md`).
 
+**What earns a check a place here or earlier (the GM, 2026-12-19; `specs/494-lane-builder-followups-5/request.md`, RN-213):** faults
+that keep reaching `develop` and breaking it for others. That validation is slow, or is the first to find a fault, is not a reason:
+it is the stage for lint, coverage and other small faults, and a check added to every builder or promotion must not slow them for it.
+
 ## A lint red is reported, never ejected (464 T153)
 
 Since 464 T153 a red of `lint-changed` holds nothing: the tier names it under `reported` on its `run` and `moved` lines and keeps
