@@ -2,6 +2,63 @@
 
 Part 1 of [research-doctrine.md](../research-doctrine.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T37).
 
+## The historical grounding bookends
+
+A feature that changes what a generator asserts about the world - the settlement and compound engines above all, and any
+later generator that draws or states how a place was farmed, built or lived in - has historical-grounding work at both
+ends: an analysis BEFORE it is built, and a check of the ARTIFACT after. This does not bend, because the failure it
+stops is silent: a historically impossible map looks fine, passes every check, and is caught only if a human happens to
+ask about it. No check holds it; the plan template asks it.
+
+**Before any design**, the feature's `research.md` states, for each element the feature adds or changes:
+
+1. **What the historical reality was**, China first with Japan corroborating, in enough detail to be checked: not
+   "terraces existed" but what determined their placement, their extent and their season.
+2. **Whether the proposed design matches it**, said outright. A design that does not match is changed or dropped at this
+   point, not built and revisited.
+3. **What determines the element in reality** - topography, season, tenure, economy. A generator usually gets the
+   EXISTENCE of a thing right and its GOVERNING VARIABLE wrong.
+
+A feature that cannot state its grounding is not ready to build.
+
+**An existing finding that answers the question is a valid research pass**, and is cited. **A grounding claim already
+written into a rule or a governing document is not**: it is an input to the research, never a substitute for it. Such a
+claim once said dike-ponds replaced rice across whole districts, and a feature was specified to delete the overlay on its
+word; the research found a scatter of dike-ponds among rice was the normal state (feature 010).
+
+**Before "done"**, the feature examines the RENDERED picture - not the code and not the intent - and confirms that each
+element still matches those findings. This is a step of its own: passing the checks proves that a map agrees with itself,
+never that it is historically true. The case behind it: an overlay once colored about a third of the paddy plots yellow for
+rape in flower. It passed every check and its comment cited the real rotation, and it was wrong, since rice and rape are
+the two halves of one rotation in the SAME plot and never stand together. Only looking at the picture and asking what
+season it showed could find that.
+
+## Calibrated liberty: one reading chosen within a range (GM 2026-07-19)
+
+Honesty about thin evidence is not paralysis. A favorable reading MAY be chosen on purpose where all three of these hold
+together:
+
+1. the research shows the thing is **plausibly true**;
+2. the **degree** to which it was true is genuinely unclear, or varies by region; and
+3. a particular reading within that range **serves the project** (legibility, visual variation, playability).
+
+What it costs is disclosure: the choice, its plausible range, and the reason it was picked, said to be no historical one, are
+written in the feature's `research.md` and beside the rule in the code. It never invents a range the research does not
+support, and never calls a clear finding unclear: no convenience makes rice and rape stand in one field at once. Where
+the record shows distinct FORMS the knob takes precedence (the ladder below); this is for one element whose degree lies
+along a continuum and needs one figure to draw.
+
+## What the record is for, in the GM's words (2026-08-26)
+
+> one of my goals is to be able to create HTML versions of these maps. After all, the maps themselves begin as coordinates, which get rendered into SVG, which get converted to png image files, but that could easily also be extended to render an HTML version ... a player might hover over a brush land and then see it highlighted and then be able to click on it to learn more about it. This would allow us to do things like explain why is there a brush land here, what is meant by these glyphs that are being rendered, and so forth. And then, of course, this would be most useful when rendering city maps where players might highlight a type of building and then see every building of that type highlighted and then be able to click on it to learn more about that type of building ... a tannery or a dojo or a Samurai country estate ... Why are they placed where they are on the map? What are some interesting historical facts about them?
+
+And the same day:
+
+> it is very important that all decisions that we make about how maps are rendered be captured so that we can communicate both what is historically accurate and what deviates as well as the things that we had to make guesses about because there simply are not firm numbers about such things.
+
+A decision not recorded when it is made cannot be recovered later. The rule that follows from this is
+[the doctrine's](../research-doctrine.md) "WHAT THE RECORD IS FOR".
+
 ## China first, then Japan
 
 Rokugan's **land** - its geography, terrain, agriculture, demographics, settlement patterns and transport - is inspired
@@ -34,16 +91,20 @@ the thing to raise, with the reason, not the original question.
 
 **GM 2026-08-18**, after three questions were escalated as "rulings wanted" and two of them turned out to be settled in
 the vernacular-architecture literature the moment anyone searched (now constitution Principle XII). So the ladder above
-starts one rung earlier - OUR DOCS, then the record, then a knob, and only then the GM - and no rung is skipped:
+starts one rung earlier - OUR DOCS, then the record, then a knob or the easier route - and no rung is skipped:
 
 1. **Research it** - real sources, China first and Japan as tiebreaker (above). Write the finding into
    [`research/`](../../../../research/) whether or not it changes code, so the next session does not pay for the same search.
 2. **If the research is decisive, implement the answer.** No knob, no ruling; write down that it was decisive, so a later
    reviewer who finds the result surprising reads the finding instead of re-opening it.
-3. **If two forms are supportable, add a KNOB** rolled per settlement in `_knobs.py`. Two attested forms are a gift, not an
-   obstacle: they are a place two maps can honestly differ.
-4. **Only if the record is genuinely silent does the GM rule** - and the ask states what was searched, what was found, and
-   why it is still unsettled.
+3. **If two forms are supportable, add a KNOB** rolled per settlement from the map's own seed, so that its value depends on
+   the seed and the knob's name alone (`roll` in `rust/phases/src/pyrand.rs`). Its range and the evidence for it are
+   recorded where the knob lives. Two attested forms are a gift, not an obstacle: they are a place two maps can honestly differ.
+4. **If the record is silent or contradicts itself, take a knob or whatever is easier to build, and say which.** It is not put to the
+   GM (2026-10-25): *"if our research findings do not indicate that things were any particular way, then we can either make it a
+   tunable knob, or we can just do whatever is algorithmically easier."* What stays the GM's is taste, canon and what only they
+   can price (`.claude/agents/escalation-check.md`); such an ask states what was searched, what was found, and why it is
+   still unsettled.
 
 **The worked example** is the back-rank lane question: the research came back decisive on one axis and two-formed on the
 other in the same pass. *Access* is non-negotiable ("every house in the nucleated village is accessible via the

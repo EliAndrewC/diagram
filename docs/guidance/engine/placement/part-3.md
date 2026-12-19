@@ -34,32 +34,45 @@ target, and unprefiltered it scans every polygon in the settlement's fabric each
 hamlet from 15 s to 45 s and killed a cohort worker outright. A bounding-box test against the
 polyline's own bounds prunes it; it never decides.
 
-## A REPAIR PASS MUST RUN AFTER THE THINGS IT REPAIRS
+## PLACED RIGHT, NEVER REPAIRED
 
-Three ordering bugs in one feature, all the same shape, all silent. Writing the shape down because
-fixing it three times separately is what a session does when it has not noticed the pattern.
+**Every rule a map keeps is ONE predicate. The placer that could break it asks it of each candidate before the
+candidate is placed, and places only what it admits.** Nothing is placed and then moved, cut, thinned or dropped to
+make it lawful. A check of the finished map calls the same predicate, runs in the cohort and the tests only - never
+inside the generator's run - and its firing is an engine defect. Where no candidate is admitted, the answer is more room
+(the GM, 2026-10-12, "room before packing"), never a relaxed rule, a dropped feature or a refused map. A rule coded in two
+places is a defect of this principle.
+
+The GM, 2026-10-24: *"a general rule that 'place then check' is not something we want **anywhere** in the codebase"*; and on
+2026-10-25, approving the text above: *"I also approve the new principle for the constitution."* (`specs/417-all-seeds-pass/research.md`,
+R4; its R2 lists what the Python engine then held against it.)
+
+No check holds it: a guard that told a repair from a placement by reading code would fire on correct work. Where the finished
+map's check stands and who calls it: [`gate.md`](../gate.md), "One predicate per rule, in the engine". What to do when things
+will not fit: the research doctrine's [part 4](../../research/research-doctrine/part-4.md), "Room before packing".
+
+## RESERVE BEFORE THE HOUSES, FILL AFTER THEM: the order a stage runs in
+
+Two ordering bugs of one feature of the Python engine (deleted 2026-11-07), the same shape, both silent:
 
 1. **The lane web ran before the houses.** It reserved ground from a cluster that had not been packed
    yet, so it competed with the very houses it existed to serve - the four pool clusters' long axes
    grew 15-97%. No check measures sprawl, so nothing said a word.
 2. **The web ran before the appurtenances.** Its corridor reserved courtyard ground ahead of the byre
    placer and exiled byres up to 210 ft, erasing a previous feature's borrow-coverage fix.
-3. **The orphan-join ran before the bridges and the footpaths.** On cohort seed 39 it saw FOUR of the
-   twelve lanes the map finishes with, found nothing to join, and the eight lanes added after it
-   formed a second network of their own. Every house on that map is within 86 ft of a lane and twelve
-   of them still counted as unreached, because the lane serving them was not on the connector's
-   network.
 
-**The rule.** Sort every stage into one of three kinds and place it accordingly:
+**The rule.** A stage that places is one of two kinds, and its kind says when it runs:
 
 - **RESERVES ground** (a no-build corridor the houses pack around) - runs BEFORE placement.
 - **FILLS ground left over** (the lane web, ground cover) - runs AFTER placement, reading the drawn
   features as obstacles.
-- **REPAIRS what the others produced** (joining orphans, closing breaks, trimming stubs) - runs LAST,
-  after every pass that can create the thing it repairs. If a repair pass can be invalidated by a
-  later stage, it either moves after that stage or runs twice.
 
-**Why it stays silent.** Each of these produces a map that draws fine and gates green on everything
-except the one rule that happens to measure the consequence - and two of the three had no rule at all
-until this feature added one. The failure signature is a check firing on a map whose ink looks
-correct: that is usually an ordering problem, not a geometry one.
+**There is no third kind that REPAIRS what the others produced.** That engine had one (joining orphans, closing breaks,
+trimming stubs), and its own ordering failed the same way: on cohort seed 39 the orphan-join ran before the bridges and the
+footpaths, saw four of the map's twelve lanes, found nothing to join, and left twelve houses on a network of their own. A repair
+must run after everything that can break what it mends, and whatever comes after it is unmended. A lane that could end
+as an orphan is refused, or routed to the network, by the placer that lays it.
+
+**Why a wrong order stays silent.** The map draws fine and passes every check except the one rule that happens to measure the
+consequence, where there is one. The sign is a check firing on a map whose ink looks correct: that is usually an ordering
+problem, not a geometry one.

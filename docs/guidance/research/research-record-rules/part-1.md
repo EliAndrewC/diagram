@@ -145,7 +145,7 @@ level of curiosity:
    (since feature 301 the question's own small page in the built site, `../../../research/site/<page>/<anchor>.html`;
    from feature 194 the anchor on its research page, and before that the GitHub rendering of the Markdown),
    where the well-formatted markdown gives the finding, the decision it drove and any disclosed liberty.
-4. **The sources.** Every section ends in a `**Sources:**` line, and every key in [`SOURCES.html`](../../../../research/sources/)
+4. **The sources.** Each section's footnotes carry the works it rests on, and every key in [`SOURCES.html`](../../../../research/sources/)
    carries the URL where the work can be read (constitution v2.13.0), so a reader who truly wants to
    check can - which shows the map rests on actual research and lets them read the public source linked
    (the same request).
@@ -187,7 +187,8 @@ what the features would be in order to make the map more readable and legible to
 oversized wellhead, the 6 ft hokora, the stand-level bamboo glyph, the dark bund beads and a stream drawn
 by rank are CONVENTIONS; a hamlet with no headman, the 6:4 dike reading and the 30 ft trunk road are
 DEVIATIONS. A convention's modal note is written in the GM's form - *"Note: we have rendered the bund
-beans as ... in order to make them visible on the map at this scale"* (the same request) - and ends with the real size or
+beans as larger and darker in color than they actually are, in order to make them visible on the map at this scale"* (the same request) - and ends with the real size or
 color from the record, or says in so many words that it was searched for and not found. Write the word
 the same way in the entry, the rule file, the code comment and the map's notes: since feature 183 the
-record says "a map drawing convention" wherever it used to say "a deviation for legibility".
+record says "a map drawing convention" wherever it used to say "a deviation for legibility", on the GM's word (2026-09-05): *"this is not a 'deviation', This is a
+map rendering convention, and we should distinguish in our write up between these."*

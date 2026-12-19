@@ -131,7 +131,7 @@ text. A work named in prose, or by its author's surname at first mention in a se
 a read document with no entry gets one first (after searching the registry by URL, percent-decoded, and by the
 whole entry), and nothing links to a URL nobody fetched. A new entry records the URL and its READ date. A `Pointers, not
 read:` item with no entry, a page named only as silent or unreadable, and an unregistered summary-only or withdrawn item
-stay plain; a REGISTERED name is linked whatever label surrounds it. `tests/interactive/test_sources.py` holds it.
+stay plain; a REGISTERED name is linked whatever label surrounds it. No check holds it.
 
 ## A reference QUOTES what it rests on (GM 2026-09-06, feature 194)
 
@@ -149,8 +149,8 @@ introduces others ends with `:` before them); the assembly shows them as a list,
 record` moves each `original: 「...」` run into the question's `NNN-<id>.originals.html` beside its notes, leaving a
 placeholder; the assembly puts it back, and the page shows it collapsed behind a click. No check but `translation-check`
 reads an original (the quote-check meets one only where the script could not match it on the page). The same form holds
-in body prose and in a `SOURCES.html` entry. A section carries no `<p><strong>Sources:</strong> ...</p>` roster
-(`tests/interactive/test_no_sources_roster.py`); its sources are the keys its footnotes cite. Nothing is quoted from
+in body prose and in a `SOURCES.html` entry. A section carries no `<p><strong>Sources:</strong> ...</p>` roster;
+its sources are the keys its footnotes cite. Nothing is quoted from
 memory.
 
 ## A citation links to a page where its quote can be READ - or it is not a citation (GM 2026-09-06, feature 195)
@@ -194,7 +194,7 @@ opens in a new tab, so a citation line is written with its URL in plain text. A 
 thereby unreadable: a source only the GM can fetch is read from the GM's archived copy and asked for with `make
 download-add` ([`downloads.md`](downloads.md)).
 
-`tests/interactive/test_footnotes.py` holds the mechanical half. The **`quote-check`** agent holds the rest -
+The build refuses a note that resolves to nothing. The **`quote-check`** agent holds the rest -
 per note VERBATIM / SUPPORTS, per section the assertions with no footnote - after `make quote-verbatim`, on
 the units `make record-owed` names, its verdicts recorded with `make record-checked` and in the task (`quote-check
 confirmed`).
@@ -205,7 +205,7 @@ confirmed`).
 ## Written for the reader (GM 2026-09-07, feature 209)
 
 1. **A term the reader would not know is a glossary tooltip** - one glossary for the map and the record, each
-   definition written from the record's own text; nothing is wrapped by hand. A term nothing uses fails the gate.
+   definition written from the record's own text; nothing is wrapped by hand.
 2. **A note for a session is an HTML comment**: the `Grounds:` and `Evidence:` fields, a feature, a task, a spec,
    a test, a make target, an engine identifier, a fetch verdict. Visible: a source key's link, a decision and the
    alternatives it declined - told as the project's choice, never as a GM ruling (feature 292, GM 2026-09-29: the
@@ -219,8 +219,8 @@ confirmed`).
    historical record holds instead. It cites nothing and adds no claim the findings below do not carry. The rule and its
    form: `STYLE.md` section 2; the **`intro-check`** agent judges it.
 
-`tests/interactive/test_record_format.py` holds the mechanical half; the **`record-format`** agent (after
-`make record-prepass`) the rest - VOCABULARY, SESSION NOTE, HISTORY - on the questions whose visible words
+The **`record-format`** agent (after
+`make record-prepass`) holds these - VOCABULARY, SESSION NOTE, HISTORY - on the questions whose visible words
 `make record-owed` says changed. The registry is not under rules 2 and 3.
 
 ## A question's notes stand at its foot; every cited work says what it is (feature 301)
@@ -269,4 +269,4 @@ GM's ruling, its date and words in an HTML comment, feature 292), and - for a ru
 on no finding - saying which it is: a convention, a calibration against the drawn exhibits, or a guess; it is retired once
 a generator encodes the rule with its reasoning. A rule the engine encodes with its reasoning is not written twice; a
 reason its code comment lacks goes on the page, and the comment points at the anchor. Nothing names a retired
-`settlements/*.md` rule file (`tests/interactive/test_record.py`).
+`settlements/*.md` rule file.

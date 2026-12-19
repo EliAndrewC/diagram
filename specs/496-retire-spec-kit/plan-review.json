@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T10 (spec FR-003, US2 scenario 1: unit c's wanted rules stand in their homes before anything is deleted)": {
+   "sha256": "242ff1c853209fb503de112693ddec7d11b73cbcda94220125904c59d642af0f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "3cc98bdb2a31eebe401f67109d3f14d94307580714334eee6c3b46b40a46f026",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -794,6 +806,70 @@
      "why": "The request asks for rules to be moved, not for suites to be mended; the defect has its own task ahead of the deletion."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T10 (spec FR-003, US2 scenario 1: unit c's wanted rules stand in their homes before anything is deleted)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-approach",
+     "summary": "All 52 wanted rows of unit c are read against the constitution and their homes; a rule already held whole is left, any other is written in; nothing is deleted",
+     "class": "within",
+     "why": "FR-003 and the approved proposal: a rule still wanted moves to the document that owns it, before the deletion."
+    },
+    {
+     "id": "GM-words",
+     "summary": "The GM's passages stand word for word in the home, or for research/CLAUDE.md in its companion research-record-rules/; XII-08a's are carried though its row is enforced",
+     "class": "within",
+     "why": "FR-003 asks for the rule in its home with his words. The companion is part of that home, and all five passages T10's line names (XII-08a, 09a, 10a, 12b twice) are in the list."
+    },
+    {
+     "id": "doctrine-part-1",
+     "summary": "The two bookends, calibrated liberty and his words on what the record is for are added to the doctrine's part 1",
+     "class": "within",
+     "why": "Wanted rows written into their home, XII-21c among them as the task line asks."
+    },
+    {
+     "id": "XII-09d",
+     "summary": "The doctrine stops saying the GM rules where the record is silent and says a knob or the easier route, quoting his words of 2026-10-25; an ask that reaches him still says what was searched",
+     "class": "within",
+     "why": "Carries out T08's dropped row, which his words of 2026-12-19 leave to the session, rests on his later words, and keeps XII-08c."
+    },
+    {
+     "id": "XIX-whole",
+     "summary": "Principle XIX stands whole in placement/part-3.md; the section giving repair passes a place is rewritten, its teaching on order kept; gate.md is corrected to match",
+     "class": "within",
+     "why": "The wanted principle is moved without cutting it, and text that contradicts it is corrected, as the task line asks (XIX-03)."
+    },
+    {
+     "id": "citation-table",
+     "summary": "Citation rules that named deleted Python tests now name the Rust check that holds them, or say no check does; the same claim is corrected in research/CLAUDE.md and research-record-rules/",
+     "class": "within",
+     "why": "The task line orders this correction; the rules themselves stay, only the statement of what enforces them changes."
+    },
+    {
+     "id": "XII-13c",
+     "summary": "The Decisions Recorded check becomes item 9 of spec-fidelity.md's MODE 2; two constitution citations and half a sentence of reason are cut to make room",
+     "class": "within",
+     "why": "A wanted rule goes into the document that owns it. The citations go under FR-005 anyway, and what else is cut is stated as a reason, not a rule."
+    },
+    {
+     "id": "not-carried-2026-08-27",
+     "summary": "The GM's ruling of 2026-08-27 on citing from a search summary is not carried, because his ruling of 2026-09-06 replaced it",
+     "class": "within",
+     "why": "FR-003 carries wanted rules and their words. A ruling he replaced himself is not one, and git history holds it as FR-004 provides. That the later ruling replaced it is the plan's statement, not checked from the bundle."
+    },
+    {
+     "id": "found-and-left-T26",
+     "summary": "Six record rules with no check since the Python tests went are not given checks here; filed as T26, before T24",
+     "class": "within",
+     "why": "Writing checks is outside FR-003, which this task answers. The gap is stated in the documents and scheduled in the same feature, so it is not left."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -852,6 +928,68 @@
      "summary": "Lands before T11 carries the GM's words into their homes",
      "class": "within",
      "why": "Ordering only; the moved words are protected when they arrive, as FR-003 wants them."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T10": {
+   "section_sha256": "1e418e3f89cea63fcca718aa1874e124920ca1091c07082f785337f6174a7ee4",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T10-approach",
+     "summary": "All 52 wanted rows of unit c are read against the constitution and their homes; a rule already held whole is left, any other is written in; nothing is deleted",
+     "class": "within",
+     "why": "FR-003 and the approved proposal: a rule still wanted moves to the document that owns it, before the deletion."
+    },
+    {
+     "id": "GM-words",
+     "summary": "The GM's passages stand word for word in the home, or for research/CLAUDE.md in its companion research-record-rules/; XII-08a's are carried though its row is enforced",
+     "class": "within",
+     "why": "FR-003 asks for the rule in its home with his words. The companion is part of that home, and all five passages T10's line names (XII-08a, 09a, 10a, 12b twice) are in the list."
+    },
+    {
+     "id": "doctrine-part-1",
+     "summary": "The two bookends, calibrated liberty and his words on what the record is for are added to the doctrine's part 1",
+     "class": "within",
+     "why": "Wanted rows written into their home, XII-21c among them as the task line asks."
+    },
+    {
+     "id": "XII-09d",
+     "summary": "The doctrine stops saying the GM rules where the record is silent and says a knob or the easier route, quoting his words of 2026-10-25; an ask that reaches him still says what was searched",
+     "class": "within",
+     "why": "Carries out T08's dropped row, which his words of 2026-12-19 leave to the session, rests on his later words, and keeps XII-08c."
+    },
+    {
+     "id": "XIX-whole",
+     "summary": "Principle XIX stands whole in placement/part-3.md; the section giving repair passes a place is rewritten, its teaching on order kept; gate.md is corrected to match",
+     "class": "within",
+     "why": "The wanted principle is moved without cutting it, and text that contradicts it is corrected, as the task line asks (XIX-03)."
+    },
+    {
+     "id": "citation-table",
+     "summary": "Citation rules that named deleted Python tests now name the Rust check that holds them, or say no check does; the same claim is corrected in research/CLAUDE.md and research-record-rules/",
+     "class": "within",
+     "why": "The task line orders this correction; the rules themselves stay, only the statement of what enforces them changes."
+    },
+    {
+     "id": "XII-13c",
+     "summary": "The Decisions Recorded check becomes item 9 of spec-fidelity.md's MODE 2; two constitution citations and half a sentence of reason are cut to make room",
+     "class": "within",
+     "why": "A wanted rule goes into the document that owns it. The citations go under FR-005 anyway, and what else is cut is stated as a reason, not a rule."
+    },
+    {
+     "id": "not-carried-2026-08-27",
+     "summary": "The GM's ruling of 2026-08-27 on citing from a search summary is not carried, because his ruling of 2026-09-06 replaced it",
+     "class": "within",
+     "why": "FR-003 carries wanted rules and their words. A ruling he replaced himself is not one, and git history holds it as FR-004 provides. That the later ruling replaced it is the plan's statement, not checked from the bundle."
+    },
+    {
+     "id": "found-and-left-T26",
+     "summary": "Six record rules with no check since the Python tests went are not given checks here; filed as T26, before T24",
+     "class": "within",
+     "why": "Writing checks is outside FR-003, which this task answers. The gap is stated in the documents and scheduled in the same feature, so it is not left."
     }
    ],
    "verdict": "CLEAR"

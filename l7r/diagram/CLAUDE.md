@@ -123,6 +123,8 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 
 **Placement** ([`docs/guidance/engine/placement.md`](../../docs/guidance/engine/placement.md))
 
+- **Placed right, never repaired**: the placer asks each rule's one predicate of a candidate BEFORE placing it; nothing is placed and
+  then moved, cut or dropped to make it lawful. No candidate admitted: more room, never a relaxed rule or a refused map (part 3).
 - **Read the DRAW ORDER map before moving anything.** A drawing method sees only what is in `self.M` when it runs; a
   placer avoids only what is in the registries when it runs. Most "wrong geometry" is wrong ORDER.
 - A new footprint feature goes in `_OVERLAP_STRUCTS` (or `_OVERLAP_EXEMPT`, with the reason) and gets a caption group
