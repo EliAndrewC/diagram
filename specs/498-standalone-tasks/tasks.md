@@ -25,7 +25,7 @@
       research: rendering
 - [ ] T12 [kind: mechanism/tooling] (waits: T10 lands) the script that moves everything once (FR-008, FR-009): features by their state, the general features' open tasks made standalone tasks with their plan sections, review records, order, holds and waits, references in living documents and code made numbers, records and the GM's words left as written; a dry run that counts before and after and names each old reference that does not resolve; after T09 and after T11
       research: rendering
-- [ ] T13 [kind: local/tooling] (waits: T13 lands) THE MOVE, run by the session at a quiet moment, held until the GM has reviewed the types of work (495 T43; FR-011): the dry run read first, the runners stopped, the script run, the counts compared, the runners started
+- [ ] T13 [kind: local/tooling] (waits: T12 lands) THE MOVE, run by the session at a quiet moment, held until the GM has reviewed the types of work (495 T43; FR-011): the dry run read first, the runners stopped, the script run, the counts compared, the runners started
       research: rendering
-- [ ] T14 [kind: local/tooling] (waits: T14 lands) the reading of the old layout is removed once no tree and no kept branch is from before the move (FR-010); an old path written in a text still resolves by its number
+- [ ] T14 [kind: local/tooling] (waits: T13 lands) the reading of the old layout is removed once no tree and no kept branch is from before the move (FR-010); an old path written in a text still resolves by its number
       research: rendering
