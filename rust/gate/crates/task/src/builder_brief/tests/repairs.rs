@@ -401,7 +401,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n";
     let lint = format!("\nCHECKS (lint and format reds only): `make lint-fix CRATE=\"rust/x rust/y\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}");
-    let full = format!("\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.\n");
+    let full = "\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.\n".to_string();
     let linted = at(&["rust/x lint", "rust/y format"], "");
     assert!(linted.contains(&lint), "{linted}");
     assert!(!linted.contains("crate-checks"), "{linted}");
