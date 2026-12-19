@@ -78,7 +78,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `wake_calls_hooks` (470 T60) - the coordinating session's tool-calling turns since its last wake noticed past `WAKE_CALLS_BAR`, each wake's count a `Phase` line (`src` `coordinator-wake`) at its Stop; |
 |  | `agent_prefix_hooks` (T042) - a prompt repeats no large block, a wave goes through check-wave; |
 |  | `workflow_hooks` (T040) - a Workflow is held to the guards its agents would meet, an ad-hoc `agent()` call to the model rule and, its prompt a literal, to `builder_brief_hooks`' verdict (451 T360); |
-|  | `source_block_hooks` (T037) - the GM's own writing is not editable; |
+|  | `source_block_hooks` (T037) - the GM's own writing is not editable, by an Edit, a Write or a Bash write (496 T27); |
 |  | `house_style_hooks` (T036) - hyphens and American spellings, corrected; |
 |  | `escalation_hooks` (T044) - findings and questions reach the GM only through the filter; |
 |  | `promise.rs` (461 T143) a Stop reads the turn for a deferred one-off, held until `make owe` has written it, and a standing change in how the session works, held until `escalation-check` (MODE PROMISE) is dispatched and `make promise-ruled` records its ruling, `OWED_OK` and `PROMISE_OK` on a line of the final message the escapes, a filing done later in its own turn released (`promises`), a check out past `WAIT_MINUTES` waited for no longer; |

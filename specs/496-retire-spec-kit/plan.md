@@ -172,7 +172,6 @@ order, since each such filing also joins the pool's standing run list.
 - `plan/11-t21-to-t22.md`
 - `plan/12-t23-to-t24.md`
 - `plan/13-t25-to-t26.md`
-- `plan/14-t27-to-t28.md`
 - `plan/15-t29.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 

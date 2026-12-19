@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/source_block_hooks.rs refuses an edit inside a SOURCE block or a write that drops one"
+      "what": "rust/guard/src/guards/source_block_hooks.rs refuses an Edit or a Write that changes or drops a SOURCE block, and a Bash write, but an append or a git discard, to a file holding one"
     }
   ],
   "self_assessment": {

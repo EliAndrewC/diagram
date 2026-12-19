@@ -296,14 +296,37 @@ fn discard(sub: &str, args: &[String]) -> bool {
     }
 }
 
-// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each marked whether every write of it is a git
-// DISCARD ([`discard`], 461 T260).
-fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
+// How a command writes a file: every write of it a git DISCARD ([`discard`], 461 T260), every write an APPEND ([`appends`], 496
+// T27), or anything else, the two mixed among it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Way {
+    PutBack,
+    Append,
+    Change,
+}
+
+// Whether a walk target only adds to its file's end (496 T27): a `>>` redirect whose segment holds no redirect that truncates, or a
+// `tee -a`'s own file. A segment holding both (`a > x >> y`) is read as no append of either.
+fn appends(t: &super::Target) -> bool {
+    if t.redirect {
+        let rest = super::redirect::no_file_out(&t.whole).replace(">>", "");
+        return t.whole.contains(">>") && !rest.contains('>');
+    }
+    let words: Vec<&str> = t.whole.split_whitespace().collect();
+    let tee = words
+        .iter()
+        .position(|w| l7r_base::spelled::name_of(w) == "tee");
+    tee.is_some_and(|k| super::python::tee_files(&words[k..]).1)
+}
+
+// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each with its [`Way`].
+fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, Way)> {
     let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
-    let mut paths: Vec<(String, bool)> = Vec::new();
-    let mut add = |path: String, put_back: bool| match paths.iter_mut().find(|(p, _)| *p == path) {
-        Some(seen) => seen.1 &= put_back,
-        None => paths.push((path, put_back)),
+    let mut paths: Vec<(String, Way)> = Vec::new();
+    let mut add = |path: String, way: Way| match paths.iter_mut().find(|(p, _)| *p == path) {
+        Some(seen) if seen.1 != way => seen.1 = Way::Change,
+        Some(_) => {}
+        None => paths.push((path, way)),
     };
     // each write so far with the files a lone diff into it names (461 T203)
     let mut writers: Vec<(String, Option<Vec<String>>)> = Vec::new();
@@ -321,8 +344,13 @@ fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
             writers.push((p.to_owned(), diffed(&t)));
         }
         for path in own.0 {
-            add(path, own.1);
+            add(path, if own.1 { Way::PutBack } else { Way::Change });
         }
+        let way = if appends(&t) {
+            Way::Append
+        } else {
+            Way::Change
+        };
         // a Python program's own files after where it stands (451 T96): its literals, resolved where it runs, each a file on disk
         let named = t
             .program
@@ -334,9 +362,10 @@ fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
                 })
             })
             .unwrap_or_default();
-        for path in t.path.into_iter().chain(named) {
+        let own = t.path.into_iter().map(|p| (p, way));
+        for (path, way) in own.chain(named.into_iter().map(|p| (p, Way::Change))) {
             if path.starts_with('/') && !Path::new(&path).is_dir() {
-                add(path, false);
+                add(path, way);
             }
         }
     }
@@ -360,14 +389,60 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
 pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
     writes(command, cwd, home)
         .into_iter()
-        .filter_map(|(p, put_back)| put_back.then_some(p))
+        .filter_map(|(p, way)| (way == Way::PutBack).then_some(p))
+        .collect()
+}
+
+// The files `command` may CHANGE the standing text of (496 T27): each it writes but by an append alone or a git discard alone.
+// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
+#[must_use]
+pub fn changes(command: &str, cwd: &str, home: &str) -> Vec<String> {
+    writes(command, cwd, home)
+        .into_iter()
+        .filter_map(|(p, way)| (way == Way::Change).then_some(p))
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{discards, written};
+    use super::{changes, discards, written};
     use l7r_base::tempdir::TempDir;
+
+    // 496 T27: an append and a git discard change no standing text; a truncation beside an append does. Asserts
+    // COORDINATOR_ONLY_ORCHESTRATES.git_discards: the committed text put back is a discard, an older commit's is not.
+    #[test]
+    fn an_append_or_a_discard_alone_changes_no_standing_text() {
+        // a real directory: where git runs is itself named as a file where it is none on disk
+        let dir = TempDir::new("written-changes");
+        let d = dir.path().to_string_lossy().into_owned();
+        let f = format!("{d}/a.md");
+        for free in [
+            "echo x >> a.md",
+            "echo x >> a.md 2>/dev/null",
+            "echo x >> a.md 2>&1",
+            "echo x | tee -a a.md",
+            "git checkout -- a.md",
+            "cat a.md",
+        ] {
+            assert!(changes(free, &d, "").is_empty(), "{free}");
+        }
+        for held in [
+            "echo x > a.md",
+            "echo x | tee a.md",
+            "sed -i s/x/y/ a.md",
+            "echo x >> a.md; sed -i s/x/y/ a.md",
+            "echo x >> a.md; git checkout -- a.md",
+            "git checkout main -- a.md",
+            "git checkout HEAD~2 -- a.md",
+            "git restore --source=HEAD~2 a.md",
+            "rm a.md",
+        ] {
+            assert_eq!(changes(held, &d, ""), [f.clone()], "{held}");
+            assert!(discards(held, &d, "").is_empty(), "{held}");
+        }
+        assert_eq!(discards("git checkout -- a.md", &d, ""), [f]);
+        assert_eq!(changes("ls > b.md 2>> a.md", &d, "").len(), 2);
+    }
 
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]

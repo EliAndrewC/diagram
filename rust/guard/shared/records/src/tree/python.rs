@@ -305,7 +305,7 @@ fn glued_redirect(t: &str) -> bool {
 
 // The files a `tee` writes (its words past its options and redirects, every one after `--`) and whether it appends (`-a`,
 // `--append`; 467 T33).
-fn tee_files<'a>(toks: &[&'a str]) -> (Vec<&'a str>, bool) {
+pub(super) fn tee_files<'a>(toks: &[&'a str]) -> (Vec<&'a str>, bool) {
     let (mut files, mut append, mut opts) = (Vec::new(), false, true);
     let mut rest = toks.iter().skip(1);
     while let Some(&t) = rest.next() {

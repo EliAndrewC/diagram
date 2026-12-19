@@ -189,6 +189,88 @@ fn source_block_cases() {
     );
 }
 
+// 496 T27: the two routes the guard let through - an Edit that only partly lies in a block, and the shell's writes. Its name opens as
+// the first table's, so the suite's one filter runs both.
+#[test]
+fn source_block_cases_of_the_two_open_routes() {
+    let dir = l7r_base::tempdir::TempDir::new("guard-case-routes");
+    let (doc, none) = (dir.join("doc.md"), dir.join("none.md"));
+    let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
+    let held = ["The col", "our of the sky was gr", "ey."].concat();
+    let block = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\n");
+    std::fs::write(&doc, format!("{block}ours: the color is gray.\n")).unwrap();
+    std::fs::write(&none, "no blocks here\n").unwrap();
+    let path = doc.to_str().unwrap();
+    let token = super::source_block_hooks::TOKEN;
+    replay(
+        "source-block-hooks",
+        &[
+            // 496 T27: an anchor that begins outside a block and runs into it, or out of it, changes its bytes as one inside does
+            (
+                "an Edit that runs into a block from our text",
+                edit(
+                    path,
+                    &format!("intro\n{open}\nThe col"),
+                    &format!("intro\n{open}\nThe hue"),
+                ),
+                "blocked",
+            ),
+            (
+                "an Edit that runs out of a block into our text",
+                edit(path, "ey.\n<!-- END SOURCE -->\nours:", "ay.\nours:"),
+                "blocked",
+            ),
+            (
+                "an Edit across a whole block that keeps it",
+                edit(
+                    path,
+                    &format!("{block}ours:"),
+                    &format!("{block}still ours:"),
+                ),
+                "ok",
+            ),
+            // 496 T27: the shell's writes
+            (
+                "sed -i on a file holding a block",
+                cmd(&format!("sed -i s/sky/sea/ {path}")),
+                "blocked",
+            ),
+            (
+                "a redirect over a file holding a block",
+                cmd(&format!("echo ours > {path}")),
+                "blocked",
+            ),
+            (
+                "an append to a file holding a block",
+                cmd(&format!("echo ours >> {path}")),
+                "ok",
+            ),
+            (
+                "a read of a file holding a block",
+                cmd(&format!("sed -n 1,5p {path} | grep col")),
+                "ok",
+            ),
+            (
+                "sed -i on a file with no block",
+                cmd(&format!("sed -i s/x/y/ {}", none.display())),
+                "ok",
+            ),
+            (
+                "the shell's escape",
+                cmd(&format!(
+                    "{token}='the GM asked for this word' sed -i s/sky/sea/ {path}"
+                )),
+                "ok",
+            ),
+            (
+                "the shell's escape with no reason",
+                cmd(&format!("{token}=1 sed -i s/sky/sea/ {path}")),
+                "blocked",
+            ),
+        ],
+    );
+}
+
 // Every Bash command the motivating session ran, through the guard (SC-002): its false-positive rate, measured rather than asserted, and the reason the parse is
 // `bash -O extglob -n` rather than `bash -n`. A false positive is a PARSE refusal of a command that ran; another rule refusing a corpus command is what that rule catches.
 #[test]

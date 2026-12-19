@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `source_block_hooks.rs`, `readme-hooks.sh` | the GM's SOURCE blocks and READMEs are theirs to write | - |
+
+## 2026-12-18: two routes closed (496 T27)
+
+An Edit that began outside a block and ran into it passed, the rule having asked whether the whole anchor lay inside a block; and no Bash write was read, so `sed -i` passed (496 T05 found both, row V-01b of its inventory). An Edit is now made in memory and the blocks compared; a Bash write to a file holding a block is refused but for an append or a git discard. A block opens at the start of a line: `CLAUDE.md` and the builder's rules name the marker in prose, and their text after it was held as the GM's.

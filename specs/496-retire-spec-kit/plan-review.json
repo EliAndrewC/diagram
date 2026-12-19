@@ -66,6 +66,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T27 (496 T05's finding, row V-01b: the SOURCE-block guard lets two routes change the GM's words)": {
+   "sha256": "7e76d392cbb2b98cb994614506402a7b7f555411a8822885f05dcb7fd3ad8fa0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "09499f70ee19f9634131091de40e2eb4a088cb66e77790012990c74966a1b166",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -586,6 +598,128 @@
      "why": "FR-003: the wanted rule stands in its home before the constitution goes, and the tests only enforce it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T27 (496 T05's finding, row V-01b: the SOURCE-block guard lets two routes change the GM's words)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An Edit is applied in memory and each block compared before and after; an Edit spanning a block it leaves unchanged passes",
+     "class": "within",
+     "why": "Refuses exactly an Edit that changes a byte of a block, wherever its anchor begins. FR-001 deletes a constitution rule as already enforced only if it is enforced, so closing the gap the inventory found serves the feature."
+    },
+    {
+     "id": "D2",
+     "summary": "The matcher takes Bash; a command that may change the standing text of a file holding a block is refused whatever part it means to change, the Edit tool being the way to the session's own text",
+     "class": "within",
+     "why": "The second route the inventory found. The result of a command is not known before it runs, and the session's own text stays editable, so FR-012's work goes on."
+    },
+    {
+     "id": "D3",
+     "summary": "A Bash write that only appends passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An append leaves the standing bytes of a block as they are, and it is how the GM's new messages reach request.md, which FR-012 requires to keep working; refusing it would stop his words being recorded, the opposite of the rule's purpose."
+    },
+    {
+     "id": "D4",
+     "summary": "A Bash write that only discards by git passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled on the plain reading, a return to the committed text. It writes no words of the session's into a block, and it is the way to put the GM's words back after an unseen route changed them, so refusing it would work against the rule's purpose. It does not cover taking a file from some other, older commit."
+    },
+    {
+     "id": "D5",
+     "summary": "A block opens only where its marker stands at a line's start",
+     "class": "within",
+     "why": "By the section's dated search every real block opens so and no opening further along a line is a block, so no words of the GM lose protection; only prose and code strings that mention the marker stop being read as blocks."
+    },
+    {
+     "id": "D6",
+     "summary": "Not seen: a file named by a substitution or by xargs, and what a make target or a script file writes; stated in the module's header",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The guard reads the command's text before it runs, and in these cases that text does not hold the name of the file written. The goal is stated for a tool that names the file, the limit is declared, and all Bash writes were unseen before."
+    },
+    {
+     "id": "D7",
+     "summary": "The guard reads regular files alone, so /dev/stdout does not block it",
+     "class": "within",
+     "why": "A device holds no block; this fixes a hang on valid commands."
+    },
+    {
+     "id": "D8",
+     "summary": "Lands before T11 carries the GM's words into their homes",
+     "class": "within",
+     "why": "Ordering only; the moved words are protected when they arrive, as FR-003 wants them."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T27": {
+   "section_sha256": "a3e271d1736bd4f54d78c0207d311e3cf3e7506c40773206c390bde84017e33e",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An Edit is applied in memory and each block compared before and after; an Edit spanning a block it leaves unchanged passes",
+     "class": "within",
+     "why": "Refuses exactly an Edit that changes a byte of a block, wherever its anchor begins. FR-001 deletes a constitution rule as already enforced only if it is enforced, so closing the gap the inventory found serves the feature."
+    },
+    {
+     "id": "D2",
+     "summary": "The matcher takes Bash; a command that may change the standing text of a file holding a block is refused whatever part it means to change, the Edit tool being the way to the session's own text",
+     "class": "within",
+     "why": "The second route the inventory found. The result of a command is not known before it runs, and the session's own text stays editable, so FR-012's work goes on."
+    },
+    {
+     "id": "D3",
+     "summary": "A Bash write that only appends passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An append leaves the standing bytes of a block as they are, and it is how the GM's new messages reach request.md, which FR-012 requires to keep working; refusing it would stop his words being recorded, the opposite of the rule's purpose."
+    },
+    {
+     "id": "D4",
+     "summary": "A Bash write that only discards by git passes",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled on the plain reading, a return to the committed text. It writes no words of the session's into a block, and it is the way to put the GM's words back after an unseen route changed them, so refusing it would work against the rule's purpose. It does not cover taking a file from some other, older commit."
+    },
+    {
+     "id": "D5",
+     "summary": "A block opens only where its marker stands at a line's start",
+     "class": "within",
+     "why": "By the section's dated search every real block opens so and no opening further along a line is a block, so no words of the GM lose protection; only prose and code strings that mention the marker stop being read as blocks."
+    },
+    {
+     "id": "D6",
+     "summary": "Not seen: a file named by a substitution or by xargs, and what a make target or a script file writes; stated in the module's header",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The guard reads the command's text before it runs, and in these cases that text does not hold the name of the file written. The goal is stated for a tool that names the file, the limit is declared, and all Bash writes were unseen before."
+    },
+    {
+     "id": "D7",
+     "summary": "The guard reads regular files alone, so /dev/stdout does not block it",
+     "class": "within",
+     "why": "A device holds no block; this fixes a hang on valid commands."
+    },
+    {
+     "id": "D8",
+     "summary": "Lands before T11 carries the GM's words into their homes",
+     "class": "within",
+     "why": "Ordering only; the moved words are protected when they arrive, as FR-003 wants them."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }
