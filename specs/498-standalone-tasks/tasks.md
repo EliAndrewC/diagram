@@ -29,3 +29,5 @@
       research: rendering
 - [ ] T14 [kind: local/tooling] (waits: T13 lands) the reading of the old layout is removed once no tree and no kept branch is from before the move (FR-010); an old path written in a text still resolves by its number
       research: rendering
+- [ ] T15 [kind: docs/tooling] (waits: T12 lands) the guidance says how a standalone task is filed and worked, when a feature is right instead, and that references are ids (S118, F123.T118): root CLAUDE.md, docs/process/feature-work, scripts/container/builder/, specs/CLAUDE.md; docs/process/process-decisions gets the decision with its numbers and what would reopen it (builders on several machines, others joining, conflicts still common), and closes its line on one file a task, declined 2026-11-26
+      research: rendering
