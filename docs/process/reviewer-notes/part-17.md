@@ -84,3 +84,10 @@ Before a hook is made faster, ask whether it is needed at all (the GM, 2026-12-1
 The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: small savings compound; ask first whether a hook is needed (494 T93, T94)", from "when evaluating hooks, sometimes there can be a tendency to hyper-optimize a hook".
 
 The incident: the prompt hook's tree sync dates from one clone a session. 477 T301 cut its time, 477 T184 logged its steps, 494 T45 took its GitHub fetch out, and the session filed 494 T93 to make it faster still; he asked whether it was needed, and it was not. Its setup also set his name, email and merge settings again at every prompt. For the reviewer: each hook and each step of one is asked, in this order, what would break without it, whether that reason still stands, whether something else does it already, whether it can run once or elsewhere, and only then how fast it is; a hook's speed task answers the first three before it measures.
+
+# Builders set aside for work that compiles nothing, counted apart from the Rust ones
+
+<!-- item: RN-218 -->
+The GM's words: `specs/497-lane-builder-followups-6/request.md`, "2026-12-19: builders set aside that cannot compile", from "I also have another question about ways of possibly increasing our throughput".
+
+The figures of the day, for the reviewer to test: one builder count of 6 for every kind of task; a builder's own process held 65 to 88 MB (six read, PSS, 2026-12-19 17:49Z) while the container stood at 5.7 GiB of its 10 GiB in anonymous memory and the load at 53 to 76 on 22 cores; of 542 task ids named by develop's commits in seven days, 386 changed Rust code and about 122 only documents, comments or scripts (read from the commits' files, filings not told apart, so a ceiling); six conversion trials took 65 minutes each on average, so some 92 decisions are about 99 builder hours in one line. For the reviewer: how many such builders, what else limits them (hand-in conflicts, the promotion's queue), whether the Rust count could rise once these leave it, and whether a kind of task rather than one number should set a builder count.
