@@ -150,7 +150,7 @@ pub fn count(var: &str, recorded: Option<usize>, default: usize) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{opt, set, unset, Rooted};
+    use super::{count, opt, set, unset, var, Rooted};
     use std::path::Path;
 
     // `HOME`, where the test names none, is the process's; a test that names it reads its own.
@@ -192,5 +192,15 @@ mod tests {
         assert_eq!(proc.var("L7R_EVENTS_DIR"), "/e");
         unset("L7R_EVENTS_DIR");
         assert_eq!(proc.opt("L7R_EVENTS_DIR"), None);
+    }
+
+    #[test]
+    fn a_variable_unset_is_empty_and_a_count_falls_back_to_the_record_then_the_default() {
+        assert_eq!(var("L7R_T40_UNSET"), "");
+        set("L7R_T40_UNSET", "v");
+        assert_eq!(var("L7R_T40_UNSET"), "v");
+        assert_eq!(count("3", Some(5), 4), 3);
+        assert_eq!(count("three", Some(5), 4), 5);
+        assert_eq!(count("", None, 4), 4);
     }
 }

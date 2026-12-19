@@ -5,7 +5,7 @@ than in every session's context. CLAUDE.md keeps the six rules in one line each;
 full record with the GM's words. The operative form of the citation rules - the footnote shape, the
 notes and the works cited - is
 [`research/CLAUDE.md`](../../../research/CLAUDE.md), which
-auto-loads when a session edits the record, and the download list's is [`research/downloads.md`](../../../research/downloads.md); the principles are constitution XII.*
+auto-loads when a session edits the record, and the download list's is [`research/downloads.md`](../../../research/downloads.md).*
 
 **Load this file when:** a research task raises a question the one-liners do not settle - what
 counts as a readable source, when a guess may be recorded, how a two-form finding becomes a knob.
@@ -74,7 +74,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   direct link AND the uniquely identifying Google-search link, what rests on it and what blocked it,
   never handed over only in a chat message; the full shape is in the research directory's
   `CLAUDE.md`, "A source the GM is to fetch by hand".
-- **WHAT THE RECORD IS FOR - the reader who will click on it** (GM 2026-08-26, constitution XII).
+- **WHAT THE RECORD IS FOR - the reader who will click on it** (GM 2026-08-26).
   Every map has an interactive HTML rendering: a player hovers a feature, sees it highlighted,
   clicks it and learns what it is, why it is there (the GM's own account of that reader: part 1, "What the
   record is for, in the GM's words"), and whether that is **historically accurate**, a
@@ -114,7 +114,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   honest answer was that at true scale it cannot, two legibility multipliers were priced against
   keeping true size, and the ruling plus both declined numbers are recorded where the next reader
   will meet the map.
-- **RESEARCH BEFORE YOU ASK FOR A RULING (REQUIRED)** (GM 2026-08-18, constitution XII). A question
+- **RESEARCH BEFORE YOU ASK FOR A RULING (REQUIRED)** (GM 2026-08-18). A question
   about how a place was actually built, farmed or lived in is a RESEARCH question. Run the search
   pass FIRST: *"This is a category of question which should ALWAYS be based on historical research
   when possible, so I should only be asked for a ruling on this kind of question when a research pass

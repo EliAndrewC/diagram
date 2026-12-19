@@ -3,7 +3,7 @@
 Working on the engine (the `l7r/diagram/` packages and the pool generators), as opposed to drawing a map with it (that
 is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md` and
 `tests/CLAUDE.md` import it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
-detached worktree, fix what you find (XIV), build what was asked (XVI), reviews on their occasion, the research ladder
+detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
 and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../../CLAUDE.md); this file holds only what is
 specific to the engine. Every command is a `make` target at the repository root, described in
 [`docs/generated/make-targets.html`](../../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
@@ -148,11 +148,11 @@ re-running a generator; a diagnostic that restates what it observes will lie to 
 **Performance** ([`docs/guidance/engine/performance.md`](../../docs/guidance/engine/performance.md))
 
 - Every slow gen profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
-  blocked ground ONCE (`PointGrid` / `RingIndex` / `KeepoutGrid`) and ask it per candidate (constitution X clause 15).
+  blocked ground ONCE (`PointGrid` / `RingIndex` / `KeepoutGrid`) and ask it per candidate (`docs/guidance/engine/performance/part-1.md`, "Shape one").
 - **Maps may ALWAYS change for speed** (GM 2026-09-30: *"They do NOT need to remain identical in output"*; 2026-10-18:
   *"anytime we are trying to make things faster, it's always okay for maps to change, so long as the changes don't violate
   our research findings"*), held to the rules and the research claims, rather than to byte-identity. A slow CHECK is INDEXED, never coarsened. Trust the A/B against HEAD, not cProfile's seconds.
-- **So may any port or change** (GM 2026-11-18, constitution XIII: *"remove any references to things needing to be bitwise
+- **So may any port or change** (GM 2026-11-18, `docs/process/feature-work/part-2.md`: *"remove any references to things needing to be bitwise
   identical or anything like that as an exactness standard"*): an output may differ so long as everything works - tests pass,
   callers get their job done, research claims hold - a drawn output must pass its checks, a ported check must still do its job (red fixtures fail, good sheets pass). The same code and
   seed still give the same map (reproducibility is not this standard).

@@ -235,7 +235,7 @@ to a file. Report what a reader would see.
 Your bundle's MANIFEST ends with **The change**: the blocks and notes this delta wrote or rewrote. Judge everything you are
 asked to judge, but a finding on a block or note that is NOT listed there is pre-existing: it gets no EDIT block and is not
 fixed inside this change (in feature 372 each such fix re-owed a whole round of checks). **It is filed only when it names a
-wrong outcome a reader of the map, the sheet or the page, or the user of a tool or check, would meet** (feature 451 T219; constitution XIV: a defect is a wrong
+wrong outcome a reader of the map, the sheet or the page, or the user of a tool or check, would meet** (`docs/process/feature-work/part-2.md`: a defect is a wrong
 outcome, never a difference - of feature 449's 52 tasks filed from such notes in four days, 22 named nothing wrong): report
 that one under a closing `OUTSIDE THE CHANGE` heading, one line each -
 `- <origin file> | <the block, a few words> | <the finding> | effect: <map|sheet|page|tool> - <the wrong outcome its reader or user meets>` -

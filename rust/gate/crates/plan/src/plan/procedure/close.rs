@@ -4,7 +4,7 @@
 // missing and writes nothing; there is no escape, as `reviewer_records` has none.
 //
 // Each piece read in the form its writer gives it (485 T04's closing half): FORMAT, the process-format agent's reply counting 0
-// findings for the ident with none BROKEN, on the ident's newest bundle (the stopping rule's last run) - or, a third run or later,
+// findings for the ident with none BROKEN, on the newest of the ident's bundles that is a run ([`Runs`]: a verdict names it or an agent was sent on it, 495 T21; the stopping rule's last) - or, a third run or later,
 // every finding new ground, fixed with no further run (`new_ground_fixed`, 485 T13) - or a round arbiter's reply on the format trigger, any ruling (485 T29); TRIAGE, the claims-triage
 // reply naming a claim of the ident, or `NONE` saved beside its bundle's `triage.json` showing one, or any reply beside a `triage.json` naming one `checked` (owed nothing, 485 T20 - a triage owing nothing writes that `NONE` itself) or `cited` with none of its claims a unit owed a triage (485 T21); and the diffs of the commits carrying the task held to the opening check's scope ([`scope`]).
 // A round arbiter's accept of the close-out (`RULED=<trigger>`, 485 T31: 485 T24's ask:t24-procedure-close) waives the scope
@@ -13,7 +13,7 @@
 // check, 8.7% of five close-outs' cost; `make decision-quiz` stays for a hand run.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
@@ -28,6 +28,9 @@ const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
 // The process-format runs' directory under the git common directory, `<UTC>/<IDENT>.md` a bundle.
 const RUNS: &str = "l7r-process-format";
+
+// Where the close-out cycle saves each run's reply (`.claude/workflows/close-out.js`, 485 T94).
+const CLOSE_OUT: &str = "l7r-close-out";
 
 // The evidence `make procedure-close` is given, each a path.
 pub(super) struct Evidence<'a> {
@@ -99,32 +102,110 @@ fn format_refusal(root: &Path, ident: &str, text: &str) -> Option<String> {
     (!old.is_empty()).then(|| format!("counts findings on text an earlier run saw ({}) - put them to the round arbiter in one make arbiter-ask SUBJECT={ident}-format and give its ruling (old_text_to_arbiter)", old.join("; ")))
 }
 
-// The process-format runs of an ident under a git common directory, and the one a verdict was given on.
+// The process-format runs of an ident under a git common directory, and the one a verdict was given on. A bundle is a run only where
+// a verdict names it or an agent was sent on it (495 T21). WHY: `make process-format-bundle` with no IDENTS wrote 30 bundles,
+// and the one of them no agent was sent on stood as 490 T92's newest, hiding the verdict of its run 3.
 struct Runs {
     // The run the verdict's `BUNDLE:` line names.
     named: Option<String>,
-    // Each run directory (its UTC time) holding a bundle of the ident, oldest first.
+    // Each run directory (its UTC time) of a bundle of the ident that is a run, oldest first.
     all: Vec<String>,
 }
 
 impl Runs {
     fn of(common: &Path, ident: &str, text: &str) -> Self {
+        let home = std::env::var("HOME").unwrap_or_default();
+        Self::read(
+            common,
+            &Path::new(&home).join(".claude/projects"),
+            ident,
+            text,
+        )
+    }
+
+    // [`Runs::of`], the sessions' transcripts under `projects`.
+    fn read(common: &Path, projects: &Path, ident: &str, text: &str) -> Self {
         let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
-        let named = text
-            .lines()
-            .find_map(|l| l.trim().strip_prefix("BUNDLE: "))
-            .and_then(|b| Path::new(b).parent().and_then(run));
-        let mut all: Vec<String> = std::fs::read_dir(common.join(RUNS))
+        let named = bundle_named(text).and_then(|b| b.parent().and_then(run));
+        let mut all: Vec<String> = entries(&common.join(RUNS))
             .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
             .filter(|d| d.join(format!("{ident}.md")).is_file())
             .filter_map(|d| run(&d))
             .collect();
         all.sort();
+        let mut judged: Vec<String> = verdicts(common)
+            .iter()
+            .filter_map(|t| bundle_named(t))
+            .filter(|b| b.file_name().is_some_and(|n| *n == *format!("{ident}.md")))
+            .filter_map(|b| b.parent().and_then(run))
+            .collect();
+        judged.extend(named.clone());
+        // the transcripts are read only where some bundle has no verdict
+        if all.iter().any(|r| !judged.contains(r)) {
+            let prompts = prompts(projects);
+            let sent = |r: &&String| {
+                let path = format!("{RUNS}/{r}/{ident}.md");
+                prompts.iter().any(|p| p.contains(&path))
+            };
+            judged.extend(all.iter().filter(sent).cloned().collect::<Vec<_>>());
+        }
+        all.retain(|r| judged.contains(r));
         Self { named, all }
     }
+}
+
+// The paths in directory `dir`, none where it cannot be read.
+fn entries(dir: &Path) -> Vec<PathBuf> {
+    let listed = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    listed.map(|e| e.path()).collect()
+}
+
+// The bundle a process-format reply's `BUNDLE:` line names.
+fn bundle_named(text: &str) -> Option<&Path> {
+    let line = text
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("BUNDLE: "))?;
+    Some(Path::new(line))
+}
+
+// The verdicts saved under `common`: each file of the close-out cycle's replies ([`CLOSE_OUT`]), and each `*verdict*` file under
+// [`RUNS`], beside the runs or in one (the bundles there name themselves, so are none).
+fn verdicts(common: &Path) -> Vec<String> {
+    let runs = entries(&common.join(RUNS));
+    let beside = runs.iter().flat_map(|d| entries(d)).chain(runs.clone());
+    let saved = beside.filter(|p| {
+        p.file_name()
+            .is_some_and(|n| n.to_string_lossy().contains("verdict"))
+    });
+    entries(&common.join(CLOSE_OUT))
+        .into_iter()
+        .chain(saved)
+        .filter_map(|p| std::fs::read_to_string(p).ok())
+        .collect()
+}
+
+// The prompt of each process-format agent under `projects` (`<project>/<session>/subagents/`, a workflow's under its
+// `workflows/<run>/`): its `.meta.json` names its type, its transcript's first record its prompt.
+fn prompts(projects: &Path) -> Vec<String> {
+    let sessions = entries(projects).into_iter().flat_map(|p| entries(&p));
+    sessions
+        .map(|s| s.join("subagents"))
+        .flat_map(|dir| {
+            let mut dirs = entries(&dir.join("workflows"));
+            dirs.push(dir);
+            dirs
+        })
+        .flat_map(|dir| entries(&dir))
+        .filter(|p| p.to_string_lossy().ends_with(".meta.json"))
+        .filter(|p| {
+            let meta = std::fs::read_to_string(p).unwrap_or_default();
+            let meta: Value = serde_json::from_str(&meta).unwrap_or_default();
+            meta["agentType"] == "process-format"
+        })
+        .map(|p| {
+            l7r_lane::builder_brief::live::prompt(&p.with_extension("").with_extension("jsonl"))
+        })
+        .collect()
 }
 
 // The runs of `all` before the one `named`; none where none is named.

@@ -117,6 +117,7 @@
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/492-lane-builder-followups-3/arbiter.jsonl",
     "specs/492-lane-builder-followups-3/tasks/01-t01-to-t16.md",
+    "specs/496-retire-spec-kit/arbiter.jsonl",
     "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [

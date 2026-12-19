@@ -119,7 +119,9 @@ pub fn repo_root(start: Option<&Path>) -> PathBuf {
 // `home`: the mirror's `.specify/`, where the ledger and the cache live; `L7R_SOURCES_HOME` moves it (the tests' seam). The mirror is
 // the layout resolver's main checkout (463 T009) of a `root` holding a `.git` it can read; any other `root` is itself, so no walk
 // above it reaches another repository (476 T09: a stale `.clones/` entry with it - no tree stands there in this layout).
+// A name in it is asked of `tooling_home::under`, which says whether it has moved (496 T17).
 // GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: home's .clones arm gone with the old shape
+// GUARD_EDIT_OK: feature 496 T17 - adding an operation, the ledger and its lock asked of the tooling home's paths
 #[must_use]
 pub fn home(root: &Path) -> PathBuf {
     let at = var("L7R_SOURCES_HOME");
@@ -132,7 +134,7 @@ pub fn home(root: &Path) -> PathBuf {
         .then(|| l7r_base::layout::Layout::of(root))
         .flatten()
         .map_or_else(|| root.to_path_buf(), |l| l.main_checkout());
-    mirror.join(".specify")
+    mirror.join(l7r_base::tooling_home::OLD)
 }
 
 // An environment variable, "" where unset or not text: the guard's one reader (`l7r_base::env`, feature 451 T32), a test build's
@@ -221,7 +223,7 @@ pub fn context_from(
 // # Errors
 // The directory or the file cannot be made, or the lock is not taken within `timeout` seconds (Python's `TimeoutError`).
 pub fn locked(dir: &Path, timeout: f64) -> Result<File, Fault> {
-    let path = dir.join(LOCK);
+    let path = l7r_base::tooling_home::under(dir, LOCK);
     match l7r_base::tool::flock_within(&path, timeout) {
         Ok(Some(file)) => Ok(file),
         Ok(None) => Err(Fault::new(
@@ -283,7 +285,7 @@ pub fn append(dir: &Path, rows: &[Value], record_dir: &Path) -> Result<(), Fault
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(dir.join(LEDGER))
+        .open(l7r_base::tooling_home::under(dir, LEDGER))
         .and_then(|mut f| f.write_all(text.as_bytes()))
         .map_err(|e| Fault::new("OSError", e.to_string()))
 }
@@ -314,7 +316,7 @@ pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
 // # Errors
 // As [`read_lines`].
 pub fn read(dir: &Path) -> Result<Vec<Value>, Fault> {
-    read_lines(&dir.join(LEDGER))
+    read_lines(&l7r_base::tooling_home::under(dir, LEDGER))
 }
 
 // `now()`: the UTC time to the second, as `isoformat(timespec="seconds")` writes it.

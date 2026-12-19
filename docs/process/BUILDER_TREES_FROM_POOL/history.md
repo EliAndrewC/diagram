@@ -69,35 +69,29 @@
 - **Weighed**: the text brought to the code, against the code to the text, for the two disagreements process-drift found in 490
   T81's close-out.
 - **Taken**: for the removals, the text brought to the code: the drop was called the one removal, while the layout migration's
-  rollback removes pool trees too, by design (463 plan, step 7; commit 3609708488), so the card and why.md name it. The help of
-  `make builder-tree-drop` still says "the ONE way"; the code is to follow, filed as 490 T85.
+  rollback removes pool trees too, by design (463 plan, step 7; commit 3609708488), so the card and why.md name it, as
+  do the help of `make builder-tree-drop` and the tree rules in `docs/process/worktrees/part-3.md` (commit 33857db58a).
 - **Taken**: for `made_by_pool`'s refusal, the text stands and the code is to follow, filed as 490 T83: the guard refuses a path
   under `.worktrees/` and under the directory trees stood in before it, but its message names only the second, and sends a
   scratch worktree outside that one alone, so a tree moved elsewhere under `.worktrees/` as it says is refused again.
-- **Reopens**: 490 T83's fix or 490 T85's.
-
-## Where two more sites called the drop the one removal (2026-12-18, 490 T88)
-
-- **Weighed**: the code brought to the text, against the text to the code, for the two sites process-drift's second run in 490
-  T81's close-out found calling `make builder-tree-drop` the one way a pool tree is removed, the rollback unsaid: that target's
-  help in the Makefile (filed as 490 T86) and the tree rules in `docs/process/worktrees/part-3.md` (filed as 490 T87).
-- **Taken**: the text stands, and the code has followed: 490 T86's commit 33857db58a names the rollback at both sites, so 490
-  T87 was withdrawn as already built there. That commit also mended the help the entry above files as 490 T85.
-- **Reopens**: 490 T86's fix undone: either site again calling the drop the one removal with the rollback unsaid.
+- **Reopens**: the layout migration's rollback retired, or `.worktrees/` no longer a directory the rule covers.
 
 ## A pool tree removed by its bare name (2026-12-18, 490 T88)
 
 - **Weighed**: the code brought to the text, against an accepted limit written into why.md, for a spelling `removed_by_pool` covers
   and the guard passes: git takes a worktree by the last part of its path, so `git worktree remove b1`, or a `move`, works from any
   directory, while the guard reads `b1` as a path from where git runs. process-drift could not tell; the guard's code says so.
-- **Taken**: the text stands and the code is to follow, filed as 490 T89.
-- **Reopens**: 490 T89's fix.
+- **Taken**: the text stands and the code is to follow, filed as 490 T89: a tree removed or moved by its name leaves the next
+  builder cold, unrefused.
+- **Reopens**: the bare name cannot be matched to a registry tree without refusing correct removals.
 
 ## Where free trees past the count filled the disk (2026-12-19, 494 T61)
 
 - **Weighed**: the trees past the count dropped each time a tree comes free, against dropping them at the disk floor alone, which
   would keep a repair's builder a warm tree past the count while the disk has room.
 - **Taken**: both moments, as the task filed on the stopped batch asks: 259 GB of the 296 GB disk was cache against a budget of
-  100, and `make cache-clean` could free nothing while a build ran. The drop by hand takes a tree's bare name (`b9`) too.
-- **Reopens**: the pool log's `drop` lines saying `past the builder count` followed by a `make` line within the hour on more than
-  a few days of a week: the trees are then in use past the count, and the count or the moment is wrong (a GUESS).
+  100, and `make cache-clean` could free nothing while a build ran. Two of the free trees were dropped by hand that day,
+  leaving 43 GB free. The drop by hand takes a tree's bare name (`b9`) too.
+- **Reopens**: a `past the builder count` drop on the pool's log followed by a `make` line before the next task lands, on more
+  than 5 of the last 50 landed tasks (a GUESS; an upper bound, each drop taken as a task of its own): the trees are then in use
+  past the count, and the count or the moment is wrong.

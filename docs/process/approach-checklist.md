@@ -61,7 +61,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    rolling anything - or n/a. (*T06's 20-minute experiment was households x farmstead width against the margin's length,
    two minutes on paper* - step-back, 2026-10-18.)
 12. **Before any fix.** (asked where written) What would a reader of the map see differently - or which research finding, check or tool does it put
-   right? If nothing, it is not a defect (constitution XIV, v2.36.0): a claim the code does not literally match, where the
+   right? If nothing, it is not a defect (`docs/process/feature-work/part-2.md`): a claim the code does not literally match, where the
    behavior is fine, is fixed by restating the claim, and a found-and-left item is filed only with its visible effect or the
    finding it breaks. Asked where written: a section that writes a `12.` line answers it, and one written before this item was
    added passes without it (the gate reads the marker; feature 449 T196). (*T188-T194 fixed a chain of sub-pixel "defects" in code that no reader of the map would see*; the GM,

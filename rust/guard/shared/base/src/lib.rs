@@ -54,6 +54,8 @@ pub mod tempdir;
 #[cfg(any(test, feature = "test-env"))]
 pub mod testkit;
 pub mod tool;
+// GUARD_EDIT_OK: feature 496 T17 - adding an operation, the one path function of the tooling home and its move
+pub mod tooling_home;
 pub mod transcript;
 pub mod url_host;
 pub mod usage;

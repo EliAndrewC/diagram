@@ -6,7 +6,6 @@
 
 use super::*;
 use crate::lines::MODE;
-use crate::run::snapshot::{HOLD_RECHECK_S, HOLD_WAIT_S};
 
 // Batch 461-5 attempt 3's hold row (`tests/hold.rs`'s), its held task `@T@`.
 const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
@@ -102,6 +101,67 @@ impl World {
         git(&self.clone, &["fetch", "-q", "origin"]);
         let base = git(&self.clone, &["merge-base", "origin/main", branch]);
         base == git(&self.clone, &["rev-parse", "origin/main"])
+    }
+
+    // A coordinator's filing on `develop`: `file` written in one commit there, `staging` and `develop` moved to it, no hand-in.
+    fn filing(&self, file: &str, text: &str) -> String {
+        let tree = self
+            .dir
+            .path()
+            .join(format!("f-{}", file.replace('/', "-")));
+        let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
+        git(
+            &self.clone,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &tree.to_string_lossy(),
+                &tip,
+            ],
+        );
+        put(&tree, file, text);
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", "file-staged: a filing"]);
+        let sha = git(&tree, &["rev-parse", "HEAD"]);
+        for b in ["refs/heads/staging", "refs/heads/develop"] {
+            git(&self.clone, &["update-ref", b, &sha]);
+        }
+        sha
+    }
+
+    // The session's fix on `develop`: `file` removed in one filing commit, `staging` and `develop` moved to it.
+    fn removed_on_develop(&self, file: &str) -> String {
+        let tree = self.dir.path().join("fix-on-develop");
+        let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
+        let at = tree.to_string_lossy().into_owned();
+        git(
+            &self.clone,
+            &["worktree", "add", "-q", "--detach", &at, &tip],
+        );
+        git(&tree, &["rm", "-q", file]);
+        git(&tree, &["commit", "-qm", "file-staged: the part removed"]);
+        let sha = git(&tree, &["rev-parse", "HEAD"]);
+        for b in ["refs/heads/staging", "refs/heads/develop"] {
+            git(&self.clone, &["update-ref", b, &sha]);
+        }
+        sha
+    }
+
+    // The correctness tier's `moved` line (`crate::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
+    // where the move was a bisection's prefix (`red.rs`).
+    fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
+        let mut v =
+            json!({"tier": crate::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
+        if prefix {
+            v["prefix"] = json!(1);
+            v["ran"] = json!(ran);
+            v["to"] = json!(to);
+        } else if to != ran {
+            v["to"] = json!(to);
+        }
+        log::append(&self.common, "2026-12-05T00:00:00Z", "moved", &v).unwrap();
     }
 }
 
@@ -258,88 +318,6 @@ fn a_task_s_hold_holds_out_its_change_and_those_built_on_it_and_the_rest_lands()
     assert!(said[0].contains("make land F=461 T=\"T02"), "{owed:?}");
 }
 
-#[test]
-fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked_then_filed_once_past_the_bound(
-) {
-    let w = world("lane-snapshot-hold");
-    w.staged();
-    let one = w.on_develop("T01", "f/T01.txt", "1\n");
-    // T02 is built on T01 (468 T176: a change apart from the held one lands past it)
-    w.on_develop("T02", "f/T01.txt", "1 and 2\n");
-    w.held("T01");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    let landed = w
-        .lane()
-        .into_iter()
-        .find(|x| x["event"] == "landed")
-        .unwrap();
-    assert_eq!(landed["landed"], json!([]));
-    assert_eq!(landed["hold"]["held"][0], json!(one));
-    let owed = w.owed();
-    assert_eq!(owed.len(), 1);
-    assert!(
-        owed[0].contains("ended - nothing landed: its first change, 461 T01, is held"),
-        "{owed:?}"
-    );
-    assert!(
-        owed[0].contains("make land F=461 T=\"T01 T09\""),
-        "{owed:?}"
-    );
-    // 468 T129: a line that names what the session must do stays a wake
-    let said = w
-        .lane()
-        .into_iter()
-        .rfind(|x| x["event"] == "owed")
-        .unwrap();
-    assert!(said.get("info").is_none(), "{said}");
-    // develop unmoved and the recheck not yet due: no batch
-    let lines = w.lane().len();
-    assert_eq!(step(&l), Ok(false));
-    // ... its one `declines` line naming the quiet rule (477 T314), said once
-    assert_eq!(w.lane().len(), lines + 1);
-    let said = w.lane().pop().unwrap();
-    assert_eq!(said["event"], "declines");
-    let why = said["why"].as_str().unwrap();
-    assert!(
-        why.starts_with("a hold ended the last snapshot, develop "),
-        "{why}"
-    );
-    assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.lane().len(), lines + 1);
-    // the recheck: the row asked again, the batch ended again, no second owed line
-    let later = || 1000.0 + HOLD_RECHECK_S + 1.0;
-    assert_eq!(step(&lane_at(&w, &later)), Ok(true));
-    assert_eq!(w.owed().len(), 1);
-    assert!(repairs::read(&w.common).is_empty());
-    // past the bound: ONE integrate entry, why hold, and the coordinator's one line - no eject line
-    let past = || 1000.0 + HOLD_WAIT_S + 1.0;
-    assert_eq!(step(&lane_at(&w, &past)), Ok(true));
-    let entries = repairs::read(&w.common);
-    assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0]["kind"], "integrate");
-    assert_eq!(entries[0]["why"], "hold");
-    assert_eq!(entries[0]["batch"], "hold-lane-1");
-    assert_eq!(entries[0]["ejected"], json!([one]));
-    let owed = w.owed();
-    assert_eq!(owed.len(), 2);
-    assert!(
-        owed[1].contains("filed as repair r1 (integrate, hold)"),
-        "{owed:?}"
-    );
-    assert!(!w.events().contains(&"eject".to_owned()));
-    // filed once
-    let again = || 1000.0 + HOLD_WAIT_S + HOLD_RECHECK_S + 2.0;
-    assert_eq!(step(&lane_at(&w, &again)), Ok(true));
-    assert_eq!(repairs::read(&w.common).len(), 1);
-    assert_eq!(w.owed().len(), 2);
-    // develop moves: the next snapshot forms at once, the waited-for change in it
-    std::fs::remove_file(w.common.join("refuse-T01")).unwrap();
-    w.on_develop("T09", "f/T09.txt", "9\n");
-    assert_eq!(step(&lane_at(&w, &again)), Ok(true));
-    assert_eq!(w.origin_holds("f/T01.txt"), "1 and 2");
-}
-
 // A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red) but the base alone, green (477 T30,
 // `red::base_red`), and the change is ejected by a
 // revert on the candidate and on `staging` - the batch ends, nothing landed, the runner going on (464 T02, in place of T01's stop).
@@ -482,17 +460,10 @@ fn mirrored_in(w: &World) -> PathBuf {
     )
 }
 
-mod alone;
 mod asked;
-mod develop;
-mod filings;
 mod held_out;
 mod red;
 mod review;
-mod spec_taken;
-mod stale;
-mod stalled;
-mod unowned;
 
 // 463 T052, the develop branch layout: `develop`'s tip read, frozen and landed with the coordinator's tree, a
 // linked worktree, as the resolver names it and the staged setting read from its record there - today's behavior.

@@ -54,6 +54,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T17 (plan D7: the shared state moves while trees on the old and the new code both run)": {
+   "sha256": "156769b2f035c2c2065a66602fafef606658888cfffbf806ad06f8a5ea5bbb6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "e97d6ef8b9884ad2f00a1db2cb289382719ef06caa66b67d2292a7e2dc7305f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T13 (spec FR-005, US2 scenarios 2 and 3, US4 scenario 2: the citations in text name what holds each rule now)": {
+   "sha256": "14cf2915a4a770200c3fc974d9dd1199dcc91ed0f365f0016e06cac00c851185",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "4191845680c130e0313dcf7bf89317297c6f1b4439f1ac0246dafb1ca7ca8095",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -443,7 +467,260 @@
      "why": "The request does not ask for it of T11; this index is corrected by hand now and the tool's fix is filed inside the feature with a landing order."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T17 (plan D7: the shared state moves while trees on the old and the new code both run)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "One function answers the path: .tooling/<name> where it exists, else .specify/<name>, also where the name exists at neither.",
+     "class": "within",
+     "why": "FR-010 asks for one lock and one ledger while both codes run and leaves how to the plan. Old code creates a missing name at the old path, so answering the new one there would make two. It is temporary: T20 removes the fallback and the links, so .specify/ still goes as the approved proposal has it."
+    },
+    {
+     "id": "T17-2",
+     "summary": "A directory L7R_SOURCES_HOME names holds its own names, outside the .tooling/.specify choice.",
+     "class": "within",
+     "why": "Such a directory is named outright and is not under .specify/, so FR-009's move does not reach it; no state stays in .specify/ by it and no second ledger is made."
+    },
+    {
+     "id": "T17-3",
+     "summary": "The function stands in l7r_base, the lowest crate all its callers reach.",
+     "class": "within",
+     "why": "Placement only. No word of the GM names a crate for it; the task line asks for one function of the shared crate, and one function it is."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The callers: feature numbers, prefixes, download ids, consulted ledger with lock and attempts log, source archive with lock and unpushed count, page cache, model cache and sources shown; found by searching rust/, scripts/ and the Makefile by name and constant.",
+     "class": "within",
+     "why": "Serves FR-009's 'every reader and writer of them follows' and states its search space and date. Tracked templates and feature.json are T18's under D7, not left out."
+    },
+    {
+     "id": "T17-5",
+     "summary": "make tooling-home moves each name git status --ignored lists under the main checkout's .specify/, by a link at the new path and an atomic exchange of the two names.",
+     "class": "within",
+     "why": "Moves the untracked state FR-009 names, with neither name free at any moment, which is FR-010's purpose; the tracked files are T18's."
+    },
+    {
+     "id": "T17-6",
+     "summary": "The command checks every name first and moves none where one would show in git, stands inside a tracked directory, has a real file at both paths, or is a link not its own.",
+     "class": "within",
+     "why": "Each refusal guards FR-010 (no forked or lost state) or keeps the state out of git. A refusal moves nothing and leaves the state working at the old path, to be run again; it exempts no name from the move."
+    },
+    {
+     "id": "T17-7",
+     "summary": "The command runs under a lock, deletes nothing, can be run again; T19 runs it and this task does not.",
+     "class": "within",
+     "why": "Ordering and safety of the same move; the state still moves, in T19, before T20."
+    },
+    {
+     "id": "T17-8",
+     "summary": ".gitignore gains the new paths' lines, and the four old directories' lines lose the closing slash.",
+     "class": "within",
+     "why": "Needed so that the moved state and its links stay untracked; a consequence of FR-009."
+    },
+    {
+     "id": "T17-9",
+     "summary": "SC-006's tests stand in author, downloads and record: an old-path taker and the new one at once across the move, from a standing ledger and from one this build first makes; the function's and command's refusals have their own tests.",
+     "class": "within",
+     "why": "Covers all three number ledgers SC-006 names and the first-created case the task line adds."
+    },
+    {
+     "id": "T17-10",
+     "summary": "Nine comments, messages and document lines that still name a moved name under .specify/ are left to T34, before T20.",
+     "class": "within",
+     "why": "They are no readers or writers of the state, each stays true through the links, and they are to be changed before the links go: a deferral with an end inside the feature, no wrong outcome left standing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T13 (spec FR-005, US2 scenarios 2 and 3, US4 scenario 2: the citations in text name what holds each rule now)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-1",
+     "summary": "Every citation in the named text folders is found by one search and repointed to its inventory row's home, or taken out where the rule was dropped or the sentence already stands in that home",
+     "class": "within",
+     "why": "FR-005 asks for exactly this; a citation inside the file that is itself the home has nothing left to point to, and the rule stays there"
+    },
+    {
+     "id": "T13-2",
+     "summary": "What the search may still find: the GM's quoted words, other meanings, and md-size-baseline.jsonl's row for constitution.md, left to T14",
+     "class": "within",
+     "why": "The first two are FR-005's and SC-003's own exceptions; the row goes with the file, which T14 deletes before SC-003's search is run"
+    },
+    {
+     "id": "T13-3",
+     "summary": "Which file each principle's citations now name",
+     "class": "within",
+     "why": "Taken from the inventory rows, as FR-005, FR-001 and D5 order"
+    },
+    {
+     "id": "T13-4",
+     "summary": "spec-kit-and-reviews.md and its parts renamed feature-work.md, live links, three code comments and a Makefile help line following; records keep the old name",
+     "class": "within",
+     "why": "D5 and the task line name the rename; records of past work are FR-005's exception"
+    },
+    {
+     "id": "T13-5",
+     "summary": "Constitution Check becomes Rules Check; lines for II, III, VII, X-07, X-08 and X-05c deleted by their rows, the rest kept and repointed, I restated as T08 restated it, a waiver being the round arbiter's",
+     "class": "within",
+     "why": "The task rules each line by its row, and the rows are the session's to rule on by the GM's words of 2026-12-19"
+    },
+    {
+     "id": "T13-6",
+     "summary": "The sentences repeating VI-28 and DW-18 go from worktrees/part-3.md and efficiency-tooling/part-3.md",
+     "class": "within",
+     "why": "The task line orders it where the two rules were dropped; the approved proposal drops a rule that no longer matters"
+    },
+    {
+     "id": "T13-7",
+     "summary": "In ten files at their recorded size a few words beside a citation are cut with no change of meaning, and the pool notes name the home by file name alone",
+     "class": "within",
+     "why": "Each citation is still repointed and no rule or map changes; the cut only makes room for the repointing"
+    },
+    {
+     "id": "T13-8",
+     "summary": "Citations in rust/, scripts/, tests/, the Makefile and make task-add's text left to T12; tasks-template.md and constitution-template.md left for T16 to delete",
+     "class": "within",
+     "why": "D5 gives code to T12 and names the files T16 deletes as outstanding until then; T24 repeats the search over the whole tree, so nothing asked is left out"
+    }
+   ]
   }
  ],
- "tasks": {}
+ "tasks": {
+  "T17": {
+   "section_sha256": "bf3e1cde67bbb1e718588499d3ef60619ae84a54cc4247d8616ae95ef6f407ff",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "One function answers the path: .tooling/<name> where it exists, else .specify/<name>, also where the name exists at neither.",
+     "class": "within",
+     "why": "FR-010 asks for one lock and one ledger while both codes run and leaves how to the plan. Old code creates a missing name at the old path, so answering the new one there would make two. It is temporary: T20 removes the fallback and the links, so .specify/ still goes as the approved proposal has it."
+    },
+    {
+     "id": "T17-2",
+     "summary": "A directory L7R_SOURCES_HOME names holds its own names, outside the .tooling/.specify choice.",
+     "class": "within",
+     "why": "Such a directory is named outright and is not under .specify/, so FR-009's move does not reach it; no state stays in .specify/ by it and no second ledger is made."
+    },
+    {
+     "id": "T17-3",
+     "summary": "The function stands in l7r_base, the lowest crate all its callers reach.",
+     "class": "within",
+     "why": "Placement only. No word of the GM names a crate for it; the task line asks for one function of the shared crate, and one function it is."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The callers: feature numbers, prefixes, download ids, consulted ledger with lock and attempts log, source archive with lock and unpushed count, page cache, model cache and sources shown; found by searching rust/, scripts/ and the Makefile by name and constant.",
+     "class": "within",
+     "why": "Serves FR-009's 'every reader and writer of them follows' and states its search space and date. Tracked templates and feature.json are T18's under D7, not left out."
+    },
+    {
+     "id": "T17-5",
+     "summary": "make tooling-home moves each name git status --ignored lists under the main checkout's .specify/, by a link at the new path and an atomic exchange of the two names.",
+     "class": "within",
+     "why": "Moves the untracked state FR-009 names, with neither name free at any moment, which is FR-010's purpose; the tracked files are T18's."
+    },
+    {
+     "id": "T17-6",
+     "summary": "The command checks every name first and moves none where one would show in git, stands inside a tracked directory, has a real file at both paths, or is a link not its own.",
+     "class": "within",
+     "why": "Each refusal guards FR-010 (no forked or lost state) or keeps the state out of git. A refusal moves nothing and leaves the state working at the old path, to be run again; it exempts no name from the move."
+    },
+    {
+     "id": "T17-7",
+     "summary": "The command runs under a lock, deletes nothing, can be run again; T19 runs it and this task does not.",
+     "class": "within",
+     "why": "Ordering and safety of the same move; the state still moves, in T19, before T20."
+    },
+    {
+     "id": "T17-8",
+     "summary": ".gitignore gains the new paths' lines, and the four old directories' lines lose the closing slash.",
+     "class": "within",
+     "why": "Needed so that the moved state and its links stay untracked; a consequence of FR-009."
+    },
+    {
+     "id": "T17-9",
+     "summary": "SC-006's tests stand in author, downloads and record: an old-path taker and the new one at once across the move, from a standing ledger and from one this build first makes; the function's and command's refusals have their own tests.",
+     "class": "within",
+     "why": "Covers all three number ledgers SC-006 names and the first-created case the task line adds."
+    },
+    {
+     "id": "T17-10",
+     "summary": "Nine comments, messages and document lines that still name a moved name under .specify/ are left to T34, before T20.",
+     "class": "within",
+     "why": "They are no readers or writers of the state, each stays true through the links, and they are to be changed before the links go: a deferral with an end inside the feature, no wrong outcome left standing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "20604d3ad815aedcb50e82436637e39ce20236c2d4e00fd8dc0fbae7c38975ce",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T13-1",
+     "summary": "Every citation in the named text folders is found by one search and repointed to its inventory row's home, or taken out where the rule was dropped or the sentence already stands in that home",
+     "class": "within",
+     "why": "FR-005 asks for exactly this; a citation inside the file that is itself the home has nothing left to point to, and the rule stays there"
+    },
+    {
+     "id": "T13-2",
+     "summary": "What the search may still find: the GM's quoted words, other meanings, and md-size-baseline.jsonl's row for constitution.md, left to T14",
+     "class": "within",
+     "why": "The first two are FR-005's and SC-003's own exceptions; the row goes with the file, which T14 deletes before SC-003's search is run"
+    },
+    {
+     "id": "T13-3",
+     "summary": "Which file each principle's citations now name",
+     "class": "within",
+     "why": "Taken from the inventory rows, as FR-005, FR-001 and D5 order"
+    },
+    {
+     "id": "T13-4",
+     "summary": "spec-kit-and-reviews.md and its parts renamed feature-work.md, live links, three code comments and a Makefile help line following; records keep the old name",
+     "class": "within",
+     "why": "D5 and the task line name the rename; records of past work are FR-005's exception"
+    },
+    {
+     "id": "T13-5",
+     "summary": "Constitution Check becomes Rules Check; lines for II, III, VII, X-07, X-08 and X-05c deleted by their rows, the rest kept and repointed, I restated as T08 restated it, a waiver being the round arbiter's",
+     "class": "within",
+     "why": "The task rules each line by its row, and the rows are the session's to rule on by the GM's words of 2026-12-19"
+    },
+    {
+     "id": "T13-6",
+     "summary": "The sentences repeating VI-28 and DW-18 go from worktrees/part-3.md and efficiency-tooling/part-3.md",
+     "class": "within",
+     "why": "The task line orders it where the two rules were dropped; the approved proposal drops a rule that no longer matters"
+    },
+    {
+     "id": "T13-7",
+     "summary": "In ten files at their recorded size a few words beside a citation are cut with no change of meaning, and the pool notes name the home by file name alone",
+     "class": "within",
+     "why": "Each citation is still repointed and no rule or map changes; the cut only makes room for the repointing"
+    },
+    {
+     "id": "T13-8",
+     "summary": "Citations in rust/, scripts/, tests/, the Makefile and make task-add's text left to T12; tasks-template.md and constitution-template.md left for T16 to delete",
+     "class": "within",
+     "why": "D5 gives code to T12 and names the files T16 deletes as outstanding until then; T24 repeats the search over the whole tree, so nothing asked is left out"
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

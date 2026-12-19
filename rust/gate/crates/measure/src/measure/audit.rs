@@ -1,5 +1,5 @@
 // `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (the run records'
-// store's `run-log/` and `bypass-log/`, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
+// store's `run-log/` and `bypass-log/`, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`feature-numbers.jsonl` in the tooling home, `l7r_base::tooling_home`, of
 // main's mirror). Ported from the Makefile's inline `python3 -c` recipes by feature 449 T121: `ask:449-T83-scope` places T83's three
 // `make audit` recipes, the three that do not read `CLASSES`, each with the slice whose module it calls or with T121 when it calls none,
 // and none calls one. The fourth, the class entries with no research section, reads the registry and stays a phase-4 remainder.
@@ -537,7 +537,7 @@ fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     let mirror = l7r_base::layout::Layout::of(cwd)
         .map(|l| l.main_checkout())
         .unwrap_or_default();
-    let p = mirror.join(".specify").join("feature-numbers.jsonl");
+    let p = l7r_base::tooling_home::path(&mirror, "feature-numbers.jsonl");
     let mut rows = Vec::new();
     if cwd.join(&p).is_file() {
         let bytes = std::fs::read(cwd.join(&p)).map_err(io)?;

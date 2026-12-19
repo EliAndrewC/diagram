@@ -863,3 +863,47 @@ fn a_task_s_ref_is_named_by_its_own_feature() {
     assert_eq!(super::ref_name("490", "T69"), "490-T69");
     assert_eq!(super::ref_name("490", "489:T80"), "489-T80");
 }
+
+// 477 T161: a repair's done line that hands nothing in is read among the hand-ins, owning no task.
+#[test]
+fn a_fix_up_s_done_line_is_a_hand_in_of_no_task_where_fix_ups_are_asked() {
+    let mut fix = done("u2", "461 T01,T02", B);
+    fix["handed_in"] = json!(false);
+    fix["repair_of"] = json!("r4");
+    let pool = [done("u1", "461 T01", A), fix];
+    assert_eq!(hand_ins(&pool).len(), 1);
+    let all = super::hand_ins_and_fix_ups(&pool);
+    assert_eq!(all.len(), 2);
+    assert_eq!((all[1].commit.as_str(), all[1].tasks.len()), (B, 0));
+    assert_eq!(all[1].repair_of.as_deref(), Some("r4"));
+}
+
+// 470 T135: the pool's moots and its repairs' commits, each gathered in one pass.
+#[test]
+fn the_moots_and_the_repairs_commits_are_gathered_in_one_pass() {
+    let moot = |r: &str, why: &str| json!({"event": "moot", "repair_of": r, "moot": why});
+    let built = |r: &str, c: &str| json!({"event": "done", "repair_of": r, "commit": c});
+    let pool = [
+        moot("r5", "on main"),
+        moot("r6", " "),
+        moot("", "on main"),
+        built("r4", A),
+        built("r4", B),
+        done("u1", "461 T01", C),
+    ];
+    assert_eq!(super::moots(&pool), BTreeSet::from(["r5"]));
+    let answers = super::answers(&pool);
+    assert_eq!(answers.len(), 1);
+    assert_eq!(answers["r4"], [A, B]);
+}
+
+// 477 T257: the repair a commit's last `eject` line names, read through the log's index.
+#[test]
+fn an_ejected_commit_s_repair_is_read_through_the_index() {
+    let eject =
+        |r: &str| json!({"event": "eject", "batch": "b", "change": A, "repair": r, "why": "red"});
+    let log = [eject("r1"), eject("r2")];
+    let index = super::Mentions::new(&log);
+    assert_eq!(index.ejected_repair(A, &log).as_deref(), Some("r2"));
+    assert_eq!(index.ejected_repair(B, &log), None);
+}

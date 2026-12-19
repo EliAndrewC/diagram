@@ -154,29 +154,46 @@ fn answered(
 // An entry or a line that could not be written.
 pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(), String> {
     let lane = log::read(l.common);
-    // the decline is written after the step, so the state's first line is an earlier step's
-    let Some(since) = declines::since(&lane, why) else {
+    let Some(stood) = stood(&lane, why, (l.now)()) else {
         return Ok(());
     };
-    let now = (l.now)();
-    if now - since < declines::OWED_S {
-        return Ok(());
-    }
     let main = git(
         coordinator,
         &["rev-parse", "-q", "--verify", branches::MAIN],
     )
     .1;
-    let main = main.trim();
+    let files = || {
+        let names = ["merge-tree", "--write-tree", "--name-only", "--no-messages"];
+        git(coordinator, &[&names[..], &[d, main.trim()]].concat()).1
+    };
+    stalled(l, &lane, (d, main.trim()), stood, &files)
+}
+
+// The seconds the decline `why` has stood by `now`, where that is past the bound.
+fn stood(lane: &[Value], why: &str, now: f64) -> Option<f64> {
+    // the decline is written after the step, so the state's first line is an earlier step's
+    let stood = now - declines::since(lane, why)?;
+    (stood >= declines::OWED_S).then_some(stood)
+}
+
+// The taking of main `main` over `develop`'s tip `d` stood `stood` seconds, past the bound (491 T05: the two tips read before), the
+// conflicting paths `files` (`git merge-tree`'s lines) asked only where an entry is filed.
+fn stalled(
+    l: &Lane,
+    lane: &[Value],
+    (d, main): (&str, &str),
+    stood: f64,
+    files: &dyn Fn() -> String,
+) -> Result<(), String> {
     let naming: Vec<Repair> = open(l.common)
         .into_iter()
         .filter(|r| r.main == main || (!r.main.is_empty() && r.snapshot.is_empty()))
         .collect();
     if !naming.is_empty() {
-        return spell(l, &lane, &naming, (d, main), now - since);
+        return spell(l, lane, &naming, (d, main), stood);
     }
-    if let Some(r) = conflict_of(&lane, main) {
-        return answered(l, &lane, &r, (d, main), now - since);
+    if let Some(r) = conflict_of(lane, main) {
+        return answered(l, lane, &r, (d, main), stood);
     }
     let batch = key(d, main);
     if repairs::read(l.common)
@@ -185,18 +202,6 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
     {
         return Ok(());
     }
-    let files = git(
-        coordinator,
-        &[
-            "merge-tree",
-            "--write-tree",
-            "--name-only",
-            "--no-messages",
-            d,
-            main,
-        ],
-    )
-    .1;
     let entry = repairs::Entry {
         feature: String::new(),
         tasks: Vec::new(),
@@ -205,7 +210,7 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
         batch,
         why: "main".to_owned(),
         // the first line is the tree written, the rest the conflicting paths
-        units: files.lines().skip(1).map(str::to_owned).collect(),
+        units: files().lines().skip(1).map(str::to_owned).collect(),
         attempt: format!(
             "git merge of origin/main {} into develop {}, not made: staging holds it, develop does not",
             short(main),
@@ -219,7 +224,7 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
         ("closes", CLOSES_ON_DEVELOP),
     ];
     let repair = repairs::file_with(l.common, &utc, &entry, &ends)?;
-    let minutes = ((now - since) / 60.0).round();
+    let minutes = (stood / 60.0).round();
     let text = format!(
         "lane: a taking of origin/main {} has held the batch {minutes} minutes - develop {} does not hold it, and no open repair names it - filed as integrate repair {repair} (merge main into develop; closed once develop holds it) (477 T476)",
         short(main),
@@ -230,3 +235,6 @@ pub(super) fn step(l: &Lane, coordinator: &Path, d: &str, why: &str) -> Result<(
         &json!({"why": OWED, "repair": repair, "repairs": [repair], "snapshot": d, "main": main, "line": text}),
     )
 }
+
+#[cfg(test)]
+mod tests;

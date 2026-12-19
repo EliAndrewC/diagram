@@ -179,7 +179,9 @@ fn mirror_of(root: PathBuf) -> PathBuf {
 
 // Whether the ledger holds this prefix for this kind and this key: a number taken by hand that collides is another key on a reserved prefix.
 fn reserved(kind: &str, prefix: u64, mirror: &Path, key: &str) -> bool {
-    let text = std::fs::read_to_string(mirror.join(".specify/prefixes.jsonl")).unwrap_or_default();
+    // GUARD_EDIT_OK: feature 496 T17 - adding an operation, the ledger found in its new home or its old one
+    let ledger = l7r_base::tooling_home::path(mirror, "prefixes.jsonl");
+    let text = std::fs::read_to_string(ledger).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .any(|row| {

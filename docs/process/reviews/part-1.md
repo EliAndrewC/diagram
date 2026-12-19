@@ -126,7 +126,7 @@ the GM as judgment calls, and all three came back as corrections. The GM's own d
 escalation that is not a problem teaches the GM to doubt their own reading of the ones that are.
 
 **The rule this broke already existed, in two places.** The agent's own output contract says
-QUESTIONABLE means *"it needs a RESEARCH PASS - never 'a GM ruling'"*, and constitution XII says a
+QUESTIONABLE means *"it needs a RESEARCH PASS - never 'a GM ruling'"*, and the research doctrine (`docs/guidance/research/research-doctrine.md`) says a
 reviewer writing "this wants a one-line ruling" has identified a QUESTION, not delegated one. A
 QUESTIONABLE item is the session's to settle. Forwarding one is skipping the work.
 

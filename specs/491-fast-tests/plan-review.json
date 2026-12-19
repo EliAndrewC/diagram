@@ -156,6 +156,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T05 (plan D1, D6: the rest of the snapshot batch on T03's seam)": {
+   "sha256": "4f97a5fe734b5cb3cab48ef618ed947f8589c41906923cf783e4468d22264191",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "ef80a437d781c387590a826b2e1eda26479c962ccb5f5eb7a3623764079c80bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "b29cc2d00b4c27d5c0423aa19fd38761f92667cf8e24b37ea370fb43cb3a8633",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -849,6 +867,145 @@
      "summary": "The census after is T10's",
      "class": "within",
      "why": "FR-006 measures each module's landing; the module's after-census has its own task, and T07 records its own before and after."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T05 (plan D1, D6: the rest of the snapshot batch on T03's seam)",
+    "### T05 Approach (checklist part A)",
+    "### T05 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T05-1",
+     "summary": "spec_taken, alone and filings split into reader, decider and actor; the stalled taking, unowned rows, develop wait and stale stop split where the tip or files are read",
+     "class": "within",
+     "why": "D1's seam applied to the groups the task names; serves FR-001."
+    },
+    {
+     "id": "T05-2",
+     "summary": "12 of the group's 72 tests left real-git until the run loop has a decider, filed as T14, landing before T10",
+     "class": "within",
+     "why": "A deferral inside the feature, not an exemption: the plan claims no exception from FR-001 or FR-003 for them and names the task that converts them before the module's closing census. Holds only while T14 stands open ahead of T10."
+    },
+    {
+     "id": "T05-3",
+     "summary": "No new kept test; the two push behaviors join the existing kept end-to-end test",
+     "class": "within",
+     "why": "Stays at KEPT_E2E (FR-003, D4), with its reason given."
+    },
+    {
+     "id": "T05-4",
+     "summary": "spec_taken::took runs git reset --hard only where it takes something",
+     "class": "narrowing",
+     "why": "Departs from FR-004's 'behavior is unchanged'. D1 does not force it (a decider could return the reset), so it stands on the GM's 2026-11-18 rule alone: a difference is allowed while everything works. The block reports which parts are taken is unchanged, read from commits, and the old tests passing on the new code; no wrong outcome is shown.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T05-5",
+     "summary": "More state is read before deciding, writing nothing; an idle filings poll costs what it did",
+     "class": "within",
+     "why": "D1's reader reads once before the decider; no decision changes."
+    },
+    {
+     "id": "T05-6",
+     "summary": "9 of the 63 unit tests still start git or make, because they assert the reading itself",
+     "class": "narrowing",
+     "why": "FR-001: unit tests run no git or make subprocess; SC-001: they pass with both absent from PATH; FR-003 allows real-git tests only as at most 5 named kept ones, all taken. These 9 are a class outside that cap, and no task is filed to end it. The GM's words allow slow tests and his own stopping point, not this carve-out. One reason also covers unlike things: a reading of git state needs a repository, but a make that fails is an Outcome in D1's list and a missing ref is a value in the description. Convert what a description or outcome can state; for the rest use the kept slots, file them to a named task before T10 as the 12 are, or get the spec amended or a ruling.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T05-7",
+     "summary": "The tests to cut chosen by reading, with no coverage run; an unreached line is left to the landing tier",
+     "class": "within",
+     "why": "How cuts are chosen is open in the spec and the measure is put at the landing, not dropped. FR-002 and SC-001 ask for every BRANCH of the decision code shown covered; the landing's line red does not itself show that, and it is still owed."
+    },
+    {
+     "id": "T05-8",
+     "summary": "One old test removed without being run again on the new code",
+     "class": "within",
+     "why": "FR-004 asks that a removed test be named against the one now checking its decision, not that it be re-run; the skip is declared with its reason."
+    },
+    {
+     "id": "T05-9",
+     "summary": "Order: after T07, before T08; census after left to T10",
+     "class": "within",
+     "why": "Slowest group first (FR-005's rule); FR-006's before and after is still measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T05 (plan D1, D6: the rest of the snapshot batch on T03's seam)",
+    "### T05 Approach (checklist part A)",
+    "### T05 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T05-1",
+     "summary": "Deciders in spec_taken/state.rs, alone/step.rs and filings.rs; the stalled taking, unowned rows, develop wait and stale stop split where the tip or files have been read",
+     "class": "within",
+     "why": "The reader/decider/actor seam of D1 applied to the groups D6 names (FR-001)."
+    },
+    {
+     "id": "T05-2",
+     "summary": "12 of the group's 72 tests left real-git and filed as T14, landing before T10",
+     "class": "within",
+     "why": "A deferral inside the same feature, declared with its count. FR-003's cap of 5 is on the finished module and stays owed; T14 lands before the module's closing census (T10)."
+    },
+    {
+     "id": "T05-3",
+     "summary": "No test kept on a slot of its own; a filings batch and an alone batch reaching main join one already kept real-git test",
+     "class": "within",
+     "why": "Keeps FR-003's cap of 5 with the reason named; the two behaviors stay checked (FR-004)."
+    },
+    {
+     "id": "T05-4",
+     "summary": "What a decision reads is given to it (Reads, develop's tip, make done's exit code); the calls stay in the actors",
+     "class": "within",
+     "why": "What FR-001 and D1 ask, and the repair of round 1's T05-6: the decisions and what was read are stated without git or make."
+    },
+    {
+     "id": "T05-5",
+     "summary": "An actor's own test runs on a bare directory, so where its path holds a git call and git is installed, a git process starts and fails at once; what the lane then writes is asserted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-001's letter (unit tests run no git or make subprocess). Round 1's T05-6 was ruled on tests that needed git or make to pass, so failed SC-001; that ground is gone: all 65 pass with neither on PATH, which is the check SC-001 sets for FR-001, and none decides by git or makes a repository. The accepted spec leaves the actor's lines no better place: D1 bars a trait over git and gives the actor one branch, its own call failing; the kept real-git slots are capped and all taken. Pushing these paths into real-git worlds of about a second would defeat the request's purpose, faster tests, where a failing call in an empty directory costs about 2.4 ms (100 calls in 0.241 s, load 18, reviewer's own run 2026-12-19). It covers only actor tests whose call fails: not a test needing git to succeed, and not a decision. The block does not say how many of the 65 reach such a call."
+    },
+    {
+     "id": "T05-6",
+     "summary": "More is read before deciding, writing nothing; an idle poll reads what it did",
+     "class": "within",
+     "why": "D1's reader reads before the decider rules; no outcome changes (FR-004)."
+    },
+    {
+     "id": "T05-7",
+     "summary": "Behavior unchanged, with round 1's reset exception gone from the plan",
+     "class": "within",
+     "why": "FR-004 as written; the exception round 1 ruled on is no longer claimed."
+    },
+    {
+     "id": "T05-8",
+     "summary": "Tests to cut chosen by reading with no coverage run; an unreached line is the landing tier's red",
+     "class": "within",
+     "why": "FR-002's measurement is made at the landing tier, not dropped."
+    },
+    {
+     "id": "T05-9",
+     "summary": "Old tests put back over the finished code, none failing, four left out with the record naming them",
+     "class": "within",
+     "why": "Method of checking FR-004's unchanged behavior, the gap declared; each removed test is still owed its row in the map (D4)."
+    },
+    {
+     "id": "T05-10",
+     "summary": "The census after is left to T10",
+     "class": "within",
+     "why": "FR-006 measures each module's landing, and T10 closes this module."
     }
    ]
   }

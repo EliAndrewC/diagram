@@ -36,6 +36,10 @@ use serde_json::{json, Value};
 use super::{git, Lane};
 use crate::log;
 
+mod state;
+
+use state::{Desc, Part, Taking};
+
 // The lane log's event of a taking.
 pub const TOOK: &str = "spec-taken";
 
@@ -61,7 +65,7 @@ fn spec_file(p: &str) -> bool {
     clippy::case_sensitive_file_extension_comparisons,
     reason = "a counterpart's name is matched as the row writes it: the archive's parts are lower-case `.md`, and a name ending `.MD` names no part"
 )]
-pub(super) fn named(row: &str) -> Vec<String> {
+fn named(row: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut rest = row;
     while let Some(i) = rest.find("specs/") {
@@ -140,7 +144,7 @@ pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> b
 
 // A part `staging` dropped struck from its feature's `archive/index.json` in `tree` (every list naming it): the index's path where
 // it changed.
-pub(super) fn struck(tree: &Path, dropped: &[&String]) -> Vec<String> {
+fn struck(tree: &Path, dropped: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let archived = dropped.iter().filter_map(|p| {
         p.strip_prefix("specs/")
@@ -168,7 +172,7 @@ pub(super) fn struck(tree: &Path, dropped: &[&String]) -> Vec<String> {
 }
 
 // `part` taken out of every list under `v`; a list it alone filled (a task's parts) dropped with it.
-pub(super) fn strike(v: &mut Value, part: &str, changed: &mut bool) {
+fn strike(v: &mut Value, part: &str, changed: &mut bool) {
     let Value::Object(m) = v else {
         return;
     };
@@ -205,73 +209,84 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
 }
 
 // THE TAKING (the module's doc): true where the spec files `rows` name were taken from `staging`'s tip onto batch `id`'s candidate
-// in the lane's `tree`, its ref moved; false where nothing is taken - the runner stops as before.
+// in the lane's `tree`, its ref moved; false where nothing is taken - the runner stops as before. What is taken is
+// [`state::taking`]'s (491 T05).
 //
 // # Errors
 //
 // `staging` unreadable, or the line that could not be written.
 pub(super) fn took(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> Result<bool, String> {
-    let Some(d) = frozen(&log::read(l.common), id) else {
+    let wanted = frozen(&log::read(l.common), id).zip(state::parts(rows));
+    let Some((d, parts)) = wanted else {
         return Ok(false);
     };
-    let mut parts: Vec<String> = Vec::new();
-    for r in rows {
-        let n = named(r);
-        if n.is_empty() {
-            return Ok(false);
-        }
-        parts.extend(
-            n.into_iter()
-                .filter(|p| !parts.contains(p))
-                .collect::<Vec<_>>(),
-        );
-    }
-    // the candidate alone, never a bisection's prefix (its tree stands at a cut of the chain, not at the batch's ref)
+    let desc = read(l, id, tree, (&d, &parts))?;
+    state::taking(&desc).map_or(Ok(false), |t| taken(l, id, tree, &t))
+}
+
+// THE READER: `staging`'s tip, whether it holds the frozen tip `d`, whether `tree` stands at batch `id`'s ref, and each part.
+fn read(l: &Lane, id: &str, tree: &Path, (d, parts): (&str, &[String])) -> Result<Desc, String> {
     let name = super::snapshot::red::ref_of(id);
     let at = git(l.common, &["rev-parse", "-q", "--verify", &name]).1;
-    if at.trim().is_empty() || git(tree, &["rev-parse", "HEAD"]).1.trim() != at.trim() {
-        return Ok(false);
-    }
-    let Some(s) = branches::tip(tree, STAGING)? else {
-        return Ok(false);
+    let head = git(tree, &["rev-parse", "HEAD"]).1;
+    let staging = branches::tip(tree, STAGING)?.unwrap_or_default();
+    let holds = git(tree, &["merge-base", "--is-ancestor", d, &staging]).0 == Some(0);
+    let part = |p: &String| Part {
+        name: p.clone(),
+        here: has(tree, "HEAD", p),
+        there: has(tree, &staging, p),
+        alike: alike(tree, "HEAD", &staging, p),
     };
-    if git(tree, &["merge-base", "--is-ancestor", &d, &s]).0 != Some(0) {
-        return Ok(false);
-    }
+    Ok(Desc {
+        at: at.trim().to_owned(),
+        head: head.trim().to_owned(),
+        holds,
+        parts: parts.iter().map(part).collect(),
+        staging,
+    })
+}
+
+// THE ACTOR: the tree reset, then the taking `t`, where it has a path, made in ONE commit on the candidate in `tree`, then [`ended`].
+fn taken(l: &Lane, id: &str, tree: &Path, t: &Taking) -> Result<bool, String> {
     let _ = git(tree, &["reset", "-q", "--hard"]);
-    // the parts the candidate holds and `staging` dropped or rewrote - never one `staging` added (465 T16, f89)
-    let mut paths: Vec<String> = parts
-        .into_iter()
-        .filter(|p| has(tree, "HEAD", p) && !alike(tree, "HEAD", &s, p))
-        .collect();
-    if paths.is_empty() {
+    if t.paths.is_empty() {
         return Ok(false);
     }
-    let mut dropped: Vec<&String> = Vec::new();
-    for p in &paths {
-        let _ = if has(tree, &s, p) {
-            git(tree, &["checkout", "-q", &s, "--", p])
-        } else {
-            dropped.push(p);
-            git(tree, &["rm", "-q", "--", p])
-        };
+    for p in &t.out {
+        let _ = git(tree, &["checkout", "-q", &t.staging, "--", p]);
     }
-    let index = struck(tree, &dropped);
+    for p in &t.gone {
+        let _ = git(tree, &["rm", "-q", "--", p]);
+    }
+    let index = struck(tree, &t.gone);
     for i in &index {
         let _ = git(tree, &["add", "--", i]);
     }
-    paths.extend(index);
+    let paths: Vec<String> = t.paths.iter().cloned().chain(index).collect();
     let msg = format!(
         "lane: batch {id} takes {} spec file(s) from staging {} (465 T11): {}",
         paths.len(),
-        short(&s),
+        short(&t.staging),
         paths.join(", ")
     );
-    if git(tree, &["commit", "-qm", &msg]).0 != Some(0) {
+    let made = git(tree, &["commit", "-qm", &msg]).0 == Some(0);
+    ended(l, id, tree, made.then_some((&t.staging, &paths)))
+}
+
+// The taking's end: the batch's ref moved to the commit made and its [`TOOK`] line written, or the tree put back where the commit
+// could not be made (a hook refusing it) and nothing taken.
+fn ended(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    made: Option<(&String, &Vec<String>)>,
+) -> Result<bool, String> {
+    let Some((s, paths)) = made else {
         let _ = git(tree, &["reset", "-q", "--hard"]);
         return Ok(false);
-    }
+    };
     let head = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+    let name = super::snapshot::red::ref_of(id);
     let _ = git(l.common, &["update-ref", &name, &head]);
     l.append(
         TOOK,
@@ -279,3 +294,6 @@ pub(super) fn took(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> Result<b
     )?;
     Ok(true)
 }
+
+#[cfg(test)]
+mod tests;

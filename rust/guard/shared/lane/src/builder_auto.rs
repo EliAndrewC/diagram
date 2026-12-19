@@ -104,7 +104,7 @@ pub fn holding(common: &Path, proc: &Path, recorded: usize, now: u64) -> Option<
 
 #[cfg(test)]
 mod tests {
-    use super::{began, holding, read_in, record, sampler_alive, within, FILE, SAMPLER_PID};
+    use super::{began, holding, read, read_in, record, sampler_alive, within, FILE, SAMPLER_PID};
     use l7r_base::tempdir::TempDir;
     use std::path::Path;
 
@@ -160,5 +160,14 @@ mod tests {
         assert!(holding(common, proc, 4, 0)
             .unwrap()
             .contains("since ? (of an unknown age): ?"));
+    }
+
+    #[test]
+    fn the_machine_s_own_processes_answer_for_the_stepped_count() {
+        let t = TempDir::new("builder-auto-read");
+        assert_eq!(read(t.path()), None);
+        std::fs::write(t.path().join(FILE), r#"{"count": 3}"#).unwrap();
+        std::fs::write(t.path().join(SAMPLER_PID), me()).unwrap();
+        assert_eq!(read(t.path()), Some(3));
     }
 }

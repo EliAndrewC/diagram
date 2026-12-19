@@ -381,3 +381,53 @@ fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
     let ok = !now.contains("<!--") && now.contains("- [ ] T3 third");
     assert!(ok, "{now}");
 }
+
+// 477 T450: the ticked ids of a text, in either case of the tick, a box not at column 0 none.
+#[test]
+fn every_ticked_id_is_read_once() {
+    let text = "# h\n- [x] T10 a\n- [X] T2 b\n- [ ] T3 c\n  - [x] T4 d\n- [x] T10 again\n- [x] GM review\n";
+    let got: Vec<String> = ticked_ids(text).into_iter().collect();
+    assert_eq!(got, ["T10", "T2"]);
+}
+
+// 489 T53: the ids reserved for a feature, one file in the common directory for every tree of the clone; none outside git.
+#[test]
+fn a_feature_s_reserved_ids_are_its_own_lines_of_the_common_file() {
+    let tmp = TempDir::new("guard-speckit-reserved");
+    let root = std::fs::canonicalize(tmp.path()).unwrap();
+    let d = root.join("specs/9-x");
+    std::fs::create_dir_all(&d).unwrap();
+    assert!(reserved(&d).is_empty());
+    let common = root.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(reserved_path(&d), Some(common.join(RESERVED)));
+    put(
+        &common,
+        RESERVED,
+        "9-x T4\n10-y T5\n9-x T12\n9-x Tx\nbad\n9-x 7\n",
+    );
+    assert_eq!(reserved(&d), [4, 12]);
+}
+
+// 489 T26: the task map and a feature's directory as the rev holds them, never the working tree's.
+#[test]
+fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
+    let tmp = TempDir::new("guard-speckit-moves");
+    let root = tmp.path().to_path_buf();
+    git_at(&root, &["init", "-q", "-b", "main"]);
+    put(&root, "specs/9-x/tasks.md", "- [ ] T1 a\n");
+    let map = super::super::moved::MAP;
+    put(&root, map, "9 T1\t10 T2\t2026-12-18\n");
+    git_at(&root, &["add", "-A"]);
+    let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
+    let commit = ["-c", "commit.gpgsign=false", "commit", "-qm", "c"];
+    git_at(&root, &[&who[..], &commit[..]].concat());
+    put(&root, map, "");
+    let mut at = TextsAt::new(&root, "HEAD");
+    let moves = at.moves();
+    assert_eq!(moves.len(), 1);
+    assert_eq!(moves[0].to, ("10".to_owned(), "T2".to_owned()));
+    assert!(std::sync::Arc::ptr_eq(&moves, &at.moves()));
+    assert!(at.holds("9") && !at.holds("10"));
+    assert!(TextsAt::new(&root, "no-such-rev").moves().is_empty());
+}

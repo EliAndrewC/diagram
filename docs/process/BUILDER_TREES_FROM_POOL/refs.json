@@ -72,6 +72,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
@@ -87,6 +88,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land/src/land/parity.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry/drift.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
@@ -119,7 +122,9 @@
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
-    "specs/494-lane-builder-followups-5/archive/plan-done/010-T61-T61.md"
+    "specs/494-lane-builder-followups-5/archive/plan-done/010-T61-T61.md",
+    "specs/494-lane-builder-followups-5/tasks.md",
+    "specs/495-task-procedures-by-kind-3/tasks.md"
   ],
   "names": [
     {
@@ -181,18 +186,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "490 T84"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T85"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T86"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T87"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",

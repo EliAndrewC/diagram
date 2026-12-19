@@ -587,6 +587,7 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     };
     let (first, second, third) = ("20990101T000000Z", "20990102T000000Z", "20990103T000000Z");
     bundled(first, "# why");
+    beside(first, &verdict(first, "# why"));
     bundled(second, "# why");
     beside(second, &verdict(second, "A fix wrote this."));
     commit(why, "# why\nSettled.\n", "2099-01-02T12:00:00Z");
@@ -607,7 +608,8 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     held("a finding on text an earlier run saw");
     bundled("20990104T000000Z", "# why");
     beside(third, &verdict(third, "A fix wrote this."));
-    held("a newer bundle unjudged");
+    beside("20990104T000000Z", &verdict("20990104T000000Z", "# why"));
+    held("a newer bundle judged");
     std::fs::remove_dir_all(common.join("l7r-process-format/20990104T000000Z")).unwrap();
     // a run directory whose name is no UTC time dates no fix
     bundled("by-hand", "# why\nA fix wrote this.");

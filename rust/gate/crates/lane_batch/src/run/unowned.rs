@@ -87,10 +87,24 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
     out
 }
 
-// The owner of `p` in `tree` (the module's doc): the last commit past `origin/main` that wrote it and is none of `batch`.
-fn owner(tree: &Path, p: &str, batch: &[String]) -> String {
+// The commits past `origin/main` that wrote `p` in `tree`, the last first, each `<sha>\t<subject>`.
+fn written(tree: &Path, p: &str) -> String {
     let args = ["log", "--format=%H%x09%s", "origin/main..HEAD", "--", p];
-    let said = git(tree, &args).1;
+    git(tree, &args).1
+}
+
+// What the refusal reads of the candidate (491 T05): the files each of the batch's changes writes, the commits that wrote a path
+// ([`written`]), a commit's subject, and `develop`'s tip where it is past a snapshot ([`past::past`]).
+struct Reads<'a> {
+    each: &'a [(String, attribute::Change)],
+    written: &'a dyn Fn(&str) -> String,
+    subject: &'a dyn Fn(&str) -> String,
+    past: &'a dyn Fn(&str) -> Result<Option<String>, String>,
+}
+
+// The owner of `p` (the module's doc): the last of the commits that wrote it (`written`) that is none of `batch`.
+fn owner(p: &str, batch: &[String], written: &dyn Fn(&str) -> String) -> String {
+    let said = written(p);
     let filed = said
         .lines()
         .filter_map(|x| x.split_once('\t'))
@@ -105,10 +119,10 @@ fn owner(tree: &Path, p: &str, batch: &[String]) -> String {
 }
 
 // `files` by owner, in the order first named: `<owner>: <path>, <path>; <owner>: ...`.
-fn by_owner(tree: &Path, files: &[String], batch: &[String]) -> String {
+fn by_owner(files: &[String], batch: &[String], written: &dyn Fn(&str) -> String) -> String {
     let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
     for f in files {
-        let o = owner(tree, f, batch);
+        let o = owner(f, batch, written);
         match groups.iter_mut().find(|(g, _)| *g == o) {
             Some((_, ps)) => ps.push(f),
             None => groups.push((o, vec![f])),
@@ -201,22 +215,18 @@ fn shared(
 // stopped on the record gate's pathless row while its push-checks row named 454 T17's `client.rs:25` and was placed on it, yet the
 // stop line named the stopping row alone, and the session read T17's row as placed nowhere (the round arbiter's
 // `ask:lane-292-record-gate`, the batch ended by hand).
-fn beside(
-    tree: &Path,
-    reds: &[attribute::Red],
-    each: &[(String, attribute::Change)],
-    rows: &[String],
-) -> String {
+fn beside(reds: &[attribute::Red], reads: &Reads, rows: &[String]) -> String {
     let mut said = String::new();
     for r in reds
         .iter()
         .filter(|r| r.is_row() && !rows.contains(&r.unit))
     {
-        let named: Vec<String> = each
+        let named: Vec<String> = reads
+            .each
             .iter()
             .filter(|(_, c)| r.row_naming(c))
             .map(|(sha, _)| {
-                let subject = git(tree, &["log", "-1", "--format=%s", sha.as_str()]).1;
+                let subject = (reads.subject)(sha);
                 let head = subject.split_once(':').map_or(subject.as_str(), |(h, _)| h);
                 format!("{} ({})", short(sha), head.trim())
             })
@@ -248,8 +258,29 @@ pub(super) fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
 }
 
+// THE READER of a refusal (491 T05): what [`refused`] decides on, read of batch `id`'s candidate in `tree`.
+//
+// # Errors
+//
+// [`refused`]'s own.
+pub(super) fn read(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    n: (usize, bool),
+    rows: &[String],
+    output: (&str, &str),
+) -> Result<Attempt, String> {
+    let reads = Reads {
+        each: &by_files(tree, &of_batch_changes(&log::read(l.common), id)),
+        written: &|p| written(tree, p),
+        subject: &|sha| git(tree, &["log", "-1", "--format=%s", sha]).1,
+        past: &|d| past::past(l, d),
+    };
+    refused(l, (id, tree), n, rows, output, &reads)
+}
+
 // THE REFUSAL READ (the module's doc): batch `id`'s first pass at attempt `n`, in `tree`, refused on `rows` naming no change, its
-// `output` and attempt file `at` - the batch's end line ([`Attempt::Unowned`], none where the batch before it ended on the same
+// `output` and attempt file `at`, over `reads` - the batch's end line ([`Attempt::Unowned`], none where the batch before it ended on the same
 // files), else the runner stopped as before.
 //
 // # Errors
@@ -259,12 +290,13 @@ pub(super) fn waits(lane: &[Value], d: &str) -> bool {
     clippy::too_many_lines,
     reason = "one stop read whole: its rows, the batch's end line and the runner's stop, in order"
 )]
-pub(super) fn read(
+fn refused(
     l: &Lane,
     (id, tree): (&str, &Path),
     (n, halving): (usize, bool),
     rows: &[String],
     (output, at): (&str, &str),
+    reads: &Reads,
 ) -> Result<Attempt, String> {
     let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), output);
     let whole: Vec<&str> = reds
@@ -279,9 +311,8 @@ pub(super) fn read(
         }
     }
     let lines = log::read(l.common);
-    let owners = by_owner(tree, &files, &of_batch(&lines, id));
-    let each = by_files(tree, &of_batch_changes(&lines, id));
-    let held = shared(&reds, &each, rows);
+    let owners = by_owner(&files, &of_batch(&lines, id), reads.written);
+    let held = shared(&reds, reads.each, rows);
     let snapshot = frozen(&lines, id).filter(|_| !halving);
     let d = snapshot.clone().filter(|_| !files.is_empty());
     let Some(d) = d else {
@@ -290,7 +321,7 @@ pub(super) fn read(
         } else {
             format!(" - {owners}")
         };
-        let beside = beside(tree, &reds, &each, rows);
+        let beside = beside(&reds, reads, rows);
         // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151, [`develop`]);
         // an md-size row on a file several changes hold (468 T284's `shared`) names a file of the batch: refused as today
         if let Some(d) = snapshot
@@ -302,7 +333,7 @@ pub(super) fn read(
         // A STOP ON A STALE SNAPSHOT (477 T511, [`past`]): develop past the snapshot, the batch ended to re-form on its tip, once
         let stale = snapshot.as_deref().filter(|_| held.is_empty());
         if let Some(line) = stale
-            .map(|d| past::ended(l, (id, d, n), rows, at, &lines))
+            .map(|d| past::ended(l, (id, d, n), (rows, at), &lines, (reads.past)(d)?))
             .transpose()?
             .flatten()
         {

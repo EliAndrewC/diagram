@@ -817,6 +817,9 @@ use-feature:  ## [project] make F this tree's active feature for the hooks (.spe
 	@if [ -z "$(F)" ]; then printf 'make use-feature: F=<feature number> is required - e.g. make use-feature F=396\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .specify/feature.json && printf 'use-feature: .specify/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
 
+tooling-home:  ## [project] move the main checkout's shared state (the number ledgers and locks, the source archive, the caches) from .specify/ to .tooling/, each name swapped in one step and a link left at the old path; deletes nothing, can be run again (496 T17)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" tooling-home
+
 step-back:  ## [project] the feature's hourly checkpoint: open it and build the round arbiter's step-back bundle (feature 383)   [TRIGGER=hour:<f>@<n> TRANSCRIPT=<jsonl> SINCE=<ISO> UNTIL=<ISO>: replay an hour]
 	@cd "$$(git rev-parse --show-toplevel)" && if [ -n "$(TRIGGER)" ]; then scripts/gates/l7r-gate.sh measure step-back "$(TRIGGER)" --root "$$(pwd)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(OUT),--out "$(OUT)",); else t=$$(scripts/gates/l7r-gate.sh reviews checkpoint open) && scripts/gates/l7r-gate.sh measure step-back "$$t" --root "$$(pwd)"; fi
 
@@ -1194,7 +1197,7 @@ trial-review:   ## [project] a trial's ONE review: its brief, request and resear
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" trial-review "$(F)"
 
 trial: export TRIAL_APPROVED = $(APPROVED)
-trial:          ## [project] start a TRIAL - a question a measurement answers: claims a number and writes the trial brief (**Form**: trial), measured first, reviewed once when Done (features 438, 440; docs/process/spec-kit-and-reviews.md)   SLUG=kebab-slug [APPROVED="<the GM's words, verbatim>"]
+trial:          ## [project] start a TRIAL - a question a measurement answers: claims a number and writes the trial brief (**Form**: trial), measured first, reviewed once when Done (features 438, 440; docs/process/feature-work.md)   SLUG=kebab-slug [APPROVED="<the GM's words, verbatim>"]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" trial-start "$(SLUG)"
 
 claim:          ## [project] claim the next spec-kit feature number under the host-wide lock   SLUG=kebab-slug | RENUMBER=specs/NNN-slug [PEEK=1: look, claim nothing]
@@ -1362,7 +1365,8 @@ decision-quiz: ## [project] the decision quiz of one ident - does its directory 
 process-format-owed: ## [project] each new-layout process ident the tree's delta adds or changes, owed a process-format review against the GM's format standards (docs/process/process-format.md; 483 T14, plan D13)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --format-owed "$$(git rev-parse --show-toplevel)"
 
-process-format-bundle: ## [project] one process-format bundle a new-layout ident - those IDENTS names, else the owed - under l7r-process-format/<stamp>/ of the git common directory, holding docs/process/process-format.md and the ident's files but its runs, and one dispatch line each, a check-wave at four or more; each pass's findings are review ledger rows (483 T14, plan D13); a later run, PREVIOUS= the last run's verdict file and one ident, carries that verdict, the diff since its bundle and the changed history entries' sources alone, judged on the changed text and the verdict's BROKEN items (485 T131)   [IDENTS="<A,B>"] [PREVIOUS=<verdict file>]
+process-format-bundle: ## [project] one process-format bundle a new-layout ident - those IDENTS names, else the owed - under l7r-process-format/<stamp>/ of the git common directory, holding docs/process/process-format.md and the ident's files but its runs, and one dispatch line each, a check-wave at four or more; each pass's findings are review ledger rows (483 T14, plan D13); a later run, PREVIOUS= the last run's verdict file and one ident, carries that verdict, the diff since its bundle and the changed history entries' sources alone, judged on the changed text and the verdict's BROKEN items (485 T131); any other parameter is refused (495 T21)   [IDENTS="<A,B>"] [PREVIOUS=<verdict file>]
+	@$(foreach v,$(filter-out IDENTS PREVIOUS,$(foreach v,$(.VARIABLES),$(if $(filter command,$(firstword $(origin $v))),$v))),echo "process-format-bundle takes no $v= - name the idents with IDENTS=\"<A,B>\" and the last run's verdict with PREVIOUS=<file>; nothing bundled (495 T21)" >&2; exit 2;)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --format-bundle $(if $(IDENTS),--idents "$(IDENTS)",) $(if $(PREVIOUS),--previous "$(PREVIOUS)",) "$$(git rev-parse --show-toplevel)"
 
 self-assessment-check: ## [project] a filled self-assessment checklist checked for completeness, never judgment - an item with no verdict or a word outside MET, NOT MET, N/A, NEEDS-MEASUREMENT ("considered" among them), a MET with no evidence after its verdict, a NOT MET with no short or an N/A with no why fails it; an item naming no origin listed as a pruning candidate (479 T08, docs/process/process-idents.md)   FILE=<the filled self-assessment.md>

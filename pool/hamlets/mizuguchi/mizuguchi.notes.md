@@ -162,9 +162,9 @@ WHAT CHANGED, ACROSS ALL FOUR SCRIPTED HAMLETS (2026-08-18)
 
 - **`byre_form` is a knob now** - `courtyard` (the ox in its owner's own homestead: the *magariya*
   曲家 whose short arm IS the stable, the north-China *sanheyuan* animal range) or
-  `detached_commons` (a shared shed on the ground between homesteads, the old behavior and still the
-  default), rolled per settlement per Principle XII. The *doma* rule and the byre placer had been
-  quietly contradicting each other; both forms are attested, so neither is the correction.
+  `detached_commons` (a shared shed on the ground between homesteads, the old behavior, still the
+  default), rolled per settlement per `research-doctrine.md`. The *doma* rule and the byre placer had been
+  quietly contradicting each other; both are attested, so neither is the correction.
 - **and the overlap registry had been describing code that no longer existed** - its `byres` entry
   claimed the byre "abuts its own farmhouse (draft_byres places it against the wall)", which the
   placer stopped doing long ago. Now corrected and GATED rather than asserted in prose.
@@ -353,8 +353,8 @@ network**, which is the part that took two review rounds to get right.
 
 The research is decisive that a house in a nucleated cluster is reached: "every house in the
 nucleated village is accessible via the interconnected system of narrow lanes and alleys". The FORM
-is a seeded knob, because the record supports two and two supportable answers become variance rather
-than a choice (Principle XII). This map rolled **`back_lane`**, which runs PARALLEL to the field margin behind the ranks of plots, tied to the rest by cross-links - the planned form the sources call a "rectangular framework", the one that says the place was LAID OUT. It carries **4 web
+is a seeded knob, because the record supports two and two such answers become variance, not
+a choice (`research-doctrine.md`). This map rolled **`back_lane`**, which runs PARALLEL to the field margin behind the ranks of plots, tied to the rest by cross-links - the planned form the sources call a "rectangular framework", the one that says the place was LAID OUT. It carries **4 web
 lanes** of 8.
 
 **Four things here are load-bearing, and each was learned by getting it wrong first.**
@@ -467,8 +467,8 @@ corner-to-chord profile is in R5 too.
 
 ## 2026-08-28 - feature 145 (the solver moved the fan; the whole map re-rolled)
 
-settlement-review, PASS with one error and two questionables. The error is FIXED here rather than filed
-(constitution XIV): the take-yabu stood 12.2 ft inside a soybean plot - 14 of its 66 culms on the hatch -
+settlement-review, PASS with one error and two questionables. The error is FIXED here, not filed
+(`feature-work/part-2.md`): the take-yabu stood 12.2 ft inside a soybean plot - 14 of its 66 culms on the hatch -
 because `bamboo_seats._blocked` refused `field_polys` (the paddy) and never `M["dry_plots"]`, and the gate's
 `bamboo_stands_clear_of_paddies` read paddy outlines only, so it was green by construction. Both now read
 the same ground: the seat scan refuses dry plots at the same 12 ft pad and the check measures any crop
@@ -525,8 +525,8 @@ board did not follow it. Re-measured by the settlement-review of 2026-08-29: **5
 It is not the failure shape that rule exists to catch - the board is inside the cluster, on a lane, 22 ft
 from a public wellhead that eight households draw from, and a well IS traffic. It is recorded here as a
 KNOB candidate rather than a defect, and feature 152 makes it one: where a kosatsuba stands (the busiest
-frontage, or the drawing-water place) is attested both ways, and constitution XII makes two supportable
-answers a knob rather than a picked answer.
+frontage, or the drawing-water place) is attested both ways, and `research-doctrine.md` makes two supportable
+answers a knob, not a picked answer.
 
 This map's `.gen.py` is unchanged; the engine moved underneath it, and the review gate correctly
 refused to let that ship unlooked-at. It was the one of the three affected hamlets nobody had read,

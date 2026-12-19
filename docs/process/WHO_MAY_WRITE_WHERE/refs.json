@@ -118,6 +118,7 @@
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/checks/src/checks/process_idents/tests/later_run.rs",
     "rust/gate/crates/land/src/land/parity.rs",

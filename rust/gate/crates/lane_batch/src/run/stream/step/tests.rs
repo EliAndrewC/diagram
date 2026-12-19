@@ -230,8 +230,8 @@ fn a_line_that_cannot_be_written_ends_the_reading_and_never_the_gate() {
         ..Paced::of(100.0, &reds)
     }
     .run(&every_5(10.0));
-    assert_eq!(p.at, 100.0);
-    assert_eq!(p.did.last().unwrap(), "20 its gate still running a lint");
+    let last = p.did.last().unwrap().as_str();
+    assert_eq!((p.at, last), (100.0, "20 its gate still running a lint"));
 }
 
 const MESSAGE: &str = "GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";

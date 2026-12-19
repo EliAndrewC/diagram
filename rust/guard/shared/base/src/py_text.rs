@@ -283,7 +283,10 @@ fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
 
 #[cfg(test)]
 mod tests {
-    use super::{collapse, fmt_g, is_space, py_float_of, py_float_text, repr, split, strip};
+    use super::{
+        collapse, fmt_g, is_space, is_task, py_float_of, py_float_text, py_lines, repr, split,
+        strip,
+    };
 
     #[test]
     fn a_number_is_written_as_python_writes_it() {
@@ -387,5 +390,29 @@ mod tests {
                 assert_eq!(collapse(&t), want.join(" "), "{t:?}");
             }
         }
+    }
+
+    // 477 T161: a late note's lettered box is a task id too.
+    #[test]
+    fn a_task_id_is_t_and_digits_with_one_letter_after_at_most() {
+        for id in ["T7", "T07a", "T1234"] {
+            assert!(is_task(id), "{id}");
+        }
+        for none in ["", "T", "Ta", "T7ab", "T7A", "7", "t7", "T7-1"] {
+            assert!(!is_task(none), "{none}");
+        }
+    }
+
+    #[test]
+    fn lines_end_at_every_boundary_python_s_splitlines_has() {
+        let all = "a\nb\r\nc\rd\u{b}e\u{c}f\u{1c}g\u{85}h\u{2028}i\u{2029}j\n";
+        assert_eq!(
+            py_lines(all),
+            ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]
+        );
+        // characters sharing a boundary's lead byte are text, an empty line is kept, an end with no newline too
+        assert_eq!(py_lines("\u{a0}x\u{2014}y"), ["\u{a0}x\u{2014}y"]);
+        assert_eq!(py_lines("a\r\r\nb\n\nc\r"), ["a", "", "b", "", "c"]);
+        assert!(py_lines("").is_empty());
     }
 }

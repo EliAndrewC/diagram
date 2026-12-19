@@ -749,3 +749,6 @@ fn ended_by_hold(
     let line = format!("lane: {} held on develop for {waited} minutes ({}) - filed as repair {repair} (integrate, hold): a fresh agent runs the row's own command{land}", named(&set[..1]), h.rows.join("; "));
     l.append("owed", &json!({"batch": id, "line": line}))
 }
+
+#[cfg(test)]
+mod tests;

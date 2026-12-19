@@ -1,5 +1,5 @@
 // The one-time import from the GM's file (feature 313 plan D3), and `add`: the draft's entries appended under the next numbers, taken under a host-wide lock that sees
-// every clone (D6). The mirror and the lock are downloads' own: `<mirror>/.specify/download-ids.lock`, an `flock` the Python took through `reserve-prefix.py`'s `Lock`.
+// every clone (D6). The mirror and the lock are downloads' own: `download-ids.lock` in the mirror's tooling home (`l7r_base::tooling_home`), an `flock` the Python took through `reserve-prefix.py`'s `Lock`.
 
 use std::fs::{File, OpenOptions};
 use std::io::Write as _;
@@ -323,8 +323,8 @@ pub(super) fn add(ctx: &Ctx, draft: &str) -> Result<Vec<String>, String> {
     let items = drafts(draft, &record)?;
     let resolved = std::fs::canonicalize(&ctx.root).map_err(text_err)?;
     let mirror = crate::record::repo::mirror_of(&resolved);
-    let ledger_path = mirror.join(".specify").join(LEDGER);
-    let _held = lock(&mirror.join(".specify").join(LOCK), ctx.timeout)?;
+    let ledger_path = l7r_base::tooling_home::path(&mirror, LEDGER);
+    let _held = lock(&l7r_base::tooling_home::path(&mirror, LOCK), ctx.timeout)?;
     let mut n = highest_held(&ctx.root, &mirror, &ledger_path)?;
     let mut new = Vec::new();
     let mut rows = String::new();

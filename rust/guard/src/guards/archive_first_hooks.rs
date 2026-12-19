@@ -40,7 +40,11 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         }
         None => root.to_path_buf(),
     };
-    let store = store.map_or_else(|| mirror.join(".specify/source-archive"), PathBuf::from);
+    // GUARD_EDIT_OK: feature 496 T17 - adding an operation, the archive found in its new home or its old one
+    let store = store.map_or_else(
+        || l7r_base::tooling_home::path(&mirror, "source-archive"),
+        PathBuf::from,
+    );
     // the archive's own id (`l7r_base::cited_url`, feature 449 T144: this guard had restated it with six entities of `html.unescape`)
     let uid = url_id(url);
     let row: Value = serde_json::from_str(

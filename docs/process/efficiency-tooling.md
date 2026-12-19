@@ -8,7 +8,7 @@ answer worth four seconds. Written 2026-08-30 at the GM's request, because the m
 across `CLAUDE.md`'s guard table, [`iteration-loop.md`](iteration-loop.md) and
 [`docs/guidance/engine/loop.md`](../guidance/engine/loop.md) and had never been laid out as one thing.
 
-**The project goal it serves** (GM 2026-08-25, constitution v2.3.0), `specs/133-reference-hamlet-acceptance/gm-request.md`, "2026-08-25, opening the feature (after feature 132 landed)". A transcript profile put **78% of wall time in model turn latency**, not tool
+**The project goal it serves** (GM 2026-08-25), `specs/133-reference-hamlet-acceptance/gm-request.md`, "2026-08-25, opening the feature (after feature 132 landed)". A transcript profile put **78% of wall time in model turn latency**, not tool
 execution - so the number of sequential turns is the cost, not the speed of any one command.
 
 **And several sessions at once** (GM 2026-09-07), `docs/gm-rulings.md`, "Several sessions at once rely on make done finishing fast (2026-09-07)". Gate memory,

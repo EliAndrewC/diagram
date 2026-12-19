@@ -666,7 +666,7 @@
    "declared": "spec-fidelity"
   },
   "### T58 Approach (checklist part A)": {
-   "sha256": "449c1f1b31670e1127569a10f03c3d1daf77cfaa6e91746bf3cdf37b98ac5708",
+   "sha256": "509e941b946eb12554f285407aa6890fdc18c0ff0a1115f4d0fc5593e84173d3",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -691,6 +691,12 @@
   },
   "### T62 Approach (checklist part A)": {
    "sha256": "d493b9c577aac49d872517e6ab7f865b0449dd136027b3b8a2c11809094747e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T58 repair r640 (snapshot check-3240 red in rust/gate/crates/lane_tier: a test of main's imports two names T58 moved)": {
+   "sha256": "0aa773916afa306c6f46197b85697c95417c4ca0270038fc19a7abc9d2203fb1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1749,6 +1755,46 @@
      "summary": "The resume of 490 T92 is the session's to run after landing; the builder shows it by a replay on that run's own journal",
      "class": "within",
      "why": "Item (3)'s outcome is kept and ordered (the task lands before the resume); only who runs it is settled, and the plan says so."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T58 Approach (checklist part A)",
+    "### T58 repair r640 (snapshot check-3240 red in rust/gate/crates/lane_tier: a test of main's imports two names T58 moved)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "r638's test moves from lane_tier's waits tests to the lane crate's promotion tests, importing standing and WAITS from there, its cases and assertions unchanged",
+     "class": "within",
+     "why": "The test is kept whole beside the function it tests; nothing it checks is dropped."
+    },
+    {
+     "id": "D2",
+     "summary": "T58's home for standing (the lane crate) stands, and no code outside tests changes",
+     "class": "within",
+     "why": "The slot reserved for promotion, which the GM asked for, keeps its behavior; only a test that no longer compiled after the merge is repaired."
+    },
+    {
+     "id": "D3",
+     "summary": "Re-exporting the two names from waits.rs for the test alone is declined",
+     "class": "within",
+     "why": "A choice between two repairs with the same result; it leaves nothing asked for undone."
+    },
+    {
+     "id": "D4",
+     "summary": "Done is builder-checks of lane_tier and the lane crate green, with the moved test among the lane crate's passing tests; one commit on staging's tip",
+     "class": "within",
+     "why": "It covers both crates the repair touches and requires the moved test to run, so a lost test would show."
+    },
+    {
+     "id": "D5",
+     "summary": "The Approach block now states the repair's goal in place of T58's original one",
+     "class": "within",
+     "why": "The repair changes no rule of the critical slot, so restating the approach withdraws nothing from the reservation; the earlier text was judged CLEAR in round 2."
     }
    ]
   }

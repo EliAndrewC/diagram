@@ -177,7 +177,7 @@ document is deliberately NOT a feature: it outlives all of them.
 5. **`make done` is green** - the static checks, the Rust crates at 100% coverage, the guard suites (pytest left with the Python tests, feature 449 T213).
 6. **A `settlement-review` pass on at least one generated map.** The gate cannot see glyph
    legibility, feature FORM, or whether the map reads as a distinct place. The author is not a
-   reliable reviewer of their own output (Constitution Principle I).
+   reliable reviewer of their own output (`docs/process/reviews/part-1.md`, "Invoking a review agent").
 7. **The "why" of every new number is written down** where the rule lives (CLAUDE.md's
    record-the-why rule). A bare `>= 0.82` teaches the next session nothing.
 8. **This document's section 4 is updated.**

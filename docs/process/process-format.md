@@ -145,10 +145,11 @@ each says what breaks it.
 - `tested_behaviors_stated` (checked): each test of the code citing the ident - a Rust `#[test]` of the files found from
   its citing code as the tree stands, never the stored `refs.json` (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
   suite `tests/hooks/test-<guard>.sh`, the guard in the guard crate or a shared one) or a suite's case - names the rule of the card it asserts, as `<IDENT>.<rule>`: a Rust
-  test in its doc comment or a body comment, a suite case in a `#` comment of its numbered section. A test that states no
+  test in its doc comment or a body comment, a suite case in a `#` comment of its section (opened by `echo "<n>. ..."` or `# --- ...`). A suite's cases are the calls of the
+  helpers it defines to count a pass (`ok`, `check`, `expect_block`) and the passes it counts in place. A test that states no
   rule (a seam, a parser's corner, plumbing) is listed in `ident.json`'s `untested_by_design`, `{"tests": "<file>" or
   "<file>::<test>", "why": "<why>"}`, a file's entry covering each of its tests; an entry with no why, or naming no test
-  found, is refused. The tests standing unstated when the rule was made checked are counted by file in
+  found, is refused. The tests standing unstated when the rule was made checked, or when its reading first reached them, are counted by file in
   `docs/settings/tested-behaviors-baseline.jsonl`, which only shrinks: a file past its row is refused, and a row above what
   is found is refused until lowered. Scenario: the guard's tests refuse a `replace_all` Edit, pass a rewrap, judge a diff
   then an apply by the diff's paths and pass a subagent's report under the git directory, and neither file says so (483

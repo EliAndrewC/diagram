@@ -4,21 +4,21 @@ Part 2 of [reviews.md](../reviews.md), which lists every part; split by its own 
 
 ## A finding OUTSIDE the delta is still yours to fix
 
-Constitution **Principle XIV** (GM 2026-08-17). An independent reviewer pointed at a DELTA reliably
+GM 2026-08-17. An independent reviewer pointed at a DELTA reliably
 turns up defects that have nothing to do with it - that is the reviewer working, not the reviewer
 overreaching - and the finding is the session's to deal with: FIXED in the work at hand where it is in the code being
 worked on, else FILED as a task in the same turn, never left unsaid
-([`spec-kit-and-reviews/part-2.md`](../spec-kit-and-reviews/part-2.md), "FIX DEFECTS WHERE YOU FIND THEM"). The same holds of a
+([`feature-work/part-2.md`](../feature-work/part-2.md), "FIX DEFECTS WHERE YOU FIND THEM"). The same holds of a
 defect a diagnostic shows or a number that proves wrong. A fix that would be an architectural change (a stage reordering, a
 new subsystem, a placement engine rewritten) is filed WITH its measurement, its mechanism and an
 implementation sketch, which is a deliverable rather than a shrug.
 
 A finding is a defect only where it is a WRONG OUTCOME - a map that reads wrong, a research finding contradicted, a check or tool
-that answers wrongly - never a difference from what was expected, from the Python or from a convention's wording (constitution
-XIV v2.36.0, feature 449 T196). Before any fix, name what a reader of the map would see differently; a found-and-left item is
+that answers wrongly - never a difference from what was expected, from the Python or from a convention's wording (the same
+part). Before any fix, name what a reader of the map would see differently; a found-and-left item is
 filed only with that effect or the finding it breaks.
 
-Do not reach for Principle XIII's "pre-existing failures stay ledgered" here. That clause is about
+Do not reach for the regression rule's "pre-existing failures stay ledgered" here. That clause is about
 what BLOCKS a push, not about what you owe a defect you have seen.
 
 Worked example, the paddy size floor (2026-08-17). Three `settlement-review` findings arrived that

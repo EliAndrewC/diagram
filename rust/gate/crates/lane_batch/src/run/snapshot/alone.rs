@@ -33,15 +33,21 @@ use std::time::SystemTime;
 
 use l7r_base::layout::log_path_in;
 use l7r_gate_land::land::branches::short;
-use l7r_gate_reviews::reviews::tier_review::{self, State};
+use l7r_gate_reviews::reviews::tier_review;
 use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
-use super::super::attempt::{stop_of, stopped_by};
-use super::super::{attempt_file, fixup, git, in_tree, landed_line, spec_of, stopped, Lane};
+use super::super::attempt::stopped_by;
+use super::super::{
+    attempt_file, fixup, git, in_tree, landed_line, spec_of, stopped, Attempt, Lane,
+};
 use super::{bring, filings, rev_list, ALONE, MODE, REVIEW_ONLY};
 use crate::place::Place;
-use crate::{attribute, batch, log};
+use crate::{batch, log};
+
+mod step;
+
+use step::{After, Ask, Ran};
 
 // THE HOLD AFTER A RED (465 T03, lane-48's f84): the last batch formed alone, where it ended with nothing landed and its repair
 // has not reached `d` - its id and why. Keyed to the exact tip before, so any move of develop - a plain filing, a take-main merge -
@@ -53,53 +59,24 @@ use crate::{attribute, batch, log};
 //
 // Released by a `moot` line, an answer `d` holds, or `origin/main` holding the snapshot (another batch landed it).
 fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
-    let b = log::batches(lane)
-        .into_iter()
-        .rev()
-        .find(|b| b.lines.first().is_some_and(|x| x[ALONE] == true))
-        .filter(|b| !b.open())?;
-    let red = b
-        .lines
-        .iter()
-        .any(|x| x["event"] == "landed" && x["landed"].as_array().is_some_and(Vec::is_empty));
-    let snapshot = b.lines[0]["snapshot"].as_str().unwrap_or_default();
+    let (id, snapshot) = step::last_red(lane)?;
     let coordinator = l.coordinator_tree();
-    if !red || super::holds(&coordinator, "origin/main", snapshot) {
-        return None;
-    }
     let entry = crate::repairs::read(l.common)
         .into_iter()
         .rev()
-        .find(|e| e["batch"] == b.id.as_str())
+        .find(|e| e["batch"] == id.as_str())
         .and_then(|e| e["repair"].as_str().map(str::to_owned));
-    let Some(r) = entry else {
-        let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair moves develop", b.id);
-        return (snapshot == d).then_some((b.id, why));
-    };
-    if l7r_queue::builder_queue::repairs::open(l.common)
-        .iter()
-        .any(|x| x.id == r)
-    {
-        let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair {r} is unanswered, and no move of develop forms a batch over the same code until it is", b.id);
-        return Some((b.id, why));
-    }
+    let queue = l7r_queue::builder_queue::repairs::open(l.common);
     let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
-    let answers: Vec<&Value> = pool
-        .iter()
-        .filter(|x| x["repair_of"] == r.as_str())
-        .collect();
-    let reached = answers.is_empty()
-        || answers.iter().any(|x| {
-            x["event"] == l7r_lane::lane_log::MOOT
-                || x["commit"]
-                    .as_str()
-                    .is_some_and(|c| super::holds(&coordinator, d, c))
-        });
-    if reached {
-        return None;
-    }
-    let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair {r} is handed in, its commit not on develop yet", b.id);
-    Some((b.id, why))
+    let held = |c: &str| super::holds(&coordinator, d, c);
+    step::unfixed(&step::Last {
+        landed: super::holds(&coordinator, "origin/main", &snapshot),
+        here: snapshot == d,
+        open: queue.iter().any(|x| Some(&x.id) == entry.as_ref()),
+        reached: step::reached(&pool, entry.as_deref(), &held),
+        entry,
+        id,
+    })
 }
 
 // Develop's own commits the review reads (the module's doc, step 1): `review`'s and each non-merge commit of `origin/main..d`
@@ -107,20 +84,12 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
 fn own_commits(dir: &Path, d: &str, review: &[String]) -> Vec<String> {
     let span = format!("origin/main..{d}");
     let merges = rev_list(dir, &["--merges", &span]);
-    rev_list(dir, &["--topo-order", "--reverse", &span])
-        .into_iter()
-        .filter(|c| {
-            review.contains(c)
-                || (!merges.contains(c)
-                    && git(
-                        dir,
-                        &["diff-tree", "--no-commit-id", "--name-only", "-r", c],
-                    )
-                    .1
-                    .lines()
-                    .any(l7r_gate_tree::delta::is_engine))
-        })
-        .collect()
+    let chain = rev_list(dir, &["--topo-order", "--reverse", &span]);
+    let files = |c: &str| {
+        let of = ["diff-tree", "--no-commit-id", "--name-only", "-r", c];
+        git(dir, &of).1
+    };
+    step::own(chain, &merges, review, &files)
 }
 
 // THE STEP over `develop`'s tip `d` holding no change, but the integrate repairs' commits `review` or the engine paths `code`
@@ -154,31 +123,9 @@ pub(in crate::run) fn step(
 // The feature batch `id`'s gate and repair are filed under (the module's doc), as its spec directory's name in `tree` where one
 // is there.
 fn feature(l: &Lane, tree: &Path, id: &str) -> String {
-    let lane = log::read(l.common);
-    let commits: Vec<String> = log::batches(&lane)
-        .into_iter()
-        .find(|b| b.id == id)
-        .and_then(|b| b.lines.first()?[REVIEW_ONLY].as_array().cloned())
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|c| c.as_str().map(str::to_owned))
-        .collect();
+    let commits = batch_lines(l, id);
     let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
-    let named = pool
-        .iter()
-        .filter(|x| x["event"] == "done" && x["repair_of"].is_string())
-        .filter(|x| {
-            x["commit"]
-                .as_str()
-                .is_some_and(|c| commits.iter().any(|m| m == c))
-        })
-        .find_map(|x| {
-            x["detail"]
-                .as_str()?
-                .split_whitespace()
-                .next()
-                .map(str::to_owned)
-        });
+    let named = step::named(&commits, &pool);
     let f = named.unwrap_or_else(|| crate::review::HOME.to_owned());
     spec_of(tree, id, &f).unwrap_or(f)
 }
@@ -189,128 +136,137 @@ fn feature(l: &Lane, tree: &Path, id: &str) -> String {
 //
 // A line that could not be written, a gate that could not start, or the lane's tree that could not be brought.
 pub(in crate::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
-    let mut n = log::batches(&log::read(l.common))
-        .into_iter()
-        .find(|b| b.id == id)
-        .map_or(0, |b| {
-            b.lines.iter().filter(|x| x["event"] == "run").count()
-        });
-    loop {
-        let tree = bring(l, id)?;
-        // THE CANDIDATE, D with main merged in where it does not hold it; a merge that does not end clean is step 4's (`why`
-        // `main`) - the snapshot's own `candidate` files that entry under the first change's feature, and here there is none
-        if !super::red::onto_main(&tree, d) {
-            let _ = git(&tree, &["checkout", "-q", "--detach", "origin/main"]);
+    let own = batch_lines(l, id);
+    let mut n = own.iter().filter(|x| x["event"] == "run").count();
+    while !attempt(l, (id, d), &bring(l, id)?, &mut n)? {}
+    Ok(())
+}
+
+// One attempt of batch `id` over `d` in `tree`, `n` the runs before it: THE CANDIDATE, D with main merged in where it does not hold
+// it, then what [`step::ask`] asks of it. False: the gate was refused by the tree's lock, its holder waited out - an attempt more.
+fn attempt(l: &Lane, (id, d): (&str, &str), tree: &Path, n: &mut usize) -> Result<bool, String> {
+    let s = super::red::Snap { id, d, tree };
+    let merged = super::red::onto_main(tree, d);
+    asked(l, &s, n, merged)
+}
+
+// THE ACTOR of an attempt over the candidate `s`, main `merged` into it or not, its review read.
+fn asked(l: &Lane, s: &super::red::Snap, n: &mut usize, merged: bool) -> Result<bool, String> {
+    let asks = super::review::asked_here(l.common);
+    let state = asks.then(|| tier_review::state(&tier_review::read(l.common), s.id));
+    match step::ask(merged, state, super::review::said(l.common, s.id)) {
+        // a merge that does not end clean is step 4's (`why` `main`) - the snapshot's own `candidate` files that entry under the
+        // first change's feature, and here there is none
+        Ask::Main => {
+            let _ = git(s.tree, &["checkout", "-q", "--detach", "origin/main"]);
             let what = format!(
                 "git merge of origin/main into develop {}, aborted",
-                short(d)
+                short(s.d)
             );
-            let line = repair(l, &tree, id, "main", std::slice::from_ref(&what), &what)?;
-            return end(l, id, d, n, &line);
+            ended(l, s, *n, "main", std::slice::from_ref(&what), &what)
         }
-        let s = super::red::Snap { id, d, tree: &tree };
-        if super::review::asked_here(l.common) {
-            match tier_review::state(&tier_review::read(l.common), id) {
-                // said before (a run taken again), it writes no second
-                State::Owed => {
-                    let fresh = !super::review::said(l.common, id);
-                    return if fresh {
-                        super::review::owed(l, &s)
-                    } else {
-                        Ok(())
-                    };
-                }
-                red @ State::Red(_) => {
-                    let line = repair(
-                        l,
-                        &tree,
-                        id,
-                        "review",
-                        &red.units(),
-                        &tier_review::path(l.common).to_string_lossy(),
-                    )?;
-                    return end(l, id, d, n, &line);
-                }
-                State::Green => {}
-            }
+        Ask::Wait => Ok(true),
+        Ask::Owe => super::review::owed(l, s).map(|()| true),
+        Ask::Red(units) => {
+            let at = tier_review::path(l.common);
+            ended(l, s, *n, "review", &units, &at.to_string_lossy())
         }
-        n += 1;
-        let spec = feature(l, &tree, id);
-        let began = (l.now)();
-        let (attempt, file, err) = attempt_file(l, id, n)?;
-        let spec_dir = format!("specs/{spec}");
-        let env = [
-            ("SPECIFY_FEATURE", spec.as_str()),
-            ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-            ("L7R_LANE_BATCH", id),
-        ];
-        let t0 = now_stamp(SystemTime::now());
-        let code = in_tree(&tree, &["--no-print-directory", "done"], &env)
-            .stdout(file)
-            .stderr(err)
-            .status()
-            .map_or(-1, |x| x.code().unwrap_or(-1));
-        let t1 = now_stamp(SystemTime::now());
-        let at = attempt.to_string_lossy().into_owned();
-        let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-        let units: Vec<String> = if code > 0 {
-            let events = log::lines_of(&log_path_in(&tree, &spec, l.env));
-            attribute::reds(&events, (&t0, &t1), &Place::read(&tree, &events), &output)
-                .into_iter()
-                .map(|r| r.unit)
-                .collect()
-        } else {
-            Vec::new()
-        };
-        let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
-        l.append(
-            "run",
-            &json!({"batch": id, "n": n, "set": [], "code": code, "minutes": minutes, "attempt": at, "red": units, "gate": "done"}),
-        )?;
-        if code == -1 {
-            return stopped(
-                l,
-                id,
-                format!("lane: batch {id}: make done ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
-            );
+        Ask::Gate => {
+            *n += 1;
+            let ran = gate(l, s, *n)?;
+            gated(l, s, *n, &ran)
         }
-        // a refusal of the gate lock or the disk floor is no red (464 T88, 477 T755): no repair filed, the gate run again once the
-        // lock's holder ends or free trees past the builder count gave space (494 T61), else the runner stopped, the batch open
-        if let Some(stop) = (code != 0).then(|| stop_of(&output)).flatten() {
-            stopped_by(l, (id, &tree), n, &stop, &at)?;
-            continue;
-        }
-        if code != 0 {
-            let units = if units.is_empty() {
-                vec![format!("make done exit {code}")]
-            } else {
-                units
-            };
-            let line = repair(l, &tree, id, "red", &units, &at)?;
-            return end(l, id, d, n, &line);
-        }
-        return pushed(l, id, d, &tree, n);
     }
 }
 
-// Step 3's push of the green candidate in `tree`, its mirror and the taking of main; a push refused or failed is step 4's.
-fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), String> {
-    if let Err(e) = crate::snapshot::direct::push(tree, "HEAD") {
-        l.append(
-            "push",
-            &json!({"batch": id, "set": [], "code": 1, "failed": true}),
-        )?;
-        let line = repair(
+// THE GATE (step 3): `make done` over the candidate, its output the attempt's file, then read ([`read_gate`]).
+fn gate(l: &Lane, s: &super::red::Snap, n: usize) -> Result<Ran, String> {
+    let (id, tree) = (s.id, s.tree);
+    let spec = feature(l, tree, id);
+    let began = (l.now)();
+    let (attempt, file, err) = attempt_file(l, id, n)?;
+    let spec_dir = format!("specs/{spec}");
+    let env = [
+        ("SPECIFY_FEATURE", spec.as_str()),
+        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
+        ("L7R_LANE_BATCH", id),
+    ];
+    let t0 = now_stamp(SystemTime::now());
+    let code = in_tree(tree, &["--no-print-directory", "done"], &env)
+        .stdout(file)
+        .stderr(err)
+        .status()
+        .map_or(-1, |x| x.code().unwrap_or(-1));
+    read_gate(l, s, n, (code, &attempt), (began, &t0))
+}
+
+// The gate of attempt `n` that exited `code`, its output in `attempt`, begun at `began` (stamp `t0`): its reds read, its `run` line.
+fn read_gate(
+    l: &Lane,
+    s: &super::red::Snap,
+    n: usize,
+    (code, attempt): (i32, &Path),
+    (began, t0): (f64, &str),
+) -> Result<Ran, String> {
+    let (id, tree) = (s.id, s.tree);
+    let t1 = now_stamp(SystemTime::now());
+    let output = std::fs::read_to_string(attempt).unwrap_or_default();
+    let events = log::lines_of(&log_path_in(tree, &feature(l, tree, id), l.env));
+    let place = Place::read(tree, &events);
+    let ran = Ran {
+        code,
+        at: attempt.to_string_lossy().into_owned(),
+        red: step::units(code, &events, (t0, &t1), &place, &output),
+        output,
+    };
+    let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
+    l.append(
+        "run",
+        &json!({"batch": id, "n": n, "set": [], "code": code, "minutes": minutes, "attempt": ran.at, "red": ran.red, "gate": "done"}),
+    )?;
+    Ok(ran)
+}
+
+// What attempt `n`'s gate `ran` comes to ([`step::after`]): the push, a repair, the runner's stop, or (false) the same candidate
+// gated again once the lock's holder is gone.
+fn gated(l: &Lane, s: &super::red::Snap, n: usize, ran: &Ran) -> Result<bool, String> {
+    let (id, at) = (s.id, ran.at.as_str());
+    match step::after(ran) {
+        After::Killed => stopped(
             l,
-            tree,
             id,
-            "push",
-            std::slice::from_ref(&e),
-            &format!("git push of the candidate: {e}"),
-        )?;
-        return end(l, id, d, n, &line);
+            format!("lane: batch {id}: make done ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
+        ),
+        After::Refused(stop) => answered(stopped_by(l, (id, s.tree), n, &stop, at)),
+        After::Red(units) => ended(l, s, n, "red", &units, at),
+        After::Green => pushed(l, s, n, crate::snapshot::direct::push(s.tree, "HEAD")),
     }
-    l.append("push", &json!({"batch": id, "set": [], "code": 0}))?;
+}
+
+// A refusal of the gate lock or the disk floor, no red (464 T88, 477 T755: no repair filed), as `stopped_by` answered it: the same
+// candidate gated again once the lock's holder ended or free trees past the builder count gave space (494 T61), else the stop.
+fn answered(by: Result<Attempt, String>) -> Result<bool, String> {
+    by.map(|_| false)
+}
+
+// Step 3's `push` of the green candidate, its mirror and the taking of main; a push refused or failed is step 4's.
+fn pushed(
+    l: &Lane,
+    s: &super::red::Snap,
+    n: usize,
+    push: Result<(), String>,
+) -> Result<bool, String> {
+    let (id, tree) = (s.id, s.tree);
+    let failed = push.is_err();
+    let mut line = json!({"batch": id, "set": [], "code": i32::from(failed)});
+    if failed {
+        line["failed"] = json!(true);
+    }
+    l.append("push", &line)?;
+    if let Err(e) = push {
+        let what = format!("git push of the candidate: {e}");
+        return ended(l, s, n, "push", std::slice::from_ref(&e), &what);
+    }
     let mirror = crate::snapshot::direct::mirror(&l.coordinator_tree());
     let _ = git(tree, &["reset", "-q", "--hard"]);
     super::after_push(l, id, tree)?;
@@ -325,11 +281,25 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
     l.append("landed", &fields)?;
     let line = format!(
         "lane: batch {id} moved main to develop {} - develop's own commits with no hand-in, reviewed and gated ({n} run(s), {minutes} minutes; no tick)",
-        short(d)
+        short(s.d)
     );
     // 468 T129: develop's own commits landed owe the session nothing
     let info = l7r_lane::lane_wake::INFO;
-    l.append("owed", &json!({"batch": id, "line": line, info: true}))
+    l.append("owed", &json!({"batch": id, "line": line, info: true}))?;
+    Ok(true)
+}
+
+// Step 4 whole: the repair filed ([`repair`]), the batch's end ([`end`]); true, the run over.
+fn ended(
+    l: &Lane,
+    s: &super::red::Snap,
+    n: usize,
+    why: &str,
+    units: &[String],
+    attempt: &str,
+) -> Result<bool, String> {
+    let line = repair(l, s.tree, s.id, why, units, attempt)?;
+    end(l, s.id, s.d, n, &line).map(|()| true)
 }
 
 // Batch `id`'s lines in the lane's log.
@@ -379,3 +349,6 @@ fn end(l: &Lane, id: &str, d: &str, runs: usize, line: &str) -> Result<(), Strin
         &json!({"batch": id, "line": line, "why": filings::HELD, "snapshot": d, "at": (l.now)()}),
     )
 }
+
+#[cfg(test)]
+mod tests;

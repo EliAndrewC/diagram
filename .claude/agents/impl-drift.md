@@ -72,7 +72,7 @@ for THIS unit exactly as if it were written on it.
   range, a form fixed where the question attests several, a form drawn that the question does not attest, an order or placement
   the question contradicts, a DEVIATION the drawing page does not record. Name the code (a line or expression) and the finding
   (quote a short phrase of the question) that disagree.
-  **Every DRIFTED note names its FIX and its EFFECT** (constitution XIV v2.36.0, feature 449 T196): `fix: claim` (restate the
+  **Every DRIFTED note names its FIX and its EFFECT** (`docs/process/feature-work/part-2.md`, "FIX DEFECTS WHERE YOU FIND THEM"): `fix: claim` (restate the
   claim's wording) or `fix: code`, and `effect:` - what a reader of the map would see differently, or which research finding is
   contradicted, or which check or tool answers wrongly. A DEFECT is a wrong outcome - a map that reads wrong, a finding
   contradicted, a check that passes bad work or refuses good work, a tool that crashes or answers wrongly - never a difference
@@ -142,7 +142,7 @@ each on its own line, with no backticks needed:
 - One VERDICT line for EVERY key in the bundle - a key with no line stays owed. An IN-STEP note is a few words; a finding's note
   says what is wrong and what the claim or the code should be, in one line.
 - Anything you notice OUTSIDE the owed keys - code the bundle shows beside the claim, another claim, a page - **is filed only
-  when it names a wrong outcome a reader of the map, the sheet or the page, or the user of a tool or check, would meet** (feature 451 T219; constitution XIV): it
+  when it names a wrong outcome a reader of the map, the sheet or the page, or the user of a tool or check, would meet** (feature 451 T219; `docs/process/feature-work/part-2.md`): it
   goes under an `OUTSIDE THE CHANGE` heading, never in a closing paragraph, one line each, as
   `- <file> | <unit or block> | <finding> | effect: <map|sheet|page|tool> - <the wrong outcome its reader or user meets>` - e.g.
   `effect: map - the place card says the wind departs from the very wind it names`, or, for a command or check that crashes,

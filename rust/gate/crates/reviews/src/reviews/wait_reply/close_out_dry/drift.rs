@@ -229,3 +229,109 @@ fn a_drift_text_fix_left_over_goes_to_the_builder() {
         assert!(ok, "{result}");
     }
 }
+
+// RED FIRST (495 T20): 490 T92's five drift claims as recorded. Pasted whole into the Weighed bullet they made a line of over 3,000
+// bytes with an escape outside backticks, refused by check process-idents; the entry had no Rejected, and its Reopens was the fix.
+const MARKERS: &str = "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs";
+const T92: [(&str, &str); 5] = [
+    (
+        "(file)",
+        r#"DRIFTED - the refusal text (lines 360-361) says a file that carries a marker on purpose, "a fixture, a doc about merges", passes with CONFLICT_MARKERS_OK="<reason>" in the command, where why.md says "A tracked file that will keep its markers, a fixture included, takes `file_declares` instead"; the text never names the in-file line, nor CLAUDE.md's "resolve the file in one command, then add it in the next"; fix: code; effect: a builder who follows the message commits the fixture, then make static and the push refuse it"#,
+    ),
+    (
+        "each_git",
+        r#"DRIFTED - pieces are split on && || ; | but not on a newline, and a piece whose first word is cd is dropped whole (`toks[0] == "cd"` ... `continue`, lines 264-267), where CLAUDE.md says the command's "`cd`, `-C` and `VAR=` words followed"; why.md's filed gap is only "a git call on a later line than another", not one on the line after a cd; fix: code; effect: a wrong write passes: `cd <tree>` then `git add -A` on the next line is never read, so a conflicted file is staged"#,
+    ),
+    (
+        "exemption_reason",
+        r#"DRIFTED - the marks stripped are whitespace and `#*:/;-` (line 60), so `<!-- CONFLICT_MARKERS_OK: <reason> -->` is no declaration, where CLAUDE.md allows the token "at the start of a line (after a comment's marks)"; fix: code; effect: refuses good work: a Markdown or HTML file that declares itself in its own comment form is still refused by every check and not listed by make audit"#,
+    ),
+    (
+        "index_conflicted",
+        r#"DRIFTED - it returns early when pathspecs(args) is not empty (line 228), and pathspecs counts any word without a leading dash: a redirection (`2>&1`, which shlex as used here appears to keep as a word; its source is not in the bundle), the value of `-C`, `--fixup` or `--trailer`, or the later words of a message cut at a `;` or `|`; CLAUDE.md says "a commit is judged by its staged copies too" unless paths are named; fix: code; effect: a wrong write passes: `git commit -C HEAD` or `git commit -m x 2>&1 | tail` commits a file staged with its markers and mended on disk alone"#,
+    ),
+    (
+        "staged_by",
+        r#"DRIFTED - git prints the paths of `add --dry-run`, `diff --name-only` and `status --porcelain` relative to the repository's root, but added and committed join them to the directory the command runs in (lines 147, 185, 191, 201), so from a subdirectory the path is wrong, the read fails and the file is skipped, where why.md says the cd and -C are followed "so that git is asked where the command would run it"; fix: code; effect: a wrong write passes: `cd rust && git add .` stages a conflicted rust/x.rs (read as rust/rust/x.rs), and `git commit -a` or `git commit <path>` from there commits one"#,
+    ),
+];
+
+// The history entry the run's naming step writes for `claims`, each a symbol of [`MARKERS`] and its ruling.
+fn entry_of(claims: &[(&str, &str)]) -> String {
+    let keyed: Vec<(String, &str)> = claims
+        .iter()
+        .map(|(symbol, ruled)| (format!("{MARKERS}::{symbol}#X"), *ruled))
+        .collect();
+    let lines: Vec<(&str, &str)> = keyed.iter().map(|(k, r)| (k.as_str(), *r)).collect();
+    let passes = json!([drifted(&lines), drifted(&[(CARD, "IN-STEP - ok")])]);
+    let (result, calls) = drift_run(&passes, &json!({}));
+    ends(&result, "; fallback none");
+    let prompt = prompt_of(&calls, NAMED);
+    let from = prompt.split_once("<<<TEXT\n").unwrap().1;
+    let (entry, then) = from.split_once("\nTEXT>>>").unwrap();
+    // the check reads the entry before anything is committed
+    let check = then.find("check process-idents").unwrap();
+    assert!(check < then.find(" commit -m ").unwrap(), "{then}");
+    entry.to_owned()
+}
+
+// The bullet of `entry` labeled `label`, its label cut.
+fn bullet<'a>(entry: &'a str, label: &str) -> &'a str {
+    let opens = format!("- **{label}**: ");
+    entry
+        .lines()
+        .find_map(|l| l.strip_prefix(&opens))
+        .unwrap_or("")
+}
+
+#[test]
+fn the_entry_of_t92_s_five_claims_holds_the_history_format() {
+    let entry = entry_of(&T92);
+    let labels: Vec<&str> = entry
+        .lines()
+        .skip(2)
+        .map(|l| l.split(": ").next().unwrap())
+        .collect();
+    let four = ["Weighed", "Taken", "Rejected", "Reopens"].map(|l| format!("- **{l}**"));
+    assert_eq!(labels, four, "{entry}");
+
+    // a short sentence a claim, its escape and tags in backticks
+    let weighed = bullet(&entry, "Weighed");
+    let said = [
+        "`conflict_marker_hooks.rs` (485 T901): the refusal text says a file that carries a marker on purpose, \"a fixture, a doc about merges\", passes with `CONFLICT_MARKERS_OK=\"<reason>\"` in the command. ",
+        "`each_git` in `conflict_marker_hooks.rs` (485 T901): pieces are split on && || ; | but not on a newline, and a piece whose first word is cd is dropped whole. ",
+        "(485 T901): the marks stripped are whitespace and `#*:/;-`, so `<!-- CONFLICT_MARKERS_OK: <reason> -->` is no declaration. ",
+        "(485 T901): it returns early when pathspecs(args) is not empty, and pathspecs counts any word without a leading dash: a redirection, the value of `-C`, `--fixup` or `--trailer`, or the later words of a message cut at a `;` or `|`. ",
+        "(485 T901): git prints the paths of `add --dry-run`, `diff --name-only` and `status --porcelain` relative to the repository's root, but added and committed join them to the directory the command runs in.",
+    ];
+    for words in said {
+        assert!(weighed.contains(words), "{words}\n{weighed}");
+    }
+    assert!(weighed.len() < 1_400, "{weighed}");
+    let bare: String = entry.split('`').step_by(2).collect();
+    assert!(!bare.contains("_OK") && !bare.contains('<'), "{bare}");
+
+    // why the text was not moved, by what the faults do; what would overturn the choice, never the fix that carries it out
+    let rejected = bullet(&entry, "Rejected");
+    let ok = rejected.starts_with("the text brought to the code")
+        && rejected.contains("`cd <tree>` then `git add -A` on the next line is never read");
+    assert!(ok && rejected.len() < 1_000, "{rejected}");
+    let reopens = "a fault of 485 T901 that cannot be mended without refusing correct work.";
+    assert_eq!(bullet(&entry, "Reopens"), reopens);
+}
+
+#[test]
+fn a_drift_note_of_an_odd_shape_still_makes_a_short_entry() {
+    let long = format!("DRIFTED - `{}`; fix: code; effect: none", "x".repeat(400));
+    let run_on = format!("DRIFTED - {}; fix: code", "word ".repeat(100).trim());
+    let odd = "DRIFTED - one `tick, then FOO_OK and <b>; fix: code; effect: none";
+    let entry = entry_of(&[("a", odd), ("b", &long), ("c", &run_on)]);
+    let weighed = bullet(&entry, "Weighed");
+    // an unpaired backtick quotes nothing; a clause with no place to cut is left to its task; a run-on one is cut at a word
+    let ok = weighed.contains(": one tick, then `FOO_OK` and `<b>`. ")
+        && weighed.contains("`b` in `conflict_marker_hooks.rs` (485 T901). ")
+        && weighed.ends_with(" word word ...");
+    assert!(ok && weighed.len() < 700, "{weighed}");
+    let rejected = "the text brought to the code: it would make the fault the rule.";
+    assert_eq!(bullet(&entry, "Rejected"), rejected);
+}

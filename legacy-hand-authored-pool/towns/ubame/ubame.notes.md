@@ -122,8 +122,7 @@ The cost was **measured before anything was edited** rather than assumed, and it
 - The gate on that re-run showed **three failures**, all in the field/water engine
   (`dry_plot_seams_shared`, `delivery_ditches_taper`, `comb_supply_commands_both_flanks`), plus the
   map's own documented `tanning_yard_on_the_outcast_side` waiver. Those are post-freeze rules landing
-  on a pre-freeze map - **pre-existing, ledgered, and not fixed under this change** (constitution
-  Principle XIII). The bar this edit had to clear was "no fourth failure", and it clears it.
+  on a pre-freeze map - **pre-existing, ledgered, and not fixed under this change** (`feature-work/part-2.md`). The bar this edit had to clear was "no fourth failure", and it clears it.
 - Regeneration is 7 s. **This does not reopen the freeze**: the list stays closed, and the fix for a
   frozen map that breaks a post-freeze rule is still conversion, not retrofit.
 
@@ -312,7 +311,7 @@ one), and a cart is the same 12x5 ft as the kosatsuba (1,550 ft apart, one of th
   - **The boundary stone was standing inside a merchant's house.** Re-seated with
     `tools/site_justice.py` (since retired), which adjudicates candidate seats against the real
     gate instead of a re-statement of it.
-- **2026-07-26 render read (Principle I).** Two defects visible only on the raster:
+- **2026-07-26 render read (`reviews/part-1.md`).** Two defects seen only on the raster:
   - **The windbreak drew as a round wood dumped in the middle of town**, hard against the flophouse.
     A back-village belt is long and narrow and lies along the cluster's windward fringe; reshaped
     into a NNE-SSW belt. The check it had been passing (`village_windbreak_embraces_cluster`) tests

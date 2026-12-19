@@ -32,31 +32,31 @@ The GM, 2026-09-26 (moved here by 484 T06 from `docs/guidance/research/research-
 
 ## A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE (2026-09-12)
 
-The GM, 2026-09-12 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-1.md`, "A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE", which applies it): *"we should probably clarify the five round cap on reviews. That is intended for the initial creation of the spec ... it is completely fine to go past five rounds because what you're really doing is you're resetting the counter every time you make a change ... once the spec is accepted, then we set the counter to zero the next time that any changes are made mid implementation or later"*
+The GM, 2026-09-12 (moved here by 484 T06 from `docs/process/feature-work/part-1.md`, "A SPEC IS REVIEWED AGAINST THE GM'S OWN WORDS, BY SOMEONE ELSE", which applies it): *"we should probably clarify the five round cap on reviews. That is intended for the initial creation of the spec ... it is completely fine to go past five rounds because what you're really doing is you're resetting the counter every time you make a change ... once the spec is accepted, then we set the counter to zero the next time that any changes are made mid implementation or later"*
 
 ## NO KNOWN REGRESSIONS - and nothing merges to main carrying one (2026-08-17)
 
-The GM, 2026-08-17 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-2.md`, "NO KNOWN REGRESSIONS - and nothing merges to main carrying one", which applies it): *"never count our work as being done when there are known regressions. Nothing should EVER be merged back into main if even one single new regression was added."*
+The GM, 2026-08-17 (moved here by 484 T06 from `docs/process/feature-work/part-2.md`, "NO KNOWN REGRESSIONS - and nothing merges to main carrying one", which applies it): *"never count our work as being done when there are known regressions. Nothing should EVER be merged back into main if even one single new regression was added."*
 
 ## Pre-existing failures are NOT regressions (2026-10-01)
 
-The GM, 2026-10-01 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-2.md`, "Pre-existing failures are NOT regressions", which applies it): *"I didn't think that we had a rule about not fixing someone else's pre-existing failure under your feature ... We should strike that as a rule ... We should definitely fix the pre-existing failure"*
+The GM, 2026-10-01 (moved here by 484 T06 from `docs/process/feature-work/part-2.md`, "Pre-existing failures are NOT regressions", which applies it): *"I didn't think that we had a rule about not fixing someone else's pre-existing failure under your feature ... We should strike that as a rule ... We should definitely fix the pre-existing failure"*
 
 ## FIX DEFECTS WHERE YOU FIND THEM - bugs before new code (2026-08-17)
 
-The GM, 2026-08-17 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-2.md`, "FIX DEFECTS WHERE YOU FIND THEM - bugs before new code", which applies it): *"anytime we are working on the diagram skill and you in the course of implementing a feature come across some new defect - even if it is a defect that did not have anything to do with what you were working on - I would like you to fix it as part of that work ... in general, we should fix bugs before writing new code."*
+The GM, 2026-08-17 (moved here by 484 T06 from `docs/process/feature-work/part-2.md`, "FIX DEFECTS WHERE YOU FIND THEM - bugs before new code", which applies it): *"anytime we are working on the diagram skill and you in the course of implementing a feature come across some new defect - even if it is a defect that did not have anything to do with what you were working on - I would like you to fix it as part of that work ... in general, we should fix bugs before writing new code."*
 
 ## Every subagent check runs on the tier its file pins (2026-09-07)
 
-The GM, 2026-09-07 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-2.md`, "Every subagent check runs on the TIER its file pins - a model and an effort - whatever the session runs on", which applies it): *"our subagent checks should all specifically use the Opus model, regardless of what the main claude code session uses"*
+The GM, 2026-09-07 (moved here by 484 T06 from `docs/process/feature-work/part-2.md`, "Every subagent check runs on the TIER its file pins - a model and an effort - whatever the session runs on", which applies it): *"our subagent checks should all specifically use the Opus model, regardless of what the main claude code session uses"*
 
 ## A bundle of small tasks pays the fixed cost once (2026-11-25)
 
-The GM, 2026-11-25 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-3.md`, "A bundle of small tasks pays the fixed cost once", which applies it): *"if our plan review takes, let's say, 4 minutes, then we could probably just do the first 4 minutes of implementation ... and then we can adjust"*
+The GM, 2026-11-25 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, "A bundle of small tasks pays the fixed cost once", which applies it): *"if our plan review takes, let's say, 4 minutes, then we could probably just do the first 4 minutes of implementation ... and then we can adjust"*
 
 ## A decision is recorded where it is made (2026-11-26)
 
-The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/spec-kit-and-reviews/part-3.md`, "A decision is recorded where it is made", which applies it): *"the stuff that we have decided not to do ... is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"*
+The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/feature-work/part-3.md`, "A decision is recorded where it is made", which applies it): *"the stuff that we have decided not to do ... is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"*
 
 ## Several sessions at once rely on make done finishing fast (2026-09-07)
 

@@ -1,5 +1,5 @@
 // The saved-page cache keyed by URL (`scripts/record/sources.py`'s cache half, feature 288; ported by feature 449 T145, phase 4's S2
-// under `ask:449-phase4-slices`): `<mirror>/.specify/page-cache/<h2>/<h>/`, `<h>` the SHA-256 of the normalized URL, holding the page's
+// under `ask:449-phase4-slices`): `page-cache/<h2>/<h>/` in the mirror's tooling home (`l7r_base::tooling_home`), `<h>` the SHA-256 of the normalized URL, holding the page's
 // visible text as fetched (`text.txt`), its saved form in parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`; [`CachedPages`],
 // which asks the cache first, stores what it fetches, and reads the archive behind a page that cannot be read (feature 376). The ledger
 // half is the guard's `l7r_records::consulted`. `sources.py`'s cache half left with its last importers, `uncited.py` and `uncited_imports.py`
@@ -120,7 +120,9 @@ pub fn parts(text: &str, size: usize) -> Vec<String> {
 #[must_use]
 pub fn entry_dir(home: &Path, url: &str) -> PathBuf {
     let h = l7r_base::sha256::hex(norm(url).as_bytes());
-    home.join(CACHE).join(&h[..2]).join(h)
+    l7r_base::tooling_home::under(home, CACHE)
+        .join(&h[..2])
+        .join(h)
 }
 
 // A page the cache holds.
@@ -367,7 +369,10 @@ impl CachedPages {
             refresh,
             exact,
             max_age: MAX_AGE_DAYS,
-            archive: (root.to_path_buf(), home.join("source-archive")),
+            archive: (
+                root.to_path_buf(),
+                l7r_base::tooling_home::under(home, "source-archive"),
+            ),
             record_dir: record_dir.to_path_buf(),
         }
     }

@@ -72,8 +72,8 @@ ERRORS / QUESTIONABLE / NITPICKS / CONFIRMATIONS: numbered, each naming its norm
 ```
 
 **Every finding names the norm it measures against, or says there is none** (GM 2026-09-12): a constant, a test, a research
-heading, a ruling in the notes; with none, it is a NITPICK at most. **Never ask the GM what history can answer** (constitution
-XII): you have WebSearch; say what the record would have to show; two supportable forms is a KNOB ("this should vary between
+heading, a ruling in the notes; with none, it is a NITPICK at most. **Never ask the GM what history can answer** (`docs/guidance/research/research-doctrine.md`,
+"RESEARCH BEFORE YOU ASK FOR A RULING"): you have WebSearch; say what the record would have to show; two supportable forms is a KNOB ("this should vary between
 settlements"), not a choice; a degree along a continuum is calibrated liberty, a choice between forms is a knob.
 
 **Your last act is the verdict record**: findings to a JSON list of `{"id", "severity", "what"}` (F1, F2, ...), then from the

@@ -23,8 +23,9 @@
 
 // WHAT THE CONVERSION'S OWN CHECKS WRITE (485 T51, T87, T89; ask:t64-procedure-close's tooling fix, after 485 T47, T67 and T64 each
 // cost an arbiter ask for it) is in scope by what it changes, never by a ruling:
-// - [`BASELINE`], where its change is row removals alone, each row's `file` citing `PROCESS: <IDENT>` at the commit - `check
-//   process-idents --prune`'s drop of the settings the conversion now cites (a cited setting still listed is refused);
+// - [`BASELINE`], where its change is row removals alone, each row's `file` citing `PROCESS: <IDENT>` at the commit - or, that file
+//   gone there, its setting standing so cited in another ([`setting_cited`], 495 T21) - `check process-idents --prune`'s drop of the
+//   settings the conversion now cites (a cited setting still listed is refused);
 // - another ident's `docs/process/<OTHER>/refs.json`, where its bytes at the commit are what `make process-refs IDENT=<OTHER>`
 //   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved);
 // - a month file of the review ledger, where its change is whole rows added ([`unlogged`], 490 T79): the hand-in writes them (486
@@ -89,21 +90,91 @@ impl Scope<'_> {
 const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
 
 // The first line of `f`, a change of [`BASELINE`], that is no prune of a setting the conversion cites: a line added, a binary
-// change, or a removed row whose `file` cites no `PROCESS: <ident>` at the commit (`text_of`); none where every line is one.
-fn unpruned(f: &Touched, ident: &str, text_of: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+// change, or a removed row whose `file` cites no `PROCESS: <ident>` at the commit (`text_of`); none where every line is one. A row
+// whose file is gone there is read at the file its setting moved to: one of the scope's `declared` files (the files citing the
+// ident among them) where the setting itself stands cited ([`setting_cited`]). WHY (495 T21, ask:t92-baseline-row-of-a-moved-file):
+// 494 T40 moved the conflict-marker guard to another crate, so 490 T92's right prune of its row was refused; 197 of the baseline's
+// 500 rows named a file no longer standing.
+fn unpruned(
+    f: &Touched,
+    scope: &Scope,
+    text_of: &dyn Fn(&str) -> Option<String>,
+) -> Option<String> {
     if f.binary {
         return Some("a binary change".to_owned());
     }
     let cited = |row: &String| {
-        serde_json::from_str::<serde_json::Value>(row)
-            .ok()
-            .and_then(|v| v.get("file").and_then(|p| p.as_str()).and_then(text_of))
-            .is_some_and(|t| cites(&t, ident))
+        let row: serde_json::Value = serde_json::from_str(row).unwrap_or_default();
+        row["file"].as_str().is_some_and(|file| {
+            text_of(file).map_or_else(
+                || {
+                    let mut texts = scope.declared.iter().filter_map(|p| text_of(p));
+                    texts.any(|t| setting_cited(&t, &row, scope.ident))
+                },
+                |t| cites(&t, scope.ident),
+            )
+        })
     };
     f.added
         .first()
         .or_else(|| f.removed.iter().find(|r| !r.trim().is_empty() && !cited(r)))
         .cloned()
+}
+
+// `text` with its comments' tails and its white space dropped, as two spellings of one initializer are compared.
+fn squeezed(text: &str) -> String {
+    text.lines()
+        .map(|l| l.split_once("//").map_or(l, |(code, _)| code))
+        .flat_map(str::split_whitespace)
+        .collect()
+}
+
+// Whether `text` holds the setting a baseline `row` lists - its `name` (past the functions it stands in, `run.STEP`) given its
+// `init` in its `kind`'s form, as `check process-idents` reads a setting (`checks::process_idents::settings`, which builds on this
+// crate) - cited under `ident` on its own line or in the comment and attribute lines directly above it. A spelling this reading
+// cannot match is none, so refused.
+fn setting_cited(text: &str, row: &serde_json::Value, ident: &str) -> bool {
+    let field = |k: &str| row[k].as_str().unwrap_or_default();
+    let name = field("name").rsplit('.').next().unwrap_or_default();
+    let init = squeezed(field("init"));
+    let part = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    let given = |rest: &str, line: &str| match field("kind") {
+        "rust" => squeezed(rest)
+            .split_once('=')
+            .is_some_and(|(kind, v)| kind.starts_with(':') && v.starts_with(&format!("{init};"))),
+        "knob" => {
+            let value = line.trim_start().trim_start_matches([':', '?', '+']);
+            value.strip_prefix('=').is_some_and(|v| {
+                let v = v.split_once('#').map_or(v, |(v, _)| v);
+                v.trim() == init
+            })
+        }
+        "default" => line
+            .trim_start_matches(':')
+            .starts_with(&format!("-{init}}}")),
+        _ => false,
+    };
+    let lines: Vec<&str> = text.lines().collect();
+    let mut at = 0;
+    for (i, line) in lines.iter().enumerate() {
+        let stands = line.match_indices(name).any(|(k, _)| {
+            let after = k + name.len();
+            !line[..k].ends_with(part)
+                && !line[after..].starts_with(part)
+                && given(&text[at + after..], &line[after..])
+        });
+        if stands {
+            let above = lines[..i].iter().rev().take_while(|l| {
+                let l = l.trim_start();
+                l.starts_with("//") || l.starts_with('#')
+            });
+            if cites(line, ident) || above.into_iter().any(|l| cites(l, ident)) {
+                return true;
+            }
+        }
+        at += line.len() + 1;
+    }
+    false
 }
 
 // The first line of `f`, a change of a review ledger month file, that is no row a tool appends (490 T79): a binary change, a line
@@ -208,8 +279,8 @@ fn out_of_scope_at(
             continue;
         }
         if f.path == BASELINE {
-            if let Some(row) = unpruned(&f, scope.ident, text_of) {
-                why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
+            if let Some(row) = unpruned(&f, scope, text_of) {
+                why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file - or, that gone, whose setting where it moved - cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
             }
             continue;
         }

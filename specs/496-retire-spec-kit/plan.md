@@ -77,80 +77,7 @@ order, since each such filing also joins the pool's standing run list.
 - `plan/16-t30.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-<!-- plan-archive: T31 to T31 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
-
-### T11 repair r639 (the correctness tier's check-3227 red: three agent files did not carry P5's new sentence)
-
-- **Approach**: T11 added a sentence to P5 of `docs/guidance/maps/modals-particular.md`, whose text `make agent-sync` copies into
-  `.claude/agents/modal-form.md`, `modal-depiction.md` and `modal-research.md`; the copies were not written again, so
-  `every_agent_file_carries_its_sources_as_they_are` was red. `make agent-sync` wrote them.
-- **The copies then stood 214 bytes past their size records**, which may not grow measured 2026-12-19 (`check md-size`). P5, P6 and P7 each
-  repeated P1's citation of the GM's request whole; each now says `GM, as P1`, and P5's new sentence lost two words. No rule is cut, and
-  the three files stand at their recorded sizes, measured 2026-12-19 (`wc -c`).
-- **T31's unfilled template, which T11's hand-in had brought back, is out again**: its part `17-t31.md`, its line in this plan, and its
-  block in the archive's part 12. `make archive-split` left the index naming part 12 for T31, so part 12 was renamed for T11 alone and
-  the index corrected by hand; T31's section is in part 11.
-- The rest of T11 is as it was handed in (`archive/plan-done/012-T11-T11.md`).
-
-### T11 Approach (checklist part A)
-
-1. **The goal, in the world.** The modal checks read the same guidelines a writer does, and T11's rules stand in their homes on develop.
-2. **The constraints.** The agent files are generated from their sources; their size records may not grow; T11's row VIII-01 keeps its barred phrases.
-3. **Where each comes from.** O: the red run's output and `check md-size`, 2026-12-19.
-4. **Do they describe the world here?** Yes: both were read in this tree, 2026-12-19.
-5. **The order.** Before T12, T13 and T14, which wait on T11.
-6. **The exits.** Green: the reviews crate's tests and `check md-size`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** 372 passed and 1 failed in check-3227; 373 passed after `make agent-sync`, 2026-12-19 (`make builder-checks`).
-10. **Before moving a constant.** n/a: no size record moves.
-11. **Before fitting things into room.** The room is the repeated citation's, cut to a pointer.
-12. **Before any fix.** The check it breaks: the agent files' comparison with their sources.
-
-**Found and left?**
-
-- `make builder-checks` runs no test over a change of documents alone, so a stale agent file is first seen at the correctness tier. Not fixed here: it changes the checks' own code, which needs its tests and a review. Filed as T35; lands before T24.
-- `make archive-split` never drops an index entry whose part lost the task. Not fixed here: it changes the archive's code, shared by the tick. Filed as T36; lands before T24.
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T33 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T33 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
-
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
-
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
-
-### T33 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** three copies, 657 bytes each, sha256 compared 2026-12-19
-2. **The population and the share sampled.** 3 decisions hold the block, all 3 read
-3. **What it must run before.** nothing waits for it
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
-
+<!-- plan-archive: T31 to T33 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
 ### T35 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -187,6 +114,34 @@ order, since each such filing also joins the pool's standing run list.
 |---|---|---|---|---|
 
 ### T36 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+### T34 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T34 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

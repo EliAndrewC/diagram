@@ -145,18 +145,31 @@ development-secrets.ini
 # feature 288: the sources-consulted ledger and the page cache keyed by URL - host state under the MIRROR's .specify/,
 # shared by every clone and never committed (the lock is covered by `*.lock`)
 .specify/sources-consulted.jsonl
-.specify/page-cache/
+.specify/page-cache
 # feature 447: the semantic index model's files (BGE-M3, about 0.6 GB) - host state under the MIRROR's .specify/
-.specify/model-cache/
+.specify/model-cache
 # feature 309: the host's one working copy of the private source archive (its own repository, pushed to GitHub) and
 # its count of bytes committed and not yet pushed
-.specify/source-archive/
+.specify/source-archive
 .specify/source-archive.unpushed
 # feature 313: the download list's number ledger (its lock covered by `*.lock`), and feature 447: the research search's
 # sources already shown, a day each - host state under the MIRROR's .specify/, shared by every clone, never committed
 # (463 T118: left untracked they read as a dirty /diagram tree)
 .specify/download-ids.jsonl
-.specify/search-seen/
+.specify/search-seen
+
+# feature 496 T17: the same state in its new home, each name a link at its old path above until 496 T20. No line ends in a slash:
+# one that does matches a directory and no link, and the link would show as untracked. The locks are `*.lock`'s.
+.tooling/feature.json
+.tooling/feature-numbers.jsonl
+.tooling/prefixes.jsonl
+.tooling/sources-consulted.jsonl
+.tooling/page-cache
+.tooling/model-cache
+.tooling/source-archive
+.tooling/source-archive.unpushed
+.tooling/download-ids.jsonl
+.tooling/search-seen
 
 # The project's own caches and staging (from the old skill directory's .gitignore, feature 329): each matches at any depth.
 .gencache/

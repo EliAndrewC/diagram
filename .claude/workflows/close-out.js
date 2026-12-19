@@ -151,7 +151,7 @@ const judged = async (type, step, bundle, name, todo, phase, more = '') => {
 const RERUNS = [].concat(A.rerun || []).map(entry => {
   const m = String(entry).match(/^(.*?)(?: #(\d+))?$/)
   return { entry, step: m ? m[1] : '', n: m ? Number(m[2] || 1) : 0 }
-})
+}).filter((r, i, all) => !all.some((o, j) => o.step === r.step && (o.n > r.n || (o.n === r.n && j < i)))) // a step given twice: its highest (495 T20)
 const rerunAt = step => RERUNS.find(r => r.step === step)
 let stoppedStep = ''
 const run = async (step, body, phase) => {
@@ -173,7 +173,20 @@ const rerunLine = () => {
 }
 const stopped = (n, why, last) => `close-out ${F} ${T}: STOPPED at step ${n} - ${why}; last reply ${last || 'none'}${rerunLine()}`
 const failed = r => !r || !r.ok
-const said = r => (r ? r.line : 'no reply (the agent died or was skipped)')
+// A STOP SAYS WHY (495 T20): a refusal's first line may end in a colon, its reasons in the reply's `text` - 490 T92's record step stopped
+// on `closes out with evidence missing:` and the reasons were dug out of the run's journal. A text that is a task's id alone, or adds
+// nothing to the line, is left out.
+// PROCESS: GUESS
+// GUESS knob: the text a stop carries, in characters - a refusal's few reasons whole, a command's long output cut.
+const STOP_TEXT_MAX = 800
+const said = r => {
+  if (!r) return 'no reply (the agent died or was skipped)'
+  const line = String(r.line || '')
+  const flat = String(r.text || '').replace(/\s+/g, ' ').trim()
+  const more = flat.startsWith(line) ? flat.slice(line.length).trim() : flat
+  if (!failed(r) || !more || line.includes(more) || /^T\d+$/.test(more)) return line
+  return `${line} ${more.length > STOP_TEXT_MAX ? `${more.slice(0, more.lastIndexOf(' ', STOP_TEXT_MAX))} ...` : more}`
+}
 
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
@@ -493,20 +506,54 @@ const driftText = async (pass, dfile, text) => {
     }
   }
   if (!left.length) return {}
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${filesIn} KIND=local/tooling TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow, the task its Reopens)`
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${filesIn} KIND=local/tooling TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
+// THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after the last process-format run, so nothing reads it again but
+// check process-idents. 490 T92's pasted each claim's note whole, a bullet of over 3,000 bytes with an escape outside backticks, which
+// that check refused; it had no Rejected, and its Reopens was the fix, which decisions_weighed rules BROKEN. So a claim is one sentence, its
+// symbol and its fault's first clause; the Rejected says what the faults do; the Reopens is what would overturn the choice.
+// PROCESS: GUESS
+// GUESS knob: a clause's longest, in characters - 490 T92's five read whole in it, each under two lines of a history file.
+const CLAUSE_MAX = 220
+// `text` with each span in backticks or quotes blanked, its length kept, so that no cut is made inside one
+const blanked = text => text.replace(/`[^`]*`|"[^"]*"/g, span => 'x'.repeat(span.length))
+// the first clause of a judge's note: its asides in parentheses out, ended at its `; `, sentence or `, where` (the decision's words it is
+// held against), then at the last comma or colon that fits, else at a word; '' where nothing fits. Escapes and tags go in backticks.
+const clauseOf = note => {
+  let text = (note.split('`').length % 2 ? note : note.replace(/`/g, '')).trim()
+  for (let m; (m = blanked(text).match(/ \([^()]*\)/)); ) text = text.slice(0, m.index) + text.slice(m.index + m[0].length)
+  const end = blanked(text).search(/(?<=\S)(?:; |\. |, where |\.?$)/)
+  text = text.slice(0, end)
+  if (text.length > CLAUSE_MAX) {
+    const fits = blanked(text).slice(0, CLAUSE_MAX + 1)
+    const at = Math.max(fits.lastIndexOf(', '), fits.lastIndexOf(': '))
+    const word = fits.lastIndexOf(' ')
+    text = at > 0 ? text.slice(0, at) : word > 0 ? `${text.slice(0, word)} ...` : ''
+  }
+  return text.replace(/`[^`]*`|\b[A-Z][A-Z0-9_]*_OK\b(?:="[^"]*")?|<!--.*?-->|<\/?[A-Za-z][^<>]*>/g, s => (s[0] === '`' ? s : `\`${s}\``))
+}
+const sentence = text => (text.endsWith('...') ? text : `${text}.`)
+const faultOf = c => {
+  const [path, symbol = ''] = quotable(c.key).replace(/#[^#]*$/, '').split(/::(.*)/s)
+  const file = `\`${path.split('/').pop()}\``
+  const said = clauseOf(c.note)
+  return sentence(`${symbol && symbol !== '(file)' ? `\`${symbol}\` in ` : ''}${file} (${refOf(c)})${said ? `: ${said}` : ''}`)
+}
+const effectOf = c => (NO_EFFECT.test(c.note) ? '' : clauseOf((c.note.match(/\beffect: (.*)$/) || [])[1] || ''))
 // The filed faults named in history.md by the runner, in the close-out's tree; a rerun finds its entry there and appends none twice.
 const driftNaming = async (pass, named) => {
   const history = `docs/process/${ID}/history.md`
   const file = `${OUT}/${F}-${T}-drift${pass}-naming.md`
   const mark = `(${F} ${T}, drift run ${pass})`
   const ids = [...new Set(named.map(refOf))].join(', ')
+  const effects = [...new Set(named.map(effectOf).filter(Boolean))]
   const entry = [
     `## Where the code and the text disagreed at the close-out ${mark}`, '',
-    `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found: ${named.map(c => `\`${quotable(c.key)}\` (${refOf(c)}): ${quotable(c.note)}`).join('; ')}.`,
+    `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. ${named.map(faultOf).join(' ')}`,
     `- **Taken**: the text stands and the code is to follow, filed as ${ids}.`,
-    `- **Reopens**: the fix of ${ids}.`,
+    `- **Rejected**: ${sentence(`the text brought to the code: it would ${effects.length ? `accept what the faults do: ${effects.join('; ')}` : 'make the fault the rule'}`)}`,
+    `- **Reopens**: a fault of ${ids} that cannot be mended without refusing correct work.`,
   ].join('\n')
   const handIn = HELD ? '' : ` && { git -C ${TREE} diff --cached --quiet -- docs/process/${ID} || git -C ${TREE} commit -m "${F} ${T}: ${ID}'s history names ${ids}" -- docs/process/${ID}; }`
   const r = await run(`drift${pass} naming`, `Write this text to ${file}, verbatim:\n<<<TEXT\n${entry}\nTEXT>>>\nThen run: cd ${TREE} && { grep -qF "${mark}" ${history} || { echo; cat ${file}; } >> ${history}; } && ${CHECKED} && git -C ${TREE} add -- docs/process/${ID}${handIn}`, 'Claims')

@@ -477,7 +477,7 @@ mod tests {
 
     use super::{
         ask, ask_gate, ask_gate_built, ask_gate_within, ask_git_private, ask_started, ask_within,
-        gate_binary, stale, within, within_by, UNBUILT,
+        flock, flock_within, gate_binary, stale, within, within_by, UNBUILT,
     };
 
     #[test]
@@ -893,5 +893,19 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&built).unwrap(), "x\n");
         let ran = ask_gate(d.path(), &wrap, &["plan", "x"], "");
         assert_eq!((ran.code, ran.out.as_str()), (0, "ran plan x"));
+    }
+
+    #[test]
+    fn a_lock_held_is_refused_to_another_open_file_and_waited_for_no_longer_than_asked() {
+        let dir = crate::tempdir::TempDir::new("tool-flock-held");
+        let path = dir.path().join("sub/lock");
+        // a timeout that is no number is no deadline: a free lock is taken at once
+        let held = flock_within(&path, f64::NAN).unwrap().unwrap();
+        assert!(flock_within(&path, 0.0).unwrap().is_none());
+        let other = File::open(&path).unwrap();
+        assert!(!flock(&other, "-n"));
+        // let go by `flock -u`, as above
+        assert!(flock(&held, "-u"));
+        assert!(flock(&other, "-n"));
     }
 }

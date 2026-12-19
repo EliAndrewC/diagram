@@ -87,6 +87,41 @@ pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<
     l.append("owed", &fields)
 }
 
+// THE DESCRIPTION the reader reads (491 T05): the commits `develop` is ahead of main by, whether it holds main, whether its tip was
+// said held under the bound, whether it holds code or a repair of its own ([`super::alone`]), whether a tier run moved it there.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+struct Desc {
+    ahead: usize,
+    holds: bool,
+    said: bool,
+    own: bool,
+    ran: bool,
+}
+
+// What the step does with such a tip (the module's doc).
+#[derive(Debug, PartialEq, Eq)]
+enum Road {
+    // nothing is ahead, or `staging` has main to take first (step 1)
+    Nothing,
+    // held, the runner's idle clock with it (steps 2 and 3)
+    Held,
+    // engine code or an integrate repair with no hand-in (464 T163): a batch of its own, reviewed and gated
+    Alone,
+    // the filings batch
+    Push,
+}
+
+// THE DECIDER. 468 T194: a tip no tier run moved `develop` to (a spec-only filing put on it at once, 468 T192) waits for the tier.
+fn road(d: &Desc) -> Road {
+    match d {
+        d if d.ahead == 0 || !d.holds => Road::Nothing,
+        d if d.said => Road::Held,
+        d if d.own => Road::Alone,
+        d if !d.ran => Road::Held,
+        _ => Road::Push,
+    }
+}
+
 // THE STEP where `develop`'s snapshot `d` holds no change for main (the module's doc): true where a filings batch ran, or where `d`
 // stands held ahead of main (step 2: the runner's idle clock held, 464 T162).
 //
@@ -101,46 +136,86 @@ pub(in crate::run) fn step(
 ) -> Result<bool, String> {
     let coordinator = l.coordinator_tree();
     let _ = git(&coordinator, &["fetch", "-q", "origin", "main"]);
-    let ahead = rev_list(&coordinator, &[&format!("origin/main..{d}")]);
-    if ahead.is_empty() || !holds(&coordinator, d, "origin/main") {
-        return Ok(false);
+    let ahead = rev_list(&coordinator, &[&format!("origin/main..{d}")]).len();
+    let holds = ahead > 0 && holds(&coordinator, d, "origin/main");
+    let said = said(lane, d, (l.now)());
+    // read only where they decide: an idle poll stops at the two above
+    let read = holds && !said;
+    let review = if read {
+        review_only(l.common, &coordinator, d)
+    } else {
+        Vec::new()
+    };
+    let code = if read {
+        engine(&coordinator, d)
+    } else {
+        Vec::new()
+    };
+    let desc = Desc {
+        ahead,
+        holds,
+        said,
+        own: !review.is_empty() || !code.is_empty(),
+        ran: ran(lane, d),
+    };
+    act(l, d, lane, current, (&desc, &review, &code))
+}
+
+// THE ACTOR of the road `desc` takes, `review` and `code` what [`super::alone`] is formed from.
+fn act(
+    l: &Lane,
+    d: &str,
+    lane: &[Value],
+    current: bool,
+    (desc, review, code): (&Desc, &[String], &[String]),
+) -> Result<bool, String> {
+    match road(desc) {
+        Road::Nothing => Ok(false),
+        Road::Held => Ok(true),
+        Road::Alone => super::alone::step(l, d, lane, (review, code), current),
+        Road::Push => batch(l, d, lane, desc.ahead, current),
     }
-    if said(lane, d, (l.now)()) {
-        return Ok(true);
-    }
-    // ENGINE CODE OR AN INTEGRATE REPAIR WITH NO HAND-IN (464 T163, [`super::alone`]): a batch of its own, reviewed and gated
-    let review = review_only(l.common, &coordinator, d);
-    let code = engine(&coordinator, d);
-    if !review.is_empty() || !code.is_empty() {
-        return super::alone::step(l, d, lane, (&review, &code), current);
-    }
-    // 468 T194: a tip no tier run moved develop to (a spec-only filing put on it at once, 468 T192) waits for the tier, the clock held
-    if !ran(lane, d) {
-        return Ok(true);
-    }
+}
+
+// THE FILINGS BATCH over `d`, `n` commits ahead: its `batch` line, the push, the mirror refreshed after one that went, its end.
+fn batch(l: &Lane, d: &str, lane: &[Value], n: usize, current: bool) -> Result<bool, String> {
     let id = batch::next_id(lane);
     if super::outrun(l, &id, current)? {
         return Ok(false);
     }
-    let n = ahead.len();
     l.append(
         "batch",
         &json!({"batch": id, "mode": MODE, "snapshot": d, "changes": [], FILINGS: n}),
     )?;
+    let coordinator = l.coordinator_tree();
     let pushed = crate::snapshot::direct::push(&coordinator, d);
     l.append(
         "push",
         &json!({"batch": id, "set": [], "code": i32::from(pushed.is_err()), "failed": pushed.is_err()}),
     )?;
+    let mirror = pushed.map(|()| crate::snapshot::direct::mirror(&coordinator));
+    ended(l, d, &id, n, mirror).map(|()| true)
+}
+
+// Batch `id`'s end: its `landed` line and its ONE `owed` line, `pushed` the push's failure or else how the mirror's refresh went.
+fn ended(
+    l: &Lane,
+    d: &str,
+    id: &str,
+    n: usize,
+    pushed: Result<Result<(), String>, String>,
+) -> Result<(), String> {
     let mut landed =
         json!({"batch": id, "landed": [], "ejected": [], "runs": 0, "minutes": 0.0, FILINGS: n});
-    if let Err(e) = pushed {
-        landed["why"] = json!(e);
-        l.append("landed", &landed)?;
-        let why = format!("the push of its {n} filing commit(s) was refused or failed: {e}");
-        return hold(l, d, Some(&id), &why).map(|()| true);
-    }
-    let mirror = crate::snapshot::direct::mirror(&coordinator);
+    let mirror = match pushed {
+        Ok(mirror) => mirror,
+        Err(e) => {
+            landed["why"] = json!(e);
+            l.append("landed", &landed)?;
+            let why = format!("the push of its {n} filing commit(s) was refused or failed: {e}");
+            return hold(l, d, Some(id), &why);
+        }
+    };
     landed["mirror"] = json!(mirror.is_ok());
     if let Err(e) = mirror {
         landed["mirror_why"] = json!(e);
@@ -152,6 +227,8 @@ pub(in crate::run) fn step(
     );
     // 468 T129: a fast-forward of filings owes the session nothing
     let info = l7r_lane::lane_wake::INFO;
-    l.append("owed", &json!({"batch": id, "line": owed, info: true}))?;
-    Ok(true)
+    l.append("owed", &json!({"batch": id, "line": owed, info: true}))
 }
+
+#[cfg(test)]
+mod tests;

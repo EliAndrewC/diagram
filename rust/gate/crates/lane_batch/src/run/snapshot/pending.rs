@@ -90,14 +90,4 @@ fn said(e: &Value) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    // A pending row is said by its fix and the task it names.
-    #[test]
-    fn a_pending_row_is_said_by_its_fix_and_task() {
-        let e = serde_json::json!({"fix_of": "ask:r1", "status": "pending", "task": "477 T9"});
-        assert_eq!(
-            super::said(&e),
-            "ask:r1 is made and pending on 477 T9, which this batch does not tick"
-        );
-    }
-}
+mod tests;

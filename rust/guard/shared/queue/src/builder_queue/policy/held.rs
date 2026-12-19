@@ -119,12 +119,11 @@ impl Crates {
         out
     }
 
-    // The shared crates holding the module `segs` opens with (a guard's by its second segment, `guards::<g>`).
-    fn pieces(&self, segs: &[&str]) -> Vec<String> {
-        let module = match segs {
-            ["guards", guard, ..] => format!("guards/{guard}"),
-            [module, ..] => (*module).to_owned(),
-            [] => return Vec::new(),
+    // The shared crates holding the module `first`, or a guard's by the segment `under` it, `guards::<g>`.
+    fn pieces(&self, first: &str, under: Option<&&str>) -> Vec<String> {
+        let module = match under {
+            Some(guard) if first == "guards" => format!("guards/{guard}"),
+            _ => first.to_owned(),
         };
         let mut out: Vec<String> = self
             .files
@@ -144,7 +143,7 @@ impl Crates {
             .split("::")
             .filter(|s| !s.is_empty() && !matches!(*s, "crate" | "self" | "super" | "Self"))
             .collect();
-        let Some(first) = segs.first() else {
+        let Some((first, rest)) = segs.split_first() else {
             return Vec::new();
         };
         let by_name: Vec<String> = self
@@ -156,11 +155,11 @@ impl Crates {
         if !by_name.is_empty() && by_name.len() <= MOST {
             return by_name;
         }
-        if segs.len() < 2 {
+        let Some(module) = rest.first() else {
             return Vec::new();
-        }
+        };
         if matches!(*first, "shared" | "l7r_shared") {
-            return self.pieces(&segs[1..]);
+            return self.pieces(module, rest.get(1));
         }
         self.holding(&format!("{}.rs", segs.join("/")))
     }

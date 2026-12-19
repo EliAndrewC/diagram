@@ -90,7 +90,7 @@ say in the commit that you did. The documentation can be stale, wrong, or older 
 the thing to raise, with the reason, not the original question.
 
 **GM 2026-08-18**, after three questions were escalated as "rulings wanted" and two of them turned out to be settled in
-the vernacular-architecture literature the moment anyone searched (now constitution Principle XII). So the ladder above
+the vernacular-architecture literature the moment anyone searched. So the ladder above
 starts one rung earlier - OUR DOCS, then the record, then a knob or the easier route - and no rung is skipped:
 
 1. **Research it** - real sources, China first and Japan as tiebreaker (above). Write the finding into

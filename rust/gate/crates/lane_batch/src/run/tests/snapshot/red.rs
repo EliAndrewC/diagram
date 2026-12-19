@@ -171,6 +171,38 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     let at_hand_in = refused("hand-in");
     assert_eq!(at_hand_in.len(), 1);
     assert_eq!(at_hand_in[0]["commit"], json!(one));
+    develop_s_own_commits_reach_main(&w, &l);
+}
+
+// The kept test's second half (491 T05): `develop` ahead of main with no hand-in - a filing the tier ran is fast-forwarded onto main,
+// then engine code is gated and lands alone, each with the mirror refreshed from the coordinator's tree (464 T159, T163, 463 T052).
+fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
+    let script = "#!/bin/sh\npwd -P > \"$(git rev-parse --git-common-dir)/mirrored-in\"\n";
+    put(&w.clone, "scripts/sync-with-main.sh", script);
+    let at = w.clone.join("scripts/sync-with-main.sh");
+    std::fs::set_permissions(&at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let main = tip(w, "origin/main");
+    for b in ["refs/heads/staging", "refs/heads/develop"] {
+        git(&w.clone, &["update-ref", b, &main]);
+    }
+    let filed = w.filing("specs/464-z/plan.md", "# plan\n");
+    w.tier_moved(&filed, &filed, false);
+    assert_eq!(step(l), Ok(true), "{:?}", w.owed());
+    assert_eq!(tip(w, "origin/main"), filed);
+    assert_eq!(of(w, "landed").pop().unwrap()["mirror"], true);
+    assert_eq!(super::mirrored_in(w), w.clone.canonicalize().unwrap());
+    let code = w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    assert_eq!(step(l), Ok(true), "{:?}", w.owed());
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert_eq!(tip(w, "origin/main"), code);
+    let b = log::batches(&w.lane()).pop().unwrap();
+    assert!(!b.open(), "{:?}", b.lines);
+    assert_eq!(b.lines[0][crate::lines::REVIEW_ONLY], json!([code]));
+    let run = b.lines.iter().find(|x| x["event"] == "run").unwrap();
+    assert_eq!((&run["gate"], &run["code"]), (&json!("done"), &json!(0)));
+    assert!(w.holds_main("refs/heads/staging"));
+    // main holds `develop` now: nothing more to do
+    assert_eq!(step(l), Ok(false));
 }
 
 // A hold met beside an ejection (464 T10; a hold-out since 468 T176, the ejection one too since 477 T644): both changes held out

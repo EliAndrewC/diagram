@@ -68,11 +68,13 @@
   ],
   "named_by": [
     "Makefile",
-    "docs/process/claims-index.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
     "rust/gate/crates/checks/src/checks/conflict.rs",
     "rust/gate/crates/checks/src/checks/conflict/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
@@ -84,11 +86,13 @@
     "scripts/gates/static-run.sh",
     "specs/477-lane-builder-followups/archive/plan-done/409-T578-T578.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/028-T96-T96.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/029-T95-T95.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/495-task-procedures-by-kind-3/tasks.md",
+    "specs/496-retire-spec-kit/arbiter.jsonl",
     "tests/hooks/test-conflict-marker-hooks.sh"
   ],
   "names": [
@@ -263,26 +267,6 @@
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/conflict.rs",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
@@ -341,6 +325,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
       "file": "tests/hooks/test-conflict-marker-hooks.sh",

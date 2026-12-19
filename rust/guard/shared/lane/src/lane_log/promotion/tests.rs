@@ -198,3 +198,18 @@ fn an_ordinary_builder_and_an_integrate_repair_are_not_awaited() {
     pool(&w, &[brief(&w, SINCE, Some("r622")), later]);
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
+
+// 494 T52: the newest wait stands until a snapshot since has taken its dependent; an older wait never stands in its place.
+#[test]
+fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
+    use super::{standing, WAITS};
+    let wait = |c: &str| json!({"event": WAITS, "change": c});
+    let snapshot = |c: &[&str]| json!({"event": "snapshot", "changes": c});
+    let of = |newest: &[Value]| standing(newest.iter()).map(|l| l["change"].clone());
+    let run = json!({"event": "run"});
+    assert_eq!(of(&[run.clone(), snapshot(&["a"])]), None);
+    let older = snapshot(&["b"]);
+    let still = [run, snapshot(&["a"]), wait("b"), older, wait("c")];
+    assert_eq!(of(&still), Some(json!("b")));
+    assert_eq!(of(&[snapshot(&["a", "b"]), wait("b"), wait("c")]), None);
+}

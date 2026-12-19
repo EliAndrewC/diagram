@@ -17,4 +17,4 @@ covers: rust/guard/src/guards/download_copy_hooks.rs
 covers: rust/guard/src/guards/escalation_hooks.rs
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The GM's rulings each guard enforces are quoted in its module header (2026-10-10 on filing, 2026-09-12 on escalation, constitution V on SOURCE blocks). FIRST AUDIT OWED: source-block's 8 escapes and no block mean either nothing reaches it or every reach is escaped; download-copy has never fired - the audit reads whether each still guards a path that is written at all.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The GM's rulings each guard enforces are quoted in its module header (2026-10-10 on filing, 2026-09-12 on escalation, `GM_SOURCE_BLOCKS_UNEDITABLE` on SOURCE blocks). FIRST AUDIT OWED: source-block's 8 escapes and no block mean either nothing reaches it or every reach is escaped; download-copy has never fired - the audit reads whether each still guards a path that is written at all.

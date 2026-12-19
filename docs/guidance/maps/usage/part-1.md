@@ -71,7 +71,7 @@ Reserve **Japanese** for terms that function as names:
 - **Named relics**: `Akami-fude`, `Chigiri-no-Chou`, etc. - coined per gm-assistant's relic skill.
 - **Named places, clans, families, lineages**: as canonical.
 
-When kanji appears in a label, it must pass the **kanji ↔ romaji ↔ meaning triangle** per Constitution Principle XI. Cross-reference: gm-assistant's [relic skill](https://github.com/EliAndrewC/gm-assistant/tree/main/.claude/skills/relic) for the triangle worksheet pattern.
+When kanji appears in a label, it must pass the **kanji ↔ romaji ↔ meaning triangle**, set out below. Cross-reference: gm-assistant's [relic skill](https://github.com/EliAndrewC/gm-assistant/tree/main/.claude/skills/relic) for the triangle worksheet pattern.
 
 The triangle's three sides:
 
@@ -100,4 +100,4 @@ The renderer is **resvg** (its setup and why there is no fallback: [`docs/proces
 - **Mode B** renders itself: `s.finish()` writes the SVG, the PNG at 2600 px and `<map>.html` - the interactive page (feature 134), where hovering a feature lights every feature of its kind and clicking it opens what it is, why it stands there and its sources ([`l7r/diagram/interactive/`](../../../../l7r/diagram/interactive/CLAUDE.md)). Regenerate a map with `make map MAP=pool/<tier>/<map>`; never call `resvg` by hand for one.
 - **Mode A**: each sheet's gen renders its picture and page with the captions placed by the one placer; `make sheet-render SHEET=<svg> OUT=<png>` renders one to look at. 2400 px wide or more keeps the smallest labels (latrines, well annotations) legible.
 - Draw order (what paints over what): [`docs/guidance/engine/placement.md`](../../engine/placement.md), DRAW ORDER.
-- After rendering, **read the PNG back yourself with the Read tool** to verify legibility and correctness before declaring done. Per Constitution Principle I the author is not a reliable reviewer of their own visual output - but at minimum, look at it once before reporting it as ready.
+- After rendering, **read the PNG back yourself with the Read tool** to verify legibility and correctness before declaring done. The author is not a reliable reviewer of their own visual output (`docs/process/reviews/part-1.md`) - but at minimum, look at it once before reporting it as ready.

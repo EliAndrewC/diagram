@@ -330,6 +330,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T98 (a guard suite's cases unread in every form but one, 490 T96, 2026-12-19)": {
+   "sha256": "c3eebfebe46ef672eafbbe4784db5b800dd7bb69548fc138e0eb8dc0544e84f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "a880cd9b379e1e56c159fb0ff6f4d69f4489d6fcca23591c9463c95b3e70f864",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1848,6 +1860,53 @@
      "summary": "Done is shown by the verdict on e85916d493 turning to comments and a green builder-checks, with no wall time taken",
      "class": "within",
      "why": "The plan says plainly that the saving is a guess and no wall time was taken; the request sets no time bar for this fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T98 (a guard suite's cases unread in every form but one, 490 T96, 2026-12-19)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T98a",
+     "summary": "The helpers that count a pass are read from each suite rather than listed; a case_<nn> function is a part of the suite, its lines the cases",
+     "class": "within",
+     "why": "The task asks for a reader of the forms the named suites use (check, expect_allow, expect_block, a pass counter); deriving the helpers covers those forms and cuts none."
+    },
+    {
+     "id": "D-T98b",
+     "summary": "A section opens at '# --- ...' too",
+     "class": "within",
+     "why": "It gives the newly read suites' cases a place to cite their rule; nothing asked for is left out."
+    },
+    {
+     "id": "D-T98c",
+     "summary": "One case a line, by its first call; a second check on a line of the main-tree suite is not counted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task is to read the suites' cases and this leaves some second checks uncounted. By the plan's statement no new-layout ident's code has that suite, so the check judges none of them and passes no bad work today: a gap with no wrong outcome, not a defect left. A case line's two arms are alternatives of one case. The ruling rests on that stated premise, and lapses for a decision whose code comes to have that suite."
+    },
+    {
+     "id": "D-T98d",
+     "summary": "The cases first read are put in the baseline, not stated here; stating them is T97's",
+     "class": "within",
+     "why": "The task line is the reader, its test and the baseline rows, not the stating of each rule; the baseline admits tests its reading first reaches, and the stating is filed as T97, before T99."
+    },
+    {
+     "id": "Found-and-left-2",
+     "summary": "A suite in which no case is read still says nothing; filed as 495 T18, before T97",
+     "class": "within",
+     "why": "A refusal for an empty reading is a new behavior the task line does not name; the plan states that none of the 11 is the suite of a guard citing a new-layout ident, and it is filed with its order."
+    },
+    {
+     "id": "Order",
+     "summary": "Lands after 495 T16 and before T97",
+     "class": "within",
+     "why": "The task line itself holds the work for 495 T16."
     }
    ]
   }

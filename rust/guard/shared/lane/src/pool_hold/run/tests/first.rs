@@ -136,3 +136,14 @@ fn a_priority_that_cannot_be_written_or_removed_is_an_error_naming_its_file() {
     assert!(named(write_priority(&common, &["477 T3".to_owned()], "u")));
     std::fs::remove_dir_all(&file).unwrap();
 }
+
+// None given removes the priority, and one already gone is no error.
+#[test]
+fn a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error() {
+    let (_d, common) = common("priority-none");
+    write_priority(&common, &["477 T3".to_owned()], "u").unwrap();
+    assert_eq!(standing_priority(&common), ["477 T3"]);
+    assert_eq!(write_priority(&common, &[], "u"), Ok(()));
+    assert!(!common.join(PRIORITY_FILE).exists());
+    assert_eq!(write_priority(&common, &[], "u"), Ok(()));
+}

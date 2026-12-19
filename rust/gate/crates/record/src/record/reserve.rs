@@ -16,6 +16,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::{fmt_g, repr, strip};
 use l7r_base::pyjson::{dumps, py_str};
+use l7r_base::tooling_home;
 use l7r_gate_pages::escape_log::{escape, Env};
 use l7r_gate_research::record::source_tags::{load_vocabulary, parse};
 use l7r_gate_research::resolve;
@@ -141,7 +142,7 @@ fn prefixes_in(d: &Path) -> Vec<u64> {
 
 // The ledger's rows that parse, each a mapping (Python's `AttributeError` otherwise).
 fn ledger_rows(mirror: &Path) -> Result<Vec<serde_json::Map<String, Value>>, Refused> {
-    let path = mirror.join(".specify").join(LEDGER);
+    let path = tooling_home::path(mirror, LEDGER);
     let rows = consulted::read_lines(&path).map_err(from_fault)?;
     rows.into_iter()
         .map(|r| match r {
@@ -403,7 +404,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
             repr(key)
         )));
     }
-    let lock = mirror.join(".specify").join("prefixes.lock");
+    let lock = tooling_home::path(&mirror, "prefixes.lock");
     let held = l7r_base::tool::flock_within(&lock, ask.timeout).map_err(os_error)?;
     let Some(held) = held else {
         let at = lock.display();
@@ -437,7 +438,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(mirror.join(".specify").join(LEDGER))
+        .open(tooling_home::path(&mirror, LEDGER))
         .and_then(|mut f| f.write_all((dumps(&row, None, false) + "\n").as_bytes()))
         .map_err(os_error)?;
     drop(held);
@@ -460,7 +461,7 @@ pub fn reserved(
     mirror: &Path,
     key: Option<&str>,
 ) -> Result<bool, Refused> {
-    if !mirror.join(".specify").join(LEDGER).is_file() {
+    if !tooling_home::path(mirror, LEDGER).is_file() {
         return Ok(false);
     }
     for row in ledger_rows(mirror)? {

@@ -375,3 +375,6 @@ fn alone_read(r: &Repair) -> String {
         _ => format!("the gate's output {}", r.attempt),
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -2,11 +2,13 @@
 // and spec-kit's `create-new-feature.sh`, [`claim`]), `l7r-gate trial-start` and `trial-review` (`make trial`, `make trial-review`,
 // [`trial`]) and `l7r-gate patch` (the anchored-edit sweep, [`patch`]), from `scripts/claim-feature.py`, `trial-start.py`,
 // `trial-review.py` and `patch.py`. `make trial` claims its number in process, where `trial-start.py` ran `claim-feature.py`. Spec-kit's
-// own JSON reads, `common.sh`'s inline Python, are `l7r-gate speckit` ([`speckit`], feature 449 T143).
+// own JSON reads, `common.sh`'s inline Python, are `l7r-gate speckit` ([`speckit`], feature 449 T143). `l7r-gate tooling-home` (`make tooling-home`,
+// [`tooling_home`], 496 T17) moves the mirror's shared state to `.tooling/`.
 
 pub mod claim;
 pub mod patch;
 pub mod speckit;
+pub mod tooling_home;
 pub mod trial;
 
 use l7r_gate_core::Reply;
