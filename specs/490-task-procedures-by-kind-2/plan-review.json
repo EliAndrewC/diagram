@@ -258,6 +258,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T86 (the process-drift check in T81's close-out: `make builder-tree-drop`'s help denied the removal its decision names)": {
+   "sha256": "b80f4c6580d4b857f9a436e8206cde48578a39159ae35d3204b4fe912e6ed9a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "ca9c8f304a11efb4195ca60435ccd6100121cb02b0e086f7e270cfda118b0f08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1510,6 +1522,46 @@
      "summary": "Accepted limit: a well-formed ledger row added by hand passes here, since the commit guard checks a row's form and not who wrote it (the sentence changed since the last round)",
      "class": "within",
      "why": "The change states the limit more plainly and alters no behavior. D6 already tells a tool's write from a hand edit without proving its author, and such a row is a record, never the conversion's text or code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T86 (the process-drift check in T81's close-out: `make builder-tree-drop`'s help denied the removal its decision names)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T86-1",
+     "summary": "Fix the words of builder-tree-drop's help to name the trees step of make layout-restore as the exception; no behavior changed",
+     "class": "within",
+     "why": "It is the fix the task line names: the decision's text stands, the code's words follow it, effect help text only."
+    },
+    {
+     "id": "T86-2",
+     "summary": "Correct the same claim in builder_tree.rs's header and docs/process/worktrees/part-3.md, and regenerate make-targets.html",
+     "class": "within",
+     "why": "The same false claim in current texts, found by a search whose phrases and space (the tree outside specs/) the plan states; it corrects the drift wherever it stands and adds no behavior."
+    },
+    {
+     "id": "T86-3",
+     "summary": "The help says 'the trees step of make layout-restore' rather than STEP=trees",
+     "class": "within",
+     "why": "It still names the exception; the wording avoids the generated page listing STEP as an argument of the drop."
+    },
+    {
+     "id": "T86-4",
+     "summary": "Leave docs/process/audits/builder-pool.md and the decision's own files as they stand",
+     "class": "within",
+     "why": "The first is a dated record of the adoption, not a current instruction; the second is the text the task says stands. Neither leaves a defect."
+    },
+    {
+     "id": "T86-5",
+     "summary": "No test written; done is the three texts and the regenerated row naming the rollback, with make builder-checks passing",
+     "class": "within",
+     "why": "Only words change, and nothing in the request or the spec asks for a test of help text."
     }
    ]
   }

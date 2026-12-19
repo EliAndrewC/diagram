@@ -95,7 +95,9 @@
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/019-T84-T84.md",
+    "specs/490-task-procedures-by-kind-2/archive/plan-done/020-T86-T86.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/021-T84-T84.md",
+    "specs/490-task-procedures-by-kind-2/archive/tasks-done/022-T86-T86.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
@@ -369,14 +371,6 @@
     },
     {
       "file": "Makefile",
-      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
