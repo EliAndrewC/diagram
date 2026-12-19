@@ -2091,6 +2091,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T92": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-19T09:22:44Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/490-T92-format3.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md",
+    "ruled": "ask:t92-baseline-row-of-a-moved-file",
+    "waived": [
+     "docs/settings/process-citation-baseline.jsonl"
+    ]
+   }
   }
  }
 }
