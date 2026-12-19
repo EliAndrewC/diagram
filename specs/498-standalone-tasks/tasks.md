@@ -27,3 +27,5 @@
       research: rendering
 - [ ] T13 [kind: local/tooling] (waits: T13 lands) THE MOVE, run by the session at a quiet moment, held until the GM has reviewed the types of work (495 T43; FR-011): the dry run read first, the runners stopped, the script run, the counts compared, the runners started
       research: rendering
+- [ ] T14 [kind: local/tooling] (waits: T14 lands) the reading of the old layout is removed once no tree and no kept branch is from before the move (FR-010); an old path written in a text still resolves by its number
+      research: rendering
