@@ -330,3 +330,57 @@ fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
         "is kept at refs/l7r/fixup-ended/lane-13, not carried: a run of the batch dropped it";
     assert!(said.contains(words), "{said}");
 }
+
+// THE ROAD OF AN ENDED BATCH'S FIX-UP (491 T11): a batch that landed nothing keeps a dropped one (465 T19), carries it but for the ejected
+// files where it ejected (468 T123) and whole where it did not (468 T122), never reading the mend; one that landed keeps it where main
+// lacks only the ejected files' mend (468 T111), else carries it (464 T175).
+#[test]
+fn an_ended_batch_s_fix_up_goes_by_what_landed_and_what_was_ejected() {
+    use super::Road;
+    let unread = || -> Option<Vec<String>> { unreachable!() };
+    assert_eq!(super::road(false, true, true, unread), Road::Dropped);
+    assert_eq!(super::road(false, true, false, unread), Road::Dropped);
+    assert_eq!(super::road(false, false, true, unread), Road::Outside);
+    let Road::Carry(how) = super::road(false, false, false, unread) else {
+        panic!("not carried");
+    };
+    assert!(how.contains("landed nothing and ejected nothing"));
+    let mend = vec!["x.txt".to_owned()];
+    let kept = super::road(true, false, true, || Some(mend.clone()));
+    assert_eq!(kept, Road::Mend(mend));
+    let Road::Carry(how) = super::road(true, false, true, || None) else {
+        panic!("not carried");
+    };
+    assert!(how.contains("its fix-up not on origin/main"));
+}
+
+// Each road's words at the batch's end, on a bare directory where no git answers: kept, never said carried.
+#[test]
+fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
+    use serde_json::json;
+    let dir = l7r_base::tempdir::TempDir::new("lane-end-road");
+    let fix = Ended {
+        commit: "c0ffee".to_owned(),
+        repair: "r34".to_owned(),
+        dropped: false,
+    };
+    let mut lines = vec![
+        json!({"event": "batch", "batch": "lane-13", "changes": ["a", "b"]}),
+        json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
+    ];
+    for ejected in [false, true] {
+        if ejected {
+            lines.push(json!({"event": "eject", "batch": "lane-13", "change": "a"}));
+        }
+        let said = super::at_end(dir.path(), &lines, "lane-13");
+        assert!(said.starts_with("lane: batch lane-13 ended; its fix-up r34 (c0ffee)"));
+        assert!(said.contains("hand-in-base is not staged"), "{said}");
+    }
+    let road = super::Road::Mend(vec!["x.txt".to_owned()]);
+    let said = super::taken(dir.path(), dir.path(), &fix, ("lane-13", &lines), road);
+    let named = said.contains("kept at refs/l7r/fixup-ended/lane-13");
+    assert!(named, "{said}");
+    let named = said.contains("the ejected change's mend (x.txt), no carry owed");
+    assert!(named, "{said}");
+}

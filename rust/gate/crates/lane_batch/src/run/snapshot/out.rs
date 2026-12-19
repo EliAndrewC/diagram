@@ -35,13 +35,18 @@ use l7r_gate_land::land::branches::short;
 
 use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
+use crate::run::seam::drive;
+
+mod step;
+
+use step::{Desc, Do, Link, Outcome, Stopped};
 
 // The lane log's event of a hold-out.
 pub const HELD_OUT: &str = "held-out";
 
 // What a hold-out came to: the commits built on the held ones (each whose pick stopped), in chain order, and whether the batch's
 // fix-up could not be taken again even hunk by hunk (dropped: the run records it and voids its review, as a cut's was, 464 T21).
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::run) struct HeldOut {
     pub built_on: Vec<String>,
     pub dropped: bool,
@@ -77,52 +82,80 @@ pub(in crate::run) fn hold_out(
     .1;
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
-    let mut out = HeldOut::default();
-    // each commit picked and its copy (468 T170, [`origin_of`])
-    let mut picked: Vec<[String; 2]> = Vec::new();
     // a copy an earlier hold-out of the batch picked is read as its change (468 T175): held by its change's sha, built on as it
     let lines = crate::log::read(l.common);
-    for c in chain.lines() {
-        let merge = git(tree, &["rev-parse", "-q", "--verify", &format!("{c}^2")]).0 == Some(0);
-        let from = origin_of(&lines, id, c);
-        if merge || held.contains(&from) {
-            continue;
-        }
-        // a box main already holds is not laid again where git's merge would append it (477 T183, `land`'s `pick_copy`)
-        let stopped = !matches!(l7r_gate_land::land::pick_copy(tree, c), Ok(Some(_)));
-        if stopped {
-            let _ = git(tree, &["cherry-pick", "--abort"]);
-            let _ = git(tree, &["reset", "-q", "--hard"]);
-        }
-        let is_fix = stopped && fix.is_some_and(|f| same(tree, c, f));
-        if !stopped || is_fix && super::red::hunks::carry(tree, c) {
-            picked.push([
-                c.to_owned(),
-                git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned(),
-            ]);
-        } else if is_fix {
-            out.dropped = true;
-        } else if let Some(change) = reverted_by(&lines, id, tree, c) {
-            let gone = held.contains(&change) || out.built_on.contains(&change);
-            if !gone && !super::red::revert_alone(tree, id, &change, "taken again at a hold-out") {
-                super::red::clean(tree);
-                return Err(format!(
-                    "lane: batch {id}'s ejection of {} cannot be made again past its held changes",
-                    short(&change)
-                ));
-            }
-        } else {
-            out.built_on.push(from);
-        }
-    }
-    let candidate = git(tree, &["rev-parse", "HEAD"]).1;
-    let candidate = candidate.trim();
-    git(l.common, &["update-ref", &name, candidate]);
+    let link = |c: &str| Link {
+        sha: c.to_owned(),
+        from: origin_of(&lines, id, c),
+        merge: git(tree, &["rev-parse", "-q", "--verify", &format!("{c}^2")]).0 == Some(0),
+    };
+    let desc = Desc {
+        chain: chain.lines().map(link).collect(),
+        held: held.to_vec(),
+    };
+    let on = On {
+        id,
+        tree,
+        lines: &lines,
+        fix,
+    };
+    let made = drive(&desc, step::next, |a| Ok(act(&on, a)))?.map_err(|change| {
+        super::red::clean(tree);
+        format!(
+            "lane: batch {id}'s ejection of {} cannot be made again past its held changes",
+            short(&change)
+        )
+    })?;
+    let candidate = head(tree);
+    git(l.common, &["update-ref", &name, &candidate]);
     l.append(
         HELD_OUT,
-        &json!({"batch": id, "held": held, "built_on": out.built_on, "picked": picked, "candidate": candidate, "at": (l.now)()}),
+        &json!({"batch": id, "held": held, "built_on": made.out.built_on, "picked": made.picked, "candidate": candidate, "at": (l.now)()}),
     )?;
-    Ok(out)
+    Ok(made.out)
+}
+
+fn head(tree: &Path) -> String {
+    git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned()
+}
+
+// What the actor acts on: the batch, its tree, the lane's log's lines and its fix-up.
+struct On<'a> {
+    id: &'a str,
+    tree: &'a Path,
+    lines: &'a [Value],
+    fix: Option<&'a str>,
+}
+
+// THE ACTOR: one call, its outcome; no `if` over the repository's state but whether its own call was made.
+fn act(on: &On, a: Do) -> Outcome {
+    let tree = on.tree;
+    match a {
+        // a box main already holds is not laid again where git's merge would append it (477 T183, `land`'s `pick_copy`)
+        Do::Pick(c) => match l7r_gate_land::land::pick_copy(tree, &c) {
+            Ok(Some(_)) => Outcome::Picked(head(tree)),
+            _ => {
+                let _ = git(tree, &["cherry-pick", "--abort"]);
+                let _ = git(tree, &["reset", "-q", "--hard"]);
+                Outcome::Stopped(whose(on, &c))
+            }
+        },
+        Do::Hunks(c) => Outcome::Hunks(super::red::hunks::carry(tree, &c).then(|| head(tree))),
+        Do::Revert(change) => Outcome::Reverted(super::red::revert_alone(
+            tree,
+            on.id,
+            &change,
+            "taken again at a hold-out",
+        )),
+    }
+}
+
+// Whose commit `c` is, its pick stopped: the batch's fix-up (or a copy of it), its revert of an ejection, or a change.
+fn whose(on: &On, c: &str) -> Stopped {
+    if on.fix.is_some_and(|f| same(on.tree, c, f)) {
+        return Stopped::Fix;
+    }
+    reverted_by(on.lines, on.id, on.tree, c).map_or(Stopped::Change, Stopped::Revert)
 }
 
 // Whether commits `a` and `b` are one commit or a pick of it: the same author, author time and subject (`git cherry-pick` and the

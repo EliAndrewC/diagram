@@ -77,3 +77,6 @@ pub(in crate::run) fn unblamed(
         )
     })
 }
+
+#[cfg(test)]
+mod tests;

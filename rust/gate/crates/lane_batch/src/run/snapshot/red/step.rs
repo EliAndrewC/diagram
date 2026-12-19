@@ -167,7 +167,7 @@ pub(in crate::run) fn red(
 }
 
 // THE ACTOR: one call, its outcome; no `if` over the repository's state.
-fn act(
+pub(super) fn act(
     l: &Lane,
     s: &Snap,
     set: &[&HandIn],
@@ -200,7 +200,7 @@ fn act(
 }
 
 // WHAT A PREFIX'S LANDING SAYS OF IT (the bisection's reading, 464 T12, T88, 461 T117, 468 T119).
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::run) enum Prefix {
     // pushed: its changes landed, a green prefix
     Landed,

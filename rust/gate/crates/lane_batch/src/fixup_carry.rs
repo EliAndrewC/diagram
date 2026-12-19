@@ -142,47 +142,87 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     if held(&clone, "origin/main", &fix.commit) {
         return String::new();
     }
-    // LANDED NOTHING (465 T19, lane-54's r94): a fix-up a run dropped is kept, never carried (carrying it would bring its red
-    // back). One that EJECTED NOTHING (468 T122: a hold's cut red only in what its fix-up fixed, 468 T119) left every change on
-    // `staging`: carried as below, kept only where the carry cannot be made
     let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
     let ejected = lines.iter().any(|x| x["event"] == "eject");
-    if landed.is_empty() && fix.dropped {
-        let words = keep(&clone, &fix, id, "a run of the batch dropped it");
-        return format!("lane: batch {id} ended{words}");
-    }
-    // EJECTED A CHANGE (468 T123, lane-124's r175 kept whole for a hand carry that conflicted in 5 files): every hunk outside the
-    // ejected changes' files carried, the commit kept whole for the ejected change's repair to read its mend
-    if landed.is_empty() && ejected {
-        let words = outside_carry(common, &clone, &fix, id, &ejected_files(&clone, lines));
-        return format!("lane: batch {id} ended{words}");
-    }
-    if landed.is_empty() {
-        let how = "by the lane's runner having landed nothing and ejected nothing (468 T122)";
-        let words = carry(common, &clone, &fix, id, how);
-        return format!("lane: batch {id} ended{words}");
-    }
-    // HELD BUT FOR THE EJECTED CHANGES' FILES (468 T111, lane-124's r175): a fix-up re-picked onto a candidate rebuilt without an
-    // ejected change (468 T110) lands all but its mend of that change's files, so main lacks only that part - a carry would stop
-    // in conflict on those files as the merge onto main does, so none is owed: kept, for the ejected change's repair to read
-    if let Some(mend) = held_outside(
-        &clone,
-        "origin/main",
-        &fix.commit,
-        &ejected_files(&clone, lines),
-    ) {
-        let kept = format!("{KEPT}{id}");
-        let _ = git(&clone, &["update-ref", &kept, &fix.commit]);
-        return format!(
-            "lane: batch {id} ended; its fix-up {} ({}) is on origin/main but for the ejected change's files - the commit kept at {kept} holds only the ejected change's mend ({}), no carry owed, kept for the ejected change's repair to read",
-            fix.repair,
-            short(&fix.commit),
-            mend.join(", ")
-        );
-    }
-    let how = "by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)";
-    let words = carry(common, &clone, &fix, id, how);
+    let mend = || {
+        let files = ejected_files(&clone, lines);
+        held_outside(&clone, "origin/main", &fix.commit, &files)
+    };
+    let road = road(!landed.is_empty(), fix.dropped, ejected, mend);
+    let words = taken(common, &clone, &fix, (id, lines), road);
     format!("lane: batch {id} ended{words}")
+}
+
+// The fix-up `fix` of batch `id` (its `lines`) taken down `road`: the words the `owed` line adds.
+fn taken(
+    common: &Path,
+    clone: &Path,
+    fix: &Ended,
+    (id, lines): (&str, &[serde_json::Value]),
+    road: Road,
+) -> String {
+    match road {
+        Road::Dropped => keep(clone, fix, id, "a run of the batch dropped it"),
+        Road::Outside => outside_carry(common, clone, fix, id, &ejected_files(clone, lines)),
+        Road::Carry(how) => carry(common, clone, fix, id, how),
+        Road::Mend(mend) => {
+            let kept = format!("{KEPT}{id}");
+            let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+            mend_kept(fix, &kept, &mend)
+        }
+    }
+}
+
+// Where an ended batch's fix-up goes, `origin/main` lacking its delta.
+#[derive(Debug, PartialEq, Eq)]
+enum Road {
+    // kept, a run having dropped it
+    Dropped,
+    // every hunk outside the ejected changes' files carried, the commit kept whole
+    Outside,
+    // kept, main lacking its mend of these ejected files alone
+    Mend(Vec<String>),
+    // carried onto `staging`, the batch ended so
+    Carry(&'static str),
+}
+
+// THE ROAD, by whether the batch `landed` a change, a run `dropped` the fix-up, it `ejected` a change, and the ejected files' `mend` main
+// lacks, read only for a batch that landed.
+fn road(
+    landed: bool,
+    dropped: bool,
+    ejected: bool,
+    mend: impl FnOnce() -> Option<Vec<String>>,
+) -> Road {
+    match (landed, dropped, ejected) {
+        // LANDED NOTHING (465 T19, lane-54's r94): a fix-up a run dropped is kept, never carried (carrying it would bring its red back)
+        (false, true, _) => Road::Dropped,
+        // EJECTED A CHANGE (468 T123, lane-124's r175 kept whole for a hand carry that conflicted in 5 files): every hunk outside the
+        // ejected changes' files carried, the commit kept whole for the ejected change's repair to read its mend
+        (false, false, true) => Road::Outside,
+        // EJECTED NOTHING (468 T122: a hold's cut red only in what its fix-up fixed, 468 T119): every change left on `staging`, so it
+        // is carried, kept only where the carry cannot be made
+        (false, false, false) => Road::Carry(
+            "by the lane's runner having landed nothing and ejected nothing (468 T122)",
+        ),
+        // HELD BUT FOR THE EJECTED CHANGES' FILES (468 T111, lane-124's r175): a fix-up re-picked onto a candidate rebuilt without an
+        // ejected change (468 T110) lands all but its mend of that change's files, so main lacks only that part - a carry would stop
+        // in conflict on those files as the merge onto main does, so none is owed: kept, for the ejected change's repair to read
+        (true, ..) => mend().map_or(
+            Road::Carry("by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)"),
+            Road::Mend,
+        ),
+    }
+}
+
+// The words of a fix-up main holds but for its `mend` of the ejected change's files, its commit at `kept`.
+fn mend_kept(fix: &Ended, kept: &str, mend: &[String]) -> String {
+    format!(
+        "; its fix-up {} ({}) is on origin/main but for the ejected change's files - the commit kept at {kept} holds only the ejected change's mend ({}), no carry owed, kept for the ejected change's repair to read",
+        fix.repair,
+        short(&fix.commit),
+        mend.join(", ")
+    )
 }
 
 // Batch `id`'s fix-up among `lines`, carried or kept, ended on the ruling `trigger`: the words the `owed` line adds, "" where no

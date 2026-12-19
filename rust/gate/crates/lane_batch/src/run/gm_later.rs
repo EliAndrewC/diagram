@@ -51,22 +51,28 @@ fn owed(r: &Value) -> bool {
 pub(super) fn settled_later(tree: &Path, at: &str) -> bool {
     let base = git(tree, &["merge-base", "HEAD", "origin/main"]).1;
     let changed = git(tree, &["diff", "--name-only", base.trim(), "HEAD"]).1;
-    let mut any = false;
-    for path in changed
+    let read: Vec<Option<bool>> = changed
         .lines()
         .filter(|p| p.starts_with("specs/") && p.ends_with(&format!("/{ROWS}")))
-    {
-        let later = rows(tree, at, path);
-        for q in rows(tree, "HEAD", path).iter().filter(|r| owed(r)) {
-            any = true;
-            let settles =
-                |l: &Value| l["kind"] == q["kind"] && l["question"] == q["question"] && !owed(l);
-            if !later.iter().any(settles) {
-                return false;
-            }
-        }
-    }
-    any
+        .map(|p| settles(&rows(tree, "HEAD", p), &rows(tree, at, p)))
+        .collect();
+    every(&read)
+}
+
+// Whether `later`'s rows hold settled every question `here`'s rows hold owed, matched by kind and text; none where `here` owes none.
+fn settles(here: &[Value], later: &[Value]) -> Option<bool> {
+    let settled = |q: &&Value| {
+        let same = |l: &&Value| l["kind"] == q["kind"] && l["question"] == q["question"];
+        later.iter().filter(same).any(|l| !owed(l))
+    };
+    let owing: Vec<&Value> = here.iter().filter(|r| owed(r)).collect();
+    (!owing.is_empty()).then(|| owing.iter().all(settled))
+}
+
+// Whether some feature's rows owed a question (`read`, each feature's [`settles`]) and every one that did is settled.
+fn every(read: &[Option<bool>]) -> bool {
+    let owing: Vec<bool> = read.iter().flatten().copied().collect();
+    !owing.is_empty() && owing.iter().all(|s| *s)
 }
 
 #[cfg(test)]

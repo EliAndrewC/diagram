@@ -294,3 +294,37 @@ fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() 
     assert_eq!(lines[0]["crates"], json!(["rust/c"]));
     assert_ne!(lines[0]["code"], 0);
 }
+
+// 489 T77 (lane-587): a red is asked again only where `staging` moved since the batch's re-check; another batch's re-check is not its own.
+#[test]
+fn a_batch_is_asked_once_a_tip() {
+    let line = |id: &str, tip: &str| json!({"event": EVENT, "batch": id, "staging": tip});
+    let lines = [line("lane-1", "a"), line("lane-2", "b")];
+    assert!(asked(&lines, "lane-1", Some("a")));
+    assert!(!asked(&lines, "lane-1", Some("b")));
+    assert!(!asked(&lines, "lane-1", None));
+}
+
+// 465 T20: a green re-check's end line names the units, the tip, the step and its output; only such a batch's frozen tip waits.
+#[test]
+fn a_green_re_check_ends_the_batch_by_its_line_and_holds_its_frozen_tip() {
+    use crate::run::fixup::tests::{changes, gap, redden, reds};
+    let r = redden(&reds(&[], &gap("a.txt")), &changes(&["a.txt"]));
+    let said = mended(
+        "lane-1",
+        "0123456789ab",
+        &r,
+        ("cover", "fedcba987654", "kept.log"),
+    );
+    for words in [
+        "develop's snapshot 0123456789)",
+        "in a.txt cover-run - green on staging's tip fedcba9876 (cover over",
+        "repair dropped, nothing ejected",
+        "next snapshot: kept.log",
+    ] {
+        assert!(said.contains(words), "{said}");
+    }
+    let line = |code: i32| [json!({"event": EVENT, "code": code, "frozen": "d"})];
+    assert!(waits(&line(0), "d"));
+    assert!(!waits(&line(1), "d") && !waits(&line(0), "e"));
+}

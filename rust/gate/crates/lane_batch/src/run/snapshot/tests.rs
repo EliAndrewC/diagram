@@ -113,3 +113,109 @@ fn a_pending_hold_writes_its_rows_to_a_file_of_its_own_or_names_the_one_it_canno
         .unwrap();
     assert!(err.contains("lane-1.pending-1.log"), "{err}");
 }
+
+fn commits(of: &[HandIn]) -> Vec<&str> {
+    of.iter().map(|h| h.commit.as_str()).collect()
+}
+
+// 468 T164, T176: the held changes leave the batch first and those built on them after, whatever their order, beside an earlier hold's;
+// the last hold's rows stand.
+#[test]
+fn the_held_changes_are_folded_first_and_those_built_on_them_after() {
+    let mut todo: Vec<HandIn> = ["T03", "T04", "T05", "T06"].map(change).to_vec();
+    let mut hold = None;
+    let new = |row: &str| Held {
+        rows: strings(&[row]),
+        changes: Vec::new(),
+        ..held()
+    };
+    let (stopped, built) = (strings(&["c-T05"]), strings(&["c-T03"]));
+    left_out(&mut todo, &mut hold, &stopped, &built, new("one"));
+    assert_eq!(commits(&todo), ["c-T04", "c-T06"]);
+    assert_eq!(commits(&hold.as_ref().unwrap().changes), ["c-T05", "c-T03"]);
+    left_out(&mut todo, &mut hold, &strings(&["c-T06"]), &[], new("two"));
+    let hold = hold.unwrap();
+    assert_eq!(commits(&hold.changes), ["c-T05", "c-T03", "c-T06"]);
+    assert_eq!(
+        (hold.rows, commits(&todo)),
+        (strings(&["two"]), vec!["c-T04"])
+    );
+}
+
+// 468 T136, T150: no batch forms where develop neither holds main nor merges clean with it and `staging` holds it or a taking is open;
+// nothing past the reading that settles it is asked.
+#[test]
+fn a_taking_is_in_flight_only_where_develop_conflicts_with_a_main_taken_or_being_taken() {
+    let unread = || -> bool { unreachable!() };
+    assert!(!in_flight(true, unread, unread, unread));
+    assert!(!in_flight(false, || true, unread, unread));
+    assert!(in_flight(false, || false, || true, unread));
+    assert!(in_flight(false, || false, || false, || true));
+    assert!(!in_flight(false, || false, || false, || false));
+}
+
+// An `integrate` repair keyed by main's tip `main`, as a taking's conflict files it and as a red base does: its id.
+fn over_main(common: &Path, main: &str, batch: &str) -> String {
+    let entry = repairs::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: batch.to_owned(),
+        why: "main".to_owned(),
+        units: strings(&["a.txt"]),
+        attempt: String::new(),
+    };
+    let r = repairs::file(common, "2026-12-09T14:35:33Z", &entry).unwrap();
+    if !main.is_empty() {
+        let took = json!({"main": main, "conflict": ["a.txt"], "repair": r});
+        log::append(common, "2026-12-09T14:35:33Z", "take-main", &took).unwrap();
+    }
+    r
+}
+
+// A red base's repair open holds the step while main stands there (477 T30), one it answered no more; a taking's of the same key holds
+// nothing here (477 T318) but is a taking in flight whichever tip of main it took (477 T136).
+#[test]
+fn a_red_base_s_open_repair_holds_the_step_and_a_taking_s_is_a_taking() {
+    let dir = TempDir::new("lane-main-waits");
+    let common = dir.path();
+    let r = over_main(common, "", "main-feed");
+    let why = main_waits(common, D, "feed").unwrap();
+    let named = why.contains(&format!("repair {r} on origin/main feed is open"));
+    assert!(named, "{why}");
+    assert_eq!(main_waits(common, D, "beef"), None);
+    assert!(!taking(common));
+    let dir = TempDir::new("lane-main-taking");
+    let common = dir.path();
+    let r = over_main(common, "feed", "main-feed");
+    assert_eq!(main_waits(common, D, "feed"), None);
+    assert!(taking(common));
+    let moot = json!({"utc": "2026-12-09T15:00:00Z", "event": "moot", "repair_of": r});
+    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{moot}\n")).unwrap();
+    assert!(!taking(common));
+}
+
+// 464 T11: a develop found not to merge clean with main waits while both tips stand, its repair answered or not.
+#[test]
+fn an_unmerged_snapshot_waits_until_either_tip_moves() {
+    let dir = TempDir::new("lane-main-unmerged");
+    let common = dir.path();
+    over_main(common, "", &red::unmerged_key(D, "feed"));
+    let why = main_waits(common, D, "feed").unwrap();
+    let named = why.contains("does not merge clean with origin/main feed");
+    assert!(named, "{why}");
+    assert_eq!(main_waits(common, D, "beef"), None);
+    assert_eq!(main_waits(common, "another", "feed"), None);
+}
+
+// 465 T20: a red `staging`'s tip no longer has holds the step at the tip it froze, and says so.
+#[test]
+fn a_green_re_check_holds_the_step_until_develop_moves() {
+    let dir = TempDir::new("lane-quiet-recheck");
+    let lines = [json!({"event": recheck::EVENT, "code": 0, "frozen": D})];
+    let l = lane(dir.path());
+    let why = quiet(&l, &lines, D).unwrap();
+    assert!(why.starts_with("a re-check ended the batch"), "{why}");
+    assert_eq!(quiet(&l, &lines, "another"), None);
+}

@@ -171,17 +171,20 @@ pub(super) fn dropped(
         ),
     };
     let green = drive(&desc, step::next, |a| act(l, &on, &desc, a))?;
-    Ok(green.then(|| {
-        let step = desc.check.as_ref().map_or("", |(s, _)| s.as_str());
-        format!(
-            "lane: batch {id} (develop's snapshot {}) red at attempt {} in {} - green on staging's tip {} ({step} over its crates, one run): repair dropped, nothing ejected; the batch ends and its changes still to land wait for develop's next snapshot: {}",
-            short(d),
-            r.n,
-            r.units.join(", "),
-            short(desc.tip.as_deref().unwrap_or_default()),
-            on.kept
-        )
-    }))
+    let tip = desc.tip.as_deref().unwrap_or_default();
+    let step = desc.check.as_ref().map_or("", |(s, _)| s.as_str());
+    Ok(green.then(|| mended(id, d, r, (step, tip, &on.kept))))
+}
+
+// The end line of batch `id`, frozen at `d`, whose red `r` is green on `staging`'s `tip` in its one run of `step`, its output `kept`.
+fn mended(id: &str, d: &str, r: &Redden, (step, tip, kept): (&str, &str, &str)) -> String {
+    format!(
+        "lane: batch {id} (develop's snapshot {}) red at attempt {} in {} - green on staging's tip {} ({step} over its crates, one run): repair dropped, nothing ejected; the batch ends and its changes still to land wait for develop's next snapshot: {kept}",
+        short(d),
+        r.n,
+        r.units.join(", "),
+        short(tip)
+    )
 }
 
 // THE READER of the step's description: the red's one run, and only where it has one `staging`'s tip and the lane's log's lines.
@@ -198,9 +201,7 @@ fn read(l: &Lane, id: &str, d: &str, tree: &Path, r: &Redden) -> Result<Desc, St
         .and_then(|x| x["snapshot"].as_str())
         .unwrap_or(d)
         .to_owned();
-    let done = lines.iter().any(|x| {
-        x["event"] == EVENT && x["batch"] == id && x["staging"].as_str() == tip.as_deref()
-    });
+    let done = asked(&lines, id, tip.as_deref());
     Ok(Desc {
         check,
         tip,
@@ -208,6 +209,15 @@ fn read(l: &Lane, id: &str, d: &str, tree: &Path, r: &Redden) -> Result<Desc, St
         done,
         back: git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned(),
     })
+}
+
+// Whether batch `id` was re-checked at `tip` already: a tip `staging` moved to since is asked again (489 T77).
+fn asked(lines: &[Value], id: &str, tip: Option<&str>) -> bool {
+    let of = |x: &&Value| x["event"] == EVENT && x["batch"] == id;
+    lines
+        .iter()
+        .filter(of)
+        .any(|x| x["staging"].as_str() == tip)
 }
 
 // What the actor acts on: batch `id`'s red `r` of `set` in `tree`, the run's output `kept`.

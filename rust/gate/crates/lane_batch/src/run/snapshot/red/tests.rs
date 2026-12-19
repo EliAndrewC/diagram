@@ -9,6 +9,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::super::super::{Lane, Redden};
+use super::bisect::gate;
 use super::*;
 use crate::attribute::Verdict;
 
@@ -263,7 +264,7 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
     reset(&w, &w.e);
     let span = (0, w.e.clone(), 1, w.r1.clone());
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.e, (1, 1), &[]),
+        gate(&l, "lane-1", &w.root, &todo, &[span], &w.e, (1, 1), &[]),
         Ok(true)
     );
     let run = crate::log::read(&w.common).to_vec().pop().unwrap();
@@ -272,7 +273,7 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
     reset(&w, &w.y);
     let span = (0, w.e.clone(), 1, w.r2.clone());
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.y, (1, 2), &[]),
+        gate(&l, "lane-1", &w.root, &todo, &[span], &w.y, (1, 2), &[]),
         Ok(false)
     );
 }
@@ -725,3 +726,5 @@ fn a_tip_that_built_on_a_change_main_holds_as_a_copy_is_brought_onto_main() {
     );
     assert_eq!(git(&root, &["diff", "--name-only", &tip, "HEAD"]), "");
 }
+
+mod ejection;

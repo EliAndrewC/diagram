@@ -133,13 +133,21 @@ pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> b
     if at.is_empty() || git(tree, &["rev-parse", "HEAD"]).1.trim() == at {
         return false;
     }
-    // a gm-questions row whose owed questions the candidate holds settled is fixed later too (468 T118, `gm_later`)
-    !rows.is_empty()
-        && rows.iter().all(|r| {
-            let n = named(r);
-            (!n.is_empty() && n.iter().any(|p| !alike(tree, "HEAD", at, p)))
-                || (super::gm_later::is_row(r) && super::gm_later::settled_later(tree, at))
-        })
+    let differs = |p: &str| !alike(tree, "HEAD", at, p);
+    every_later(rows, &differs, &|| super::gm_later::settled_later(tree, at))
+}
+
+// Whether `rows` holds a row and the candidate fixed every one: a part it names `differs` there, or it is the gm-questions row and the
+// questions it refused on are `settled` there (468 T118, `gm_later`).
+fn every_later(
+    rows: &[String],
+    differs: &dyn Fn(&str) -> bool,
+    settled: &dyn Fn() -> bool,
+) -> bool {
+    let fixed = |r: &String| {
+        named(r).iter().any(|p| differs(p)) || (super::gm_later::is_row(r) && settled())
+    };
+    !rows.is_empty() && rows.iter().all(fixed)
 }
 
 // A part `staging` dropped struck from its feature's `archive/index.json` in `tree` (every list naming it): the index's path where

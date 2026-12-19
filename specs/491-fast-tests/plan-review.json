@@ -192,6 +192,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T11 (plan D1, D4, D6: the snapshot's reds on T03's seam)": {
+   "sha256": "0f280b9c6d63f3639a26b4829360cd262bb80b8bb0b33fd07abfd4ef38e715fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "e0a797a6da33dcf5147eb86cc841aa324df6e93a5b0f7d3900eb683e9c3690e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "9b65a28fe515a0683d63eae340137146a1f42d31f6f45e57400fedc3692d12c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1083,6 +1101,152 @@
      "summary": "GATE_POLL_S and GATE_LOCK_POLL_S carry PROCESS: GUESS with their baseline rows pruned, values unchanged; TASK_TICK_BRANCH's citation and untested_by_design rows follow the moved code.",
      "class": "within",
      "why": "Bookkeeping for code the split touches; no value or behavior changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T11 (plan D1, D4, D6: the snapshot's reds on T03's seam)",
+    "### T11 Approach (checklist part A)",
+    "### T11 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T11-seam",
+     "summary": "Bisection and hold-out become reader/decider/actor; the other steps are rules split where git has been read; run order unchanged",
+     "class": "within",
+     "why": "FR-001 and D1: decisions are made on values already read. FR-004: behavior unchanged."
+    },
+    {
+     "id": "T11-removed-44",
+     "summary": "All 44 tests removed, 4 given their first map row, 2 kept",
+     "class": "within",
+     "why": "FR-004 and the task line: 42 rows plus the 4 named tests is 46, which is 44 removed and 2 kept."
+    },
+    {
+     "id": "T11-no-own-kept",
+     "summary": "No end-to-end test of T11's own; three git-only parts are folded into an already kept test, which now takes 4.52 to 5.67 s",
+     "class": "within",
+     "why": "FR-003's cap of 5 is respected, and the cost is stated. One slower test for 44 serves the request."
+    },
+    {
+     "id": "T11-realgit-new",
+     "summary": "Real-git cases added in snapshot/red/tests.rs: the candidate's ref deleted on re-form, and a gate the tree's lock refused",
+     "class": "narrowing",
+     "why": "FR-001 and SC-001 say a refactored module's unit tests run no git or make and pass with both off PATH; FR-003 and D4 put real-git tests in e2e, at most 5, each with its reason. These are real-git tests outside e2e after all five slots are taken, so they exceed the cap under another name. Not impossible to avoid: the same block folds three other git-only parts into the kept test, and D1 lets a call's refusal be an outcome the decider reads. The block neither counts nor times them, and its 39-test no-git figure does not speak for them. Clears by folding them into a kept e2e test or deciding them on outcomes, or by a ruling on the cap.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T11-realgit-gm-later",
+     "summary": "The real-git test in gm_later/tests.rs (468 T118) stays as a unit test for a question's rows read at a prefix and at the candidate",
+     "class": "narrowing",
+     "why": "Ruled apart because it predates the task. gm_later.rs is one of the steps T11 itself splits, so FR-001 and SC-001 reach its unit tests. Existing already is not a ground for an exception, and the block presents it as staying, not as left to T09. Clears by moving the git reading into a kept e2e test and testing the rule on rows in memory, by naming the later task that removes it, or by a ruling.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T11-no-coverage-run",
+     "summary": "No coverage run in the task; an unreached line is the landing tier's red, repaired by the batch's fix-up",
+     "class": "within",
+     "why": "FR-002 asks that coverage be measured; it still is, at the landing tier, and an unreached line still refuses."
+    },
+    {
+     "id": "T11-census-later",
+     "summary": "The census after is left to T10; this record holds the task's own before and after",
+     "class": "within",
+     "why": "FR-006 measures a module's landing; T11 is one group of the module."
+    },
+    {
+     "id": "T11-bare-rs",
+     "summary": "run/bare.rs, T08's file, brought in unchanged",
+     "class": "within",
+     "why": "Bookkeeping for a base older than T08's landing; no behavior added."
+    },
+    {
+     "id": "T11-process-rows",
+     "summary": "untested_by_design rows for the 12 deleted test files removed and refs.json regenerated",
+     "class": "within",
+     "why": "Follows from removing the tests FR-004 removes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T11 (plan D1, D4, D6: the snapshot's reds on T03's seam)",
+    "### T11 Approach (checklist part A)",
+    "### T11 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11-seam",
+     "summary": "Bisection and hold-out become reader/decider/actor steps; the other rules are split out where git has been read, the run's order unchanged",
+     "class": "within",
+     "why": "Plan D1's seam and FR-001, with FR-004's behavior unchanged."
+    },
+    {
+     "id": "T11-all-44",
+     "summary": "All 44 snapshot::red tests are removed, 4 given their first map row, and the 2 kept stay",
+     "class": "within",
+     "why": "The task line's 40 and the 4 it asks rows for; FR-004 and D4."
+    },
+    {
+     "id": "T11-fold-kept",
+     "summary": "No kept test of T11's own; what only git shows, including round 1's two blocked cases and gm_later's, is folded into the two kept end-to-end tests",
+     "class": "within",
+     "why": "D4 caps kept tests at 5 a module, all taken, and the task line asks for those arms to be reached by fewer cases. Real git stays in kept tests, where FR-003 puts it."
+    },
+    {
+     "id": "T11-kept-cost",
+     "summary": "The two kept tests are slower (4.66 to 5.94 s and 2.30 to 3.15 s), accepted as the price of removing 44",
+     "class": "within",
+     "why": "The request's purpose is total test time: the removed tests the census holds took 108.9 s serial, so the saving is kept many times over. The cost is disclosed."
+    },
+    {
+     "id": "T11-no-new-realgit",
+     "summary": "T11 adds no real-git unit test and gm_later/tests.rs has none left",
+     "class": "within",
+     "why": "What FR-001 asks; it answers round 1's T11-realgit-new and T11-realgit-gm-later."
+    },
+    {
+     "id": "T11-older-realgit-until-T16",
+     "summary": "Older real-git unit tests stay in files T11 splits (60 in the crate outside run::tests::, all in the base commit) until T16 removes them, before T09 closes the module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An order of work, not a carve-out: FR-001 and SC-001 bind the refactored module, T09 closes it, and T16 lands first. The GM's words are to refactor the slowest first and in part, and T11's line names snapshot::red's tests, not these. Unlike round 1's two, T11 neither added these nor keeps them for good. It holds only while T16 covers all of them and lands before T09; a module closed with them left would break FR-001."
+    },
+    {
+     "id": "T11-map-names-realgit-checker",
+     "summary": "Some map rows name one of those older real-git unit tests as the checker of a removed test's decision, until T16",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004 asks that the checking test be named, and it is, so no decision goes unchecked meanwhile. What is put off is FR-001's no-git form, on the same terms as the decision above. T16 must re-point these rows when it removes the tests they name, or FR-004 is broken then."
+    },
+    {
+     "id": "T11-coverage-at-landing",
+     "summary": "No coverage run before cutting; an unreached line is the landing tier's red, repaired by the batch's fix-up",
+     "class": "within",
+     "why": "FR-002's coverage is still measured, at the landing."
+    },
+    {
+     "id": "T11-census-T10",
+     "summary": "The census after is left to T10",
+     "class": "within",
+     "why": "FR-006's before and after is taken by the module's own census task; T11 records its tests' figures."
+    },
+    {
+     "id": "T11-bare-rs",
+     "summary": "run/bare.rs is brought in unchanged from T08",
+     "class": "within",
+     "why": "Carries a file already built by another task; changes nothing asked."
+    },
+    {
+     "id": "T11-tick-branch-rows",
+     "summary": "TASK_TICK_BRANCH's untested_by_design rows for the 12 deleted test files are removed and refs.json regenerated",
+     "class": "within",
+     "why": "Upkeep the removal itself causes."
     }
    ]
   }

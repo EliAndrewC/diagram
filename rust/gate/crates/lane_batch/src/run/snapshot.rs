@@ -239,9 +239,14 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
         &["rev-parse", "-q", "--verify", "origin/main"],
     )
     .1;
-    let main = main.trim();
+    main_waits(l.common, d, main.trim())
+}
+
+// [`quiet`]'s waits on a repair over `origin/main`'s tip `main`.
+fn main_waits(common: &Path, d: &str, main: &str) -> Option<String> {
+    let at = short(d);
     let key = red::unmerged_key(d, main);
-    if repairs::read(l.common)
+    if repairs::read(common)
         .iter()
         .any(|e| e["batch"] == key.as_str())
     {
@@ -252,7 +257,7 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
     // take-main line gives it (a red's repair has none) and holds nothing here: `main_in_flight` (468 T136, T150) holds a `d` that
     // does not merge clean with main, and one that does forms at once (r430 held the step 13.4 min on 2026-12-09 so)
     let base = format!("main-{main}");
-    l7r_queue::builder_queue::repairs::open(l.common)
+    l7r_queue::builder_queue::repairs::open(common)
         .iter()
         .find(|r| r.batch == base && r.main.is_empty())
         .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
@@ -278,22 +283,33 @@ fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> 
     )
     .1;
     let main = main.trim();
-    // 477 T136: a taking of ANY tip of main open (r337, main since moved): the tier takes the new tip next, so r339 was filed behind it
-    let taking = || {
-        l7r_queue::builder_queue::repairs::open(common)
-            .iter()
-            .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
+    let clean = || {
+        let args = ["merge-tree", "--write-tree", "--no-messages", d, main];
+        git(coordinator, &args).0 == Some(0)
     };
-    let flight = !main.is_empty()
-        && !holds(coordinator, d, main)
-        && git(
-            coordinator,
-            &["merge-tree", "--write-tree", "--no-messages", d, main],
-        )
-        .0 != Some(0)
-        && (holds(coordinator, branches::STAGING, main) || taking());
+    let staged = || holds(coordinator, branches::STAGING, main);
+    let held = main.is_empty() || holds(coordinator, d, main);
     // the decline said (477 T314): 2026-12-09 14:35Z-15:15Z this held the step 40 minutes with no line
-    flight.then(|| format!("a taking of origin/main {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d)))
+    in_flight(held, clean, staged, || taking(common)).then(|| format!("a taking of origin/main {} is in flight: develop {} does not hold it and does not merge clean with it - the batch forms once the correctness tier moves develop past it (468 T136, T150)", short(main), short(d)))
+}
+
+// [`main_in_flight`]'s rule, each reading asked only where those before it leave it open: develop does not hold main (`held`) nor merge
+// `clean` with it, and `staging` holds it or a `taking` of main is open.
+fn in_flight(
+    held: bool,
+    clean: impl FnOnce() -> bool,
+    staged: impl FnOnce() -> bool,
+    taking: impl FnOnce() -> bool,
+) -> bool {
+    !held && !clean() && (staged() || taking())
+}
+
+// 477 T136: whether a taking of ANY tip of main is open (r337, main since moved): the tier takes the new tip next, so r339 was filed
+// behind it.
+fn taking(common: &Path) -> bool {
+    l7r_queue::builder_queue::repairs::open(common)
+        .iter()
+        .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
 }
 
 // THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
@@ -606,16 +622,27 @@ fn held_out(
         review::dropped(l, id, fix.commit.as_deref())?;
         fix.drop_off(l, id)?;
     }
+    left_out(todo, hold, &stopped, &made.built_on, new);
+    Ok(())
+}
+
+// The changes at `stopped` and those `built_on` them taken out of `todo` and folded into `hold`, whose rows, commands and attempt are
+// `new`'s: the held changes first.
+fn left_out(
+    todo: &mut Vec<HandIn>,
+    hold: &mut Option<Held>,
+    stopped: &[String],
+    built_on: &[String],
+    new: Held,
+) {
     let (waits, rest): (Vec<HandIn>, Vec<HandIn>) =
         todo.drain(..).partition(|h| stopped.contains(&h.commit));
-    let (built_on, kept): (Vec<HandIn>, Vec<HandIn>) = rest
-        .into_iter()
-        .partition(|h| made.built_on.contains(&h.commit));
+    let (built, kept): (Vec<HandIn>, Vec<HandIn>) =
+        rest.into_iter().partition(|h| built_on.contains(&h.commit));
     *todo = kept;
     let mut changes = hold.take().map_or(Vec::new(), |h| h.changes);
-    changes.extend(waits.into_iter().chain(built_on));
+    changes.extend(waits.into_iter().chain(built));
     *hold = Some(Held { changes, ..new });
-    Ok(())
 }
 
 // The hold [`pending::held`]'s `waits` make before batch `id`'s gate: their rows, no command (the fix lands with its task's batch),

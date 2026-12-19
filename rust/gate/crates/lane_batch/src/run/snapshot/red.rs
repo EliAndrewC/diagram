@@ -14,12 +14,12 @@
 //   lane-537's of 485 T141 and lane-554's of 477 T620 on 2026-12-16. A `revert` line of the candidate's ref is an older batch's,
 //   taken again at a cut (`candidate::reform`).
 // - A RED PLACED ON NO CHANGE (or on several) is BISECTED BY PREFIX over the candidate's first-parent chain less what `origin/main`
-//   holds ([`bisect`], `crate::bisect`): each prefix brought onto `origin/main` as the candidate is, and landed - a GREEN PREFIX IS
+//   holds (`red/bisect.rs`, `crate::bisect`): each prefix brought onto `origin/main` as the candidate is, and landed - a GREEN PREFIX IS
 //   PUSHED AT ONCE, as gated. A prefix INSIDE A SPAN (between an ejected commit and its revert, on `staging` or the candidate) is
 //   gated alone (`make done`) with that revert applied uncommitted, and never pushed; so is a prefix holding no change not yet
 //   landed. The first red prefix's last commit is the failing change: ejected as above; a merge that took main is ONE `integrate`
 //   entry `why` `main`; a commit the tier cannot eject (an earlier ejection, a revert) owes its line and ends the batch. Where the
-//   first change's prefix is red, `origin/main` is gated alone first (477 T30, [`base_red`]): red there, the red is the base's, one
+//   first change's prefix is red, `origin/main` is gated alone first (477 T30, `bisect::base_red`): red there, the red is the base's, one
 //   `integrate` entry `why` `main` and nothing blamed. A copy a
 //   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
 // - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
@@ -32,25 +32,24 @@
 
 use std::path::Path;
 
-use l7r_base::layout::log_path_in;
 use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
 use l7r_gate_land::land::take_main::base::{merge_onto, Based};
 use l7r_gate_land::land::take_main::copies;
 use l7r_lane::lane_log::OPEN_FIELD;
-use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
-use super::super::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
+use super::super::{git, spec_of, HandIn, Lane, Redden};
 use crate::batch_ref::REF as BATCH_REF;
 use crate::log;
-use crate::place::Place;
 use crate::tripwire;
 
+mod bisect;
 mod candidate;
 pub(crate) mod hunks;
 pub(in crate::run) mod step;
 
+pub(in crate::run) use bisect::bisect;
 pub(in crate::run) use candidate::{reform, revert_alone};
 
 // The pool log's event of a tree that started on code a later tier ejected.
@@ -77,22 +76,12 @@ pub(in crate::run) struct Out {
     pub dropped: bool,
 }
 
-fn rev_list(dir: &Path, args: &[&str]) -> Vec<String> {
-    let mut all = vec!["rev-list"];
-    all.extend(args);
-    git(dir, &all).1.lines().map(str::to_owned).collect()
-}
-
 fn holds(dir: &Path, tip: &str, sha: &str) -> bool {
     git(dir, &["merge-base", "--is-ancestor", sha, tip]).0 == Some(0)
 }
 
 fn head(tree: &Path) -> String {
     git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned()
-}
-
-fn is_merge(tree: &Path, sha: &str) -> bool {
-    git(tree, &["rev-parse", "-q", "--verify", &format!("{sha}^2")]).0 == Some(0)
 }
 
 pub(super) fn clean(tree: &Path) {
@@ -131,6 +120,25 @@ pub(in crate::run) fn placed_at(
     why: &str,
     spent: bool,
 ) -> Result<Out, String> {
+    each_placed(todo, placed, spent, |h, units, dropped| {
+        let record_red = if why == super::super::REFUSAL {
+            record_named(s.tree, &h.commit, units)
+        } else {
+            Vec::new()
+        };
+        eject_twice(l, s, h, why, units, attempt, record_red, dropped)
+    })
+}
+
+// Each of `placed` ejected by `eject` unless one before it took it out of the candidate with itself (built on it). `eject` is given
+// whether the fix-up is dropped: one an earlier ejection of this call dropped is not picked again by a later rebuild, its code-1 `fixed`
+// line written only once `placed` returns (review f193).
+fn each_placed(
+    todo: &[&HandIn],
+    placed: &[(usize, Vec<String>)],
+    spent: bool,
+    mut eject: impl FnMut(&HandIn, &[String], bool) -> Result<Out, String>,
+) -> Result<Out, String> {
     let mut out = Out {
         dropped: spent,
         ..Out::default()
@@ -140,14 +148,7 @@ pub(in crate::run) fn placed_at(
         if out.gone.contains(&h.commit) {
             continue;
         }
-        let record_red = if why == super::super::REFUSAL {
-            record_named(s.tree, &h.commit, units)
-        } else {
-            Vec::new()
-        };
-        // a fix-up an earlier ejection of this call dropped is not picked again by a later rebuild: its code-1 `fixed` line is written
-        // only once `placed` returns (review f193)
-        let one = eject_twice(l, s, h, why, units, attempt, record_red, out.dropped)?;
+        let one = eject(h, units, out.dropped)?;
         out.gone.extend(one.gone);
         // an ejection never ends the batch since 468 T175, T176: a revert that cannot be made holds its change out
         out.dropped |= one.dropped;
@@ -157,15 +158,17 @@ pub(in crate::run) fn placed_at(
 
 // The record's files of `sha` a refusal's rows name (D22: such a row's file is reverted too, not put back).
 fn record_named(tree: &Path, sha: &str, rows: &[String]) -> Vec<String> {
-    git(
-        tree,
-        &["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
-    )
-    .1
-    .lines()
-    .filter(|p| of_record(p) && rows.iter().any(|r| r.contains(p)))
-    .map(str::to_owned)
-    .collect()
+    let args = ["diff-tree", "--no-commit-id", "--name-only", "-r", sha];
+    record_files(&git(tree, &args).1, rows)
+}
+
+// Those of the files `names`, one a line, that are the record's and named in one of `rows`.
+fn record_files(names: &str, rows: &[String]) -> Vec<String> {
+    names
+        .lines()
+        .filter(|p| of_record(p) && rows.iter().any(|r| r.contains(p)))
+        .map(str::to_owned)
+        .collect()
 }
 
 // THE EJECTION (the module's doc): `h` taken out by `eject_revert::eject` on `staging`, which since 477 T644 reverts nothing of a
@@ -207,7 +210,7 @@ fn eject_twice(
     let ejection = Ejection {
         branch: STAGING.to_owned(),
         change: h.commit.clone(),
-        feature: feature.clone(),
+        feature,
         tasks: h.tasks.clone(),
         snapshot: s.d.to_owned(),
         batch: s.id.to_owned(),
@@ -220,14 +223,30 @@ fn eject_twice(
         repair: None,
     };
     let stamp = l7r_gate_core::record::repo::utc_now();
-    let cause = cause(why, units, attempt);
+    let what = eject(tree, &stamp, &ejection)?;
+    ejected_as(l, s, h, &ejection, &trips, spent, what)
+}
+
+// What `h`'s `ejection` came to, `what` (the tripwire's `trips` read for it): its change held out of the candidate with the line owed, and
+// the round arbiter asked where it is held; an ejection that reverted on `staging` is the runner's error.
+fn ejected_as(
+    l: &Lane,
+    s: &Snap,
+    h: &HandIn,
+    ejection: &Ejection,
+    trips: &[tripwire::Trip],
+    spent: bool,
+    what: Ejected,
+) -> Result<Out, String> {
+    let (feature, attempt) = (ejection.feature.as_str(), ejection.attempt.as_str());
+    let cause = cause(&ejection.why, &ejection.units, attempt);
     let whose = format!("{feature} {} ({})", h.tasks.join(" "), short(&h.commit));
-    match eject(tree, &stamp, &ejection)? {
+    match what {
         // AN EJECT NEVER REVERTS ON STAGING WHAT DEVELOP HOLDS (477 T644): a landing batch is develop's snapshot, so its change is
         // fixed on top by its integrate repair and held out of the candidate (468 T175, `out::hold_out`), and the rest runs again
         Ejected::Cannot { repair, stops } => {
             // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
-            let stops = stop_list(l.common, &ejection, &stops)?;
+            let stops = stop_list(l.common, ejection, &stops)?;
             held_out(l, s, vec![h.commit.clone()], spent, |named| {
                 format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, nothing reverted ({stops}) - filed as integrate repair {repair}, fixed on top of staging; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
             })
@@ -236,9 +255,10 @@ fn eject_twice(
         Ejected::Held {
             revert, trigger, ..
         } if revert.is_empty() => {
-            let files = tripwire::files(&trips, attempt).join(" ");
+            let subject = tripwire::subject(&h.feature, trips);
+            let files = tripwire::files(trips, attempt).join(" ");
             let ask = format!("{whose} was ejected red again at the develop-to-main tier, batch {}. Rule: continue, accept, or a process fault.", s.id);
-            let asked = crate::ask::ask_in(tree, &feature, &subject, &ask, &files, attempt);
+            let asked = crate::ask::ask_in(s.tree, feature, &subject, &ask, &files, attempt);
             l.append(
                 "stop",
                 &json!({"batch": s.id, "why": "arbiter", "trigger": trigger, "spec": feature, "tasks": h.tasks,
@@ -355,26 +375,6 @@ pub(in crate::run) fn hand_ins_built_on(common: &Path) -> Result<(), String> {
     owed.iter().try_for_each(|x| pool_line(common, x))
 }
 
-// The spans of `chain`: each `revert` line (of `staging` or a candidate) whose reverted commit and revert both lie on it - each of
-// `chain` read as the commit it was picked from by a hold-out of batch `id` too (`origin`, 468 T170).
-fn spans(
-    chain: &[String],
-    origin: &[String],
-    lane: &[Value],
-) -> Vec<(usize, String, usize, String)> {
-    let at = |sha: &str| {
-        (0..chain.len()).find(|&k| log::names(&chain[k], sha) || log::names(&origin[k], sha))
-    };
-    lane.iter()
-        .filter(|x| x["event"] == "revert")
-        .filter_map(|x| {
-            let (e, r) = (x["reverted"].as_str()?, x["to"].as_str()?);
-            let (i, j) = (at(e)?, at(r)?);
-            (i < j).then(|| (i, chain[i].clone(), j, chain[j].clone()))
-        })
-        .collect()
-}
-
 // `tree` brought onto `origin/main` at `tip`: a checkout where `tip` holds it, else main merged into `tip` (its first parent `tip`).
 // False where that merge does not end clean (the tree put back).
 pub(in crate::run) fn onto_main(tree: &Path, tip: &str) -> bool {
@@ -410,259 +410,6 @@ pub(in crate::run) fn onto_main(tree: &Path, tip: &str) -> bool {
     }
     clean(tree);
     false
-}
-
-// The lane's tree brought and put at `tip` with `origin/main` merged in, the run counted; none where that merge fails (a prefix's
-// first bringing and, after a first-pass hold or refusal, its second, one path for both).
-fn brought(
-    l: &Lane,
-    id: &str,
-    tip: &str,
-    fix: Option<&str>,
-    runs: &mut usize,
-) -> Result<Option<std::path::PathBuf>, String> {
-    let tree = bring(l, id)?;
-    if !onto_main(&tree, tip) {
-        return Ok(None);
-    }
-    ride(&tree, fix);
-    *runs += 1;
-    Ok(Some(tree))
-}
-
-// THE FIX-UP RIDES THE PREFIX (464 T82; `fixup`'s doc, "the commit RIDES every later set of the batch"): the batch's fix-up `fix`
-// picked onto the prefix just brought, where the prefix does not hold it already (a revert made after it on the candidate); a pick
-// that stops (the prefix lacks a file the fix-up edits) takes each hunk that applies (468 T119, [`hunks`]). WHY: batch lane-26
-// (2026-11-30) bisected with the fix-up left off every prefix, each red again in the lint it had fixed.
-fn ride(tree: &Path, fix: Option<&str>) {
-    let Some(fix) = fix.filter(|c| !holds(tree, "HEAD", c)) else {
-        return;
-    };
-    // each hunk that applies (468 T119, [`hunks`]); none applying, the prefix gated as it stands
-    let _ = hunks::carry(tree, fix);
-}
-
-// A red placed on no change, or on several: the candidate's chain bisected by prefix (the module's doc); `runs` counts each prefix's.
-pub(in crate::run) fn bisect(
-    l: &Lane,
-    s: &Snap,
-    todo: &[&HandIn],
-    r: &Redden,
-    fix: Option<&str>,
-    runs: &mut usize,
-) -> Result<Out, String> {
-    let name = ref_of(s.id);
-    // the fix-up is no point of the chain: it rides every prefix ([`ride`], 464 T82)
-    let chain: Vec<String> = rev_list(
-        s.tree,
-        &["--first-parent", "--reverse", &name, "^origin/main"],
-    )
-    .into_iter()
-    .filter(|c| fix != Some(c.as_str()))
-    .collect();
-    let lane = log::read(l.common);
-    // A COPY A HOLD-OUT PICKED IS READ AS ITS CHANGE (468 T170, `out::origin_of`): no hand-in names the copy's own sha
-    let origin: Vec<String> = chain
-        .iter()
-        .map(|c| super::out::origin_of(&lane, s.id, c))
-        .collect();
-    let spans = spans(&chain, &origin, &lane);
-    let of = |k: usize| {
-        todo.iter()
-            .copied()
-            .find(|h| log::names(&h.commit, &origin[k]))
-    };
-    let mut out = Out::default();
-    // a prefix red only in what the fix-up fixed is no red prefix (468 T119, `fixup::fixed`)
-    let fixed = super::super::fixup::fixed::units(l, s.id);
-    let found = crate::bisect::first_red(chain.len(), &mut |k| {
-        let last = k - 1;
-        let inside: Vec<&(usize, String, usize, String)> = spans
-            .iter()
-            .filter(|(i, _, j, _)| *i <= last && last < *j)
-            .collect();
-        let set: Vec<&HandIn> = (0..k)
-            .filter_map(of)
-            .filter(|h| !out.landed.contains(&h.commit))
-            .collect();
-        let Some(tree) = brought(l, s.id, &chain[last], fix, runs)? else {
-            return Ok(false);
-        };
-        if !step::lands(!inside.is_empty(), set.is_empty()) {
-            return gate(
-                l,
-                s.id,
-                &tree,
-                todo,
-                &inside,
-                &chain[last],
-                (k, *runs),
-                &fixed,
-            );
-        }
-        let landing = land(l, s.id, &tree, &set, (*runs, true), None)?;
-        match step::prefix(&landing) {
-            step::Prefix::Landed => {
-                out.landed.extend(set.iter().map(|h| h.commit.clone()));
-                Ok(true)
-            }
-            step::Prefix::Green => Ok(true),
-            step::Prefix::Red(units) => Ok(super::super::fixup::fixed::only(&fixed, &units)),
-            // A PREFIX'S LANDING THE TREE'S GATE LOCK REFUSED (464 T88, `gate_lock`): its holder waited out, the prefix gated in the
-            // same tree, never pushed - the refusal said nothing of its changes
-            step::Prefix::Gate => {
-                *runs += 1;
-                gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed)
-            }
-            // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
-            // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix gated
-            // alone, as one inside a span is, and never pushed
-            step::Prefix::Alone => brought(l, s.id, &chain[last], fix, runs)?
-                .map_or(Ok(false), |tree| {
-                    gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed)
-                }),
-        }
-    })?;
-    // a red `staging` no longer has by the bisection's end (489 T77, `recheck`): nothing ejected or filed, the green prefixes landed
-    clean(s.tree);
-    out.end = super::recheck::dropped(l, s.id, s.d, s.tree, todo, r)?;
-    if out.end.is_some() {
-        return Ok(out);
-    }
-    // A RED THE BASE BRINGS (477 T30): the first change's prefix red, the base the search took for green is asked alone first
-    if found == 0 {
-        if let Some(end) = base_red(l, s, todo, r, runs, &fixed)? {
-            out.end = Some(end);
-            return Ok(out);
-        }
-    }
-    let bad = &chain[found];
-    let h = of(found).filter(|h| !out.landed.contains(&h.commit));
-    match (step::found(is_merge(s.tree, bad), h.is_some()), h) {
-        (step::Found::Merge, _) => out.end = Some(main_red(l, s, todo, bad, r)?),
-        (step::Found::Eject, Some(h)) => {
-            let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
-            out.gone = one.gone;
-            out.end = one.end;
-            out.dropped = one.dropped;
-        }
-        _ => out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), red_in(&r.units, &r.attempt), short(bad), r.attempt)),
-    }
-    Ok(out)
-}
-
-// A RED THE BASE BRINGS (477 T30): a bisection whose first change's prefix is red rests on its empty prefix, `origin/main`, being
-// green, which no run showed. That base gated alone (`make done`, never pushed, the fix-up not riding it: it is the batch's), its
-// `run` line `k` 0; red there, the red is the base's - ONE `integrate` entry `why` `main` keyed `main-<that tip>` (the red merge's
-// form, so a later batch's is mooted as its duplicate and a green run holding the tip answers it) and the batch's end line saying
-// so, nothing ejected or blamed; none where the base is green, and the first change is the red as before. WHY: lane-253
-// (2026-12-07 00:05:26Z) ended on d543530b01, 477 T20, "which it cannot eject (... a flaky red?)", landing nothing in 24.4 minutes,
-// while the red was 477 T22's (dd2ebaec16), on main by the direct route and in no change of the batch; an ejectable first change
-// would have been reverted for it.
-fn base_red(
-    l: &Lane,
-    s: &Snap,
-    todo: &[&HandIn],
-    r: &Redden,
-    runs: &mut usize,
-    fixed: &[String],
-) -> Result<Option<String>, String> {
-    let main = git(s.tree, &["rev-parse", "origin/main"])
-        .1
-        .trim()
-        .to_owned();
-    // a bringing that does not end reads as no base red (none is expected: `main` is the tip `brought` checks out)
-    let green = brought(l, s.id, &main, None, runs)?
-        .map(|tree| gate(l, s.id, &tree, todo, &[], &main, (0, *runs), fixed))
-        .transpose()?;
-    if green != Some(false) {
-        return Ok(None);
-    }
-    let what = format!(
-        "red in {}, and origin/main {} alone is red in it: the red is the base's, no change of the batch blamed or ejected",
-        red_in(&r.units, &r.attempt),
-        short(&main)
-    );
-    main_repair(l, s, todo, &main, r, &what).map(Some)
-}
-
-// A prefix gated alone (`make done`), each span's revert applied uncommitted, nothing pushed: its `run` line, with its red units,
-// and whether it was green - or red only in what the fix-up `fixed` (468 T119, `fixup::fixed`), no red prefix either.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it, its length and the attempt's count, and the fix-up's units, each its caller's own (464 T12, 468 T119)"
-)]
-fn gate(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    todo: &[&HandIn],
-    inside: &[&(usize, String, usize, String)],
-    prefix: &str,
-    (k, n): (usize, usize),
-    fixed: &[String],
-) -> Result<bool, String> {
-    let began = (l.now)();
-    let mut applied = Vec::new();
-    for (_, e, _, r) in inside {
-        let picked = git(tree, &["cherry-pick", "--no-commit", r]).0 == Some(0);
-        if !picked {
-            clean(tree);
-            if git(tree, &["revert", "--no-commit", e]).0 != Some(0) {
-                clean(tree);
-                return Ok(false);
-            }
-        }
-        applied.push(r.clone());
-    }
-    let feature = todo.first().map_or("", |h| h.feature.as_str());
-    let spec = spec_of(tree, id, feature)?;
-    let spec_dir = format!("specs/{spec}");
-    let (attempt, file, err) = attempt_file(l, id, n)?;
-    let env = [
-        ("SPECIFY_FEATURE", spec.as_str()),
-        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
-    ];
-    let t0 = now_stamp(std::time::SystemTime::now());
-    let code = in_tree(tree, &["--no-print-directory", "done"], &env)
-        .stdout(file)
-        .stderr(err)
-        .status()
-        .map_or(-1, |s| s.code().unwrap_or(-1));
-    let t1 = now_stamp(std::time::SystemTime::now());
-    clean(tree);
-    let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
-    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-    let events = log::lines_of(&log_path_in(tree, &spec, l.env));
-    let red: Vec<String> =
-        crate::attribute::reds(&events, (&t0, &t1), &Place::read(tree, &events), &output)
-            .into_iter()
-            .map(|r| r.unit)
-            .collect();
-    l.append(
-        "run",
-        &json!({"batch": id, "n": n, "prefix": prefix, "k": k, "code": code, "minutes": minutes,
-                "attempt": attempt.to_string_lossy(), "reverted": applied, "gate": "done", "red": red}),
-    )?;
-    // a gate the tree's lock refused is no red prefix (464 T88): its holder waited out, the prefix gated again; none, the runner stops
-    if let Some(line) = (code != 0)
-        .then(|| super::super::gate_lock::refusal(&output))
-        .flatten()
-    {
-        super::super::gate_lock::wait(l, id, n, tree, line, &attempt.to_string_lossy())?;
-        return gate(l, id, tree, todo, inside, prefix, (k, n), fixed);
-    }
-    // and so is the disk floor's (477 T755, as 477 T664 r604 reads it at the landing): gated again where free trees past the builder
-    // count gave space (494 T61), else the runner stopped, the batch open
-    if let Some(line) = (code != 0)
-        .then(|| super::super::disk_floor::refusal(&output))
-        .flatten()
-    {
-        super::super::disk_floor::freed(l, id, n, line, &attempt.to_string_lossy())?;
-        return gate(l, id, tree, todo, inside, prefix, (k, n), fixed);
-    }
-    Ok(code == 0 || super::super::fixup::fixed::only(fixed, &red))
 }
 
 // The words a red merge's end line says where the runner started its repair's builder (468 T144): the batch's end line is written
@@ -800,8 +547,7 @@ pub(in crate::run) fn unmerged(
         ejected: Vec::new(),
         batch: unmerged_key(d, &main),
         why: "main".to_owned(),
-        // the first line is the tree written, the rest the conflicting paths
-        units: files.lines().skip(1).map(str::to_owned).collect(),
+        units: conflicting(&files),
         attempt: format!(
             "git merge of origin/main {} into develop's snapshot {}, aborted",
             short(&main),
@@ -812,6 +558,11 @@ pub(in crate::run) fn unmerged(
     let ends = [("snapshot", d), ("main", main.as_str())];
     let repair = crate::repairs::file_with(l.common, &now, &entry, &ends)?;
     Ok(format!("lane: batch {id}: develop's snapshot {} does not merge clean with origin/main {} - filed as integrate repair {repair}; the batch ends, nothing landed", short(d), short(&main)))
+}
+
+// The conflicting paths `git merge-tree --name-only` printed: its first line is the tree written, the rest the paths.
+fn conflicting(out: &str) -> Vec<String> {
+    out.lines().skip(1).map(str::to_owned).collect()
 }
 
 #[cfg(test)]
