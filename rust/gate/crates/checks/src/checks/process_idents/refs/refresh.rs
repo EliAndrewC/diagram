@@ -214,12 +214,9 @@ fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, Str
 // working tree holds and HEAD does not, or HEAD holds and the working tree does not - each word told against both trees' paths as
 // `names` tells it. WHY: the refs were written from the working tree and committed on HEAD alone, so another agent's draft in the
 // coordinator's tree, or an untracked file an ident names, entered the committed `names` (483 T32's `make file-staged`), and
-// `staging`'s check refused that ident stale once filed. No `git status` where nothing is touched, and no `ls-tree` where it
+// `staging`'s check refused that ident stale once filed. No `ls-tree` where `git status`
 // lists nothing.
 fn held(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
-    if touched.is_empty() {
-        return (touched, Vec::new());
-    }
     let status = [
         "status",
         "--porcelain=v1",

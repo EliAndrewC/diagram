@@ -212,6 +212,11 @@ fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
         fill(&w.common, &Homes::default(), NOW).unwrap_err(),
         "no HOME, so no transcripts"
     );
+    // a lock that cannot be opened is said, the log left as it stands
+    let file = w.common.join(FILE);
+    let why = fill(&file, &w.homes, NOW).unwrap_err();
+    assert!(!why.is_empty() && !why.contains("run it again"), "{why}");
+    assert_eq!(logged(&w.common).len(), 7);
 }
 
 #[test]
