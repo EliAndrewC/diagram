@@ -138,6 +138,8 @@
     {"tests": "rust/guard/src/guards/pair_hooks/dropped/tests.rs::only_the_last_turn_is_read", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"},
     {"tests": "rust/guard/src/guards/pair_hooks/dropped/tests.rs::what_it_cannot_read_passes", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"},
     {"tests": "rust/guard/src/guards/pair_hooks/dropped/tests.rs::a_directory_that_is_no_repository_still_answers", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"},
-    {"tests": "rust/guard/src/guards/pair_hooks/dropped/tests.rs::in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"}
+    {"tests": "rust/guard/src/guards/pair_hooks/dropped/tests.rs::in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory", "why": "the dropped-dispatch hold's own refusals; the card is cited for its list, asserted by the test below"},
+    {"tests": "rust/guard/shared/records/src/checks/arbiter/tests.rs::a_line_s_cited_triggers_are_read_once_each_in_order", "why": "a parser's corner: the triggers a task line cites (477 T643); no message of the card is what it asserts"},
+    {"tests": "rust/guard/shared/records/src/checks/arbiter/tests.rs::an_ended_builder_s_reversal_rows_are_swept_and_a_live_one_s_and_every_other_row_kept", "why": "which owed rows are swept once their builder ended (477 T312); no message of the card is what it asserts"}
   ]
 }

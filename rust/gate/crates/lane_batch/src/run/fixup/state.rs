@@ -46,13 +46,13 @@ pub(in crate::run) fn commit(
     lines: &[Value],
     id: &str,
     line: &Value,
-    at: impl Fn(&Value) -> Option<At>,
+    at: &dyn Fn(&Value) -> Option<At>,
 ) -> Option<String> {
     logged(lines, id).or_else(|| taken(line, at(line)?))
 }
 
 // Batch `id`'s fix-up as its lines and its ref have it: asked or not, and its commit where it arrived and no run dropped it.
-pub(in crate::run) fn fix(lines: &[Value], id: &str, at: impl Fn(&Value) -> Option<At>) -> Fix {
+pub(in crate::run) fn fix(lines: &[Value], id: &str, at: &dyn Fn(&Value) -> Option<At>) -> Fix {
     let line = asked(lines, id);
     Fix {
         spent: line.is_some(),

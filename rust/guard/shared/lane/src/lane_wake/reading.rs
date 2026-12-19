@@ -309,3 +309,6 @@ pub const LANE_RULES: [&str; 7] = [
     "\"change\"",
     "\"heartbeat\"",
 ];
+
+#[cfg(test)]
+mod tests;

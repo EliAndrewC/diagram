@@ -169,3 +169,27 @@ fn a_date_that_could_not_start_is_no_offset_and_no_moment_never_utc() {
     });
     assert_eq!(super::offset_of(1_791_676_800, ran), Some(-14_400));
 }
+
+#[test]
+fn a_ruling_s_utc_is_its_epoch_second_and_anything_else_0() {
+    let near = |text: &str, want: f64| (super::epoch(text) - want).abs() < 1e-6;
+    assert!(near("2026-10-11T00:00:00Z", MIDNIGHT));
+    assert!(near("2026-10-11T1:2:3Z", MIDNIGHT + 3723.0));
+    for none in [
+        "",
+        "2026-10-11",
+        "2026-13-11T00:00:00Z",
+        "2026-02-30T00:00:00Z",
+        "2026-10-11T24:00:00Z",
+    ] {
+        assert!(near(none, 0.0), "{none}");
+    }
+}
+
+#[test]
+fn a_second_is_written_as_the_utc_that_reads_back_to_it_and_now_is_after_it() {
+    assert_eq!(super::utc(1_791_676_800), "2026-10-11T00:00:00Z");
+    assert_eq!(super::utc(0), "1970-01-01T00:00:00Z");
+    // the year this was written, whatever day the test runs
+    assert!(super::now() > super::epoch("2026-01-01T00:00:00Z"));
+}

@@ -239,6 +239,9 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
     let entry =
         "385-x owes its implementation check (feature 378): 0123 changed, no claim cites it\n";
     put(&d, "close-owed", entry);
+    // the check handed in is the one asked for by name (477 T10)
+    let handed = close_check().expect("a check was handed in");
+    assert_eq!(handed(&d), Ok(vec![entry.trim_end().to_owned()]));
     assert_eq!(
         read(&d),
         said(
@@ -720,4 +723,15 @@ fn a_spec_s_successors_are_read_from_its_line() {
     assert_eq!(successors(spec), ["489", "490", "512"]);
     assert!(successors("# X\n\n**Status**: Open\n").is_empty());
     assert_eq!(TASK_CAP, 100);
+}
+
+// 470 T153: a status line's closing word, over text already read.
+#[test]
+fn a_spec_s_text_closes_by_its_status_line_s_first_word() {
+    let spec = |status: &str| format!("# A feature\n\n**Status**: {status}\n");
+    for closing in CLOSING {
+        assert!(closed_text(&spec(closing)), "{closing}");
+    }
+    assert!(!closed_text(&spec("in progress")));
+    assert!(!closed_text("# A feature\n"));
 }

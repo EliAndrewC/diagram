@@ -34,6 +34,7 @@ fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_
         }
     );
     assert_eq!(r.line(), "pool-idle: a tree is free, but every handout is refused until staging or origin/main moves - builder-tree said: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again - the Stop is not held meanwhile (477 T133)");
+    assert_eq!(r.take(), "make builder-tree refuses every take until staging or origin/main moves: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again (477 T133)");
     // filed: staging moved, the record holds nothing
     put(
         &common.join(STAGING),

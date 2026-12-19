@@ -5,10 +5,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{
-    aside, asked_feature, batch_triggers, blocking, blocking_for, cascade, cascade_state, closed,
-    continues, epoch_iso, feature_dir, feature_dir_from, iso_seconds, lapsed, owed, pop_owed,
-    pop_ruled, refusal, reversal, round_no, ruled as is_ruled, ruled_anywhere, rulings, spec_dirs,
-    trip, trip_as, unit_of, Who, LANE_FEATURE, RULED,
+    aside, asked_feature, batch_triggers, blocking, blocking_for, cascade, cascade_state, cited,
+    closed, continues, epoch_iso, feature_dir, feature_dir_from, iso_seconds, lapsed, owed,
+    pop_owed, pop_ruled, refusal, reversal, round_no, ruled as is_ruled, ruled_anywhere, rulings,
+    spec_dirs, trip, trip_as, unit_of, Who, LANE_FEATURE, RULED,
 };
 use crate::checks::{common_dir, OWED};
 use l7r_base::iso::epoch;
@@ -759,4 +759,48 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
         asked_feature(&root, "ask:478-T1-x"),
         Some(root.join("specs/478-other"))
     );
+}
+
+// 477 T643: the `ask:` triggers a line cites, once each, a closing `.` or `-` not their own.
+#[test]
+fn a_line_s_cited_triggers_are_read_once_each_in_order() {
+    let line =
+        "builds ask:lane-414-T043. then ask:b_2 (ask:lane-414-T043), not ask: nor ask:-; ask:end";
+    assert_eq!(cited(line), ["ask:lane-414-T043", "ask:b_2", "ask:end"]);
+    assert!(cited("no trigger").is_empty());
+}
+
+// 477 T312: a builder's reversal row goes once neither it nor its author's transcript was written in six hours.
+#[test]
+fn an_ended_builder_s_reversal_rows_are_swept_and_a_live_one_s_and_every_other_row_kept() {
+    let d = clone_at("sweep-ended");
+    let common = common_dir(&d);
+    let now = l7r_base::iso::now();
+    let row = |kind: &str, by: &str, t: f64| json!({"kind": kind, "by": by, "t": t});
+    owe(
+        &d,
+        &json!({
+            "ended": row("reversal", "b1", 0.0),
+            "no-time": {"kind": "reversal", "by": "b1"},
+            "writing": row("reversal", "b2", 0.0),
+            "new": row("reversal", "b1", now - 60.0),
+            "session": row("reversal", "", 0.0),
+            "other": row("cascade", "b1", 0.0),
+        }),
+    );
+    let left = || {
+        let mut left: Vec<String> = owed(&d).keys().cloned().collect();
+        left.sort();
+        left
+    };
+    let projects = d.join("projects");
+    // no transcripts to judge by: no one is ended
+    super::sweep_ended(&common, &projects, now).unwrap();
+    assert_eq!(left().len(), 6);
+    let agents = projects.join("p/s/subagents");
+    std::fs::create_dir_all(&agents).unwrap();
+    std::fs::write(agents.join("agent-b2.jsonl"), "{}\n").unwrap();
+    super::sweep_ended(&common, &projects, now).unwrap();
+    assert_eq!(left(), ["new", "other", "session", "writing"]);
+    assert!(super::sweep_ended(Path::new("/proc/nonexistent/x"), &projects, now).is_err());
 }

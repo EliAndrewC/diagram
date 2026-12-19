@@ -192,14 +192,13 @@ fn make(
     (free, take): (bool, bool),
 ) -> Result<Head, String> {
     let said = |args: &[&str]| git(tree, args).1.trim().to_owned();
-    let cap = (l.env)(CAP_KNOB).and_then(|v| v.parse().ok());
     let desc = Desc {
         batch: id.to_owned(),
         repair: r.to_owned(),
         dirty: !said(&["status", "--porcelain", "--untracked-files=no"]).is_empty(),
         base: said(&["rev-parse", "HEAD"]),
         lint: lint.clone(),
-        cap: cap.unwrap_or(CAP),
+        cap: cap(l),
         free,
         take,
     };
@@ -215,11 +214,22 @@ fn make(
         return Ok(Head::Words(String::new()));
     };
     l.append(EVENT, &step::fields(&desc, &made))?;
-    Ok(match made.end {
-        End::Pick => Head::Words(step::words(&desc, &made)),
+    Ok(came(&desc, &made))
+}
+
+// The cap on crates a run: the environment's [`CAP_KNOB`] where it reads as a count, else [`CAP`].
+fn cap(l: &Lane) -> usize {
+    let named = (l.env)(CAP_KNOB).and_then(|v| v.parse().ok());
+    named.unwrap_or(CAP)
+}
+
+// What the head start `made` over `desc` came to, by its end.
+fn came(desc: &Desc, made: &step::Made) -> Head {
+    match made.end {
+        End::Pick => Head::Words(step::words(desc, made)),
         End::Taken => Head::Taken,
         End::Held => Head::Held,
-    })
+    }
 }
 
 // What the actor acts on: the tree fixed, and each call's output so far, kept at `log`.

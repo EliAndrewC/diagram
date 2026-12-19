@@ -17,7 +17,7 @@ fn asked() -> step::Asked {
 fn owed_early(l: &Lane, lint: Option<&head::Lint>) -> Value {
     let line = early_line(ID, (1, &strings(&["lib lint"]), AT), 1, &asked());
     let tree = l.common.join("land");
-    owe_early(l, (ID, &tree), "r1", line, (AT, lint)).unwrap();
+    owe_early(l, (ID, &tree), "r1", &line, (AT, lint)).unwrap();
     of(l.common, "owed").pop().unwrap()
 }
 

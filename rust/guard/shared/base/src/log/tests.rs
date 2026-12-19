@@ -3,7 +3,8 @@ use std::time::{Duration, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use super::{
-    a_test_log, civil, dir_from, python_surrogates, surrogate_escaped, write_at, write_entry, Entry,
+    a_test_log, civil, dir_from, fire, python_surrogates, surrogate_escaped, write_at, write_entry,
+    Entry,
 };
 
 #[test]
@@ -234,4 +235,21 @@ fn two_entries_placed_in_one_microsecond_are_both_kept() {
     );
     // nothing but the two entries is left: no temporary
     assert_eq!(std::fs::read_dir(&*d).unwrap().count(), 2);
+}
+
+// A firing is recorded in the log the test names, its fields the guard's own.
+#[test]
+fn a_fired_guard_is_one_record_in_the_log() {
+    let d = crate::tempdir::TempDir::new("guard-log-fire");
+    crate::env::set("GUARD_LOG_DIR", d.path());
+    let input = json!({"session_id": "sid", "tool_name": "Bash"});
+    let session = crate::session::Session::from_input(&input);
+    fire("make-only", "blocked", "why", "a-rule", &input, &session);
+    let files: Vec<_> = std::fs::read_dir(d.path()).unwrap().flatten().collect();
+    assert_eq!(files.len(), 1);
+    let v: Value =
+        serde_json::from_str(&std::fs::read_to_string(files[0].path()).unwrap()).unwrap();
+    let field = |k: &str| v[k].as_str().unwrap().to_owned();
+    let got = ["guard", "event", "detail", "rule", "session"].map(field);
+    assert_eq!(got, ["make-only", "blocked", "why", "a-rule", "sid"]);
 }

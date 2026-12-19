@@ -64,3 +64,6 @@ pub fn branch_of(feature: &str, tasks: &[&str]) -> String {
         format!("task/{}", segments.join("+"))
     }
 }
+
+#[cfg(test)]
+mod tests;

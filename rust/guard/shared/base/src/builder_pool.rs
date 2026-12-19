@@ -619,4 +619,11 @@ mod tests {
                 && err.contains("\"elsewhere\"")
         );
     }
+
+    #[test]
+    fn the_cap_is_the_variable_s_else_the_recorded_count_else_the_default() {
+        assert_eq!(cap("6", Some(2)), 6);
+        assert_eq!(cap("x", Some(2)), 2);
+        assert_eq!(cap("", None), CAP);
+    }
 }

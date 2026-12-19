@@ -25,8 +25,9 @@ pub(in crate::run) fn lane_at<'a>(common: &'a Path, now: &'a dyn Fn() -> f64) ->
     }
 }
 
+// [`lane_at`] with its clock at 0: no test of these reads it, so it is no closure of the crate's own, which would stand uncalled.
 pub(in crate::run) fn lane(common: &Path) -> Lane<'_> {
-    lane_at(common, &|| 0.0)
+    lane_at(common, &f64::default)
 }
 
 pub(in crate::run) fn strings(of: &[&str]) -> Vec<String> {
@@ -183,6 +184,29 @@ fn a_drop_writes_one_line_and_a_drop_with_no_commit_none() {
     let lines = of(t.path(), "fixed");
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["code"], 1);
+}
+
+// A ref that cannot be kept owes nothing while the gate runs: the attempt's end asks as before.
+#[test]
+fn an_early_fix_up_whose_ref_cannot_be_kept_owes_nothing() {
+    let t = TempDir::new("lane-fixup-early-none");
+    let l = lane(t.path());
+    let units = strings(&["a.txt cover-run"]);
+    let at = ("/a/lane-9-1.log", "t0", None);
+    let asked = early(&l, (ID, t.path()), &[], 1, &units, at);
+    assert_eq!(asked, Ok(()));
+    assert!(log::read(t.path()).is_empty());
+}
+
+// An ended batch's fix-up whose commit no line records is read at its ref, which holds none here.
+#[test]
+fn an_ended_batch_s_fix_up_that_never_arrived_is_none() {
+    let t = TempDir::new("lane-fixup-ended-none");
+    let l = lane(t.path());
+    let asked = json!({"batch": ID, "repair": "r1", "base": "b0", "ref": "refs/l7r/batch/lane-9"});
+    l.append(KIND, &asked).unwrap();
+    let lines = log::read(t.path());
+    assert!(of_ended(t.path(), &lines, ID).is_none());
 }
 
 // The carry's three ends, on the tree as the carry left it.
