@@ -11,8 +11,8 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 
 **Refused at the push** by `scripts/gates/review-gate.sh`:
 
-- `undeclared_refused`: drawing or placement code changed with no line of the started task's. Instead: `- none: T<n> - <why>` or
-  the occasion's line.
+- `undeclared_refused`: a change to drawing or placement code, or to a map's own spec, that `change_detected` does not already
+  answer, with no line of the started task's. Instead: `- none: T<n> - <why>` or the occasion's line.
 - `line_runnable`: a line owing a review nobody can run. Instead: the form the refusal prints.
 - `drawn_first`: a map whose drawing is not current and cannot be redrawn. Instead: fix the draw, `make map MAP=<map>`.
 - `ships_on_verdict`: an owed review with no PASS or NEEDS-WORK on the sheet as it stands. Instead: `make verify T=<task>`,

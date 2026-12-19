@@ -53,7 +53,8 @@
 - **Weighed**: a line naming the old drawing as a problem, against the push redrawing it.
 - **Rejected**: the line alone: the gate read only owed units, so an edited map could ship without its `glyph-check` (449 T231).
 - **Taken**: the redraw, in `drawn_first`.
-- **Rejected**: the redraw at any engine path: a hand-in of tooling alone drew two maps, 23.6 of its 42 s (462 T590).
+- **Rejected**: the redraw at any engine path: a hand-in of tooling alone spent 23.6 of its 42 s in the review gate, which read five
+  maps from the cache and drew two (462 T590).
 - **Taken**: the redraw only where the delta touches what a drawing is made from (commit 1d31e4e3c1).
 - **Reopens**: a map shipped from an old drawing.
 

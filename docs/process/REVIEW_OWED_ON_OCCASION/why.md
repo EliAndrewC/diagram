@@ -3,8 +3,8 @@ when the thing judged is new or changed, so that is when it is asked.
 
 - **`change_detected`: the delta is read, not the author's memory.** On a map already in the pool, an element drawn elsewhere in the
   pool is still new to that map.
-  - On a map or sheet new to the pool, an element some standing one already draws owes no check of its own: the whole-map or
-    whole-sheet review is owed there. No source gives a further reason for that limit.
+  - The exception for a map or sheet new to the pool: its whole-map or whole-sheet review is owed there. No source gives a further
+    reason.
   - A map is new when its folder is not in the base, unless the delta renamed it.
   - Engine code is read item by item, because a path tells only that something changed. Each element the changed item draws owes its
     check on the first map drawing it. Where the code cannot say which, a compound's elements are compared as drawn, and the map's
@@ -21,8 +21,9 @@ when the thing judged is new or changed, so that is when it is asked.
   look.
   - The line must be the started task's own, so that a landed feature's old lines never pass new code.
   - The delta is read from the hand-in's own base, so a task is not asked another's review.
-  - It covers the engines' drawing and placement code and a map's own spec. A change that redraws an element is owed from the code
-    and asks for no line. Comments, tests, types and moved files are no change.
+  - It covers the engines' drawing and placement code and a map's own spec; why the spec is covered is
+    unexplained. A change that redraws an element is owed from the code and asks for no line. Comments, tests, types and moved
+    files are no change.
 - **`line_runnable`: a line naming no real element, map or reason becomes a review nobody can dispatch.**
   - A commit's line is never refused, since a commit message cannot be rewritten. It owes nothing and answers nothing; a later
     commit can carry a better one.
@@ -40,9 +41,11 @@ when the thing judged is new or changed, so that is when it is asked.
     round arbiter's accept or process-fault on the unit stands in for a verdict on the same sheet.
   - It does not see the building guidance a `building-review` also reads: a change there alone keeps the verdict. No source gives a
     reason for that limit.
-- **`ruling_discharges`: the push cannot read which reviews a ruling's words let go**, so the session names them. It is bound to the
-  marks as they stand, so a later redraw is owed again. Only a `glyph-check` can be discharged, and only on a sheet: only a
-  sheet's marks are read by element.
+  - When the owed review may be dispatched is `REVIEW_ON_GREEN_GATE`'s, `REVIEW_ONE_UNIT_PER_DISPATCH`'s, `GLYPH_CHECK_HOURLY`'s and
+    `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s.
+- **`ruling_discharges`: the push cannot read which reviews a ruling's words let go**, so the session names them. The
+  discharge lapses with the marks because the ruling judged the sheets as drawn then. Only a `glyph-check` can be discharged, and
+  only on a sheet: only a sheet's marks are read by element.
 - **`dispatch_answered`: a refused dispatch is easily taken for a sent one**, and the session then waits on a check that is not
   running. The refusal names the check it refused, so that none is miscounted. It holds every agent type,
   not the map reviews alone, because the same wait follows any of them. It holds a session's own turn, the harness's `Stop`. A
@@ -53,7 +56,3 @@ when the thing judged is new or changed, so that is when it is asked.
   one set aside. The escape is for a spec superseded before it was built or, of the map reviews, a change another
   task declared; a review a ruling let go takes `make review-discharge` instead. It opens the whole gate, the spec half too
   (`SPEC_REVIEWED_BEFORE_BUILD`). Its floor is `GUARD_ESCAPE_STATES_REASON`'s.
-
-When a review may be dispatched is other decisions': on a green gate (`REVIEW_ON_GREEN_GATE`), one to an agent
-(`REVIEW_ONE_UNIT_PER_DISPATCH`), a `glyph-check` on the hour (`GLYPH_CHECK_HOURLY`), within its rounds
-(`ROUND_ARBITER_RULES_AT_TRIPWIRE`).
