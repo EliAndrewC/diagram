@@ -7,10 +7,11 @@ use serde_json::{json, Value};
 use super::{
     aside, asked_feature, batch_triggers, blocking, blocking_for, cascade, cascade_state, cited,
     closed, continues, epoch_iso, feature_dir, feature_dir_from, iso_seconds, lapsed, owed,
-    pop_owed, pop_ruled, refusal, reversal, round_no, ruled as is_ruled, ruled_anywhere, rulings,
-    spec_dirs, trip, trip_as, unit_of, Who, LANE_FEATURE, RULED,
+    plan_tree, pop_owed, pop_ruled, refusal, reversal, round_no, ruled as is_ruled, ruled_anywhere,
+    rulings, spec_dirs, trip, trip_as, unit_of, Who, LANE_FEATURE, RULED,
 };
 use crate::checks::{common_dir, OWED};
+use l7r_base::builder_pool::{self, Tree};
 use l7r_base::iso::epoch;
 use l7r_base::pyjson::py_text;
 use l7r_base::testkit::clone_at;
@@ -803,4 +804,41 @@ fn an_ended_builder_s_reversal_rows_are_swept_and_a_live_one_s_and_every_other_r
     super::sweep_ended(&common, &projects, now).unwrap();
     assert_eq!(left(), ["new", "other", "session", "writing"]);
     assert!(super::sweep_ended(Path::new("/proc/nonexistent/x"), &projects, now).is_err());
+}
+
+// 494 T63: a plan review's trigger, a round's or an ask's, is judged in the builder's tree holding its task, and no other trigger is.
+#[test]
+fn a_plan_review_s_trigger_names_the_builder_s_tree_that_holds_its_task() {
+    let root = clone_at("plan-tree");
+    let held = root.join("b1");
+    std::fs::create_dir_all(&held).unwrap();
+    let entry = |tree: &Path, tasks: &[&str]| Tree {
+        tree: tree.to_path_buf(),
+        feature: "494-followups".to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: "2026-12-19T00:00:00Z".to_owned(),
+    };
+    let pool = [
+        entry(&held, &["T63", "489:T78b"]),
+        entry(&root.join("gone"), &["T70"]),
+    ];
+    builder_pool::write(&common_dir(&root), &pool).unwrap();
+    let none = json!({});
+    let round = |unit: &str| plan_tree(&root, &format!("round:spec-fidelity|{unit}@3"), &none);
+    assert_eq!(round("plan:494-followups#T63"), Some(held.clone()));
+    assert_eq!(round("plan:489-other#T78b"), Some(held.clone()));
+    // another feature's task of the same id, a task no tree holds, a tree no longer there, and a spec's round
+    assert_eq!(round("plan:489-other#T63"), None);
+    assert_eq!(round("plan:494-followups#T64"), None);
+    assert_eq!(round("plan:494-followups#T70"), None);
+    assert_eq!(round("494-followups#1"), None);
+    // an ask names its tasks in its subject, its feature and review in its owed row
+    let asked = |trigger: &str, review: &str| {
+        let row = json!({"feature": "494-followups", "review": review});
+        plan_tree(&root, trigger, &row)
+    };
+    assert_eq!(asked("ask:494-T64-t63-scope", "plan"), Some(held.clone()));
+    assert_eq!(asked("ask:494-T64-scope", "plan"), None);
+    assert_eq!(asked("ask:494-T63-scope", "spec"), None);
+    assert_eq!(asked("cascade:494-T63", "plan"), None);
 }
