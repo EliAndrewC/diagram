@@ -46,6 +46,17 @@
 - **Reopens**: the correctness tier no longer running beside the lane, so that the two could share a tree; or the tier's tree
   dropped under a live runner (this entry's own trigger, no source's).
 
+## The coordinator's tree: a reserved word in the registry, or a test of its name or path (2026-12-01, 463 T002)
+
+- **Weighed**: how the tooling knows the coordinator's tree: held in the registry by a reserved word, as the lane's and the
+  correctness tier's are, against a test of its name or path (463 T002's commit). What the drop does with that tree was weighed in
+  no source: the drop takes a held tree only where it is the lane's or the tier's, and 463 T40, which had a release naming the word
+  refused as the other two are, does not mention the drop.
+- **Rejected**: a name or path test: the commit calls the registry's word the easier route and gives no other reason.
+- **Taken**: the reserved word `coordinator` (463 plan D3; commit 6dcafc0400), its tree never free nor handed out, and so under
+  `removed_by_pool`.
+- **Reopens**: the coordinator's tree to be retired or moved by the pool's commands (this entry's own trigger, no source's).
+
 ## The develop branch layout's directory beside the old one (2026-12-01, 463 T013)
 
 - **Weighed**: `made_by_pool` reading the old `.clones/` alone, against the main checkout's `.worktrees/` as well.
@@ -89,7 +100,7 @@
 
 - **Weighed**: the trees past the count dropped each time a tree comes free, against dropping them at the disk floor alone, which
   would keep a repair's builder a warm tree past the count while the disk has room.
-- **Taken**: both moments, as the task filed on the stopped batch asks: 259 GB of the 296 GB disk was cache against a budget of
+- **Taken**: both moments, `shed_past_count`, as the task filed on the stopped batch asks: 259 GB of the 296 GB disk was cache against a budget of
   100, and `make cache-clean` could free nothing while a build ran. Two of the free trees were dropped by hand that day,
   leaving 43 GB free. The drop by hand takes a tree's bare name (`b9`) too.
 - **Reopens**: a `past the builder count` drop on the pool's log followed by a `make` line before the next task lands, on more

@@ -39,7 +39,7 @@
     },
     {
       "file": "rust/gate/crates/task/src/builder_tree/shed.rs",
-      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
@@ -148,7 +148,15 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "463 T002"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "463 T013"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "463 T40"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -370,7 +378,7 @@
     },
     {
       "file": "rust/gate/crates/task/src/builder_tree/shed.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
@@ -395,6 +403,10 @@
     {
       "file": "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",

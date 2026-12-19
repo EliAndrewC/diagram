@@ -22,12 +22,14 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   tier's while that tier's runner lives or is restarting. The coordinator's it always refuses, as held, and the release that
   refusal names is refused too, the coordinator's word being reserved; no source gives a reason for the drop having no way to
   take it.
-- **A free tree past the builder count goes by the tool.** Its cache serves no builder the count allows, and it fills the disk
-  every gate needs: on 2026-12-19 a landing batch stopped at the disk floor (`L7R_DISK_FLOOR_GB`, 15 GB), 14.0 GB free, while free
-  trees past the count held 55 GB of cache. So each time a tree comes free, and before a runner of the lane or the correctness
-  tier stops at that floor, the pool drops every tree past its count (6 on 2026-12-19, set by `make builders-set`, its basis
-  `MEASURED_MAX_BUILDERS`'s; `L7R_BUILDER_POOL` over it, trees taken in the registry's order) that is free, has no uncommitted
-  path, stands at a commit `staging` or `develop` holds, and has no process or launched builder in it, the longest idle first.
+- **`shed_past_count`: a free tree past the builder count goes by the tool.** Its cache serves no builder the count allows, and
+  it fills the disk every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free, while free trees
+  past the count held 55 GB of cache. The floor (`L7R_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm gate runs side by side, one
+  measured at 4.56 GB of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the
+  correctness tier stops at that floor, the pool drops every builder's tree past its count, never a tool's reserved one (6 on
+  2026-12-19, set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s; `L7R_BUILDER_POOL` over it, trees taken in the
+  registry's order) that is free, has no uncommitted path, stands at a commit `staging` or `develop` holds, and has no process
+  or launched builder in it, the longest idle first.
   The reason is written to the pool's log, and the runner asks the floor again, and stops only if it still fails. The price is a
   cold tree for the next builder that needs one past the count, a repair's or a fix-up's, 14 to 30 minutes of its first checks.
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
@@ -38,7 +40,7 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   source says why the line stands there. An `rm` of everything inside the cache, or an `mv`, leaves the next builder as cold as
   what is refused: a gap, filed to be closed. A `git worktree remove` or `move` naming the tree by its bare name (`b1`) from
   outside `.worktrees/` passes today: a gap, filed to be closed.
-- **How both read a command.** By where each write lands, its variables and `cd`s followed, and by the program's name, read by
+- **How both refusals read a command.** By where each write lands, its variables and `cd`s followed, and by the program's name, read by
   its path, past a leading backslash, quotes or `VAR=value` words, and behind a wrapper with its options (`env`, `sudo`,
   `timeout`, `xargs` and the others of `rust/guard/shared/base/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold.
   Two spellings pass, each an accepted limit. A name the shell builds (`$GIT`, `g\it`, `$(which git)`) passes because reading

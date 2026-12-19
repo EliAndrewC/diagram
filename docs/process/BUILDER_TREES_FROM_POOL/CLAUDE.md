@@ -9,12 +9,16 @@ A builder's worktree comes from the standing pool and nothing else, so its build
   (`~/.cache/l7r-cargo-target/<tree's name>`) or a directory holding either. A pool tree is one the registry
   (`<git common dir>/builder-pool.json`) names, the reserved ones included. Instead: `make builder-tree-release T=<task>` to
   free it, tree and cache kept; `make builder-tree-drop TREE=<path or b<N>> REASON="<why>"`, the one removal
-  but for the pool's own of a free, clean tree past the builder count and the layout migration's rollback, `make layout-restore
-  STEP=trees` (why.md).
+  but for `shed_past_count` and the layout migration's rollback, `make layout-restore STEP=trees` (why.md).
+
+**Done by the pool**, refusing nothing and so with no escape:
+
+- `shed_past_count`: as a tree comes free, and before a runner stops at the disk floor, each free, clean, unused tree past the
+  builder count is dropped with its cache. To keep more trees warm, raise the count: `make builders-set N=<count>`.
 
 **Passes**: a worktree made anywhere else, the removal of a tree no registry names, a mention, and a git call made inside a
 script or a make target.
 
-**Escape**, both rules: the command ending `# BUILDER_TREE_OK: <reason>`, two words and eight characters or more, logged.
+**Escape**, both refusals: the command ending `# BUILDER_TREE_OK: <reason>`, two words and eight characters or more, logged.
 
 The same guard's refusal of a kill of the lane's runner is `LANE_STOPPED_BY_COMMAND`'s.

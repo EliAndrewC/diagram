@@ -1457,6 +1457,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T71 (the findings of 494 T61's format check that verdict-apply set aside, `.git/l7r-close-out/494-T61-format1.md`)": {
+   "sha256": "cb7dce9a063d21df5a052a0f5f53d6ffe99c565d245eb98285d20004ba97d943",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "59abd7655fa81400704e98b3c7f7e2478c816e143f4020eb78d0abe0375af308",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4392,6 +4404,52 @@
      "summary": "tool_signals, research_pointers and the overlap.rs registry were not run red",
      "class": "within",
      "why": "Only their paths moved, and the plan says so; no requested check is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T71 (the findings of 494 T61's format check that verdict-apply set aside, `.git/l7r-close-out/494-T61-format1.md`)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-D1",
+     "summary": "shed_past_count is a card rule under 'Done by the pool', opens its why.md paragraph, is cited in builder_tree/shed.rs in place of removed_by_pool and stated by that drop's tests; removed_by_pool keeps the hand drop's test and its exception names the new rule",
+     "class": "within",
+     "why": "Finding (1) of the task line asks for exactly this rule, paragraph and citation; the test lines and the cross-reference follow from the rule taking over that drop."
+    },
+    {
+     "id": "T71-D1b",
+     "summary": "run/disk_floor.rs gets no citation of its own, since it only calls shed.rs",
+     "class": "within",
+     "why": "The task line names shed.rs alone as the citation site; nothing asked for is left out."
+    },
+    {
+     "id": "T71-D2",
+     "summary": "the 15 GB disk floor is stated as a GUESS with its sizing from the comment on FLOOR_GB; no process ident owns it",
+     "class": "within",
+     "why": "Finding (2) offers a GUESS, a measurement or an owning ident as the basis; the plan picks one of the three and says why no ident fits. The constant does not move."
+    },
+    {
+     "id": "T71-D3",
+     "summary": "the history entry for the coordinator's reserved word stands under 463 T002, found by git log, and says no source weighed the drop's refusal and that its Reopens is its own",
+     "class": "within",
+     "why": "Finding (3) asks for the task found by git log and for the entry to say so where no source weighed the refusal."
+    },
+    {
+     "id": "T71-drift",
+     "summary": "the process-drift round that ends the task line is run as the session's claims round, not by the builder",
+     "class": "within",
+     "why": "The round is still owed and placed after the change (Approach item 5); only who dispatches it is settled."
+    },
+    {
+     "id": "T71-docs-only",
+     "summary": "documents, one citation and the tests' States lines; no behavior changes",
+     "class": "within",
+     "why": "The three findings are documentation findings; none asks for a change of behavior."
     }
    ]
   }

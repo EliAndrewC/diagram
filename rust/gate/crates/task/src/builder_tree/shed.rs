@@ -53,7 +53,7 @@ fn past(p: &Pool, trees: &[Tree], env: &Env) -> Vec<Tree> {
     out
 }
 
-// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
+// PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count
 // The free clean trees past the count dropped, each with its build cache, its registry entry and a `drop` line of the pool's log
 // naming why: what was said, and the trees gone. `git worktree remove` runs without `--force`, so a tree locked, or changed since it
 // was read, stays with its cache.
