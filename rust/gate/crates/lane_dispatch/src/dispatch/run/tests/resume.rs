@@ -1,8 +1,8 @@
 // RED FIRST (477 T522): a run-list builder that ended with its work uncommitted in the tree it still holds (486 T09 at a BLOCKED
 // plan review, 486 T16 at its context cap, 2026-12-14) is briefed again by the runner in that tree, on a RESUME line naming its
 // report (moved aside, so its successor's report is its own) and its handoffs - its end then writing no wake. Not where its report
-// says the hand-in was refused (the session's), its tree is no longer its task's, the list moved on, or it was resumed
-// [`super::super::RESUMES`] times already: there its end wakes as ever.
+// says the hand-in was refused (the session's), its tree is no longer its task's, or the list moved on: there its end
+// wakes as ever. Past [`super::super::RESUMES`] restarts a reviewer decides (489 T98, [`restart`]).
 
 use std::path::{Path, PathBuf};
 
@@ -14,6 +14,9 @@ use super::super::{sweep, DISPATCHED, ENDED, RESUMES};
 use super::{moves_named, repo, run_list, within, BY, PROGRAM};
 use crate::dispatch::builder::FIELD;
 use crate::{log, moves};
+
+// 489 T98: the restarts past the runner's own, a reviewer's to decide
+mod restart;
 
 const RUN: &str = "2026-12-14T08:00:00Z";
 
@@ -195,23 +198,6 @@ fn a_builder_s_end_still_wakes_where_its_task_is_not_resumed() {
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1);
         assert_eq!(woke(&h.common).len(), 1);
     }
-    // resumed RESUMES times already
-    let h = held("t522-bound", "477 T16; NOT met: plan review BLOCKED");
-    for n in 0..RESUMES {
-        let out = format!("/a/{}.log", n + 2);
-        let mv = json!({"move": ENDED, "task": "477 T16", "agent_log": format!("/a/{}.log", n + 1), "owes": true});
-        log::append(&h.common, "2026-12-14T08:02:00Z", moves::MOVE, &mv).unwrap();
-        dispatch(&h, &out, "2026-12-14T08:03:00Z");
-    }
-    let _ = swept(&h);
-    assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
-    let w = woke(&h.common);
-    assert_eq!(w.len(), 1);
-    assert!(
-        w[0].contains(&format!("briefed again {RESUMES} times already")),
-        "{}",
-        w[0]
-    );
     // a dispatch line from before 477 T522 (no brief command kept), or under a list set again since
     let h = held("t522-old", "477 T16; NOT met: plan review BLOCKED");
     run_list(&h.common, &["477 T16"], "2026-12-14T08:30:00Z");

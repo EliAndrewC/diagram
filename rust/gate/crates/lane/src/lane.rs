@@ -17,13 +17,14 @@ use l7r_gate_task::builder_done::REFS;
 use l7r_shared::builder_queue::repairs::{Repair, FIXUP};
 use l7r_shared::task_refs::TASK_BRANCHES;
 
+use crate::dispatch::run::restart::over;
 use crate::git::{common_dir, git};
 use crate::hold;
 use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
 // `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
@@ -107,6 +108,11 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                 reason.as_deref(),
             )
         }),
+        // 489 T98: the session's word over a restart review's verdict, and the reviews and overrides counted
+        ["restart-override"] => {
+            in_clone(&|c| over::overrule(c, env, &l7r_gate_core::record::repo::utc_now()))
+        }
+        ["restart-reviews"] => in_clone(&over::count),
         // 477 T500: the correctness tier carried past a commit on the round arbiter's ruling, `make tier-carry C= REASON=`
         ["tier-carry"] => in_clone(&|c| {
             let (change, reason) = (env("C"), env("REASON"));

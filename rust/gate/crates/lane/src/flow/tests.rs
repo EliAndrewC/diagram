@@ -28,6 +28,7 @@ mod moved;
 mod promotion;
 mod repair;
 mod replay;
+mod restart;
 mod tick;
 mod withdrawn;
 

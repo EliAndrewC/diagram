@@ -340,12 +340,10 @@ fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
     let (t, common) = clone("lane-dispatch-long-prompt");
     let got = t.path().join("got");
     let stand_in = t.path().join("claude");
-    std::fs::write(&stand_in, format!("#!/bin/sh\nwc -c > {}\n", got.display())).unwrap();
-    std::fs::set_permissions(
+    l7r_gate_core::write_executable(
         &stand_in,
-        std::os::unix::fs::PermissionsExt::from_mode(0o755),
-    )
-    .unwrap();
+        &format!("#!/bin/sh\nwc -c > {}\n", got.display()),
+    );
     let prompt = "x".repeat(300_000);
     let cmd = super::builder::command(&stand_in.to_string_lossy());
     assert!(cmd.iter().all(|a| a.len() < 1_000), "{cmd:?}");

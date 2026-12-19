@@ -34,6 +34,10 @@
       "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
       "file": "rust/gate/crates/lane/src/pool_run.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -141,6 +145,7 @@
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/restart-review.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviewer-notes/part-16.md",
@@ -162,6 +167,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/launch.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/twice.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
@@ -243,6 +249,7 @@
     "specs/489-lane-builder-followups-2/archive/plan-done/040-T72-T72.md",
     "specs/489-lane-builder-followups-2/archive/tasks-done/036-T85-T85.md",
     "specs/489-lane-builder-followups-2/plan-review.json",
+    "specs/489-lane-builder-followups-2/plan.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/005-T62-T62.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/007-T59-T59.md",
@@ -513,6 +520,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "486 T17"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "489 T98"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "494 T35"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -1353,6 +1368,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -1670,6 +1689,10 @@
     },
     {
       "file": "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "specs/489-lane-builder-followups-2/plan.md",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

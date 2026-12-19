@@ -1,0 +1,514 @@
+// A REVIEWER, NOT A COUNT, ENDS A TASK'S RESTARTS (489 T98, the GM 2026-12-18: "instead of having you as the orchestrator do that,
+// could it have some kind of, like, sub-agent check, like an adversarial sub-agent review kind of thing that checks and sees
+// whether or not it should continue or not?"; of the session's proposal, which looks "for evidence of progress, not for reasons to
+// stop", with no arbiter and no fixed maximum: "please implement that as you have suggested"). The runner's first
+// [`super::RESUMES`] re-briefs of a run-list task stay its own (`super::resume`); each stop past them dispatches a fresh read-only
+// agent, [`AGENT`] (`.claude/agents/restart-review.md`), on a bundle of every attempt ([`bundle`]) before any further restart.
+// WHY: on 2026-12-18 494 T35 stopped at the count with its work built and a short list left, and waited on the session.
+//
+// THE STEPS, each a `move` line of the lane's log: [`ASKED`], the reviewer started on its bundle ([`review`]); [`VERDICT`], its
+// reply read once it ended ([`read`]) - `CONTINUE`, `SPLIT`, `STOP`, or `NONE` where it did not start, or ended with no reply in
+// its form; [`OVERRIDE`], the session's word over a verdict with its reason (`over.rs`, `make restart-override`); [`BRIEFED`], what
+// a CONTINUE or an override came to ([`grants`]). A CONTINUE is briefed again in its tree, the notes on its RESUME line; anything
+// else leaves the tree held and wakes the session with the reasons - a review that fails never restarts. Every step is read from
+// the log, so a runner killed between two of them takes the next up where it stands.
+//
+// LABELS: [`REVIEW_S`] and [`QUIET_S`] are GUESS knobs; that a reply of two different verdicts, of none of the words, or of no
+// reason counts as NONE is a DECISION (unmeasured): a restart rests on evidence said, and NONE costs one wake. The list set again
+// while a review ran is the session's, as it is for any end (`super::resume`); an override is carried out under whatever list stands.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{resume, said, DISPATCHED, ENDED, RESUMES, WHY};
+use crate::dispatch::builder::{carried, FIELD};
+use crate::dispatch::{outputs, reap};
+use crate::{log, moves};
+
+// `make restart-override` and `make restart-reviews`
+pub mod over;
+
+// The reviewer's agent type.
+pub const AGENT: &str = "restart-review";
+// The move a review started logs.
+pub const ASKED: &str = "restart-review";
+// The move its verdict logs, once a stop.
+pub const VERDICT: &str = "restart-verdict";
+// The move the session's override of a verdict logs.
+pub const OVERRIDE: &str = "restart-override";
+// The move a CONTINUE or an override logs once carried out, or found impossible.
+pub const BRIEFED: &str = "restart-brief";
+// The verdicts a reviewer gives, and the one written where it gave none.
+pub const CONTINUE: &str = "CONTINUE";
+pub const SPLIT: &str = "SPLIT";
+pub const STOP: &str = "STOP";
+pub const NONE: &str = "NONE";
+// The bundles' directory, in the lane's.
+pub const DIR: &str = "restarts";
+// GUESS knob (`LANE_RESTART_REVIEW_S`): the seconds a reviewer may run before the runner ends it, its stop then the session's: half
+// an hour, several times what reading a handful of reports and one diff should take.
+// PROCESS: GUESS
+pub const REVIEW_S: f64 = 1800.0;
+// GUESS knob: the seconds after its final message a reviewer still alive is ended (a Stop hook's waiter holds it, 477 T12): its
+// reply is all its work, so nothing is waited for but the write.
+// PROCESS: GUESS
+pub const QUIET_S: f64 = 10.0;
+
+// The runner's reading of one sweep: the git common directory, its environment and the moment.
+#[derive(Clone, Copy)]
+pub struct At<'a> {
+    pub common: &'a Path,
+    pub env: &'a dyn Fn(&str) -> Option<String>,
+    pub now: &'a str,
+}
+
+// Whether `l` is the lane's move `m`.
+fn is(l: &Value, m: &str) -> bool {
+    l["event"] == moves::MOVE && l["move"] == m
+}
+
+fn text(l: &Value, key: &str) -> String {
+    l[key].as_str().unwrap_or_default().to_owned()
+}
+
+// The feature and the ids of the run-list name `name` (`477 T16,T17 (repair r9)` -> `477`, `T16,T17`).
+fn feature_ids(name: &str) -> (&str, &str) {
+    let mut words = name.split_whitespace();
+    (
+        words.next().unwrap_or_default(),
+        words.next().unwrap_or_default(),
+    )
+}
+
+// Every builder of `d`'s task up to `d`, oldest first: the dispatches of its name under its run list, and, where the first of them
+// resumed one of an earlier list (an override's), that one's too.
+#[must_use]
+pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
+    let under = |run: &Value| -> Vec<&'a Value> {
+        lines
+            .iter()
+            .filter(|l| is(l, DISPATCHED) && l["task"] == d["task"] && l["run"] == *run)
+            .collect()
+    };
+    let before = |first: &Value| {
+        lines.iter().find(|l| {
+            is(l, DISPATCHED) && l["agent_log"] == first["resumes"] && l["run"] != first["run"]
+        })
+    };
+    let mut all = under(&d["run"]);
+    while let Some(b) = all.first().and_then(|f| before(f)) {
+        all.splice(0..0, under(&b["run"]));
+    }
+    all
+}
+
+// THE REVIEW ASKED (the module's doc) of the stop of dispatch `d`, its task's attempts so far in `lines`: its bundle written and
+// `program` started on it, one [`ASKED`] move; else a [`VERDICT`] of [`NONE`] and why, which the end's waking line says.
+#[must_use]
+pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resume::Again {
+    let tries = attempts(lines, d);
+    let mark =
+        super::marker(d["task"].as_str().unwrap_or_default()).replacen("run-", "restart-", 1);
+    let coordinator = l7r_shared::layout::Layout::from_common(at.common).coordinator();
+    let started = bundle(at, lines, &tries, &mark).and_then(|file| {
+        let prompt = format!(
+            "Read {} and reply as your instructions say.",
+            file.display()
+        );
+        let mut cmd = [
+            program,
+            "-p",
+            &prompt,
+            "--agent",
+            AGENT,
+            "--permission-mode",
+            "bypassPermissions",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        let home = (at.env)("HOME");
+        cmd.extend(crate::dispatch::cache_flags(
+            home.as_deref(),
+            &coordinator,
+            false,
+        ));
+        crate::dispatch::start_said(at.common, &coordinator, &mark, &cmd).map(|sent| (file, sent))
+    });
+    let mut mv = json!({"move": ASKED, "task": d["task"], "run": d["run"], "of": d["agent_log"], "n": tries.len(), "tree": d[FIELD]});
+    match started {
+        Ok((file, sent)) => {
+            mv["bundle"] = json!(file.to_string_lossy());
+            mv["pid"] = json!(sent.pid);
+            mv["marker"] = json!(mark);
+            mv["agent_log"] = json!(sent.log.to_string_lossy());
+            let _ = log::append(at.common, at.now, moves::MOVE, &mv);
+            resume::Again::Reviewing(tries.len(), text(&mv, "agent_log"))
+        }
+        Err(why) => {
+            let why = format!("the restart reviewer did not start: {why}");
+            mv["move"] = json!(VERDICT);
+            mv["verdict"] = json!(NONE);
+            mv["why"] = json!(why);
+            let _ = log::append(at.common, at.now, moves::MOVE, &mv);
+            resume::Again::Unreviewed(format!("{why}; {}", hand(&mv)))
+        }
+    }
+}
+
+// The command overruling the verdict move `v`: its task by its repair's id where it serves one, else its ids.
+fn hand(v: &Value) -> String {
+    let name = text(v, "task");
+    let (feature, ids) = feature_ids(&name);
+    let task = super::repair_of(&name).unwrap_or(ids);
+    format!(
+        "to restart it all the same: make restart-override T={task} F={feature} REASON=\"<why>\""
+    )
+}
+
+// The bundle the reviewer reads, written under the lane's [`DIR`]: the task's line, each attempt of `tries` (its times, why it
+// ended, its report, or its final message where it left none), every handoff since the first, the verdicts and overrides before
+// this one, and the tree's change - its files listed, its diff a file beside.
+//
+// # Errors
+//
+// The file that cannot be written.
+fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<PathBuf, String> {
+    let dir = at.common.join(log::DIR).join(DIR);
+    let n = tries.len();
+    let file = dir.join(format!("{mark}-{n}-{}.md", at.now.replace(':', "")));
+    let unwritten =
+        |e: std::io::Error| format!("its bundle {} could not be written: {e}", file.display());
+    std::fs::create_dir_all(&dir).map_err(unwritten)?;
+    let last = tries.last().copied().unwrap_or(&Value::Null);
+    let (name, tree) = (text(last, "task"), PathBuf::from(text(last, FIELD)));
+    let mut out = format!(
+        "# Restart review: {name}, stopped {n} times\n\nIts tree: {}\n\n## The task\n\n{}\n",
+        tree.display(),
+        task_lines(at.common, &tree, &name)
+    );
+    for (i, d) in tries.iter().enumerate() {
+        let said = attempt(at, lines, d, (i + 1, n));
+        let _ = write!(out, "\n## Attempt {}\n\n{said}", i + 1);
+    }
+    out.push_str("\n## The handoffs since the first attempt\n\n");
+    let since = tries.first().map(|d| text(d, "utc")).unwrap_or_default();
+    let handoffs = resume::handoffs(at.common, &name, &since);
+    for h in &handoffs {
+        let held = std::fs::read_to_string(h).unwrap_or_default();
+        let _ = write!(out, "### {}\n\n{}\n\n", h.display(), held.trim());
+    }
+    if handoffs.is_empty() {
+        out.push_str("none\n");
+    }
+    let before: String = lines
+        .iter()
+        .filter(|l| is(l, VERDICT) || is(l, OVERRIDE))
+        .filter(|l| tries.iter().any(|d| d["agent_log"] == l["of"]))
+        .map(over::row)
+        .collect();
+    let before = if before.is_empty() { "none\n" } else { &before };
+    let git = |args: &[&str]| {
+        let mut c = std::process::Command::new("git");
+        let o = c.arg("-C").arg(&tree).args(args).output();
+        o.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+            .unwrap_or_default()
+    };
+    let diff = file.with_extension("diff");
+    std::fs::write(&diff, git(&["diff", "HEAD"])).map_err(unwritten)?;
+    let _ = write!(
+        out,
+        "\n## The verdicts and overrides before this one\n\n{before}\n## The tree's change against its base\n\nThe files changed and new (`git status`):\n\n{}\nThe size of each change:\n\n{}\nThe diff whole (a new file is read in the tree): {}\n",
+        git(&["status", "--porcelain", "--untracked-files=all"]),
+        git(&["diff", "HEAD", "--stat"]),
+        diff.display()
+    );
+    std::fs::write(&file, out).map_err(unwritten)?;
+    Ok(file)
+}
+
+// The lines that brief the task `name`: each of its ids' box in `tree`'s `specs/<feature>-*` tasks files, and its repair's entry.
+fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
+    let (feature, ids) = feature_ids(name);
+    let files = |dir: &Path| -> Vec<PathBuf> {
+        let all = std::fs::read_dir(dir).into_iter().flatten().flatten();
+        let mut all: Vec<PathBuf> = all.map(|e| e.path()).collect();
+        all.sort();
+        all
+    };
+    let opening = format!("{feature}-");
+    let mut texts = String::new();
+    for spec in files(&tree.join("specs")) {
+        let ours = spec
+            .file_name()
+            .is_some_and(|f| f.to_string_lossy().starts_with(&opening));
+        if ours {
+            for f in std::iter::once(spec.join("tasks.md")).chain(files(&spec.join("tasks"))) {
+                texts.push_str(&std::fs::read_to_string(f).unwrap_or_default());
+                texts.push('\n');
+            }
+        }
+    }
+    let mut out: Vec<String> = ids
+        .split(',')
+        .filter_map(|i| l7r_shared::builder_queue::staging_start::task_line(&texts, i))
+        .collect();
+    if let Some(r) = super::repair_of(name) {
+        let entries = log::lines_of(&common.join(log::DIR).join("repairs.jsonl"));
+        let its = entries.iter().filter(|e| e["id"] == r);
+        out.extend(its.map(|e| carried(&e.to_string())));
+    }
+    if out.is_empty() {
+        format!("{name}: its line was not found in the tree's specs/{feature}-* tasks files")
+    } else {
+        out.join("\n")
+    }
+}
+
+// Attempt `i` of `n`, dispatch `d`, as the bundle says it: its times, its ending by the runner where it was, and its report (the
+// last one's where its builder wrote it, an earlier one's where its restart moved it) or, with none, its final message.
+fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> String {
+    let out = text(d, "agent_log");
+    let of = |m: &str| {
+        lines
+            .iter()
+            .find(|l| is(l, m) && l["agent_log"] == d["agent_log"])
+    };
+    let ended = of(ENDED).map_or_else(|| at.now.to_owned(), |e| text(e, "utc"));
+    let by = of(reap::REAP)
+        .map(|r| format!(", ended by the runner: {}", text(r, "why")))
+        .unwrap_or_default();
+    let mut path = PathBuf::from(text(d, "report"));
+    if i < n {
+        path = resume::aside_of(&path, i);
+    }
+    // a report from before this builder's start is another's (477 T543)
+    let own = reap::written(&path.to_string_lossy()).is_some_and(|w| w >= super::started_at(d));
+    let said = if own {
+        let report = std::fs::read_to_string(&path).unwrap_or_default();
+        format!("Its report ({}):\n\n{}", path.display(), report.trim())
+    } else {
+        let last = std::fs::read_to_string(&out).unwrap_or_default();
+        format!(
+            "It left no report. Its final message (blank where it wrote none):\n\n{}",
+            carried(last.trim())
+        )
+    };
+    format!(
+        "Started {}, read ended {ended}{by} ({}).\n\n{said}\n",
+        text(d, "utc"),
+        outputs(&out)
+    )
+}
+
+// The verdict a reviewer's reply gives and the words beside it, on one line; none where its `VERDICT:` lines are none, differ or
+// name no verdict, or it gives no words.
+#[must_use]
+pub fn verdict_of(reply: &str) -> Option<(&'static str, String)> {
+    let bare = |l: &str| {
+        l.trim_matches(|c: char| c.is_whitespace() || "*`#".contains(c))
+            .to_owned()
+    };
+    let (mut given, mut words) = (Vec::new(), Vec::new());
+    for l in reply.lines().map(bare).filter(|l| !l.is_empty()) {
+        match l.strip_prefix("VERDICT:") {
+            Some(v) => given.push(bare(v)),
+            None => words.push(l),
+        }
+    }
+    given.dedup();
+    let [one] = given.as_slice() else {
+        return None;
+    };
+    let verdict = [CONTINUE, SPLIT, STOP].into_iter().find(|v| v == one)?;
+    (!words.is_empty()).then(|| (verdict, words.join(" ")))
+}
+
+// The reviews asked that no verdict answers.
+fn open(lines: &[Value]) -> Vec<&Value> {
+    let answered = |a: &Value| {
+        lines
+            .iter()
+            .any(|v| is(v, VERDICT) && v["agent_log"] == a["agent_log"])
+    };
+    lines
+        .iter()
+        .filter(|a| is(a, ASKED) && !answered(a))
+        .collect()
+}
+
+// Whether a reviewer still lives (`proc`, the `/proc` read): the runner's idle clock holds while one does.
+#[must_use]
+pub fn in_flight(lines: &[Value], proc: &Path) -> bool {
+    open(lines).into_iter().any(|a| super::lives(proc, a))
+}
+
+// THE SWEEP (the module's doc) at `at`, run before the ended builders are read: each reviewer past its bound ended, each ended
+// one's verdict read, then each CONTINUE and override not yet carried out; the lines written.
+#[must_use]
+pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
+    let mut made = read(at, proc);
+    made.extend(grants(at));
+    made
+}
+
+// Each review asked whose reviewer ended: its verdict read from its output, one [`VERDICT`] move, and, but for a CONTINUE, the
+// `owed` line that wakes the session before it. One still alive past its final message, or past [`REVIEW_S`], is ended first.
+fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
+    let lines = log::read(at.common);
+    let clock = l7r_shared::iso::parse(at.now).unwrap_or(0.0);
+    let reaped: Vec<&Value> = lines.iter().filter(|l| is(l, reap::REAP)).collect();
+    let bound = (at.env)("LANE_RESTART_REVIEW_S")
+        .and_then(|v| v.trim().parse::<f64>().ok())
+        .unwrap_or(REVIEW_S);
+    let mut made = Vec::new();
+    for a in open(&lines) {
+        let out = text(a, "agent_log");
+        if super::lives(proc, a) {
+            let (done, grace) = match reap::ran_out(a) {
+                Some(t) => ((t, reap::RAN_OUT), QUIET_S),
+                None => (
+                    (super::started_at(a), "its review ran past its bound"),
+                    bound,
+                ),
+            };
+            let sweep = reap::Sweep {
+                common: at.common,
+                now: at.now,
+                clock,
+                proc,
+                grace,
+                reaped: &reaped,
+            };
+            let pid = a["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
+            made.extend(pid.and_then(|p| sweep.end(p, done, &out, ("agent_log", &out))));
+            continue;
+        }
+        let reply = std::fs::read_to_string(&out).unwrap_or_default();
+        let (verdict, why) = verdict_of(&reply).unwrap_or_else(|| {
+            let none = "the restart reviewer ended with no verdict in its form";
+            (NONE, none.to_owned())
+        });
+        // the asked move's own fields, never its `utc`, which would stand for this line's (the writer takes a field over its own)
+        let mut mv = json!({"move": VERDICT, "verdict": verdict, "why": why});
+        for k in ["task", "run", "of", "n", "tree", "bundle", "agent_log"] {
+            mv[k] = a[k].clone();
+        }
+        if verdict == CONTINUE {
+            let written = log::append(at.common, at.now, moves::MOVE, &mv);
+            made.extend(written.ok().map(|()| mv));
+            continue;
+        }
+        let line = format!(
+            "lane: {} stopped {} times and its restart review gave {verdict} - {}; its tree {} stays held (the bundle {}; {}); {}",
+            text(a, "task"),
+            a["n"],
+            carried(&why),
+            text(a, "tree"),
+            text(a, "bundle"),
+            outputs(&out),
+            hand(&mv)
+        );
+        let owed = json!({"why": WHY, "task": a["task"], "line": line});
+        made.extend(said(at.common, at.now, &owed, &mv));
+    }
+    made
+}
+
+// The CONTINUE verdicts and the overrides of `lines` not carried out: no line after one says what it came to, nor resumes the
+// builder it speaks of.
+fn owed_briefs(lines: &[Value]) -> Vec<&Value> {
+    let grant = |l: &Value| is(l, OVERRIDE) || (is(l, VERDICT) && l["verdict"] == CONTINUE);
+    let carried_out = |x: &Value, of: &Value| {
+        (is(x, BRIEFED) && x["of"] == *of) || (is(x, DISPATCHED) && x["resumes"] == *of)
+    };
+    lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| grant(l))
+        .filter(|(i, l)| !lines[i + 1..].iter().any(|x| carried_out(x, &l["of"])))
+        .map(|(_, l)| l)
+        .collect()
+}
+
+// Each CONTINUE and override owed ([`owed_briefs`]) carried out: its task briefed again in its held tree on the review's words, or
+// the session woken with why not; one [`BRIEFED`] move each.
+fn grants(at: At<'_>) -> Vec<Value> {
+    let lines = log::read(at.common);
+    let Some(program) = crate::dispatch::program(at.env, cfg!(test)) else {
+        return Vec::new();
+    };
+    let mut made = Vec::new();
+    for g in owed_briefs(&lines) {
+        let name = text(g, "task");
+        let by = if is(g, OVERRIDE) {
+            "the session's override"
+        } else {
+            "the restart review's CONTINUE"
+        };
+        let got = granted(at, &program, &lines, g);
+        let mut mv = json!({"move": BRIEFED, "task": name, "of": g["of"], "by": g["move"], "started": got.is_ok()});
+        let mut owed = json!({"why": WHY, "task": name});
+        match got {
+            Ok(n) => {
+                let line = format!("lane: {name} briefed again in its tree on {by} (resume {n})");
+                owed["line"] = json!(line);
+                owed[l7r_shared::lane_wake::INFO] = json!(true);
+            }
+            Err(why) => {
+                let again = hand(g);
+                let line = format!("lane: {name} not briefed again on {by} - {why}; {again}");
+                owed["line"] = json!(line);
+                mv["why"] = json!(why);
+            }
+        }
+        made.extend(said(at.common, at.now, &owed, &mv));
+    }
+    made
+}
+
+// The brief again of the builder the grant `g` speaks of: the resume's number.
+//
+// # Errors
+//
+// Why none was made: the run list gone or (a CONTINUE) set again since, its tree no longer its task's or briefed by hand since the
+// builder's end, or the brief's own refusal.
+fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usize, String> {
+    let d = lines
+        .iter()
+        .find(|l| is(l, DISPATCHED) && l["agent_log"] == g["of"])
+        .ok_or("the lane's log holds no dispatch of it")?;
+    let run = l7r_shared::pool_hold::run::read(at.common).ok_or("no run list stands")?;
+    let over = is(g, OVERRIDE);
+    if !over && d["run"] != run.utc.as_str() {
+        return Err("the run list was set again while it was reviewed".to_owned());
+    }
+    let tree = text(d, FIELD);
+    if !resume::holds(at.common, d) {
+        return Err(format!("its tree {tree} is no longer its task's"));
+    }
+    let end = |l: &&Value| is(l, ENDED) && l["agent_log"] == d["agent_log"];
+    let since = lines.iter().find(end).map_or(0.0, super::started_at);
+    let by_hand = log::pool(at.common).iter().any(|l| {
+        l["event"] == "brief" && l["tree"] == tree.as_str() && super::started_at(l) > since
+    });
+    if by_hand {
+        return Err(format!(
+            "its tree {tree} was briefed by hand since its builder ended"
+        ));
+    }
+    let n = attempts(lines, d).len();
+    let on = if over {
+        format!(
+            "on the session's override of the restart review's {}: {}",
+            text(g, "verdict"),
+            text(g, "reason")
+        )
+    } else {
+        "on the restart review's CONTINUE".to_owned()
+    };
+    let why = text(g, "why");
+    let on = format!("past the runner's own {RESUMES}, {on}. THE REVIEW: {why}");
+    resume::brief(at, program, d, (&run.utc, n), &on).map(|_| n)
+}

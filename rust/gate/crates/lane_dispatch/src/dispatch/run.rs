@@ -37,8 +37,8 @@
 //
 // BRIEFED AGAIN IN ITS HELD TREE (477 T522, [`resume`]): a run builder that ends owing the session, its task still holding its
 // tree - stopped with the work uncommitted at a BLOCKED review or its context cap - is briefed again there on a RESUME line, its
-// end then waking no one, up to [`RESUMES`] times; the walk never offers a held tree's task, so 486 T09 and T16 waited on the
-// session's hand brief (2026-12-14).
+// end then waking no one, up to [`RESUMES`] times; past them a fresh reviewer decides each restart ([`restart`], 489 T98). The
+// walk never offers a held tree's task, so 486 T09 and T16 waited on the session's hand brief (2026-12-14).
 //
 // LABELS: the knob's default `session` is the rule before it (a runner-started run-list builder is a new kind of dispatch no
 // live run has measured); [`RETRY_S`] is a GUESS knob, and the heads that release a back-off at once are a decision (unmeasured):
@@ -76,8 +76,8 @@ pub const BRANCHES: [&str; 2] = ["develop", "origin/main"];
 pub const RETRY_S: f64 = 60.0;
 
 // GUESS knob (477 T522, [`resume`]): how many times the runner briefs a run-list task again in the tree it still holds after
-// its builder stopped there with the work uncommitted; past it the builder's end wakes the session as ever. Two: 486 T09 and
-// 486 T16 each needed one fresh builder (2026-12-14), and a task stopping a third time is the session's to read.
+// its builder stopped there with the work uncommitted, unreviewed; past it each restart is a reviewer's to decide ([`restart`],
+// 489 T98). Two: 486 T09 and 486 T16 each needed one fresh builder (2026-12-14).
 // PROCESS: GUESS
 pub const RESUMES: usize = 2;
 
@@ -363,11 +363,12 @@ fn open(lines: &[Value]) -> Vec<&Value> {
         .collect()
 }
 
-// Whether a run-list builder the runner started still lives (`proc`, the `/proc` read): the runner's idle clock holds while one
+// Whether a run-list builder the runner started, or a reviewer of a restart (489 T98), still lives (`proc`, the `/proc` read): the runner's idle clock holds while one
 // does, so its end is read (`runner::work`).
 #[must_use]
 pub fn in_flight(common: &Path, proc: &Path) -> bool {
-    open(&log::read(common)).iter().any(|d| lives(proc, d))
+    let lines = log::read(common);
+    open(&lines).iter().any(|d| lives(proc, d)) || restart::in_flight(&lines, proc)
 }
 
 // Whether the builder of dispatch line `d` lives.
@@ -790,6 +791,8 @@ pub fn sweep(
         return Vec::new();
     }
     let mut made = outlived(common, now, proc, super::reap::grace(env));
+    // 489 T98: the restart reviews asked before this sweep read first, then the ends that ask new ones
+    made.extend(restart::sweep(restart::At { common, env, now }, proc));
     made.extend(ended(common, env, now, proc));
     made.extend(landed(common, now));
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
@@ -875,6 +878,8 @@ pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) 
 pub mod launch;
 // 489 T60: one repair dispatched by one path, its turn
 pub mod one_path;
+// 489 T98: the restarts past the runner's own, each a fresh reviewer's to decide
+pub mod restart;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
 pub mod resume;
 

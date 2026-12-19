@@ -100,8 +100,14 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   twelve polls, well inside a builder's minutes, so a memory refusal is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
   going on to the next listed task; only its first refusal under that list wakes the session. A run builder that stopped short
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then
-  waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more); a third stop wakes the
-  session.
+  waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more). From the third stop on a
+  fresh read-only agent, `restart-review`, decides each further restart from every attempt's report and handoff, the task line and
+  the tree's change, with no fixed maximum: a count cannot tell a task nearly done from one going nowhere. It looks for evidence of
+  progress, not for reasons to stop. On CONTINUE the runner briefs the task again with the review's notes; on SPLIT or STOP, or
+  where the review fails, gives no verdict in its form or runs past `LANE_RESTART_REVIEW_S` (1,800 s, a GUESS: several times what
+  reading a few reports and a diff should take), the tree stays held and the session is woken with the reasons. `make
+  restart-override` restarts it all the same, the session's reason recorded, and `make restart-reviews` counts the verdicts and the
+  overrides. A refused hand-in is never reviewed: what refused it is the session's to answer.
 - **`wake_elsewhere`: a pick reaches a stopped session by the watchdog, never by a held turn.** The watchdog asks the same walk
   of a session already stopped and idle, and wakes it naming the pick and its brief, so the pick is put to the session once it
   is idle rather than at every turn's end; a pick `decision_clears` sets aside, or any under `pause_silences`, wakes no one.

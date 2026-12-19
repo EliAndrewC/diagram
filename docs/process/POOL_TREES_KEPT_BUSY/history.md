@@ -152,6 +152,16 @@
 - **Taken**: each in `runner_dispatches`, the list's end said twice in `run_list`.
 - **Reopens**: a listed task unbriefed with a tree free past the back-off, or a builder launched or woken twice.
 
+## A third stop of a run-list task: a count, the session, or a reviewer (2026-12-18, 489 T98)
+
+- **Weighed**: the runner's restarts of one task ended by the count of two, against a reviewer deciding each from the third on.
+- **Rejected**: the count: 494 T35 was stopped by it on 2026-12-18 with its work built and a short list left.
+- **Weighed**: the session deciding each further restart, or an arbiter between it and the reviewer.
+- **Rejected**: the session each time: a wake and a read of every attempt for a restart the evidence settles; it keeps the override.
+- **Rejected**: an arbiter: the session's override, its reason recorded, already settles a disagreement.
+- **Taken**: the `restart-review` agent, no fixed maximum, in `runner_dispatches`; a failed review wakes, never restarts.
+- **Reopens**: `make restart-reviews` showing overrides common, or a task restarted again and again on CONTINUE with nothing landed.
+
 ## An owed lane repair off the run list: confined, or the lane's own (2026-12-13, 477 T493)
 
 - **Weighed**: the list confining picks to its tasks and their repairs, against an owed repair offered first whatever it.

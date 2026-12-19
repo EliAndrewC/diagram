@@ -9,9 +9,9 @@
 //
 // NOT AGAIN where: its report says a hand-in was REFUSED (a refusal the builder could not answer - an owed claims round - is the
 // session's, `common.md`); its tree is no longer its task's (handed in, or taken since); the run list it was dispatched under no
-// longer stands; its dispatch line keeps no brief command (one from before 477 T522); or the task was dispatched
-// [`super::RESUMES`] + 1 times under the list already - its end then wakes as ever, saying so. A re-brief that does not start
-// puts the report back and says why in the end's waking line; the session briefs it by hand, as before.
+// longer stands; or its dispatch line keeps no brief command (one from before 477 T522). Past [`super::RESUMES`] such briefs a
+// reviewer decides each further one (489 T98, `super::restart`), the end waking no one while it reads. A re-brief that does not
+// start puts the report back and says why in the end's waking line; the session briefs it by hand, as before.
 //
 // LABELS: the bound is a GUESS knob ([`super::RESUMES`]); the handoffs named are a DECISION (unmeasured): every `.md` of
 // `l7r-handoffs/` named for one of the task's ids (`T16-<agent id>.md`, the context cap's exit; `477-T16-build.md`, a build
@@ -22,17 +22,18 @@ use std::path::{Path, PathBuf};
 use l7r_gate_task::builder_brief::run_held;
 use serde_json::Value;
 
-use super::{dispatched, one_path, started, DISPATCHED, RESUMES};
+use super::{dispatched, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
-use crate::moves;
 
 // What the runner did with an ended run-list builder's task.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Again {
     // Not its to brief again: its end said as ever.
     No,
-    // Briefed [`RESUMES`] times already: its end wakes, saying so.
-    Spent,
+    // Briefed [`RESUMES`] times already: after how many builders its restart is reviewed, and the reviewer's output (489 T98).
+    Reviewing(usize, String),
+    // Briefed [`RESUMES`] times already and no reviewer started: why, and the override's command.
+    Unreviewed(String),
     // Its brief again did not start a builder, and why.
     Unstarted(String),
     // Started: the resume's number and the path its report was moved to.
@@ -45,9 +46,13 @@ impl Again {
     pub fn said(&self) -> (bool, String) {
         match self {
             Self::No => (false, String::new()),
-            Self::Spent => (
+            Self::Reviewing(n, out) => (
+                true,
+                format!("; stopped {n} times, its restart is reviewed (489 T98; the reviewer's output: {out})"),
+            ),
+            Self::Unreviewed(why) => (
                 false,
-                format!("; briefed again {RESUMES} times already, it is the session's (477 T522)"),
+                format!("; briefed again {RESUMES} times already, it is the session's - {why}"),
             ),
             Self::Unstarted(why) => (
                 false,
@@ -71,8 +76,7 @@ pub fn again(
     (lines, d): (&[Value], &Value),
     text: Option<&str>,
 ) -> Again {
-    let name = d["task"].as_str().unwrap_or_default();
-    let (Some(cmd), Some(run), Some(program)) = (
+    let (Some(_), Some(run), Some(program)) = (
         d["cmd"].as_str(),
         l7r_shared::pool_hold::run::read(common),
         crate::dispatch::program(env, crate::gate::exe().is_none()),
@@ -87,39 +91,58 @@ pub fn again(
     if d["run"] != run.utc.as_str() || refused || !holds(common, d) {
         return Again::No;
     }
-    let n = lines
-        .iter()
-        .filter(|l| l["event"] == moves::MOVE && l["move"] == DISPATCHED)
-        .filter(|l| l["task"] == name && l["run"] == run.utc.as_str())
-        .count();
+    let at = restart::At { common, env, now };
+    let n = restart::attempts(lines, d).len();
     if n > RESUMES {
-        return Again::Spent;
+        return restart::review(at, &program, (lines, d));
     }
+    let on = format!("of {RESUMES}, 477 T522");
+    match brief(at, &program, d, (&run.utc, n), &on) {
+        Ok(kept) => Again::Started(n, kept),
+        Err(why) => Again::Unstarted(why),
+    }
+}
+
+// The ended dispatch `d` briefed again in its held tree as `program`, its task's `n`th resume, under the run list set at `run`: its
+// report moved aside, `on` closing its RESUME line; where the report was moved to.
+//
+// # Errors
+//
+// Why no builder started, the report put back.
+pub(super) fn brief(
+    restart::At { common, env, now }: restart::At<'_>,
+    program: &str,
+    d: &Value,
+    (run, n): (&str, usize),
+    on: &str,
+) -> Result<String, String> {
+    let name = d["task"].as_str().unwrap_or_default();
+    let cmd = d["cmd"].as_str().unwrap_or_default();
     let report = d["report"].as_str().unwrap_or_default();
     let kept = aside(report, n);
     let handoffs = handoffs(common, name, d["utc"].as_str().unwrap_or_default());
-    let line = resume_line(d, kept.as_deref(), &handoffs, n);
+    let line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     // 489 T60: a repair's turn held too, its re-brief one path's
     let _turn = super::repair_of(name).map(|r| one_path::turn(common, r, one_path::WAIT_S));
     // 477 T611: the task's briefing lock held to its dispatch line, as `super::next` holds it
     let _briefing = run_held::briefing(common, name, std::process::id());
-    match started(common, env, &program, (name, cmd), &line) {
+    match started(common, env, program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();
-            let _ = dispatched(common, now, mv, &run.utc);
-            Again::Started(n, kept.unwrap_or_default())
+            let _ = dispatched(common, now, mv, run);
+            Ok(kept.unwrap_or_default())
         }
         Err(why) => {
             if let Some(k) = &kept {
                 let _ = std::fs::rename(k, report);
             }
-            Again::Unstarted(why.why)
+            Err(why.why)
         }
     }
 }
 
 // Whether the pool's tree `d` names is still held by its task (its feature, every id of its name).
-fn holds(common: &Path, d: &Value) -> bool {
+pub(super) fn holds(common: &Path, d: &Value) -> bool {
     let mut words = d["task"].as_str().unwrap_or_default().split_whitespace();
     let (feature, ids) = (
         words.next().unwrap_or_default(),
@@ -133,19 +156,23 @@ fn holds(common: &Path, d: &Value) -> bool {
     })
 }
 
-// The report `report` moved aside as its `n`th end (`477-T16.md` -> `477-T16-ended-1.md`), its new path; none where it is not a
-// file or cannot be moved.
+// Where the report `report` is moved as its `n`th end: `477-T16.md` -> `477-T16-ended-1.md`.
+pub(super) fn aside_of(report: &Path, n: usize) -> PathBuf {
+    let stem = report.file_stem().unwrap_or_default().to_string_lossy();
+    report.with_file_name(format!("{stem}-ended-{n}.md"))
+}
+
+// The report `report` moved aside ([`aside_of`]), its new path; none where it is not a file or cannot be moved.
 fn aside(report: &str, n: usize) -> Option<String> {
     let from = Path::new(report);
-    let stem = from.file_stem()?.to_string_lossy();
-    let to = from.with_file_name(format!("{stem}-ended-{n}.md"));
+    let to = aside_of(from, n);
     std::fs::rename(from, &to).ok()?;
     Some(to.to_string_lossy().into_owned())
 }
 
 // The handoffs of the task named `name` under `common` written since `since` (its dispatch): each `.md` of `l7r-handoffs/` named
 // `<id>-...` or `<feature>-<id>-...` for one of its ids, sorted.
-fn handoffs(common: &Path, name: &str, since: &str) -> Vec<PathBuf> {
+pub(super) fn handoffs(common: &Path, name: &str, since: &str) -> Vec<PathBuf> {
     let mut words = name.split_whitespace();
     let (feature, ids) = (
         words.next().unwrap_or_default(),
@@ -170,8 +197,14 @@ fn handoffs(common: &Path, name: &str, since: &str) -> Vec<PathBuf> {
     found
 }
 
-// The RESUME line a builder briefed again reads after its task: the builder before it, its report `kept` and its `handoffs`.
-fn resume_line(d: &Value, kept: Option<&str>, handoffs: &[PathBuf], n: usize) -> String {
+// The RESUME line a builder briefed again reads after its task: the builder before it, its report `kept`, its `handoffs`, and the
+// resume's number `n` with what it was made on (`on`: the runner's own count, or a review's words, 489 T98).
+fn resume_line(
+    d: &Value,
+    kept: Option<&str>,
+    handoffs: &[PathBuf],
+    (n, on): (usize, &str),
+) -> String {
     let mut read: Vec<String> = kept
         .map(|k| format!("its report {k}"))
         .into_iter()
@@ -188,7 +221,7 @@ fn resume_line(d: &Value, kept: Option<&str>, handoffs: &[PathBuf], n: usize) ->
         format!("read {} first", read.join(" and "))
     };
     format!(
-        "RESUME: this task's run-list builder before you (its output {}) ended with its work uncommitted in this tree, which the task still holds - {first}; keep the tree's changes and carry on from where it stopped, never starting over (resume {n} of {RESUMES}, 477 T522).\n",
+        "RESUME: this task's run-list builder before you (its output {}) ended with its work uncommitted in this tree, which the task still holds - {first}; keep the tree's changes and carry on from where it stopped, never starting over (resume {n} {on}).\n",
         d["agent_log"].as_str().unwrap_or_default()
     )
 }

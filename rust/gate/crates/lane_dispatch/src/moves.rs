@@ -25,6 +25,9 @@
 //   `origin/main`, said once each. Made by the runner's own thread every poll since 477 T453 (`crate::dispatch::run::beside`),
 //   not after each step here: a step's gate held the run list for 17 minutes on 2026-12-13.
 //
+// - `restart-review`, `restart-verdict`, `restart-override` and `restart-brief` (489 T98, `crate::dispatch::run::restart`): a task
+//   stopped past the runner's own restarts read by a fresh reviewer, its verdict, the session's word over it, and the restart made.
+//
 // NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
 // builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
 

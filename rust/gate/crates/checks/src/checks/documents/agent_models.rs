@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 // agent, model, effort.
-const TIERS: [(&str, &str, &str); 42] = [
+const TIERS: [(&str, &str, &str); 43] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -45,8 +45,9 @@ const TIERS: [(&str, &str, &str); 42] = [
     ("modal-depiction", "opus", "medium"), // feature 319 D13; Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
     ("escalation-check", "opus", "medium"),
     ("round-arbiter", "opus", "high"), // feature 375 FR-011: judges a process in the GM's place at a round cap; binding
+    ("restart-review", "opus", "high"), // 489 T98: judges whether a stopped task's builders make progress, in the session's place; round-arbiter's tier (a GUESS)
     ("spec-fidelity-verify", "opus", "high"), // medium tried and missed: research R5
-    ("spec-fidelity", "opus", "high"), // Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
+    ("spec-fidelity", "opus", "high"),  // Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)
     ("source-applicability", "opus", "high"),
     ("size-audit", "opus", "high"),
     ("building-review", "opus", "high"), // Sonnet 5.5 tried 2026-10-17 and missed (383 research R10)

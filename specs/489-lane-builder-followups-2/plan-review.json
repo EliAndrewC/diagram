@@ -630,6 +630,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T98 (the GM's yes, 2026-12-18, request.md \"the runner's limit of two restarts\": a reviewer, not a count, ends a task's restarts)": {
+   "sha256": "12aeca61399ea8fb95de5ad476876d8b8a3ffeca2031b1b63968a764b8b93b29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "f9df8bfa38fab259d6cd3954426d50cd8b63df5ca401fdc6bcf7d3fe29360271",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4601,6 +4613,204 @@
      "why": "The line asks for red-first on that sequence; the tests only enforce the requested behavior."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T98 (the GM's yes, 2026-12-18, request.md \"the runner's limit of two restarts\": a reviewer, not a count, ends a task's restarts)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The first two re-briefs stay automatic; every stop past them starts a fresh read-only reviewer whose verdict the next sweep acts on",
+     "class": "within",
+     "why": "The proposal the GM accepted: two restarts stay automatic, from the third on a fresh read-only reviewer decides each time."
+    },
+    {
+     "id": "D1",
+     "summary": "The bundle: task line, each attempt's times, ending, report or final message, handoffs, earlier verdicts and overrides, the tree's change and diff",
+     "class": "within",
+     "why": "The approved words are 'from every attempt's handoff and the tree'; the final message covers an attempt that left no report."
+    },
+    {
+     "id": "D2",
+     "summary": "Asked the three named questions, for evidence of progress; many attempts or an outage are no reason to stop",
+     "class": "within",
+     "why": "The three questions are the approved ones, and 'evidence of progress, not reasons to stop' is the approved stance."
+    },
+    {
+     "id": "D3a",
+     "summary": "CONTINUE re-briefs with the reviewer's words; SPLIT and STOP hold the tree and wake the session; every later stop is reviewed, no maximum, no arbiter",
+     "class": "within",
+     "why": "Matches the approved proposal clause by clause."
+    },
+    {
+     "id": "D3b",
+     "summary": "A review that does not start, gives no single reasoned verdict or runs past 1,800 s (a GUESS knob) is NONE: the session is woken, nothing restarts",
+     "class": "within",
+     "why": "The request makes a restart past the second depend on a reviewer's yes; with none given the decision goes to the session, which the GM named as the one to alert. No work is dropped."
+    },
+    {
+     "id": "D4a",
+     "summary": "The override is one session command with a recorded reason, carried out by the runner's next sweep; a count of verdicts and overrides",
+     "class": "within",
+     "why": "'the session, which may override with a recorded reason'; the count only reads that record."
+    },
+    {
+     "id": "D4b",
+     "summary": "The override is refused to a runner-started session, while a review runs, once the task was restarted, or once its tree was given up",
+     "class": "within",
+     "why": "The GM gave the override to the orchestrating session, not to a builder; in the other three cases there is no standing verdict or no held work to override."
+    },
+    {
+     "id": "D5a",
+     "summary": "Attempts are counted across run lists",
+     "class": "within",
+     "why": "Keeps 'from the third on' true of the task; a fresh count per list would hand out unreviewed restarts past the second."
+    },
+    {
+     "id": "D5b",
+     "summary": "A CONTINUE whose run list was set again while the review ran is not carried out and wakes the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally CONTINUE means restarted. But the request replaced the count, and by the plan the moved-list condition already governs every end, the two automatic restarts included. The run list is the session's instruction on what runs; the reviewer judged progress, not whether a newer list still wants the task. The session is woken, so the work is neither dropped nor stopped silently."
+    },
+    {
+     "id": "D5c",
+     "summary": "A CONTINUE whose tree was briefed by hand meanwhile is not carried out and wakes the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task has already been restarted by the session; carrying the verdict out too would put a second builder in one tree, which the one-live-builder rule makes impossible."
+    },
+    {
+     "id": "D6",
+     "summary": "Each step is a line of the lane's log, read afresh each sweep; a live reviewer holds the runner's idle clock",
+     "class": "within",
+     "why": "Means of recording and carrying out the approved steps; restricts nothing asked for."
+    },
+    {
+     "id": "D7",
+     "summary": "A refused hand-in, a tree no longer the task's and a list moved on stay the session's and are never reviewed",
+     "class": "within",
+     "why": "The GM's question and the approved proposal concern the count of two. These ends were never stopped by the count, and they already alert the session."
+    },
+    {
+     "id": "D8",
+     "summary": "Reviewer tier Opus at high, a labeled GUESS; the process decision, its card and history updated",
+     "class": "within",
+     "why": "The request names no tier; updating the process decision is the GM's rule of 2026-12-16."
+    },
+    {
+     "id": "Red-first",
+     "summary": "Four tests red on the old code; the remaining cases and the flow case not run red, and no live reviewer run, both stated",
+     "class": "within",
+     "why": "The changed behavior itself was shown red first and the plan states the rest openly; the GM's words set no test order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T98 (the GM's yes, 2026-12-18, request.md \"the runner's limit of two restarts\": a reviewer, not a count, ends a task's restarts)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The first two re-briefs stay automatic; every stop past them goes to a fresh read-only restart-review agent, whose verdict the next sweep acts on. The code sits in the lane_dispatch crate.",
+     "class": "within",
+     "why": "The approved proposal: two restarts stay automatic, from the third on a fresh read-only reviewer decides each time. The crate path is where the code lives and changes nothing asked."
+    },
+    {
+     "id": "D1",
+     "summary": "The reviewer reads the task line, every attempt's times, ending, report or final message, the handoffs, earlier verdicts and overrides, and the tree's change.",
+     "class": "within",
+     "why": "The proposal says from every attempt's handoff and the tree; the final message stands in only where no report exists, so nothing is withheld."
+    },
+    {
+     "id": "D2",
+     "summary": "It is asked whether the remaining work is shrinking, the same failure comes back, the task is too big for one builder; told to look for progress, and that attempts in themselves or an outage are no reason to stop.",
+     "class": "within",
+     "why": "The proposal's three questions and its 'evidence of progress, not for reasons to stop'."
+    },
+    {
+     "id": "D3a",
+     "summary": "CONTINUE re-briefs in the held tree with the reviewer's words on the RESUME line; SPLIT and STOP hold the tree and wake the session with the reasons and the override's command.",
+     "class": "within",
+     "why": "The proposal's three answers and where each goes."
+    },
+    {
+     "id": "D3b",
+     "summary": "A review that does not start, gives no or two verdicts, gives no reasons, or runs past LANE_RESTART_REVIEW_S (1,800 s, a GUESS knob) is NONE: no restart, the session is woken.",
+     "class": "within",
+     "why": "The approval makes a restart past the second follow from a reviewer's yes. With no answer there is none, and the session is alerted, where the GM puts the decision when the review does not say continue."
+    },
+    {
+     "id": "D3c",
+     "summary": "Every later stop is reviewed again; no fixed maximum and no arbiter.",
+     "class": "within",
+     "why": "The proposal's words: decides each time, no separate arbiter, no fixed maximum."
+    },
+    {
+     "id": "D4a",
+     "summary": "The override is one session command with a recorded REASON, carried out by the runner's next sweep.",
+     "class": "within",
+     "why": "The session 'may override with a recorded reason'; the command is the means."
+    },
+    {
+     "id": "D4b",
+     "summary": "The override is refused to a session the runner started, while a review still runs, and where the task was restarted since or its tree given up.",
+     "class": "within",
+     "why": "The GM gives the override to the orchestrating session, not to a builder; in the other cases there is no standing verdict or no held tree to override."
+    },
+    {
+     "id": "D4c",
+     "summary": "make restart-reviews counts the verdicts and overrides.",
+     "class": "within",
+     "why": "Reads back the recorded reasons the proposal requires; it refuses and changes nothing."
+    },
+    {
+     "id": "D5a",
+     "summary": "Attempts are counted across run lists.",
+     "class": "within",
+     "why": "Two restarts stay automatic for the task; a list set again would otherwise hand out two more unreviewed ones, past what was approved."
+    },
+    {
+     "id": "D5b",
+     "summary": "A CONTINUE whose run list was set again while the review ran is not carried out and wakes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from CONTINUE meaning restarted. But the session itself replaced the list the review was asked under, so a restart would act on an order no longer standing. The purpose, that a count does not end a task, holds: the session is woken and can restart with one command."
+    },
+    {
+     "id": "D5c",
+     "summary": "A CONTINUE whose tree was briefed by hand meanwhile is not carried out and wakes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carrying it out would put a second builder in a tree already briefed. The task has already been restarted, which is what CONTINUE was for, so nothing asked is lost."
+    },
+    {
+     "id": "D6",
+     "summary": "Each step is a move line of the lane's log, read afresh each sweep; a live reviewer holds the runner's idle clock.",
+     "class": "within",
+     "why": "The mechanism of recording and surviving a killed runner; it changes no outcome asked for."
+    },
+    {
+     "id": "D7",
+     "summary": "A refused hand-in, a tree no longer the task's and a list moved on are decided before the count, so are never reviewed.",
+     "class": "within",
+     "why": "The request is about the count that ends the runner's own restarts. These ends were never among those restarts, and the plan leaves them as they are."
+    },
+    {
+     "id": "D8",
+     "summary": "The agent runs on Opus at high, a labeled GUESS; the process decision's why, card and history are updated.",
+     "class": "within",
+     "why": "The GM named no tier; documenting the procedure change follows his words of 2026-12-16 that a procedure change updates its process decision."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5565,6 +5775,106 @@
      "summary": "Red-first on case 1's sequence at the land unit level and through the real make file-staged door, then a promotion",
      "class": "within",
      "why": "The line asks for red-first on that sequence; the tests only enforce the requested behavior."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T98": {
+   "section_sha256": "3f53f85bfab652296c47c6e5cf0552ac82475ddda351fc687ff5925d1d7ba352",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The first two re-briefs stay automatic; every stop past them goes to a fresh read-only restart-review agent, whose verdict the next sweep acts on. The code sits in the lane_dispatch crate.",
+     "class": "within",
+     "why": "The approved proposal: two restarts stay automatic, from the third on a fresh read-only reviewer decides each time. The crate path is where the code lives and changes nothing asked."
+    },
+    {
+     "id": "D1",
+     "summary": "The reviewer reads the task line, every attempt's times, ending, report or final message, the handoffs, earlier verdicts and overrides, and the tree's change.",
+     "class": "within",
+     "why": "The proposal says from every attempt's handoff and the tree; the final message stands in only where no report exists, so nothing is withheld."
+    },
+    {
+     "id": "D2",
+     "summary": "It is asked whether the remaining work is shrinking, the same failure comes back, the task is too big for one builder; told to look for progress, and that attempts in themselves or an outage are no reason to stop.",
+     "class": "within",
+     "why": "The proposal's three questions and its 'evidence of progress, not for reasons to stop'."
+    },
+    {
+     "id": "D3a",
+     "summary": "CONTINUE re-briefs in the held tree with the reviewer's words on the RESUME line; SPLIT and STOP hold the tree and wake the session with the reasons and the override's command.",
+     "class": "within",
+     "why": "The proposal's three answers and where each goes."
+    },
+    {
+     "id": "D3b",
+     "summary": "A review that does not start, gives no or two verdicts, gives no reasons, or runs past LANE_RESTART_REVIEW_S (1,800 s, a GUESS knob) is NONE: no restart, the session is woken.",
+     "class": "within",
+     "why": "The approval makes a restart past the second follow from a reviewer's yes. With no answer there is none, and the session is alerted, where the GM puts the decision when the review does not say continue."
+    },
+    {
+     "id": "D3c",
+     "summary": "Every later stop is reviewed again; no fixed maximum and no arbiter.",
+     "class": "within",
+     "why": "The proposal's words: decides each time, no separate arbiter, no fixed maximum."
+    },
+    {
+     "id": "D4a",
+     "summary": "The override is one session command with a recorded REASON, carried out by the runner's next sweep.",
+     "class": "within",
+     "why": "The session 'may override with a recorded reason'; the command is the means."
+    },
+    {
+     "id": "D4b",
+     "summary": "The override is refused to a session the runner started, while a review still runs, and where the task was restarted since or its tree given up.",
+     "class": "within",
+     "why": "The GM gives the override to the orchestrating session, not to a builder; in the other cases there is no standing verdict or no held tree to override."
+    },
+    {
+     "id": "D4c",
+     "summary": "make restart-reviews counts the verdicts and overrides.",
+     "class": "within",
+     "why": "Reads back the recorded reasons the proposal requires; it refuses and changes nothing."
+    },
+    {
+     "id": "D5a",
+     "summary": "Attempts are counted across run lists.",
+     "class": "within",
+     "why": "Two restarts stay automatic for the task; a list set again would otherwise hand out two more unreviewed ones, past what was approved."
+    },
+    {
+     "id": "D5b",
+     "summary": "A CONTINUE whose run list was set again while the review ran is not carried out and wakes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from CONTINUE meaning restarted. But the session itself replaced the list the review was asked under, so a restart would act on an order no longer standing. The purpose, that a count does not end a task, holds: the session is woken and can restart with one command."
+    },
+    {
+     "id": "D5c",
+     "summary": "A CONTINUE whose tree was briefed by hand meanwhile is not carried out and wakes the session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Carrying it out would put a second builder in a tree already briefed. The task has already been restarted, which is what CONTINUE was for, so nothing asked is lost."
+    },
+    {
+     "id": "D6",
+     "summary": "Each step is a move line of the lane's log, read afresh each sweep; a live reviewer holds the runner's idle clock.",
+     "class": "within",
+     "why": "The mechanism of recording and surviving a killed runner; it changes no outcome asked for."
+    },
+    {
+     "id": "D7",
+     "summary": "A refused hand-in, a tree no longer the task's and a list moved on are decided before the count, so are never reviewed.",
+     "class": "within",
+     "why": "The request is about the count that ends the runner's own restarts. These ends were never among those restarts, and the plan leaves them as they are."
+    },
+    {
+     "id": "D8",
+     "summary": "The agent runs on Opus at high, a labeled GUESS; the process decision's why, card and history are updated.",
+     "class": "within",
+     "why": "The GM named no tier; documenting the procedure change follows his words of 2026-12-16 that a procedure change updates its process decision."
     }
    ],
    "verdict": "CLEAR"
