@@ -25,6 +25,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T13 [bugfix] [kind: local/tooling] a hand-in commits what a builder left in .scratch/ of its tree: 16 such files stand on staging, 14 of 491 T03 (491-t03-branch.json alone 27,075,031 bytes) and 2 of 495 T29 (found by 495 T29, 2026-12-19). Delete them, have git ignore .scratch/, and have the hand-in leave it out, saying so in one line; a test hands in a tree with a file there. Other names builders use for scratch work in a tree, if the last month of hand-ins shows any, the same way
       research: rendering
+- [ ] T14 [bugfix] [kind: local/tooling] a hand-in that builds the tools of its tree cold is stopped by the time limit of the call: 495 T29, whose work changes what its checks are built from, was stopped twice, at 170 s and after about 20 minutes, and ended at the third run, in the background with a limit of 3,600 s (2026-12-19). scripts/container/builder/common.md gives a builder no wait for it: the hand-in is run so that a cut call is followed and never started over, as 494 T95 does for the checks, and the rule says how
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
