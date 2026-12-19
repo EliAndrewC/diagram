@@ -47,6 +47,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T26 [kind: local/tooling] the crate-split measurement becomes a measure subcommand with a make target: its scripts (wrap.sh, run.sh, drive.sh, replay.py: the peak memory and the seconds of a test build of each crate, clean and after one edit, and the share of the code a commit compiles) were copied by 494 T16, T40 and T41, the last beside docs/records/measurements/2026-12-19/494-t41-after-split/results.md; one Rust subcommand of l7r-gate measure in their place, tested on a scratch workspace, giving the figures of that file again on the same commit (461 T211)
       research: rendering
+- [ ] T27 [bugfix] [kind: local/tooling] a failed backup push says why: the backup-push line of the lane log keeps the last line of what git printed (last, rust/gate/crates/land/src/land/backup.rs), which is "error: failed to push some refs to ..." whatever the cause, so five failures of 2026-12-19 (13:27, 13:52, 13:59, 15:12 and 23:28Z, each about a second long, pushes of both branches passing between and after the first four) cannot be explained from the log. The line keeps the line of git that names the cause (the "! [rejected]" or "! [remote rejected]" line, or a "remote:" or "fatal:" one), the last line only where there is none, and no credential; then, from the next failure, the cause is found and mended: NOT known today, a guess being two pushes of one branch at once. Pinned by a test on an origin that refuses
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
