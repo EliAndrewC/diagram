@@ -90,6 +90,29 @@
       "T21": [
         "tasks-done/009-T21-T21.md"
       ]
+    },
+    "plan-review.json": {
+      "T09": [
+        "plan-review/001-T09-T31.json"
+      ],
+      "T10": [
+        "plan-review/001-T09-T31.json"
+      ],
+      "T15": [
+        "plan-review/001-T09-T31.json"
+      ],
+      "T21": [
+        "plan-review/001-T09-T31.json"
+      ],
+      "T27": [
+        "plan-review/001-T09-T31.json"
+      ],
+      "T28": [
+        "plan-review/001-T09-T31.json"
+      ],
+      "T31": [
+        "plan-review/001-T09-T31.json"
+      ]
     }
   },
   "parts": {
@@ -115,6 +138,9 @@
       "tasks-done/007-T09-T09.md",
       "tasks-done/008-T10-T32.md",
       "tasks-done/009-T21-T21.md"
+    ],
+    "plan-review.json": [
+      "plan-review/001-T09-T31.json"
     ]
   },
   "bound": 20000
