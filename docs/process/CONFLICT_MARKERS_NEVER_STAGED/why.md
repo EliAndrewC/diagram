@@ -20,13 +20,16 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
     mended on disk alone is refused. Under `-a`, or with paths named, the copy on disk is what lands, and that one is read.
     `git commit -i <paths>` commits the other staged files too and is not read so: a gap, filed to be closed.
   - Git is asked on a private copy of the index, so another process holding the index lock hides no conflict.
-  - A file that is not text, or is gone, is skipped, and so is a command git cannot answer.
-  - It reads a command's `git add` and `git commit` alone. `git stage`, a git call on a later line than another, one with an
-    option other than `-C` or `-c` before its verb, one in a subshell and one a shell runs from its string all pass: gaps,
-    filed to be closed.
+  - A file that is not text, or is gone, is skipped rather than guessed at (241 spec.md, FR-002). A command git cannot answer
+    passes too, its empty answer read as no files; no source gives a reason for passing it rather than refusing it.
+  - It reads a command's `git add` and `git commit` alone. Other git commands that commit, such as `git merge --continue`,
+    `git am` and `git cherry-pick`, are not read, and no source gives a reason for stopping at the two; a marker one of them
+    commits is left to `tracked_scanned`. `git stage`, a git call on a later line than another, one with an option other than
+    `-C` or `-c` before its verb, one in a subshell and one a shell runs from its string all pass: gaps, filed to be closed.
 - **`tool_commits`: a commit made inside a program is no tool call**, so the guard never reads it. Builders' work reaches
-  history that way, so both commands ask the detector themselves. They take no escape; a file that must show a conflict
-  declares it.
+  history that way, so both commands ask the detector themselves. No other command that commits is held by this rule:
+  `make file-staged` commits and files without asking the detector, and what it files is left to `tracked_scanned`. No source
+  gives a reason for drawing the line at these two. They take no escape; a file that must show a conflict declares it.
 - **`tracked_scanned`: the guard can be escaped, and a marker can come by a commit no hook saw.** It runs at the push as
   well as in `make static` because what lands a marker is a merge, whose files may be notes and records alone, and such a
   landing runs no static checks. Each place runs the detector's self-test too, so a detector that has stopped firing fails
