@@ -52,7 +52,8 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   hand-in: the checks a conversion trips on, each in seconds.
   - Pitfall: `make quick` went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
     fix round 1 (477 T409's line).
-- Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/` and the cited file alone, filed
+- Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/`, the cited file and each other ident's `refs.json` that
+  `make process-refs` says it wrote too (495 T50) alone, filed
   onto `staging` by the close-out cycle's `make file-staged COMMITTED=1`; in a held tree the same paths staged, the task's own hand-in carrying it.
 
 ## Close-out

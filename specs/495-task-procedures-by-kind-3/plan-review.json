@@ -265,6 +265,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "round-arbiter"
+  },
+  "### T50 (a list of references written before the file it names, and a close-out that stops on it)": {
+   "sha256": "e8c05209dc87930ed68e8545def67838d187da4fa36391c7db2dad3ce48728f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Approach (checklist part A)": {
+   "sha256": "208c074cdac070397d224058a173deb41734174dd49f70cd847a602f1ea3220d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -984,6 +996,70 @@
    ],
    "tasks": [
     "T29"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T50 (a list of references written before the file it names, and a close-out that stops on it)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T50-1",
+     "summary": "The writer settles: every ident whose lists a newly written refs.json moves is written again until none moves, at make process-refs, the hand-in and the filings; builder-done gets no refusal.",
+     "class": "within",
+     "why": "The task line offers either running it or refusing at builder-done; the plan runs it at the hand-in (refresh_work), so the first branch is met and the second is not owed."
+    },
+    {
+     "id": "T50-2",
+     "summary": "The close-out takes another ident's refs.json whose only difference from the regeneration is missing named_by lines, each an ident's refs.json, that a descending commit holds; any other difference is refused as before.",
+     "class": "within",
+     "why": "This is the fault the line and ask:495-T46-close-scope describe, a list written before the refs.json that names it. Keeping other missing lines refused leaves the 485 T89 check as it stands and drops nothing the line asks for."
+    },
+    {
+     "id": "T50-3",
+     "summary": "The later commit is asked only to HOLD the missing lines, not to have been written by the tool.",
+     "class": "within",
+     "why": "The line says 'a later commit regenerated and nothing edited by hand'. The lines accepted are exactly those the regeneration at the task's commit yields, with the rest byte for byte the writer's, so a hand edit with any other content is still refused; authorship alone changes no outcome."
+    },
+    {
+     "id": "T50-4",
+     "summary": "Idents are written one at a time against the lists as they stand, so the settling ends.",
+     "class": "within",
+     "why": "How 'until none moves' is made to finish; a test covers two lists out of step."
+    },
+    {
+     "id": "T50-5",
+     "summary": "refresh_work replaces the hand-in's second write of the held idents.",
+     "class": "within",
+     "why": "Mechanism; held idents are still written and their followers now settle too."
+    },
+    {
+     "id": "T50-6",
+     "summary": "The carry's merge of a conflicted refs.json writes the named idents alone, as before.",
+     "class": "within",
+     "why": "The line asks for settled lists at the hand-in, and the plan states a hand-in settles after the carry."
+    },
+    {
+     "id": "T50-7",
+     "summary": "A filing's held ident is written from HEAD's clean checkout and gets its new line at the next filing, as today.",
+     "class": "within",
+     "why": "Keeps the standing rule that no draft enters a filing (483 T35); the line asks about conversions' hand-ins, and the short interval no longer stops a close-out under T50-2."
+    },
+    {
+     "id": "T50-8",
+     "summary": "regenerated puts its checkout back after each ident; the verdict-apply agent and procedure commit the other lists make process-refs names.",
+     "class": "within",
+     "why": "Needed for the settled lists to be judged singly and to reach the commit."
+    },
+    {
+     "id": "T50-9",
+     "summary": "Work placed before the next conversion trial, one landing, no new kind or rollout.",
+     "class": "within",
+     "why": "The line says so, and the GM's 2026-12-19 words on the trials put the fixes in between."
+    }
    ]
   }
  ]

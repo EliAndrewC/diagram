@@ -27,7 +27,9 @@
 //   gone there, its setting standing so cited in another ([`setting_cited`], 495 T21) - `check process-idents --prune`'s drop of the
 //   settings the conversion now cites (a cited setting still listed is refused);
 // - another ident's `docs/process/<OTHER>/refs.json`, where its bytes at the commit are what `make process-refs IDENT=<OTHER>`
-//   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved);
+//   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved), or
+//   (495 T50, ask:495-T46-close-scope) are that short of other idents' `refs.json` lines alone, which a later commit's copy holds
+//   ([`later`]): a list written before the file it lists stood;
 // - a month file of the review ledger, where its change is whole rows added ([`unlogged`], 490 T79): the hand-in writes them (486
 //   T09), another task's among them.
 //
@@ -515,12 +517,12 @@ pub(super) fn waived_refusals(
 // removed after. None where nothing is touched (no checkout made), or the checkout cannot be made; a run that fails admits nothing.
 // WHY a checkout: the regeneration reads the whole tree at the commit, and the plan crate builds on no `checks` (which builds on it).
 fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<Vec<String>> {
-    let touched: Vec<(String, String)> = files_of(diff)
+    let touched: Vec<(String, String, Vec<String>)> = files_of(diff)
         .into_iter()
         .filter_map(|f| {
             scope
                 .other_refs(&f.path)
-                .map(|x| (x.to_owned(), f.path.clone()))
+                .map(|x| (x.to_owned(), f.path.clone(), f.removed.clone()))
         })
         .collect();
     if touched.is_empty() {
@@ -536,20 +538,90 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
     let script = root.join("scripts/gates/l7r-gate.sh");
     let same = touched
         .into_iter()
-        .filter(|(x, path)| {
+        .filter(|(x, path, removed)| {
             let ran = Command::new(&script)
                 .args(["check", "process-idents", "--refs", x])
                 .arg(&aside)
                 .output()
                 .is_ok_and(|o| o.status.success());
-            ran && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|want| {
-                std::fs::read_to_string(aside.join(path)).is_ok_and(|got| got == want)
-            })
+            let same = ran
+                && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|stood| {
+                    std::fs::read_to_string(aside.join(path)).is_ok_and(|now| {
+                        now == stood || later(root, commit, path, removed, &stood, &now)
+                    })
+                });
+            // each ident is asked of the commit as it stands: what this one's run wrote, other idents' lists too, put back
+            let _ = git(&aside, &["checkout", "-q", "--", "."]);
+            same
         })
-        .map(|(_, path)| path)
+        .map(|(_, path, _)| path)
         .collect();
     let _ = git(root, &["worktree", "remove", "--force", &place]);
     Some(same)
+}
+
+// The text of `refs`, a `refs.json`, as its writer lays it out (`checks`' `process_idents/refs.rs`'s `text`).
+fn laid_out(refs: &serde_json::Value) -> String {
+    serde_json::to_string_pretty(refs).unwrap_or_default() + "\n"
+}
+
+// The files `refs` lists as naming its ident.
+fn named_by(refs: &serde_json::Value) -> Vec<&str> {
+    let files = refs["named_by"].as_array().into_iter().flatten();
+    files.filter_map(serde_json::Value::as_str).collect()
+}
+
+// Whether `stood`, the `refs.json` at `path` in `commit`, is `now`, what the regeneration writes there, short of `named_by` lines
+// alone, each another ident's `refs.json` and none a line `commit` took out (`removed`), and a commit made on it since holds them
+// all (495 T50). WHY: 495 T46's hand-in wrote two lists before the new `refs.json` they were to name; `make file-staged` added each
+// line ten minutes later, and the close-out, reading the task's commit, refused them until an arbiter ruled. Any other difference
+// is a hand edit's.
+fn later(
+    root: &Path,
+    commit: &str,
+    path: &str,
+    removed: &[String],
+    stood: &str,
+    now: &str,
+) -> bool {
+    let read = |t: &str| serde_json::from_str::<serde_json::Value>(t).unwrap_or_default();
+    let (was, mut whole) = (read(stood), read(now));
+    let had = named_by(&was);
+    let short: Vec<String> = named_by(&whole)
+        .into_iter()
+        .filter(|f| !had.contains(f))
+        .map(str::to_owned)
+        .collect();
+    let by_order = |f: &String| {
+        let line = format!("\"{f}\"");
+        f.starts_with("docs/process/")
+            && f.ends_with("/refs.json")
+            && !removed
+                .iter()
+                .any(|r| r.trim().trim_end_matches(',') == line)
+    };
+    if short.is_empty() || !short.iter().all(by_order) {
+        return false;
+    }
+    if let Some(files) = whole["named_by"].as_array_mut() {
+        files.retain(|f| !short.iter().any(|s| f == s.as_str()));
+    }
+    if laid_out(&whole) != stood {
+        return false;
+    }
+    let since = [
+        "rev-list",
+        "--all",
+        "--ancestry-path",
+        &format!("^{commit}"),
+        "--",
+        path,
+    ];
+    git(root, &since).unwrap_or_default().lines().any(|c| {
+        let copy = read(&git(root, &["show", &format!("{c}:{path}")]).unwrap_or_default());
+        let holds = named_by(&copy);
+        short.iter().all(|s| holds.contains(&s.as_str()))
+    })
 }
 
 #[cfg(test)]

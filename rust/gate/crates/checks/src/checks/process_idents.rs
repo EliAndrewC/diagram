@@ -100,7 +100,16 @@ pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
 // # Errors
 // A `refs.json` that could not be written.
 pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String> {
-    refs::refresh(root, changed)
+    refs::refresh(root, changed, true)
+}
+
+// [`refresh_refs`] where the tree IS the commit - a hand-in's work, applied uncommitted, every file of it taken by its one commit
+// (486 T10) - so none is held (495 T50: each list a written one moves is written too, a held one's among them); the files written.
+//
+// # Errors
+// A `refs.json` that could not be written.
+pub fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
+    Ok(refs::refresh(root, changed, false)?.written)
 }
 
 // The `refs.json` of each of `names` that is a new-layout ident written again where it differs, from one scan of the tree - for a

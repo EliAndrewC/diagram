@@ -12,7 +12,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_checks::checks::process_idents::{refresh_refs, regenerate_refs, Refreshed};
+use l7r_gate_checks::checks::process_idents::{
+    refresh_refs, refresh_work, regenerate_refs, Refreshed,
+};
 use l7r_gate_core::Reply;
 
 use super::hand_in::must;
@@ -129,18 +131,15 @@ pub(in crate::land) fn handed(
 
 // THE HAND-IN'S OWN (486 T10, plan D7): at hand-in the tree IS the commit - the work applied uncommitted on `base`, every file of it
 // taken by the hand-in's one commit - so each ident the work touches (the tree against `base`, its untracked files too) has its
-// `refs.json` written from the working tree, none held, and left uncommitted for that commit to carry; the files written. A
-// landing writes none (spec FR-008: "promotion and landing write no tracked file of their own").
+// `refs.json` written from the working tree, none held, each list a written one moves too (495 T50), and left
+// uncommitted for that commit to carry; the files written. A landing writes none (spec FR-008: "promotion and landing write no tracked file of their own").
 pub(in crate::land) fn written(tree: &Path, base: &str) -> Result<Vec<String>, String> {
     let mut changed = lines(&must(tree, &["diff", "--name-only", "--no-renames", base])?);
     changed.extend(lines(&must(
         tree,
         &["ls-files", "--others", "--exclude-standard"],
     )?));
-    let Refreshed { mut written, held } = refresh_refs(tree, &changed)?;
-    let names: Vec<&str> = held.iter().map(String::as_str).collect();
-    written.extend(regenerate_refs(tree, &names)?);
-    Ok(written)
+    refresh_work(tree, &changed)
 }
 
 #[cfg(test)]

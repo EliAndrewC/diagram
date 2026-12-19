@@ -1360,7 +1360,7 @@ process-rule: ## [project] process rule citations expanded, read in place of the
 	@test -n "$(RULES)" || { echo 'usage: make process-rule RULES="<IDENT>.<rule> <IDENT> ..."' >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --rule "$(RULES)" "$$(git rev-parse --show-toplevel)"
 
-process-refs: ## [project] a new-layout ident's generated docs/process/<IDENT>/refs.json written: each PROCESS: citation of it (file, the line), each file outside its directory naming it, and each path and feature and task id (NNN Tn) its own files name, with the file naming it; a second run writes the same bytes, and check process-idents refuses it missing or stale; an old-layout ident or one with no directory exits 2 (483 T06, T07, plan D10, docs/process/process-idents.md)   IDENT=<the ident>
+process-refs: ## [project] a new-layout ident's generated docs/process/<IDENT>/refs.json written: each PROCESS: citation of it (file, the line), each file outside its directory naming it, and each path and feature and task id (NNN Tn) its own files name, with the file naming it - and the refs.json of each other ident its references move, until none moves (495 T50); a second run writes the same bytes, and check process-idents refuses it missing or stale; an old-layout ident or one with no directory exits 2 (483 T06, T07, plan D10, docs/process/process-idents.md)   IDENT=<the ident>
 	@test -n "$(IDENT)" || { echo "usage: make process-refs IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --refs "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 

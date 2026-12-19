@@ -210,3 +210,96 @@ fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
     // the held left as they stood
     assert_eq!((refs(&root, "GONE_RULE"), refs(&root, "DRAFT_RULE")), stood);
 }
+
+// Three idents, SECOND_RULE's and THIRD_RULE's history naming NEW_RULE, their two lists current and NEW_RULE's `refs.json` not
+// written yet, as a conversion leaves it.
+fn a_new_list_naming_two(tag: &str) -> l7r_base::tempdir::TempDir {
+    let root = repo(tag);
+    for name in ["NEW_RULE", "SECOND_RULE", "THIRD_RULE", "FAR_RULE"] {
+        new_ident(&root, name);
+    }
+    std::fs::remove_file(root.join(path("NEW_RULE"))).unwrap();
+    for name in ["SECOND_RULE", "THIRD_RULE"] {
+        put(
+            &root,
+            &format!("{DIR}/{name}/history.md"),
+            "## It follows NEW_RULE\n",
+        );
+    }
+    regenerate_refs(&root, &["SECOND_RULE", "THIRD_RULE"]).unwrap();
+    commit(&root);
+    root
+}
+
+// Each of the two lists holds NEW_RULE's, and none moves when written once more.
+fn settled(root: &std::path::Path) {
+    let new = format!("\"{}\"", path("NEW_RULE"));
+    for name in ["SECOND_RULE", "THIRD_RULE"] {
+        assert!(refs(root, name).contains(&new), "{name}");
+    }
+    let all = ["FAR_RULE", "NEW_RULE", "SECOND_RULE", "THIRD_RULE"];
+    assert_eq!(regenerate_refs(root, &all), Ok(Vec::new()));
+}
+
+// RED FIRST (495 T50): a new ident's `refs.json` names two others, whose lists were written before that file stood, so each was
+// handed in one line short (495 T46, 0fba7a942a). The lists it names are written again until none moves, by one grep.
+#[test]
+fn the_lists_a_new_refs_json_names_are_written_again_until_none_moves() {
+    let root = a_new_list_naming_two("pi-refresh-settled");
+    let of_new = changed(&[&format!("{DIR}/NEW_RULE/why.md")]);
+    let mut done = None;
+    let asked = greps(|| done = Some(refresh_refs(&root, &of_new).unwrap()));
+    let want = ["NEW_RULE", "SECOND_RULE", "THIRD_RULE"].map(path).to_vec();
+    assert_eq!(done.map(|d| d.written), Some(want));
+    assert_eq!(asked, 1);
+    settled(&root);
+}
+
+// RED FIRST (495 T50): `make process-refs IDENT=` does the same, saying each other list it wrote.
+#[test]
+fn make_process_refs_writes_the_lists_its_ident_s_names_too() {
+    let root = a_new_list_naming_two("pi-refs-settled");
+    let out = super::run(&root, &["--refs", "NEW_RULE"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let also = format!(
+        "check-process-idents: wrote {} too, which its references moved - commit them with it\n",
+        ["SECOND_RULE", "THIRD_RULE"].map(path).join(", ")
+    );
+    assert!(out.stdout.ends_with(&also), "{}", out.stdout);
+    settled(&root);
+    // a second run moves nothing
+    let again = super::run(&root, &["--refs", "NEW_RULE"]);
+    assert!(again.stdout.contains("unchanged"), "{}", again.stdout);
+    assert_eq!(again.stdout.lines().count(), 1, "{}", again.stdout);
+}
+
+// Two lists out of step settle, never trading places: one naming the other, which does not name it.
+#[test]
+fn two_lists_out_of_step_with_each_other_settle() {
+    let root = repo("pi-refresh-trading");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "SECOND_RULE");
+    let body = format!("{{\"named_by\": [\"{}\"]}}\n", path("SECOND_RULE"));
+    put(&root, &path("NEW_RULE"), &body);
+    commit(&root);
+    let both = changed(&[&path("NEW_RULE"), &path("SECOND_RULE")]);
+    assert!(!refresh_refs(&root, &both).unwrap().written.is_empty());
+    assert_eq!(
+        regenerate_refs(&root, &["NEW_RULE", "SECOND_RULE"]),
+        Ok(Vec::new())
+    );
+}
+
+// A list moved by one just written is held where the tree's uncommitted change would enter it (483 T35), and returned held.
+#[test]
+fn a_list_a_written_one_moves_is_held_for_a_draft() {
+    let root = a_new_list_naming_two("pi-refresh-settled-held");
+    let draft = format!("{DIR}/SECOND_RULE/draft.md");
+    put(&root, &draft, "Built in 461 T77.\n");
+    let before = refs(&root, "SECOND_RULE");
+    put(&root, "docs/x.md", "NEW_RULE\n");
+    let done = refresh_refs(&root, &changed(&["docs/x.md"])).unwrap();
+    assert_eq!(done.written, ["NEW_RULE", "THIRD_RULE"].map(path).to_vec());
+    assert_eq!(done.held, vec!["SECOND_RULE"]);
+    assert_eq!(refs(&root, "SECOND_RULE"), before);
+}

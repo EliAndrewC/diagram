@@ -28,6 +28,7 @@ use crate::checks::decision_quiz::bundles::code;
 use crate::checks::{git_z, Outcome};
 
 mod refresh;
+use refresh::settle;
 pub use refresh::Refreshed;
 pub(super) use refresh::{refresh, regenerate};
 
@@ -172,6 +173,46 @@ impl<'a> Scan<'a> {
         }
     }
 
+    // The scan brought up to `file` as just written, `text` its text, with no second grep (495 T50): whether the file is new to it,
+    // and each ident whose lists that moves - one the file begins or stops naming, or names another rule of.
+    fn wrote(&mut self, file: &str, text: &str) -> (bool, Vec<String>) {
+        let mut moved = Vec::new();
+        for (name, files) in &mut self.named_by {
+            let named = whole(text.as_bytes(), name);
+            let was = files.contains(file);
+            if named {
+                files.insert(file.to_owned());
+            } else {
+                files.remove(file);
+            }
+            let refs = self.rules.entry(name.clone()).or_default();
+            let rules = |refs: &[Reference]| -> BTreeSet<String> {
+                let of = refs.iter().filter(|r| r.file == file);
+                of.map(|r| r.rule.clone()).collect()
+            };
+            let before = rules(refs);
+            refs.retain(|r| r.file != file);
+            for (at, line) in text.lines().enumerate() {
+                let found = super::rules::in_line(name, line);
+                refs.extend(found.into_iter().map(|rule| Reference {
+                    file: file.to_owned(),
+                    line: (at + 1).to_string(),
+                    rule,
+                }));
+            }
+            refs.sort_by(|a, b| (&a.file, &a.rule).cmp(&(&b.file, &b.rule)));
+            if was != named || before != rules(refs) {
+                moved.push(name.clone());
+            }
+        }
+        let at = self.files.binary_search_by(|f| f.as_str().cmp(file));
+        if let Err(at) = at {
+            self.files.insert(at, file.to_owned());
+            self.paths.insert(file.to_owned());
+        }
+        (at.is_err(), moved)
+    }
+
     // The code files citing `name` as the tree stands, each once: each `PROCESS:` citation's file, then each code file naming a rule
     // of it - what `refs.json`'s `citations` and `rules` hold once written again (489 T85: the stored lists are the hand-in's to
     // write, so a check reading them in a builder's tree missed the citation the work had just added).
@@ -305,7 +346,8 @@ fn new_layout(dir: &Path) -> bool {
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
 }
 
-// `make process-refs IDENT=`: `name`'s `refs.json` written in the tree at `root`, where it differs.
+// `make process-refs IDENT=`: `name`'s `refs.json` written in the tree at `root`, where it differs, and each other ident's its new
+// references move ([`settle`], 495 T50).
 pub(super) fn run(root: &Path, name: &str) -> Outcome {
     let own = place(name);
     let dir = root.join(&own);
@@ -319,8 +361,13 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
             "check-process-idents: {name} is of the old layout - {FILE} is written for a new-layout ident alone until the rollout (483 plan D10, spec FR-001)\n"
         ));
     }
-    let cited = cite::read(root);
-    let refs = assemble(root, name, &Scan::read(root, &cited, &[name]));
+    let path = format!("{own}{FILE}");
+    let mut written = match settle(root, vec![name.to_owned()], false) {
+        Ok(done) => done.written,
+        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
+    };
+    let body = std::fs::read_to_string(root.join(&path)).unwrap_or_default();
+    let refs: Value = serde_json::from_str(&body).unwrap_or_default();
     let count = |k: &str| refs.get(k).and_then(Value::as_array).map_or(0, Vec::len);
     let counts = format!(
         "{} citation(s), {} file(s) naming it outside {own}, {} reference(s) in its own files, {} rule reference(s) outside it",
@@ -329,21 +376,23 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
         count(LISTS[2]),
         count(LISTS[3])
     );
-    let body = text(&refs);
-    let path = dir.join(FILE);
-    if std::fs::read_to_string(&path).is_ok_and(|t| t == body) {
+    if !written.contains(&path) {
         return Outcome::out(format!(
-            "check-process-idents: {own}{FILE} unchanged - {counts}\n"
+            "check-process-idents: {path} unchanged - {counts}\n"
         ));
     }
-    match std::fs::write(&path, body) {
-        Ok(()) => Outcome::out(format!(
-            "check-process-idents: wrote {own}{FILE} - {counts}\n"
-        )),
-        Err(e) => Outcome::refuse(format!(
-            "check-process-idents: {own}{FILE} could not be written: {e}\n"
-        )),
-    }
+    written.retain(|w| *w != path);
+    let also = if written.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "check-process-idents: wrote {} too, which its references moved - commit them with it\n",
+            written.join(", ")
+        )
+    };
+    Outcome::out(format!(
+        "check-process-idents: wrote {path} - {counts}\n{also}"
+    ))
 }
 
 // The lists computed from files outside the ident's directory, written for their reader and never compared by `stale` (483 T12,

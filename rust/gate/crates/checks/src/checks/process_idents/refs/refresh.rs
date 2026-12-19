@@ -17,6 +17,12 @@
 //
 // An ident HELD (483 T35): the refs are written from the working tree but committed on HEAD alone, so a touched ident whose
 // `names` an uncommitted or untracked change would move is left as it stands and returned held, for its caller to say.
+//
+// UNTIL NONE MOVES (495 T50, [`settle`]): a `refs.json` is itself a file naming idents, so one written moves the lists of the idents
+// it begins or stops naming, and those are written again, each from the scan brought up to the files just written - one grep still.
+// WHY: 495 T46's hand-in (0fba7a942a) wrote two idents' lists before the new LIVE_RUN_NOT_ABANDONED/refs.json stood, each a line
+// short, and its close-out refused them after every review had passed. IT ENDS: an ident written agrees with every other list as it
+// stands, so of two lists only one that lacks the other's line is written again, and then both hold it or neither does.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -113,14 +119,20 @@ fn touched(root: &Path, changed: &[String]) -> Vec<String> {
                 .iter()
                 .any(|f| f.starts_with(&own) || listed.contains(f))
                 || texts.iter().any(|t| whole(t, name))
-                || own_files(&root.join(&own)).iter().any(|f| {
-                    let text = std::fs::read_to_string(f).unwrap_or_default();
-                    names(&text, &paths, &own)
-                        .iter()
-                        .any(|n| matches!(n, Named::Path(_)))
-                })
+                || names_one(root, name, &paths)
         })
         .collect()
+}
+
+// Whether `name`'s own files name one of `paths`.
+fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
+    let own = place(name);
+    own_files(&root.join(&own)).iter().any(|f| {
+        let text = std::fs::read_to_string(f).unwrap_or_default();
+        names(&text, paths, &own)
+            .iter()
+            .any(|n| matches!(n, Named::Path(_)))
+    })
 }
 
 // What [`refresh`] did: each `refs.json` written, from the tree's top, and each touched ident held - left as it stands, its
@@ -133,15 +145,66 @@ pub struct Refreshed {
     pub held: Vec<String>,
 }
 
-// The `refs.json` of each new-layout ident `changed` touches, written where it differs - but an ident HELD where the tree's
-// uncommitted or untracked change would enter what its HEAD commits (483 T35, [`held`]).
-pub(in super::super) fn refresh(root: &Path, changed: &[String]) -> Result<Refreshed, String> {
-    let (to_write, held) = held(root, touched(root, changed));
-    let written = regenerate(
-        root,
-        &to_write.iter().map(String::as_str).collect::<Vec<_>>(),
-    )?;
-    Ok(Refreshed { written, held })
+// The `refs.json` of each new-layout ident `changed` touches, and of each those move in turn ([`settle`]), written where it differs -
+// but, where `hold`, an ident HELD where the tree's uncommitted or untracked change would enter what its HEAD commits (483 T35,
+// [`held`]).
+pub(in super::super) fn refresh(
+    root: &Path,
+    changed: &[String],
+    hold: bool,
+) -> Result<Refreshed, String> {
+    settle(root, touched(root, changed), hold)
+}
+
+// The `refs.json` of each ident of `start` written where it differs, and of each ident a written one moves, until none moves (the
+// module's UNTIL NONE MOVES); nothing read where `start` is empty. The scan is of every new-layout ident, any of which may move.
+pub(super) fn settle(root: &Path, start: Vec<String>, hold: bool) -> Result<Refreshed, String> {
+    if start.is_empty() {
+        return Ok(Refreshed::default());
+    }
+    let all = idents(root);
+    let barred = if hold {
+        held(root, all.clone()).1
+    } else {
+        Vec::new()
+    };
+    let cited = cite::read(root);
+    let each: Vec<&str> = all.iter().map(String::as_str).collect();
+    let mut scan = Scan::read(root, &cited, &each);
+    let mut owed: BTreeSet<String> = start.into_iter().collect();
+    let (mut written, mut left) = (BTreeSet::new(), BTreeSet::new());
+    while let Some(name) = owed.pop_first() {
+        if barred.contains(&name) {
+            left.insert(name);
+            continue;
+        }
+        let Some((rel, body)) = write(root, &name, &scan)? else {
+            continue;
+        };
+        let (new, moved) = scan.wrote(&rel, &body);
+        owed.extend(moved);
+        if new {
+            let paths = BTreeSet::from([rel.clone()]);
+            owed.extend(all.iter().filter(|n| names_one(root, n, &paths)).cloned());
+        }
+        written.insert(rel);
+    }
+    Ok(Refreshed {
+        written: written.into_iter().collect(),
+        held: left.into_iter().collect(),
+    })
+}
+
+// `name`'s `refs.json` as `scan` tells it, written where it differs: its path and text, none where it stood so.
+fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, String)>, String> {
+    let rel = format!("{}{FILE}", place(name));
+    let body = text(&assemble(root, name, scan));
+    if std::fs::read_to_string(root.join(&rel)).is_ok_and(|t| t == body) {
+        return Ok(None);
+    }
+    std::fs::write(root.join(&rel), &body)
+        .map_err(|e| format!("{rel} could not be written: {e}"))?;
+    Ok(Some((rel, body)))
 }
 
 // The `touched` idents parted into those to write and those HELD (483 T35): an ident is held where a change `git status` lists (untracked
@@ -192,7 +255,7 @@ fn held(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
 }
 
 // The `refs.json` of each of `names` that is a new-layout ident, written where it differs, from one scan of the tree for them all;
-// another name passed over. Each file written, from the tree's top.
+// another name passed over, and no list those move written ([`settle`] writes them). Each file written, from the tree's top.
 pub(in super::super) fn regenerate(root: &Path, names: &[&str]) -> Result<Vec<String>, String> {
     let names: Vec<&str> = names
         .iter()
@@ -206,14 +269,7 @@ pub(in super::super) fn regenerate(root: &Path, names: &[&str]) -> Result<Vec<St
     let scan = Scan::read(root, &cited, &names);
     let mut written = Vec::new();
     for name in names {
-        let rel = format!("{}{FILE}", place(name));
-        let body = text(&assemble(root, name, &scan));
-        if std::fs::read_to_string(root.join(&rel)).is_ok_and(|t| t == body) {
-            continue;
-        }
-        std::fs::write(root.join(&rel), body)
-            .map_err(|e| format!("{rel} could not be written: {e}"))?;
-        written.push(rel);
+        written.extend(write(root, name, &scan)?.map(|(rel, _)| rel));
     }
     Ok(written)
 }

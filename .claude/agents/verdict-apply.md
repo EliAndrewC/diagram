@@ -80,7 +80,8 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
 4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> && scripts/gates/l7r-gate.sh check
    process-idents . && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`; a red
    on your own text is fixed and the checks run again. Then hand in by the docs route,
-   the directory's paths and each file you cited a rule in (`<CITED>` below, left out where there is none) alone:
+   the directory's paths, each file you cited a rule in and each other ident's `refs.json` process-refs says it `wrote ... too`
+   (both `<CITED>` below, left out where there is none) alone:
    - the coordinator's tree: `git -C <TREE> add -- docs/process/<IDENT> <CITED> && git -C <TREE> commit -m "<FEATURE> <TASK>: <IDENT>
      format fix round <ROUND> applied (<the verdict file's name>)" -- docs/process/<IDENT> <CITED>`, with `-m "GUARD_EDIT_OK: PROCESS:
      <IDENT> citation comment line only"` before the `--` where one is a guard file; the close-out cycle's filing (`make

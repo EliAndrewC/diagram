@@ -131,6 +131,30 @@ fn a_hand_in_refused_after_regenerating_a_refs_json_resumes_and_commits() {
     );
 }
 
+// 495 T50: a hand-in that writes an ident's first `refs.json` hands in the list of each ident that file names whole - here
+// FLOW_RULE, whose own history names NEW_RULE. 495 T46's hand-in (0fba7a942a) left the new file's line out of two such lists.
+#[test]
+fn a_hand_in_writing_a_first_refs_json_hands_in_the_lists_it_names_whole() {
+    let w = World::new("flow-hand-in-first-refs");
+    let own = "docs/process/FLOW_RULE";
+    put(&w.root, &format!("{own}/CLAUDE.md"), "the summary\n");
+    put(&w.root, &format!("{own}/why.md"), "Why.\n");
+    put(&w.root, &format!("{own}/history.md"), "## Of NEW_RULE\n");
+    put(&w.root, "docs/process/NEW_RULE/CLAUDE.md", "the new\n");
+    put(&w.root, "docs/process/NEW_RULE/why.md", "Why.\n");
+    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the idents"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    put(&w.tree, "docs/named.md", "under NEW_RULE\n");
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let refs = git(&w.root, &["show", &format!("{tip}:{own}/refs.json")]);
+    let line = "\"docs/process/NEW_RULE/refs.json\"";
+    assert!(refs.contains(line), "{refs}");
+}
+
 // 485 T176: a hand-in whose work removes a `tasks/` part `staging` holds (485's three stale parts) puts the removal on `staging`.
 // Red on the old code: the carry's bare-box restoring read the removed part from the tree and the hand-in stopped on "No such
 // file or directory", its work put back uncommitted.
