@@ -158,6 +158,7 @@ order, since each such filing also joins the pool's standing run list.
 - 2026-12-18, round 2: FAITHFUL.
 - 2026-12-18, D7's resolver amended, round 1: CHANGES REQUIRED, 2 items (`feature.json`'s writer an exception; T24's wait unread),
   applied.
+- 2026-12-18, D7's resolver amended, round 2: FAITHFUL.
 
 ## Task sections
 
