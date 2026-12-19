@@ -350,7 +350,7 @@ pub fn owe_with(
         return Ok(None);
     }
     // 489 T60: one repair, one path - its turn held to its line, and a builder the run list started on it left alone
-    let _turn = one_path::turn(common, repair, one_path::WAIT_S);
+    let turn = one_path::turn(common, repair, one_path::WAIT_S);
     if let Some(d) = one_path::at_work(common, Path::new("/proc"), repair) {
         one_path::yielded(&mut fields, &d);
         let now = l7r_gate_core::record::repo::utc_now();
@@ -367,6 +367,10 @@ pub fn owe_with(
         return Ok(None);
     }
     let (items, folds) = mend_folding(common, batch, &line);
+    // 497 T08: its brief under way, the tree it makes ready outside the builder count until this fix-up's line is written
+    if let Some(t) = &turn {
+        t.briefs();
+    }
     let sent = send(common, env, (batch, repair), brief_cmd, &items);
     match (&sent, fields.as_object_mut()) {
         (Ok(b), Some(m)) => m.extend(b.fields()),

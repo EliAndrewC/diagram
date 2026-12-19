@@ -193,7 +193,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         root,
         &[tier("check-1", "snapshot", 0), tier("check-1", "run", 1)],
     );
-    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    assert!(segment(root).starts_with(&reads("finding bad commit")));
     lines(
         root,
         &[
@@ -203,7 +203,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
             json!({"event": "run", "tier": "check", "id": "check-1", "code": 0, "prefix": "abc"}),
         ],
     );
-    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    assert!(segment(root).starts_with(&reads("finding bad commit")));
     // a prefix's red run (the bisection's) alone is the bisection's too, never a red of the snapshot's own run
     lines(
         root,
@@ -212,7 +212,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
             json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
         ],
     );
-    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    assert!(segment(root).starts_with(&reads("finding bad commit")));
     // red, owed with nothing ejected: stuck until staging moves, a runner's later stop or start no matter
     let owed = json!({"event": "owed", "tier": "check", "id": "check-1", "why": "check-red"});
     let stuck = [
@@ -248,7 +248,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
     );
     lines(root, &third);
-    assert!(segment(root).starts_with(&reads("finding the bad commit run #2")));
+    assert!(segment(root).starts_with(&reads("finding bad commit run #2")));
     third.push(json!({"event": "eject", "batch": "check-2", "change": "q", "why": "red"}));
     lines(root, &third);
     assert!(segment(root).starts_with(&reads("rechecking run #3")));
@@ -314,7 +314,7 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
             tier("stop", json!({"batch": "check-3", "why": "arbiter"})),
         ],
     );
-    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    assert!(segment(root).starts_with(&reads("finding bad commit")));
     // a bisection stopped by the runner's stop reads stopped
     lines(
         root,

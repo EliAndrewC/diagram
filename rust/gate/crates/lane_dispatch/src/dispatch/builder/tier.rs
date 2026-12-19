@@ -92,7 +92,7 @@ pub fn owe(
     let (id, repair, mut line) = (text("id"), text("repair"), text("line"));
     let proc = Path::new("/proc");
     // 489 T60: one repair, one path - its turn held to its line, and a builder the run list started on it left alone
-    let _turn = one_path::turn(common, &repair, one_path::WAIT_S);
+    let turn = one_path::turn(common, &repair, one_path::WAIT_S);
     if let Some(d) = one_path::at_work(common, proc, &repair) {
         one_path::yielded(&mut v, &d);
         let now = l7r_gate_core::record::repo::utc_now();
@@ -129,6 +129,10 @@ pub fn owe(
         .then(|| brief_of(common, &repair))
         .flatten();
     let sent = cmd.as_deref().map_or(Err(None), |c| {
+        // 497 T08: its brief under way, the tree it makes ready outside the builder count until this line is written
+        if let Some(t) = &turn {
+            t.briefs();
+        }
         send_as(common, env, &marker(&id, &repair), c, |block| {
             prompt(block, (&id, &repair), &line)
         })

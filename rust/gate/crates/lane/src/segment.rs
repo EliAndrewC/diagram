@@ -17,7 +17,7 @@
 //   6 builders active` (489 T72, the GM's form); and the run list's tasks that will get a builder as one frees follow, `6 / 6
 //   builders active, 17 queued` (489 T72, `builder_queue::policy::queued`: held work and what waits on it left out);
 // - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
-//   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
+//   state `checking`, `finding bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
 //   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
 //   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
@@ -365,7 +365,7 @@ enum Promoting<'a> {
 
 // The state of snapshot `v` from the tier's lines after it (`newer`, newest first), `after` an ejection or not; none once it moved
 // `develop`. Its checks under way `checking` (`rechecking` after an ejection); a red of its own run, or any bisection line of its
-// (`attribute`, `probe`, a prefix's run or move), `finding the bad commit`; an ejection of its `rechecking`, the snapshot again
+// (`attribute`, `probe`, a prefix's run or move), `finding bad commit`; an ejection of its `rechecking`, the snapshot again
 // coming; its `owed` line with nothing ejected `stuck` (a red no change can be ejected for: the runner waits for staging to move),
 // with every owed line of its since its last ejection (470 T130: each names a cause); and, but where stuck, the runner's own
 // `stop` after the newest `start` `stopped` (470 T126; an arbiter's `stop`, which names the snapshot, is none). A revert that
@@ -381,18 +381,18 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
         match event {
             "moved" if mine && x["prefix"].is_null() => return None,
             "run" if mine && x["prefix"].is_null() && x["code"] != 0 => {
-                state = "finding the bad commit";
+                state = "finding bad commit";
             }
             "run" | "moved" if mine && x["prefix"].is_string() && state != "rechecking" => {
-                state = "finding the bad commit";
+                state = "finding bad commit";
             }
             "attribute" | "probe" if mine && state != "rechecking" => {
-                state = "finding the bad commit";
+                state = "finding bad commit";
             }
             "eject" if x["batch"] == *id && tier_eject(x) => {
                 (state, owed) = ("rechecking", Vec::new());
             }
-            "owed" if mine && matches!(state, "finding the bad commit" | "stuck") => {
+            "owed" if mine && matches!(state, "finding bad commit" | "stuck") => {
                 state = "stuck";
                 owed.push(x);
             }

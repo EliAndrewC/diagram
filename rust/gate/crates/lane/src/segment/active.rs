@@ -25,7 +25,8 @@
 // a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started are
 // outside the builder count (468 T219, `repairs::runner_held`), so each active one is counted by its kind ([`mark`]) after the ones
 // the count bounds ([`Active`]). A repair the runner gave back to the session counts as any. One a stage's phrase names as running
-// has no mark (489 T87, `segment.rs`'s EACH THING IS SAID ONCE).
+// has no mark (489 T87, `segment.rs`'s EACH THING IS SAID ONCE), nor has one whose brief is still under way (497 T08): its tree is
+// being made ready, no builder in it yet.
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -34,7 +35,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_base::builder_pool::Tree;
-use l7r_lane::lane_wake::Reading;
+use l7r_lane::lane_wake::{briefing, Reading};
 use l7r_queue::builder_queue::repairs::{self, Repair};
 use serde_json::Value;
 
@@ -116,10 +117,11 @@ pub(super) fn count(
     held.retain(|t| live(t, &recent) || cwds.iter().any(|c| c.starts_with(&t.tree)));
     let outside = repairs::runner_held_for(logs, &held);
     out.counted = held.len() - outside.len();
+    let readied = briefing::under_way(common);
     for (i, m) in MARKS.iter().enumerate() {
         out.outside[i] = outside
             .iter()
-            .filter(|(_, r)| mark(r) == *m && !named.contains(&r.id))
+            .filter(|(_, r)| mark(r) == *m && !named.contains(&r.id) && !readied.contains(&r.id))
             .count();
     }
     out

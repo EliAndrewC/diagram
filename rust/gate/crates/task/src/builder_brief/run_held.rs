@@ -64,7 +64,7 @@ pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -
 }
 
 // The directory of the briefing locks, in the lane's agents' directory.
-pub const BRIEFING: &str = "briefing";
+pub const BRIEFING: &str = l7r_lane::lane_wake::briefing::DIR;
 // GUESS knob: the seconds the runner waits for a briefing lock a hand brief's look holds (it holds it for one `flock -n`).
 // PROCESS: GUESS
 pub const BRIEFING_WAIT_S: f64 = 5.0;

@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T08 (the GM read `7 / 6 builders active` with six task builders at work, 2026-12-19)": {
+   "sha256": "029bff1b82a041c453474725782c034f6198fa49b9a55d3e4a78508754cdb9ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "6ee2ffd58240bd7c7bffe188d4196cf478b0d854257a90696c45bdee09010dfd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -184,6 +196,58 @@
      "summary": "T11's own work is handed in again unchanged.",
      "class": "within",
      "why": "The red was not in T11's build slot, and the repair leaves T11's reviewed scope as it was."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T08 (the GM read `7 / 6 builders active` with six task builders at work, 2026-12-19)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-A",
+     "summary": "A repair whose brief is under way (its turn's lock marked and held) is outside the count for every reader of runner_held, through runner_owned_in",
+     "class": "within",
+     "why": "The GM read `7 / 6 builders active` as wrong; this removes the tree that made it 7, from the brief's start, in every reader that shares the count."
+    },
+    {
+     "id": "T08-B",
+     "summary": "The status line gives no mark to a repair whose brief is under way; the mark comes once its builder starts",
+     "class": "within",
+     "why": "The line counts builders active and no builder is in that tree yet; the task line says the same, and the GM's `X + extra / Y` convention still shows the extra once it is at work."
+    },
+    {
+     "id": "T08-1",
+     "summary": "The run list's brief of a repair holds the same turn unmarked, so it stays in the count",
+     "class": "within",
+     "why": "Its builder is one of the count; leaving it out would understate the count the GM reads. Nothing he asked for is left undone."
+    },
+    {
+     "id": "T08-2",
+     "summary": "The mark counts only while its lock is held",
+     "class": "within",
+     "why": "Keeps the count right after a runner is killed in a brief; serves the request."
+    },
+    {
+     "id": "T08-3",
+     "summary": "A repair being briefed is passed over by the queue's offer and refused to a hand brief",
+     "class": "within",
+     "why": "The existing meaning of runner_owned reaching the same repair minutes sooner, in the runner's existing words; no new rule, and it refuses only a second brief of a repair already being briefed."
+    },
+    {
+     "id": "T08-4",
+     "summary": "The lock is asked shared, and only of a marked file",
+     "class": "within",
+     "why": "Mechanism only: keeps concurrent readers from miscounting."
+    },
+    {
+     "id": "T08-C",
+     "summary": "`finding the bad commit` becomes `finding bad commit`, in the same hand-in",
+     "class": "within",
+     "why": "The GM's words of 2026-12-19, as written."
     }
    ]
   }

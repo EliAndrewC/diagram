@@ -20,7 +20,8 @@ pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner):
 // its builder ended with nothing handed in, or its brief refused) gives it back to the session. 468 T238 (f283) adds a third rule:
 // a fix-up whose lint head start the runner is running, from its `fixup` line until a `linted` or `owed` line names it - while the lane's runner lives and until an UNBUILT `owed` line of its batch (468 T248, f285). WHY: on 2026-12-03 pool-idle offered
 // the deferred fix-ups r187 and r188 while the runner was to brief them at their gate's end, and main r198 twice (15:57Z, 15:58Z);
-// its tree held, a started builder was already passed over as in flight, but a deferred one holds no tree yet. None at the
+// its tree held, a started builder was already passed over as in flight, but a deferred one holds no tree yet. 497 T08 adds a
+// fourth: a repair whose brief the runner has under way (`lane_wake::briefing`), whatever its last `owed` line says. None at the
 // session's dispatch, read for nothing.
 #[must_use]
 pub fn runner_owned(common: &Path) -> Vec<String> {
@@ -96,6 +97,13 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
         .filter(|(_, moved)| **moved)
         .map(|(r, _)| ((*r).to_owned(), RUNNER_OWNS))
         .collect();
+    // GUARD_EDIT_OK: feature 497 T08 - a repair whose brief the runner has under way is the runner's before its moved `owed` line:
+    // the brief's tree is held minutes before that line (r646's b9 from 18:00:15Z, its line at 18:12:00Z, 2026-12-19)
+    for r in l7r_lane::lane_wake::briefing::under_way(common) {
+        if !out.iter().any(|(o, _)| *o == r) {
+            out.push((r, RUNNER_OWNS));
+        }
+    }
     // GUARD_EDIT_OK: feature 468 T238 (f283) - a fix-up the runner is making its lint head start for is the runner's from its
     // `fixup` line: no `owed` line names it until the head start ends (its `linted` line), and on 2026-12-05 pool-idle named r264
     // the session's pick in between (fixup 23:48:34Z, briefed into b2 23:50:43Z, linted 23:56:30Z)
@@ -151,7 +159,8 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
 // THE TREES THE LANE'S RUNNERS' OWN BUILDERS HOLD under `common`, of `trees` (468 T219; the GM 2026-12-05: a runner-started fix-up
 // or repair builder is outside the builder count, its start and non-compile work light, its compiles and tests rationed by the
 // build slots and the memory line already): each held tree whose holder is an open repair [`runner_owned`] names - the lane's
-// fix-up builders and the correctness tier's repair builders alike, both writing their `owed` line moved once started. The
+// fix-up builders and the correctness tier's repair builders alike, both writing their `owed` line moved once started,
+// and from the start of their brief (497 T08). The
 // handout's count and cap, `make builder-next`'s "N of M in flight" and the pool-idle Stop's idle rule pass these over. A repair
 // the runner gives back (its line written unmoved) is the session's again, and its tree counts as any. Matched by holder, never by
 // the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed out again.

@@ -152,6 +152,38 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
     assert!(named(&trees).is_empty());
 }
 
+// 497 T08: a repair the runner is briefing is the runner's, its tree outside the count, before any `owed` line is moved - after one
+// written unmoved too (a builder started again) - and named once where one is; once the brief is over, its line alone rules.
+#[test]
+fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() {
+    use l7r_lane::lane_wake::briefing;
+    let (_dir, common) = world("runner-briefing");
+    runner(&common, "runner");
+    lane_with(&common, &[]);
+    let trees = [held("/b1", "461", &["T13"]), held("/b2", "461", &["T99"])];
+    let outside = || runner_held(&common, &trees).len();
+    assert_eq!(outside(), 0);
+    let turn = briefing::path(&common, "r1");
+    let lock = l7r_base::tool::flock_within(&turn, 0.0).unwrap().unwrap();
+    // the run list's turn of it, unmarked: its builder is one of the count
+    assert_eq!(outside(), 0);
+    std::fs::write(&turn, briefing::MARK).unwrap();
+    assert_eq!(outside(), 1);
+    assert_eq!(ready(&common), ["r2", "r3"]);
+    lane_with(&common, &[OWED_MOVED, OWED_WOKE]);
+    assert_eq!(outside(), 1);
+    lane_with(&common, &[OWED_MOVED]);
+    assert_eq!(runner_owned(&common), ["r1"]);
+    // the session's dispatch: no runner briefs
+    runner(&common, "session");
+    assert_eq!(outside(), 0);
+    runner(&common, "runner");
+    lane_with(&common, &[]);
+    assert!(l7r_base::tool::flock(&lock, "-u"));
+    assert_eq!(outside(), 0);
+    assert_eq!(ready(&common), ["r1", "r2", "r3"]);
+}
+
 // The parses of the file named `name` on this thread since the last clear (`lane_log::PARSED`, 470 T141).
 fn parsed(name: &str) -> usize {
     l7r_lane::lane_log::PARSED.with_borrow(|p| {

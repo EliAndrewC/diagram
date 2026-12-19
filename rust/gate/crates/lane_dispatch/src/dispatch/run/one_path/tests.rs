@@ -16,8 +16,20 @@ fn a_repair_s_turn_is_one_path_s_until_dropped() {
     assert!(turn(&common, "r622", 0.0).is_some());
     drop(first);
     assert!(turn(&common, "r621", 0.0).is_some());
+    // marked as its brief begins (497 T08), and under way until it is let go; a killed holder's mark is cleared by the next
+    let under_way = || l7r_lane::lane_wake::briefing::under_way(&common);
+    let briefs = turn(&common, "r621", 0.0).unwrap();
+    assert!(under_way().is_empty());
+    briefs.briefs();
+    assert_eq!(under_way(), ["r621"]);
+    drop(briefs);
+    assert!(under_way().is_empty());
+    std::fs::write(path(&common, "r621"), "briefing").unwrap();
+    let next = turn(&common, "r621", 0.0);
+    assert!(under_way().is_empty());
+    drop(next);
     // its directory a file: no lock made, the dispatch not held up
     let blocked = t.path().join("blocked");
     std::fs::write(&blocked, "").unwrap();
-    assert!(turn(&blocked, "r621", 0.0).is_some());
+    turn(&blocked, "r621", 0.0).unwrap().briefs();
 }

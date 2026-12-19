@@ -12,12 +12,17 @@
 //
 // LABELS: the sweep never waiting, the filing path waiting [`WAIT_S`] at most, then going on (the launch's own refusal, 477 T556,
 // still stands behind it) is a DECISION (unmeasured): the sweep comes again in seconds, the filing's line is written once.
+//
+// THE FILING PATH'S TURN SAYS ITS BRIEF IS UNDER WAY ([`Turn::briefs`], 497 T08): marked as the brief begins, so the tree the brief
+// is making ready stands outside the builder count (`l7r_lane::lane_wake::briefing`); the run list's turn is never marked, its
+// builder one of the count. The mark is cleared as the turn is let go, and as one is taken after a holder that was killed.
 
 use std::fs::File;
-use std::path::{Path, PathBuf};
+use std::io::Write as _;
+use std::path::Path;
 
-use l7r_gate_task::builder_brief::run_held;
-use l7r_lane::lane_wake::{launched, INFO};
+pub use l7r_lane::lane_wake::briefing::path;
+use l7r_lane::lane_wake::{briefing, INFO};
 use serde_json::{json, Value};
 
 use crate::dispatch::builder::FIELD;
@@ -32,21 +37,24 @@ pub const WAIT_S: f64 = 120.0;
 #[derive(Debug)]
 pub struct Turn(Option<File>);
 
-impl Drop for Turn {
-    fn drop(&mut self) {
-        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
-        if let Some(f) = &self.0 {
-            let _ = l7r_base::tool::flock(f, "-u");
+impl Turn {
+    // This turn's holder, the path that filed the repair, begins its brief now; a mark that cannot be written leaves the tree
+    // counted, as before 497 T08.
+    pub fn briefs(&self) {
+        if let Some(mut f) = self.0.as_ref() {
+            let _ = f.write_all(briefing::MARK.as_bytes());
         }
     }
 }
 
-// The lock file of repair `repair`'s turn under the git common directory `common`.
-#[must_use]
-pub fn path(common: &Path, repair: &str) -> PathBuf {
-    launched::path(common)
-        .with_file_name(run_held::BRIEFING)
-        .join(format!("repair-{repair}.lock"))
+impl Drop for Turn {
+    fn drop(&mut self) {
+        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
+        if let Some(f) = &self.0 {
+            let _ = f.set_len(0);
+            let _ = l7r_base::tool::flock(f, "-u");
+        }
+    }
 }
 
 // Repair `repair`'s turn (the module's doc), waited for `wait` seconds; none where another path still holds it then.
@@ -54,7 +62,13 @@ pub fn path(common: &Path, repair: &str) -> PathBuf {
 pub fn turn(common: &Path, repair: &str, wait: f64) -> Option<Turn> {
     match l7r_base::tool::flock_within(&path(common, repair), wait) {
         Ok(None) => None,
-        got => Some(Turn(got.ok().flatten())),
+        got => {
+            let lock = got.ok().flatten();
+            if let Some(f) = &lock {
+                let _ = f.set_len(0);
+            }
+            Some(Turn(lock))
+        }
     }
 }
 

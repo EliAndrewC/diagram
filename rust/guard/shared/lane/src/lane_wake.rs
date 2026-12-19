@@ -323,6 +323,9 @@ pub mod silent;
 // GUARD_EDIT_OK: feature 477 T611 - the runner's launch record, read by builder-brief and the builder dispatch guard
 pub mod launched;
 
+// GUARD_EDIT_OK: feature 497 T08 - the repairs the runner is briefing, read by every reader of the builder count
+pub mod briefing;
+
 #[cfg(test)]
 mod tests;
 
