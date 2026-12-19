@@ -346,3 +346,42 @@ fn a_file_of_its_own_that_is_no_text_names_nothing() {
         json!([{"file": format!("{DIR}/NEW_RULE/history.md"), "name": "483 T06"}])
     );
 }
+
+// 495 T45 (the GM, 2026-12-19): a file under `specs/` naming an ident or citing a rule of it adds nothing to its refs.json, and a
+// rule it names that the card lacks is no refusal; a path under `specs/` the ident's own file names stays in `names`.
+#[test]
+fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {
+    let root = repo("pi-refs-specs");
+    new_ident(&root, "NEW_RULE");
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/CLAUDE.md"),
+        &format!("{NEW_SUMMARY}\n\n**The rule.** Held.\n\n- `carries`: a carry.\n"),
+    );
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/why.md"),
+        "His words: specs/495-x/request.md.\n",
+    );
+    put(&root, "specs/495-x/request.md", "NEW_RULE, he said.\n");
+    put(
+        &root,
+        "specs/495-x/tasks.md",
+        "Held by `NEW_RULE.carries` and `NEW_RULE.no_such`.\n",
+    );
+    std::fs::write(root.join("specs/495-x/run.bin"), b"\0 NEW_RULE \0").unwrap();
+    // `specs` at the tree's top alone: another directory of the name is read
+    put(&root, "docs/specs/a.md", "Held by `NEW_RULE.carries`.\n");
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let refs: serde_json::Value = serde_json::from_str(&stored(&root, "NEW_RULE")).unwrap();
+    assert_eq!(refs["named_by"], json!(["docs/specs/a.md"]));
+    assert_eq!(
+        refs["rules"],
+        json!([{"file": "docs/specs/a.md", "rule": "NEW_RULE.carries"}])
+    );
+    assert_eq!(refs["citations"], json!([]));
+    let own = json!({"file": format!("{DIR}/NEW_RULE/why.md"), "name": "specs/495-x/request.md"});
+    assert!(refs["names"].as_array().unwrap().contains(&own), "{refs}");
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+}

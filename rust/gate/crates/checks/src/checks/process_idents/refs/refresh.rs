@@ -6,7 +6,8 @@
 // `make process-refs` writes one. An ident is touched by a changed path that is
 // - under its own directory (its `names`; a new ident's first files);
 // - a file its stored `refs.json` lists - a citer, a namer or a rule reference's file: one that stopped naming it, or is gone;
-// - a file that names it now, as a whole word: one that began to; or
+// - a file outside `specs/` that names it now, as a whole word: one that began to (a spec file's naming is not collected, 495 T45,
+//   so a filing changing `specs/` alone writes no `refs.json` but by the next way); or
 // - a path, or a directory holding one, its own files name: a named path added or deleted moves `names`, the compared list. A
 //   directory a changed file stands in counts whether or not the change made or emptied it, so an ident naming a broad directory
 //   is written again more often than it moves, never less; the write is skipped where the bytes are the same.
@@ -30,7 +31,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::super::{cite, place, DIR};
-use super::{assemble, names, new_layout, paths_of, text, whole, Named, Scan, FILE};
+use super::{assemble, names, new_layout, paths_of, text, whole, Named, Scan, FILE, SPECS};
 use crate::checks::git_z;
 
 // The tree's new-layout idents, by name.
@@ -101,9 +102,10 @@ fn touched(root: &Path, changed: &[String]) -> Vec<String> {
             at = dir;
         }
     }
-    // each changed file that stands, read once
+    // each changed file that stands, read once - none under `SPECS`, whose naming no list holds
     let texts: Vec<Vec<u8>> = changed
         .iter()
+        .filter(|f| !f.starts_with(SPECS))
         .filter_map(|f| std::fs::read(root.join(f)).ok())
         .collect();
     idents(root)

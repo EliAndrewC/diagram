@@ -134,8 +134,10 @@
     "specs/483-process-ident-format/archive/plan-done/043-T42-T42.md",
     "specs/483-process-ident-format/plan-review.json",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
+    "specs/495-task-procedures-by-kind-3/archive/plan-done/017-T45-T45.md",
     "specs/495-task-procedures-by-kind-3/archive/tasks-done/013-T46-T46.md",
     "specs/495-task-procedures-by-kind-3/archive/tasks-done/015-T50-T50.md",
+    "specs/495-task-procedures-by-kind-3/plan-review.json",
     "specs/495-task-procedures-by-kind-3/queue.txt",
     "specs/495-task-procedures-by-kind-3/tasks.md",
     "tests/hooks/test-finished-run-hooks.sh"

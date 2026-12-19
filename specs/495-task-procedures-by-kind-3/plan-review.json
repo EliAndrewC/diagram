@@ -277,6 +277,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T45 (the reference files leave `specs/` out)": {
+   "sha256": "262b16027fb3bf969a139136f5922736529b48af95f7bcdabdd0e50bc65df0e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "1699d5802617096e7273e900db579c1b13906636c0f45415b9431cdba6c8bec2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1059,6 +1071,142 @@
      "summary": "Work placed before the next conversion trial, one landing, no new kind or rollout.",
      "class": "within",
      "why": "The line says so, and the GM's 2026-12-19 words on the trials put the fixes in between."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T45 (the reference files leave `specs/` out)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-scan",
+     "summary": "The one git grep that gathers references to an ident skips specs/ at the tree's top, so named_by and rules hold nothing from it; docs/specs/ is still read",
+     "class": "within",
+     "why": "His words: fix the reference assembly code 'to exclude the specs directory'. The specs directory is the features' one at the top; docs/specs/ is another directory he did not name."
+    },
+    {
+     "id": "T45-citations",
+     "summary": "The citations reader is left unchanged",
+     "class": "within",
+     "why": "It never read specs/ (0 of 615 entries before and after), so the exclusion already holds there."
+    },
+    {
+     "id": "T45-names-kept",
+     "summary": "names keeps its entries pointing into specs/ (299 of 1,902)",
+     "class": "within",
+     "why": "His sentence has the assembly and the checks exclude a directory, that is, stop reading its files as referencers. A names entry is gathered from the decision's own files, outside specs/, so no file of the excluded directory is read for it. Judged on his sentence alone: the task line's 'NOT removed: names' is the session's build and is not relied on. The plan states it openly with its count."
+    },
+    {
+     "id": "T45-names-exception",
+     "summary": "A specs/ path that the ident's own files name, added or deleted, still moves names, so such a filing can still write a refs.json",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows the goal that filing a task changes no decision's file (Approach item 1 is slightly overstated against it). It reaches only a path the decision itself names appearing or vanishing. With names kept and refs_generated requiring the file to be as the command writes it, skipping this would leave the standing file wrong and the check red. It brings back no reference from a file under specs/, which is what he asked to have left out."
+    },
+    {
+     "id": "T45-rule-check",
+     "summary": "A spec file naming a rule its decision does not have is no longer refused",
+     "class": "within",
+     "why": "He asked for the 'reference checks' to exclude specs/ as well as the assembly code; this is that."
+    },
+    {
+     "id": "T45-stored-lists",
+     "summary": "Stored lists, old specs/ entries among them, are still read for what a change touches",
+     "class": "within",
+     "why": "It only finds an old refs.json met on another branch so that it is written again without those entries; it serves his pass over the existing ones."
+    },
+    {
+     "id": "T45-standing-files",
+     "summary": "All 19 standing refs.json files written again by make process-refs in the same commit; LIVE_RUN_NOT_ABANDONED's named_by gains one entry that already held",
+     "class": "within",
+     "why": "His 'simple mechanical pass' over the already converted decisions, 'at the same time'. The added entry is the generator's correct output from outside specs/."
+    },
+    {
+     "id": "T45-tests",
+     "summary": "Two red-first tests; five filing fixtures changed to move references through a path the ident's why.md names, two also asserting that a spec naming the ident commits nothing",
+     "class": "within",
+     "why": "Tests that the requested exclusion happens and keeps happening; the old fixtures relied on the behavior he asked to remove."
+    },
+    {
+     "id": "T45-order",
+     "summary": "After T29, before 498",
+     "class": "within",
+     "why": "His words: 'before we work that feature, we should fix' this."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T45 (the reference files leave `specs/` out)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-scan",
+     "summary": "The exclusion is put in the one git grep, so named_by, rules and the refusal of an unknown rule all follow it",
+     "class": "within",
+     "why": "The GM asked that the reference assembly code and the reference checks both exclude the specs directory; one scan feeds both."
+    },
+    {
+     "id": "T45-top-level-only",
+     "summary": "Only the top-level specs/ is excluded; docs/specs/ is still read",
+     "class": "within",
+     "why": "The GM's 'the specs directory' is the features' directory."
+    },
+    {
+     "id": "T45-citations-unchanged",
+     "summary": "citations needs no change, since its reader never read specs/",
+     "class": "within",
+     "why": "The asked-for state already holds: 0 of 615 citations came from specs/."
+    },
+    {
+     "id": "T45-regeneration",
+     "summary": "A changed spec file naming an ident no longer counts as touching it, so a filing of specs/ alone writes no refs.json",
+     "class": "within",
+     "why": "It follows from specs/ no longer being a source of references, and the task line asks for it."
+    },
+    {
+     "id": "T45-names-exception",
+     "summary": "A specs/ path that the ident's own files name, added or deleted, still moves names, so such a filing can still write a refs.json",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "names is the decision pointing out to a feature, not a specs/ file counted as a reference to the decision, which is what the GM asked to exclude. While names is kept, a path's coming or going changes its true content, and skipping it would leave the file wrong. No entry from a specs/ file comes back through it."
+    },
+    {
+     "id": "T45-standing-files-following-commit",
+     "summary": "The standing refs.json files are rewritten by make process-refs in a commit that follows this one, once the coordinator's tool holds the change, not in the same commit",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM said 'at the same time' and the task line 'in the same commit'. As the block states it, the hand-in runs on the older build, which puts the specs/ entries back into this commit's copies, so the literal order cannot give the result asked for. Nothing is dropped: the same mechanical pass, all the files, none by hand, with the end counts stated (0 of 916, 0 of 966, 0 of 615). It covers the order only: the pass is still owed, and before 498 is worked, which is the order the GM set."
+    },
+    {
+     "id": "T45-unknown-rule-in-spec",
+     "summary": "A spec file naming a rule its decision does not have is no longer refused",
+     "class": "within",
+     "why": "The GM asked that the reference checks exclude specs/, and this is such a check."
+    },
+    {
+     "id": "T45-stored-lists-read",
+     "summary": "The stored lists, specs/ entries among them, are still read for what a change touches, so an old refs.json from another branch is rewritten without them",
+     "class": "within",
+     "why": "It serves the removal of the standing entries and adds none."
+    },
+    {
+     "id": "T45-extra-entry",
+     "summary": "The regeneration also adds one entry, another ident's refs.json naming LIVE_RUN_NOT_ABANDONED",
+     "class": "within",
+     "why": "A true reference from outside specs/, written by the command the GM's mechanical pass runs."
+    },
+    {
+     "id": "T45-fixtures",
+     "summary": "Five filing tests now move references by a why.md naming a spec file the filing adds; two also assert that a spec file naming the ident commits nothing",
+     "class": "within",
+     "why": "The fixtures relied on the behavior the GM asked to remove; the added assertions enforce what he asked for."
     }
    ]
   }

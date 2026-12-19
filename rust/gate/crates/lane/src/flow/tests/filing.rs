@@ -79,7 +79,7 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     assert!(filed.contains("### T09 (<why: the finding>)"), "{filed}");
 }
 
-// CASE: A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop` (490 T72). Its line names an ident, so the filing's door commits that
+// CASE: A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop` (490 T72). It adds a file an ident's own files name, so the filing's door commits that
 // ident's `refs.json` regenerated beside it; the line stands on `develop` all the same, where the round's tree starts. Red on
 // b2a1f47601's code: the line stayed on `staging` alone (490 T71, 2026-12-18), so the brief was refused.
 #[test]
@@ -94,7 +94,10 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let clone = l7r_lane::tiers::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
-    put(c, "docs/process/HELD_RULE/why.md", "Why.\n");
+    // its why.md names the spec file the filing adds, which moves its `names`; the line naming it moves nothing (495 T45)
+    let words = format!("{SPEC}/said.md");
+    let why = format!("His words: {words}.\n");
+    put(c, "docs/process/HELD_RULE/why.md", &why);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "the ident"]);
     for r in [STAGING, DEVELOP] {
@@ -107,6 +110,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
         &rel,
         &format!("{tasks}- [ ] T09 HELD_RULE fix round of T01\n"),
     );
+    put(c, &words, "his words\n");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 filed"]);
     let said = l7r_gate_land::land::file_staged::file_committed(c, None);

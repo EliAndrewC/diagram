@@ -303,3 +303,33 @@ fn a_list_a_written_one_moves_is_held_for_a_draft() {
     assert_eq!(done.held, vec!["SECOND_RULE"]);
     assert_eq!(refs(&root, "SECOND_RULE"), before);
 }
+
+// 495 T45: a change under `specs/` alone that names an ident touches none, so no tree is read; a path there an ident's own files
+// name, added, still moves its `names`.
+#[test]
+fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
+    let root = repo("pi-refresh-specs");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "SECOND_RULE");
+    put(
+        &root,
+        &format!("{DIR}/SECOND_RULE/why.md"),
+        "His words: specs/495-x/request.md.\n",
+    );
+    regenerate_refs(&root, &["SECOND_RULE"]).unwrap();
+    put(&root, "specs/495-x/tasks.md", "under NEW_RULE\n");
+    commit(&root);
+    let mut written = None;
+    let asked = greps(|| {
+        let change = changed(&["specs/495-x/tasks.md"]);
+        written = Some(refresh_refs(&root, &change).unwrap().written);
+    });
+    assert_eq!(written, Some(Vec::new()));
+    assert_eq!(asked, 0, "no ident touched, so the tree is not read");
+    put(&root, "specs/495-x/request.md", "his words\n");
+    commit(&root);
+    let change = changed(&["specs/495-x/request.md"]);
+    let written = refresh_refs(&root, &change).unwrap().written;
+    assert_eq!(written, vec![path("SECOND_RULE")]);
+    assert!(refs(&root, "SECOND_RULE").contains("specs/495-x/request.md"));
+}

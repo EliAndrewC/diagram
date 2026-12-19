@@ -4,7 +4,7 @@
 // `<IDENT>.<rule>`, a `PROCESS:` line's among them; inside them it is bare.
 //
 // Refused: a rule name not of the form, a name twice, a list line opening `- (<one letter>)`; a `<IDENT>.<rule>` anywhere in the
-// tree (`refs.rs`'s one `git grep` a run, tracked or untracked-not-ignored, as its `named_by`) naming no rule of the ident; and one inside the
+// tree outside `specs/` (495 T45; `refs.rs`'s one `git grep` a run, tracked or untracked-not-ignored, as its `named_by`) naming no rule of the ident; and one inside the
 // ident's own directory, `refs.json` aside (it lists them in full). A bare name is not checked: it cannot be told from any other
 // word in backticks. A reference ending in a file's extension (`<IDENT>.json`) is a file's name, not read, and no rule takes such a name
 // (`EXTENSIONS`, the plan review's aside). An old-layout ident's lettered items pass and its name is not scanned until the rollout (FR-001).

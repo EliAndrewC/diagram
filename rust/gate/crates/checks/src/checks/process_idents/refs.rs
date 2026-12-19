@@ -7,7 +7,9 @@
 // word (`git grep -w`, one a run for every new-layout ident, `Scan`); and `names`, what the ident's own files name - each path git
 // holds (a file, or a directory holding one), written from the tree's top and outside its own directory, and each feature and task
 // id, `<three digits> T<digits>` - with the file naming it. And `rules` (483 T11, plan D11), each `<IDENT>.<rule>` outside its
-// directory with its file, sorted, no line (`rules.rs`). `citations`, `named_by` and `rules`, read from files outside the
+// directory with its file, sorted, no line (`rules.rs`). NO FILE UNDER `specs/` IS READ FOR THESE THREE (495 T45; the GM, 2026-12-19:
+// "exclude the specs directory"): 666 of 1,581 `named_by` entries and 129 of 1,095 `rules` came from there, rewritten by filings
+// that changed `specs/` alone (`cite.rs` never read it); `names` keeps a path there, the decision pointing out to it. `citations`, `named_by` and `rules`, read from files outside the
 // ident's directory, are DERIVED AND UNCHECKED - written for their reader, their contents never compared by `stale` (483 T12,
 // T17), the file's first key `derived_unchecked` saying so; `names` alone is compared, and a derived list missing is refused. A file is read where git tracks it or would (untracked, not ignored), as the citations' reader reads one, so a
 // commit of the same files changes nothing; `refs.json` is left out of its own scan. Each list is sorted and nothing dated, so a
@@ -34,6 +36,9 @@ pub(super) use refresh::{refresh, regenerate};
 
 // The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";
+
+// The features' directory at the tree's top, whose files' references to an ident are not collected (495 T45).
+const SPECS: &str = "specs/";
 
 // The four lists, in the file's order.
 const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
@@ -113,8 +118,8 @@ impl<'a> Scan<'a> {
         scan
     }
 
-    // The one grep: every line naming any of `names` as a whole word (`-w -F`, git's own test of a word), each read for each name
-    // in turn; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
+    // The one grep: every line outside `SPECS` naming any of `names` as a whole word (`-w -F`, git's own test of a word), each read
+    // for each name in turn; a binary file, which git names but does not print, read whole for the names and never for a rule (`-I` before).
     fn grep(&mut self, root: &Path, names: &[&str]) {
         #[cfg(test)]
         super::asked("grep");
@@ -122,7 +127,8 @@ impl<'a> Scan<'a> {
         for name in names {
             args.extend(["-e", name]);
         }
-        args.extend(["--", "."]);
+        let but = format!(":(exclude){SPECS}");
+        args.extend(["--", ".", &but]);
         let out = Command::new("git")
             .arg("-C")
             .arg(root)
@@ -232,7 +238,7 @@ impl<'a> Scan<'a> {
         files
     }
 
-    // Every `name.<rule>` in the tree, its own directory's among them, sorted by file and rule.
+    // Every `name.<rule>` in the tree outside `SPECS`, its own directory's among them, sorted by file and rule.
     pub(super) fn rules(&self, name: &str) -> &[Reference] {
         self.rules.get(name).map_or(&[], Vec::as_slice)
     }

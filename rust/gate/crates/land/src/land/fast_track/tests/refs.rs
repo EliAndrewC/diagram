@@ -13,7 +13,10 @@ const REFS: &str = "docs/process/HELD_RULE/refs.json";
 fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     let (_d, root) = tiers("fast-track-refs-door");
     put(&root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
-    put(&root, "docs/process/HELD_RULE/why.md", "Why.\n");
+    // its why.md names the spec file the filing adds, so the filing moves its `names`; the line naming it moves nothing (495 T45)
+    let said_in = "specs/451-x/said.md";
+    let why = format!("His words: {said_in}.\n");
+    put(&root, "docs/process/HELD_RULE/why.md", &why);
     // its feature's spec reviewed, so the filing holds its directory back for nothing (468 T13)
     let spec = "# Feature 451\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
     put(&root, "specs/451-x/spec.md", spec);
@@ -24,7 +27,8 @@ fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     }
     let text = line("T10").replace("T10 filed", "T10 HELD_RULE fix round 1 of T9");
     put(&root, TASKS_MD, &text);
-    let said = file(&root, "451: T10 filed", &[], None);
+    put(&root, said_in, "his words\n");
+    let said = file(&root, "451: T10 filed", &[said_in.to_owned()], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let out = &said.stdout;
     assert!(
@@ -36,7 +40,7 @@ fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     assert!(tasks.contains("T10 HELD_RULE fix round"), "{tasks}");
     // staging holds the refs the filing wrote; develop's are the promotion's to bring
     let on_staging = git(&root, &["show", &format!("{STAGING}:{REFS}")]);
-    assert!(on_staging.contains(TASKS_MD), "{on_staging}");
+    assert!(on_staging.contains(said_in), "{on_staging}");
     let beside = ["ls-tree", "--name-only", DEVELOP, "--", REFS];
     assert_eq!(git(&root, &beside), "");
 }
