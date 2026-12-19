@@ -28,6 +28,8 @@ use crate::{log, moves};
 
 pub mod alone;
 pub mod builder;
+// 494 T90: a builder's final message read as its end
+pub mod finished;
 pub mod reap;
 pub mod run;
 pub mod silent;

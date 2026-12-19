@@ -17,12 +17,15 @@
 // - `reap` (477 T05, `crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its
 //   work is done (its reply recorded, its commit arrived or its batch ended) - lane-224's tier review, held open 10 h 46 min by a
 //   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged; and (477 T09, `dispatch/builder/tier.rs`'s
-//   `reap`) the correctness tier's repair builder past its grace after its hand-in answered every task its brief named.
+//   `reap`) the correctness tier's repair builder past its grace after its hand-in answered every task its brief named;
+//   and, on the runner's threads beside the step (494 T90, `crate::dispatch::finished`), any builder whose final message stands.
+//   There too, by [`ended`]: a builder silent past its bound ended, and a repair builder's end acted on - its fix-up started again
+//   or its `owed` line written unmoved (`woke`).
 //
 // - `run-dispatch`, `run-ended`, `run-refused` and `run-landed` (477 T416, `crate::dispatch::run`): at the `run-dispatch` knob's
 //   `runner`, the run list's next task briefed into a freed pool tree and its builder started headless; its end read from its
 //   report, waking the session only where the report owes it something; the run list ticked whole on `develop`, then on
-//   `origin/main`, said once each. Made by the runner's own thread every poll since 477 T453 (`crate::dispatch::run::beside`),
+//   `origin/main`, said once each. Made by the runner's own threads every poll since 477 T453 (`crate::dispatch::run::with_beside`),
 //   not after each step here: a step's gate held the run list for 17 minutes on 2026-12-13.
 //
 // - `run-stopped` (494 T49, `crate::dispatch::run::stop`): a run-list builder the session stopped, `make run-stop`, its `reason`;
@@ -53,47 +56,19 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     let mut made = moots(common, crate::moot::routine(common, REASON, now), now);
     // 477 T115: an owed repair whose change origin/main already holds (r329), closed as make repair-moot closes it
     made.extend(on_main(common, now));
-    // 477 T515: a builder the runner started whose transcript stands silent past its bound - ended, and a fix-up builder so ended
-    // started again on its repair (a run-list builder's task is briefed again by the run list's sweep, `dispatch::run::sweep`)
     let env = |k: &str| l7r_base::env::opt(k);
-    let home = PathBuf::from(env("HOME").unwrap_or_default());
-    let bound = l7r_lane::lane_wake::silent::bound(&env);
-    made.extend(crate::dispatch::silent::reap(
-        common,
-        now,
-        Path::new("/proc"),
-        &home,
-        bound,
-    ));
-    // 489 T08: validation switched off, no fix-up builder is started again - the landing tier dispatches nothing
+    // 489 T08: validation switched off, no fix-up builder is started - the landing tier dispatches nothing
     if !l7r_lane::validation::off(common) {
-        made.extend(crate::dispatch::silent::restart_fixups(
-            common,
-            &env,
-            Path::new("/proc"),
-        ));
         // 477 T751: a fix-up owed under a wind-down, briefed once the hold is lifted
         made.extend(crate::dispatch::builder::wound::rewind(common, &env));
     }
     // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
     made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
-    // 468 T87: a fix-up builder the runner started that ended with nothing handed in - the same
-    made.extend(crate::dispatch::builder::wake(
-        common,
-        now,
-        Path::new("/proc"),
-    ));
-    // 468 T144: a red merge's repair builder the lane's batch started through the tier's owe, ended with nothing handed in - the
-    // same, swept here too, since the tier's runner, which sweeps its own, may have idled out
-    made.extend(crate::dispatch::builder::tier::wake(
-        common,
-        now,
-        Path::new("/proc"),
-    ));
     // 477 T05: an agent the runner started that outlives its work (its reply recorded, its commit arrived or its batch ended) -
     // ended past its grace, the reap logged
     // 477 T416's run-list sweep is not made here since 477 T453: the runner runs it on a thread of its own every poll
-    // (`crate::dispatch::run::beside`), so a batch step's gate holds no free tree idle
+    // (`crate::dispatch::run::with_beside`), so a batch step's gate holds no free tree idle; there too what follows a builder's end
+    // is made ([`ended`]) and each builder whose final message stands is ended (494 T90, `crate::dispatch::finished`)
     let grace = crate::dispatch::reap::grace(&env);
     made.extend(crate::dispatch::reap::reap(
         common,
@@ -108,6 +83,35 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         Path::new("/proc"),
         grace,
     ));
+    made
+}
+
+// WHAT FOLLOWS A REPAIR BUILDER'S END (494 T90), made at `now` by the runner's thread of the ends (`crate::dispatch::run::ends`)
+// beside the batch's step, so none waits for a gate (`proc` the `/proc` read, `env` the home, the bound and the programs): the move
+// and `owed` lines written. The step restarts the same repairs when reds are appended, so each is acted on under its repair's turn
+// (`crate::dispatch::run::one_path`). WHY: lane-611's r644 stood owed and unseen for 16 minutes on 2026-12-19.
+#[must_use]
+pub fn ended(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    proc: &Path,
+) -> Vec<Value> {
+    use crate::dispatch::{builder, silent};
+    // 477 T515: a builder the runner started whose transcript stands silent past its bound - ended, and a fix-up builder so ended
+    // started again on its repair (a run-list builder's task is briefed again by `dispatch::run::ended`)
+    let home = PathBuf::from(env("HOME").unwrap_or_default());
+    let bound = l7r_lane::lane_wake::silent::bound(env);
+    let mut made = silent::reap(common, now, proc, &home, bound);
+    // 489 T08: validation switched off, no fix-up builder is started again - the landing tier dispatches nothing
+    if !l7r_lane::validation::off(common) {
+        made.extend(silent::restart_fixups(common, env, proc));
+    }
+    // 468 T87: a fix-up builder the runner started that ended with nothing handed in - its owed line written again, a wake
+    made.extend(builder::wake(common, now, proc));
+    // 468 T144: a red merge's repair builder the lane's batch started through the tier's owe, ended with nothing handed in - the
+    // same, swept here too, since the tier's runner, which sweeps its own, may have idled out
+    made.extend(builder::tier::wake(common, now, proc));
     made
 }
 

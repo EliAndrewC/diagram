@@ -8,7 +8,7 @@
 // written MOVED, the tree beside it ([`FIELD`]): no wake. WHY: before it the fix-up's builder waited for the coordinating session to
 // read the owed line and brief it - the hops that cost batches hours (lane-118's r168, 2026-12-03).
 //
-// The coordinator is woken ONLY WHERE THE BUILDER ENDS WITH NOTHING HANDED IN ([`wake`], in the runner's sweep): the batch still
+// The coordinator is woken ONLY WHERE THE BUILDER ENDS WITH NOTHING HANDED IN ([`wake`], on the runner's thread of the ends): the batch still
 // awaits its fix-up, its ref at the `fixup` line's base, the process gone - the line written again unmoved, its first words naming
 // the output file and the tree still held. A brief the command refuses (no free tree, an entry no longer open) or a start that
 // fails writes the line unmoved at once, the session's as before the knob.
@@ -357,6 +357,15 @@ pub fn owe_with(
         log::append(common, &now, "owed", &fields)?;
         return Ok(None);
     }
+    // 494 T90: the ends' thread and the batch's step may both find this builder ended and restart it: the second, its turn come,
+    // rides the builder the first started, as reds appended beside a live one do
+    let lives = started(&log::read(common), batch, repair)
+        .is_some_and(|l| agent::lives(Path::new("/proc"), l[PID].as_u64().unwrap_or(0), batch));
+    if lives && ride(common, (batch, repair), &mut fields) {
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &fields)?;
+        return Ok(None);
+    }
     let (items, folds) = mend_folding(common, batch, &line);
     let sent = send(common, env, (batch, repair), brief_cmd, &items);
     match (&sent, fields.as_object_mut()) {
@@ -654,16 +663,25 @@ fn started_fixups(common: &Path) -> Vec<(log::Batch, Value)> {
         .collect()
 }
 
-// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now`, and a `woke` move logged; the move lines
-// written.
+// The turn of the repair of stranded line `l` ([`one_path::turn`]), taken without waiting, where `again` - the stranded lines read
+// once it is held - still has that line (494 T90): none where the batch's step or the tier's own restart of it is under way, or has
+// answered the line since it was read.
+fn claimed(common: &Path, l: &Value, again: &dyn Fn() -> Vec<Value>) -> Option<one_path::Turn> {
+    let turn = one_path::turn(common, l["repair"].as_str().unwrap_or_default(), 0.0)?;
+    again().contains(l).then_some(turn)
+}
+
+// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now` under its repair's turn ([`claimed`]), and a
+// `woke` move logged; the move lines written.
 #[must_use]
 pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = Vec::new();
-    // a stranded line is an `owed` event's, an object
-    let objects = stranded(common, proc)
-        .into_iter()
-        .filter_map(|l| l.as_object().cloned());
-    for mut m in objects {
+    for l in stranded(common, proc) {
+        let Some(_turn) = claimed(common, &l, &|| stranded(common, proc)) else {
+            continue;
+        };
+        // a stranded line is an `owed` event's, an object
+        let mut m = l.as_object().cloned().unwrap_or_default();
         let out = m
             .get(LOG)
             .and_then(Value::as_str)

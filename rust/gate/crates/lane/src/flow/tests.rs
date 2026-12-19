@@ -18,6 +18,7 @@ use crate::snapshot::{self, Tier};
 mod archive_rollover;
 mod dispatch;
 mod eject;
+mod ends;
 mod filing;
 mod fix;
 mod hand_in;

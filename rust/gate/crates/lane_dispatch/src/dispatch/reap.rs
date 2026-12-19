@@ -18,7 +18,8 @@
 // line within seconds of every start) kept in a file beside it (`super::stderr_of`, f310).
 //
 // WHY A GRACE: a builder writes its report file after its hand-in, and any agent its final message after its reply - so its work is
-// done before its process is. The task line asks for the grace; its length is [`REAP_S`].
+// done before its process is. The task line asks for the grace; its length is [`REAP_S`]. A builder whose final message stands in
+// its transcript is ended sooner, by `super::finished` (494 T90).
 //
 // A RED MERGE'S REPAIR BUILDER the tier's owe starts (`builder/tier.rs`, 477 T09) names no batch of the lane and its end is read
 // by its repair entry, not by a ref of the lane's: it is reaped by that module's own `reap`, through the same [`Sweep::end`].

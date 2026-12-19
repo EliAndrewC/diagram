@@ -339,7 +339,16 @@ const ENDED_MS: u64 = 10_000;
 // ([`crate::locks::LANE_IDLE_S`]) while one runs and is there to [`wake`] the coordinator if it ends with nothing handed in.
 #[must_use]
 pub fn running(common: &Path, proc: &Path) -> bool {
-    started(common).iter().any(|l| alive(proc, l))
+    !at_work(common, proc).is_empty()
+}
+
+// The last `owed` line of each repair whose builder the tier's runner started and which still lives (`proc`; 494 T90,
+// `crate::dispatch::finished`).
+#[must_use]
+pub fn at_work(common: &Path, proc: &Path) -> Vec<Value> {
+    let mut lines = started(common);
+    lines.retain(|l| alive(proc, l));
+    lines
 }
 
 // The last `owed` line of each repair of the tier's whose builder the runner started (moved, its [`FIELD`]), whose process no
@@ -361,16 +370,17 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
         .collect()
 }
 
-// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now`, and a `woke` move logged; the move lines
-// written.
+// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now` under its repair's turn ([`super::claimed`]),
+// and a `woke` move logged; the move lines written.
 #[must_use]
 pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = Vec::new();
-    // a stranded line is an `owed` event's, an object
-    let objects = stranded(common, proc)
-        .into_iter()
-        .filter_map(|l| l.as_object().cloned());
-    for mut m in objects {
+    for l in stranded(common, proc) {
+        let Some(_turn) = super::claimed(common, &l, &|| stranded(common, proc)) else {
+            continue;
+        };
+        // a stranded line is an `owed` event's, an object
+        let mut m = l.as_object().cloned().unwrap_or_default();
         let text = |k: &str| {
             m.get(k)
                 .and_then(Value::as_str)

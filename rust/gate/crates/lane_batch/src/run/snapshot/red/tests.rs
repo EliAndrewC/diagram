@@ -433,7 +433,12 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         std::thread::sleep(std::time::Duration::from_millis(20));
         stranded()
     }));
-    let made = crate::moves::sweep(&w.common, "2026-12-04T00:01:00Z");
+    let made = crate::moves::ended(
+        &w.common,
+        &|_| None,
+        "2026-12-04T00:01:00Z",
+        Path::new("/proc"),
+    );
     let woke = made
         .iter()
         .any(|m| m["move"] == "woke" && m["repair"] == "r1");

@@ -973,6 +973,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T90 (a run builder's end read a quarter of an hour late: observed 2026-12-19, method: lane.jsonl)": {
+   "sha256": "fc11b6709dd6594da659842ae7dea6497fdc53923e8bf2981c9a0baafa6bc63b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "8c53fb67855d42d3a195bcd0dc5e55eb470e5cc3b4c3eed6079033f86c09558e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2884,6 +2896,137 @@
      "summary": "Red-first tests; the refused-pick walk re-tested at the builder count with the lane offer's copy dropped; no new flow-test case",
      "class": "within",
      "why": "Tests of the requested behavior; the dropped copy exercised the same walk, and the flow world's handout is a stand-in that would not run this code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T90 (a run builder's end read a quarter of an hour late: observed 2026-12-19, method: lane.jsonl)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1 final message is the end",
+     "summary": "A live builder whose transcript closes on a STATE message, or on any message with its handoff on file, newer than its launch, is ended by the reap FINAL_S (30 s, GUESS, knob) later",
+     "class": "within",
+     "why": "The task line asks exactly this: read the final STATE message or handoff as the end and stop the process. 30 s sits above the 10.1 s longest send-back by a Stop hook and inside the minute."
+    },
+    {
+     "id": "D2 two threads",
+     "summary": "The sweep beside the batch step is split into ends and handouts; a task whose builder's end is unread is passed over by the handouts",
+     "class": "within",
+     "why": "The task line: the ends and handouts are read apart from the batch. The handout delay was measured, and the pass-over prevents a double brief."
+    },
+    {
+     "id": "D3 hand-in left to end",
+     "summary": "A builder whose hand-in still runs under it is not stopped, though the task says whatever its process still waits on; any other background run is stopped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule is for a slot and a tree given back usable. A hand-in cut half way leaves a half handed-in tree, which defeats that. Limited to the hand-in itself: once it ends, D1 applies."
+    },
+    {
+     "id": "D4 report grace stays",
+     "summary": "REAP_S (900 s) stays for an end read by its report or output alone",
+     "class": "within",
+     "why": "The task line names the final STATE message or the handoff as the end; a report can precede the final message, so it is not one."
+    },
+    {
+     "id": "D5 fix-up follow-up stays in the runner's loop",
+     "summary": "A fix-up or tier-repair builder's process is ended on the new thread, but its end is still acted on (wake or restart) in the runner's loop, beside the batch step",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks that ends be read apart from the batch, whatever else the runner is doing, and its second case, the one with its cause shown, is a repair builder (r644) whose repair was owed unseen 16 min. Under this decision such a repair can still wait on the loop: the block's own figure is 443 s for one of three wakes. The reason given, that the wake could run against the step's restart of the same repair at the gate's end, is a race to be guarded (a claim on the repair, or deferring only while the step is deciding that same repair), not an impossibility, and it is stretched over the tier's repairs, where the 443 s fell, without showing the race exists there. The plan also states Found and left: none."
+    },
+    {
+     "id": "D6 re-brief on the ends' thread",
+     "summary": "Left as is: an end during a stopped builder's re-brief waits for that one brief",
+     "class": "within",
+     "why": "The ends are still read apart from the batch and from the list's briefs, which is the mechanism asked for; the wait is one brief, and exit 6 measures the minute after landing. The duration of one brief is not given."
+    },
+    {
+     "id": "D7 red-first cases",
+     "summary": "Reds are the final message, the handoff, the fix-up, and an end behind another task's brief, not a builder ending while a batch is carried",
+     "class": "within",
+     "why": "The task line made the batch only the likely cause and said to find what happened first; the log shows it was not the cause. The second case's red, a process outliving its final message, is there."
+    },
+    {
+     "id": "D8 user's hook not edited, sent-back builder not cut",
+     "summary": "The memwatch wait hook is untouched and a builder a Stop hook returns to work is not ended",
+     "class": "within",
+     "why": "The first is the task line's own; the second has not ended."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T90 (a run builder's end read a quarter of an hour late: observed 2026-12-19, method: lane.jsonl)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The filed cause of T83's late end is rejected and both cases are put down to one cause, a process that outlives its final message",
+     "class": "within",
+     "why": "The task line asks to find what the runner did first and to check whether T83's delay is r644's"
+    },
+    {
+     "id": "D2",
+     "summary": "A builder's end is read from its transcript: a closed last turn saying STATE: at a line's start, or any closing turn with its handoff on file, newer than its launch; the process is then stopped by the reap's own TERM and KILL",
+     "class": "within",
+     "why": "The task line's own rule: the final STATE message, or the handoff, is the end, and the process is stopped"
+    },
+    {
+     "id": "D3",
+     "summary": "A builder whose hand-in still runs under it is not stopped, though the task says whatever its process still waits on; any other background run is stopped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Text unchanged since round 1 ruled it so. The rule is there to free a slot whose builder has finished; a running hand-in is the builder's own work unfinished, and cutting it leaves the tree half handed in, a held tree needing repair, which defeats that purpose. It covers the hand-in alone"
+    },
+    {
+     "id": "D4",
+     "summary": "FINAL_S, 30 s between the final message and the stop (a GUESS, with a knob)",
+     "class": "within",
+     "why": "Inside the minute asked for, and past the 10.1 s longest send-back by a Stop hook, so a builder sent back to work is not cut"
+    },
+    {
+     "id": "D5",
+     "summary": "What follows a repair builder's end (fix-up restart, lane and tier wakes) now runs on the ends' thread, each under that repair's turn; a wake leaves a repair whose turn is held or whose line is answered",
+     "class": "within",
+     "why": "Answers round 1's finding: a repair's end is acted on apart from the batch step, as asked. A held turn is held by another actor restarting that repair or saying it owed, so it is not left unseen; red tests and exit 6 now cover it"
+    },
+    {
+     "id": "D6",
+     "summary": "The sweep beside the batch is two threads, ends and handouts; a listed task whose builder's end is unread is passed over by the handouts",
+     "class": "within",
+     "why": "The task line asks for the ends and handouts to be read apart from the batch; parting them from each other serves the minute"
+    },
+    {
+     "id": "D7",
+     "summary": "The reap covers every live builder the runner started: run list, fix-up and tier repair",
+     "class": "within",
+     "why": "The task's two cases are a run builder and a repair builder"
+    },
+    {
+     "id": "D8",
+     "summary": "REAP_S, 900 s, stays for an end read by report or output alone",
+     "class": "within",
+     "why": "The task names the final STATE message or the handoff as the end; a report alone can precede it and is neither"
+    },
+    {
+     "id": "D9",
+     "summary": "Accepted: a wake written just before the step restarts its repair is one needless wake",
+     "class": "within",
+     "why": "It costs one extra wake and leaves no end unread and no repair unseen"
+    },
+    {
+     "id": "D10",
+     "summary": "Left as is: a re-brief of a stopped builder runs on the ends' thread, so an end during it waits for that one brief",
+     "class": "within",
+     "why": "It exempts nothing from the minute: exit 6 counts any end read later than that, this one included, as red. The re-brief is itself the acting on an end, and the wait is bounded by one brief"
     }
    ]
   }

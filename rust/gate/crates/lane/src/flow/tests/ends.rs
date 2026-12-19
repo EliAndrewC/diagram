@@ -1,0 +1,135 @@
+// 494 T90: a run-list builder's end is read while the runner is at something else - a batch's step in its loop, and a brief of the
+// list's next task under way in its handouts. Over the 457 ends of 2026-12-15 to 12-19 read by the one sweep that did both, 81 stood
+// unread over a minute, each behind another builder's brief.
+
+use std::time::Duration;
+
+use l7r_base::builder_pool;
+use l7r_gate_core::record::repo::utc_now;
+use l7r_lane::pool_hold;
+use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use serde_json::json;
+
+use super::World;
+use crate::dispatch::builder::SHELL;
+use crate::dispatch::run::{with_beside_as, DISPATCHED, ENDED};
+use crate::dispatch::PROGRAM;
+use crate::{log, moves};
+
+// Whether `done` holds within `s` seconds, asked every 20 ms.
+fn within(s: u64, done: impl Fn() -> bool) -> bool {
+    l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), || done())
+}
+
+#[test]
+fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
+    let w = World::new("flow-ends");
+    let now = utc_now();
+    let by = By {
+        why: "the flow of 494 T90",
+        who: "test",
+        utc: &now,
+    };
+    set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
+    let listed = [("900 T02".to_owned(), None)];
+    pool_hold::run::set(&w.common, &listed, ("the flow", &now), (false, 2, 10)).unwrap();
+    // a second pool tree, free: T02's brief is the runner's next handout
+    let free = w.root.parent().unwrap().join("t02");
+    let at = free.to_string_lossy().into_owned();
+    l7r_gate_core::ci::fixtures::git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, super::STAGING],
+    );
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(builder_pool::Tree {
+        tree: free,
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    // the brief's shell says it began, then waits to be let go (20 s at most), and refuses
+    let (began, go) = (w.root.join("began"), w.root.join("go"));
+    let shell = w.root.join("shell");
+    let script = format!(
+        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 400 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
+        began.display(),
+        go.display()
+    );
+    l7r_gate_core::write_executable(&shell, &script);
+    let env = |k: &str| match k {
+        PROGRAM => Some("/no/claude".to_owned()),
+        SHELL => Some(shell.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let (briefing, read) = with_beside_as(&w.common, &env, 0.05, || {
+        // the runner's loop at a step of its own all the while
+        let briefing = within(15, || began.exists());
+        // T01's builder ends now (a pid no process holds)
+        let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-900-T01"});
+        log::append(&w.common, &utc_now(), moves::MOVE, &mv).unwrap();
+        let read = within(5, || {
+            log::read(&w.common).iter().any(|l| l["move"] == ENDED)
+        });
+        std::fs::write(&go, "").unwrap();
+        (briefing, read)
+    });
+    assert!(briefing, "T02 was never briefed");
+    assert!(read, "T01's end stood unread behind T02's brief");
+}
+
+// Lane-611's r644, owed unseen for 16 minutes: a batch's fix-up builder and the correctness tier's repair builder gone with nothing
+// handed in are said to the session while the batch's step still runs, each once.
+#[test]
+fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
+    let w = World::new("flow-ends-fixup");
+    let put = |event: &str, fields: serde_json::Value| {
+        log::append(&w.common, &utc_now(), event, &fields).unwrap();
+    };
+    let entry = crate::repairs::Entry {
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        kind: "eject".to_owned(),
+        ejected: vec!["abc".to_owned()],
+        batch: "check-7".to_owned(),
+        why: "eject".to_owned(),
+        units: Vec::new(),
+        attempt: String::new(),
+    };
+    let r = crate::repairs::file_with(&w.common, &utc_now(), &entry, &[]);
+    let tier = r.unwrap();
+    put(
+        "eject",
+        json!({"repair": tier, "change": "abc", "branch": "staging", "batch": "check-7"}),
+    );
+    put("batch", json!({"batch": "lane-9", "changes": ["a"]}));
+    put(
+        "fixup",
+        json!({"batch": "lane-9", "n": 1, "repair": "r644", "base": w.tip(super::STAGING), "ref": "refs/l7r/batch/lane-9"}),
+    );
+    // both builders gone: pids no process holds
+    let gone = 4_294_967_000_u64;
+    put(
+        "owed",
+        json!({"batch": "lane-9", "repair": "r644", "line": "lane-9 red", "moved": true, "pid": gone, "agent_log": "/a/9.log", "builder": "/pool/t9"}),
+    );
+    put(
+        "owed",
+        json!({"tier": "check", "id": "check-7", "repair": tier, "line": "check-7 red", "moved": true, "pid": gone, "agent_log": "/a/7.log", "builder": "/pool/t7"}),
+    );
+    let woke = |repair: &str| {
+        let lines = log::read(&w.common);
+        let woke = |l: &&serde_json::Value| l["event"] == "owed" && l["moved"].is_null();
+        lines
+            .iter()
+            .filter(woke)
+            .filter(|l| l["repair"] == repair)
+            .count()
+    };
+    let read = with_beside_as(&w.common, &|_| None, 0.05, || {
+        // the runner's loop at its batch's step all the while
+        within(5, || woke("r644") + woke(&tier) == 2)
+    });
+    assert!(read, "unsaid while the step ran");
+    assert_eq!((woke("r644"), woke(&tier)), (1, 1));
+}

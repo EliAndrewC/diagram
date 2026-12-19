@@ -29,8 +29,8 @@
 // a refused task is held back ([`held_back`]) - the runner's walk passing over it to the next listed task - for [`RETRY_S`] after its refusal, or until
 // `staging` or the coordinator's `HEAD` moves ([`heads`]: a filing, the cause of the clone's refusal, cleared), then briefed again;
 // its later refusals write their move alone, no wake. Each sweep briefs listed tasks until no free tree, count or pick is left
-// ([`dispatch_all`]), and the sweep runs on a thread of its own every poll ([`beside`]), not after the batch step, which holds the
-// runner's loop for a gate's minutes. WHY: at 04:39:29Z 477 T446's brief was refused (the clone held an unfiled commit) and,
+// ([`dispatch_all`]), and the sweep runs beside the batch step every poll ([`with_beside`]; its ends and its handouts each on a
+// thread of their own since 494 T90), not after that step, which holds the runner's loop for a gate's minutes. WHY: at 04:39:29Z 477 T446's brief was refused (the clone held an unfiled commit) and,
 // never tried again, stayed the walk's pick, so five free trees stood idle with 26 tasks listed; the list set again at 04:52:52Z
 // started nothing until 05:10:12Z, lane-437's fix-up step holding the loop from 04:53Z, then one task a step (05:10, 05:11, 05:14,
 // 05:15, 05:17); and 483 T59's list was set again three times (10:43Z, 10:46Z, 10:51Z) to retry its refused brief.
@@ -496,12 +496,20 @@ pub fn ended(
         let report = report.as_str();
         // 477 T509: a builder the runner ended past its report ([`outlived`]) - said in its line; 477 T515: one it ended for its
         // silence said so instead (its task briefed again by [`resume::again`] as any owing end is)
-        let by_runner = lines.iter().any(|l| {
-            l["event"] == moves::MOVE && l["move"] == super::reap::REAP && l["agent_log"] == out
-        });
+        // 494 T90: one it ended on its final message says that
+        let by_runner = |why: Option<&str>| {
+            lines.iter().any(|l| {
+                l["event"] == moves::MOVE
+                    && l["move"] == super::reap::REAP
+                    && l["agent_log"] == out
+                    && why.is_none_or(|w| l["why"] == w)
+            })
+        };
         let reaped = if super::silent::reaped_silent(&lines, out) {
             format!("; {}", super::silent::ENDED_SILENT)
-        } else if by_runner {
+        } else if by_runner(Some(super::finished::FINAL)) {
+            format!("; {}", super::finished::ENDED_FINAL)
+        } else if by_runner(None) {
             format!("; {ENDED_BY_RUNNER}")
         } else {
             String::new()
@@ -783,9 +791,7 @@ fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
         .reduce(f64::max)
 }
 
-// The run list's sweep at `now` ([`beside`]), where the `run-dispatch` knob is `runner`: each builder that outlives its report
-// ended ([`outlived`], 477 T509), each ended builder read, the landing said, then the listed tasks dispatched ([`dispatch_all`]);
-// the lines written. `proc` is `/proc`; `env` names the programs and the grace (`super::reap::grace`).
+// The run list's sweep at `now`: its [`ends`], then its [`handouts`], as a test asks them one after the other; the lines written.
 #[must_use]
 pub fn sweep(
     common: &Path,
@@ -793,14 +799,47 @@ pub fn sweep(
     now: &str,
     proc: &Path,
 ) -> Vec<Value> {
+    let mut made = ends(common, env, now, proc);
+    made.extend(handouts(common, env, now));
+    made
+}
+
+// THE ENDS ([`beside`]'s first thread) at `now`: each of the runner's builders whose final message stands ended, whatever the
+// knobs say (494 T90, `super::finished`), and what follows a repair builder's end made (`moves::ended`); then, where the `run-dispatch` knob is `runner`, each builder that outlives its report
+// ended ([`outlived`], 477 T509) and each ended builder read, one that owes briefed again. `proc` is `/proc`; `env` names the
+// programs, the home of the transcripts and the graces.
+#[must_use]
+pub fn ends(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    proc: &Path,
+) -> Vec<Value> {
+    use super::finished;
+    let home = PathBuf::from(env("HOME").unwrap_or_default());
+    let stood = crate::locks::knob(env, finished::KNOB, finished::FINAL_S);
+    let stood = stood.unwrap_or(finished::FINAL_S);
+    let mut made = finished::reap(common, now, proc, &home, stood);
+    made.extend(moves::ended(common, env, now, proc));
     if !l7r_lane::tiers::run_dispatches(common) {
-        return Vec::new();
+        return made;
     }
-    let mut made = outlived(common, now, proc, super::reap::grace(env));
+    made.extend(outlived(common, now, proc, super::reap::grace(env)));
     // 489 T98: the restart reviews asked before this sweep read first, then the ends that ask new ones
     made.extend(restart::sweep(restart::At { common, env, now }, proc));
     made.extend(ended(common, env, now, proc));
-    made.extend(landed(common, now));
+    made
+}
+
+// THE HANDOUTS ([`beside`]'s second thread) at `now`, where the `run-dispatch` knob is `runner`: the landing said, then the listed
+// tasks dispatched ([`dispatch_all`]), one whose builder's end is not read yet ([`open`]) left to the [`ends`], which may brief it
+// again.
+#[must_use]
+pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
+    if !l7r_lane::tiers::run_dispatches(common) {
+        return Vec::new();
+    }
+    let mut made = landed(common, now);
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     // 477 T751: a wind-down briefs no listed task, its ends and landings still read
     if l7r_lane::lane_hold::winding(common).is_some() {
@@ -811,10 +850,19 @@ pub fn sweep(
         common,
         env,
         (now, retry_s),
-        &|back| pick(common, back),
+        &|back| pick(common, &[back, &unread(common)].concat()),
         most,
     ));
     made
+}
+
+// The names of the run-list builders whose end no [`ENDED`] move has said ([`open`]), at work or just gone.
+#[must_use]
+pub fn unread(common: &Path) -> Vec<String> {
+    open(&log::read(common))
+        .iter()
+        .filter_map(|d| d["task"].as_str().map(str::to_owned))
+        .collect()
 }
 
 // A pick of the run list given the names held back: its name and its brief command ([`pick`]'s).
@@ -847,30 +895,48 @@ pub fn dispatch_all(
     made
 }
 
-// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`] on a scoped thread every `poll_s`, stopped and joined
+// `work` (the runner's loop, `crate::runner::work_cli`'s) run with [`beside`]'s two threads every `poll_s`, stopped and joined
 // before `work`'s end is returned and acted on (the runner's `exec` onto a moved tool would drop a brief half made) (477 T453).
 pub fn with_beside<T>(common: &Path, poll_s: f64, work: impl FnOnce() -> T) -> T {
-    // 477 T732: the runner's arenas capped before its sweep's thread is started (`lane_base/src/arena.rs`)
+    with_beside_as(common, &|k: &str| l7r_base::env::opt(k), poll_s, work)
+}
+
+// The runner's environment as its sweeps' threads read it.
+pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
+
+// [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). THE ENDS HAVE A THREAD OF THEIR OWN
+// (494 T90): one sweep read the ends, then briefed the list's next tasks, so an end during a brief waited for it and every brief
+// after it - of 457 ends from 2026-12-15 to 12-19, 81 stood unread over a minute, a launch standing 49 s into its sweep at the median
+// and 131 s at the ninetieth percentile.
+pub fn with_beside_as<T>(common: &Path, env: Env<'_>, poll_s: f64, work: impl FnOnce() -> T) -> T {
+    // 477 T732: the runner's arenas capped before its sweeps' threads are started (`lane_base/src/arena.rs`)
     crate::arena::cap();
     let stop = std::sync::atomic::AtomicBool::new(false);
     std::thread::scope(|s| {
-        s.spawn(|| beside(common, poll_s, &stop));
+        s.spawn(|| {
+            beside(poll_s, &stop, &|now| {
+                let _ = ends(common, env, now, Path::new("/proc"));
+            });
+        });
+        s.spawn(|| {
+            beside(poll_s, &stop, &|now| {
+                let _ = handouts(common, env, now);
+            });
+        });
         let done = work();
         stop.store(true, std::sync::atomic::Ordering::Relaxed);
         done
     })
 }
 
-// THE RUN LIST'S SWEEP BESIDE THE BATCH STEP (477 T453, the module's doc): [`sweep`] every `poll_s` until `stop` is set, read in
-// tenths of a second between sweeps; the runner's thread of its own (`crate::runner::work_cli`), so a gate's minutes in the step
-// hold no free tree idle.
-pub fn beside(common: &Path, poll_s: f64, stop: &std::sync::atomic::AtomicBool) {
+// A SWEEP BESIDE THE BATCH STEP (477 T453, the module's doc): `sweep` given the time every `poll_s` until `stop` is set, read in
+// tenths of a second between sweeps; a thread of the runner's own (`crate::runner::work_cli`), so a gate's minutes in the step
+// hold no free tree idle and no end unread.
+fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str)) {
     use std::sync::atomic::Ordering;
-    let env = |k: &str| l7r_base::env::opt(k);
     let poll = std::time::Duration::from_secs_f64(poll_s.max(0.1));
     while !stop.load(Ordering::Relaxed) {
-        let now = l7r_gate_core::record::repo::utc_now();
-        let _ = sweep(common, &env, &now, Path::new("/proc"));
+        sweep(&l7r_gate_core::record::repo::utc_now());
         // 477 T732: the sweep's parsed logs freed, their pages given back (`lane_base/src/arena.rs`)
         crate::arena::trim();
         let until = std::time::Instant::now() + poll;

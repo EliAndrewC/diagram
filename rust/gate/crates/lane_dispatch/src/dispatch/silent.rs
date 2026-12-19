@@ -1,4 +1,4 @@
-// THE RUNNER ENDS A SILENT BUILDER AND BRIEFS ITS TASK AGAIN (477 T515): each builder the runner started - a run-list builder or a
+// THE RUNNER ENDS A SILENT BUILDER AND BRIEFS ITS TASK AGAIN (477 T515), on its thread of the ends (`crate::moves::ended`): each builder the runner started - a run-list builder or a
 // batch's fix-up builder - that lives but whose transcript has stood unwritten past the bound (`l7r_lane::lane_wake::silent`,
 // `LANE_RUN_SILENT_S`, 600 s, a GUESS knob; [`MAKING_S`] more while a `make` runs under it, [`HANDING_IN_S`] more while a
 // hand-in does - bounded, so a hand-in hung on the outage is ended too) is ended by `super::reap::Sweep::end` (TERM, KILL a minute

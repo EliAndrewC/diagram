@@ -92,7 +92,10 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   than its builder's start counts as none, and a repair's second end with its entry still open wakes the session naming `make
   repair-moot`. A run builder whose report is written, or whose output holds its final message with no report, and which
   lives on past the grace (`LANE_AGENT_REAP_S`, 900 s after the later of that write and its output's last, a GUESS knob) is
-  ended by the runner, its end's line saying so. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS:
+  ended by the runner, its end's line saying so. Any builder the runner started whose final message stands in its transcript is
+  ended half a minute on (`LANE_FINAL_REAP_S`, 30 s, a GUESS: three times the longest a Stop hook took to send one back to work),
+  whatever its process still waits on, unless a hand-in runs under it; and the ends, with what follows a
+  repair builder's, are read apart from the briefs and the batch's step, so none waits for either. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS:
   twelve polls, well inside a builder's minutes, so a refusal for the count is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
   going on to the next listed task; only its first refusal under that list wakes the session. A run builder that stopped short
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then
