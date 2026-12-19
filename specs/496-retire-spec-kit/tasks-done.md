@@ -9,3 +9,6 @@
 - [x] T03 [kind: docs/tooling] the inventory, unit c: constitution Principles XII and XIX, in inventory/c-research-and-placement.md, by unit a's rules (plan D1; spec FR-001); the research doctrine and its parts are read for what already holds each rule; deletes nothing
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T04 [kind: docs/tooling] the inventory, unit d: the constitution's opening before Principle I, its Principles XIII, XIV, XV and XVI and the Governance section, in inventory/d-defects-and-fidelity.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

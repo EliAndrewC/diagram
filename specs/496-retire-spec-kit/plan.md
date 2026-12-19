@@ -154,7 +154,6 @@ order, since each such filing also joins the pool's standing run list.
 ## Task sections
 
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/02-t03-to-t04.md`
 - `plan/03-t05-to-t06.md`
 - `plan/04-t07-to-t08.md`
 - `plan/05-t09-to-t10.md`

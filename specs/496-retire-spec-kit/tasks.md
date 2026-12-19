@@ -7,8 +7,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 T02 to T24 are written out in `plan/d10-task-list.md`; the session files them from it by `make task-add`, in its order.
 
 ## Tasks
-- [ ] T04 [kind: docs/tooling] the inventory, unit d: the constitution's opening before Principle I, its Principles XIII, XIV, XV and XVI and the Governance section, in inventory/d-defects-and-fidelity.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
-      research: rendering
 - [ ] T05 [kind: docs/tooling] the inventory, unit e: constitution Principles I to V, VII to IX, XI and XVII, in inventory/e-writing-and-pool.md, by unit a's rules (plan D1; spec FR-001); deletes nothing
       research: rendering
 - [ ] T06 [kind: docs/tooling] the inventory, unit f: the rules of ours in the files this feature deletes (plan D2; spec FR-007, US3 scenarios 2 and 3): the sha256 search run again and each file it gives read whole, a row for each rule of ours in inventory/f-spec-kit-files.md; each template ruled ours or unused by a recorded search; deletes nothing

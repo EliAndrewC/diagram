@@ -112,3 +112,40 @@
 3. **What it must run before.** T07, the second reader and the list, waits for it with T01, T02 and T04 to T06.
 4. **What is left and where filed.** T26, above. The rows dropped on judgment are named in the head file for T08, and what T10 is to correct and carry in its "For T10".
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T04 (spec FR-001: the constitution's rules are ruled before anything goes)
+
+- **Approach**: the opening, Principles XIII to XVI and Governance read whole at `808fd96b79`, one row a rule in
+  `inventory/d-defects-and-fidelity.md`, its head file, and in its three parts, `opening-and-governance.md`,
+  `regressions-and-defects.md` and `persistence-and-fidelity.md`, by unit a's rules. Every decision or check an `enforced` row names
+  was opened and its clause quoted or its code named. A rule that stands only in a document is ruled `wanted`, its home that document.
+  Nothing is deleted and no file outside this feature's directory is edited.
+
+### T04 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** One row a rule: the opening 2 (0 enforced, 0 wanted, 2 dropped), Principle XIII 23 (4, 18, 1), XIV 9 (1, 8, 0), XV 9 (2, 6, 1), XVI 16 (6, 10, 0) and Governance 11 (2, 2, 7), counted 2026-12-18 by `awk` over the rows; the headings and clauses holding no rule are the last table of the head file.
+2. **The population and the share sampled.** The whole of the sections, lines 727-742, 1857-2187 and 2549-2594 of the constitution, nothing sampled. "Stands in no other file" rests on searches, not on a reading of every process decision.
+3. **What it must run before.** T07, the second reader and the list, waits for it with T01 to T03, T05 and T06.
+4. **What is left and where filed.** Nothing left to file. The rows dropped on judgment and the one tension for T08, and what T11 is to carry and correct, are in the head file's "For T08" and "For T11".
+
+### T04 Approach (checklist part A)
+
+1. **The goal, in the world.** Every rule of these sections has a ruling and a ground the session can rule on at T08, so that none is lost when the constitution goes.
+2. **The constraints.** FR-001 and US1 scenarios 1 to 3; D1's row form and its 20,000-byte bar; unit a's way of ruling; nothing deleted (FR-002).
+3. **Where each comes from.** G: the proposal the GM answered yes to on 2026-12-18 (`request.md`); the split of a clause into its rules is the spec's choice, and ruling an agent's check `enforced` where the push asks its answer is unit c's, followed here.
+4. **Do they describe the world here?** Yes: each enforcing decision or check was opened in this tree, and the quoted words were matched by a script against the constitution and the files they are quoted from, measured 2026-12-18 (a Perl match with line breaks joined).
+5. **The order.** After T01, whose rules it follows; beside T05 and T06; before T07.
+6. **The exits.** Green: every rule with one ruling, every other clause listed as holding none. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the text is read in order, not searched.
+8. **The budget.** One landing.
+9. **Done, measured.** 70 rows, each with a ruling of the three, every path and ident they cite found in the tree (a script, measured 2026-12-18 (Perl over the four files)).
+10. **Before moving a constant.** n/a: no constant moves.
+11. **Before fitting things into room.** n/a: nothing is drawn.
+12. **Before any fix.** Not a defect: a task the spec orders.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

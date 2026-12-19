@@ -413,6 +413,7 @@
     "specs/490-task-procedures-by-kind-2/spec.md",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
+    "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
     "tests/hooks/cited-idents.sh"
   ],
   "names": [
@@ -1568,6 +1569,10 @@
     },
     {
       "file": "specs/485-task-procedures-by-kind/plan/decisions-01-d1-to-d7.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     }
   ]
