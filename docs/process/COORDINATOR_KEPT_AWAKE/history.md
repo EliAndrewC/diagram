@@ -1,3 +1,16 @@
+## A filing put off: owed like any promise, or refused (2026-12-19, 494 T51)
+
+- **Weighed**: a filing written to the owed list for later, against one refused there and held at the Stop.
+- **Rejected**: owed for later: on 2026-12-19 the coordinator held three task filings from 01:45Z to 02:00Z for a running
+  promotion check (owed #345, #347, #348), while builders' own filings moved `develop` three times under that check. The cost
+  it waited out, a filing discarding a running check's green, is 489 T99's to mend, not the session's to wait on.
+- **Taken**: `make owe`'s refusal and the Stop's hold, in `wait_for_conditions` (why.md).
+- **Weighed**: refusing words that put a filing off (`file it`), against its command alone.
+- **Rejected**: the words: owed #246, #285 and #291 say `filing` or `files` of steps that did wait.
+- **Weighed**: the Stop passing whole while an agent that commits in the tree runs, against that agent's own paths alone.
+- **Rejected**: whole: the coordinator's filings beside a running spec-cycle wait on nothing either (T51's plan review).
+- **Reopens**: a filing held for a running check with neither rule firing, or the two escapes together past half the holds.
+
 ## A step waiting on a landing: the final message's words, or a wait on it (2026-12-18, 489 T54)
 
 - **Weighed**: the session's next step left in its final message, against that Stop held until the landing is waited on.
@@ -227,19 +240,3 @@
   (477 T440).
 - **Taken**: the ref kept whole, each form its message names tested.
 - **Reopens**: a form the message names that the waiter refuses.
-
-## A session the lane's runner started: the coordinator, or passed (2026-12-02, 468 T78)
-
-- **Weighed**: a session the lane's runner starts read as the coordinator, against passed by an environment marker.
-- **Rejected**: read as the coordinator: its first prompt took the lane's unread owed lines, and
-  the pool-idle Stop held its Stop, as no `agent_id` passed (468 T78).
-- **Taken**: the marker, `coordinator_alone` (468 T78; why.md).
-- **Reopens**: a runner-started session held by a Stop rule, or a coordinator passed as one.
-
-## A drained lane: the wait blocking on, or a wake (2026-12-06, 468 T275)
-
-- **Weighed**: the wait blocking while the lane is idle with nothing owed, against waking once a drain.
-- **Rejected**: blocking on: lane-228 to lane-230 landed by 08:55Z on 2026-12-06 and the wait still waited at 13:19Z, 4.4 h, the
-  session never woken to report or move on (468 T275).
-- **Taken**: the drained wake, once a drain (468 T275).
-- **Reopens**: a drain the session never heard of, or a wake for one it already knew.

@@ -14,7 +14,8 @@
 FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD NOTE WHY WORDS TITLE MSG FINDING OLD NEW RESULT \
 	FIXED_BY OUTCOME SOUGHT SOURCE STATUS WRITE LINE Q Q_JA Q_ZH Q_KO QUESTION TERMS K MARK URL REVIEW APPROVED REREAD \
 	ARBITER_OK PREFLIGHT_OK REF_WHY SET_DOWN_OK HOLD_OK MISSING_OK COVER_OK NOT_OWED_OK PLAN_REVIEW_OK KEY_CAP_OK WRITE_CAP_OK \
-	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER NAME ALSO ITEM
+	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER NAME ALSO ITEM \
+	WHAT FILING_WAITS_OK
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: rust-changed lint-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
@@ -1223,8 +1224,8 @@ gm-escalated:   ## [project] record escalation-check's verdict on an owed questi
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh gm-review escalated "$(F)" "$(ROW)" "$(VERDICT)" "$$REASON" "$(SUPERSEDED_BY)"
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
-owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the repository's common git directory, so it works while a gate runs (461 T143); a WHEN= that is a condition (make wait-for's forms) is read at once and waited on, so run it with run_in_background: it exits, waking the session, the moment the condition holds - at once where it already does - and the Stop and the prompt name the item as due once it holds (477 T397)   NOTE="<what is owed>" WHEN="<YYYY-MM-DD[THH:MM]; or a condition: on-develop:<F> T<n>[,T<n>] | landed:<F> T<n>[,T<n>] | ref:<ref> <commit> | batch:<lane batch>; or its trigger in words: only a date or a condition is reminded, and a task's landing said in words is refused, its condition named (489 T54)>"
-	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN"
+owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the repository's common git directory, so it works while a gate runs (461 T143); a WHEN= that is a condition (make wait-for's forms) is read at once and waited on, so run it with run_in_background: it exits, waking the session, the moment the condition holds - at once where it already does - and the Stop and the prompt name the item as due once it holds (477 T397); a filing (make task-add, file-staged or tick) waits on nothing and is refused, its command named, but for a tick on a condition (494 T51)   WHAT="<what is owed>" and/or NOTE="<what is owed, or why>" [FILING_WAITS_OK="<on what>"] WHEN="<YYYY-MM-DD[THH:MM]; or a condition: on-develop:<F> T<n>[,T<n>] | landed:<F> T<n>[,T<n>] | ref:<ref> <commit> | batch:<lane batch>; or its trigger in words: only a date or a condition is reminded, and a task's landing said in words is refused, its condition named (489 T54)>"
+	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN" "$$WHAT" "$$FILING_WAITS_OK"
 owed:           ## [project] the owed list's open items, each with its id, its trigger and when it was owed (461 T143)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed "$$root"
 # PROCESS: NO_POLLING

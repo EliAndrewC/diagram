@@ -242,6 +242,103 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T51": {
+   "section_sha256": "ee1cfee45159ab85c62cef93cd5509d0c8e2e4b93ed15d3ad3bcaae149630e80",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-owe-refusal",
+     "summary": "make owe refuses a WHAT= or NOTE= naming task-add, file-staged or tick, printing the commands to run now",
+     "class": "within",
+     "why": "The enforcement the GM asked about, at the place the filings of 2026-12-19 were put off."
+    },
+    {
+     "id": "1-escape",
+     "summary": "FILING_WAITS_OK, two words or more and recorded, lets a filing wait",
+     "class": "within",
+     "why": "A stated, recorded reason per use; the plan's replay shows one real wait of 58 calls that needs it."
+    },
+    {
+     "id": "1-tick-on-condition",
+     "summary": "A tick whose WHEN= is a condition passes the refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick records landed work, so before the landing there is nothing true to file. The GM's complaint is of filings that need no wait; this one has an event to wait for."
+    },
+    {
+     "id": "words-not-read",
+     "summary": "Words alone (file it) are read neither in make owe nor in the final message; a task-add put off in words with nothing written passes both rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for some enforcement of a habit whose recorded instances name their commands, and those are refused. The plan names items that use the word of steps that did wait, so the word does not tell the cases apart, and it states the limit openly."
+    },
+    {
+     "id": "2-stop-rule",
+     "summary": "The Stop is held over a commit staging lacks by patch id, or an edit of a coordinator-kept file, with no filing running",
+     "class": "within",
+     "why": "Enforces that filings reach staging without waiting."
+    },
+    {
+     "id": "2-escape",
+     "summary": "UNFILED_OK: <reason> passes the Stop",
+     "class": "within",
+     "why": "A stated reason per use, not a class of case exempted."
+    },
+    {
+     "id": "2-held-directory",
+     "summary": "A directory a filing held back passes, by the ref that filing writes; a later commit is still held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing was run and the standing rule (468 T13) kept the directory back, so running it again files nothing. The coordinator did not put it off, and later commits stay held."
+    },
+    {
+     "id": "2-filing-running",
+     "summary": "A running filing shell, or another process holding the tree's commit lock, passes",
+     "class": "within",
+     "why": "The filing is under way, which is what was asked; the pass ends with the process."
+    },
+    {
+     "id": "2-spec-cycle-own-paths",
+     "summary": "Only a commit wholly of, or an edit in, a running cycle's own paths passes: its feature directory and docs/records/, and for a verdict-apply a decision's directory",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Answers round 1: a running agent no longer passes everything. These commits are the cycle's to file (477 T105), not filings the coordinator put off; the coordinator's filing beside it and a mixed commit are held. A coordinator's commit inside those same paths passes only while the cycle runs and is held once it ends."
+    },
+    {
+     "id": "2-another-agents-draft",
+     "summary": "A tracked edit outside the coordinator's kept files is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is not the coordinator's filing, and make file-staged leaves it too, so a hold would name a command that does not clear it."
+    },
+    {
+     "id": "2-other-trees",
+     "summary": "A builder's or other agent's tree, or hand-in-base not staged, is not judged",
+     "class": "within",
+     "why": "The request is about the coordinating session's filings into staging; builders hand in by their own route, and with another base there is no staging filing to make."
+    },
+    {
+     "id": "2-tree-by-layout",
+     "summary": "The Stop reads the coordinator's tree by the repository's layout, wherever in the repository the turn ends",
+     "class": "within",
+     "why": "Answers round 1: ending the turn in another tree no longer escapes the rule."
+    },
+    {
+     "id": "3-what-dropped",
+     "summary": "make owe's dropped WHAT= is fixed here and leads the item",
+     "class": "within",
+     "why": "The refusal cannot read WHAT= without it."
+    },
+    {
+     "id": "tick-words-489-T54",
+     "summary": "A tick whose WHEN= says a landing in words is sent to a condition by 489 T54's refusal",
+     "class": "within",
+     "why": "An existing refusal; nothing new is let through."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -335,6 +432,18 @@
   },
   "### T45 Approach (checklist part A)": {
    "sha256": "d9404bb6dd6f324bd83189bb0b65debc853e1e4bf76a37958fbc210a719703fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T51 (a filing waits on nothing: `make owe` refuses one put off, the Stop is held over unfiled ones)": {
+   "sha256": "bf3a837223751f25473254da5d73db624d240d83248742aadf809d9975537342",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "692f257f6c02d91d9a0e072cc204038a85a29a1d43e544fd0acb2651b35199b9",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -658,6 +767,208 @@
      "summary": "An edit hook's fetch that fails quickly also goes on with the refs at hand and says git's reason, where it stopped the sync before",
      "class": "within",
      "why": "The same GitHub not answering, treated as the cut fetch is, and said aloud; it narrows nothing he asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T51 (a filing waits on nothing: `make owe` refuses one put off, the Stop is held over unfiled ones)",
+    "### T51 Approach (checklist part A)",
+    "### T51 Approach (checklist part A)#2"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-owe-refusal",
+     "summary": "make owe refuses a WHAT= or NOTE= naming make task-add, make file-staged or make tick, printing the command to run now",
+     "class": "within",
+     "why": "This is the enforcement the GM asked about: filings put off that need no wait. Reading NOTE= as well reaches the same put-off written in the other field."
+    },
+    {
+     "id": "1-escape",
+     "summary": "FILING_WAITS_OK=\"<on what>\", two words or more, recorded",
+     "class": "within",
+     "why": "For a filing that truly waits; it must say on what, which is the question the GM put. Nothing that can be filed now is excused by rule."
+    },
+    {
+     "id": "1-tick-on-condition",
+     "summary": "A tick whose WHEN= is a condition passes the refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick records that work landed, so before the landing it cannot truthfully be run: it waits on an event, where the GM's complaint is of filings that need no wait. Once the condition holds, the item comes due."
+    },
+    {
+     "id": "words-not-read",
+     "summary": "Words alone (file it) are read neither in make owe nor in the final message",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The owed list must still take what truly waits, and a word match would refuse such items, which is correct work refused. Every observed case (#345, #347, #348) names its command, and what was already written is caught by the Stop as a commit or an edit. The ground 'most owed items' carries no count; the residual is a task-add put off in words with nothing yet written."
+    },
+    {
+     "id": "2-stop-rule",
+     "summary": "The escalation Stop is held while the coordinator's tree has a commit whose change staging lacks, or an edit of a coordinator-kept file, and no filing runs",
+     "class": "within",
+     "why": "Enforces the filing in the turn it is written, the thing the GM asked for."
+    },
+    {
+     "id": "2-escape",
+     "summary": "UNFILED_OK: <reason> passes the Stop",
+     "class": "within",
+     "why": "A stated reason for a filing that cannot run; it is said in the open, so it does not hide a put-off filing. The task line does not name it, but it has the form of the escape it names for the first rule."
+    },
+    {
+     "id": "2-held-directory",
+     "summary": "A directory a filing held back passes, by refs/worktree/l7r-file-staged-kept; a later commit is still held",
+     "class": "within",
+     "why": "The filing was run and the tool itself held the directory back for a review it owes; no filing could be run now, and the pass reaches no later commit."
+    },
+    {
+     "id": "2-filing-running",
+     "summary": "Passes while a background filing shell runs or another process holds the tree's commit lock",
+     "class": "within",
+     "why": "The filing is being done, not put off."
+    },
+    {
+     "id": "2-spec-cycle-running",
+     "summary": "The Stop passes while any spec-cycle, spec-amend, tier-cycle or verdict-apply agent runs",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "One argument is stretched over two unlike things. The stated ground (477 T105) covers the cycle's own commits; the mechanism as written is that an agent is running, so the coordinator's own task filings and notes also pass unsaid for as long as any of four agent kinds is alive. That is the put-off the GM asked to have stopped, and the plan's own replay counts it as the habit: 10 refused owes put a filing off for a check or a spec-cycle. No impossibility is stated, and the held-directory row already reads by directory. Pass only the commits and edits that are the running agent's (its feature's directory), and hold the rest."
+    },
+    {
+     "id": "2-another-agents-draft",
+     "summary": "A tracked edit outside the coordinator's kept files is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "make file-staged leaves such an edit, so the command the Stop would name could not clear it; filing another agent's unfinished draft is not what the GM asked for. Once committed, the change is judged."
+    },
+    {
+     "id": "2-other-agents-trees",
+     "summary": "Trees that are not the coordinator's are not judged",
+     "class": "within",
+     "why": "The GM's words are to the coordinating session about its own filings; builders already hand in by their own route."
+    },
+    {
+     "id": "2-hand-in-base",
+     "summary": "Not judged where hand-in-base is not staged",
+     "class": "within",
+     "why": "The GM's words are about submitting to the staging branch; without that route there is no such filing to run."
+    },
+    {
+     "id": "2-turn-ended-elsewhere",
+     "summary": "The Stop reads the tree by the working directory, so the coordinator's turn ended standing in another tree is not judged",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The coordinator's unfiled commits are the same and could be filed at once; only the shell's directory differs. The plan gives how the rule reads, not why the case should be excused or why the coordinator's own tree cannot be found from there, and a cd silently turns the enforcement off. Judge the coordinator's own tree wherever its turn ends, or show that it cannot be identified."
+    },
+    {
+     "id": "3-owe-what-kept",
+     "summary": "make owe's WHAT= reaches the guard as written and leads the item",
+     "class": "within",
+     "why": "The first rule has nothing to read without it."
+    }
+   ],
+   "tasks": [
+    "T51"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T51 (a filing waits on nothing: `make owe` refuses one put off, the Stop is held over unfiled ones)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-owe-refusal",
+     "summary": "make owe refuses a WHAT= or NOTE= naming task-add, file-staged or tick, printing the commands to run now",
+     "class": "within",
+     "why": "The enforcement the GM asked about, at the place the filings of 2026-12-19 were put off."
+    },
+    {
+     "id": "1-escape",
+     "summary": "FILING_WAITS_OK, two words or more and recorded, lets a filing wait",
+     "class": "within",
+     "why": "A stated, recorded reason per use; the plan's replay shows one real wait of 58 calls that needs it."
+    },
+    {
+     "id": "1-tick-on-condition",
+     "summary": "A tick whose WHEN= is a condition passes the refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tick records landed work, so before the landing there is nothing true to file. The GM's complaint is of filings that need no wait; this one has an event to wait for."
+    },
+    {
+     "id": "words-not-read",
+     "summary": "Words alone (file it) are read neither in make owe nor in the final message; a task-add put off in words with nothing written passes both rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for some enforcement of a habit whose recorded instances name their commands, and those are refused. The plan names items that use the word of steps that did wait, so the word does not tell the cases apart, and it states the limit openly."
+    },
+    {
+     "id": "2-stop-rule",
+     "summary": "The Stop is held over a commit staging lacks by patch id, or an edit of a coordinator-kept file, with no filing running",
+     "class": "within",
+     "why": "Enforces that filings reach staging without waiting."
+    },
+    {
+     "id": "2-escape",
+     "summary": "UNFILED_OK: <reason> passes the Stop",
+     "class": "within",
+     "why": "A stated reason per use, not a class of case exempted."
+    },
+    {
+     "id": "2-held-directory",
+     "summary": "A directory a filing held back passes, by the ref that filing writes; a later commit is still held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing was run and the standing rule (468 T13) kept the directory back, so running it again files nothing. The coordinator did not put it off, and later commits stay held."
+    },
+    {
+     "id": "2-filing-running",
+     "summary": "A running filing shell, or another process holding the tree's commit lock, passes",
+     "class": "within",
+     "why": "The filing is under way, which is what was asked; the pass ends with the process."
+    },
+    {
+     "id": "2-spec-cycle-own-paths",
+     "summary": "Only a commit wholly of, or an edit in, a running cycle's own paths passes: its feature directory and docs/records/, and for a verdict-apply a decision's directory",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Answers round 1: a running agent no longer passes everything. These commits are the cycle's to file (477 T105), not filings the coordinator put off; the coordinator's filing beside it and a mixed commit are held. A coordinator's commit inside those same paths passes only while the cycle runs and is held once it ends."
+    },
+    {
+     "id": "2-another-agents-draft",
+     "summary": "A tracked edit outside the coordinator's kept files is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is not the coordinator's filing, and make file-staged leaves it too, so a hold would name a command that does not clear it."
+    },
+    {
+     "id": "2-other-trees",
+     "summary": "A builder's or other agent's tree, or hand-in-base not staged, is not judged",
+     "class": "within",
+     "why": "The request is about the coordinating session's filings into staging; builders hand in by their own route, and with another base there is no staging filing to make."
+    },
+    {
+     "id": "2-tree-by-layout",
+     "summary": "The Stop reads the coordinator's tree by the repository's layout, wherever in the repository the turn ends",
+     "class": "within",
+     "why": "Answers round 1: ending the turn in another tree no longer escapes the rule."
+    },
+    {
+     "id": "3-what-dropped",
+     "summary": "make owe's dropped WHAT= is fixed here and leads the item",
+     "class": "within",
+     "why": "The refusal cannot read WHAT= without it."
+    },
+    {
+     "id": "tick-words-489-T54",
+     "summary": "A tick whose WHEN= says a landing in words is sent to a condition by 489 T54's refusal",
+     "class": "within",
+     "why": "An existing refusal; nothing new is let through."
     }
    ]
   }

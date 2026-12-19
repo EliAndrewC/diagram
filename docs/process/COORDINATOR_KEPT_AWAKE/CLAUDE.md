@@ -9,6 +9,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `wait_for_conditions`: a promise to act at a stage is a background `make wait-for COND=` or `make owe WHEN=`, exiting
   when it holds, even at once, or at 90 minutes (GUESS). A final message putting a step off until a named task lands
   is held until `landed:<feature> T<n>` is waited on; `LANDING_OK: <why>` passes where no step of the session's waits.
+  A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), a tick on a condition aside, and
+  the Stop is held over the coordinator's commits or kept files' edits `staging` lacks, no filing running (`UNFILED_OK: <why>`).
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, waking the session
   on a finding once idle a minute (GUESS), the lane's owed lines at once. `make watchdog-stop REASON=` stops it; no escape.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.

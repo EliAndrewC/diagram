@@ -444,6 +444,41 @@ rc=0; final_stop "I'm waiting on 490 T51.
 LANDING_OK: the runner goes on from it" || rc=$?
 [ "$rc" -eq 0 ] && grep -rlq "LANDING_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the landing escape" "(rc=$rc)"
 
+echo "19. a FILING waits on nothing: make owe refuses one put off, and a Stop on unfiled filings is held (494 T51: 2026-12-19's fifteen minutes of held filings)"
+# GUARD_EDIT_OK: feature 494 T51 - new cases for the filing refusal and the unfiled Stop rule
+rc=0; out=$(owe_cmd owe "$FIX" "the runner resumed 496 T21 past its hold" "2026-12-19T02:05" "with no promotion check running: make task-add F=494 KIND=mechanism/tooling") || rc=$?
+[ "$rc" -eq 2 ] && seen out -qxF "  make task-add F=494 KIND=mechanism/tooling" && ok "a filing put off is refused, its command named" || no "a filing was owed" "(rc=$rc) $out"
+rc=0; out=$(owe_cmd owe "$FIX" "" "2026-12-19T02:05" "make task-add F=494" "its title waits on the GM") || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "FILING_WAITS_OK" "$GUARD_LOG_ROOT" && ok "...and with FILING_WAITS_OK's reason is owed, recorded" || no "the filing escape" "(rc=$rc) $out"
+# the Makefile's own call, its guard a stand-in that prints its arguments: WHAT= reaches it as written, a `$(cat ...)` in it unread
+mkdir -p "$WORLD/tools/good"; printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$WORLD/tools/good/l7r-guard"; chmod +x "$WORLD/tools/good/l7r-guard"
+REPO=$(cd "$HERE/../.." && pwd); printf '%s\n' "$REPO" | tee "$WORLD/tools/on" > "$WORLD/tools/good/clone"
+out=$(env -u L7R_GUARD_TARGET -u L7R_GUARD_CARGO -u L7R_GUARD_HOOK -u MAKEFLAGS L7R_TOOLS_DIR="$WORLD/tools" make -s -C "$REPO" owe WHAT='make task-add TITLE="$(cat /j/t.txt)"' NOTE=n WHEN=later FILING_WAITS_OK="two words" 2>&1) || true
+[ "$(tail -n 4 <<< "$out")" = 'n
+later
+make task-add TITLE="$(cat /j/t.txt)"
+two words' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
+gitc() { git -C "$FIX" -c user.name=t -c user.email=t@t "$@"; }
+mkdir -p "$FIX/docs/settings" "$FIX/specs/494-x"; echo '{"hand-in-base": {"state": "staged"}}' > "$FIX/docs/settings/switches.json"
+echo "- [ ] T01 one" > "$FIX/specs/494-x/tasks.md"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
+: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 0 ] && ok "a tree whose filings staging holds passes" || no "a filed tree was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+for i in 2 3 4; do echo "- [ ] T0$i more" >> "$FIX/specs/494-x/tasks.md"; gitc commit -qam "494 T0$i: its line"; done
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "FILINGS NOT FILED" "$HOOK_ERR" && grep -q "make file-staged COMMITTED=1" "$HOOK_ERR" && ok "commits staging lacks hold the Stop, the filing named" || no "unfiled commits passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+echo "- [ ] T05 more" >> "$FIX/specs/494-x/tasks.md"
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 2 ] && grep -qF 'make file-staged MSG="<subject>"' "$HOOK_ERR" && ok "...and a kept file's edit" || no "an unfiled edit passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; listed_stop "Done." '[{"id":"b1","type":"shell","command":"make file-staged MSG=x"}]' || rc=$?
+[ "$rc" -eq 0 ] && ok "...while a running filing passes it" || no "a running filing was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "Done.
+UNFILED_OK:" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "UNFILED_OK WITH NO REASON" "$HOOK_ERR" && ok "UNFILED_OK with no reason is held" || no "a bare UNFILED_OK passed" "(rc=$rc)"
+rc=0; final_stop "Done.
+UNFILED_OK: the GM reads it first" || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "UNFILED_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the unfiled escape" "(rc=$rc)"
+
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)
 rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?

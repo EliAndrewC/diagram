@@ -550,6 +550,7 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     // GUARD_EDIT_OK: feature 470 T123 - an hour range for the work left, held until its remaining pieces are listed
     // GUARD_EDIT_OK: feature 489 T55 - work said to be under way with nothing of the session running, held beside the hour range
     // GUARD_EDIT_OK: feature 489 T54 - a step put off until a task lands, held until its landing is owed
+    // GUARD_EDIT_OK: feature 494 T51 - the coordinator's filings not filed, held until they are
     let rules = [
         owed_rule,
         promise_rule,
@@ -557,6 +558,7 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
         estimate::rule,
         underway::rule,
         landing::rule,
+        unfiled::rule,
     ];
     rules
         .iter()
@@ -572,6 +574,8 @@ mod estimate;
 mod underway;
 // GUARD_EDIT_OK: feature 489 T54 - the landing-wait rule's module
 pub(crate) mod landing;
+// GUARD_EDIT_OK: feature 494 T51 - the unfiled Stop rule's module
+mod unfiled;
 
 #[cfg(test)]
 mod tests;

@@ -472,9 +472,20 @@ fn no(text: &str) -> Reply {
     }
 }
 
-fn owe(clone: &Path, note: &str, when: &str) -> Reply {
+// GUARD_EDIT_OK: 494 T51 - WHAT= was dropped unsaid: the item is WHAT and its NOTE, either alone
+fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply {
+    let said: Vec<&str> = [what.trim(), note]
+        .into_iter()
+        .filter(|s| !s.trim().is_empty())
+        .collect();
+    let note = said.join(" - ");
+    let note = note.as_str();
     if note.trim().is_empty() || when.trim().is_empty() {
         return no("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded");
+    }
+    // GUARD_EDIT_OK: 494 T51 - a filing put off is refused, its command named
+    if let Some(text) = filing::refused(note, when, why) {
+        return no(&text);
     }
     // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
     // GUARD_EDIT_OK: 477 T397 - a WHEN= that is a condition is checked as written, then read at once and waited on
@@ -723,7 +734,7 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
         return Some(no(&format!("{}: {} is in no git tree", arg(0), arg(1))));
     };
     Some(match arg(0) {
-        "owe" => owe(&clone, arg(2), arg(3)),
+        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
         "wait-for" => wait_cmd(&clone, arg(2)),
@@ -731,6 +742,8 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
     })
 }
 
+// GUARD_EDIT_OK: feature 494 T51 - a filing put off is refused, its own module
+mod filing;
 #[cfg(test)]
 mod tests;
 // GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's commands' tests

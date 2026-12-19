@@ -58,3 +58,11 @@ His words, whole (T45's line of tasks.md shortens the first):
 > ```
 
 > Why are we doing a git fetch on a user prompt submit? That seems inefficient
+
+## 2026-12-19: filings put off that need no wait (494 T51)
+
+> I keep seeing you say you need to wait to file things, but I still don't understand why.  I thought you could submit things to get bisected into the staging branch just like the builders do, which shouldn't require waiting.
+
+> Since that keeps happening even though this has been in place for some time, do we need some enforcement for this?
+
+(the GM, 2026-12-19, at 02:00Z and 02:01Z. Copied from the session's transcript; the task line joins the two with an ellipsis)

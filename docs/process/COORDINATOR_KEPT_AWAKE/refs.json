@@ -126,7 +126,15 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
+      "file": "rust/guard/src/guards/escalation_hooks/owed/filing.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+    },
+    {
       "file": "rust/guard/src/guards/escalation_hooks/promise/landing.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/promise/unfiled.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
@@ -287,8 +295,12 @@
     "rust/guard/shared/src/wait_for.rs",
     "rust/guard/shared/src/wait_for/tests.rs",
     "rust/guard/src/guards/escalation_hooks/owed.rs",
+    "rust/guard/src/guards/escalation_hooks/owed/filing.rs",
+    "rust/guard/src/guards/escalation_hooks/owed/filing/tests.rs",
     "rust/guard/src/guards/escalation_hooks/promise/landing.rs",
     "rust/guard/src/guards/escalation_hooks/promise/landing/tests.rs",
+    "rust/guard/src/guards/escalation_hooks/promise/unfiled.rs",
+    "rust/guard/src/guards/escalation_hooks/promise/unfiled/tests.rs",
     "rust/guard/src/guards/pool_idle_hooks.rs",
     "rust/guard/src/guards/pool_idle_hooks/again.rs",
     "rust/guard/src/guards/pool_idle_hooks/again/tests.rs",
@@ -370,10 +382,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "468 T78"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "468 T129"
     },
     {
@@ -395,10 +403,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "468 T216"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "468 T275"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -498,7 +502,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "490 T54"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "494 T51"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
@@ -535,6 +547,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
       "name": "468 T45"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
+      "name": "468 T78"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
+      "name": "468 T275"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -1091,11 +1111,27 @@
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
+      "file": "rust/guard/src/guards/escalation_hooks/owed/filing.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/owed/filing/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
       "file": "rust/guard/src/guards/escalation_hooks/promise/landing.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
       "file": "rust/guard/src/guards/escalation_hooks/promise/landing/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/promise/unfiled.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "rust/guard/src/guards/escalation_hooks/promise/unfiled/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
