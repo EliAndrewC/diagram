@@ -12,7 +12,7 @@
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
 # every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it (but a builder's
-# l7r-rust beside an edit of a crate it only builds on, 489 T66, `tools_beside`). A builder's command whose own crates and all they
+# l7r-rust, and its paperwork commands, beside an edit of a crate they only build on, 489 T66, T65, `tools_beside`). A builder's command whose own crates and all they
 # build on match one runs that build too, whatever else the tree edited (489 T64, `tools_command_same`). A tree whose
 # sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
 # which names it as the run's fresh build (461 T215). Under `origin` nothing here acts: the record off, every call as before.
@@ -308,29 +308,30 @@ tools_same() {
 # coordinator trees stand detached
 tools_builder_tree() { case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac; return 1; }
 
-# tools_beside_kept <tree> <stamp> <own path>...: TOOLS_BIN, l7r-rust of the kept build `tools_beside` matched before, true while that build
+# tools_beside_kept <tree> <name> <stamp> <own path>...: TOOLS_BIN, the <name> of the kept build `tools_beside` matched before, true while that build
 # stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call.
 tools_beside_kept() {
-  local tree=$1 stamp=$2 sha= head=
-  shift 2
+  local tree=$1 name=$2 stamp=$3 sha= head=
+  shift 3
   TOOLS_BIN=
   [ -r "$stamp" ] && { read -r sha; read -r head; } < "$stamp"
-  [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/l7r-rust" ] && [ "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" = "$head" ] \
+  [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && [ "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" = "$head" ] \
     && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] || return 1
-  TOOLS_BIN=$TOOLS/good.$sha/l7r-rust
+  TOOLS_BIN=$TOOLS/good.$sha/$name
 }
 
-# tools_beside <tree> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept l7r-rust of the develop commit a BUILDER'S tree
-# stands on, where the tree edited only crates l7r-rust builds on (489 T66; ruling `ask:t65-t66-kept-tool-build`, 2026-12-19). Its
-# <own path>s - the rustc, core and tree crates and the workspace's files, the program's own flags and versions - are HEAD's,
+# tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the develop commit a BUILDER'S
+# tree stands on, where the tree edited only crates the command builds on (489 T66, T65; ruling `ask:t65-t66-kept-tool-build`,
+# 2026-12-19). Its <own path>s - for l7r-rust the rustc, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
+# the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
-# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E). A BUILDER'S TREE ALONE, read from its `task/` branch:
-# the check and lane trees stand detached, so what promotes or lands a hand-in is judged by the build of the tree that holds it. The
-# stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names.
+# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE ALONE, read from its `task/` branch:
+# the check and lane trees stand detached, so what promotes or lands a hand-in is judged by the build of the tree that holds it. l7r-rust's
+# stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 tools_beside() {
-  local tree=$1 stamp=$2 own=() d sha head
-  shift 2
+  local tree=$1 name=$2 stamp=$3 own=() d sha head
+  shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
   TOOLS_BIN=
@@ -341,14 +342,32 @@ tools_beside() {
   if tools_unedited "$tree" HEAD "${own[@]}"; then
     while IFS= read -r d; do
       tools_first "${d%/}/commit"; sha=$TOOLS_LINE
-      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/l7r-rust" ] || continue
+      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] || continue
       git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" "$@" 2>/dev/null || continue
       printf '%s\n%s\n' "$sha" "$head" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
-      TOOLS_BIN=$TOOLS/good.$sha/l7r-rust; return 0
+      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done < <(printf '%s\n' "$TOOLS/good.$head"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   fi
   rm -f "$stamp.new" "$stamp"
   return 1
+}
+
+# tools_paperwork <word>...: TOOLS_OWN, the crates (directories from the tree's root) an l7r-gate command line LIVES IN, where it is one of
+# the builder's paperwork commands; false for every other. The ruling names them (489 T65): `make decide`, `plan-delta`, `plan-verdict`,
+# `process-refs`, `task-time`, `task-withdraw` and `claims-triage` (`tiers` and `help` run unbuilt already, the Makefile's UNBUILT).
+# `plan`'s verbs carry the checks crate too, whose spec lint refuses beside them. Not here, so built as before: a landing's and a
+# hand-in's reads of the same crates (`plan push`, `process-idents --delta`), `land` and every other check.
+tools_paperwork() {
+  local c
+  case "${1:-} ${2:-}" in
+    "plan decide"|"plan delta"|"plan record"|"plan record-task"|"plan record-blocks"|"plan arbiter-accept") c="plan checks" ;;
+    "check process-idents") [ "${3:-}" = --refs ] || return 1; c=checks ;;
+    "measure task-time") c="measure measure_time" ;;
+    "task-withdraw "*) c=task ;;
+    "claims --root") [ "${4:-}" = triage ] || return 1; c=claims ;;
+    *) return 1 ;;
+  esac
+  TOOLS_OWN=(); for c in $c; do TOOLS_OWN+=("rust/gate/crates/$c"); done
 }
 
 # tools_crate_of <bin> <subcommand>: TOOLS_CRATE, the directory (from the tree's root) of the crate that runs <subcommand> - the

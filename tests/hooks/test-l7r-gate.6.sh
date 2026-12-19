@@ -412,7 +412,7 @@ for v in lane task-add builder-next queue tick land; do
   btree; edit crates/lane/lib.rs
   is "a lane edit, $v, which runs lane code: its own" "own $v" "$(lgate "$v")"
 done
-for k in checks plan core cohort claims; do
+for k in checks plan; do
   btree; edit crates/lane/lib.rs; lgate plan decide > /dev/null; before=$(owns); edit "crates/$k/lib.rs"
   is "an edit of the $k crate, after a kept answer: make decide's own" "0 own plan decide" "${before:-0} $(lgate plan decide)"
 done
@@ -437,9 +437,62 @@ is "a guard edit outside what l7r-rust builds on: the kept l7r-rust, nothing sai
 btree; edit crates/lane/lib.rs
 is "a hook's query: the kept build, not skipped" "develop v32 l7r-gate check x" "$(L7R_GATE_HOOK=1 lgate check x)"
 
+# 13. A PAPERWORK COMMAND BESIDE AN EDIT OF A CRATE IT ONLY BUILDS ON (489 T65): in a builder's tree at a develop commit, the commands
+# `tools_paperwork` names run that commit's kept l7r-gate - 33 rebuilds, 2,879 s, 2026-12-17 and 18 - and one line says so; an edit of
+# the crate the command lives in, of the dispatch or of the workspace's files builds the tree's own, as every other command does
+line="l7r-gate: this command runs develop's kept build, ${dev32:0:10}, without this tree's edits of the crates it builds on; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 T65)"
+while IFS='|' read -r words homes; do
+  btree; shared_edit
+  is "a shared-crate edit, $words: the kept build" "develop v32 l7r-gate $words" "$(lgate $words)"
+  is "a shared-crate edit, $words: kept again, none its own, the one line" "develop v32 l7r-gate $words 0 $line" "$(lgate $words) $(owns) $(said $words)"
+  for k in $homes; do
+    btree; shared_edit; lgate $words > /dev/null; before=$(owns); mkdir -p "$L/rust/gate/crates/$k"; edit "crates/$k/new.rs"
+    is "$words, an edit of its own crate $k after a kept answer: its own" "0 own $words" "$before $(lgate $words)"
+  done
+done <<'EOP'
+plan decide 1 T1|plan checks
+plan delta 1|plan checks
+plan record 1 f --as spec-fidelity|plan
+plan record-task 1 T1 f|plan
+plan record-blocks 1 f|plan
+plan arbiter-accept 1 t|plan
+check process-idents --refs I .|checks
+measure task-time --root .|measure measure_time
+task-withdraw 1 T1|task
+claims --root . triage|claims
+EOP
+for k in core cohort claims; do
+  btree; edit "crates/$k/lib.rs"
+  is "an edit of the $k crate, which make decide only builds on: the kept build" "develop v32 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
+done
+btree; shared_edit
+is "the program is handed the line, the tree and the build's id" "$line|$L|{\"commit\": \"$dev32\", \"dirty\": {}}" "$(lgate plan decide handed)"
+is "the setting: the tree's own" "own plan decide" "$(L7R_GATE_OWN_BUILD=1 lgate plan decide)"
+for words in "plan push a..b" "plan section 1 T1" "check process-idents --delta ." "check x" "claims --root . record" "measure gatecost" "land --hand-in T1" "task-add 1" "tick 1"; do
+  btree; shared_edit
+  is "a shared-crate edit, $words, no paperwork command: its own" "own $words" "$(lgate $words)"
+done
+btree; shared_edit
+is "print-fresh over a shared-crate edit: the tree's own l7r-gate" "$TMP/b1-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate plan decide)"
+for f in rust/gate/src/lib.rs rust/gate/Cargo.toml rust/Cargo.lock; do
+  btree; shared_edit; echo '# e' >> "$L/$f"
+  is "a shared-crate edit and one of $f: its own" "own plan decide" "$(lgate plan decide)"
+done
+tree; shared_edit
+is "a paperwork command in a tree on no task branch (check, lane): its own" "own plan decide" "$(lgate plan decide)"
+btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
+is "a paperwork command at a HEAD outside develop: its own" "own plan decide" "$(lgate plan decide)"
+btree; shared_edit; lgate plan decide > /dev/null; git -C "$L" commit -qam shared
+is "a paperwork command, the edit committed after a kept answer: its own" "own plan decide" "$(lgate plan decide)"
+develop v33 rust/gate/crates/core/lib.rs v33; refresh; btree "$dev32"; shared_edit
+is "a paperwork command behind develop: its own commit's kept build" "develop v32 l7r-gate plan decide" "$(lgate plan decide)"
+btree "$dev32"; shared_edit; rm -rf "$TOOLS/good.$dev32"
+is "a paperwork command, its commit's build not kept: its own, not a newer develop's" "own plan decide" "$(lgate plan decide)"
+
 # what promotion runs is built from the hand-in: the commit that holds the edit, on staging and then on develop
 staging s5 rust/guard/shared/lib.rs s5; tree staging
 is "the hand-in on staging: its tree's l7r-rust is built from it" "develop s5 l7r-rust y" "$(lgate rust y)"
+is "the hand-in on staging: its tree's paperwork commands are built from it" "develop s5 l7r-gate plan decide" "$(lgate plan decide)"
 
 # a shared build made between the tree's look at the kept ones and its ask whether one is owed: run, not built beside (489 T66). The
 # git shim holds the tree's compare until staging's look has settled, 10 s at the most

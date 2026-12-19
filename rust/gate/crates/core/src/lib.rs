@@ -15,6 +15,7 @@ pub mod difflib;
 pub mod ident_scope;
 pub mod logs;
 pub mod measure;
+pub mod own_tool;
 pub mod page_queue;
 pub mod pending_message;
 pub mod plan;

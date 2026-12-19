@@ -8,7 +8,6 @@ says otherwise; one entry a line, as there.
 
 | crate | look here when | builds on |
 |---|---|---|
-|  | `own_tool.rs` (489 T66): a refusal of `l7r-rust` run as develop's kept build repeats the launcher's line last - that build's commit and `L7R_GATE_OWN_BUILD=1`, which runs the tree's own (`scripts/hooks/lib/tool-source.sh`'s `tools_beside`) |  |
 |  | `rustc/failed.rs` (469 T15): a red `test` run of a crate - a built binary's or a `cargo test`'s - keeps its failing tests' names, its panics and its whole output (its end past 256 KiB) in the event-log directory's `rust-failed/`, its newest 50 kept (`KEEP`, a GUESS knob), named on the crate's FAILED output and on its `test` Phase line as `"failed"` |  |
 |  | `rustc/slot/mark.rs` (470 T49): each build slot taken writes a start mark - `clone`, `make`, `step`, `crates`, `t0`, `pid`, `slot` - to `holds.jsonl` beside the slot files (moved aside to `holds.1.jsonl` past 4 MiB), which a reader joins to the `Phase` line that closes it, a mark none closes a holder killed or still running; the shell's tool builds write the same line (`build-slot.sh`) |  |
 |  | `rustc/slot/room.rs` (472 T11, a trial): `L7R_BUILD_SLOTS_ROOM` wide slots past the count (default 2 since 489 T74's trial of a fourth place, kept by T81, `0` none), taken where every counted slot is held, by the checks and the shell's tool builds (`build-slot.sh`) alike (until 477 T631 only while the sampler's fresh shared-cap row left 2.54 + 0.5 GiB of room; now open, its cargo on the token pool); its start mark `room`, `room-2` past the first |  |

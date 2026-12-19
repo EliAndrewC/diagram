@@ -768,6 +768,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T65 (a builder's edit beneath a paperwork command rebuilt the whole gate tool: 489 T62's row D)": {
+   "sha256": "881fbcfb7d4dabc9c4dfd4b12fc4e790f52d5bcf1a03e4bc0f8a4fd50f866fd0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "d9ff81aed9e0f41573181815b71d1c3af535c2f4ee80a1183d6f8b1d53973824",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5887,6 +5899,95 @@
      "summary": "The benefit rests on 489 T62's measurement and no before-and-after timing is claimed",
      "class": "within",
      "why": "The GM asked that work be chosen on measured savings; the figure is dated and sourced, and agrees with the task line (2,881 s in 18.3 h is 48 min, 63 min a day)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T65 (a builder's edit beneath a paperwork command rebuilt the whole gate tool: 489 T62's row D)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65-1",
+     "summary": "In a builder's tree standing on a develop commit, a paperwork command runs the kept l7r-gate unless the crate it lives in is edited",
+     "class": "within",
+     "why": "The ruling's T65 allowance as worded (ask:t65-t66-kept-tool-build)."
+    },
+    {
+     "id": "T65-2",
+     "summary": "The kept build must match HEAD over all of rust/gate and rust/guard; HEAD outside develop or no kept build builds the tree's own",
+     "class": "within",
+     "why": "Bound (a) asks a match on the command's crates; the plan compares more, which the plan does not flag. Tested as T65-7b is: the bound is a floor a wider match satisfies, the task line's own words are 'the kept build matches the develop commit the tree stands on, else build as today', and the only effect of a mismatch is that fallback."
+    },
+    {
+     "id": "T65-3",
+     "summary": "The launcher prints one line with the commit and the setting; own_tool::run repeats it under a refusal; own_tool.rs moves to core to serve both programs",
+     "class": "within",
+     "why": "Bound (b); the move is only how both programs carry it."
+    },
+    {
+     "id": "T65-4",
+     "summary": "Check and lane trees stand detached, so the rule never holds there; pinned on a detached tree and on a hand-in standing on staging",
+     "class": "within",
+     "why": "Bound (c) asks for a test or cited code showing promotion builds its tools from the hand-in."
+    },
+    {
+     "id": "T65-5",
+     "summary": "Only the task's named verbs; l7r-guard, land (make builder-done), plan push, process-idents --delta and other checks build as before; tiers and help already run unbuilt",
+     "class": "within",
+     "why": "The ruling excludes rows F and G and the task line lists the commands; 451 T41 stands for the rest. tiers and help already cost no build."
+    },
+    {
+     "id": "T65-6",
+     "summary": "decide, plan-delta and plan-verdict count the checks crate as their own beside plan; task-time counts measure and measure_time",
+     "class": "within",
+     "why": "The spec lint that refuses and the code that holds task-time are the commands' own code, so this reads 'the crate it lives in' for commands whose code is in two crates; row H builds as today."
+    },
+    {
+     "id": "T65-7a",
+     "summary": "An edit of the dispatch (rust/gate/src) or the gate's manifest builds the tree's own",
+     "class": "within",
+     "why": "They are the l7r-gate program's own crate, which the plan's clause table counts in the crate the command lives in; the ruling's row H builds as today."
+    },
+    {
+     "id": "T65-7b",
+     "summary": "An edit of rust/Cargo.toml, Cargo.lock or .cargo/config.toml also builds the tree's own, which the plan says the ruling does not ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These are build inputs of the command's own crate (its flags and library versions), not a crate beneath it, so the ruling's words for an edited own crate already imply them. The builds the ruling set out to stop are those made because a crate beneath was edited (row D, mostly rust/guard/shared), and this does not touch them."
+    },
+    {
+     "id": "T65-8",
+     "summary": "The kept answer's .tools-closure.* stamps are not pinned by tools_prune",
+     "class": "within",
+     "why": "A pruned build falls back to building as today, which the ruling provides for."
+    },
+    {
+     "id": "T65-9",
+     "summary": "Three of T64's cases change sides: an edit of core, cohort or claims no longer rebuilds for make decide",
+     "class": "within",
+     "why": "It is the ruling's direct effect."
+    },
+    {
+     "id": "T65-10",
+     "summary": "The recount after a day is 497 T17's, one task for rows D and E",
+     "class": "within",
+     "why": "The ruling asks the recount of both rows, and the task line carries the promotion reds and the withdrawal. Not confirmed, 497 T17 being outside the bundle: that its day runs from T65's landing, that it counts those reds, and that rows D and E stay separately withdrawable."
+    },
+    {
+     "id": "T65-11",
+     "summary": "T65 does not wait for 497 T19, which was filed to land before it",
+     "class": "within",
+     "why": "The only order the ruling sets is bound (c)'s 'fixed first', for promotion; the plan describes 497 T19 as the coordinator's tree alone. T19's text and the source of its filed order are outside the bundle."
+    },
+    {
+     "id": "T65-12",
+     "summary": "A print-fresh call names the tree's own build (461 T215)",
+     "class": "within",
+     "why": "It is not one of the commands the ruling reaches, so it stays as today. 461 T215's text is outside the bundle."
     }
    ]
   }

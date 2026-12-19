@@ -78,6 +78,13 @@ of the workspace's files builds the tree's own; so does `L7R_GATE_OWN_BUILD=1`, 
 price: a fault the edit puts into `l7r-rust` itself is first met on staging, unless a test of the crates reaches it. Falsifier: rows D
 and E counted again after a day; where the promotion reds the kept build caused cost more than it saved, 451 T41's rule stands again.
 
+T65 adopted 2026-12-19 on the same ruling, for `l7r-gate`: in such a tree the paperwork commands - `make decide`, `plan-delta`,
+`plan-verdict`, `process-refs`, `task-time`, `task-withdraw`, `claims-triage` (`tools_paperwork` in
+`scripts/hooks/lib/tool-source.sh`) - run that commit's kept build unless the crate the command lives in, the dispatch or a
+workspace file is edited (cause D of the record: 33 builds, 2,879 s, and 678 s of slot wait in 18.3 h). `tiers` and `help` ran unbuilt
+already (470 T83). The line, the setting and the falsifier are T66's; the count after a day is 497 T17's. Price: these commands
+answer without the builder's edit beneath them, so a fault it puts into them is first met on staging.
+
 ## The lane two wide (489 T57)
 
 Adopted 2026-12-18 on the GM's go-ahead (489#2; his words, `specs/489-lane-builder-followups-2/request.md`, "2026-12-18: the queuing
