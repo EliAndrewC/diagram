@@ -65,6 +65,11 @@ T67 adopted 2026-12-19: a tree standing at `develop`'s tip, its tools unedited, 
 (cause C of the record: 11 builds, 1,526 s of compile, little of it wall time). Falsifier: such waits running longer than the builds
 they replace, read from the `tool-build` lines of the next like window, sends the tree back to building its own.
 
+T63 adopted 2026-12-19: a tool is rebuilt only where a file it was built from moved, by cargo's own list of its sources (cause A of the
+record: 70 builds with nothing to compile, 3,181 s of slot wait in 18.3 h). 489 T47 had taken their slot wait away the same day, so what
+this saves besides is the compare with the kept builds, the wait for one, and the empty cargo run; that is not measured. Falsifier: a
+command found running a tool that lacks an edit of the tool's own sources.
+
 T64 adopted 2026-12-19: in a builder's tree a command runs any kept build that holds the command's own crates and all they build on,
 whatever other crate the tree edited (cause B of the record: 23 builds, 1,857 s, and 1,024 s of slot wait in 18.3 h). The code is the
 same, so 451 T41's rule stands and nothing is said. Price: the crates a command runs are named by hand (`tools_command_paths` in

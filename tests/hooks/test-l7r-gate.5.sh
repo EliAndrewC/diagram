@@ -182,6 +182,7 @@ again10() { rm -f "$SLOTS/holds.jsonl"; rm -rf "$TMP/tools/failed" "$TMP/tools/g
 for b in l7r-guard l7r-gate l7r-rust; do printf '%s: %s\n' "$b" "$TMP/tools/src/VERSION" > "$TMP/tools/target/tool/$b.d"; done
 again10
 is "tools refresh: nothing of the three moved: no slot" "mark= small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
+is "tools refresh: nothing of the three moved: -j 1, no token" "cargo-jobs=1 token-2=free" "$(grep cargo-jobs "$JOBSLOG" | tail -n 1) $(grep token-2 "$JOBSLOG" | tail -n 1)"
 rm -f "$TMP/tools/target/tool/l7r-rust.d"; again10
 is "tools refresh: one binary with no list: a slot, the critical one" "mark=1 small-0:free slot-0:free slot-1:free critical" "$(last "$CALLS") $(place10)"
 
@@ -485,18 +486,16 @@ has "a waiter's line names each holder's class" "held by: [pre-warm] b3 (pid 999
 release
 
 # 21. THE EXPRESS LANE'S TOOL BUILDS (489 T47): told by cargo's own list of a binary's sources (`<binary>.d`) against the start of the
-# last green build - nothing listed newer, nothing to compile: no slot, no token, -j 1; only the binary's own crate: the lane; else wide
+# last green build - nothing listed newer, no build at all (489 T63); only the binary's own crate: the lane; else wide. The refresh,
+# which does start a cargo with nothing to compile, is told in section 10
 fresh; mkdir -p "$C/rust/gate/src"; : > "$C/rust/gate/src/main.rs"
 gate x > /dev/null
 is "express: the first build is wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 printf '%s: %s %s\n' "$TMP/target/tool/l7r-gate" "$C/rust/gate/src/main.rs" "$C/rust/guard/lib.rs" > "$TMP/target/tool/l7r-gate.d"
 later() { touch -d '+2 seconds' "$@"; }  # past the last build's start, whatever the clock's grain
-later "$C/rust/guard/unlisted.rs"; hold slot-0 slot-1 small-0 small-1; : > "$JOBSLOG"
-gate x > /dev/null
-is "express: nothing to compile, every place held: run at once, no slot" "mark= small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
-has "express: nothing to compile: -j 1" "cargo-jobs=1" "$(cat "$JOBSLOG")"
-has "express: nothing to compile: no token" "token-2=free" "$(cat "$JOBSLOG")"
-case $(last "$PHASES") in *slot-wait*) is "express: nothing to compile: no wait" none waited ;; *) is "express: nothing to compile: no wait" 1 1 ;; esac
+later "$C/rust/guard/unlisted.rs"; hold slot-0 slot-1 small-0 small-1; : > "$CALLS"
+out=$(gate x)
+is "express: nothing to compile, every place held: run at once, no build (489 T63)" "ran small-0:held slot-0:held slot-1:held, 0 built" "$out, $(wc -l < "$CALLS" | tr -d ' ') built"
 release; rm -f "$C/rust/guard/unlisted.rs"; sleep 0.01
 later "$C/rust/gate/src/main.rs"
 gate x > /dev/null

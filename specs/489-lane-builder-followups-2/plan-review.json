@@ -780,6 +780,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T63 (a test or a guide newer than the tool sent every command through a build with nothing to compile: 489 T62's row A)": {
+   "sha256": "edd3077a1f21b4768ee6647afbbf5a38909d62a4421c153e01bd8c00e032ddad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "6375022673c9424fae4d25703710314c97262c60868e7535ed1fb1e1ec3adecc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5988,6 +6000,70 @@
      "summary": "A print-fresh call names the tree's own build (461 T215)",
      "class": "within",
      "why": "It is not one of the commands the ruling reaches, so it stays as today. 461 T215's text is outside the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T63 (a test or a guide newer than the tool sent every command through a build with nothing to compile: 489 T62's row A)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-1",
+     "summary": "The path walk stays as the first look; cargo's dep-info list is asked only where the walk finds something newer",
+     "class": "within",
+     "why": "Order of two looks, not reach: an edited test or guide still ends with no cargo started, which is the saving in builder wait the GM asked for. Chosen on a dated measurement."
+    },
+    {
+     "id": "T63-2",
+     "summary": "Besides the listed sources, a moved manifest, lockfile, cargo configuration or toolchain still builds",
+     "class": "within",
+     "why": "These change what the binary is; skipping a build there would run a stale tool. The task's line names the manifests."
+    },
+    {
+     "id": "T63-3",
+     "summary": "A cleared binary has its id written again and the time of that look",
+     "class": "within",
+     "why": "Keeps what cargo's empty build did, so the next call's walk finds nothing newer and answers name the tree's commit; takes nothing from the request."
+    },
+    {
+     "id": "T63-4",
+     "summary": "No list, no kept build start, or a listed file gone: builds as before",
+     "class": "within",
+     "why": "Nothing can be known in these cases, so the build is the only right answer; an edit to a test or a guide does not bring any of them about."
+    },
+    {
+     "id": "T63-5",
+     "summary": "A listed path with a space builds as before",
+     "class": "within",
+     "why": "Judged apart from T63-4: it is a convenience, not an impossibility. It falls back to a correct build, gives no wrong answer, and no edit to a test or guide brings it about in the tree paths the bundle shows; no defect is left."
+    },
+    {
+     "id": "T63-6",
+     "summary": "A list naming another tree's sources builds",
+     "class": "within",
+     "why": "The binary was built from other sources, so running it would answer from the wrong code."
+    },
+    {
+     "id": "T63-7",
+     "summary": "Every tool of the launcher takes the rule, the engines' among them",
+     "class": "within",
+     "why": "One shared function; the same wasted builds go for each tool. It adds no map work and runs none that is switched off."
+    },
+    {
+     "id": "T63-8",
+     "summary": "Fixed in passing: the binary is stamped at the build's start, not its end",
+     "class": "within",
+     "why": "A source edited during a build was never built, a wrong outcome in the function being changed; the GM's fix-as-we-go rule covers it, and the cost stated is one extra cargo run."
+    },
+    {
+     "id": "T63-9",
+     "summary": "Done is measured by the suite's cases; no before-and-after timing is claimed, as T47 already took most of the slot wait away",
+     "class": "within",
+     "why": "States plainly what was and was not measured; the cases test the outcome itself, no cargo started, and the request asks no timing of this task."
     }
    ]
   }

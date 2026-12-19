@@ -138,13 +138,54 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
 fi
 cargo=${L7R_GATE_CARGO:-}
 [ -n "$cargo" ] || { [ -x "$real/.cargo/bin/cargo" ] && cargo="$real/.cargo/bin/cargo" || cargo=cargo; }
+# THE BUILD'S ID (feature 451 T197): HEAD and each uncommitted file the binary is built from at its blob ("deleted" where gone),
+# written beside it, so an answer it records says what judged it - this tree holds other builders' uncommitted code
+build_id() {
+  local sep p b n d
+  {
+    printf '{"commit": "%s", "dirty": {' "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)"; sep=
+    while IFS= read -r p; do
+      b=deleted; [ -e "$TREE/$p" ] && b=$(git -C "$TREE" hash-object -- "$TREE/$p")
+      p=${p//\\/\\\\}; printf '%s"%s": "%s"' "$sep" "${p//\"/\\\"}" "$b"; sep=', '
+    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" \
+      "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null | cut -c4- | sed 's/.* -> //')
+    printf '}}'
+  } > "$BIN.build.json"
+  # AN ID TOO LONG FOR THE ENVIRONMENT (477 T580): Linux holds one variable to 128 KiB, and `L7R_GATE_BUILD` past it fails every
+  # run's exec ("Argument list too long"; the comment-form sweep's 2,905 uncommitted files wrote 252,149 bytes). Past 100,000 bytes
+  # the files are named as one entry, their count and the full id's digest - a path no commit holds, so an answer this build
+  # records is always read as mixed and owed again at a landing, never trusted (`L7R_GATE_BUILD_CAP`, the bytes, a suite's alone)
+  # PROCESS: GUESS
+  if [ "$(wc -c < "$BIN.build.json")" -gt "${L7R_GATE_BUILD_CAP:-100000}" ]; then
+    n=$(( $(grep -o '": "' "$BIN.build.json" | wc -l) - 1 )); d=$(git hash-object -- "$BIN.build.json")
+    printf '{"commit": "%s", "dirty": {"(%s uncommitted files, too many to name)": "%s"}}' \
+      "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)" "$n" "$d" > "$BIN.build.json"
+  fi
+}
 # every source the binary builds from: the guard crate's too, which all but the hamlet driver build on - before T93 a guard edit left `l7r-gate` stale
 # - one find, stopping at the first newer path, where a bash glob walk of the same 835 paths cost about 1.5 ms more a call (feature 449,
 # observed 2026-11-12); it also sees dot files, which the glob skipped, so it errs toward a rebuild
+# A FILE THE BINARY WAS NOT BUILT FROM OWES NO BUILD (489 T63): where the walk finds a path newer, cargo's own list of the binary's
+# sources (`<binary>.d`) is asked against its last green build's start (`build_slot_tell`, which looks at the manifests, the lockfile,
+# cargo's configuration and the toolchain too). WHY: 70 of 251 builders' tool builds had nothing to compile - a test, a guide or a
+# guard source outside the binary was newer - and stood 3,181 s in line for a build slot (docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md).
+# The walk stays first: it is the cheaper look (21 ms against the list's 78, medians of 20 on a busy machine, 2026-12-19). A binary the
+# list clears is given its id again and the time of this look, as cargo's empty build gave them, so the next call's walk is clean. A
+# list that cannot tell, or that names another tree's sources (two trees of one name share a target), owes the build.
 stale() {
+  local us line
   [ -x "$BIN" ] || return 0
   [ -n "$(find "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
-    -newer "$BIN" -print -quit 2>/dev/null)" ]
+    -newer "$BIN" -print -quit 2>/dev/null)" ] || return 1
+  [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
+  . "$HERE/../hooks/lib/build-slot.sh"
+  # a hundredth of a second early, as a build's start is stamped: a file written from here on reads newer
+  us=$((${EPOCHREALTIME/[.,]/} - 10000))
+  HOME=$real build_slot_tell "$BIN.began" "$TREE" "" "$BIN"
+  [ "$BUILD_SLOT_TOLD" = none ] || return 0
+  build_id
+  touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$BIN"
+  return 1
 }
 # L7R_GATE_STALE_OK=1 runs the binary there is, stale or not, and builds none (feature 449 T129): the Makefile's parse-time goals line
 # records a make's goals on every make, and a build there would put the release l7r-gate's rebuild back in front of `make rust-test`
@@ -378,28 +419,10 @@ elif stale; then
     echo "l7r-gate: ${BIN##*/} came out instrumented for coverage, so it is removed and nothing runs on it (it would drop a default_*.profraw wherever it runs): find what adds -C instrument-coverage outside the cover run (\`.cargo/config.toml\`'s rustflags, a cargo config's rustc-wrapper) and re-run" >&2
     exit 1
   fi
-  touch "$BIN"  # cargo leaves an up-to-date binary's time alone, and a source newer than it would ask again on every call
-  # THE BUILD'S ID (feature 451 T197): HEAD and each uncommitted file the binary is built from at its blob ("deleted" where gone),
-  # written beside it, so an answer it records says what judged it - this tree holds other builders' uncommitted code
-  {
-    printf '{"commit": "%s", "dirty": {' "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)"; sep=
-    while IFS= read -r p; do
-      b=deleted; [ -e "$TREE/$p" ] && b=$(git -C "$TREE" hash-object -- "$TREE/$p")
-      p=${p//\\/\\\\}; printf '%s"%s": "%s"' "$sep" "${p//\"/\\\"}" "$b"; sep=', '
-    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" \
-      "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null | cut -c4- | sed 's/.* -> //')
-    printf '}}'
-  } > "$BIN.build.json"
-  # AN ID TOO LONG FOR THE ENVIRONMENT (477 T580): Linux holds one variable to 128 KiB, and `L7R_GATE_BUILD` past it fails every
-  # run's exec ("Argument list too long"; the comment-form sweep's 2,905 uncommitted files wrote 252,149 bytes). Past 100,000 bytes
-  # the files are named as one entry, their count and the full id's digest - a path no commit holds, so an answer this build
-  # records is always read as mixed and owed again at a landing, never trusted (`L7R_GATE_BUILD_CAP`, the bytes, a suite's alone)
-  # PROCESS: GUESS
-  if [ "$(wc -c < "$BIN.build.json")" -gt "${L7R_GATE_BUILD_CAP:-100000}" ]; then
-    n=$(( $(grep -o '": "' "$BIN.build.json" | wc -l) - 1 )); d=$(git hash-object -- "$BIN.build.json")
-    printf '{"commit": "%s", "dirty": {"(%s uncommitted files, too many to name)": "%s"}}' \
-      "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)" "$n" "$d" > "$BIN.build.json"
-  fi
+  # cargo leaves an up-to-date binary's time alone, and a source newer than it would ask again on every call. The time is the build's
+  # START: stamped at its end, a source edited while it ran read older than the binary and was never built (489 T63)
+  touch -r "$BIN.began" "$BIN" 2>/dev/null || touch "$BIN"
+  build_id
 fi
 L7R_GATE_BUILD=
 [ -r "$RUN.build.json" ] && L7R_GATE_BUILD=$(cat "$RUN.build.json")
