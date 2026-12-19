@@ -24,6 +24,6 @@ covers: standing orders of .claude/agents/message-check.md: the bundle read once
 covers: standing orders of .claude/agents/work-budget.md: the rubric read first every time; MODE BUDGET its own estimate at 40 households written before the derivation's count is read, five questions in order; MODE AUDIT four questions; a raise past twice its first budget judged as one of two independent dispatches
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. spec-fidelity is constitution XVI's; escalation-check the GM's 2026-09-12 ruling; round-arbiter replaces his waiver at a tripwire (feature 432). The caps that send work to the arbiter are review-rounds-and-holds.md's.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. spec-fidelity is `SPEC_REVIEWED_BEFORE_BUILD`'s; escalation-check the GM's 2026-09-12 ruling; round-arbiter replaces his waiver at a tripwire (feature 432). The caps that send work to the arbiter are review-rounds-and-holds.md's.
 
 474 T24 read each file above whole on 2026-12-02 (T04 had written this entry from the descriptions and the ledger's rows): the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

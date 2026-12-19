@@ -215,7 +215,7 @@ x~2295-2340 at y2270-2300 - packs east of that drown.
 render check, re-run FULL settlement-review (the old review's findings partially stale now),
 N-market/flop caption cuts + review errors (kosatsuba/punishment/execution + capital-tier
 check gap, bell-drum tower, precinct walls, cistern kind/glyph, mirror precincts), perf
-T024, captions T025, T026 pool move + full sweep, T028 XII, T029 record-the-why docs
+T024, captions T025, T026 pool move + full sweep, T028 bookend, T029 record-the-why docs
 (the THREE wall derivations + the slack law + extramural ruling), T030 procedure. Keep
 appending pain points to the backlog per the GM's standing instruction.
 
@@ -257,7 +257,7 @@ re-pay them:
   population ROTATES on every reflow - claim the stable cores, waive the rotating residue.
 
 Remaining before pool/ graduation (T026+): fold the queued review items (kosatsuba etc., above),
-caption-loudness pass, perf A/B + GEN_TIME_BUDGETS entry, full sweep via make done, XII bookend,
+caption-loudness pass, perf A/B + GEN_TIME_BUDGETS entry, full sweep via make done, bookend,
 then the move.
 
 ## THE GM's RENDER REVIEW (2026-08-10) - eleven defects, twelve new checks

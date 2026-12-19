@@ -18,7 +18,7 @@ Two things this does NOT cover, so that nobody reads it as covering them: the li
 cannot see a multi-word term, and it does not raise a word the record uses often. And the rule for a
 TIER downgrade - whether a check may run on a cheaper model - is a different decision, and its bar is
 not this one: the new tier is re-run on known findings, **three runs a leg** (root `CLAUDE.md`,
-`docs/process/spec-kit-and-reviews.md`; GM 2026-09-21). That rule fixes its target in advance the way this one
+`docs/process/feature-work.md`; GM 2026-09-21). That rule fixes its target in advance the way this one
 does, so it was never broken the way "the same findings" was; what it was missing was the count, since
 one run of a judging agent is not a stable oracle (feature 256).
 
@@ -146,7 +146,7 @@ level of curiosity:
    from feature 194 the anchor on its research page, and before that the GitHub rendering of the Markdown),
    where the well-formatted markdown gives the finding, the decision it drove and any disclosed liberty.
 4. **The sources.** Each section's footnotes carry the works it rests on, and every key in [`SOURCES.html`](../../../../research/sources/)
-   carries the URL where the work can be read (constitution v2.13.0), so a reader who truly wants to
+   carries the URL where the work can be read (`docs/guidance/research/research-doctrine.md`, "And the sources"), so a reader who truly wants to
    check can - which shows the map rests on actual research and lets them read the public source linked
    (the same request).
 
@@ -177,8 +177,7 @@ reader who asks for them.
 
 ## Five labels, and the GM's line between two of them (GM 2026-09-05, feature 183; the fifth GM 2026-11-25, feature 451 T236)
 
-An entry's finding, and the class explanation written from it, carries one of FIVE labels (constitution
-XII): **accurate**, **deviation**,
+An entry's finding, and the class explanation written from it, carries one of FIVE labels: **accurate**, **deviation**,
 **convention**, **guess** (searched, the record silent), **unresearched** (not yet searched: a best guess drawn
 meanwhile, owing no search and no note until `make research-backlog`'s backlog reaches it; the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). The GM's rule for the two in the middle, verbatim (its words are the rule; `specs/183-deviation-versus-drawing-convention/request.md`, "The GM's request, verbatim"): a deviation is *"our
 fictional setting being different from the actual history and historical places it is based on"*; a map

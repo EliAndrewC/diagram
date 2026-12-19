@@ -16,7 +16,7 @@ On why no single figure rules: many metrics are collected so that none of them h
 `docs/process/reviewer-notes.md`).
 
 And the project's own rule, from the root `CLAUDE.md`: "when stuck, the next step is a measurement" (and
-`docs/process/spec-kit-and-reviews.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
+`docs/process/feature-work.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
 
 The wider goal these serve is in `docs/process/efficiency-tooling.md`: iterations are expensive in wall-clock time, and a transcript profile
 once put 78% of wall time in model turn latency, so the number of sequential turns is often the cost, not the speed of any one

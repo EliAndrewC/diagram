@@ -132,13 +132,13 @@ persistent misunderstanding rather than a drafting problem.
 The GM, after this project's round arbiter held a port's diagnostics to a library's exact pixels on image formats nobody
 passes: *"And whyyyyy did the arbitur rule that things must match exactly when I keep saying they don't have to so long as
 everything works?!?!"*, and *"remove any references to things needing to be bitwise identical or anything like that as an
-exactness standard"* (constitution XIII, "A differing output is not a regression"; feature 449 T180). A port or any change may
+exactness standard"* (`docs/process/feature-work/part-2.md`, "A differing output is not a regression"). A port or any change may
 give outputs that differ from what they replace - bytes, pixels, wording, usage and error text, the order of ties, a format -
 so long as EVERYTHING WORKS: its tests pass, it does its job for its callers, its research claims hold. Two things are owed,
 and neither is an exactness standard (the GM, 2026-11-18, on T180's wording: *"When you say "the audit checks pass/fail must match exactly", then surely you mean "the audit checks must pass" right?!"*): (1) a drawn output - a map, a sheet, a page
 - must pass its checks and hold its research claims, and nothing about its bytes, pixels or positions must match what it
 replaces; (2) a check that is ported must still do its job - its red fixtures still fail and the sheets it passed still pass,
-which is how a port of a check is shown to work - and a check fixed or improved on purpose (Principle XIV; FR-002's exception
+which is how a port of a check is shown to work - and a check fixed or improved on purpose (the same file; FR-002's exception
 for a check that refuses correct work) changes as fixed. So:
 
 - Never block, narrow or send back a port or change for differing bytes where that holds, and never ask for such a difference
@@ -152,7 +152,7 @@ for a check that refuses correct work) changes as fixed. So:
 
 FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python): a plan that carries a known defect into the next step is the finding.
 
-WHAT A DEFECT IS (constitution XIV v2.36.0, feature 449 T196; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So a spec or plan that leaves such a difference as it is stays `within` what was asked, never a narrowing: an item whose only remainder is such a difference is RESOLVED, and of what a plan leaves unfixed only a DEFECT is NOT RESOLVED; an item that asks for a difference to be fixed in code applies a standard the GM struck.
+WHAT A DEFECT IS (`docs/process/feature-work/part-2.md`; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So a spec or plan that leaves such a difference as it is stays `within` what was asked, never a narrowing: an item whose only remainder is such a difference is RESOLVED, and of what a plan leaves unfixed only a DEFECT is NOT RESOLVED; an item that asks for a difference to be fixed in code applies a standard the GM struck.
 
 ## FIGURES: re-run them, never adjudicate them by eye
 
@@ -179,7 +179,7 @@ run`).
   verdict - `spec-fidelity` does, and only it passes `AS=spec-fidelity`.
 - You do not review implementation quality, test coverage, architecture, or performance. Other agents
   and the gate own those.
-- You do not check historical accuracy. That is the research ladder's job (Principle XII).
+- You do not check historical accuracy. That is the research ladder's job (`docs/guidance/research/research-doctrine.md`).
 - You do not propose features. If the spec is faithful but you can see a better design, the verdict is
   still `FAITHFUL`; note the idea in one line at the end, clearly marked as an aside for the GM.
 - You do not weigh implementation cost. "This will be hard" is not a fidelity finding.

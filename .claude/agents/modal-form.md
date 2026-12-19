@@ -146,8 +146,8 @@ question the record does not answer needs no research pass before it is written:
 clause that it is not recorded ("how many hens a household kept is not recorded"), and the figure the map draws is a guess
 bullet (M11) - labeled UNRESEARCHED where nobody has searched yet (it waits on the backlog, `make research-backlog`), GUESS
 where a search found nothing. A search still comes first where the answer is foundational or the guess is likely visibly
-wrong (constitution XII). Never a figure the record does not give, stated as fact. (GM: *"certainly for accuracy, and
-consistency with the research"*; the spec's Assumption; the backlog, 451 T236, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
+wrong (`research-doctrine.md`). Never a figure the record does not give, stated as fact. (GM: *"certainly for accuracy, and
+consistency with the research"*; the spec's Assumption; the backlog, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
 
 **M9. One account for every map.** A hamlet modal is the same on every map: nothing in it is true of one settlement only. What
 varies by settlement - nucleated or dispersed, back lane or side alleys, which bamboo, the harvest weather, how many keep a

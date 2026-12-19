@@ -6,7 +6,7 @@ Part 4 of [research-doctrine.md](../research-doctrine.md), which lists every par
 
 (moved VERBATIM from the root CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the root keeps one line per rule and an index)
 
-Constitution XII. The full record with the GM's rulings is `docs/guidance/research/research-doctrine.md`; the
+The full record with the GM's rulings is `docs/guidance/research/research-doctrine.md`; the
 operative form of the citation rules (the footnote shape, the notes and the works cited) is `research/CLAUDE.md`, which
 auto-loads when a session edits the record; the archive and the download list are `research/downloads.md`.
 
@@ -42,7 +42,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   the code that decides it, checked by
   `impl-drift`, or, where no code decides it, recorded as implemented nowhere with what was searched (`implementation-check.md`). A DRIFTED claim is a result shown by `make
   claims-report`, its note naming `fix: claim` or `fix: code`; a drift with no visible effect and no finding contradicted is
-  fixed by restating the claim (the tolerance rule, constitution XIV v2.36.0); the code is fixed only if the feature's spec asks. `make impl-check F=<n>` says what is owed, and the
+  fixed by restating the claim (the tolerance rule, `docs/process/feature-work/part-2.md`); the code is fixed only if the feature's spec asks. `make impl-check F=<n>` says what is owed, and the
   closing check refuses until it reports nothing.
 - Every rendering decision is recorded in one of five classes - historically accurate, deliberate
   deviation, map drawing convention, guess (searched, silent), unresearched (not yet searched) - in `research/` (the finding, with its sources), the operative doc (the
@@ -100,7 +100,7 @@ auto-loads when a session edits the record; the archive and the download list ar
 
 - Whether a finding APPLIES to a case, form or map is the record's and the reviewers' to rule, never the GM's; where the record is
   silent on a choice, take a knob or the algorithmically easier route and say which (GM 2026-10-25; `escalation-check` tests 4-5).
-- **A defect is a wrong outcome, not a difference** (constitution XIV, v2.36.0; GM 2026-11-19): a claim the code does not
+- **A defect is a wrong outcome, not a difference** (`docs/process/feature-work/part-2.md`; GM 2026-11-19): a claim the code does not
   literally match where the behavior is fine is fixed by restating the claim, not the code.
 - **The claims switch is at `report`** (feature 445, the GM 2026-10-28): a claims finding refuses no landing and files no task while
   it is checked and listed by `make claims-report`; only an owed claim or a form problem refuses - except a feature-444 phase task (a Rust stage), refused while any finding is open in a file its delta changes (444 FR-021). `make claims-clean REASON=` throws

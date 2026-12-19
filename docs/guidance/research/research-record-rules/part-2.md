@@ -61,7 +61,7 @@ the public internet where that passage can be read. So a footnote is one of THRE
   login-walled text, a search summary, an abstract that does not carry the passage: none is such a page.
 - **ABSENCE**: `no publicly readable source (searched YYYY-MM-DD: what was tried; the passage the record carried came from
   the registry entry key, which is no longer cited)` - no key link (not even a bare `<code>` one), no URL. The assertion stands, honestly
-  labeled as resting on nothing a reader can check (constitution XII: an unlabeled guess is the one failure); the
+  labeled as resting on nothing a reader can check (`docs/guidance/research/research-doctrine.md`: an unlabeled guess is the one failure); the
   registry entry stays as the record of the search, marked *Not cited* and labeled SUMMARY-ONLY where only a summary was seen, and it says what was
   searched and what was seen. An absence note that has been searched to
   exhaustion - **two independent passes on different dates, each naming the tools it used, the second naming one the
@@ -89,7 +89,7 @@ The one exception, by KEY, RULED by the GM (2026-09-07, `docs/gm-rulings.md`, "Q
 not a source claimed to support a historical point - they keep their registry link: *"it is correct to make L7R setting notes an exception to the citation rule, so that should indeed be a
 documented exception"*. Nothing else is carved out: not a
 `URL: none` print-only book, not a page that has gone away, not a SUMMARY-ONLY entry. This superseded the 2026-08-27
-SUMMARY-ONLY citation clause (constitution v2.19.0); the 2026-09-06 sweep that brought the record under it - 780
+SUMMARY-ONLY citation clause; the 2026-09-06 sweep that brought the record under it - 780
 footnotes, every one without a recorded SEEN verdict re-fetched - is `specs/195-cite-only-what-can-be-read/`.
 
 **A page the container cannot fetch is not thereby unreadable.** mdpi.com, Wiley, Springer, ScienceDirect and others

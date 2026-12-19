@@ -17,7 +17,7 @@ order of offering - and the maps move. What an optimization is held to is the RU
 regenerated pool, every household is seated, the forms, kinds and acreage bands hold, and each moved map is reviewed as
 any changed map is. Byte-identity is a verification convenience where a change happens to preserve output, never a
 requirement and never a reason to reject or withdraw a lever - and since 2026-11-18 not for speed work alone: no port or change
-is held to identical output, so long as everything works (the GM, `specs/449-rust-codebase/request.md`, "2026-11-18, exactness again"; constitution XIII, feature 449 T180). The one thing that is not coarsened is a CHECK that
+is held to identical output, so long as everything works (the GM, `specs/449-rust-codebase/request.md`, "2026-11-18, exactness again"; `docs/process/feature-work/part-2.md`, "A differing output is not a regression"). The one thing that is not coarsened is a CHECK that
 VERIFIES a rule (a gate test): loosening it lets defects through, which is a different matter from a placer drawing a
 lawful map differently (next sections).
 

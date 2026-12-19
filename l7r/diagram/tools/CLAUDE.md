@@ -66,7 +66,7 @@ of the same shape:
 
 ## Coverage
 
-**Everything here owes 100%, the day it lands** (GM 2026-09-02, constitution Principle X clause 5: *"A new tool
+**Everything here owes 100%, the day it lands** (GM 2026-09-02, `COVERAGE_FLOOR_FULL`: *"A new tool
 absolutely should silently owe one hundred percent coverage the day it lands ... For tools, for our settlement
 generation, for the automated checks on our hand drawn diagrams, for everything."*). The measured surface is DERIVED -
 every line of a Rust crate, by its own tests (`make rust-test`; the Python's `pyproject.toml` floor went with the last Python, feature 449 T158) - so the way to not owe coverage on something is to not ship it. A boundary that

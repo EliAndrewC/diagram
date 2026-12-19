@@ -202,7 +202,7 @@ WHAT CHANGED, ACROSS ALL FOUR SCRIPTED HAMLETS (2026-08-18)
   on the shared ground. Both are attested - a household that OWNS its team houses it in its own
   homestead (the *magariya* 曲家, whose short arm IS the stable; the animal range of the north-China
   *sanheyuan*), while a team that is SHARED or hired stands where the borrowing household can reach
-  it - so per Principle XII it becomes a per-settlement roll rather than a ruling.
+  it - so per `research-doctrine.md` it becomes a per-settlement roll, not a ruling.
 - **and the overlap registry had been describing code that no longer existed** - its `byres` entry
   claimed the byre "abuts its own farmhouse (draft_byres places it against the wall)", which the
   placer stopped doing long ago. Now corrected and GATED rather than asserted in prose.
@@ -367,8 +367,8 @@ network**, which is the part that took two review rounds to get right.
 
 The research is decisive that a house in a nucleated cluster is reached: "every house in the
 nucleated village is accessible via the interconnected system of narrow lanes and alleys". The FORM
-is a seeded knob, because the record supports two and two supportable answers become variance rather
-than a choice (Principle XII). This map rolled **`back_lane`**, which runs PARALLEL to the field margin behind the ranks of plots, tied to the rest by cross-links - the planned form the sources call a "rectangular framework", the one that says the place was LAID OUT. It carries **5 web
+is a seeded knob, because the record supports two and two such answers become variance, not
+a choice (`research-doctrine.md`). This map rolled **`back_lane`**, which runs PARALLEL to the field margin behind the ranks of plots, tied to the rest by cross-links - the planned form the sources call a "rectangular framework", the one that says the place was LAID OUT. It carries **5 web
 lanes** of 9.
 
 **Four things here are load-bearing, and each was learned by getting it wrong first.**

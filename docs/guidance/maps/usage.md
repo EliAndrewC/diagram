@@ -4,7 +4,7 @@ Top-down SVG plans of Rokugani locations - magistrate manors, village layouts, t
 
 The first worked example is [`pool/magistracies/ochiba-magistracy/ochiba-magistracy.svg`](../../../pool/magistracies/ochiba-magistracy/ochiba-magistracy.svg) (County Magistrate Kitsune Tatsuya's two-courtyard manor), the canonical Mode A template: copy it as the starting point for a new compound plan rather than rebuilding from scratch - its conventions and drawing, NOT its house, which is a recorded deviation for a wealthy magistrate; size a new house by the program's residence item (docs/guidance/maps/building-programs.md; feature 433).
 
-**Why the record is kept** (GM 2026-08-26): every map also becomes an interactive page where a reader clicks a feature to learn what it is, why it stands there, and whether that is historically accurate, a deliberate deviation, a map drawing convention or a guess - so every decision carries one of those four labels (constitution XII).
+**Why the record is kept** (GM 2026-08-26): every map also becomes an interactive page where a reader clicks a feature to learn what it is, why it stands there, and whether that is historically accurate, a deliberate deviation, a map drawing convention or a guess - so every decision carries one of those four labels (`docs/guidance/research/research-record-rules/part-1.md`, "Five labels", which adds unresearched).
 
 ## Parts
 

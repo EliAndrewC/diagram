@@ -66,6 +66,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T13 (spec FR-005, US2 scenarios 2 and 3, US4 scenario 2: the citations in text name what holds each rule now)": {
+   "sha256": "14cf2915a4a770200c3fc974d9dd1199dcc91ed0f365f0016e06cac00c851185",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "4191845680c130e0313dcf7bf89317297c6f1b4439f1ac0246dafb1ca7ca8095",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -525,6 +537,64 @@
      "why": "They are no readers or writers of the state, each stays true through the links, and they are to be changed before the links go: a deferral with an end inside the feature, no wrong outcome left standing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T13 (spec FR-005, US2 scenarios 2 and 3, US4 scenario 2: the citations in text name what holds each rule now)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-1",
+     "summary": "Every citation in the named text folders is found by one search and repointed to its inventory row's home, or taken out where the rule was dropped or the sentence already stands in that home",
+     "class": "within",
+     "why": "FR-005 asks for exactly this; a citation inside the file that is itself the home has nothing left to point to, and the rule stays there"
+    },
+    {
+     "id": "T13-2",
+     "summary": "What the search may still find: the GM's quoted words, other meanings, and md-size-baseline.jsonl's row for constitution.md, left to T14",
+     "class": "within",
+     "why": "The first two are FR-005's and SC-003's own exceptions; the row goes with the file, which T14 deletes before SC-003's search is run"
+    },
+    {
+     "id": "T13-3",
+     "summary": "Which file each principle's citations now name",
+     "class": "within",
+     "why": "Taken from the inventory rows, as FR-005, FR-001 and D5 order"
+    },
+    {
+     "id": "T13-4",
+     "summary": "spec-kit-and-reviews.md and its parts renamed feature-work.md, live links, three code comments and a Makefile help line following; records keep the old name",
+     "class": "within",
+     "why": "D5 and the task line name the rename; records of past work are FR-005's exception"
+    },
+    {
+     "id": "T13-5",
+     "summary": "Constitution Check becomes Rules Check; lines for II, III, VII, X-07, X-08 and X-05c deleted by their rows, the rest kept and repointed, I restated as T08 restated it, a waiver being the round arbiter's",
+     "class": "within",
+     "why": "The task rules each line by its row, and the rows are the session's to rule on by the GM's words of 2026-12-19"
+    },
+    {
+     "id": "T13-6",
+     "summary": "The sentences repeating VI-28 and DW-18 go from worktrees/part-3.md and efficiency-tooling/part-3.md",
+     "class": "within",
+     "why": "The task line orders it where the two rules were dropped; the approved proposal drops a rule that no longer matters"
+    },
+    {
+     "id": "T13-7",
+     "summary": "In ten files at their recorded size a few words beside a citation are cut with no change of meaning, and the pool notes name the home by file name alone",
+     "class": "within",
+     "why": "Each citation is still repointed and no rule or map changes; the cut only makes room for the repointing"
+    },
+    {
+     "id": "T13-8",
+     "summary": "Citations in rust/, scripts/, tests/, the Makefile and make task-add's text left to T12; tasks-template.md and constitution-template.md left for T16 to delete",
+     "class": "within",
+     "why": "D5 gives code to T12 and names the files T16 deletes as outstanding until then; T24 repeats the search over the whole tree, so nothing asked is left out"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -592,6 +662,62 @@
      "summary": "Nine comments, messages and document lines that still name a moved name under .specify/ are left to T34, before T20.",
      "class": "within",
      "why": "They are no readers or writers of the state, each stays true through the links, and they are to be changed before the links go: a deferral with an end inside the feature, no wrong outcome left standing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "20604d3ad815aedcb50e82436637e39ce20236c2d4e00fd8dc0fbae7c38975ce",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T13-1",
+     "summary": "Every citation in the named text folders is found by one search and repointed to its inventory row's home, or taken out where the rule was dropped or the sentence already stands in that home",
+     "class": "within",
+     "why": "FR-005 asks for exactly this; a citation inside the file that is itself the home has nothing left to point to, and the rule stays there"
+    },
+    {
+     "id": "T13-2",
+     "summary": "What the search may still find: the GM's quoted words, other meanings, and md-size-baseline.jsonl's row for constitution.md, left to T14",
+     "class": "within",
+     "why": "The first two are FR-005's and SC-003's own exceptions; the row goes with the file, which T14 deletes before SC-003's search is run"
+    },
+    {
+     "id": "T13-3",
+     "summary": "Which file each principle's citations now name",
+     "class": "within",
+     "why": "Taken from the inventory rows, as FR-005, FR-001 and D5 order"
+    },
+    {
+     "id": "T13-4",
+     "summary": "spec-kit-and-reviews.md and its parts renamed feature-work.md, live links, three code comments and a Makefile help line following; records keep the old name",
+     "class": "within",
+     "why": "D5 and the task line name the rename; records of past work are FR-005's exception"
+    },
+    {
+     "id": "T13-5",
+     "summary": "Constitution Check becomes Rules Check; lines for II, III, VII, X-07, X-08 and X-05c deleted by their rows, the rest kept and repointed, I restated as T08 restated it, a waiver being the round arbiter's",
+     "class": "within",
+     "why": "The task rules each line by its row, and the rows are the session's to rule on by the GM's words of 2026-12-19"
+    },
+    {
+     "id": "T13-6",
+     "summary": "The sentences repeating VI-28 and DW-18 go from worktrees/part-3.md and efficiency-tooling/part-3.md",
+     "class": "within",
+     "why": "The task line orders it where the two rules were dropped; the approved proposal drops a rule that no longer matters"
+    },
+    {
+     "id": "T13-7",
+     "summary": "In ten files at their recorded size a few words beside a citation are cut with no change of meaning, and the pool notes name the home by file name alone",
+     "class": "within",
+     "why": "Each citation is still repointed and no rule or map changes; the cut only makes room for the repointing"
+    },
+    {
+     "id": "T13-8",
+     "summary": "Citations in rust/, scripts/, tests/, the Makefile and make task-add's text left to T12; tasks-template.md and constitution-template.md left for T16 to delete",
+     "class": "within",
+     "why": "D5 gives code to T12 and names the files T16 deletes as outstanding until then; T24 repeats the search over the whole tree, so nothing asked is left out"
     }
    ],
    "verdict": "CLEAR"

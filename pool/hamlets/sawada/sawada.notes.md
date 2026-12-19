@@ -196,8 +196,8 @@ WHAT CHANGED, ACROSS ALL FOUR SCRIPTED HAMLETS (2026-08-18)
   the byre placer drew a detached shed on the shared ground. Both are attested - a household that
   OWNS its team houses it in its own homestead (the *magariya* 曲家, whose short arm IS the stable;
   the animal range of the north-China *sanheyuan*), while a team that is SHARED or hired stands
-  where the borrowing household can reach it - so per Principle XII it becomes a per-settlement
-  roll rather than a ruling. `courtyard` follows the wealth (owners straight down the ranking, no
+  where the borrowing household can reach it - so per `research-doctrine.md` it becomes a per-settlement
+  roll, not a ruling. `courtyard` follows the wealth (owners straight down the ranking, no
   spread objective, the spiral held to the owner's own yard); `detached_commons` follows the sharing
   and is unchanged and still the default.
 - **and the overlap registry had been describing code that no longer existed.** Its entry for
@@ -389,8 +389,8 @@ network**, which is the part that took two review rounds to get right.
 
 The research is decisive that a house in a nucleated cluster is reached: "every house in the
 nucleated village is accessible via the interconnected system of narrow lanes and alleys". The FORM
-is a seeded knob, because the record supports two and two supportable answers become variance rather
-than a choice (Principle XII). This map rolled **`alleys`**, which narrow LATERALS threading back between columns of houses, hung off the skeleton - the accretive Chinese gridiron, the form that says the place GREW. It carries **11 web
+is a seeded knob, because the record supports two and two such answers become variance, not
+a choice (`research-doctrine.md`). This map rolled **`alleys`**, which narrow LATERALS threading back between columns of houses, hung off the skeleton - the accretive Chinese gridiron, the form that says the place GREW. It carries **11 web
 lanes** of 15.
 
 **Four things here are load-bearing, and each was learned by getting it wrong first.**
@@ -455,7 +455,7 @@ is what this engine's own doctrine says a gap verdict does. Sawada's flooded plo
 **FIXED - an empty lane record.** Dropping a lane fragment emptied its `pts` and left the husk, so `lanes`
 counted 18 where 17 existed. The record is removed with the ink.
 
-**DEFERRED - the windbreak's ink stops 57 px inside the page** (constitution XIV's architectural clause,
+**DEFERRED - the windbreak's ink stops 57 px inside the page** (architectural, by `feature-work/part-2.md`,
 with the measurement it owes). 37 recorded clumps stand wholly inside the visible frame undrawn and 13 more
 clip its edge; canopy per 100 ft band falls 113 / 25 / 4 / 3 down the belt's south half. **Pre-existing and
 improved by this roll**: feature 140 left 57 wholly-in-frame clumps undrawn, this one leaves 37.
@@ -597,8 +597,8 @@ never a plot of open ground beside it."**
 So this is an IMPLEMENTATION task, not a research one, and the record is decisive in two directions:
 
 1. **Four attested placements is already a knob's worth of variance** - the center, the entrance, the
-   bridgehead, the headman's frontage (and the shrine precinct) - which by Principle XII's ladder
-   becomes a seeded per-settlement knob rather than a reading someone picks. The research to build it
+   bridgehead, the headman's frontage (and the shrine precinct) - which by `research-doctrine.md`'s ladder
+   becomes a seeded settlement knob, not a reading someone picks. The research to build it
    exists today; nothing further needs reading.
 2. **This board matches NONE of them, so it is not a defensible edge placement.** A dead-end spur is
    not an entrance, not a center, not a bridgehead, not a headman's frontage and not a shrine

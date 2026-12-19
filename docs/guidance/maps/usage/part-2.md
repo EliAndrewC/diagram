@@ -53,4 +53,5 @@ Subject names: lowercase-kebab-case, descriptive (e.g., `ochiba-magistracy`, `wa
   - `/host-l7r-repo/gm-assistant/setting/castes.md` - caste assignments
 - gm-assistant's [temple skill](https://github.com/EliAndrewC/gm-assistant/tree/main/.claude/skills/temple) - temple organization (for diagrams of religious sites)
 - gm-assistant's [relic skill](https://github.com/EliAndrewC/gm-assistant/tree/main/.claude/skills/relic) - Japanese authenticity triangle; relic conventions
-- [`.specify/memory/constitution.md`](../../../../.specify/memory/constitution.md) - Principle I (visual verification before declaring done), Principle XI (Japanese authenticity)
+- [`docs/process/reviews/part-1.md`](../../../process/reviews/part-1.md), "Invoking a review agent" - the author is not the only reviewer of a drawing
+- [Part 1](part-1.md), "Labeling rule" - Japanese authenticity

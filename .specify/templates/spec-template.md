@@ -118,7 +118,7 @@
   A SPEED feature (the GM, 2026-10-18): "anytime we are trying to make things faster, it's always okay for maps to change,
   so long as the changes don't violate our research findings." Its criteria are the time (measured, before and after) and
   the rules holding (the cohort, the gate, the research claims); identical maps are not required. Nor are identical outputs
-  of any port or change (constitution XIII, the GM 2026-11-18): a criterion holds what works - the tests, the callers' reads,
+  of any port or change (`docs/process/feature-work/part-2.md`, the GM 2026-11-18): a criterion holds what works - the tests, the callers' reads,
   the research claims, the checks passing (a ported check still doing its job) - never bytes.
 -->
 
@@ -130,12 +130,12 @@
 ## Decisions Recorded *(mandatory for any feature that changes what a map draws or states)*
 
 <!--
-  Constitution XII, "every rendering decision is captured for the reader who will click on it"
+  `docs/guidance/research/research-doctrine.md`, "WHAT THE RECORD IS FOR - the reader who will click on it"
   (GM 2026-08-26): the long-term goal is an interactive HTML map where a player clicks a feature
   and is told what it is, why it is there, and whether that is historically accurate, a deliberate
   deviation, or a guess. List EVERY rendering decision this feature makes - a glyph, a size, a
   placement rule, a distance, a density - with its class and where the record landed. The spec
-  review (Principle XVI) checks this table against the diff. Delete the section only for a
+  review (`.claude/agents/spec-fidelity.md`, MODE 2) checks this table against the diff. Delete the section only for a
   feature that draws and states nothing (tooling, docs, tests).
 -->
 

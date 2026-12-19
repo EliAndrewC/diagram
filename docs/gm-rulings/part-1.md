@@ -6,7 +6,7 @@ The head, with what this file is for and which part holds each entry: [../gm-rul
 
 On the Kuwabata polder rework, rejecting parcels drawn larger than the researched ~1 mu for legibility: *"I do not want
 that. We're trying to be perfectly to scale, remember?"* A to-scale map draws a researched size at its TRUE size; a
-feature that seems illegibly small is raised with the GM, never silently inflated. Applied: constitution XII, the
+feature that seems illegibly small is raised with the GM, never silently inflated. Applied: `docs/guidance/research/research-doctrine.md`, the
 labeled-decision rule (an inflated size is an unlabeled deviation). A doc that calls something "oversized" or "a
 legibility floor" predates this ruling: check its date before believing it.
 
@@ -48,16 +48,16 @@ bitwise identical!  I feel like I've said this dozens of times"* (2026-11-17) an
 as the changes don't violate our research findings"* (2026-10-18). For every port and every change: an output may differ from
 what it replaces so long as everything works - its tests pass, it does its job for its callers, its research claims hold; the
 drawn outputs must pass their checks and hold their research claims, and a ported check must still do its job (T181, below). Recorded here as well as in `specs/449-rust-codebase/request.md` because the
-reviewers and the round arbiter, who never read that file, kept reaching for the opposite. Applied: constitution XIII "A
-differing output is not a regression" (v2.35.0, reworded 2.35.1), 449's FR-002, `docs/process/efficiency-tooling.md`, `docs/process/diff-run.md`, and the
+reviewers and the round arbiter, who never read that file, kept reaching for the opposite. Applied: `docs/process/feature-work/part-2.md` "A
+differing output is not a regression", 449's FR-002, `docs/process/efficiency-tooling.md`, `docs/process/diff-run.md`, and the
 `spec-fidelity`, `spec-fidelity-verify`, `round-arbiter` and `escalation-check` agent files.
 
 The same day, on T180's own wording ("the audit checks' verdicts the one measure kept exact"): *"When you say "the audit checks pass/fail must match exactly", then surely you mean "the audit checks must pass" right?!"*. Yes: nothing is
 kept exact. Two things are owed, neither an exactness standard: a drawn output - a map, a sheet, a page - must pass its checks and
 hold its research claims, and nothing about its bytes, pixels or positions must match what it replaces; and a check that is ported
 must still do its job - its red fixtures still fail and the sheets it passed still pass, which is how a port of a check is shown to
-work - while a check fixed or improved on purpose (constitution XIV; FR-002's exception for a check that refuses correct work) changes
-as fixed. Applied by feature 449 T181: constitution 2.35.1 and the same files as above.
+work - while a check fixed or improved on purpose (`docs/process/feature-work/part-2.md`; FR-002's exception for a check that refuses correct work) changes
+as fixed. Applied by feature 449 T181: the same files as above.
 
 And on fixing as the port goes: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*. So a check's verdicts change as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - and that is expected, never a regression; a ported check is shown to work by catching what it is meant to catch; and each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python).
 
@@ -65,7 +65,7 @@ And on fixing as the port goes: *"gotcha; yeah we want to use this port to fix b
 
 After a chain of sub-pixel "defects" was fixed in code across feature 449's T188-T194 - impl-drift judging code against a
 CONVENTION's own wording, plan reviews blocking for differences left, every edge case filed as found and left - and told of the
-session's rule that a drift which moves no caption and contradicts no research finding is fixed by restating the claim: *"Yes that tolerance rule seems good.  And not only that: what changes can we make to our project guidelines to make this kind of thing more obvious?  Like, I feel like I keep having to come back and say, over and over again, "don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"."* And on T196's plan: *"sounds good, we'll give that a try and see what happens - hopefully we can arrange things so that they are noticed and caught before I come back and have to point them out next time - that is not the only measure of success but it is an important one.  thanks!"* A defect is a wrong outcome - a map that reads wrong, a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs or answers wrongly - never a difference from what was expected, from the Python or from a convention's wording; "fix all known bugs" (2026-11-18, above) means defects. Applied by feature 449 T196: constitution XIV (v2.36.0), the root and `research/` CLAUDE.md files, `docs/process/approach-checklist.md` item 12 and the task section `make task-add` writes, the plan template's XIV entry, `impl-drift` (its `fix: claim` or `fix: code`, refused without one by `make claims-checked`), `spec-fidelity`, `spec-fidelity-verify`, `round-arbiter` and `escalation-check`, `docs/process/reviews.md`, `docs/guidance/research/research-doctrine.md` and `docs/process/spec-kit-and-reviews.md`.
+session's rule that a drift which moves no caption and contradicts no research finding is fixed by restating the claim: *"Yes that tolerance rule seems good.  And not only that: what changes can we make to our project guidelines to make this kind of thing more obvious?  Like, I feel like I keep having to come back and say, over and over again, "don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"."* And on T196's plan: *"sounds good, we'll give that a try and see what happens - hopefully we can arrange things so that they are noticed and caught before I come back and have to point them out next time - that is not the only measure of success but it is an important one.  thanks!"* A defect is a wrong outcome - a map that reads wrong, a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs or answers wrongly - never a difference from what was expected, from the Python or from a convention's wording; "fix all known bugs" (2026-11-18, above) means defects. Applied by feature 449 T196: the root and `research/` CLAUDE.md files, `docs/process/approach-checklist.md` item 12 and the task section `make task-add` writes, the plan template's entry on defects, `impl-drift` (its `fix: claim` or `fix: code`, refused without one by `make claims-checked`), `spec-fidelity`, `spec-fidelity-verify`, `round-arbiter` and `escalation-check`, `docs/process/reviews.md`, `docs/guidance/research/research-doctrine.md` and `docs/process/feature-work.md`.
 
 ## Stop before homesteads, and talk first (2026-11-21)
 

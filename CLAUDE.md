@@ -37,12 +37,12 @@ skills and Obsidian Portal are gm-assistant's.
   voice (`/host-l7r-repo/gm-assistant/docs/l7r-style.md`).
 - "Domain", never "demesne"; silently fix it in any text you edit.
 - Gender-neutral office-holders: they / their / them for a generic daimyo, governor, magistrate, minister or samurai.
-- Kanji in generated content passes the kanji - romaji - meaning triangle (constitution XI).
+- Kanji in generated content passes the kanji - romaji - meaning triangle (`docs/guidance/maps/usage/part-1.md`, "Labeling rule").
 - Never invent setting details that contradict the GM's notes; a newly invented name is none already used in them or in a campaign.
 
 ### Research
 
-Constitution XII; every rule in full, with the GM's words: `docs/guidance/research/research-doctrine.md`.
+Every rule in full, with the GM's words: `docs/guidance/research/research-doctrine.md`.
 
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question: search (the `research-pass`
   agent) before asking the GM or writing "guess", or draw a new rendering decision as `UNRESEARCHED` onto
@@ -61,21 +61,22 @@ reviewer note goes in `docs/process/reviewer-notes.md` alone - in full: `docs/pr
 
 ## Development workflow
 
-Constitution `.specify/memory/constitution.md`; the full text with the GM's rulings: `docs/process/spec-kit-and-reviews.md`; how
+The full text with the GM's rulings: `docs/process/feature-work.md`; how
 we work and why, each decision with its numbers: `docs/process/process-decisions.md`.
 
 - Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
   `request.md`, the spec and its `spec-fidelity` review, the plan sections, the tasks
-  (`docs/process/spec-kit-and-reviews/part-1.md`, "The route"); a tweak is done directly.
+  (`docs/process/feature-work/part-1.md`, "The route"); a tweak is done directly.
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make speckit-todo` lists what is open.
 - A builder's brief is SIZED (one task, at most three jobs) and opens with `make builder-brief T= F= KIND=`'s block; a
   builder follows its brief and `scripts/container/builder/`.
 - Decide first, then check; a tripwire or a PROCESS stop goes to the round arbiter (`make arbiter-bundle`,
   `make arbiter-ask`); the ONE door to the GM is a `for_gm` question through `escalation-check`.
-- Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing (constitution
-  XVI); a spec is reviewed by `spec-fidelity` against the GM's words before implementation.
-- No known regressions (XIII); fix a defect in the code at hand, file any other in the same turn (XIV) - a defect is a wrong outcome, not a difference.
+- Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing
+  (`docs/process/feature-work/part-1.md`); a spec is reviewed by `spec-fidelity` against the GM's words before implementation.
+- No known regressions; fix a defect in the code at hand, file any other in the same turn - a defect is a wrong outcome, not a
+  difference (`docs/process/feature-work/part-2.md`).
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion
@@ -128,8 +129,8 @@ Every top-level folder and when to look there; a folder's own `CLAUDE.md` index 
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `skills/`, `workflows/`: when you
   dispatch an agent or wire a hook. A pre-329 path under `.claude/skills/` + the project's name now drops that prefix.
-- `.specify/` - spec-kit: `memory/constitution.md`, `templates/plan-template.md` (the Constitution Check gate), its scripts:
-  when a rule cites the constitution or a spec-kit step misbehaves.
+- `.specify/` - our own templates (`templates/`: the spec, the plan with its Rules Check, the trial, a phase's checklist, a
+  budget's derivation) and `affects.json`: when you start one of them.
 - `docs/` - the documentation by kind: `guidance/` (engine, maps, research), `process/` (the decisions, idents and process
   guidance; `process/measurement.md`, how the project measures its own work), `records/` (`records/review-ledger/`, every
   review pass), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (his words no spec records): when you need how or

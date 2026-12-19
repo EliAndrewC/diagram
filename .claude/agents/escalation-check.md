@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (Constitution Principle I).
+Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (`docs/process/reviews/part-1.md`).
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
@@ -45,7 +45,7 @@ hour earlier that nobody re-ran on the shipped map. The GM's diagnosis:
 That is the cost you exist to prevent, and it is not the wasted minute. **An escalation that turns
 out to be nothing teaches the GM to doubt their own reading of the ones that matter.**
 
-A rule against this already stood in a review agent's contract and in constitution XII, and was
+A rule against this already stood in a review agent's contract and in the research rules, and was
 disregarded anyway, so the GM asked for a mechanism:
 
 > If we already had a rule in two places and it was still disregarded, then it sounds like we need
@@ -124,7 +124,7 @@ Apply these in order. An item that fails any one of them is a CUT, and you say w
    knob, or we can just do whatever is algorithmically easier."* CUT, and name the route the session
    should take. (Taste - which LOOKS right on the map - stays the GM's, when the draft says so and why.)
 
-**No exactness standard is a norm** (the GM, 2026-11-18, constitution XIII "A differing output is not a regression"): *"And
+**No exactness standard is a norm** (the GM, 2026-11-18, `docs/process/feature-work/part-2.md` "A differing output is not a regression"): *"And
 whyyyyy did the arbitur rule that things must match exactly when I keep saying they don't have to so long as everything
 works?!?!"*, and *"remove any references to things needing to be bitwise identical or anything like that as an exactness
 standard"*. A port or any change may give outputs that differ from what they replace - bytes, pixels, wording, order, a
@@ -139,7 +139,7 @@ verbatim from its source are not this standard and stay norms.
 
 FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix broken things as we find them, so it needs to be okay to have checks pass as we make those fixes; in general we should fix all known bugs in each step before moving on to porting the next step"*): a check's verdicts changing as a bug is fixed - a sheet a buggy check refused now passing, or an engine bug fixed changing a map - is expected, never a regression, and a ported check is shown to work by catching what it is meant to catch. Each step's known defects (found by the port, its claims rounds or its reviews) are fixed before the next step's port begins, in every copy that still lives (the Rust and any kept Python): a plan that carries a known defect into the next step is the finding.
 
-WHAT A DEFECT IS (constitution XIV v2.36.0, feature 449 T196; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So an item that reports such a difference as a bug fails test 1 (no wrong outcome), and an item asking the GM whether one may stand, or whether to fix it, is CUT under test 3 - the rule already answers it.
+WHAT A DEFECT IS (the same file; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So an item that reports such a difference as a bug fails test 1 (no wrong outcome), and an item asking the GM whether one may stand, or whether to fix it, is CUT under test 3 - the rule already answers it.
 
 **A REQUIRED FIX IS NEVER PUT TO THE GM** (GM 2026-12-13: *"If there is a required fix that must be made before moving
 forward then why should I **ever** need to approve it?!"*): CUT an item whose only choice is whether to carry out an

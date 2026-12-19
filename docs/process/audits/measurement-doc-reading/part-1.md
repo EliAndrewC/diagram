@@ -26,7 +26,7 @@ Part 1 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | A18 | 50-54 | the blocking ruling's quotation, in "What counts as blocking time" | HOLDS | docs/process/process-decisions.md:268,302-303 | |
 | A19 | 56-59 | the "supremacy" quotation at reviewer-notes.md line 268 | HOLDS | docs/process/reviewer-notes.md:268 | |
 | A20 | 62-63 | root CLAUDE.md: when stuck, the next step is a measurement | HOLDS | CLAUDE.md:71 | |
-| A21 | 63-64 | CLAUDE.md: a claim something cannot be done is settled by measuring first | CANNOT-TELL | CLAUDE.md:71 holds only the first sentence | sentence removed; now quotes CLAUDE.md:71 and docs/process/spec-kit-and-reviews.md:37, re-read HOLDS (verbatim); the parenthetical "the project's words, no words of the GM's" was CANNOT-TELL on the third reading (spec-kit-and-reviews.md:37 sits under a GM-dated heading) and is removed |
+| A21 | 63-64 | CLAUDE.md: a claim something cannot be done is settled by measuring first | CANNOT-TELL | CLAUDE.md:71 holds only the first sentence | sentence removed; now quotes CLAUDE.md:71 and docs/process/feature-work.md:37, re-read HOLDS (verbatim); the parenthetical "the project's words, no words of the GM's" was CANNOT-TELL on the third reading (feature-work.md:37 sits under a GM-dated heading) and is removed |
 | A22 | 66-68 | efficiency-tooling.md: a profile put 78% of wall time in model turn latency | HOLDS | docs/process/efficiency-tooling.md:14-15 | |
 | A23 | 66-68 | iterations are expensive in wall-clock time | HOLDS | docs/process/efficiency-tooling.md:10-14 | |
 

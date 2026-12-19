@@ -1,13 +1,13 @@
 # Feature work and the subagent-check TDD procedure - part 3 of 4
 
-Part 3 of [spec-kit-and-reviews.md](../spec-kit-and-reviews.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
+Part 3 of [feature-work.md](../feature-work.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
 ## The development workflow of the root CLAUDE.md, in full
 
 (moved VERBATIM from the root CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the root keeps one line per rule and an index)
 
-Spec-driven development under `.specify/memory/constitution.md`; this file operationalizes it. The
-full doctrine with the GM's rulings and the incidents behind them: `docs/process/spec-kit-and-reviews.md`.
+How feature work goes, step by step. The
+full doctrine with the GM's rulings and the incidents behind them: `docs/process/feature-work.md`.
 
 - Feature work (a new generator, tier, tool or guard) takes the route of [part-1.md](part-1.md),
   "The route": the claim, the GM's words, the spec and its review, the plan sections, the tasks. A
@@ -84,7 +84,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   PROGRESS, not changes: when stuck, the next step is a measurement. A PROCESS stop - a cap, a waiver,
   a stuck choice of route - goes to the round arbiter first (`make arbiter-ask`), never straight to
   the GM (feature 379, GM 2026-10-10, `specs/379-arbiter-fix-made-not-lost/request.md`, "Amendment 2 (2026-10-10, same session)"); what to build stays the GM's question.
-- Do the literal thing (constitution XVI). Asked for X, build X, never "X except where Y". An
+- Do the literal thing. Asked for X, build X, never "X except where Y". An
   exception that still looks necessary is put to an independent `spec-fidelity` subagent with the
   GM's request verbatim; if it agrees, carry on and raise it with the GM once the implementation
   works.
@@ -97,7 +97,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   (`docs/records/measurements/2026-11-25/reversals/summary.txt`), so work begun early is rarely thrown away; the decision, its falsifier
   and its audit are `docs/process/process-decisions.md` ("Building begins before a new feature's plan review returns") and
   `docs/process/audits/building-before-review-clears.md`. While any review runs the session goes on with work that review does not judge. A plan block is still held from edits while its own review runs
-  (`rust/guard/shared/records/src/checks/planhold.rs`): the code moves, the block under review does not. Constitution XVI is unchanged and
+  (`rust/guard/shared/records/src/checks/planhold.rs`): the code moves, the block under review does not. The spec review's rule ([part-1.md](part-1.md)) is unchanged and
   governs: its sentence ("reviewed against the GM's own words before implementation begins") still holds for the spec review. The
   rounds: up to five rounds on the initial acceptance,
   then the round arbiter rules (a sixth round waits for it; feature 379); an amendment after acceptance resets the counter. A plan's decisions are
@@ -107,14 +107,14 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   also moves each ticked task, its lines with it, from `tasks.md` to `tasks-done.md` (feature 449 T142), so `tasks.md` holds the open
   tasks; every tool that counts ticked tasks reads both (`l7r_records::features::tasks`), and `make plan-archive` runs the same move by hand (`scripts/gates/l7r-gate.sh tick --archive <F>` the tasks' alone). A later
   round is handed the previous verdict and the diff by `rust/guard/src/guards/review_round_hooks.rs`.
-- No known regressions (constitution XIII). A regression is measured, never remembered: the baseline
+- No known regressions ([part-2.md](part-2.md)). A regression is measured, never remembered: the baseline
   is taken in a detached worktree (`git worktree add --detach /tmp/base HEAD`, never a stash) and
   each failure is checked against your own tree, because a fresh worktree carries no gitignored artifacts.
   A pre-existing failure does not block a push, but one you find is fixed in the work at hand
-  (XIV; GM 2026-10-01: "We should definitely fix the pre-existing failure"). Three exits: fix it,
+  (GM 2026-10-01: "We should definitely fix the pre-existing failure"). Three exits: fix it,
   revert it with a written impossibility investigation, or the round arbiter's waiver (`make arbiter-ask`; the GM
   reviews it after landing); fixing is the expected one. A regressed state stays in your tree, unfiled and unpushed.
-- Fix defects where you find them (constitution XIV; a defect is a wrong outcome, never a difference), in the same work with the same verification.
+- Fix defects where you find them (a defect is a wrong outcome, never a difference), in the same work with the same verification.
   The only deferrable fix is a complete overhaul, and deferring one delivers the measurement, the
   mechanism and a sketch. Record a fix that FAILED at the point of change.
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
@@ -126,7 +126,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   GM go through `escalation-check` first. Every check runs on the TIER its file pins - a model and an
   effort, never inherited (`rust/gate/crates/checks/src/checks/documents/agent_models.rs` holds the table; judgment is on Opus, and a
   downgrade stands only after seeded-fault runs on known findings - THREE a leg, because one run of a
-  judging agent is not a stable oracle; which checks were tried on which model, and how they did: `docs/process/spec-kit-and-reviews.md`
+  judging agent is not a stable oracle; which checks were tried on which model, and how they did: `docs/process/feature-work.md`
   "Models tried"). An ad-hoc agent is dispatched with
   its model DECIDED: `model: sonnet` to read, fetch, translate or extract (`haiku` only for a plain description of a page -
   it misread a table's columns where sonnet did not); for anything that judges or builds, no `model` and a line of the

@@ -111,7 +111,7 @@ re-rolls every map, so the residue ROTATES rather than shrinking in place: same 
 strictly less broken - which only the side-by-side shows. The numbers before and after go in the commit message or the feature's
 notes.
 
-**But "rotated" is not a defense** (constitution XIII). A seed that passed before your change and fails after it is a
+**But "rotated" is not a defense** (`docs/process/feature-work/part-2.md`). A seed that passed before your change and fails after it is a
 REGRESSION, however much else improved - and nothing merges carrying one. Where the re-roll genuinely destroys
 per-seed comparison, the bar is that the pass RATE must not drop AND every newly-failing check is individually
 diagnosed. Take the baseline in a detached worktree (root `CLAUDE.md`), never by stashing: a stash once reverted

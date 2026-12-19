@@ -1,6 +1,6 @@
 # Feature work and the subagent-check TDD procedure - part 4 of 4
 
-Part 4 of [spec-kit-and-reviews.md](../spec-kit-and-reviews.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
+Part 4 of [feature-work.md](../feature-work.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
 ## The development workflow of the root CLAUDE.md, in full (continued)
 
