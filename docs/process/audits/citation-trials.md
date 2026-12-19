@@ -15,3 +15,7 @@ cadence-days: 14
 485 T23 wrote the citation step into `docs/process/procedures/process-decision-conversion.md`; 485 T24 ran it on
 GATE_PREFLIGHT_FIRST (trial 1). The GM's words: `specs/486-one-writer-one-home/request.md`, the 2026-12-13 entries. Trials
 2-5 (NO_POLLING, COORDINATOR_KEPT_AWAKE, TASK_TICK_BRANCH, PLAN_REVIEWED_BEFORE_TICK) add their figures files here.
+
+The second round's trials 1-3 (490; figures: `docs/records/measurements/2026-12-18/citation-trials/`) - **adopted**: trials go on one at
+a time, at most five, the rollout waiting on the GM's go. Trial 3's conversion alone took 54 min and 5.3M agent tokens; its close-out
+was the cost, so 490 T68, T72, T77, T79 and T80 changed it before trial 4 (490 T81). Trial 4 costing more than that reopens it.
