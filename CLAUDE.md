@@ -20,7 +20,7 @@ Every top-level folder, with when to look there: "Folders", at the end.
 
 The GM's setting notes the research cites live in gm-assistant, mounted at `/host-l7r-repo/gm-assistant` (`setting/`,
 `cosmology/`, `campaigns/`), and in `/host-l7r-repo/setting/` (`make canon` searches both); the canonical campaign notes are
-`/host-l7r-repo/setting/l7r.md`. Nothing here edits them or runs git against `/host-l7r-repo`; the webapp, the content
+`/host-l7r-repo/setting/l7r.md`. What is written here draws on them for tone, style and detail. Nothing here edits them or runs git against `/host-l7r-repo`; the webapp, the content
 skills and Obsidian Portal are gm-assistant's.
 
 **A feature is REPOSITORY + number.** This repository's numbers continue from 132 (gm-assistant restarts at 200).
@@ -38,7 +38,7 @@ skills and Obsidian Portal are gm-assistant's.
 - "Domain", never "demesne"; silently fix it in any text you edit.
 - Gender-neutral office-holders: they / their / them for a generic daimyo, governor, magistrate, minister or samurai.
 - Kanji in generated content passes the kanji - romaji - meaning triangle (constitution XI).
-- Never invent setting details that contradict the GM's notes.
+- Never invent setting details that contradict the GM's notes; a newly invented name is none already used in them or in a campaign.
 
 ### Research
 
@@ -75,7 +75,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   `make arbiter-ask`); the ONE door to the GM is a `for_gm` question through `escalation-check`.
 - Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing (constitution
   XVI); a spec is reviewed by `spec-fidelity` against the GM's words before implementation.
-- No known regressions (XIII); fix defects where you find them (XIV) - a defect is a wrong outcome, not a difference.
+- No known regressions (XIII); fix a defect in the code at hand, file any other in the same turn (XIV) - a defect is a wrong outcome, not a difference.
 - A decision is recorded where it is made: `docs/process/process-decisions.md` or `docs/process/audits/`, in the same turn or landing.
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion

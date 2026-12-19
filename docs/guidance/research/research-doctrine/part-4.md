@@ -36,7 +36,8 @@ auto-loads when a session edits the record; the archive and the download list ar
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
   tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
   says so at the point of change.
-- A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10): each
+- A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10, `specs/378-research-findings-checked-against-code/request.md`),
+  by a task of its own after the research tasks: each
   question whose findings it changed is cited (its findings page, not only its drawing page) by a `Research:` claim of
   the code that decides it, checked by
   `impl-drift`, or, where no code decides it, recorded as implemented nowhere with what was searched (`implementation-check.md`). A DRIFTED claim is a result shown by `make
@@ -44,7 +45,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   fixed by restating the claim (the tolerance rule, constitution XIV v2.36.0); the code is fixed only if the feature's spec asks. `make impl-check F=<n>` says what is owed, and the
   closing check refuses until it reports nothing.
 - Every rendering decision is recorded in one of five classes - historically accurate, deliberate
-  deviation, map drawing convention, guess (searched, silent), unresearched (not yet searched) - in `research/` (the finding), the operative doc (the
+  deviation, map drawing convention, guess (searched, silent), unresearched (not yet searched) - in `research/` (the finding, with its sources), the operative doc (the
   rule), the point of change (the pointer) and the feature's spec under "Decisions Recorded". An
   unlabeled guess is the one failure.
 - Record the why of every research-driven rule and magic number beside the rule. Record a decision to

@@ -8,6 +8,10 @@ work is done - how many builders run at once, when a review is asked, what a che
 Each such decision has a stable name, its IDENT, and a directory of files with predictable names. Code cites the name; a checker
 says when a citation is dangling, a directory incomplete, or a decision due to be measured again.
 
+**Which document wins.** Where two live documents disagree, the GM's latest words win, then the process decision that owns the rule:
+the decisions are, in the GM's words (2026-12-18, `specs/496-retire-spec-kit/request.md`), "the canonical place for all of that".
+The document found wrong is corrected.
+
 ## Parts
 
 This file is split by its own headings into 2 parts, each within the 20,000-byte bar (484 T05); a section is read in the part that holds it:
