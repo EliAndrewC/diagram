@@ -96,20 +96,31 @@ fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
         "specs/461-x/tasks.md",
         "- [x] T01 ticked\n- [ ] T02 open\n",
     );
+    commit(
+        root,
+        "specs/462-y/tasks.md",
+        "- [ ] T01 open\n- [x] T02 ticked\n",
+    );
     let held = git(root, &["rev-parse", "HEAD"]);
+    // 464 T129: a task of another feature is read by that feature's own tick
     let pool = [
         done("t1", "461 T02", &held),
         done("t2", "461 T01", A),
         done("t3", "461 T01,T02", B),
         done("t4", "461 T02", C),
+        done("t5", "461 T01,462:T02", "e"),
+        done("t6", "461 T01,462:T01", "f"),
     ];
     let hand_ins = super::hand_ins(&pool);
     let landed = |log: &[Value]| super::landed_on(root, "HEAD", &hand_ins, log);
-    assert_eq!(landed(&[]), [held.clone(), A.to_owned()].into());
+    assert_eq!(
+        landed(&[]),
+        [held.clone(), A.to_owned(), "e".to_owned()].into()
+    );
     let eject =
         |change: &str, repair: &str| json!({"event": "eject", "change": change, "repair": repair});
     let lane = [eject(A, "r1"), eject(B, "r2"), eject(C, "")];
-    assert_eq!(landed(&lane), [held.clone()].into());
+    assert_eq!(landed(&lane), [held.clone(), "e".to_owned()].into());
 
     let mut answers = pool.to_vec();
     for (r, commit) in [("r1", held.as_str()), ("r2", "d"), ("r3", "e")] {

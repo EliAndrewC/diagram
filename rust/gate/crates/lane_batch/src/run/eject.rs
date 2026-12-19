@@ -139,6 +139,23 @@ pub(super) fn file_groups(
     red: &Redden,
     groups: &[Group],
 ) -> Result<Vec<String>, String> {
+    let asker = |spec: &str, subject: &str, why: &str, files: &str| {
+        ask_in(tree, spec, subject, why, files, &red.attempt)
+    };
+    filed(l, id, (tree, red), groups, &asker)
+}
+
+// The round arbiter's ask of a hold: the spec, the subject, the why and the attempt files, to what its `make` answered.
+type Asker<'a> = dyn Fn(&str, &str, &str, &str) -> String + 'a;
+
+// [`file_groups`], the round arbiter asked by `asker`.
+fn filed(
+    l: &Lane,
+    id: &str,
+    (tree, red): (&Path, &Redden),
+    groups: &[Group],
+    asker: &Asker,
+) -> Result<Vec<String>, String> {
     let candidates: Vec<&str> = groups
         .iter()
         .flat_map(|(hs, _, _)| hs.iter().map(|h| h.commit.as_str()))
@@ -202,7 +219,7 @@ pub(super) fn file_groups(
     if held.is_empty() {
         return Ok(candidates.into_iter().map(str::to_owned).collect());
     }
-    trip(l, id, tree, red, &held)
+    trip(l, id, (tree, red), &held, asker)
 }
 
 // The `why` of a change a first-pass row names (461 T109): routed to its builder with the row, whole, for its command; not in
@@ -292,9 +309,9 @@ fn stop_lines(output: &str) -> Vec<String> {
 fn trip(
     l: &Lane,
     id: &str,
-    tree: &Path,
-    red: &Redden,
+    (tree, red): (&Path, &Redden),
     held: &[(&Group, &[Trip])],
+    asker: &Asker,
 ) -> Result<Vec<String>, String> {
     let of = |g: &Group| g.0.first().map_or("", |h| h.feature.as_str()).to_owned();
     let mut features: Vec<String> = Vec::new();
@@ -310,7 +327,8 @@ fn trip(
             .filter(|(g, _)| of(g) == feature)
             .copied()
             .collect();
-        lines.push(ask(l, id, tree, red, &own, &spec_of(tree, id, &feature)?)?);
+        let spec = spec_of(tree, id, &feature)?;
+        lines.push(ask(l, id, red, &own, &spec, asker)?);
     }
     stopped(l, id, lines.join(" | "))
 }
@@ -319,10 +337,10 @@ fn trip(
 fn ask(
     l: &Lane,
     id: &str,
-    tree: &Path,
     red: &Redden,
     held: &[(&Group, &[Trip])],
     spec: &str,
+    asker: &Asker,
 ) -> Result<String, String> {
     let trips: Vec<Trip> = held.iter().flat_map(|(_, t)| t.iter().cloned()).collect();
     let changes: Vec<&HandIn> = held.iter().flat_map(|(g, _)| g.0.iter().copied()).collect();
@@ -350,7 +368,7 @@ fn ask(
         red.n,
         reds.join("; ")
     );
-    let asked = ask_in(tree, spec, &subject, &why, &files, &red.attempt);
+    let asked = asker(spec, &subject, &why, &files);
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
     l.append(
         "stop",
@@ -364,3 +382,6 @@ fn ask(
         before.join(", ")
     ))
 }
+
+#[cfg(test)]
+mod tests;

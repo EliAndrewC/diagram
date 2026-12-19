@@ -2,7 +2,9 @@
 
 use l7r_base::tempdir::TempDir;
 
-use super::super::fixup::tests::{changes, lane, redden, reds, row};
+use super::super::bare::{bare, hand_in, sha, Bare};
+use super::super::fixup::tests::{changes, lane, redden, reds, row, strings};
+use super::super::park;
 use super::*;
 
 const CLAIM: &str = "claims-gate.sh: a claim owed (b.txt::reach#the-reach): make claims-owed";
@@ -45,4 +47,328 @@ fn a_refusal_of_an_attempt_whose_fix_up_is_owed_early_is_its_red() {
     let refused = attribute::refusal(&red, &set);
     let read = read_refusal(&l, ("lane-9", t.path()), (2, false), &text, refused, out);
     assert!(matches!(read, Ok(Attempt::Red(r)) if r.own.is_empty()));
+}
+
+const PUSH: &str = "land: the push failed (exit 1) - its ticks reverted";
+const FLOOR: &str = "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158).";
+const LOCK: &str =
+    "GATE REFUSED: a `make done` is already running in this clone (pid 1, started 01:24:48)";
+
+#[test]
+fn an_attempt_s_end_is_read_pushed_first_then_killed_then_its_push_then_a_refused_gate_then_red() {
+    let failed = format!("gate green\n  {PUSH}\n");
+    // the landing's exit 3 reaches the runner as make's 2, its set on main
+    assert_eq!(came(2, true, &failed), Came::Pushed);
+    assert_eq!(came(0, true, ""), Came::Pushed);
+    assert_eq!(came(-1, false, &failed), Came::Killed);
+    assert_eq!(came(2, false, &failed), Came::PushFailed(PUSH));
+    assert_eq!(came(1, false, LOCK), Came::Stop(Stop::Lock(LOCK)));
+    assert_eq!(came(1, false, FLOOR), Came::Stop(Stop::Floor(FLOOR)));
+    assert_eq!(came(2, false, "red"), Came::Red);
+}
+
+// Attempt 1 of batch lane-1 over T01 and T02, ended at `code` and `pushed` or not, having printed `output`.
+fn ended(
+    b: &Bare,
+    code: i32,
+    pushed: bool,
+    output: &str,
+    took: Option<u64>,
+) -> Result<Attempt, String> {
+    let set = changes(&["f/T01.txt", "f/T02.txt"]);
+    let reds = || {
+        let red = reds(&[], output);
+        (redden(&red, &set), attribute::refusal(&red, &set))
+    };
+    let (one, two) = (sha("a"), sha("b"));
+    let e = Ended {
+        n: 1,
+        halving: true,
+        took,
+        code,
+        minutes: 12.9,
+        pushed,
+        output,
+        at: "/a/lane-1-1.log",
+        reds: &reds,
+    };
+    ended_as(&b.lane(), ("lane-1", &b.tree), &[&one, &two], &e)
+}
+
+#[test]
+fn an_attempt_writes_its_run_line_and_a_push_line_where_its_gate_was_green() {
+    let b = bare("lane-attempt-lines");
+    let set = json!(["aaaaaaaaaa", "bbbbbbbbbb"]);
+    assert!(matches!(
+        ended(&b, 0, true, "", Some(3)),
+        Ok(Attempt::Pushed)
+    ));
+    let failed = ended(&b, 2, false, PUSH, None).unwrap();
+    assert!(
+        matches!(failed, Attempt::PushFailed { line, attempt } if line == PUSH && attempt == "/a/lane-1-1.log")
+    );
+    assert_eq!(b.events(), ["run", "push", "run", "push"]);
+    let lines = b.lines();
+    assert_eq!(
+        lines[0],
+        json!({"utc": lines[0]["utc"], "event": "run", "batch": "lane-1", "n": 1, "set": set, "code": 0, "minutes": 12.9,
+            "attempt": "/a/lane-1-1.log", "red": [], crate::lines::TOOK: 3})
+    );
+    assert_eq!((&lines[1]["set"], lines[1].get("failed")), (&set, None));
+    assert_eq!(
+        (&lines[3]["set"], &lines[3]["failed"]),
+        (&set, &json!(true))
+    );
+    assert_eq!(lines[2].get(crate::lines::TOOK), None);
+}
+
+// A killed `make` and a gate the disk floor refused: the runner stopped, the batch open, nothing ejected, one `run` line.
+#[test]
+fn a_make_killed_or_refused_by_the_floor_stops_the_runner_and_ejects_nothing() {
+    for (code, output, said) in [
+        (-1, "", "make land ended with no exit code at attempt 1"),
+        (1, FLOOR, "disk floor at attempt 1"),
+    ] {
+        let b = bare("lane-attempt-stops");
+        let err = ended(&b, code, false, output, None).err().unwrap();
+        assert!(err.contains(said), "{err}");
+        assert_eq!(b.events(), ["run", "owed"]);
+        let lines = b.lines();
+        assert_eq!(
+            (&lines[0]["code"], &lines[0]["red"]),
+            (&json!(code), &json!([]))
+        );
+        assert_eq!(lines[1][crate::lines::STOPPED], true);
+        assert_eq!(lines[1]["line"], err);
+    }
+}
+
+const HELD: &str = "held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/T01.txt in this push: land it with make land F=461 T=T09 - and T01 cannot land beside it (451 T101): f/T01.txt in the delta holds T09's edit of 2026-11-28T11:49:10.260Z, not theirs - land them together (make land F=461 T=\"T01 T09\")";
+
+#[test]
+fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
+    let b = bare("lane-attempt-hold");
+    let came = ended(&b, 2, false, &row(HELD), None).unwrap();
+    let Attempt::Held {
+        waiting, commands, ..
+    } = came
+    else {
+        panic!("no hold")
+    };
+    assert_eq!(waiting, [0]);
+    assert_eq!(commands, ["make land F=461 T=\"T01 T09\""]);
+    // 462 T636: a closing tick owing only the report is a filing's wait
+    let filing = "T01: tick: refused - this tick would close the feature, and:\n      461-x has no report.md - `make feature-report F=461 WRITE=1` writes it (FR-009)";
+    let came = ended(&b, 2, false, &row(filing), None).unwrap();
+    assert!(
+        matches!(came, Attempt::Held { waiting, commands, .. } if waiting == [0] && commands == ["make feature-report F=461 WRITE=1"])
+    );
+    assert_eq!(b.events(), ["run", "run"]);
+}
+
+// 461 T109: a refusal's rows name changes by task, each routed with its rows whole; one row naming none stops the batch whole.
+#[test]
+fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with_nothing_ejected() {
+    let b = bare("lane-attempt-rows");
+    let two = ended(&b, 2, false, &row("T01, T02: owe their claims round"), None).unwrap();
+    let Attempt::Refused(_, named) = two else {
+        panic!("not routed")
+    };
+    let rows = strings(&["T01, T02: owe their claims round"]);
+    assert_eq!(named, [(0, rows.clone()), (1, rows)]);
+    let lock = "another landing holds the clone's lock (pid 42)";
+    for text in [
+        lock.to_owned(),
+        format!("T01: owes its claims round\n  {lock}"),
+    ] {
+        let before = b.lines().len();
+        let err = ended(&b, 2, false, &row(&text), None).err().unwrap();
+        let unnamed = "first pass refused at attempt 1, a row naming no change";
+        assert!(err.contains(unnamed), "{err}");
+        assert!(err.contains(lock), "{err}");
+        assert_eq!(b.events()[before..], ["run", "owed"]);
+        assert_eq!(b.lines().pop().unwrap()[crate::lines::STOPPED], true);
+    }
+    assert!(b.entries().is_empty());
+}
+
+const LEDGER: &str = "land: refused before the push - nothing pushed: review passes with no ledger row - make ledger-owed WRITE=\"<where>\"";
+const WRITER: &str = "land: refused before the push - nothing pushed: uncommitted changes in the clone, not this landing's: dev/x.md";
+
+// 461 T117: the ledger row's refusal runs again once a batch, whichever runner ran it; a waited gate's or a freed floor's `again` is none.
+#[test]
+fn a_ledger_refusal_after_a_green_gate_runs_again_once_then_stops_the_runner() {
+    let b = bare("lane-attempt-ledger");
+    b.append("batch", &json!({"batch": "lane-1", "changes": [sha("a")]}));
+    for why in [gate_lock::WHY, disk_floor::WHY] {
+        b.append("again", &json!({"batch": "lane-1", "why": why}));
+    }
+    assert!(matches!(
+        ended(&b, 2, false, LEDGER, None),
+        Ok(Attempt::Again)
+    ));
+    let line = b.lines().pop().unwrap();
+    assert_eq!(
+        (&line["event"], &line["why"], &line["line"]),
+        (&json!("again"), &json!("ledger"), &json!(LEDGER))
+    );
+    let err = ended(&b, 2, false, LEDGER, None).err().unwrap();
+    let refused = "refused before the push at attempt 1";
+    assert!(err.contains(refused), "{err}");
+    assert!(err.contains("already run again once"), "{err}");
+    assert!(b.entries().is_empty());
+}
+
+#[test]
+fn a_refusal_after_green_gates_the_lane_cannot_answer_stops_the_runner_never_ejecting() {
+    let old = WRITER.replace(
+        "before the push - nothing pushed",
+        "before the ticks - nothing ticked, nothing pushed",
+    );
+    let stamp = "land: the gates it named are green, but the green-gate stamp still refuses - nothing landed:\ngate-stamp: refusing to push code that no green gate has seen (constitution Principle XIII):\n  hooks: the last green gate ran against DIFFERENT code than you are pushing (make hooks-test again)\n";
+    let claims = "land: the gates are green, but the claims round did not finish in 20 min - nothing landed: uncommitted changes: M docs/x.md";
+    for (text, says) in [
+        (
+            WRITER,
+            [
+                "refused before the push at attempt 1",
+                "uncommitted changes in the clone",
+            ],
+        ),
+        (
+            &old,
+            [
+                "refused before the push at attempt 1",
+                "before the ticks - nothing ticked",
+            ],
+        ),
+        (
+            stamp,
+            [
+                "the green-gate stamp still refused at attempt 1 - the lane's own red",
+                "hooks: the last green gate ran against DIFFERENT code",
+            ],
+        ),
+        (
+            claims,
+            [
+                "nothing halved, bisected or ejected",
+                "the claims round did not finish in 20 min",
+            ],
+        ),
+    ] {
+        let b = bare("lane-attempt-green-stops");
+        let err = ended(&b, 2, false, text, None).err().unwrap();
+        for said in says {
+            assert!(err.contains(said), "{err}");
+        }
+        assert!(!err.contains("already run again"), "{err}");
+        assert_eq!(b.events(), ["run", "owed"]);
+        assert_eq!(b.lines()[1][crate::lines::STOPPED], true);
+        assert!(b.entries().is_empty());
+    }
+}
+
+// What `make land` is given: its set's features and tasks, the subjects and the batch, and the environment of the module's doc.
+#[test]
+fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_variables() {
+    let b = bare("lane-attempt-command");
+    let (one, two) = (hand_in("461", &["T01"], "a"), hand_in("462", &["T01"], "b"));
+    let args = LandArgs::of(&b.tree, "lane-1", &[&one, &two]).unwrap();
+    assert_eq!((args.spec.as_str(), args.mixed), ("461-x", true));
+    let c = args.command(&b.tree, "lane-1", &[("L7R_TOLD", "x")]);
+    assert_eq!(c.get_program(), "make");
+    let given: Vec<String> = c
+        .get_args()
+        .map(|a| a.to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(
+        given,
+        [
+            "--no-print-directory",
+            "land",
+            "F=461 462",
+            "T=461:T01 462:T01",
+            "NOTE= - landed by the lane, batch lane-1"
+        ]
+    );
+    let env = |k: &str| {
+        let of = c.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v);
+        of.map(|v| v.map(|v| v.to_string_lossy().into_owned()))
+    };
+    for (k, v) in [
+        ("SPECIFY_FEATURE", "461-x"),
+        ("SPECIFY_FEATURE_DIRECTORY", "specs/461-x"),
+        ("L7R_LANE_BATCH", "lane-1"),
+        ("L7R_LAND_ALONE", "1"),
+        ("SYNC_BACKUP", "off"),
+        ("LINT_OWN", "origin/main"),
+        ("L7R_TOLD", "x"),
+    ] {
+        assert_eq!(env(k), Some(Some(v.to_owned())), "{k}");
+    }
+    for k in ["MAKEFLAGS", "MSG", "L7R_FEATURE_DIRECTORY"] {
+        assert_eq!(env(k), Some(None), "{k}");
+    }
+    assert_eq!(
+        note("lane-1", "461 T01: work\n461 T02: work\n"),
+        "NOTE=461 T01: work; 461 T02: work - landed by the lane, batch lane-1"
+    );
+    let none = LandArgs::of(&b.tree, "lane-1", &[&one, &hand_in("499", &["T01"], "c")]);
+    assert!(none
+        .err()
+        .unwrap()
+        .contains("no single specs/499-* directory"));
+}
+
+#[test]
+fn an_attempt_s_file_is_its_own_and_one_that_cannot_be_written_is_an_error_naming_it() {
+    let b = bare("lane-attempt-file");
+    let (at, _, _) = attempt_file(&b.lane(), "lane-1", 2).unwrap();
+    assert_eq!(at, b.common.join("l7r-lane/attempts/lane-1-2.log"));
+    let b = bare("lane-attempt-file-none");
+    std::fs::create_dir_all(b.common.join("l7r-lane")).unwrap();
+    std::fs::write(b.common.join("l7r-lane/attempts"), "").unwrap();
+    let err = attempt_file(&b.lane(), "lane-1", 1).err().unwrap();
+    assert!(err.contains("attempts/lane-1-1.log"), "{err}");
+}
+
+// 477 T751: the safe point stands before a gate's file is made.
+#[test]
+fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothing() {
+    use l7r_lane::lane_hold::{self, Hold};
+    let b = bare("lane-attempt-park");
+    let l = b.lane();
+    let wound = |wind_down| {
+        let h = Hold {
+            utc: "2026-12-17T16:14:00Z".to_owned(),
+            reason: "the GM's filesystem cutover".to_owned(),
+            who: "the coordinator".to_owned(),
+            wind_down,
+        };
+        lane_hold::write(&b.common, &h).unwrap();
+    };
+    wound(true);
+    let none = park::before(&l, "a gate attempt").unwrap_err();
+    assert!(park::parked(&none), "{none}");
+    let unnamed = ": no batch parked before a gate attempt";
+    assert!(none.contains(unnamed), "{none}");
+    assert!(b.lines()[0].get("batch").is_none());
+    b.append("batch", &json!({"batch": "lane-1", "changes": [sha("a")]}));
+    let err = attempt_file(&l, "lane-1", 1).err().unwrap();
+    assert_eq!(err, format!("{}: batch lane-1 parked before a gate attempt (the lane is wound down by make lane-hold WIND_DOWN=1 (by the coordinator: the GM's filesystem cutover)) - make lane-release starts the runner on it again", park::PARKED));
+    let line = b.lines().pop().unwrap();
+    assert_eq!(
+        (&line["event"], &line["batch"], &line["before"]),
+        (&json!("park"), &json!("lane-1"), &json!("a gate attempt"))
+    );
+    assert!(!b.common.join("l7r-lane/attempts/lane-1-1.log").exists());
+    wound(false);
+    assert_eq!(park::before(&l, "a gate attempt"), Ok(()));
+    l7r_lane::pool_hold::pause(&b.common, "the GM's run stopped", "2026-12-17T16:00:00Z").unwrap();
+    let err = park::before(&l, "a gate attempt").unwrap_err();
+    let paused = "under the pool's pause (the GM's run stopped)";
+    assert!(err.contains(paused), "{err}");
+    lane_hold::remove(&b.common).unwrap();
+    assert!(attempt_file(&l, "lane-1", 1).is_ok());
 }

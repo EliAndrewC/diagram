@@ -222,6 +222,23 @@ fn a_refusal_read_where_no_commit_is_ends_the_batch_on_its_row_s_feature() {
     assert_eq!(of(dir.path(), EVENT)[0]["owners"], owners);
 }
 
+// The same row in a batch whose line is no snapshot's: the runner stopped, each file said with its owner (468 T11, T22).
+#[test]
+fn a_row_on_a_file_no_change_holds_stops_a_change_batch_naming_the_file_and_its_owner() {
+    let dir = bare("lane-unowned-stop");
+    let l = lane(dir.path());
+    l.append("batch", &json!({"batch": "lane-1", "changes": ["c1"]}))
+        .unwrap();
+    let text = row(TAKEN);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(l.common, &[]), &text);
+    let units: Vec<String> = reds.into_iter().map(|r| r.unit).collect();
+    let out = read(&l, ("lane-1", l.common), (1, false), &units, (&text, "at"));
+    let err = out.err().unwrap();
+    let named = format!("feature 461-x's spec: {PART} - the runner stopped");
+    assert!(err.contains(&named), "{err}");
+    assert!(of(dir.path(), "eject").is_empty());
+}
+
 // Lane-280 and lane-283 (477 T127, T138): every unit answered at `develop`'s content is nothing of the session's; a unit owed
 // anywhere, or another row beside it, keeps the session's stop.
 #[test]

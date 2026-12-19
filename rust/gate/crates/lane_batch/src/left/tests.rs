@@ -98,3 +98,13 @@ fn a_change_already_on_main_is_not_run_again() {
     let on_main = BTreeSet::from(["c7f6f2149e".to_owned()]);
     assert_eq!(remaining(&b, &on_main), [E906]);
 }
+
+// 461 T15: a runner killed after a repair entry was filed and before all its `eject` lines were written - only a change an `eject`
+// line names is the entry's, so the other runs again.
+#[test]
+fn a_change_whose_eject_line_a_killed_runner_never_wrote_is_run_again() {
+    let dir = l7r_base::tempdir::TempDir::new("lane-left-entry-kill");
+    let eject = json!({"batch": "lane-446", "change": C7F6, "repair": "r1", "why": "unplaced"});
+    let b = batch_of(dir.path(), &[C7F6, E906], &[("eject", eject)]);
+    assert_eq!(remaining(&b, &BTreeSet::new()), [E906]);
+}

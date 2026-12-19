@@ -74,11 +74,13 @@ pub(super) fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
 // `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked. WHY: T250 fell back to the done lines' tasks here,
 // so a batch of measurements that completed nothing ticked every task their messages left open.
 pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
-    let narrowed: Vec<HandIn> = set
-        .iter()
-        .map(|h| direct::completed(tree, h))
-        .filter(|h| !h.tasks.is_empty())
-        .collect();
+    let narrowed: Vec<HandIn> = set.iter().map(|h| direct::completed(tree, h)).collect();
+    ticked_of(set, &narrowed)
+}
+
+// [`ticked`], `narrowed` the set's hand-ins each narrowed to the tasks its message completes.
+fn ticked_of(set: &[&HandIn], narrowed: &[HandIn]) -> (Vec<String>, bool, Vec<String>) {
+    let narrowed: Vec<&HandIn> = narrowed.iter().filter(|h| !h.tasks.is_empty()).collect();
     if narrowed.is_empty() {
         return (
             features(set).into_iter().take(1).collect(),
@@ -86,10 +88,9 @@ pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<St
             Vec::new(),
         );
     }
-    let named: Vec<&HandIn> = narrowed.iter().collect();
-    let features = landing(&named);
+    let features = landing(&narrowed);
     let mixed = features.len() > 1;
-    let tasks = once(named.iter().flat_map(|h| tokens(h, mixed)));
+    let tasks = once(narrowed.iter().flat_map(|h| tokens(h, mixed)));
     (features, mixed, tasks)
 }
 
@@ -129,8 +130,4 @@ fn once(tasks: impl Iterator<Item = String>) -> Vec<String> {
 }
 
 #[cfg(test)]
-#[test]
-fn a_task_two_changes_of_the_set_share_is_named_once() {
-    let tasks = ["T13", "T13", "T03", "T14", "T03"].map(str::to_owned);
-    assert_eq!(once(tasks.into_iter()), ["T13", "T03", "T14"]);
-}
+mod tests;

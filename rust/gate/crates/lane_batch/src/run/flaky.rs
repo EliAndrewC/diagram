@@ -38,7 +38,7 @@
 // every other red is read red at once.
 
 use std::path::Path;
-use std::process::Stdio;
+use std::process::{Command, Stdio};
 
 use serde_json::json;
 
@@ -102,6 +102,32 @@ pub(super) fn alone(
     todo: &[&HandIn],
     out: &mut Redden,
 ) -> Result<bool, String> {
+    // each change's tasks named as the landing named them, `<feature>:<task>` in a set of several features (461 T101)
+    let mixed = super::mixed(todo);
+    let calls = Calls {
+        content: git(tree, &["rev-parse", "HEAD^{tree}"]).1.trim().to_owned(),
+        make: &|env| in_tree(tree, &["--no-print-directory", PHASE], env),
+        changes: &|| todo.iter().map(|h| change_of(tree, h, mixed)).collect(),
+    };
+    alone_on(l, id, (tree, todo), out, &calls)
+}
+
+// What [`alone_on`] asks of the tree: the content the set ran on, `make hooks-test` there under an environment, and the set's
+// changes as attribution reads them.
+struct Calls<'a> {
+    content: String,
+    make: &'a dyn Fn(&[(&str, &str)]) -> Command,
+    changes: &'a dyn Fn() -> Vec<Change>,
+}
+
+// [`alone`], its calls to the tree `calls`.
+fn alone_on(
+    l: &Lane,
+    id: &str,
+    (tree, todo): (&Path, &[&HandIn]),
+    out: &mut Redden,
+    calls: &Calls,
+) -> Result<bool, String> {
     let output = std::fs::read_to_string(&out.attempt).unwrap_or_default();
     let suites: Vec<String> = out
         .units
@@ -109,7 +135,7 @@ pub(super) fn alone(
         .filter_map(|u| u.strip_prefix(UNIT))
         .map(str::to_owned)
         .collect();
-    let content = git(tree, &["rev-parse", "HEAD^{tree}"]).1.trim().to_owned();
+    let content = calls.content.as_str();
     let retried = log::read(l.common).iter().any(|x| {
         x["event"] == "flaky" && x["batch"] == id && x["again"] == true && x["tree"] == content
     });
@@ -134,7 +160,7 @@ pub(super) fn alone(
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", id),
     ];
-    let green = in_tree(tree, &["--no-print-directory", PHASE], &env)
+    let green = (calls.make)(&env)
         .stdout(Stdio::from(file))
         .stderr(Stdio::from(err))
         .status()
@@ -160,9 +186,7 @@ pub(super) fn alone(
         return Ok(false);
     }
     l.append("flaky", &line(&passed, false))?;
-    // each change's tasks named as the landing named them, `<feature>:<task>` in a set of several features (461 T101)
-    let mixed = super::mixed(todo);
-    let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
+    let changes = (calls.changes)();
     out.verdict = attribute::attribute(&reds, &changes);
     out.one_pass = super::fixup::one_pass(&reds);
     out.own = super::fixup::own(l, id, tree, &reds, &changes);
@@ -170,3 +194,6 @@ pub(super) fn alone(
     out.units = still;
     Ok(false)
 }
+
+#[cfg(test)]
+mod tests;

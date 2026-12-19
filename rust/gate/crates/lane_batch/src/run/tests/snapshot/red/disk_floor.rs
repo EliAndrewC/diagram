@@ -5,7 +5,38 @@
 
 use super::base::on_main_alone;
 use super::*;
-use crate::run::tests::disk_floor::floor_lines;
+
+// The pool of `w` with four held trees on disk (the default count) and a fifth, `b9`, free and clean at `staging`'s tip with a build
+// cache: the cache's root, and `b9`.
+fn spare(w: &World) -> (PathBuf, PathBuf) {
+    let cache = w.dir.path().join("build-cache");
+    std::fs::create_dir_all(cache.join("b9/debug")).unwrap();
+    git(&w.clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let b9 = w.checkout.join(l7r_base::layout::WORKTREES).join("b9");
+    let at = b9.to_string_lossy().into_owned();
+    git(
+        &w.clone,
+        &["worktree", "add", "-q", "--detach", &at, "HEAD"],
+    );
+    let mut trees = builder_pool::read_all(&w.common);
+    for n in 1..=5 {
+        let (tree, tasks) = if n == 5 {
+            (b9.clone(), Vec::new())
+        } else {
+            let held = w.dir.path().join(format!("held-{n}"));
+            std::fs::create_dir_all(&held).unwrap();
+            (held, vec![format!("T9{n}")])
+        };
+        trees.push(Tree {
+            tree,
+            feature: if n == 5 { "" } else { "461" }.to_owned(),
+            tasks,
+            since: "2026-12-19T01:00:00Z".to_owned(),
+        });
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    (cache, b9)
+}
 
 // [`bad_world`] whose gate (`make done`) reads the `floor-at` counter ([`floor_lines`]) before [`BAD`].
 fn floor_world(tag: &str) -> World {
@@ -58,7 +89,7 @@ fn a_base_s_gate_the_disk_floor_refused_drops_the_free_tree_past_the_count_and_g
     w.on_develop("T02", "b.txt", "b\n");
     on_main_alone(&w, "z.txt");
     let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
-    let (cache, b9) = crate::run::tests::disk_floor::spare(&w);
+    let (cache, b9) = spare(&w);
     git(&w.clone, &["update-ref", "refs/heads/staging", &staging]);
     git(&b9, &["checkout", "-q", "--detach", &staging]);
     std::fs::write(w.common.join("bad"), "z.txt\n").unwrap();

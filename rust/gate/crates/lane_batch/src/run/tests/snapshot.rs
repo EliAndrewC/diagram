@@ -7,11 +7,21 @@
 use super::*;
 use crate::lines::MODE;
 
-// Batch 461-5 attempt 3's hold row (`tests/hold.rs`'s), its held task `@T@`.
+// Batch 461-5 attempt 3's hold row, its held task `@T@`.
 const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
   held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/@T@.txt in this push: land it with make land F=461 T=T09 - and @T@ cannot land beside it (451 T101): @T@ was never started in this clone (make task-start F=461 T=@T@) - land them together (make land F=461 T=\"@T@ T09\")
 make: *** [Makefile:662: land] Error 2
 ";
+
+// The disk floor's refusal as a stand-in step: with a counter file `<name>` in the common directory, each run takes one off it, and
+// the run that finds it at 0 is refused as `make land` refuses one below the floor.
+fn floor_lines(name: &str) -> String {
+    format!(
+        "\t{}\n",
+        r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/@NAME@" ]; then n=$$(cat "$$c/@NAME@"); echo $$((n-1)) > "$$c/@NAME@"; if [ "$$n" -eq 0 ]; then echo "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158)." >&2; exit 1; fi; fi"#
+            .replace("@NAME@", name)
+    )
+}
 
 impl World {
     // The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
@@ -383,14 +393,38 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_snapshot_batch() {
     assert!(moved.take().is_some());
 }
 
+// Batch 461-10 attempt 2's red (`l7r-lane/attempts/461-10-2.log`, 2026-11-28), cut, its colors kept: one suite, its whole log kept,
+// and the gate's line naming `hooks-test` alone.
+const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/.git/l7r-hooks-failed/20261128T165122.521371593Z-l7r-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n  118 passed, 1 failed\n\n\u{1b}[1mhooks-test FAILED: l7r-guard.sh\u{1b}[0m\n\nverification-state: failed-gate (done) recorded\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
+
+// The suites' stand-in, as the lane runs `make hooks-test` in its tree: green.
+const SUITES: &str = "hooks-test:\n\t@echo 'hooks-test: 1 guard suites green, 63 unchanged since they last went green (hooks area stamped)'\n";
+
+// A world whose `origin/main` holds the suites' stand-in.
+fn suites(tag: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(&w.clone, "Makefile", &(makefile + SUITES));
+    git(&w.clone, &["commit", "-qam", "the suites' stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w
+}
+
+// The landing red with `text` at the first attempt alone.
+fn red_once(w: &World, text: &str) {
+    std::fs::write(w.common.join("refuse"), text).unwrap();
+    std::fs::write(w.common.join("refuse-once"), "").unwrap();
+}
+
 // A snapshot batch red only in `hooks-test`: its suite run again alone, green, filed flaky, and the same snapshot run again and
 // landed (461 T125's rule under the staged setting).
 #[test]
 fn a_snapshot_batch_red_only_in_a_flaky_suite_runs_again_and_lands() {
-    let w = super::flaky::suites("lane-snapshot-flaky");
+    let w = suites("lane-snapshot-flaky");
     w.staged();
     w.on_develop("T01", "a.txt", "a\n");
-    super::flaky::red_once(&w, super::flaky::RED);
+    red_once(&w, RED);
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let events = w.events();

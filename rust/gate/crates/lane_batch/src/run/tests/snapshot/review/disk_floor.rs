@@ -4,7 +4,6 @@
 // T664 r604 read the floor at the landing alone; lane-569 (2026-12-17) halved 24 changes on four floor refusals.
 
 use super::*;
-use crate::run::tests::disk_floor::floor_lines;
 
 // [`review_world_with`] whose landing and gate read the `floor-at` counter ([`floor_lines`]) before [`GAP`].
 fn floor_world(tag: &str) -> World {

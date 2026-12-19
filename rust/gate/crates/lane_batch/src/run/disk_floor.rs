@@ -15,6 +15,8 @@
 // their build caches (the task crate's `builder_tree/shed.rs`) and the gate asks the floor again; each pass drops a tree or stops.
 // WHY: batch lane-604 (2026-12-19 05:5xZ) stopped at 14.0 GB free with 55 GB in the caches of b7, b8 and b9, free and clean.
 
+use std::path::PathBuf;
+
 use serde_json::json;
 
 use super::{stopped, Lane};
@@ -38,6 +40,16 @@ pub(super) fn refusal(output: &str) -> Option<&str> {
 // refusal's `line` named.
 pub(super) fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<(), String> {
     let gone = l7r_gate_task::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
+    on(l, id, (n, line, at), &gone)
+}
+
+// [`freed`], `gone` the trees dropped.
+fn on(
+    l: &Lane,
+    id: &str,
+    (n, line, at): (usize, &str, &str),
+    gone: &[PathBuf],
+) -> Result<(), String> {
     if !gone.is_empty() {
         return l.append(
             "again",
@@ -50,3 +62,6 @@ pub(super) fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Resul
         format!("lane: batch {id}: make land was refused by the build cache's disk floor at attempt {n} - no change's red, nothing ejected, no free tree past the builder count left to drop, the runner stopped, the batch open; free space (make cache-clean), then make lane-start resumes it ({line}): {at}"),
     )
 }
+
+#[cfg(test)]
+mod tests;

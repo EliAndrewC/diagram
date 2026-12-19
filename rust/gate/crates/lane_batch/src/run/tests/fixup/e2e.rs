@@ -62,6 +62,53 @@ fn refused_keeps_it(w: &World, l: &Lane, fixed: &str) {
     std::fs::remove_file(&refused).unwrap();
 }
 
+// The batch after it, for what git alone shows of one (491 T08): `late`, kept on its handout's task branch with no done ref (463 T155),
+// carried and landed and the branch deleted; a change in conflict with it ejected as an `integrate` repair, the lane's tree put back
+// (461 T25); a hand-in `main` already holds by a hand push read landed with no batch, its done ref deleted (486 T06); no box ticked;
+// and the tree's lock held under the batch's name while it lands (461 T113).
+fn the_next_batch(w: &World, l: &Lane, late: &str) {
+    git(&w.clone, &["update-ref", "-d", "refs/l7r/done/462-T01"]);
+    git(&w.clone, &["update-ref", "refs/heads/task/462-T01", late]);
+    let clash = w.hand_in("461", "T03", "late.txt", "other\n");
+    let pushed = w.hand_in("461", "T04", "pushed.txt", "p\n");
+    git(
+        &w.clone,
+        &["push", "-q", "origin", &format!("{pushed}:main")],
+    );
+    std::fs::write(w.common.join("probe-lock"), "").unwrap();
+    assert_eq!(step(l), Ok(true));
+    let batches = log::batches(&w.lane());
+    assert_eq!(batches[1].changes, [late, clash.as_str()]);
+    let landed = of(w, "landed").pop().unwrap();
+    assert_eq!(
+        (&landed["landed"], &landed["ejected"]),
+        (&json!([late]), &json!([clash]))
+    );
+    let entry = repairs::read(&w.common).last().unwrap().clone();
+    assert_eq!(
+        (&entry["kind"], &entry["why"], &entry["units"]),
+        (
+            &json!("integrate"),
+            &json!("conflict"),
+            &json!(["late.txt"])
+        )
+    );
+    assert_eq!(git(&w.land(), &["status", "--porcelain"]), "");
+    assert_eq!(w.origin_holds("late.txt"), "late");
+    assert_eq!(w.refs(), "refs/l7r/done/461-T03");
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
+    let boxes = main_boxes(w);
+    assert!(!boxes.contains("- [x]"), "{boxes}");
+    let probed = std::fs::read_to_string(w.common.join("probed")).unwrap();
+    let pid = std::process::id();
+    assert_eq!(
+        probed.trim(),
+        format!("held\nthe lane's batch lane-2 (runner pid {pid})")
+    );
+    assert_eq!(step(l), Ok(false));
+}
+
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lands_whole_on_its_fix_up(
 ) {
@@ -115,7 +162,5 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
     // the batch's ref is gone with it, and the late hand-in is the next batch's
     assert!(git(&w.clone, &["for-each-ref", fixup::REF]).is_empty());
-    assert_eq!(step(&l), Ok(true));
-    let batches = log::batches(&w.lane());
-    assert_eq!(batches[1].changes, [late]);
+    the_next_batch(&w, &l, &late);
 }

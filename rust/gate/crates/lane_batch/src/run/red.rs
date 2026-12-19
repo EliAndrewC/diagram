@@ -1,12 +1,12 @@
 // THE CARRIED BATCH'S RED BEHIND THE SEAM (feature 491 T06; plan D1, D6): what a batch's run does with a red attempt, as [`super::seam`]'s
-// loop, in the order `flaky::red` and `Run::red` had inline, unchanged: the hooks-only red's re-run (461 T125), the fix-up's own red
+// loop, in the order `flaky::red` and `run_batch` had inline, unchanged: the hooks-only red's re-run (461 T125), the fix-up's own red
 // (461 T156), the fix-up asked (461 T120); then, what is still red: told to a halving under way (461 T24), the changes it is placed
 // on ejected (461 T15), or a halving begun over its candidates (461 T78) or over every change that ran.
 
 use std::path::Path;
 
 use super::seam::{drive, Action};
-use super::{fixup, flaky, HandIn, Lane, Redden, Run};
+use super::{fixup, flaky, HandIn, Lane, Redden};
 use crate::attribute::Verdict;
 
 // THE DESCRIPTION the reader reads before the step: a halving under way, the batch's one fix-up spent, and how many changes ran.
@@ -87,38 +87,36 @@ fn placed(verdict: &Verdict, changes: usize) -> Fin {
     Fin::Halve { named, riders, how }
 }
 
-// THE STEP: the red attempt `out` of batch `id` over `todo` in `tree`, from `run_batch`'s one call, its end carried out by `b`.
+// THE STEP: the red attempt `out` of batch `id` over `todo` in `tree`, a `halving` under way or not and `fix` the batch's fix-up: its
+// end, which the batch's run carries out (`sets.rs`), `out` narrowed where a re-run passed some of its suites.
 //
 // # Errors
 //
-// A call's own, or the ejection's.
+// A call's own.
 pub(super) fn red(
     l: &Lane,
     id: &str,
     tree: &Path,
     todo: &[&HandIn],
-    mut out: Redden,
-    b: &mut Run,
-) -> Result<(), String> {
+    out: &mut Redden,
+    (halving, fix): (bool, &mut fixup::Fix),
+) -> Result<Fin, String> {
     let desc = Desc {
-        halving: b.halving.is_some(),
-        spent: b.fix.spent,
+        halving,
+        spent: fix.spent,
         changes: todo.len(),
     };
-    let halving = desc.halving;
-    let fix = &mut b.fix;
-    let end = drive(&desc, next, |a| {
+    drive(&desc, next, |a| {
         Ok(match a {
-            Do::Flaky => Outcome::Flaky(flaky::alone(l, id, tree, todo, &mut out)?),
+            Do::Flaky => Outcome::Flaky(flaky::alone(l, id, tree, todo, out)?),
             Do::OwnRed => Outcome::Own(fix.own_red(l, id, &out.own)?.is_some()),
             Do::Fixup => Outcome::Fixup {
-                owed: fixup::owed(l, id, tree, todo, &mut out, halving, fix)?,
+                owed: fixup::owed(l, id, tree, todo, out, halving, fix)?,
                 verdict: out.verdict.clone(),
-                held: fixup::held(&out),
+                held: fixup::held(out),
             },
         })
-    })?;
-    b.red(l, id, tree, todo, (out, end))
+    })
 }
 
 #[cfg(test)]

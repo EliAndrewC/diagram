@@ -4,11 +4,55 @@
 // carried. Two batches of one world.
 
 use super::super::super::fixup::{self, head, late};
-use super::super::gate_wait::fake_gate;
 use super::*;
 
 const NAME: &str = "refs/l7r/batch/lane-1";
 const NEXT: &str = "refs/l7r/batch/lane-2";
+
+// A process whose command line a gate lock reads as a live `make done` (`l7r_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
+// `<dir>/make -c <holder> done <lock> <log>` - killed and waited for when dropped, so a red test leaves none. The stand-in names
+// ITSELF in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
+// live), or 60 s. WHY (469 T08, 462 T646): it was given `sleep 3` to live and the test wrote its pid in the lock, so under load
+// a runner that reached [`super::super::bring::gate_left`] past 3 s found it gone and waited for nothing - the test's one red of
+// 16 whole-crate runs at 4 copies beside 8 busy loops (observed 2026-12-01, method: 462 T641's after loop).
+struct Gate(std::process::Child);
+
+impl Drop for Gate {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
+    let make = w.dir.path().join("bin").join("make");
+    std::fs::create_dir_all(make.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink("/bin/sh", &make).unwrap();
+    let holder = r#"echo "{\"pid\": $$, \"t\": 0}" > "$1.tmp" && mv "$1.tmp" "$1"; i=0; while ! grep -q '"event":"gate-wait"' "$2" 2>/dev/null && [ $i -lt 600 ]; do sleep 0.1; i=$((i+1)); done"#;
+    let gate = std::process::Command::new(&make)
+        .args(["-c", holder, "done"])
+        .arg(lock)
+        .arg(log::path(&w.common))
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(Gate)
+        .unwrap();
+    let pid = u64::from(gate.0.id());
+    let read = || {
+        std::fs::read_to_string(lock)
+            .ok()
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .is_some_and(|v| v["pid"] == pid)
+    };
+    assert!(
+        crate::locks::within(60.0, read),
+        "the stand-in gate never named itself in {}",
+        lock.display()
+    );
+    gate
+}
 
 // A pid no process holds: a `true` run and waited for.
 fn dead_pid() -> u32 {

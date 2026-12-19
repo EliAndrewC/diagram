@@ -174,6 +174,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T08 (plan D1, D6: the rest of the lane's run on T03's seam)": {
+   "sha256": "5908463d3412e6e82b76f9ad56e7d779d98c475aa71a1a3ca56da3e778ee26a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "5bd681b4284c051a55fee5d5d903fdf7cf07c135b32c666cc93c61bfb6ad0b47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "d3d26efd571a9b0dc397c0acdec272e2a81c2c8bf4f37e55a7e9bfec4e6b8392",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1006,6 +1024,65 @@
      "summary": "The census after is left to T10",
      "class": "within",
      "why": "FR-006 measures each module's landing, and T10 closes this module."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T08 (plan D1, D6: the rest of the lane's run on T03's seam)",
+    "### T08 Approach (checklist part A)",
+    "### T08 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08-1 seam split",
+     "summary": "The carried batch and the forming step become reader, decider and actor (run/sets/step.rs, run/form/step.rs and their actors); attempt, flaky, held, bring, gate_lock, disk_floor, names and eject are split where git, make or the lock has been read; the run's order is unchanged.",
+     "class": "within",
+     "why": "D1's seam applied to the steps T08's line names (halving, flaky rerun, forming, carrying, push, hold, ejection); FR-001, and FR-004's unchanged behavior."
+    },
+    {
+     "id": "T08-2 tests removed and mapped",
+     "summary": "108 of the group's 115 tests are removed and mapped in plan/map-runner-run.tsv, after old and new ran together; older rows naming a removed test are repointed.",
+     "class": "within",
+     "why": "FR-004 and D4: each removed test is named against the test that now checks its decision."
+    },
+    {
+     "id": "T08-3 no kept test of its own",
+     "summary": "T08 keeps no end-to-end test of its own; what only git shows is a second batch in the existing kept test run::tests::fixup::e2e, which grows from 1.38 s to 2.11-2.69 s.",
+     "class": "within",
+     "why": "Holds FR-003's bound of KEPT_E2E 5 a module, and D4 lets a removed test map to a kept test; the added second or so stands against 88.4 s serial removed."
+    },
+    {
+     "id": "T08-4 seven tests left",
+     "summary": "Seven tests stay on real git for now: five filed as T15, which lands before T10, and end_to_end.rs's, which T09 reads.",
+     "class": "within",
+     "why": "Work sequenced inside the same module, not excepted: FR-001 and FR-003 still bind the module, the remainder is stated and mapped as left, and it is due before the module's closing census."
+    },
+    {
+     "id": "T08-5 coverage at the landing tier",
+     "summary": "No coverage run chose the tests to cut; an unreached line is the landing tier's red, repaired by the batch's fix-up.",
+     "class": "within",
+     "why": "Says where coverage is measured, not that it is waived; FR-002's measured cover of every branch still binds."
+    },
+    {
+     "id": "T08-6 census after is T10's",
+     "summary": "T08 records its own before and after figures; the module's census after is taken by T10.",
+     "class": "within",
+     "why": "FR-006 asks for the measurement of the module's landing; the task's own figures are recorded with their loads."
+    },
+    {
+     "id": "T08-7 two cases in neighbors' tests",
+     "summary": "Two removed cases are checked by a line added to lane_base's log/tests.rs and to left/tests.rs.",
+     "class": "within",
+     "why": "FR-004 asks that a test check the decision, wherever that test stands."
+    },
+    {
+     "id": "T08-8 citations follow the code",
+     "summary": "GATE_POLL_S and GATE_LOCK_POLL_S carry PROCESS: GUESS with their baseline rows pruned, values unchanged; TASK_TICK_BRANCH's citation and untested_by_design rows follow the moved code.",
+     "class": "within",
+     "why": "Bookkeeping for code the split touches; no value or behavior changes."
     }
    ]
   }

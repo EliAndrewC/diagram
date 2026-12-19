@@ -19,7 +19,7 @@ use std::collections::BTreeSet;
 use serde_json::{json, Value};
 
 use super::snapshot::HOLD_RECHECK_S;
-use super::{git, named, Lane, Run};
+use super::{git, named, Lane};
 use crate::log::HandIn;
 
 // `origin/main` read from the coordinator's tree, as the step and a batch's end read it (no fetch: the lane's pushes and the coordinator's
@@ -31,10 +31,22 @@ fn main_of(l: &Lane) -> String {
         .to_owned()
 }
 
+// The hold's rows, the `make land` commands they name and the attempt's file.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(super) struct Words {
+    pub(super) rows: Vec<String>,
+    pub(super) commands: Vec<String>,
+    pub(super) attempt: String,
+}
+
 // The shas the step puts off (the module's doc): those the last `landed` line holding them holds at today's `origin/main`, its recheck
 // not due.
 pub(super) fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
-    let (main, now) = (main_of(l), (l.now)());
+    off(lane, &main_of(l), (l.now)())
+}
+
+// [`put_off`], `origin/main` at `main` and the clock at `now`.
+fn off(lane: &[Value], main: &str, now: f64) -> BTreeSet<String> {
     let mut seen = BTreeSet::new();
     let mut out = BTreeSet::new();
     let holds = lane
@@ -43,8 +55,8 @@ pub(super) fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
         .filter(|x| x["event"] == "landed")
         .filter_map(|x| x.get("hold").filter(|h| h.get("main").is_some()));
     for h in holds {
-        let fresh = h["main"] == main.as_str()
-            && h["at"].as_f64().is_some_and(|at| now - at < HOLD_RECHECK_S);
+        let fresh =
+            h["main"] == main && h["at"].as_f64().is_some_and(|at| now - at < HOLD_RECHECK_S);
         for sha in h["held"]
             .as_array()
             .into_iter()
@@ -60,12 +72,20 @@ pub(super) fn put_off(l: &Lane, lane: &[Value]) -> BTreeSet<String> {
 }
 
 // The `hold` a batch's `landed` line carries, where a hold left changes waiting; none where none did.
-pub(super) fn record(l: &Lane, lane: &[Value], b: &Run) -> Option<Value> {
-    if b.waited.is_empty() {
+pub(super) fn record(
+    l: &Lane,
+    lane: &[Value],
+    (waited, words): (&[&HandIn], &Words),
+) -> Option<Value> {
+    if waited.is_empty() {
         return None;
     }
-    let (rows, commands, attempt) = &b.holds;
-    let held: Vec<&str> = b.waited.iter().map(|h| h.commit.as_str()).collect();
+    let Words {
+        rows,
+        commands,
+        attempt,
+    } = words;
+    let held: Vec<&str> = waited.iter().map(|h| h.commit.as_str()).collect();
     let again = lane
         .iter()
         .filter(|x| x["event"] == "landed")
@@ -77,12 +97,20 @@ pub(super) fn record(l: &Lane, lane: &[Value], b: &Run) -> Option<Value> {
 }
 
 // The hold's coordinator line, once a hold (the module's doc).
-pub(super) fn say(l: &Lane, id: &str, b: &Run, hold: &Value) -> Result<(), String> {
+pub(super) fn say(
+    l: &Lane,
+    id: &str,
+    (waited, words): (&[&HandIn], &Words),
+    hold: &Value,
+) -> Result<(), String> {
     if hold["again"] == true {
         return Ok(());
     }
-    let waited: Vec<&HandIn> = b.waited.iter().collect();
-    let (rows, commands, at) = &b.holds;
+    let Words {
+        rows,
+        commands,
+        attempt: at,
+    } = words;
     let land = if commands.is_empty() {
         String::new()
     } else {
@@ -95,6 +123,9 @@ pub(super) fn say(l: &Lane, id: &str, b: &Run, hold: &Value) -> Result<(), Strin
     } else {
         "the hold ends when the task holding it lands, beside them"
     };
-    let line = format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - {ends}{land}; the runner goes on, forming them again once origin/main moves or after {minutes} minutes: {at}", named(&waited), rows.join("; "));
+    let line = format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - {ends}{land}; the runner goes on, forming them again once origin/main moves or after {minutes} minutes: {at}", named(waited), rows.join("; "));
     l.append("owed", &json!({"batch": id, "line": line}))
 }
+
+#[cfg(test)]
+mod tests;

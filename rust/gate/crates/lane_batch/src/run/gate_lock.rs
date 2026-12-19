@@ -19,7 +19,8 @@ pub const GATE_REFUSED: &str = "GATE REFUSED: a `make done` is already running";
 
 // The seconds between two readings of the lock while its holder lives (a GUESS knob: a gate runs for minutes, and one reading of
 // the lock and of `/proc` costs nothing; its audit entry `docs/process/audits/lane-gate-wait-poll.md`, beside 464 T82's `GATE_POLL_S`).
-const GATE_LOCK_POLL_S: u64 = 1;
+// PROCESS: GUESS
+const GATE_LOCK_POLL_S: f64 = 1.0;
 
 // The seconds git is asked again for a tree's git dir before the runner says it could not answer (a GUESS knob: a git that fails
 // under load answers on the next try, measured in 462 T637; a minute of a stopped runner costs more than thirty seconds of asking).
@@ -67,7 +68,19 @@ pub(super) fn wait_within(
             format!("lane: batch {id}: make done was refused by the lane's tree's gate lock at attempt {n} and {e}, so whether a live gate holds it is not known - no change's red, nothing ejected, the runner stopped, the batch open; make lane-start resumes it ({line}): {at}"),
         ),
     };
-    let Some(pid) = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")) else {
+    let holder = || l7r_gate_tree::lock::holder(&dir, Path::new("/proc"));
+    held(l, id, (n, line, at), (&holder, GATE_LOCK_POLL_S))
+}
+
+// Attempt `n` (its file `at`) of batch `id`, refused by `line`: the gate lock's `holder`, asked every `poll` seconds, waited out, its
+// `again` line written; with none, the runner stopped with the batch open.
+fn held(
+    l: &Lane,
+    id: &str,
+    (n, line, at): (usize, &str, &str),
+    (holder, poll): (&dyn Fn() -> Option<u64>, f64),
+) -> Result<(), String> {
+    let Some(pid) = holder() else {
         return stopped(
             l,
             id,
@@ -78,10 +91,15 @@ pub(super) fn wait_within(
         "again",
         &json!({"batch": id, "n": n, "why": WHY, "pid": pid, "line": line, "attempt": at}),
     )?;
-    while l7r_gate_tree::lock::holder(&dir, Path::new("/proc")).is_some() {
-        std::thread::sleep(std::time::Duration::from_secs(GATE_LOCK_POLL_S));
-    }
+    gone(holder, poll);
     Ok(())
+}
+
+// A gate's live `holder` waited out: asked every `poll` seconds until there is none.
+pub(super) fn gone(holder: &dyn Fn() -> Option<u64>, poll: f64) {
+    while holder().is_some() {
+        std::thread::sleep(std::time::Duration::from_secs_f64(poll));
+    }
 }
 
 // `tree`'s git dir, `ask` (`git -C <tree> rev-parse --absolute-git-dir`'s exit, stdout and stderr) asked again until git answers,
@@ -115,3 +133,6 @@ pub(super) fn git_dir(
     last.into_inner()
         .map_err(|e| format!("git -C {} could not name its git dir ({e})", tree.display()))
 }
+
+#[cfg(test)]
+mod tests;

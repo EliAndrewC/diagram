@@ -14,7 +14,12 @@ use crate::place::Place;
 pub(super) fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {
     let mut args = vec!["log", "--no-walk=unsorted", "--format=%s"];
     args.extend(shas.iter().copied());
-    let subjects: Vec<String> = git(tree, &args).1.lines().map(str::to_owned).collect();
+    note(id, &git(tree, &args).1)
+}
+
+// [`note_of`], `subjects` one a line.
+fn note(id: &str, subjects: &str) -> String {
+    let subjects: Vec<&str> = subjects.lines().collect();
     format!(
         "NOTE={} - landed by the lane, batch {id}",
         subjects.join("; ")
@@ -92,59 +97,111 @@ pub(super) fn land(
     // a make that cannot be started, or one killed, is exit -1: no change's fault, so nothing is ejected - the runner stops, the batch
     // open
     let code = status.map_or(-1, |s| s.code().unwrap_or(-1));
-    let set: Vec<String> = shas.iter().map(|s| short(s)).collect();
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
     let at = attempt.to_string_lossy().into_owned();
     let pushed = code == 0 || on_origin(tree, &shas, &log::read(l.common));
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-    let push_failed = (!pushed && code != -1)
-        .then(|| output.lines().find(|x| x.contains(PUSH_FAILED)))
-        .flatten()
-        .map(|x| x.trim().to_owned());
+    let reds = || {
+        let t = (t0.as_str(), t1.as_str());
+        reds_of(l, (id, tree), todo, (spec, mixed), t, &output, (n, &at))
+    };
+    let ended = Ended {
+        n,
+        halving,
+        took,
+        code,
+        minutes,
+        pushed,
+        output: &output,
+        at: &at,
+        reds: &reds,
+    };
+    ended_as(l, (id, tree), &shas, &ended)
+}
+
+// An attempt's `make land` as it ended: its number, a halving under way, the green gate it stood on, its exit, its minutes, its set on
+// `origin/main`, what it printed, its file, and its reds' reading, asked of a red alone.
+struct Ended<'a> {
+    n: usize,
+    halving: bool,
+    took: Option<u64>,
+    code: i32,
+    minutes: f64,
+    pushed: bool,
+    output: &'a str,
+    at: &'a str,
+    reds: &'a dyn Fn() -> (Redden, Refusal),
+}
+
+// What an attempt's end is.
+#[derive(Debug, PartialEq, Eq)]
+enum Came<'a> {
+    Pushed,
+    // its gate green, its push failed: the landing's line
+    PushFailed(&'a str),
+    // refused before it judged anything
+    Stop(Stop<'a>),
+    // no exit code: it could not start, or was killed
+    Killed,
+    Red,
+}
+
+// The end of a `make land` of exit `code`, its set on `origin/main` (`pushed`) or not, that printed `output`.
+fn came(code: i32, pushed: bool, output: &str) -> Came<'_> {
+    if pushed {
+        return Came::Pushed;
+    }
+    if code == -1 {
+        return Came::Killed;
+    }
+    if let Some(line) = output.lines().find(|x| x.contains(PUSH_FAILED)) {
+        return Came::PushFailed(line.trim());
+    }
     // the gate lock's refusal and the disk floor's are no red: read before the reds, which they would leave placed on no change
-    let stop = (!pushed && code != -1 && push_failed.is_none())
-        .then(|| stop_of(&output))
-        .flatten();
-    let red = (!pushed && code != -1 && push_failed.is_none() && stop.is_none()).then(|| {
-        reds_of(
-            l,
-            (id, tree),
-            todo,
-            (spec, mixed),
-            (&t0, &t1),
-            &output,
-            (n, &at),
-        )
-    });
+    stop_of(output).map_or(Came::Red, Came::Stop)
+}
+
+// The attempt `e` over the changes `shas`: its `run` line, its `push` line, and the road its end takes.
+fn ended_as(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    shas: &[&str],
+    e: &Ended,
+) -> Result<Attempt, String> {
+    let (n, code, at) = (e.n, e.code, e.at);
+    let set: Vec<String> = shas.iter().map(|s| short(s)).collect();
+    let came = came(code, e.pushed, e.output);
+    let red = (came == Came::Red).then(|| (e.reds)());
     let units = red.as_ref().map_or(Vec::new(), |(r, _)| r.units.clone());
-    let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units});
+    let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": e.minutes, "attempt": at, "red": units});
     // the green gate beside the review this run stood on, `make land` on its stamp (468 T215, `review::TOOK`)
-    if let Some(b) = took {
+    if let Some(b) = e.took {
         line[crate::lines::TOOK] = json!(b);
     }
     l.append("run", &line)?;
-    if pushed {
-        l.append("push", &json!({"batch": id, "set": set, "code": code}))?;
-        return Ok(Attempt::Pushed);
+    if let Some((redden, refused)) = red {
+        return read_refusal(l, (id, tree), (n, e.halving), e.output, refused, redden);
     }
-    if let Some(line) = push_failed {
-        l.append(
-            "push",
-            &json!({"batch": id, "set": set, "code": code, "failed": true}),
-        )?;
-        return Ok(Attempt::PushFailed { line, attempt: at });
-    }
-    if let Some(stop) = stop {
-        return stopped_by(l, (id, tree), n, &stop, &at);
-    }
-    let Some((redden, refused)) = red else {
-        return stopped(
+    match came {
+        Came::Pushed => {
+            l.append("push", &json!({"batch": id, "set": set, "code": code}))?;
+            Ok(Attempt::Pushed)
+        }
+        Came::PushFailed(line) => {
+            let fields = json!({"batch": id, "set": set, "code": code, "failed": true});
+            l.append("push", &fields)?;
+            Ok(Attempt::PushFailed {
+                line: line.to_owned(),
+                attempt: at.to_owned(),
+            })
+        }
+        Came::Stop(stop) => stopped_by(l, (id, tree), n, &stop, at),
+        Came::Killed | Came::Red => stopped(
             l,
             id,
             format!("lane: batch {id}: make land ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
-        );
-    };
-    read_refusal(l, (id, tree), (n, halving), &output, refused, redden)
+        ),
+    }
 }
 
 // A GATE REFUSED BEFORE IT JUDGED ANYTHING, no change's red: by the tree's gate lock (464 T88, [`gate_lock`]) or the build cache's

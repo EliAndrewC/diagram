@@ -9,7 +9,8 @@ use super::Lane;
 
 // The seconds between two readings of the lane's tree's gate lock while a killed runner's gate still holds it (a GUESS knob: a gate
 // runs for minutes, and one reading of the lock and of `/proc` costs nothing).
-const GATE_POLL_S: u64 = 1;
+// PROCESS: GUESS
+const GATE_POLL_S: f64 = 1.0;
 
 // THE GATE OF A KILLED RUNNER WAITED OUT (464 T82) before the lane's tree is brought: while a live `make done` holds the tree's gate
 // lock (`l7r_gate_tree::lock::holder`, the lock the Makefile's `done` takes), one `gate-wait` line for batch `id`, naming its pid,
@@ -24,15 +25,22 @@ pub(super) fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
     let Some((t, dir)) = lane_tree(l, id, wait_s)? else {
         return Ok(());
     };
-    if let Some(pid) = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")) {
+    let holder = || l7r_gate_tree::lock::holder(&dir, Path::new("/proc"));
+    left(l, id, &t, (&holder, GATE_POLL_S))
+}
+
+// [`gate_left`] in the tree `t`, its gate lock's `holder` asked every `poll` seconds.
+fn left(
+    l: &Lane,
+    id: &str,
+    t: &Path,
+    (holder, poll): (&dyn Fn() -> Option<u64>, f64),
+) -> Result<(), String> {
+    if let Some(pid) = holder() {
         let tree = t.to_string_lossy();
         l.append("gate-wait", &json!({"batch": id, "pid": pid, "tree": tree}))?;
-        // said once, then waited out: a poll every GATE_POLL_S until no gate holds the tree
-        let _ = std::iter::repeat_with(|| {
-            std::thread::sleep(std::time::Duration::from_secs(GATE_POLL_S));
-            l7r_gate_tree::lock::holder(&dir, Path::new("/proc"))
-        })
-        .find(Option::is_none);
+        // said once, then waited out
+        super::gate_lock::gone(holder, poll);
     }
     Ok(())
 }
@@ -107,17 +115,25 @@ pub(super) fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> 
 // lane-369 formed at 15:56:17Z in a stretch with no promotion. Asked at the step's start, the window is the seconds between a
 // restart and its first step, not a step's minutes.
 pub(super) fn current(l: &Lane) -> bool {
-    let Some(own) = (l.env)(l7r_gate_core::build::ENV).filter(|o| !o.trim().is_empty()) else {
+    let own = (l.env)(l7r_gate_core::build::ENV);
+    let tip = || {
+        let (_, rev) = crate::built::tools_ref(l.common);
+        super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1
+    };
+    is_tip(own.as_deref(), &tip)
+}
+
+// [`current`], `own` the runner's build id and `tip` the tools' ref's commit, read only for a runner handed one.
+fn is_tip(own: Option<&str>, tip: &dyn Fn() -> String) -> bool {
+    let Some(own) = own.filter(|o| !o.trim().is_empty()) else {
         return true;
     };
-    let id: serde_json::Value = serde_json::from_str(&own).unwrap_or_default();
+    let id: serde_json::Value = serde_json::from_str(own).unwrap_or_default();
     let clean = id["dirty"]
         .as_object()
         .is_some_and(serde_json::Map::is_empty);
-    let commit = crate::built::built_from(&own);
-    let (_, rev) = crate::built::tools_ref(l.common);
-    let tip = super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1;
-    clean && !commit.is_empty() && tip.trim() == commit
+    let commit = crate::built::built_from(own);
+    clean && !commit.is_empty() && tip().trim() == commit
 }
 
 // The tree brought to `origin/main` for batch `id` ([`reset`]) and its tool built.
@@ -134,3 +150,6 @@ pub(super) fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
     }
     Ok(tree)
 }
+
+#[cfg(test)]
+mod tests;

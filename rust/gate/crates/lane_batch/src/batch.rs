@@ -15,7 +15,7 @@
 // needing to enforce a maximum size, because that's more about not in more things mid-landing." - his words as dictated): a batch's changes are
 // its `batch` line's, read once when it forms (D14); the runner forms none while one is open (`run.rs`'s `step`), and a red
 // run, a halving and a resume each run what is left of THAT line - so a hand-in that arrives while a batch gates, halves or stands
-// stopped joins the next batch, never the open one, however large either is (pinned in `run/tests/freeze.rs`).
+// stopped joins the next batch, never the open one, however large either is (pinned in `run/form/tests.rs`).
 //
 // D14'S OPEN-BATCH HALF: a hand-in of a task that an OPEN batch already carries (an earlier hand-in of the same feature sharing a
 // task) waits until that batch ends; a batch read its changes' shas when it formed, so a later hand-in moves no open batch. Where the

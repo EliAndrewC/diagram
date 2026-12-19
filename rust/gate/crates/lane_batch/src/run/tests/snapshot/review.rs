@@ -126,7 +126,7 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     .all(|s| !s.starts_with("eject:")));
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
     // 486 T06: both hand-ins, put on main by the direct route, ticked there by no lane tick (each commit holds its own, 486 T05)
-    let boxes = super::super::landed::main_boxes(&w);
+    let boxes = main_boxes(&w);
     assert!(
         boxes.contains("- [ ] T01 one") && boxes.contains("- [ ] T02 two"),
         "{boxes}"
