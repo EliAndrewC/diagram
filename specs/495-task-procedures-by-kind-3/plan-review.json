@@ -45,6 +45,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T23": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-19T13:39:20Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/495-T23-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {
