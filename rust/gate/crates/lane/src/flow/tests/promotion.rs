@@ -71,3 +71,27 @@ fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_stag
     let held = |rev: &str| [count(rev, "T03"), count(rev, "T04")];
     assert_eq!([held(&develop), held(STAGING)], [[1, 0], [1, 1]]);
 }
+
+// CASE: DOCUMENTS BUILT ON AN EJECTED CHANGE (494 T52; from 02:07Z 2026-12-19): T01 is ejected and its repair not yet in; a hand-in of
+// documents alone, its tree's base holding T01 and not the revert, is promoted at the next step and holds nothing after it.
+#[test]
+fn a_hand_in_of_documents_built_on_an_ejected_change_is_promoted_before_the_repair() {
+    let w = World::new("flow-promotion-documents");
+    let before = w.tip(DEVELOP);
+    super::repair::ejected(&w);
+    let change = git(&w.root, &["rev-parse", &format!("{STAGING}^")]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    l7r_gate_core::ci::fixtures::put(&w.tree, "docs/flow.md", "the flow, told\n");
+    git(&w.tree, &["add", "docs/flow.md"]);
+    git(&w.tree, &["commit", "-qm", "900 T02: the flow told"]);
+    let told = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &told]);
+    let done = serde_json::json!({"utc": "2026-12-19T02:06:00Z", "event": "done", "tree": "t", "detail": "900 T02", "commit": told,
+        "handed_in": true, "base": "staged", "built_on": [change]});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    assert!(w.promote(), "the snapshot runs");
+    assert_ne!(w.tip(DEVELOP), before);
+    git(&w.root, &["merge-base", "--is-ancestor", &told, DEVELOP]);
+}

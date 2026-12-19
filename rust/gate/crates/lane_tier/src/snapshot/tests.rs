@@ -811,6 +811,7 @@ mod joined;
 mod pin;
 mod promoted;
 mod reported;
+mod rest;
 mod reverts;
 mod review;
 mod settled;

@@ -583,6 +583,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T52 (a documents-only hand-in held promotion for a code repair it does not need, the wait unseen and burning a core)": {
+   "sha256": "86b54d749746362b610b660e1276a7093aba8f5874599739421c4ff1eaece317",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "3c4944ec2f4eb7da7dfd6e1cc83bcb86537e0b6be607a82cbb8742296ac0df26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1222,6 +1234,65 @@
      "summary": "The after figures are taken by the record's run.sh and replay.py and saved under 494-t40-after-split",
      "class": "within",
      "why": "The task line asks for measurement after by run.sh."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T52 (a documents-only hand-in held promotion for a code repair it does not need, the wait unseen and burning a core)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-1a",
+     "summary": "A hand-in whose own commit changes only documents, told by location (specs/, docs/ but docs/settings/, research/, any CLAUDE.md), waits for no ejected dependency; a file anywhere else, or a delta git cannot read, waits as before",
+     "class": "within",
+     "why": "Carries part 1 of the task. The request sets no file list; code keeps waiting as the task says, and the incident's hand-ins no longer wait on the replay."
+    },
+    {
+     "id": "T52-1b",
+     "summary": "A document a crate's manifest declares its tests read still waits; a declared '.' is left out",
+     "class": "within",
+     "why": "A check that runs does read such a file, so it could be charged to the hand-in; this keeps the task's reason for exempting documents true. Leaving out '.' widens the exemption, without which part 1 would do nothing."
+    },
+    {
+     "id": "T52-2a",
+     "summary": "The status line names the ejected change and its repair but not the repair's builder tree; make lane carries the builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the builder in both places, but the task line is the session's build. The GM's own words of 2026-12-18 (request-489.md) are 'I don't need to see which builder something is running in', with the form '(stuck - main conflict: r624 running)'. The plan uses that form."
+    },
+    {
+     "id": "T52-2b",
+     "summary": "The wait is said only once develop has reached the commit the wait cuts to, the last snapshot's state is dropped while it holds, and the waits log line is written whenever it differs from the last one said",
+     "class": "within",
+     "why": "The task asks for the name while a wait holds develop; before that point a snapshot still runs. Dropping the phase beside 'stuck' is the GM's own rule of 2026-12-18."
+    },
+    {
+     "id": "T52-3a",
+     "summary": "Each built_on commit is asked once a reading through the standing index; the poll skips its pass where no tip, log, review reply or repair entry moved, with origin/main fetched first and a tip inside check-tier-wait-s looked at each poll",
+     "class": "within",
+     "why": "This is part 3 as asked. The extra triggers only stop the skip from missing work that became due."
+    },
+    {
+     "id": "T52-3b",
+     "summary": "Before and after are measured on a replay of the incident's logs; the live runner after the change is stated as not measured, and its repair-builder count still runs every poll",
+     "class": "within",
+     "why": "The task asks for measured before and after and names no live run; both sides are measured by one method and the gap is stated."
+    },
+    {
+     "id": "T52-4",
+     "summary": "Red-first is shown for parts 1 and 2; the flow test's case and the poll's tests were not run red",
+     "class": "within",
+     "why": "The task asks red-first on 1 and 2, and each has a recorded failing run on the old code."
+    },
+    {
+     "id": "T52-5",
+     "summary": "The take-tip.sh defect found on the way is filed as T57, to land before T56, not fixed here",
+     "class": "within",
+     "why": "It is the pool's tool, outside what T52 asks, and it is filed with an order rather than left."
     }
    ]
   }

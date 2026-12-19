@@ -31,6 +31,7 @@ fn keyed(
     }
     git(&side, &["checkout", "-q", "--detach", STAGING]);
     for (f, text) in files {
+        std::fs::create_dir_all(side.join(f).parent().unwrap()).unwrap();
         std::fs::write(side.join(f), text).unwrap();
     }
     git(&side, &["add", "-A"]);
@@ -467,4 +468,59 @@ fn a_blocking_hand_in_between_a_waiting_dependent_and_its_repair_is_not_taken_fi
     assert_eq!(develop_at(&w), r);
     assert_eq!(ejected(&w), [x], "the dependent {d} is never charged");
     assert_eq!(of(&w, "waits").len(), 1);
+}
+
+// 494 T52: 490 T84 (cd9d5727f4), 496 T04 and 496 T05 changed documents alone and were built on trees whose base held 489 T99,
+// ejected at 01:56:35Z 2026-12-19: each waited for its repair r634, and develop with them, though no check compiles or runs a file
+// of theirs, so none could be red for the missing change. Such a hand-in waits for nothing.
+#[test]
+fn a_documents_only_dependent_of_an_ejected_change_does_not_wait() {
+    let w = world("waits-documents");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let d = hand(
+        &w,
+        "T84",
+        &[
+            ("docs/process/BUILDER/why.md", "w\n"),
+            ("docs/process/BUILDER/refs.json", "{}\n"),
+            ("specs/77-x/plan.md", "p\n"),
+        ],
+        &[x.clone()],
+    );
+    assert!(step_once(&w), "the snapshot runs");
+    assert_eq!(w.tip(DEVELOP), d);
+    assert_eq!(ejected(&w), [x.clone()]);
+    assert!(of(&w, "waits").is_empty(), "{:?}", of(&w, "waits"));
+    // one with code behind it waits as before, and develop takes the documents before it
+    let after = hand(&w, "T85", &[("docs/guide.md", "g\n")], &[x.clone()]);
+    let code = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    step_once(&w);
+    assert_eq!(w.tip(DEVELOP), after);
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["change"], code.as_str());
+}
+
+// A file a check compiles, runs or declares it reads holds the hand-in to the wait, whatever lies beside it: a script, a setting the
+// tools read, and a document a crate's manifest names under `reads`.
+#[test]
+fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
+    for (tag, file) in [
+        ("script", "scripts/run.sh"),
+        ("setting", "docs/settings/switches.json"),
+        ("declared", "docs/process/approach-checklist.md"),
+    ] {
+        let w = world(&format!("waits-documents-{tag}"));
+        let manifest = "[package]\nname = \"r\"\n\n[package.metadata.l7r]\nreads = [\".\", \"docs/process/approach-checklist.md\"]\n";
+        hand(&w, "T57", &[("rust/r/Cargo.toml", manifest)], &[]);
+        let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+        step_once(&w);
+        assert_eq!(ejected(&w), [x.clone()], "{tag}");
+        let held = w.tip(DEVELOP);
+        let d = hand(&w, "T62", &[("docs/a.md", "a\n"), (file, "f\n")], &[x]);
+        assert!(!step_once(&w), "{tag}");
+        assert_eq!(w.tip(DEVELOP), held, "{tag}");
+        assert_eq!(of(&w, "waits")[0]["change"], d.as_str(), "{tag}");
+    }
 }

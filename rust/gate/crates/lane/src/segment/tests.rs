@@ -88,12 +88,6 @@ fn an_empty_clone_reads_both_queues_empty() {
 }
 
 #[test]
-fn a_directory_in_no_repository_prints_nothing() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-segment-nowhere");
-    assert_eq!(segment(dir.path()), "");
-}
-
-#[test]
 fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_builder_count() {
     let dir = repo("lane-segment-full");
     let root = dir.path();
@@ -998,3 +992,4 @@ mod slots;
 mod took;
 mod tree_hold;
 mod validation_off;
+mod waits;

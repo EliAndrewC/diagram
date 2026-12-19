@@ -11,7 +11,8 @@
 // tree, and this tier writes neither - it takes main into `staging` in its own tree and moves `develop`.
 //
 // ITS LOOP ([`work`]), each [`super::POLL_S`]: a stop request naming this runner ends it (`check-stop-request`, read between
-// snapshots, so a snapshot in flight finishes first); one step ([`crate::snapshot::step`]); and [`super::LANE_IDLE_S`] with no
+// snapshots, so a snapshot in flight finishes first); one step, skipped where nothing moved
+// since one that ran nothing ([`crate::snapshot::polled`], 494 T52); and [`super::LANE_IDLE_S`] with no
 // snapshot run and no repair builder of its own running ends it (`idle`; 468 T99: [`crate::dispatch::builder::tier::running`]).
 // Every line it writes carries `"tier": "check"` - its `start` and `stop` lines too, which the lane's wake therefore never reads
 // as the lane runner's ([`crate::wake`]).
@@ -402,6 +403,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let tree = |commit: &str| snapshot::tree(common, commit);
     let mut seen: Option<Seen> = None;
+    let mut rest = snapshot::Rest::default();
     let mut step = || {
         let (wait_s, checks) = knobs(common)?;
         let t = snapshot::Tier {
@@ -416,7 +418,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
             refresh: &snapshot::tools,
             env,
         };
-        let ran = snapshot::step(&t, &mut seen);
+        let ran = snapshot::polled(&t, &mut seen, &mut rest);
         let busy = repair_builders(common);
         ran.map(|r| r || busy)
     };

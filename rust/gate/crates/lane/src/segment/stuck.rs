@@ -23,6 +23,9 @@
 //   `stuck` or `sources`; not in the GM's four, kept so it is not read as no cause): the round arbiter is asked once; NOTHING
 //   CLEARS IT AUTOMATICALLY but a fix on `staging` whose snapshot runs green through it.
 //
+// A STANDING WAIT IS A CAUSE TOO (494 T52, `waits.rs`): `ejected change` - a hand-in on `staging` was built on a change ejected since, and
+// promotion is held for that change's repair; cleared by the repair's hand-in.
+//
 // THE REPAIR STATE ([`Repairs::state`]), the newest of the repair's own lines deciding: `r<n> handed in` (a `done` line of the
 // pool's log answers it, `repair_of`: on `staging`, waiting for the next snapshot), `r<n> ended, coordinator alerted` (the lane's
 // `woke` move for it: its builder ended with nothing handed in), `r<n> running` (a `brief` line naming it, its tree still held in
@@ -139,6 +142,27 @@ impl<'a> Repairs<'a> {
             _ => return None,
         };
         Some(format!("{cause}: {}", self.state(repair)))
+    }
+
+    // The tree repair `repair`'s builder works in, where [`Repairs::state`] read it as running.
+    pub(super) fn tree(&self, repair: &str) -> Option<String> {
+        let pool = self
+            .pool
+            .as_ref()
+            .filter(|_| self.running.contains(repair))?;
+        let brief = |l: &&Value| l["event"] == "brief" && l["repair"] == repair;
+        pool.iter().rev().find(brief)?["tree"]
+            .as_str()
+            .map(str::to_owned)
+    }
+
+    // THE CAUSE OF A WAIT that holds promotion (494 T52, `waits.rs`), `v` its line: `ejected change: <repair state>`, or the round
+    // arbiter asked where the ejection named no repair.
+    pub(super) fn waited(&mut self, v: &Value) -> String {
+        match v["repair"].as_str().filter(|r| !r.is_empty()) {
+            Some(r) => format!("ejected change: {}", self.state(r)),
+            None => "ejected change: arbiter asked".to_owned(),
+        }
     }
 
     // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict: <repair state>`, from `lines` (the lane's log,

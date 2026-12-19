@@ -291,6 +291,8 @@ fn status(cwd: &Path) -> Reply {
     let check = runner::check::status(&common, &|b| {
         r.tips.at(&format!("refs/heads/{b}")).map(str::to_owned)
     });
+    // 494 T52: promotion held for an ejected change's repair, the repair and its builder named
+    let check = check + &crate::segment::waits::status_line(&common, cwd);
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
     // the state the runner's step declines a batch in, where one stands (477 T314)

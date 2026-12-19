@@ -22,6 +22,7 @@
 //   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
 //   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
 //   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them, that phrase alone whatever the state (489 T72);
+//   and a promotion held for an ejected change's repair says so the same way after its queue (494 T52, [`waits`]);
 // - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
 //   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
 //   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
@@ -291,7 +292,10 @@ fn promotion_phrase(
         .filter(|l| promotion_line(l))
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .collect();
-    if let Some(at) = ours.iter().position(|v| v["event"] == "snapshot") {
+    // 494 T52: held for an ejected change's repair, no snapshot runs - the last one's state is over
+    let wait = waits::held(ours.iter(), cwd).map(|v| repairs.waited(v));
+    let snapshot = ours.iter().position(|v| v["event"] == "snapshot");
+    if let Some(at) = snapshot.filter(|_| wait.is_none()) {
         let v = &ours[at];
         // the ejection a snapshot was cut after: between it and the snapshot before
         let mut runs = promotion_run(&ours[at..]);
@@ -336,7 +340,12 @@ fn promotion_phrase(
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} queued"),
     };
-    let said = conflict.map(|c| format!("stuck - {c}")).or_else(rebuilding);
+    let causes: Vec<String> = wait.into_iter().chain(conflict).collect();
+    let said = if causes.is_empty() {
+        rebuilding()
+    } else {
+        Some(format!("stuck - {}", causes.join("; ")))
+    };
     parenthesized(queue, said)
 }
 
@@ -651,6 +660,7 @@ pub(crate) mod kept;
 mod rebuild;
 mod stuck;
 mod tree_hold;
+pub mod waits;
 
 #[cfg(test)]
 mod tests;

@@ -40,6 +40,9 @@
 //    change `staging` has reverted, and that change's repair is not yet on `staging`, the snapshot is cut short of it (and of the
 //    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut.
 //
+// 2c. A POLL WHERE NOTHING MOVED RESTS (494 T52, `rest.rs`): after a step that ran nothing, the runner's polls skip it until a branch
+//    tip or a log moves.
+//
 // 4a. A green that does not merge with the filings `develop` took meanwhile is KEPT (489 T99, `kept.rs`): what conflicts is owed on
 //    one line, and the promotion is tried again on the same run once `develop` moves.
 //
@@ -71,10 +74,12 @@ mod first;
 mod kept;
 pub mod promoted;
 mod red;
+mod rest;
 mod reverts;
 mod review;
 pub mod waits;
 
+pub use rest::{polled, Rest};
 pub use reverts::REVERTS;
 
 // The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
@@ -158,8 +163,18 @@ fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
 // The tree that could not be brought, main that could not be taken (a tree not clean, a missing ref), `staging` or `develop`
 // missing, `develop` moved by another writer, or a line that could not be written - each naming it.
 pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
+    fetch(t);
+    pass(t, seen)
+}
+
+// `origin/main` brought up to date; a fetch that fails is no stop (the module's doc, step 1).
+fn fetch(t: &Tier) {
+    let _ = crate::git::git(t.common, &["fetch", "-q", "origin", "main"]);
+}
+
+// [`step`] over the `origin/main` last fetched.
+fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     let tree = (t.tree)("")?;
-    let _ = crate::git::git(&tree, &["fetch", "-q", "origin", "main"]);
     let now = l7r_gate_core::record::repo::utc_now();
     match take_main(&tree, &now) {
         Ok(Took::Held | Took::Merged { .. }) => {}

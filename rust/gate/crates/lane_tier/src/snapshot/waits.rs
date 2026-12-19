@@ -5,7 +5,7 @@
 // short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
 // lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
 // `make repair-moot` answers X's repair, or X itself by `C=`, 470 T64) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
-// dependency, written once.
+// dependency, written again only where another wait was the last said, so the newest is the one that holds ([`standing`]).
 //
 // WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
 // was handed in onto the revert at 06:17Z, and check-633 ran T62 without T58 and ejected it (6e4421c8fc), while T58's repair
@@ -17,13 +17,22 @@
 // as it stands it is red for the dependency's absence and charges the dependent. [`repaired`] names each such dependent and its
 // repair; the bisection runs those prefixes with the repair applied uncommitted, as a span's revert is, and moves `develop` to none.
 //
+// A HAND-IN OF DOCUMENTS ALONE WAITS FOR NOTHING (494 T52, [`documents`]): no check compiles, runs or declares it reads a file of its
+// own change, so no check can be red for the missing dependency and charge it. WHY: 490 T84 (cd9d5727f4), 496 T04 and 496 T05, built
+// on trees whose base held 489 T99, held `develop` from 02:07Z 2026-12-19 until its repair r634 was handed in at 03:02Z, 19 commits
+// waiting. Where its files lie is a DECISION ([`document`]); a hand-in git cannot read waits as before.
+//
+// EACH COMMIT'S EJECTION ASKED ONCE A READING (494 T52, [`Logs`]): through one index of the lane's log, where every `built_on` commit of
+// every hand-in scanned the log whole - 5.4 s of CPU a reading of those 19 (a test build, 34,549 lines), at every 5 s poll.
+//
 // A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
 // and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_land::land::branches::STAGING;
-use l7r_lane::lane_log::{ejected, mooted, names, HandIn};
+use l7r_lane::lane_log::{mooted, names, HandIn, Mentions};
 use serde_json::{json, Value};
 
 use super::chain;
@@ -76,45 +85,95 @@ pub(super) fn repair_of(lane: &[Value], x: &str) -> String {
 // repair-moot C=`: a change the tripwire held names no repair to moot). A later hand-in ejected itself (a red repair reverted on
 // `staging`) answers nothing, so the dependent goes on waiting until a hand-in of the same tasks stands (lane-97's tier review,
 // finding f148: 14 of the 98 `eject` lines named a repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
-fn answered(t: &Ask, x: &str, revert: &str, repair: &str, at: &str) -> bool {
+fn answered(tree: &Path, t: &Logs, x: &str, revert: &str, repair: &str, at: &str) -> bool {
     if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
         return true;
     }
-    later(t.all, t.pool, t.lane, x, repair)
-        .any(|c| holds(t.tree, c, at) && !holds(t.tree, c, revert))
+    later(t, x, repair).any(|c| holds(tree, c, at) && !holds(tree, c, revert))
 }
 
 // The later hand-ins that may repair `x`, none ejected: each sharing a task of `x`'s own hand-in, and each `done` line answering
 // `repair`, the eject's (489 T09: a tier repair is handed in keyed `main r<n>`, `repair_of` r<n> and no task of its own, so it
 // shares none with the change it repairs, and a change that was itself such a repair is no hand-in at all - r603's c8101e5a3f
 // reached `staging` while 477 T740, built on r602's ejected f9f6f87844, waited 3.4 h on it).
-fn later<'a>(
-    all: &'a [HandIn],
-    pool: &'a [Value],
-    lane: &'a [Value],
-    x: &'a str,
-    repair: &'a str,
-) -> impl Iterator<Item = &'a str> {
-    let hx = all.iter().find(|h| names(&h.commit, x));
-    let shared = all
+fn later<'a>(t: &'a Logs, x: &'a str, repair: &'a str) -> impl Iterator<Item = &'a str> {
+    let hx = t.all.iter().find(|h| names(&h.commit, x));
+    let shared = t
+        .all
         .iter()
         .filter(move |o| hx.is_some_and(|hx| o.shares(hx)))
         .map(|o| o.commit.as_str());
-    let answering = pool
+    let answering = t
+        .pool
         .iter()
         .filter(move |l| !repair.is_empty() && l["event"] == "done" && l["repair_of"] == repair)
         .filter_map(|l| l["commit"].as_str());
     shared
         .chain(answering)
-        .filter(move |c| !names(c, x) && !ejected(c, lane))
+        .filter(move |c| !names(c, x) && !t.index.ejected(c, t.lane))
 }
 
-// What [`answered`] reads: the tree, every hand-in, the pool's log and the lane's.
-struct Ask<'a> {
-    tree: &'a Path,
-    all: &'a [HandIn],
+// What one reading of a chain reads: every hand-in, the pool's log, the lane's and its index.
+struct Logs<'a> {
+    all: Vec<HandIn>,
     pool: &'a [Value],
     lane: &'a [Value],
+    index: Mentions,
+}
+
+impl<'a> Logs<'a> {
+    fn new(pool: &'a [Value], lane: &'a [Value]) -> Self {
+        Self {
+            all: log::hand_ins(pool),
+            pool,
+            lane,
+            index: Mentions::new(lane),
+        }
+    }
+
+    // What each change of `chain` was built on, and those of them all ejected since, each asked once.
+    fn built(&self, chain: &[String]) -> (Vec<Vec<&'a str>>, BTreeSet<&'a str>) {
+        let built: Vec<Vec<&str>> = chain.iter().map(|c| built_on(self.pool, c)).collect();
+        let all: BTreeSet<&str> = built.iter().flatten().copied().collect();
+        let ejected = all
+            .into_iter()
+            .filter(|x| self.index.ejected(x, self.lane))
+            .collect();
+        (built, ejected)
+    }
+}
+
+// Whether `path` is a document by where it lies: the specs, the docs but the settings the tools read, the research record, and a
+// directory's `CLAUDE.md`, never compiled in (`l7r_gate_core::build::runs_in`).
+fn document(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let under = |dirs: &[&str]| dirs.iter().any(|d| path.starts_with(d));
+    name == "CLAUDE.md" || (under(&["specs/", "docs/", "research/"]) && !under(&["docs/settings/"]))
+}
+
+// Whether the hand-in `change` holds documents alone (the module's doc): each path its own commit changes is one ([`document`]) and no
+// crate of `tree` declares its tests read it. False where git cannot say.
+fn documents(tree: &Path, change: &str) -> bool {
+    let parent = format!("{change}^");
+    let args = ["diff", "--name-only", "--no-renames", &parent, change];
+    crate::git::git(tree, &args).is_some_and(|said| {
+        let paths: Vec<&str> = said.lines().collect();
+        paths.iter().all(|p| document(p)) && !l7r_gate_rustc::rustc::declared(tree, &paths)
+    })
+}
+
+// THE WAIT THAT STANDS (494 T52), from the tier's lines `newest` first: the newest `waits` line, unless a snapshot since has taken its
+// dependent. `make lane` and the status line name it.
+pub fn standing<'a>(newest: impl Iterator<Item = &'a Value>) -> Option<&'a Value> {
+    let mut taken: Vec<&Value> = Vec::new();
+    for l in newest {
+        if l["event"] == "snapshot" {
+            taken.extend(l["changes"].as_array().into_iter().flatten());
+        } else if l["event"] == EVENT {
+            return (!taken.contains(&&l["change"])).then_some(l);
+        }
+    }
+    None
 }
 
 // The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
@@ -127,19 +186,17 @@ pub(super) fn repaired(
     pool: &[Value],
     lane: &[Value],
 ) -> Vec<(usize, usize, String)> {
-    let all = log::hand_ins(pool);
+    let logs = Logs::new(pool, lane);
+    let (built, ejected) = logs.built(chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut out = Vec::new();
-    for (i, change) in chain.iter().enumerate() {
-        for x in built_on(pool, change) {
-            if !ejected(x, lane) {
-                continue;
-            }
+    for (i, built_on) in built.iter().enumerate() {
+        for x in built_on.iter().filter(|x| ejected.contains(*x)) {
             let Some(revert) = revert_of(lane, x) else {
                 continue;
             };
             let repair = repair_of(lane, x);
-            let found = later(&all, pool, lane, x, &repair)
+            let found = later(&logs, x, &repair)
                 .filter(|c| !holds(tree, c, &revert))
                 .filter_map(|c| at_of(c).filter(|j| *j > i))
                 .min();
@@ -180,21 +237,12 @@ pub(super) fn first(
     pool: &[Value],
     lane: &[Value],
 ) -> Option<Wait> {
-    let all = log::hand_ins(pool);
-    let ask = Ask {
-        tree,
-        all: &all,
-        pool,
-        lane,
-    };
+    let logs = Logs::new(pool, lane);
+    let (built, ejected) = logs.built(chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut found: Option<Wait> = None;
-    for (i, change) in chain.iter().enumerate() {
-        let built_on = built_on(pool, change);
-        for x in &built_on {
-            if !ejected(x, lane) {
-                continue;
-            }
+    for (i, (change, built_on)) in chain.iter().zip(&built).enumerate() {
+        for x in built_on.iter().filter(|x| ejected.contains(*x)) {
             let Some(revert) = revert_of(lane, x) else {
                 continue;
             };
@@ -202,8 +250,12 @@ pub(super) fn first(
                 continue;
             }
             let repair = repair_of(lane, x);
-            if answered(&ask, x, &revert, &repair, at) {
+            if answered(tree, &logs, x, &revert, &repair, at) {
                 continue;
+            }
+            // 494 T52: documents alone, which no check can find red for what is missing
+            if documents(tree, change) {
+                break;
             }
             let cut = [Some(i), at_of(x), at_of(&revert)]
                 .into_iter()
@@ -225,7 +277,7 @@ pub(super) fn first(
 }
 
 // The commit the snapshot `develop` `d`..`at` is cut to where a hand-in in it waits (`d` itself where nothing before the cut is
-// left to run), its `waits` line written once; none where nothing waits.
+// left to run), its `waits` line written where it is not the last said; none where nothing waits.
 //
 // # Errors
 //
@@ -247,9 +299,11 @@ pub(super) fn cut(
         .cut
         .checked_sub(1)
         .map_or_else(|| d.to_owned(), |k| chain[k].clone());
-    let said = own.iter().any(|l| {
-        l["event"] == EVENT && l["change"] == w.change.as_str() && l["on"] == w.on.as_str()
-    });
+    let said = own
+        .iter()
+        .rev()
+        .find(|l| l["event"] == EVENT)
+        .is_some_and(|l| l["change"] == w.change.as_str() && l["on"] == w.on.as_str());
     if !said {
         line(
             common,

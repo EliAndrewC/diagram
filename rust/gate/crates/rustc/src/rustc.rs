@@ -52,6 +52,7 @@ mod under_load;
 mod words;
 use cover::{covered_each, uncovered_each};
 // Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
+pub use changed::declared;
 pub use kept::unit_tests_only;
 // The mark a lane runner puts on the runs whose builds take the critical slot (477 T676, `slot/critical.rs`).
 #[cfg(test)]
