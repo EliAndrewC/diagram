@@ -38,3 +38,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T42 [kind: docs/tooling] (waits: T40, T41 land) one page for the GM's review (the GM, 2026-12-19: "a good time for me to review our other checklists as well"): specs/495-task-procedures-by-kind-3/question-lists/review.md, short and in plain words: the framework (procedures and question lists, how a list reaches a task), the types, the two drafts in full, then every checklist in use - approach, performance, filing, phase, trial and budget templates, the two procedures - each with what it is for, who answers it, how often it was answered and what it is known to have caught, and what to keep, merge or drop
       research: rendering
+- [ ] T43 [kind: docs/tooling] (waits: T42 lands) HELD FOR THE GM: his review of the question lists and of the checklists in use, in as many rounds as he wants (the GM, 2026-12-19: "there's a task that, like, waits on me"); each round's words go to request.md and its changes to a builder; it is done at his sign-off in so many words
+      research: rendering
