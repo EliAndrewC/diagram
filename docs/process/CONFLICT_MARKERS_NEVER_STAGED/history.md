@@ -107,3 +107,16 @@
   or heredoc a shell runs are all read. An add or a commit from a subdirectory passed as well, git naming its files from the
   repository's top, and is read now.
 - **Reopens**: a conflict staged by a form `why.md` lists as an accepted limit.
+
+## A command that resolves a file and then adds it (2026-12-19, 490 T93)
+
+- **Weighed**: the refusal kept, with a message saying to resolve in one command and add in the next, against the add passed where
+  the command writes the file.
+- **Rejected**: the message alone: the refused work is correct, and each refusal costs a turn with the resolution not run.
+- **Rejected**: the add passed with a commit beside it: a resolution that failed would be committed with nothing reading it.
+- **Taken**: the add passed where the command changes the file and commits nothing, in `conflict_refused`. Of 202 logged refusals run
+  through the new reading, 126 pass, 40 also commit and 36 write by a way the guard does not read.
+- **Taken**: a merge's `--continue`, and its kin's, read as a commit in `asked_of_git`, since it commits a staged copy unread;
+  and an option's value, `HEAD` in `git commit -C HEAD`, no longer read as a path, which left the staged copies unread.
+- **Taken**: the message names `file_declares` for a tracked file and gives the command's escape to a scratch repository (490 T99).
+- **Reopens**: a conflict committed after an add this passed.

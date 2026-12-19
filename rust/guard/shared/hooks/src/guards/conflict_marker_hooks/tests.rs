@@ -399,3 +399,98 @@ fn a_command_that_stages_no_conflict_passes_by_every_spelling() {
     .collect();
     assert!(stopped.is_empty(), "{stopped:#?}");
 }
+
+// 490 T93: the files are read before the command runs, so a command that resolves a file and then adds it was refused with the
+// resolution not run (188 of 193 refusals). Its add passes where nothing in the command commits: the commit reads the staged copy.
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+#[test]
+fn an_add_of_a_file_the_command_resolves_passes() {
+    let r = repo("resolves");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let stopped: Vec<&str> = [
+        "sed -i '/^<<<<<<< /d' a.md && git add a.md",
+        "perl -0pi -e 's/x/y/' a.md; git add -A",
+        "printf 'resolved\\n' > a.md && git add -- a.md",
+        "python3 - <<'E'\np='a.md'\ns=open(p).read()\nopen(p,'w').write(s)\nE\ngit add a.md",
+        "cd sub && sed -i d ../a.md && git add ..",
+        "git checkout --ours a.md && git add a.md",
+        "git checkout HEAD -- a.md && git add a.md",
+        "sed -i d a.md && git add a.md && make builder-done T=T93",
+    ]
+    .into_iter()
+    .filter(|cmd| !run(cmd, at).is_empty())
+    .collect();
+    assert!(stopped.is_empty(), "{stopped:#?}");
+}
+
+// 490 T93: what is still refused - a commit in the same command, by any verb that makes one, a write of another file, a read,
+// and an append, which leaves the markers standing.
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+#[test]
+fn an_add_the_command_does_not_resolve_or_also_commits_is_refused() {
+    let r = repo("unresolved");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let passed: Vec<&str> = [
+        "sed -i d a.md && git add a.md && git commit -m x",
+        "sed -i d a.md && git commit -am x",
+        "sed -i d a.md && git add a.md && git merge --continue",
+        "sed -i d a.md && git add a.md && git cherry-pick --continue",
+        "sed -i d sub/ok.md && git add -A",
+        "sed -n 1,9p a.md; git add a.md",
+        "echo more >> a.md && git add a.md",
+    ]
+    .into_iter()
+    .filter(|cmd| !refused(&run(cmd, at), "a.md"))
+    .collect();
+    assert!(passed.is_empty(), "{passed:#?}");
+}
+
+// 490 T93: an add passed on a resolution that failed is caught at the commit, a `--continue` among them, which commits the index.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn a_continue_reads_the_index_as_a_commit_does() {
+    let r = repo("continue");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    let all = ["merge", "cherry-pick", "revert", "rebase", "am"];
+    let passed: Vec<&str> = all
+        .into_iter()
+        .filter(|verb| !refused(&run(&format!("git {verb} --continue"), at), "a.md"))
+        .collect();
+    assert!(passed.is_empty(), "{passed:#?}");
+    assert!(run("git merge --abort # add", at).is_empty());
+    std::fs::write(format!("{at}/a.md"), "resolved\n").unwrap();
+    git(at, &["add", "a.md"]);
+    assert!(run("git merge --continue", at).is_empty());
+}
+
+// 490 T93: an option's value read as a path a commit names (`-C HEAD`) left the commit's staged copies unread, which an add passed on
+// a failed resolution is caught by.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn a_commits_option_value_is_not_a_path() {
+    let r = repo("valued");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), "mended in the tree only\n").unwrap();
+    let passed: Vec<&str> = [
+        "git commit -C HEAD",
+        "git commit -c HEAD",
+        "git commit --reuse-message HEAD",
+        "git commit --reedit-message HEAD",
+        "git commit --fixup HEAD",
+        "git commit --squash HEAD",
+        "git commit -t msg.txt",
+        "git commit --template msg.txt",
+        "git commit -m x --trailer a:b",
+        "git commit -m x --cleanup strip",
+    ]
+    .into_iter()
+    .filter(|cmd| !refused(&run(cmd, at), "a.md"))
+    .collect();
+    assert!(passed.is_empty(), "{passed:#?}");
+}

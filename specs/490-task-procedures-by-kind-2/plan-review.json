@@ -348,6 +348,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T93 (the conflict-marker guard refuses a command that resolves a file and then adds it; found by 490 T92, 2026-12-19)": {
+   "sha256": "eba3e3e6d5408a579261615decb415b94aa923904b924d106962477a7effd9ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "d9150ff5f8a846dd81bda7a23ef9e0720a1abc4dd70db7fff11297e44acd572a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2001,6 +2013,66 @@
      "summary": "the feature approval guard's similar gap is filed as 495 T17, before 495 T15, not fixed here",
      "class": "within",
      "why": "Another guard, outside the task's function; filing in a new feature at the 100-task cap is the GM's own rule (request.md, 2026-12-16). The filing itself is not verifiable from the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T93 (the conflict-marker guard refuses a command that resolves a file and then adds it; found by 490 T92, 2026-12-19)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93 (1)",
+     "summary": "An add passes where the same command changes or restores the added file, as the tree guards' reader sees it; an append counts for nothing",
+     "class": "within",
+     "why": "It stops the guard refusing correct work, the task's own subject and the second of the two fixes its line weighs; an append leaves the markers standing, so excluding it keeps the guard's job."
+    },
+    {
+     "id": "T93 (2)",
+     "summary": "A command that resolves and also commits (commit, merge, cherry-pick, revert, rebase, am, pull) stays refused, 40 of the 202 logged refusals",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names git commit beside git add, so this leaves some correct work refused. The hook reads files before the command runs, so it cannot see whether the resolution worked, and a failed one would be in history with nothing reading the file between: passing it would defeat the guard's purpose, that markers never reach a commit. The message names the way through. The carve-out covers only commands that commit."
+    },
+    {
+     "id": "T93 reader's limit",
+     "summary": "36 logged refusals write the added file by a way the reader does not see and stay refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Where the reader sees no write to the file, the guard has no evidence that the command resolves it, and passing the add on none would pass every add of a marked file. The plan states the count, and these commands get the new message, which the task line itself offered as a sufficient fix."
+    },
+    {
+     "id": "T93 (3) --continue",
+     "summary": "A --continue of a merge or its kin is read as a commit and judged by its staged copies",
+     "class": "within",
+     "why": "It commits the index, so reading it enforces the guard's existing rule; the pass in (1) rests on the next commit being read."
+    },
+    {
+     "id": "T93 (3) option values",
+     "summary": "An option's value (-C HEAD, --fixup HEAD) is no longer read as a path",
+     "class": "within",
+     "why": "It fixes a check that passed bad work, the staged copies being left unread, in the judgment the pass in (1) rests on."
+    },
+    {
+     "id": "T93 (4)",
+     "summary": "The refusal says the file is read before the command runs, and to resolve, add and commit in turn",
+     "class": "within",
+     "why": "The first of the two fixes the task line weighs, done as well as the pass."
+    },
+    {
+     "id": "T93 pass over message alone",
+     "summary": "The pass is built rather than the message alone",
+     "class": "within",
+     "why": "The task line left the choice open, and the pass removes the refused turn the task is about."
+    },
+    {
+     "id": "T93 T99 folded in",
+     "summary": "T99's message wording is built in the same landing: the tracked file's declaring line, the escape offered for a scratch repository alone",
+     "class": "within",
+     "why": "As these blocks state it, it is wording of the same refusal and drops nothing T93 asks. T99's own line is not in this bundle, so whether it is wholly met was not judged."
     }
    ]
   }

@@ -51,6 +51,10 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {

@@ -11,8 +11,11 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
     inside a fenced block as well. So an indented or inline example passes and a fenced one at column 0 is refused.
   - It does not see a conflict that leaves no markers, a binary file's or a file deleted on one side: an accepted limit. The
     tracked scan sees none either.
-  - It reads the files before the command runs, so a command that resolves a file and then adds it is refused with the
-    resolution not run. No source gives a reason for that line. It is filed to be weighed.
+  - It reads the files before the command runs, so it cannot see a resolution the command is about to make. An add of a file
+    the command itself rewrites is passed all the same, because an add is not the harm: if the resolution fails, the staged
+    copy still holds the markers and the next commit is refused for it. An append is no resolution.
+  - With a commit in the same command the add is refused, because nothing reads the file between the two. So is a write the
+    guard cannot read, such as one a script file makes.
 - **`asked_of_git`: git alone knows what its arguments mean.** `-A`, `.`, `-u`, a directory and a glob are answered by
   `git add --dry-run`, so `git add .` in a clean directory passes while a conflict stands elsewhere. The command's `cd`, `-C`
   and assignments are followed so that git is asked where the command would run it.
@@ -24,8 +27,8 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
   - Git is asked on a private copy of the index, so another process holding the index lock hides no conflict.
   - A file that is not text, or is gone, is skipped rather than guessed at. A command git cannot answer
     passes too, its empty answer read as no files; no source gives a reason for passing it rather than refusing it.
-  - It reads a command's `git add` and `git commit` alone. Other git commands that commit, such as `git merge --continue`,
-    `git am` and `git cherry-pick`, are not read, and no source gives a reason for stopping at the two; a marker one of them
+  - It reads a command's `git add` and `git commit` alone. The `--continue` of a merge, cherry-pick, revert, rebase or
+    `git am` commits the index and is read as a commit is. Those commands without it are not read, and no source gives a reason for stopping at the two; a marker one of them
     commits is left to `tracked_scanned`. A git call in a script file, in backquotes, or behind a program other than a
     shell that runs a string, such as `ssh` or `su -c`, is not read, and `--git-dir` and `--work-tree` are passed over and not
     followed: accepted limits, left to `tracked_scanned`.

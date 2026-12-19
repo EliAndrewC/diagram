@@ -15,19 +15,21 @@
 // and `--selftest` until T051.
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::listed::capped;
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_git_private};
+use l7r_records::tree::written::{changes, discards};
 use l7r_records::tree::{steps, Step};
 
 // The guard.
@@ -173,15 +175,27 @@ fn commits_all(args: &[String]) -> bool {
     })
 }
 
-// The paths a commit names; a message is not a pathspec, so the argument of -m and its kin is dropped, a short cluster ending in
-// one (`-am x`) as well.
+// The paths a commit names; an option's value is not a pathspec, so the word after -m and its kin is dropped (`-C HEAD`, 490 T93), a
+// short cluster ending in one (`-am x`) as well.
 fn pathspecs(args: &[String]) -> Vec<&str> {
-    let takes = ["--message", "--file", "--author", "--date"];
+    let takes = [
+        "--message",
+        "--file",
+        "--author",
+        "--date",
+        "--reuse-message",
+        "--reedit-message",
+        "--fixup",
+        "--squash",
+        "--template",
+        "--trailer",
+        "--cleanup",
+    ];
     let takes_next = |a: &str| {
         takes.contains(&a)
             || (a.starts_with('-')
                 && !a.starts_with("--")
-                && (a.ends_with('m') || a.ends_with('F')))
+                && a.ends_with(['m', 'F', 'C', 'c', 't']))
     };
     let dropped: Vec<&String> = args
         .iter()
@@ -242,8 +256,10 @@ pub fn staged_by(cmd: &str, base: &str) -> BTreeSet<String> {
 pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
     each_git(cmd, base, |repo, sub, args| {
+        // a merge's `--continue`, and its kin's, commits the index as a commit does (490 T93)
+        let commits = sub == "commit" || args.iter().any(|a| a == "--continue");
         // a commit naming paths takes their work-tree copies alone, which `committed` reads
-        if sub != "commit" || !pathspecs(args).is_empty() {
+        if !commits || !pathspecs(args).is_empty() {
             return;
         }
         // under -a a tracked file changed in the work tree is staged again before the commit: its staged copy is not what lands
@@ -265,6 +281,36 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
         }
     });
     paths
+}
+
+// The git verbs that can make a commit: beside one, no add is passed on a resolution not yet run.
+const COMMITTING: [&str; 7] = [
+    "commit",
+    "merge",
+    "cherry-pick",
+    "revert",
+    "rebase",
+    "am",
+    "pull",
+];
+
+// The files this command itself resolves (490 T93): each it changes, or puts back to a committed text, by the tree guards' reader of a
+// command's writes; an append leaves the markers standing and is none. The files are read before the command runs, so an add of one
+// was refused with its resolution not run, 188 of 193 refusals. None where the command also commits: passed, a resolution that
+// failed would be history, while an add alone leaves a staged copy that the next commit is judged by (`index_conflicted`).
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused
+fn resolved(cmd: &str, base: &str) -> BTreeSet<PathBuf> {
+    let mut commits = false;
+    each_git(cmd, base, |_, sub, _| commits |= COMMITTING.contains(&sub));
+    if commits {
+        return BTreeSet::new();
+    }
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    changes(cmd, base, &home)
+        .into_iter()
+        .chain(discards(cmd, base, &home))
+        .filter_map(|p| std::fs::canonicalize(p).ok())
+        .collect()
 }
 
 // How deep the strings a command's shells run are read, one inside another: past any nesting a session writes, so the reading ends.
@@ -443,10 +489,18 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         }
         Escape::None => {}
     }
-    if !cmd.contains("git") || !["add", "stage", "commit"].iter().any(|v| cmd.contains(v)) {
+    if !cmd.contains("git")
+        || !["add", "stage", "commit", "--continue"]
+            .iter()
+            .any(|v| cmd.contains(v))
+    {
         return Vec::new();
     }
     let mut bad: BTreeSet<String> = conflicted(&staged_by(cmd, base)).into_iter().collect();
+    if !bad.is_empty() {
+        let resolved = resolved(cmd, base);
+        bad.retain(|p| std::fs::canonicalize(p).map_or(true, |p| !resolved.contains(&p)));
+    }
     bad.extend(index_conflicted(cmd, base));
     if bad.is_empty() {
         return Vec::new();
@@ -459,22 +513,14 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         &event.input,
         session,
     );
-    let listed = bad
-        .iter()
-        .map(|p| format!("  {p}"))
-        .collect::<Vec<_>>()
-        .join("\n");
+    let files: Vec<String> = bad.iter().map(|p| format!("  {p}")).collect();
+    let listed = capped(&files, "  ", "git diff HEAD --check");
     vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mBLOCKED: this would stage a file that still carries a merge conflict.\u{1b}[0m\n{listed}\n\n\
-Each file above still holds the triple `git merge` left in it. Resolve them and stage what you\n\
-resolved - this guard will not pick which is which, because only you know that.\n\n\
-Why this is refused rather than narrowed to the clean files: the harm is the COMMIT. The history\n\
-here is never rewritten, so a marker that lands cannot be amended away - it took an hour to redo a\n\
-merge from its base on 2026-09-13, and one file went unnoticed on 2026-09-12 until `make\n\
-notes-census` could not parse it. `git add -A` is not the problem and is not blocked; an\n\
-UNRESOLVED file is.\n\n\
-A file that carries a marker on purpose - a fixture, a doc about merges - passes with\n\
-CONFLICT_MARKERS_OK=\"<reason>\" in the command.\n"
+        "\n\u{1b}[1mBLOCKED: this would stage or commit a file that still carries a merge conflict:\u{1b}[0m\n{listed}\n\n\
+Each is read as it stands before the command runs. Resolve it in one command, then add it in the next, and commit\n\
+after that: a marker that lands is never amended away.\n\n\
+A tracked file that must show a conflict says `CONFLICT_MARKERS_OK: <reason>` at the start of one of its first 40 lines.\n\
+Either reason is two words or more. CONFLICT_MARKERS_OK=\"<reason>\" in the command passes this command alone, for a scratch repository: the push still refuses the file.\n"
     ))]
 }
 

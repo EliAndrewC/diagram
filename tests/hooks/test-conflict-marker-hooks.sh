@@ -106,6 +106,16 @@ done
 run $'cd sub\ngit add .'
 [ "$RC" -eq 0 ] && ok "...and a clean add on a later line passes" || no "a clean add on a later line was blocked" "(rc=$RC)"
 
+echo "3d. A COMMAND THAT RESOLVES THE FILE, THEN ADDS IT (490 T93)"
+# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused: the add passes where the command writes the file and commits nothing
+run "sed -i '/^[<=>]\\{7\\}/d' tracked.md && git add tracked.md"
+[ "$RC" -eq 0 ] && ok "resolve, then add, in one command passes" || no "a command that resolves the file was refused" "(rc=$RC)"
+run "sed -i '/^[<=>]\\{7\\}/d' tracked.md && git add tracked.md && git commit -m x"
+[ "$RC" -eq 2 ] && ok "...but with a commit in it, blocked: a resolution that failed would be history" || no "a commit beside its resolution passed" "(rc=$RC)"
+run "sed -n 1,9p tracked.md; git add tracked.md"
+[ "$RC" -eq 2 ] && ok "...and a command that only reads the file is blocked" || no "a read passed as a resolution" "(rc=$RC)"
+seen OUT -q "at the start of one of its first 40 lines" && ok "...told where a file declares that it must show a conflict" || no "the file's own declaration is not named"
+
 echo "4. the escape"
 # CONFLICT_MARKERS_NEVER_STAGED.conflict_refused opens to the escape with its reason alone
 printf 'base\n%s HEAD\nmine\n%s\ntheirs\n%s other\n' "$O" "$M" "$X" > "$FIX/tracked.md"
