@@ -79,3 +79,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > While we're making status line changes `(finding the bad commit)` should be `(finding bad commit)` to save space
 
 (the GM, 2026-12-19, at about 18:15Z)
+
+## 2026-12-19: a conversion files the code work it exposes (T09)
+
+> And should a conversion itself require real code work, or should the conversion that exposes deficiencies file that extra work as additional non-doc task(s)?
+
+(the GM, 2026-12-19, at about 19:40Z) The session's answer: the second, as the conversion procedure's opening check already has it.
