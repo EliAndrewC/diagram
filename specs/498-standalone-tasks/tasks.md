@@ -23,3 +23,5 @@
       research: rendering
 - [ ] T11 [kind: mechanism/tooling] (waits: T05 lands) a tree cut before the move lands after it with no hand edit (FR-010): the landing puts what it changed or added in the new layout; after T03. Test: a tree that edited a task list and added a file to a feature, cut before and landed after
       research: rendering
+- [ ] T12 [kind: mechanism/tooling] (waits: T10 lands) the script that moves everything once (FR-008, FR-009): features by their state, the general features' open tasks made standalone tasks with their plan sections, review records, order, holds and waits, references in living documents and code made numbers, records and the GM's words left as written; a dry run that counts before and after and names each old reference that does not resolve; after T09 and after T11
+      research: rendering
