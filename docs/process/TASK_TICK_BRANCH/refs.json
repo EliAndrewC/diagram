@@ -193,73 +193,7 @@
     "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
     "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs",
     "rust/guard/src/guards/escalation_hooks/owed/built_inside.rs",
-    "rust/guard/src/guards/escalation_hooks/owed/built_inside/tests.rs",
-    "specs/477-lane-builder-followups/arbiter.jsonl",
-    "specs/477-lane-builder-followups/archive/plan-done/358-T480-T481.md",
-    "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-    "specs/477-lane-builder-followups/archive/plan-done/449-T644-T655.md",
-    "specs/477-lane-builder-followups/archive/plan-done/457-T676-T676.md",
-    "specs/477-lane-builder-followups/archive/plan-done/459-T646-T646.md",
-    "specs/477-lane-builder-followups/archive/plan-done/500-T703-T703.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/023-T172-T196.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/024-T198-T213.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/025-T209-T212.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/026-T210-T210.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/027-T214-T214.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/028-T208-T208.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/029-T218-T218.md",
-    "specs/477-lane-builder-followups/plan-review.json",
-    "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
-    "specs/484-docs-dev-cleanup/archive/tasks-done/003-T45-T48.md",
-    "specs/484-docs-dev-cleanup/archive/tasks-done/004-T47-T47.md",
-    "specs/485-task-procedures-by-kind/arbiter.jsonl",
-    "specs/485-task-procedures-by-kind/archive/plan-done/028-T44-T44.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/053-T106-T106.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/055-T111-T111.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/056-T118-T118.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/059-T76-T76.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/079-T121-T121.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/086-T119-T119.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/094-T119-T126.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/095-T131-T131.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/110-T150-T150.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/026-T46-T46.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/049-T106-T106.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/055-T111-T111.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/056-T118-T118.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/057-T66-T66.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/077-T121-T121.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/095-T143-T143.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/109-T150-T150.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/486-one-writer-one-home/archive/plan-done/007-T07-T07.md",
-    "specs/486-one-writer-one-home/archive/plan-done/019-T14-T14.md",
-    "specs/486-one-writer-one-home/archive/plan-done/024-T24-T24.md",
-    "specs/486-one-writer-one-home/archive/plan-done/027-T20-T20.md",
-    "specs/486-one-writer-one-home/archive/tasks-done/018-T14-T14.md",
-    "specs/486-one-writer-one-home/archive/tasks-done/023-T24-T24.md",
-    "specs/486-one-writer-one-home/plan-review.json",
-    "specs/486-one-writer-one-home/plan.md",
-    "specs/486-one-writer-one-home/request.md",
-    "specs/486-one-writer-one-home/spec.md",
-    "specs/486-one-writer-one-home/spec/01-user-scenarios.md",
-    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-    "specs/491-fast-tests/archive/plan-done/006-T05-T08.md",
-    "specs/491-fast-tests/archive/plan-done/007-T11-T11.md",
-    "specs/491-fast-tests/plan-review.json",
-    "specs/491-fast-tests/plan.md",
-    "specs/494-lane-builder-followups-5/archive/plan-done/020-T79-T79.md",
-    "specs/494-lane-builder-followups-5/archive/tasks-done/016-T79-T79.md",
-    "specs/494-lane-builder-followups-5/archive/tasks-done/017-T83-T83.md",
-    "specs/494-lane-builder-followups-5/plan-review.json",
-    "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
-    "specs/495-task-procedures-by-kind-3/archive/plan-done/010-T29-T29.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/010-T29-T29.md",
-    "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md"
+    "rust/guard/src/guards/escalation_hooks/owed/built_inside/tests.rs"
   ],
   "names": [
     {
@@ -1207,70 +1141,6 @@
     {
       "file": "rust/guard/src/guards/escalation_hooks/owed/built_inside/tests.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-      "rule": "TASK_TICK_BRANCH.done_on_develop"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/094-T119-T126.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/110-T150-T150.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/084-T119-T119.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/109-T150-T150.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/plan-review.json",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/491-fast-tests/archive/plan-done/006-T05-T08.md",
-      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
-    },
-    {
-      "file": "specs/494-lane-builder-followups-5/archive/plan-done/020-T79-T79.md",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
-    },
-    {
-      "file": "specs/494-lane-builder-followups-5/archive/tasks-done/016-T79-T79.md",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
-      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     }
   ]
 }

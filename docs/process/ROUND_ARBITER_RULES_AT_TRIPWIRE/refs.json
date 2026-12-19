@@ -203,34 +203,7 @@
     "rust/guard/shared/records/src/checks/rounds/cap.rs",
     "rust/guard/shared/records/src/procedure/tests.rs",
     "rust/guard/src/guards/pair_hooks/review.rs",
-    "rust/guard/src/guards/review_round_hooks.rs",
-    "specs/477-lane-builder-followups/archive/plan-done/085-T312-T312.md",
-    "specs/477-lane-builder-followups/archive/plan-done/471-T684-T684.md",
-    "specs/477-lane-builder-followups/archive/plan-done/482-T651-T684.md",
-    "specs/477-lane-builder-followups/archive/plan-done/494-T726-T726.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/564-T713-T756.md",
-    "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md",
-    "specs/481-guard-process-idents/archive/tasks-done/008-T12-T12.md",
-    "specs/483-process-ident-format/archive/plan-done/018-T31-T31.md",
-    "specs/483-process-ident-format/plan-review.json",
-    "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
-    "specs/485-task-procedures-by-kind/arbiter.jsonl",
-    "specs/485-task-procedures-by-kind/archive/plan-done/001-T01-T10.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/098-T143-T152.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/109-T166-T170.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/096-T152-T152.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/098-T136-T136.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/104-T151-T151.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/108-T170-T170.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-    "specs/494-lane-builder-followups-5/tasks/03-t28-to-t43.md",
-    "specs/494-lane-builder-followups-5/tasks/08-t74-to-t75.md",
-    "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
-    "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/regressions-and-defects.md",
-    "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md"
+    "rust/guard/src/guards/review_round_hooks.rs"
   ],
   "names": [
     {
@@ -737,38 +710,6 @@
     },
     {
       "file": "rust/guard/src/guards/review_round_hooks.rs",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
-    },
-    {
-      "file": "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/persistence-and-fidelity.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
-    },
-    {
-      "file": "specs/496-retire-spec-kit/inventory/d-defects-and-fidelity/regressions-and-defects.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
-    },
-    {
-      "file": "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
-    },
-    {
-      "file": "specs/496-retire-spec-kit/inventory/list/enforced-d-to-f.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     }
   ]
