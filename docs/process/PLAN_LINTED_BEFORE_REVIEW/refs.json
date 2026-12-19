@@ -193,6 +193,7 @@
   "named_by": [
     "docs/process/BUILDER_STOPS_READY_TO_LAND/decision.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/claims-index.json",
     "docs/process/diff-run.md",
     "docs/process/feature-work/part-3.md",
     "rust/gate/crates/plan/src/plan.rs",
@@ -380,6 +381,62 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.before_review"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.class_fix_shown"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_formed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_open"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.differential_cited"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.escape_kept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.figures_labeled"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.gm_words_held"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.red_exit_routed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.task_line_held"
+    },
     {
       "file": "docs/process/diff-run.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.differential_cited"

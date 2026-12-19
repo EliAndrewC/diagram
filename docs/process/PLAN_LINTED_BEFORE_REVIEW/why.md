@@ -31,10 +31,12 @@ judgment.
   figure, and only the `measured` and `m:` forms pass; why the `observed` form does not is unexplained. A performance checklist's
   item 4 is not read, since that list prompts and holds nothing. Elsewhere, the section's heading line included, a
   figure is a number with a unit, a multiple (`704x`), or a count of a thing plans count by measuring, in numerals or in words;
-  "one" is left out, since it names more often than it counts. Not figures: dates, ids, a rule's limit ("at most 10 keys", "past
-  2x"), the plan's own parts ("two tasks"), each naming or limiting and measuring nothing. A unit figure's label must stand in its
-  clause, cut at `;` too, a count's anywhere in its sentence (history.md). "Three of the six" is not read as a count (history.md),
-  nor a bare number with neither unit nor counted noun outside item 4; why the bare number is not is unexplained. No escape.
+  "one" is left out, since it names more often than it counts. Not figures: dates, ids, a rule's limit on a count or a multiple
+  ("at most 10 keys", "past 2x"), the coverage floor ("100% coverage"), the plan's own parts ("two tasks"), each naming or
+  limiting and measuring nothing. Any other limit with a unit ("at most 30 s", "the cap is 10 GB") is read as a figure and owes
+  its label; why it is, where a count's limit is not, is unexplained. A unit figure's label must stand in its clause, cut at `;`
+  too, a count's anywhere in its sentence (history.md). "Three of the six" is not read as a count (history.md), nor a bare
+  number with neither unit nor counted noun outside item 4; why the bare number is not is unexplained. No escape.
   Instead: write the label, measuring again where none was taken.
 - **`differential_cited`: the incremental rerun can be too narrow.** `make diff-run` reruns only the cases whose declared sources
   moved, and a declaration can miss one, so the count a plan reports comes from a run with `VERIFY=1`, which reruns every case's new
