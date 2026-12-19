@@ -50,7 +50,7 @@
 
 - **Weighed**: how the tooling knows the coordinator's tree: held in the registry by a reserved word, as the lane's and the
   correctness tier's are, against a test of its name or path (463 T002's commit). What the drop does with that tree was weighed in
-  no source: the drop takes a held tree only where it is the lane's or the tier's, and 463 T40, which had a release naming the word
+  no source: the drop takes a held tree only where it is the lane's or the tier's, and 463 T40, which had a handout naming the word
   refused as the other two are, does not mention the drop.
 - **Rejected**: a name or path test: the commit calls the registry's word the easier route and gives no other reason.
 - **Taken**: the reserved word `coordinator` (463 plan D3; commit 6dcafc0400), its tree never free nor handed out, and so under
