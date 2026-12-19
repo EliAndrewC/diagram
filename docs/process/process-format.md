@@ -144,7 +144,7 @@ each says what breaks it.
   is one, nor why; or an agent "only drafts" with no reason given (US8 scenario 5; the pilot's Q10 and Q7).
 - `tested_behaviors_stated` (checked): each test of the code citing the ident - a Rust `#[test]` of the files found from
   its citing code as the tree stands, never the stored `refs.json` (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
-  suite `tests/hooks/test-<guard>.sh`) or a suite's case - names the rule of the card it asserts, as `<IDENT>.<rule>`: a Rust
+  suite `tests/hooks/test-<guard>.sh`, the guard in the guard crate or a shared one) or a suite's case - names the rule of the card it asserts, as `<IDENT>.<rule>`: a Rust
   test in its doc comment or a body comment, a suite case in a `#` comment of its numbered section. A test that states no
   rule (a seam, a parser's corner, plumbing) is listed in `ident.json`'s `untested_by_design`, `{"tests": "<file>" or
   "<file>::<test>", "why": "<why>"}`, a file's entry covering each of its tests; an entry with no why, or naming no test

@@ -84,7 +84,8 @@
     "specs/477-lane-builder-followups/archive/plan-done/409-T578-T578.md",
     "specs/477-lane-builder-followups/plan-review.json",
     "specs/490-task-procedures-by-kind-2/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks.md"
+    "specs/490-task-procedures-by-kind-2/tasks.md",
+    "tests/hooks/test-conflict-marker-hooks.sh"
   ],
   "names": [
     {
@@ -303,6 +304,22 @@
     },
     {
       "file": "scripts/gates/static-run.sh",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "tests/hooks/test-conflict-marker-hooks.sh",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "tests/hooks/test-conflict-marker-hooks.sh",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
+    },
+    {
+      "file": "tests/hooks/test-conflict-marker-hooks.sh",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
+    },
+    {
+      "file": "tests/hooks/test-conflict-marker-hooks.sh",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
     }
   ]

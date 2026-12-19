@@ -300,6 +300,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T96 (a converted decision passed with its guard's whole suite unread, 490 T92, 2026-12-19)": {
+   "sha256": "6f4d59b99acc875b91c234fd46388dc2527a0a1833f8f47d8bae73019afcc42d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "347acc935a6ad36c615adf84fc36b8d05740b9abb4d76b064cad83a2914afee9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1675,6 +1687,98 @@
      "why": "The GM asked for a trial's numbers when it is presented, and the next trial supplies them; the plan claims no saving and does not start the rollout he is holding"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T96 (a converted decision passed with its guard's whole suite unread, 490 T92, 2026-12-19)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach (1)",
+     "summary": "A guard's suite is found for a file under any rust/guard/shared/<piece>/src/guards/, for the check and for the conversion's scope alike",
+     "class": "within",
+     "why": "It is the defect the task line names, fixed at the one function both readers take."
+    },
+    {
+     "id": "Approach (2)",
+     "summary": "The check also reads a case written as ok \"<label>\" where a command stands, not only check \"<label>\" ok|blocked; the conflict suite's sections cite their rules in comments",
+     "class": "within",
+     "why": "Finding the suite alone would leave its 28 cases unread, so the task's own outcome needs it; the citations are comments and change no test."
+    },
+    {
+     "id": "D-T96a",
+     "summary": "515 unstated pairs in 8 other suites take shrinking baseline rows here and are stated in T97, before T94",
+     "class": "within",
+     "why": "Nothing in the request or spec asks this task to state other decisions' cases. The check reads those suites from now on and refuses new unstated cases, the debt is counted and filed, and the rejected blanket untested_by_design would have hidden it."
+    },
+    {
+     "id": "D-T96b",
+     "summary": "The path's shape is read rather than a list of two crates; three other hand-written lists, right today, are left",
+     "class": "within",
+     "why": "It is wider than the five moved guards need and excludes none; the lists left give no wrong outcome."
+    },
+    {
+     "id": "Found and left, other case forms",
+     "summary": "Suites written with expect_allow, check \"<label>\" '<test>' or a pass counter still yield no case; filed as T98, before T97",
+     "class": "within",
+     "why": "A separate gap from the one the task names, disclosed and filed ahead of T97 and T94, not excepted from the rule."
+    },
+    {
+     "id": "Approach item 5",
+     "summary": "The order: before the next conversion of a decision whose guard stands in a shared crate",
+     "class": "within",
+     "why": "It states when the fix is needed at the latest and schedules no conversion ahead of it; the GM's order, improvements made and then the next trial, stands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T96 (a converted decision passed with its guard's whole suite unread, 490 T92, 2026-12-19)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-1",
+     "summary": "guard() names the guard of a file under any rust/guard/shared/<piece>/src/guards/, so both the check and a conversion's scope take the moved guards' suites",
+     "class": "within",
+     "why": "This is the fault the task line states, fixed for both the check and the scope; a fix between trials, as FR-008 and the GM's 2026-12-19 words provide for."
+    },
+    {
+     "id": "Approach-2",
+     "summary": "The conflict guard's suite cites the rule each numbered section asserts, in comments alone",
+     "class": "within",
+     "why": "Repairs the conversion whose suite passed with no case stating a rule; no test behavior changes."
+    },
+    {
+     "id": "D-T96a",
+     "summary": "The reader of the ok \"<label>\" case form, with its baseline rows, is split out to T98 because the hand-in judges the tree with the old built tool and refuses it; patch kept",
+     "class": "within",
+     "why": "A re-sequencing inside the same feature, not a drop: the task line's cause (the suite never found) is fixed here, the remaining cause is stated openly as still unread, filed as T98 and ordered before T97. Nothing in the request sets that both land in one task; it asks for fixes between trials. The class rests on T98 landing before the next trial is counted as successful."
+    },
+    {
+     "id": "D-T96a-rejected",
+     "summary": "Neither handing in the reader without its rows nor overriding the hand-in's tool by environment",
+     "class": "within",
+     "why": "Both refusals keep existing gates standing; neither takes away anything asked for."
+    },
+    {
+     "id": "D-T96b",
+     "summary": "Match the path's shape for any shared piece; leave the three hand-written lists that name hooks and queue",
+     "class": "within",
+     "why": "Covers every moved guard the task line names and later ones; the lists left are stated to be right today, so no wrong outcome is left."
+    },
+    {
+     "id": "Found-and-left-2",
+     "summary": "The hand-in judging a change to its own check by the old build is filed as 495 T16, landing before T98",
+     "class": "within",
+     "why": "A tooling fault outside what this task's line asks, filed with an order that unblocks T98."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1822,6 +1926,50 @@
     "ruled": "ask:BUILDER_TREES_FROM_POOL-drift",
     "waived": []
    }
+  },
+  "T96": {
+   "section_sha256": "276a1aec3483a23f5bd33b28b02d313a48b6f0e45867f9d0f28ffad7c0763ec8",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach-1",
+     "summary": "guard() names the guard of a file under any rust/guard/shared/<piece>/src/guards/, so both the check and a conversion's scope take the moved guards' suites",
+     "class": "within",
+     "why": "This is the fault the task line states, fixed for both the check and the scope; a fix between trials, as FR-008 and the GM's 2026-12-19 words provide for."
+    },
+    {
+     "id": "Approach-2",
+     "summary": "The conflict guard's suite cites the rule each numbered section asserts, in comments alone",
+     "class": "within",
+     "why": "Repairs the conversion whose suite passed with no case stating a rule; no test behavior changes."
+    },
+    {
+     "id": "D-T96a",
+     "summary": "The reader of the ok \"<label>\" case form, with its baseline rows, is split out to T98 because the hand-in judges the tree with the old built tool and refuses it; patch kept",
+     "class": "within",
+     "why": "A re-sequencing inside the same feature, not a drop: the task line's cause (the suite never found) is fixed here, the remaining cause is stated openly as still unread, filed as T98 and ordered before T97. Nothing in the request sets that both land in one task; it asks for fixes between trials. The class rests on T98 landing before the next trial is counted as successful."
+    },
+    {
+     "id": "D-T96a-rejected",
+     "summary": "Neither handing in the reader without its rows nor overriding the hand-in's tool by environment",
+     "class": "within",
+     "why": "Both refusals keep existing gates standing; neither takes away anything asked for."
+    },
+    {
+     "id": "D-T96b",
+     "summary": "Match the path's shape for any shared piece; leave the three hand-written lists that name hooks and queue",
+     "class": "within",
+     "why": "Covers every moved guard the task line names and later ones; the lists left are stated to be right today, so no wrong outcome is left."
+    },
+    {
+     "id": "Found-and-left-2",
+     "summary": "The hand-in judging a change to its own check by the old build is filed as 495 T16, landing before T98",
+     "class": "within",
+     "why": "A tooling fault outside what this task's line asks, filed with an order that unblocks T98."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }
