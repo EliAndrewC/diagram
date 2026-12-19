@@ -27,6 +27,20 @@ fn the_promotion_adds_no_change_of_its_own_and_develop_holds_the_hand_in_s_tick(
     assert!(w.ticked_at(&hand_in, "T01"), "{}", w.tasks_at(&hand_in));
 }
 
+// CASE: QUEUED FOR ONE STAGE AT A TIME (494 T47): `make lane` reads the hand-in as promotion's until the promotion moves `develop` to
+// it, and as validation's from then on.
+#[test]
+fn make_lane_says_the_hand_in_waits_for_promotion_and_once_promoted_for_validation() {
+    let w = World::new("flow-promotion-queued");
+    let waits = || crate::lane::tests::ask(&["status"], &w.root).stdout;
+    handed(&w.hand_in());
+    let said = waits();
+    assert!(said.contains(", 1 waiting (1 for promotion)\n"), "{said}");
+    assert!(w.promote());
+    let said = waits();
+    assert!(said.contains(", 1 waiting (1 for validation)\n"), "{said}");
+}
+
 // CASE: A FILING PUT ONTO `develop` WHILE THE SNAPSHOT RAN, `staging` MOVED ON SINCE (489 T99; check-3178, 2026-12-18): the hand-in
 // archives T01, the filing adds T03 where T01's box stood, `staging` takes both and then T04, which waits there. The promotion's
 // merge of the hand-in and the filing met `staging` over two merge bases and the green was thrown away.

@@ -32,3 +32,9 @@ read as a hold. Weighed and not built: asking the whole ranking (`policy::ranked
 the same information represented in two places"): a builder a stage's phrase names as running - a repair read `r624 running`, the
 open batch's `fix-up` - has no mark after Y; the mark stands for one no phrase names (a repair the phrase reads queued, a parked
 batch's fix-up).
+
+494 T47 (the GM 2026-12-19: "if something has not reached develop yet then it shouldn't be counted as queued for validation, and if
+it's queued for validation then surely it's already reached develop and thus isn't queued for promotion, right?"): the line's two
+stage counts hold a hand-in once - on `staging` alone it is promotion's, once `develop` holds it validation's
+(`rust/gate/crates/lane/src/lane.rs`'s `Queued`). 489 T87 had kept it in both. `make lane` says the same split of its `<m> waiting`:
+`4 waiting (1 for promotion, 3 for validation)`.

@@ -326,7 +326,7 @@ fn status_lists_the_open_and_the_last_landed_batch_s_flaky_suites_with_their_kep
         log: &lines,
         batches: &batches,
     };
-    let said = super::report(&w, &std::collections::BTreeMap::new(), &[]);
+    let said = super::report(&w, &std::collections::BTreeMap::new(), &[], None);
     assert_eq!(
         said,
         "lane: 0 hand-in(s) on the lane, 0 waiting\nlane: batch 461-2 gating 2, 1 change(s)\n  flaky at attempt 1: l7r-guard.sh, x.sh green alone, the set run again (no kept log)\nlane: batch 461-3 carrying, 1 change(s)\nlane: the last landed batch 461-1: 0 landed, 0 ejected, 1 run(s), 2.0 minutes\n  flaky at attempt 1: set-down-hooks.sh green alone (kept: /k/a.log)\nlane: no repair open\n"

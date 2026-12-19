@@ -91,6 +91,7 @@ fn an_empty_clone_reads_both_queues_empty() {
 fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_builder_count() {
     let dir = repo("lane-segment-full");
     let root = dir.path();
+    queued::staged(root);
     // an old done ref on main, landed: counted nowhere
     git(root, &["update-ref", "refs/l7r/done/461-T5", "HEAD"]);
     let a = hand_in(root, "463 T9");
@@ -125,10 +126,10 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
         ".git/l7r-lane/lane.jsonl",
         &format!("{text}{{\"tier\":\"check\",\n{{\"batch\":\"lane-\n"),
     );
-    // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it; 470 T162: validation's
-    // queue `make lane`'s 2 waiting, T10 on develop and T11 still on staging
+    // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it; 494 T47: validation's
+    // queue T10, on develop, alone - T11, still on staging, is promotion's
     let want = format!(
-        "1 promoting since {} (checking), 2 queued · 1 validating since {} (gate + review), 2 queued\n",
+        "1 promoting since {} (checking), 2 queued · 1 validating since {} (gate + review), 1 queued\n",
         local(AT),
         local(BATCH_AT)
     );

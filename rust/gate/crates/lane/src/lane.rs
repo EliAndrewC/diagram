@@ -310,7 +310,12 @@ fn status(cwd: &Path) -> Reply {
         // 486 T12: each runner's supervisor and its last restart or gave-up line, after the tier's
         held + &detection
             + &tree
-            + &report(&r.world(), &r.subjects, &repairs)
+            + &report(
+                &r.world(),
+                &r.subjects,
+                &repairs,
+                r.queued(cwd, &common).promoted,
+            )
             + &ticked
             + &built
             + &check
@@ -323,7 +328,7 @@ fn status(cwd: &Path) -> Reply {
 
 // WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and its refs from `cwd`: the hand-ins on the lane, what
 // `origin/main` holds of them, the batches and every hand-in's subject. One reading for `make lane` and the status segment's
-// validation queue ([`waiting_now`], 470 T162), so the segment's `<m> queued` is `make lane`'s `<m> waiting`.
+// validation queue ([`validation_queue`], 470 T162), so the segment's `<m> queued` is `make lane`'s `<m> for validation`.
 struct Reading {
     tips: Tips,
     // The tools' branch as `make lane` names it, and its full ref.
@@ -405,13 +410,66 @@ impl Reading {
             batches: &self.batches,
         }
     }
+
+    // The hand-ins waiting, told apart by the stage each is queued for ([`Queued`]).
+    fn queued(&self, cwd: &Path, common: &Path) -> Queued {
+        let states = log::states(&self.world());
+        let commits: Vec<String> = self
+            .hand_ins
+            .iter()
+            .zip(states)
+            .filter(|(_, s)| *s == HandInState::Waiting)
+            .map(|(h, _)| h.commit.clone())
+            .collect();
+        let staged = matches!(
+            l7r_lane::tiers::hand_in_base(common),
+            Ok(l7r_base::builder_pool::Base::Staged)
+        );
+        let promoted = staged.then(|| {
+            let held = l7r_gate_task::builder_done::held_by(cwd, "refs/heads/develop", &commits);
+            commits.iter().filter(|c| held.contains(*c)).count()
+        });
+        Queued {
+            waiting: commits.len(),
+            promoted,
+        }
+    }
 }
 
-// `make lane`'s `<m> waiting` under `common`, its refs from `cwd` (470 T162): the status segment's validation queue.
+// A HAND-IN IS QUEUED FOR ONE STAGE AT A TIME (494 T47; the GM 2026-12-19: "if something has not reached develop yet then it
+// shouldn't be counted as queued for validation, and if it's queued for validation then surely it's already reached develop and
+// thus isn't queued for promotion, right?"): of the hand-ins waiting, those `develop` holds are validation's and the rest, on
+// `staging` alone, promotion's. `develop` is asked as `origin/main` is (`held_by`: the commit's author's time and subject in its
+// history), never by a ref, so a promoted hand-in is not lost from the count (470 T162). Where the hand-ins pass no `staging`
+// (the hand-in base is not `staged`) there is one queue, validation's.
+struct Queued {
+    waiting: usize,
+    // Those `develop` holds; none where the hand-ins pass no `staging`.
+    promoted: Option<usize>,
+}
+
+// The status segment's validation queue under `common`, its refs from `cwd` (470 T162): the hand-ins waiting that `develop` holds.
 #[must_use]
-pub(crate) fn waiting_now(cwd: &Path, common: &Path) -> usize {
-    let r = Reading::read(cwd, common);
-    waiting(&log::states(&r.world()))
+pub(crate) fn validation_queue(cwd: &Path, common: &Path) -> usize {
+    let q = Reading::read(cwd, common).queued(cwd, common);
+    q.promoted.unwrap_or(q.waiting)
+}
+
+// `make lane`'s `<m> waiting`, and after it the stage each waits for where there are two: ` (1 for promotion, 3 for validation)`,
+// a stage none waits for left out.
+fn waiting_words(waiting: usize, promoted: Option<usize>) -> String {
+    let stages: Vec<String> = promoted
+        .map(|v| [(waiting - v, "promotion"), (v, "validation")])
+        .into_iter()
+        .flatten()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, stage)| format!("{n} for {stage}"))
+        .collect();
+    if stages.is_empty() {
+        format!("{waiting} waiting")
+    } else {
+        format!("{waiting} waiting ({})", stages.join(", "))
+    }
 }
 
 // The hand-ins of `states` waiting: `make lane`'s `<m> waiting`.
@@ -495,21 +553,23 @@ fn unstarted(log: &[serde_json::Value], b: &log::Batch) -> String {
 // What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its
 // state; each open batch and, under it and under the last landed batch's line, each `flaky` line of that batch (461 T127); the repairs open (`repairs`, the queue's reader's, as
 // [`log::repairs_open`] names them), and under them each batch's fix-up entry with the command that briefs its builder (461
-// T169): a fix-up is briefed by that command alone, and its batch waits whole on it.
+// T169): a fix-up is briefed by that command alone, and its batch waits whole on it. `promoted` is [`Queued`]'s.
 #[must_use]
-pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]) -> String {
+pub fn report(
+    w: &World,
+    subjects: &BTreeMap<String, String>,
+    repairs: &[Repair],
+    promoted: Option<usize>,
+) -> String {
     let states = log::states(w);
-    let waiting = waiting(&states);
+    let waiting = waiting_words(waiting(&states), promoted);
     let live: Vec<_> = w
         .hand_ins
         .iter()
         .zip(states)
         .filter(|(_, s)| !matches!(s, HandInState::Landed | HandInState::Superseded))
         .collect();
-    let mut out = format!(
-        "lane: {} hand-in(s) on the lane, {waiting} waiting\n",
-        live.len()
-    );
+    let mut out = format!("lane: {} hand-in(s) on the lane, {waiting}\n", live.len());
     for (h, s) in &live {
         let _ = writeln!(
             out,

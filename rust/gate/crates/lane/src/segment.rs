@@ -44,9 +44,8 @@
 // EACH THING IS SAID ONCE (489 T87; the GM 2026-12-18: "I don't want to see the same information represented in two places"): what
 // a stage's phrase says is left out of the rest of the line ([`Said`]) - the mark of a repair the stuck phrase reads `r<n> running`
 // and of the fix-up the open batch's state names, the mark standing for a builder no phrase names; and the correctness tier's
-// runner's rebuild under the lane's tree's lock, which both stages read, said by promotion's phrase alone. NOT THE SAME THING: the
-// two stages' queued counts, a hand-in on `staging` in both - one the changes waiting for `develop`, the other those waiting for
-// `main`, as `make lane` counts them (470 T162).
+// runner's rebuild under the lane's tree's lock, which both stages read, said by promotion's phrase alone. And a hand-in is
+// queued for one stage at a time (494 T47): on `staging` alone in promotion's count, once `develop` holds it in validation's.
 //
 // EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
 // `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
@@ -62,13 +61,13 @@
 // (`develop..staging` once develop moved or before any snapshot): a builder's hand-in is one commit, and a `make file-staged` filing,
 // a merge that took main into staging (its side's commits none) and an ejection's revert are one change each, as the snapshot
 // counts them. VALIDATION counts hand-ins alone, as the batch does (`lane_batch/src/run/snapshot.rs`, step 1): `<k>` the batch line's
-// `changes`, `<j>` `make lane`'s `<j> waiting` in every state (470 T162, `crate::lane::waiting_now`: the same reading of the pool's
-// log, the hand-in refs, the lane's log and `origin/main`) - filings, take-main merges, ejection reverts and the batch's review-only
-// integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s
+// `changes`, `<j>` `make lane`'s `<j> for validation` in every state (470 T162, `crate::lane::validation_queue`: the same reading of
+// the pool's log, the hand-in refs, the lane's log, `origin/main` and `develop`) - filings, take-main merges, ejection
+// reverts and the batch's review-only integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s
 // reading too slow for the redraw), and a promotion that moves develop leaves the hand-ins it carried with no ref - at ~03:45Z
 // 2026-12-06 the line read `4 validating since 10:01 (rechecking run #2)` with no count while `make lane` said `12 waiting`, and at
-// 03:54Z `validation queue empty` beside `14 waiting`. A hand-in still on `staging` waits in both stages' counts, as `make lane`
-// reads it waiting.
+// 03:54Z `validation queue empty` beside `14 waiting`. So `develop` is asked for the hand-in's
+// commit, by no ref (494 T47, `crate::lane::Queued`): one still on `staging` alone is promotion's and not in `<j>`.
 //
 // FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
 // sampler's step and pid file (470 T150), the event log's recently written ends (477 T417, [`active`]), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
@@ -121,7 +120,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    let queued = crate::lane::waiting_now(cwd, common);
+    let queued = crate::lane::validation_queue(cwd, common);
     let mut said = Said::default();
     let promotion = promotion(&lines, common, cwd, &mut said);
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
@@ -410,7 +409,7 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 }
 
 // VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
-// review's log (`replies`, its text) and `queued`, `make lane`'s `<m> waiting` (470 T162); `tree` the lane's tree's hold's start
+// review's log (`replies`, its text) and `queued`, `make lane`'s `<m> for validation` (470 T162, 494 T47); `tree` the lane's tree's hold's start
 // where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it. The fix-up its state names is
 // put in `told` (489 T87).
 fn validation(

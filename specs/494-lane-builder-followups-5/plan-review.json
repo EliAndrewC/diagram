@@ -712,6 +712,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T47 (the status line counted one change as queued for two stages)": {
+   "sha256": "2bb7fe27e19ea561071e09b2dcd7c3293972f7c57e4dc6beda1d72e1d1e50b87",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "a2b9d9c546a89b3afe61772cebd07b4dfd21e3bd86bc57fa02eabfc43241917e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1859,6 +1871,58 @@
      "summary": "T46 goes before the rest of 496's no-code tasks (Approach item 5)",
      "class": "within",
      "why": "The task line names 496 T02-T06 as meeting the same refusal; the order drops nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T47 (the status line counted one change as queued for two stages)",
+    "### T47 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T47-D1",
+     "summary": "A waiting hand-in counts for validation only where develop holds it; one on staging alone is promotion's",
+     "class": "within",
+     "why": "The GM's rule of 2026-12-19 directly: not on develop, not queued for validation; on develop, not queued for promotion."
+    },
+    {
+     "id": "T47-D2",
+     "summary": "develop is asked by the commit's author time and subject in its history, not by a ref",
+     "class": "within",
+     "why": "The means of answering the GM's question; it keeps a promoted hand-in whose ref is gone in validation's count, so nothing queued for validation is dropped."
+    },
+    {
+     "id": "T47-D3",
+     "summary": "Promotion's count is left unchanged (staging's changes past develop, filings included)",
+     "class": "within",
+     "why": "It already counts only what has not reached develop, which is what the GM said promotion's queue is; the overlap was on validation's side."
+    },
+    {
+     "id": "T47-D4",
+     "summary": "make lane gives the split after its total as '1 for promotion, 4 for validation', omits an empty stage, and avoids the word queued because it counts hand-ins alone",
+     "class": "within",
+     "why": "Carries the same one-stage rule to the other place the count is shown; the wording keeps two different counts from reading as the same one and leaves no change uncounted."
+    },
+    {
+     "id": "T47-D5",
+     "summary": "Where hand-ins pass no staging, all are validation's and no split is said",
+     "class": "within",
+     "why": "With no promotion stage there is one queue, so no change can be counted for two; the GM's rule is met, not excepted."
+    },
+    {
+     "id": "T47-D6",
+     "summary": "The two module comments and status-builders-active.md that stated or omitted the overlap are corrected to the GM's rule",
+     "class": "within",
+     "why": "Removes the text that called the behavior he rejected intended."
+    },
+    {
+     "id": "T47-D7",
+     "summary": "Red-first tests for staging alone and for promoted; the no-staging case is not run red, its reading being unchanged",
+     "class": "within",
+     "why": "Tests that enforce what was asked; the no-staging case changes no behavior, so there is no red to show."
     }
    ]
   }

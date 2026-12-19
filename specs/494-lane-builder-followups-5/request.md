@@ -72,3 +72,9 @@ His words, whole (T45's line of tasks.md shortens the first):
 > Can we reserve a builder slot for the promotion queue?
 
 (the GM, 2026-12-17 ~01:4xZ. Copied from specs/477-lane-builder-followups/request.md, line 95, for 494 T58's task line)
+
+## 2026-12-19: a change is queued for one stage at a time (494 T47)
+
+> I don't understand.  If something has not reached develop yet then it shouldn't be counted as queued for validation, and if it's queued for validation then surely it's already reached develop and thus isn't queued for promotion, right?
+
+(the GM, 2026-12-19, at 01:21Z. Copied from the session's transcript)
