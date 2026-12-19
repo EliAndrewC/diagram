@@ -1,16 +1,41 @@
-// The paths a row names and their owners (468 T11); the batch's end on them is `tests/snapshot/unowned.rs`'s and
-// `tests/snapshot/review/first_pass.rs`'s.
+// The paths a row names and their owners (468 T11), and the batch's end on them on a bare directory, where no file has a filing
+// (491 T05, plan D1, D4); a review's first pass refused so is `tests/snapshot/review/first_pass.rs`'s.
 
 use super::*;
-use l7r_gate_core::ci::fixtures::{commit, git as run, repo};
+use crate::run::fixup::tests::{lane, of, row};
+use l7r_base::tempdir::TempDir;
+
+const FILED: &str = "0123456789abcdef";
+
+// A bare directory holding `files`.
+fn holding(tag: &str, files: &[&str]) -> TempDir {
+    let dir = TempDir::new(tag);
+    for f in files {
+        let at = dir.path().join(f);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, "x\n").unwrap();
+    }
+    dir
+}
+
+// [`FILED`] the one commit that wrote what stands under `under`.
+fn filed(under: &str) -> impl Fn(&str) -> String + '_ {
+    move |p| {
+        let line = p.starts_with(under).then(|| format!("{FILED}\tc\n"));
+        line.unwrap_or_default()
+    }
+}
 
 #[test]
 fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its_owner() {
-    let dir = repo("lane-unowned-paths");
-    commit(&dir, "specs/470-c/spec.md", "# 470\n");
-    let head = run(&dir, &["rev-parse", "HEAD"]);
+    let dir = holding(
+        "lane-unowned-paths",
+        &["specs/470-c/spec.md", "l7r/diagram/m.py"],
+    );
+    let dir = dir.path();
+    let wrote = filed("specs/470-c/");
     let row = "speckit-todo: | specs/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py:3: here, l7r/diagram/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/470-c/spec.md.";
-    let files = paths(&dir, row);
+    let files = paths(dir, row);
     assert_eq!(
         files,
         [
@@ -20,14 +45,14 @@ fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its
         ]
     );
     assert_eq!(
-        by_owner(&dir, &files, &[]),
-        format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(&head))
+        by_owner(&files, &[], &wrote),
+        format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(FILED))
     );
-    assert!(paths(&dir, "the clone's lock is held (pid 42)").is_empty());
+    assert!(paths(dir, "the clone's lock is held (pid 42)").is_empty());
     // two files of one owner: one group, each named in order
     let two = ["l7r/diagram/m.py".to_owned(), "l7r/diagram/n.py".to_owned()];
     assert_eq!(
-        by_owner(&dir, &two, &[]),
+        by_owner(&two, &[], &wrote),
         "main's own file: l7r/diagram/m.py, l7r/diagram/n.py"
     );
 }
@@ -48,41 +73,37 @@ fn a_batch_waits_only_on_the_snapshot_it_froze_and_reads_frozen_from_its_batch_l
 
 #[test]
 fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_no_other_row_does() {
-    let dir = repo("lane-unowned-closing-paths");
-    commit(&dir, "specs/449-a/tasks.md", "- [X] T01\n");
-    commit(&dir, "specs/450-b/spec.md", "# 450\n");
+    let files = ["specs/449-a/tasks.md", "specs/450-b/spec.md"];
+    let dir = holding("lane-unowned-closing-paths", &files);
+    let dir = dir.path();
     let row = "push-checks: sync-with-main: REFUSED: a feature this push closes owes what closing owes (feature 375) - it said: 449-a owes its implementation check (feature 378): 0028 | 449-a owes its implementation check: 0229 | 375-gone has no report.md | 450-b's x is carried here and `k` is not in 450-b/measurements.json (FR-014)";
-    assert_eq!(paths(&dir, row), ["specs/449-a/", "specs/450-b/"]);
-    let head = run(&dir, &["rev-parse", "HEAD~1"]);
+    assert_eq!(paths(dir, row), ["specs/449-a/", "specs/450-b/"]);
     assert_eq!(
-        by_owner(&dir, &paths(&dir, row)[..1], &[]),
+        by_owner(&paths(dir, row)[..1], &[], &filed("specs/449-a/")),
         format!(
             "the session's filing {} (\"c\"): specs/449-a/",
-            short(&head)
+            short(FILED)
         )
     );
-    assert!(paths(&dir, "spec-lint: 449-a owes its implementation check").is_empty());
+    assert!(paths(dir, "spec-lint: 449-a owes its implementation check").is_empty());
 }
 
 #[test]
 fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_before_them() {
-    let dir = repo("lane-unowned-batch-owner");
-    commit(&dir, "specs/449-a/tasks.md", "- [X] T01\n");
-    let filed = run(&dir, &["rev-parse", "HEAD"]);
     // lane-256's a0bc8d71e1 (477 T36): a change of the batch writing under the closing feature's directory
-    commit(&dir, "specs/449-a/noted.jsonl", "{}\n");
-    let change = run(&dir, &["rev-parse", "HEAD"]);
+    let change = "a0bc8d71e1".to_owned();
+    let wrote = |_: &str| format!("{change}\t477 T36: noted\n{FILED}\tc\n");
     let paths = ["specs/449-a/".to_owned()];
     assert_eq!(
-        by_owner(&dir, &paths, &[change.clone()]),
+        by_owner(&paths, &[change.clone()], &wrote),
         format!(
             "the session's filing {} (\"c\"): specs/449-a/",
-            short(&filed)
+            short(FILED)
         )
     );
     // every commit that wrote it the batch's: the feature's spec, never one of the batch's changes
     assert_eq!(
-        by_owner(&dir, &paths, &[change, filed]),
+        by_owner(&paths, &[change.clone(), FILED.to_owned()], &wrote),
         "feature 449-a's spec: specs/449-a/"
     );
     let lane = [
@@ -91,4 +112,166 @@ fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_be
     ];
     assert_eq!(of_batch(&lane, "lane-1"), ["a", "b", "c"]);
     assert!(of_batch(&lane, "lane-2").is_empty());
+}
+
+const STALE: &str =
+    "research/questions/0359-what-did-a-teapot-cost-in-edo-japan-plain-to-fine.originals.html";
+const PART: &str = "specs/461-x/archive/refuse.md";
+
+// A row on [`PART`], as lane-50's attempt 5 printed it.
+const TAKEN: &str = "push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+
+// The record gate's row of `owed` unit(s), `m` of them answered only at `develop`'s content (`owed`'s `at_develop::said`).
+fn record_row(owed: usize, m: usize) -> String {
+    format!(
+        "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: {owed} unit(s) owed | {AT_DEVELOP}: {STALE} ({m} unit(s)) - the answer stands for content this tree does not hold | (+7 more line(s))"
+    )
+}
+
+// Snapshot batch `id` of c1 and c2 formed over d1, its first pass refused on `text` whose stopping rows `stops` picks, each change
+// writing `files`: its end line, none where said already, or the stop.
+fn ended(
+    l: &Lane,
+    id: &str,
+    text: &str,
+    stops: &dyn Fn(&str) -> bool,
+    files: &[&str],
+) -> Result<Option<String>, String> {
+    let fields =
+        json!({"batch": id, "mode": crate::lines::MODE, "snapshot": "d1", "changes": ["c1", "c2"]});
+    l.append("batch", &fields).unwrap();
+    let units: Vec<String> = attribute::reds(&[], ("", ""), &Place::read(l.common, &[]), text)
+        .into_iter()
+        .map(|r| r.unit)
+        .filter(|u| stops(u))
+        .collect();
+    let each: Vec<(String, attribute::Change)> = ["c1", "c2"]
+        .iter()
+        .zip(files)
+        .map(|(c, f)| {
+            let files = vec![(*f).to_owned()];
+            let tasks = Vec::new();
+            ((*c).to_owned(), attribute::Change { files, tasks })
+        })
+        .collect();
+    let reads = Reads {
+        each: &each,
+        written: &|_| String::new(),
+        subject: &|_| "461 T01: one".to_owned(),
+        past: &|_| Ok(None),
+    };
+    let out = refused(l, (id, l.common), (1, false), &units, (text, "at"), &reads)?;
+    let Attempt::Unowned(line) = out else {
+        unreachable!("the refusal is read as its rows'")
+    };
+    Ok(line)
+}
+
+// A bare directory holding the stale page, and a lane over it.
+fn bare(tag: &str) -> TempDir {
+    holding(tag, &[STALE, "a.txt", "docs/shared.md"])
+}
+
+// [`ended`]'s line for the first batch of a directory of its own refused on `rows`, every one stopping.
+fn end_line(rows: &[&str]) -> String {
+    let dir = bare("lane-unowned-line");
+    let text = row(&rows.join("\n  "));
+    let l = lane(dir.path());
+    let line = ended(&l, "lane-1", &text, &|_| true, &[]).unwrap().unwrap();
+    assert!(line.contains(" ended - nothing landed, nothing ejected"));
+    line
+}
+
+#[test]
+fn a_row_on_a_file_no_change_holds_ends_the_batch_saying_it_once_and_waits_on_its_snapshot() {
+    let dir = bare("lane-unowned-once");
+    let l = lane(dir.path());
+    let all = |_: &str| true;
+    let line = ended(&l, "lane-1", &row(TAKEN), &all, &[])
+        .unwrap()
+        .unwrap();
+    assert!(line.contains(&format!("feature 461-x's spec: {PART}")));
+    assert!(line.contains("make file-staged") && line.contains("make task-add"));
+    let said = &of(dir.path(), EVENT)[0];
+    assert_eq!(
+        (&said["frozen"], &said["files"]),
+        (&json!("d1"), &json!([PART]))
+    );
+    assert!(waits(&log::read(dir.path()), "d1"));
+    quiet_end(&l, "lane-1", 1).unwrap();
+    assert_eq!(of(dir.path(), "landed")[0]["landed"], json!([]));
+    // the same files refusing the next batch say nothing new
+    assert_eq!(ended(&l, "lane-2", &row(TAKEN), &all, &[]), Ok(None));
+    assert!(of(dir.path(), "owed").is_empty() && of(dir.path(), "eject").is_empty());
+}
+
+// The reader where no repository answers: no change's files and no writer read, the row's feature its owner.
+#[test]
+fn a_refusal_read_where_no_commit_is_ends_the_batch_on_its_row_s_feature() {
+    let dir = bare("lane-unowned-read");
+    let l = lane(dir.path());
+    let fields =
+        json!({"batch": "lane-1", "mode": crate::lines::MODE, "snapshot": "d1", "changes": ["c1"]});
+    l.append("batch", &fields).unwrap();
+    let text = row(TAKEN);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(l.common, &[]), &text);
+    let units: Vec<String> = reds.into_iter().map(|r| r.unit).collect();
+    let out = read(&l, ("lane-1", l.common), (1, false), &units, (&text, "at"));
+    assert!(matches!(out, Ok(Attempt::Unowned(Some(_)))));
+    let owners = format!("feature 461-x's spec: {PART}");
+    assert_eq!(of(dir.path(), EVENT)[0]["owners"], owners);
+}
+
+// Lane-280 and lane-283 (477 T127, T138): every unit answered at `develop`'s content is nothing of the session's; a unit owed
+// anywhere, or another row beside it, keeps the session's stop.
+#[test]
+fn a_record_row_answered_only_at_develop_s_content_is_the_session_s_only_beside_what_is_owed_anywhere(
+) {
+    let whole = end_line(&[&record_row(2, 2)]);
+    assert!(whole.contains("nothing is the session's to do"), "{whole}");
+    assert!(whole.contains(STALE) && !whole.contains("make file-staged"));
+    let part = end_line(&[&record_row(3, 1)]);
+    let said = format!("1 of the record gate's 3 owed unit(s) answered only at develop's content ({STALE}), the other 2 owed at any content");
+    assert!(part.contains(&said) && part.contains("make file-staged"));
+    let beside = end_line(&[TAKEN, &record_row(1, 1)]);
+    let said = format!(
+        "1 of the record gate's 1 owed unit(s) answered only at develop's content ({STALE})"
+    );
+    assert!(beside.contains(&said) && beside.contains(PART), "{beside}");
+    assert!(!beside.contains("nothing is the session's to do"));
+}
+
+// Lane-292 (477 T153): the stop on the pathless row names the change a row beside it names; with no such row it waits on `develop`.
+#[test]
+fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on_develop() {
+    let pathless = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
+    let beside = "push-checks: sync-with-main: a process ident's directory is incomplete (above) - it said: check-process-idents: a.txt:25: the setting WHOLE cites no process decision";
+    let dir = bare("lane-unowned-beside");
+    let l = lane(dir.path());
+    let text = row(&format!("{pathless}\n  {beside}"));
+    let stops = |u: &str| u.contains("entry-gate.sh");
+    let stop = ended(&l, "lane-1", &text, &stops, &["a.txt", "b.txt"]).unwrap_err();
+    assert!(stop.contains("a row naming no change of the batch (first-pass entry-gate.sh"));
+    let said = " names the batch's c1 (461 T01), routed to it once the row(s) naming no change clear - the runner stopped";
+    assert!(stop.contains(" - beside it, first-pass push-checks") && stop.contains(said));
+    assert!(of(dir.path(), develop::WAIT).is_empty());
+    // `develop` not past the snapshot: the stop a resume reads
+    assert_eq!(of(dir.path(), past::STALE).len(), 1);
+    let stop = ended(&l, "lane-2", &row(pathless), &stops, &["a.txt"]).unwrap_err();
+    assert!(stop.contains("waits for develop to move past its snapshot"));
+    assert_eq!(of(dir.path(), develop::WAIT)[0]["state"], "pending");
+}
+
+// 468 T284: an md-size red on a file two changes grew ends the batch as a file no change holds does, saying how many hold it.
+#[test]
+fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
+    let text = "md-size: docs/shared.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet - build that roll-over now.\nGATE FAILED: preflight\n";
+    let dir = bare("lane-unowned-md-size");
+    let l = lane(dir.path());
+    let files = ["docs/shared.md"; 2];
+    let line = ended(&l, "lane-1", text, &|_| true, &files)
+        .unwrap()
+        .unwrap();
+    assert!(line.contains("(docs/shared.md md-size)"), "{line}");
+    assert!(line.contains("docs/shared.md is held by 2 of the batch's changes"));
 }

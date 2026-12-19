@@ -120,13 +120,38 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     let Some(wait) = state(b).filter(|x| x["state"] != ANSWERED) else {
         return Ok(false);
     };
-    let frozen = wait["frozen"].as_str().unwrap_or_default();
-    // the tip last re-checked, else the snapshot: each tip of develop asked once
-    let seen = wait["develop"].as_str().unwrap_or(frozen);
     let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?.unwrap_or_default();
-    if tip.is_empty() || tip == seen {
+    let ask = |rows: &[String], set: &[HandIn]| brought(l, &b.id, &tip, rows, set);
+    polled(l, b, wait, &tip, &ask)
+}
+
+// Whether `develop`'s tip `tip` is one the wait `wait` has not asked: none read, the tip last re-checked, or else the snapshot, is not.
+fn unasked(wait: &Value, tip: &str) -> bool {
+    let seen = wait["develop"].as_str().or(wait["frozen"].as_str());
+    !tip.is_empty() && tip != seen.unwrap_or_default()
+}
+
+// [`recheck`] in the lane's tree, brought for batch `id`.
+fn brought(l: &Lane, id: &str, tip: &str, rows: &[String], set: &[HandIn]) -> Rechecked {
+    recheck(l, (id, &bring(l, id)?), tip, rows, set)
+}
+
+// What the re-check answers: whether the rows' checks passed at the tip, and its attempt file.
+type Rechecked = Result<(bool, String), String>;
+
+// The wait `wait` of open batch `b` over `develop`'s tip `tip` (491 T05: read before), its rows asked there by `recheck` where it is
+// [`unasked`]: the batch re-formed, its session woken, or the wait going on. True: the tip was asked.
+fn polled(
+    l: &Lane,
+    b: &Batch,
+    wait: &Value,
+    tip: &str,
+    recheck: &dyn Fn(&[String], &[HandIn]) -> Rechecked,
+) -> Result<bool, String> {
+    if !unasked(wait, tip) {
         return Ok(false);
     }
+    let frozen = wait["frozen"].as_str().unwrap_or_default();
     let rows: Vec<String> = wait["rows"]
         .as_array()
         .into_iter()
@@ -134,7 +159,7 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
         .filter_map(|r| r.as_str().map(str::to_owned))
         .collect();
     let set = set_of(l, b);
-    let (passed, recheck) = recheck(l, &b.id, &tip, &rows, &set)?;
+    let (passed, recheck) = recheck(&rows, &set)?;
     let n = &wait["n"];
     let head = format!(
         "lane: batch {} (develop's snapshot {}): make land's first pass refused at attempt {n} on a row naming no change of the batch and no file of it ({})",
@@ -149,7 +174,7 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
             WAIT,
             &json!({"batch": b.id, "n": n, "frozen": frozen, "develop": tip, "rows": rows, "state": ANSWERED, "attempt": recheck}),
         )?;
-        let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - it was re-formed once already, so it is not re-formed again (477 T151): `make lane-end BATCH={}` ends it and the next step forms its changes on develop's tip", short(&tip), b.id);
+        let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - it was re-formed once already, so it is not re-formed again (477 T151): `make lane-end BATCH={}` ends it and the next step forms its changes on develop's tip", short(tip), b.id);
         l.append("owed", &json!({"batch": b.id, "line": line}))?;
         return Ok(true);
     }
@@ -158,7 +183,7 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
             REFORMED,
             &json!({"batch": b.id, "frozen": frozen, "develop": tip, "rows": rows, "attempt": recheck}),
         )?;
-        let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - the batch ended, nothing landed, nothing ejected, and re-forms on it by itself once (477 T151): its changes wait for the next step's batch", short(&tip));
+        let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - the batch ended, nothing landed, nothing ejected, and re-forms on it by itself once (477 T151): its changes wait for the next step's batch", short(tip));
         fixup::ended(l, &b.id);
         let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
         ended_batch(l, &b.id, &set, &[], Some(line), runs, None)?;
@@ -171,7 +196,7 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     if wait["state"] != PENDING {
         return Ok(true);
     }
-    stopped(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(&tip), hold_and_ask(&b.id)))
+    stopped(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(tip), hold_and_ask(&b.id)))
 }
 
 // The set of batch `b`'s refused attempt (its last `run` line's), as the pool's log's hand-ins.
@@ -186,33 +211,37 @@ fn set_of(l: &Lane, b: &Batch) -> Vec<HandIn> {
         .collect()
 }
 
-// THE RE-CHECK (the module's doc): `make land`'s first pass alone over `set`, in the lane's tree brought onto `origin/main` at
+// THE RE-CHECK (the module's doc): `make land`'s first pass alone over `set`, in the lane's `tree`, brought and taken onto `origin/main` at
 // `tip` - whether none of `rows`' checks refused there, and its attempt file. A tip that does not merge clean, or a first pass that
 // ended with no exit code or with no row read, is refused.
 fn recheck(
     l: &Lane,
-    id: &str,
+    (id, tree): (&str, &Path),
     tip: &str,
     rows: &[String],
     set: &[HandIn],
-) -> Result<(bool, String), String> {
-    let tree = bring(l, id)?;
+) -> Rechecked {
     let (path, file, err) = attempt_named(l, &format!("{id}-develop-{}.log", short(tip)))?;
     let at = path.to_string_lossy().into_owned();
     let todo: Vec<&HandIn> = set.iter().collect();
-    let merged = onto_main(&tree, tip) && !todo.is_empty();
+    let merged = onto_main(tree, tip) && !todo.is_empty();
     let code = merged
-        .then(|| first_pass(&tree, id, &todo, (file, err)))
+        .then(|| first_pass(tree, id, &todo, (file, err)))
         .transpose()?
         .unwrap_or(-1);
     let output = std::fs::read_to_string(&path).unwrap_or_default();
-    let reds = attribute::reds(&[], ("", ""), &Place::read(&tree, &[]), &output);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), &output);
+    Ok((passed(code, &reds, rows), at))
+}
+
+// Whether a first pass that exited `code` with `reds` passed every check `rows` name: read, and none of them among its rows.
+fn passed(code: i32, reds: &[attribute::Red], rows: &[String]) -> bool {
     let checks: Vec<&str> = rows.iter().map(|r| check_of(r)).collect();
     let still = reds
         .iter()
         .any(|r| r.is_row() && checks.contains(&check_of(&r.unit)));
     let read = code == 0 || (code > 0 && reds.iter().any(attribute::Red::is_row));
-    Ok((read && !still, at))
+    read && !still
 }
 
 // `make land`'s first pass alone over `todo` in `tree`, into `out`: its exit code, -1 where it has none.
@@ -230,3 +259,6 @@ fn first_pass(
         .status()
         .map_or(-1, |x| x.code().unwrap_or(-1)))
 }
+
+#[cfg(test)]
+mod tests;

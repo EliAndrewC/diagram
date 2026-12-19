@@ -1,0 +1,104 @@
+// The ticks a fix pending elsewhere holds, read from a candidate's spec files alone (491 T05, plan D1, D4; 477 T196).
+
+use l7r_base::tempdir::TempDir;
+use serde_json::json;
+
+use super::*;
+
+const OPEN: &str = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
+const TICKED: &str = "- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
+
+fn put(tree: &Path, p: &str, text: &str) {
+    let at = tree.join(p);
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, text).unwrap();
+}
+
+// A candidate of features 461, its tasks `tasks`, and 462, 461's fix `ask:x` open and pending on `on`.
+fn candidate(tasks: &str, on: &str) -> TempDir {
+    let dir = TempDir::new("lane-pending");
+    let ruling = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"});
+    let row = json!({"fix_of": "ask:x", "status": "pending", "note": "n", "test": "t", "task": on});
+    let t = dir.path();
+    put(
+        t,
+        "specs/461-x/arbiter.jsonl",
+        &format!("{ruling}\n{row}\n"),
+    );
+    put(t, "specs/461-x/tasks.md", tasks);
+    put(t, "specs/462-y/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n");
+    dir
+}
+
+fn change(tasks: &[&str]) -> HandIn {
+    HandIn {
+        feature: "461".to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        commit: format!("c-{}", tasks.join("-")),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    }
+}
+
+// The indexes of the changes of `todo` held in `tree`.
+fn of(tree: &TempDir, todo: &[&HandIn]) -> Vec<usize> {
+    held(tree.path(), todo)
+        .into_iter()
+        .map(|(i, _)| i)
+        .collect()
+}
+
+// A pending row is said by its fix and the task it names.
+#[test]
+fn a_pending_row_is_said_by_its_fix_and_task() {
+    let e = json!({"fix_of": "ask:r1", "status": "pending", "task": "477 T9"});
+    assert_eq!(
+        said(&e),
+        "ask:r1 is made and pending on 477 T9, which this batch does not tick"
+    );
+}
+
+#[test]
+fn each_change_still_to_tick_is_held_by_a_fix_pending_on_a_task_outside_the_batch() {
+    let dir = candidate(OPEN, "462 T01");
+    let (one, two) = (change(&["T01"]), change(&["T02"]));
+    let waits = held(dir.path(), &[&one, &two]);
+    assert_eq!(waits.iter().map(|(i, _)| *i).collect::<Vec<_>>(), [0, 1]);
+    let row = &waits[0].1;
+    assert!(row.starts_with("461 T01: tick held before the gate"));
+    assert!(row.contains("ask:x is made and pending on 462 T01"));
+}
+
+// The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
+#[test]
+fn a_fix_pending_on_a_task_of_the_batch_holds_nothing() {
+    let dir = candidate(OPEN, "461 T03");
+    let (one, three) = (change(&["T01"]), change(&["T03"]));
+    assert!(of(&dir, &[&one, &three]).is_empty());
+    assert_eq!(of(&dir, &[&one]), [0]);
+}
+
+// 477 T210, T227: a change promoted and ticked on develop ticks nothing at its landing, its box flat or in an archive part.
+#[test]
+fn a_change_already_ticked_is_not_held_its_box_flat_or_in_an_archive_part() {
+    let (one, two) = (change(&["T01"]), change(&["T02"]));
+    let flat = candidate(TICKED, "462 T01");
+    assert_eq!(of(&flat, &[&one, &two]), [1]);
+    let archived = candidate("- [ ] T02 two\n- [ ] T03 three\n", "462 T01");
+    let part = "tasks-done/001-T01-T01.md";
+    let index = json!({"parts": {"tasks-done.md": [part]}}).to_string();
+    let at = archived.path();
+    put(at, "specs/461-x/archive/index.json", &index);
+    let text = "# 461-x tasks-done.md, part 1\n\n- [x] T01 one\n";
+    put(at, &format!("specs/461-x/archive/{part}"), text);
+    assert_eq!(of(&archived, &[&one, &two]), [1]);
+}
+
+// 477 T218: held only by the features a change still ticks.
+#[test]
+fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_is_not_held() {
+    let dir = candidate(TICKED, "462 T01");
+    let both = change(&["T01", "462:T02"]);
+    assert_eq!(of(&dir, &[&both, &change(&["T03"])]), [1]);
+}

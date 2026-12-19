@@ -35,17 +35,19 @@ pub const STALE: &str = "stale-stop";
 // THE END (the module's doc) of snapshot batch `id`, frozen at `d`, refused at attempt `n` on `rows` (attempt file `at`, the lane's
 // `lines`): its end line where `develop`'s tip is past `d`; none otherwise, the [`STALE`] line written for a resume to read.
 //
+// `tip` is `develop`'s where it is past `d`, as [`past`] read it (491 T05).
+//
 // # Errors
 //
-// `develop` unreadable, or the line that could not be written.
-pub(in crate::run) fn ended(
+// The line that could not be written.
+pub(super) fn ended(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
-    rows: &[String],
-    at: &str,
+    (rows, at): (&[String], &str),
     lines: &[Value],
+    tip: Option<String>,
 ) -> Result<Option<String>, String> {
-    let Some(tip) = past(l, d)? else {
+    let Some(tip) = tip else {
         l.append(
             STALE,
             &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "attempt": at}),
@@ -79,12 +81,19 @@ fn end(
 }
 
 // `develop`'s tip where it has moved past `d` (`d` an ancestor of it, never it); none otherwise.
-fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
-    let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?.unwrap_or_default();
-    let past = !tip.is_empty()
-        && tip != d
-        && git(l.common, &["merge-base", "--is-ancestor", d, &tip]).0 == Some(0);
-    Ok(past.then_some(tip))
+//
+// # Errors
+//
+// `develop` unreadable.
+pub(super) fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
+    let holds = |t: &str| git(l.common, &["merge-base", "--is-ancestor", d, t]).0 == Some(0);
+    let tip = branches::tip(&l.coordinator_tree(), DEVELOP)?;
+    Ok(moved(tip, d, &holds))
+}
+
+// [`past`] over the `tip` read, `holds` whether a tip holds `d` (491 T05).
+fn moved(tip: Option<String>, d: &str, holds: &dyn Fn(&str) -> bool) -> Option<String> {
+    tip.filter(|t| !t.is_empty() && t != d && holds(t))
 }
 
 // THE RESUME (the module's doc; the lane's tree's lock the caller's): open batch `b` whose last attempt ended in a [`STALE`] stop,
@@ -94,20 +103,25 @@ fn past(l: &Lane, d: &str) -> Result<Option<String>, String> {
 //
 // `develop` unreadable, or a line that could not be written.
 pub(in crate::run) fn at_resume(l: &Lane, b: &Batch) -> Result<bool, String> {
-    // the batch's last attempt, read by its `run` line or the stop after it: a stop that a later attempt followed is spent
-    let Some(stop) = b
-        .lines
-        .iter()
-        .rfind(|x| x["event"] == "run" || x["event"] == STALE)
-        .filter(|x| x["event"] == STALE)
-    else {
+    let Some(stop) = stop_of(b) else {
         return Ok(false);
     };
-    let d = stop["frozen"].as_str().unwrap_or_default();
     // develop unmoved since the stop: the resume runs as before, and no second STALE line is written
-    let Some(tip) = past(l, d)? else {
-        return Ok(false);
-    };
+    let tip = past(l, stop["frozen"].as_str().unwrap_or_default())?;
+    tip.map_or(Ok(false), |tip| resumed(l, b, stop, &tip))
+}
+
+// The [`STALE`] stop open batch `b`'s last attempt ended in, read by its `run` line or the stop after it: one a later attempt
+// followed is spent.
+fn stop_of(b: &Batch) -> Option<&Value> {
+    let of = |x: &&Value| x["event"] == "run" || x["event"] == STALE;
+    let last = b.lines.iter().rfind(of);
+    last.filter(|x| x["event"] == STALE)
+}
+
+// Open batch `b`, stopped by `stop`, ended on `develop`'s tip `tip` past its snapshot (491 T05: read before).
+fn resumed(l: &Lane, b: &Batch, stop: &Value, tip: &str) -> Result<bool, String> {
+    let d = stop["frozen"].as_str().unwrap_or_default();
     let rows: Vec<String> = stop["rows"]
         .as_array()
         .into_iter()
@@ -120,9 +134,12 @@ pub(in crate::run) fn at_resume(l: &Lane, b: &Batch) -> Result<bool, String> {
         .unwrap_or_default();
     let attempt = stop["attempt"].as_str().unwrap_or_default();
     let lines = crate::log::read(l.common);
-    let line = end(l, (&b.id, d, n), (&rows, attempt), &lines, &tip)?;
+    let line = end(l, (&b.id, d, n), (&rows, attempt), &lines, tip)?;
     fixup::ended(l, &b.id);
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
     ended_batch(l, &b.id, &[], &[], Some(line), runs, None)?;
     Ok(true)
 }
+
+#[cfg(test)]
+mod tests;
