@@ -913,6 +913,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T53": {
+   "section_sha256": "d3f2b2056e410838b1f166da77029de41eb4b3312adafd13dcc91ff66841bff3",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T53-D1",
+     "summary": "branches::advance runs git update-ref with core.filesRefLockTimeout at REF_LOCK_WAIT_MS (10 s, a labeled guess), so every caller that moves staging or develop waits a bounded time for a held ref lock; the compare-and-swap on the old value stays",
+     "class": "within",
+     "why": "The task line asks for the ref's move to be retried for a bounded time. Git's own bounded retry is that, placed in the one function that moves the ref; develop shares the function, so reaching it is the same fix and not new behavior. A tip moved meanwhile is still a lost swap."
+    },
+    {
+     "id": "T53-D2",
+     "summary": "Where the move still fails, the hand-in leaves the stop a lost swap already leaves (staged::left): scratch refs at the commit, base file, work uncommitted, HEAD on its base; the same command resumes; reply STOPPED, code 1, with git's words",
+     "class": "within",
+     "why": "The task line asks that HEAD and the scratch ref be left as a rerun takes them. This does that and the reply names the lock file."
+    },
+    {
+     "id": "T53-D3",
+     "summary": "The same fault is fixed in integrate.rs (work put back uncommitted on its HEAD) and already_built.rs (tree put back at its HEAD)",
+     "class": "within",
+     "why": "The same wrong outcome, HEAD left on the new commit after a failed move of staging, in two sibling hand-in paths of make builder-done. Fixing known bugs as they are found is the standing rule; it adds no other behavior."
+    },
+    {
+     "id": "T53-D3-fixup",
+     "summary": "fixup.rs is left unchanged: it moves its own batch's ref and already puts its work back",
+     "class": "within",
+     "why": "The task is about the move of staging and a tree left unusable for a rerun; the plan states that neither holds for this path, so no defect is left."
+    },
+    {
+     "id": "checklist-9",
+     "summary": "Shown to work by four red-first land cases with a held staging.lock and a lane flow case whose lock outlasts the commit by half a second",
+     "class": "within",
+     "why": "The task line asks for red-first with a held lock; these tests enforce the requested behavior."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1294,6 +1332,18 @@
   },
   "### T91 Approach (checklist part A)": {
    "sha256": "35d8a6f85b8466068057e510436e218371f1db49634593fc0c1b5ae855db5e35",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T53 (why: a hand-in that met a held `staging.lock` failed, and its rerun was refused)": {
+   "sha256": "21e134e0887493534208c7cdf2620a8c8c1521545c9380e40d9490b4e68da240",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "3c9a0297706ce1e1f66a593fffa51fae0fc66e6f475fc535641a7df6e2c15cca",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -4005,6 +4055,46 @@
      "summary": "The detached.rs test is fixed here to compare the kept words whatever the order of the two streams.",
      "class": "within",
      "why": "A found red test fixed as found; it narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T53 (why: a hand-in that met a held `staging.lock` failed, and its rerun was refused)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-D1",
+     "summary": "branches::advance runs git update-ref with core.filesRefLockTimeout at REF_LOCK_WAIT_MS (10 s, a labeled guess), so every caller that moves staging or develop waits a bounded time for a held ref lock; the compare-and-swap on the old value stays",
+     "class": "within",
+     "why": "The task line asks for the ref's move to be retried for a bounded time. Git's own bounded retry is that, placed in the one function that moves the ref; develop shares the function, so reaching it is the same fix and not new behavior. A tip moved meanwhile is still a lost swap."
+    },
+    {
+     "id": "T53-D2",
+     "summary": "Where the move still fails, the hand-in leaves the stop a lost swap already leaves (staged::left): scratch refs at the commit, base file, work uncommitted, HEAD on its base; the same command resumes; reply STOPPED, code 1, with git's words",
+     "class": "within",
+     "why": "The task line asks that HEAD and the scratch ref be left as a rerun takes them. This does that and the reply names the lock file."
+    },
+    {
+     "id": "T53-D3",
+     "summary": "The same fault is fixed in integrate.rs (work put back uncommitted on its HEAD) and already_built.rs (tree put back at its HEAD)",
+     "class": "within",
+     "why": "The same wrong outcome, HEAD left on the new commit after a failed move of staging, in two sibling hand-in paths of make builder-done. Fixing known bugs as they are found is the standing rule; it adds no other behavior."
+    },
+    {
+     "id": "T53-D3-fixup",
+     "summary": "fixup.rs is left unchanged: it moves its own batch's ref and already puts its work back",
+     "class": "within",
+     "why": "The task is about the move of staging and a tree left unusable for a rerun; the plan states that neither holds for this path, so no defect is left."
+    },
+    {
+     "id": "checklist-9",
+     "summary": "Shown to work by four red-first land cases with a held staging.lock and a lane flow case whose lock outlasts the commit by half a second",
+     "class": "within",
+     "why": "The task line asks for red-first with a held lock; these tests enforce the requested behavior."
     }
    ]
   }

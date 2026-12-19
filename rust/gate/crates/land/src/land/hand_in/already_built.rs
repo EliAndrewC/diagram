@@ -221,8 +221,16 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
         }
         let sha = must(tree, &["rev-parse", "HEAD"])?;
         staged::between();
-        if branches::advance(tree, STAGING, &sha, &tip)? == Swap::Moved {
-            return Ok(Onto::Moved(sha, moved));
+        match branches::advance(tree, STAGING, &sha, &tip) {
+            Ok(Swap::Moved) => return Ok(Onto::Moved(sha, moved)),
+            Ok(Swap::Lost(_)) => {}
+            // a lock held past the wait (494 T53)
+            Err(why) => {
+                back(tree, &head)?;
+                return Err(format!(
+                    "{why}\nnothing committed, the tree back at its HEAD and still held; run it again"
+                ));
+            }
         }
     }
     back(tree, &head)?;

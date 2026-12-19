@@ -607,3 +607,32 @@ fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     let err = followed_base_of(&args, &root, Some("clone")).unwrap_err();
     assert!(err.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
 }
+
+// 494 T53 (496 T06, 2026-12-18): `staging`'s lock held past the wait by another git process leaves the work as a stop the next run
+// resumes - HEAD on its base, the scratch ref standing. Red before: HEAD stood on the new commit, and the rerun was refused as no
+// longer on its base.
+#[test]
+fn a_swap_git_refuses_on_a_held_lock_leaves_the_work_for_the_next_run_to_land() {
+    let (_dir, root, t01, _t02) = two("staged-lock");
+    let was = tip(&root);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let lock = root.join(".git/refs/heads/staging.lock");
+    let held = lock.clone();
+    let seam = Seam::set(move || std::fs::write(&held, "").unwrap());
+    let said = handed(&t01, "staged", &clear);
+    drop(seam);
+    assert_eq!(
+        (git(&t01, &["rev-parse", "HEAD"]), tip(&root)),
+        (was.clone(), was.clone())
+    );
+    nothing_done(&root, &said, 1, "hand-in: STOPPED - nothing committed: ");
+    has(&said.stderr, "staging.lock");
+    has(&said.stderr, "run it again: ");
+    assert!(holds(&root, SCRATCH));
+    // the lock gone, the same command lands it
+    std::fs::remove_file(lock).unwrap();
+    landed(&handed(&t01, "staged", &clear));
+    assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+    assert!(!holds(&root, SCRATCH));
+}

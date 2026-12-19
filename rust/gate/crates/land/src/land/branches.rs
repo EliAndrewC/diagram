@@ -2,7 +2,8 @@
 // repository, which the clone, every pool tree and both tiers' trees share. Neither is ever checked out - every tree stands
 // detached at a commit. Each moves only FORWARD (its new value has its old value as an ancestor) and only by `git update-ref <ref>
 // <new> <old>`, git's compare-and-swap, so two writers never lose one another's move: the one that loses is told the tip that
-// stands and does its step again ([`advance`], [`Swap::Lost`]). No lock is held.
+// stands and does its step again ([`advance`], [`Swap::Lost`]). No lock is held past git's own for the move, which another's move
+// waits out ([`REF_LOCK_WAIT_MS`]).
 //
 // `make tiers-init` (`l7r-gate land --tiers-init`, [`init`]) makes both at `origin/main` after a fetch, and is a no-op where they
 // stand. The local refs are the truth: nothing here reads origin's copies of them.
@@ -25,6 +26,19 @@ pub const DEVELOP: &str = "refs/heads/develop";
 pub const MAIN: &str = "origin/main";
 // The old value that makes `git update-ref` a creation: it fails where the ref exists.
 const NONE: &str = "0000000000000000000000000000000000000000";
+
+// How long a swap waits for another git process to let go of the ref's lock (`<ref>.lock`), in milliseconds, before it is refused:
+// git's own retry (`core.filesRefLockTimeout`, 0.1 s where unset). A GUESS knob, `docs/process/audits/ref-lock-wait.md`. WHY (494
+// T53): 496 T06's hand-in (2026-12-18) failed on a `staging.lock` another git process held for a moment.
+// PROCESS: GUESS
+pub const REF_LOCK_WAIT_MS: u32 = 10_000;
+// The wait [`advance`] runs under: a test that holds the lock for good waits it out, so a short one there.
+// PROCESS: NONE
+#[cfg(not(test))]
+const WAITED_MS: u32 = REF_LOCK_WAIT_MS;
+// PROCESS: NONE
+#[cfg(test)]
+const WAITED_MS: u32 = 300;
 
 // What a swap came to.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,12 +69,24 @@ pub fn tip(root: &Path, name: &str) -> Result<Option<String>, String> {
 // A move that is not forward (`old` no ancestor of `new`) - refused, nothing written; a swap git refused while the ref still
 // stands at `old`; git that could not be run.
 pub fn advance(root: &Path, name: &str, new: &str, old: &str) -> Result<Swap, String> {
+    advance_within(root, name, new, old, WAITED_MS)
+}
+
+// [`advance`], a held lock waited out for at most `wait_ms`.
+fn advance_within(
+    root: &Path,
+    name: &str,
+    new: &str,
+    old: &str,
+    wait_ms: u32,
+) -> Result<Swap, String> {
     if git(root, &["merge-base", "--is-ancestor", old, new])?.0 != 0 {
         return Err(format!(
             "{name} moves only forward: {new} does not hold {old} - nothing moved"
         ));
     }
-    let (rc, out) = git(root, &["update-ref", name, new, old])?;
+    let wait = format!("core.filesRefLockTimeout={wait_ms}");
+    let (rc, out) = git(root, &["-c", &wait, "update-ref", name, new, old])?;
     if rc == 0 {
         super::backup::after_swap(root, name); // stood past its bound: a detached backup push (461 T145)
         return Ok(Swap::Moved);

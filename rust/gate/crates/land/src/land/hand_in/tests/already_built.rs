@@ -616,3 +616,24 @@ fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
 }
 
 mod moot;
+
+// 494 T53: `staging`'s lock held past the wait puts the tree back at its HEAD, so the next run withdraws the task. Red before: HEAD
+// stood on the withdrawal's commit.
+#[test]
+fn a_swap_git_refuses_on_a_held_lock_puts_the_tree_back_at_its_head() {
+    let (_dir, root, tree) = world("built-lock");
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    let lock = root.join(".git/refs/heads/staging.lock");
+    let at = lock.clone();
+    BETWEEN.with(|b| *b.borrow_mut() = Some(Box::new(move || std::fs::write(&at, "").unwrap())));
+    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    BETWEEN.with(|b| *b.borrow_mut() = None);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert_eq!((said.code, tip(&root)), (1, was));
+    has(&said.stderr, "staging.lock");
+    assert!(held(&root));
+    std::fs::remove_file(lock).unwrap();
+    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!held(&root));
+}

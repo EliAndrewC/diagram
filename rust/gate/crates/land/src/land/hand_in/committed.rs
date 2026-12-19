@@ -104,10 +104,12 @@ pub(super) fn committed(
     let onto = staged::onto(hand.f, hand.knob);
     if onto {
         let began = SystemTime::now();
-        let lost = staged::moved(hand, &sha)?;
-        stepped(hand.f, "swap", began, i32::from(lost.is_some()));
-        if let Some(tip) = lost {
-            return staged::carried(hand, &sha, tip, first);
+        let swap = staged::moved(hand, &sha);
+        stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
+        match swap {
+            Ok(None) => {}
+            Ok(Some(tip)) => return staged::carried(hand, &sha, tip, first),
+            Err(why) => return staged::refused(hand, &sha, &why),
         }
     }
     let began = SystemTime::now();

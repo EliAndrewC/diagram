@@ -164,16 +164,22 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
         let sha = sha?;
         between();
         let began = SystemTime::now();
-        let swap = branches::advance(tree, STAGING, &sha, &on.0)?;
-        stepped(f, "swap", began, i32::from(swap != Swap::Moved));
+        let swap = branches::advance(tree, STAGING, &sha, &on.0);
+        stepped(f, "swap", began, i32::from(swap != Ok(Swap::Moved)));
         let lost = match swap {
-            Swap::Moved => {
+            // a lock held past the wait (494 T53): the work back uncommitted on the HEAD it stood on, which the next run commits
+            Err(why) => {
+                must(tree, &["update-ref", &scratch(f), &sha])?;
+                must(tree, &["reset", "-q", &on.0])?;
+                return Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", short(&on.0), scratch(f)), 1));
+            }
+            Ok(Swap::Moved) => {
                 let began = SystemTime::now();
                 let reply = kept(f, &r, &sha, on.1);
                 stepped(f, "keep", began, reply.as_ref().map_or(1, |k| k.code));
                 break reply;
             }
-            Swap::Lost(stands) => stands,
+            Ok(Swap::Lost(stands)) => stands,
         };
         must(tree, &["update-ref", &scratch(f), &sha])?;
         if on.1 == HAND_IN_TRIES {

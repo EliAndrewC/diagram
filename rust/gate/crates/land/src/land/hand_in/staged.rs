@@ -10,6 +10,8 @@
 // - a LOST swap (another hand-in, or main taken, moved `staging` first) is carried ([`carried`]): the commit applied onto the tip
 //   that stands by the same no-commit carry, committed there and the swap tried again - its Decisions list not asked again - at most [`HAND_IN_TRIES`] times; a carry that
 //   stops in conflict is the conflict above, the builder's; past the bound the work is left as a stop the next run resumes;
+// - a swap git REFUSED, `staging` still at T (its lock held past `branches::REF_LOCK_WAIT_MS`), leaves the same stop ([`refused`],
+//   494 T53): before it HEAD stayed on the new commit, and the next run was refused as no longer on its base;
 // - A BUILD HALF STAYS OFF `staging` ([`onto`]): its base is its own tree's HEAD, the base it started at, its commit kept at its
 //   done ref only and applied onto its closing half's tree (D14), whose hand-in is the one commit that reaches `staging` - so
 //   `staging` never holds a task whose plan section is still owed;
@@ -81,6 +83,25 @@ pub(super) fn moved(hand: &Hand, sha: &str) -> Result<Option<String>, String> {
     }
 }
 
+// The commit `hand.sha`, not moved onto `staging`, left as a stop the next run resumes: kept at the scratch refs, the work
+// uncommitted on the base it stands on, HEAD there.
+fn left(hand: &Hand) -> Result<(), String> {
+    for task in hand.f.tasks() {
+        let name = scratch_ref(hand.f.feature(), task);
+        must(&hand.tree, &["update-ref", &name, &hand.sha])?;
+    }
+    io(std::fs::write(hand.file("base"), &hand.base))?;
+    must(&hand.tree, &["reset", "-q", &hand.base]).map(drop)
+}
+
+// A swap git refused with `staging` still at the base (a lock held past the wait, `branches::REF_LOCK_WAIT_MS`), `why` its words:
+// the commit `sha` left for the next run ([`left`]; 494 T53).
+pub(super) fn refused(hand: &mut Hand, sha: &str, why: &str) -> Result<Reply, String> {
+    sha.clone_into(&mut hand.sha);
+    left(hand)?;
+    Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand)), 1))
+}
+
 // A lost swap carried: the commit `sha` (parent the old base) applied onto `tip` uncommitted and on to the commit and the swap
 // again, its first pass answered; past [`HAND_IN_TRIES`] carries, the work left uncommitted on the old base, kept at the scratch
 // refs - the state a stop leaves - for the next run, which reads the base again (461 T146) and applies it onto the tip as it is then.
@@ -92,12 +113,7 @@ pub(super) fn carried(
 ) -> Result<Reply, String> {
     sha.clone_into(&mut hand.sha);
     if hand.tries == HAND_IN_TRIES {
-        for task in hand.f.tasks() {
-            let name = scratch_ref(hand.f.feature(), task);
-            must(&hand.tree, &["update-ref", &name, sha])?;
-        }
-        io(std::fs::write(hand.file("base"), &hand.base))?;
-        must(&hand.tree, &["reset", "-q", &hand.base])?;
+        left(hand)?;
         return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", HAND_IN_TRIES + 1, short(&tip), hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand)), 1));
     }
     hand.tries += 1;

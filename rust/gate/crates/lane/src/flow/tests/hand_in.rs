@@ -488,3 +488,34 @@ fn a_hand_in_ticks_the_task_its_clear_plan_section_names_as_built_here() {
     assert!(w.promote());
     assert!(w.ticked_at(&w.tip(DEVELOP), "T02"));
 }
+
+// 494 T53 (496 T06, 2026-12-18): another git process holds `staging`'s lock as the hand-in moves it. The move waits for the lock, and
+// the one hand-in lands. The lock is let go half a second after the hand-in's own commit stands, past git's default wait of 0.1 s.
+#[test]
+fn a_hand_in_waits_out_a_lock_another_process_holds_on_staging() {
+    let w = World::new("flow-hand-in-lock");
+    let was = w.tip(STAGING);
+    let lock = w.common.join("refs/heads/staging.lock");
+    std::fs::write(&lock, "").unwrap();
+    let (said, unmoved) = std::thread::scope(|s| {
+        let holder = s.spawn(|| {
+            let began = std::time::Instant::now();
+            let pause = std::time::Duration::from_millis(20);
+            while !w.ticked_at(&git(&w.tree, &["rev-parse", "HEAD"]), "T01")
+                && began.elapsed().as_secs() < 60
+            {
+                std::thread::sleep(pause);
+            }
+            std::thread::sleep(pause * 25);
+            let at = w.tip(STAGING);
+            std::fs::remove_file(&lock).unwrap();
+            at
+        });
+        (w.hand_in(), holder.join().unwrap())
+    });
+    handed(&said);
+    assert_eq!(unmoved, was);
+    let tip = w.tip(STAGING);
+    assert_eq!(w.tip(&format!("{tip}^")), was);
+    assert!(w.ticked_at(&tip, "T01"));
+}

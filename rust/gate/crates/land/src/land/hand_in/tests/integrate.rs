@@ -791,3 +791,26 @@ fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
     assert_eq!(parents(&root, &now), [c]);
     assert!(repairs::open(&root.join(".git")).is_empty());
 }
+
+// 494 T53: `staging`'s lock held past the wait puts the repair's work back uncommitted on the HEAD it stood on, so the next run
+// commits it. Red before: HEAD stood on the new commit, refused as one made by hand.
+#[test]
+fn a_swap_git_refuses_on_a_held_lock_leaves_the_repair_for_the_next_run() {
+    let (_dir, root, tree, staging, main) = main_world("integrate-lock", true);
+    resolved(&tree);
+    let lock = root.join(".git/refs/heads/staging.lock");
+    let at = lock.clone();
+    let seam = Seam::set(move || std::fs::write(&at, "").unwrap());
+    let said = handed(&tree, "r1", "main");
+    drop(seam);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    has(&said.stderr, "hand-in: STOPPED - nothing committed: ");
+    has(&said.stderr, "staging.lock");
+    assert!(holds(&root, SCRATCH) && held(&root));
+    std::fs::remove_file(lock).unwrap();
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(parents(&root, &tip(&root)), [staging, main]);
+    answered(&root, "r1");
+}

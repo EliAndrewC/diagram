@@ -6,7 +6,9 @@ use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::unfinished::tests::repo;
-use super::{advance, init, init_cli, tip, Swap, DEVELOP, MAIN, STAGING};
+use super::{
+    advance, advance_within, init, init_cli, tip, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS, STAGING,
+};
 
 // A clone whose `origin` is a bare repository holding its `main`.
 fn with_origin(tag: &str) -> (TempDir, PathBuf) {
@@ -117,4 +119,28 @@ fn a_ref_git_will_not_make_is_refused_with_its_words() {
     let said = why.starts_with("git update-ref refs/heads/staging failed: ");
     assert!(said, "{why}");
     assert_eq!(tip(&root, STAGING), Ok(None));
+}
+
+// 494 T53: another git process holds the ref's lock for a moment (496 T06's hand-in, 2026-12-18) - past git's own 0.1 s, within ours.
+#[test]
+fn a_lock_let_go_within_the_wait_is_waited_out_and_one_held_past_it_is_refused() {
+    let (_dir, root) = with_origin("tiers-swap-lock");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    init(&root).unwrap();
+    let one = commit(&root, "rust/one.rs", "fn one() {}\n");
+    let lock = root.join(".git/refs/heads/staging.lock");
+    std::fs::write(&lock, "").unwrap();
+    // held for good: refused in git's words, the ref where it stood
+    let why = advance(&root, STAGING, &one, &base).unwrap_err();
+    assert!(why.contains("staging.lock"), "{why}");
+    assert_eq!(tip(&root, STAGING), Ok(Some(base.clone())));
+    let held = lock.clone();
+    let holder = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        std::fs::remove_file(held).unwrap();
+    });
+    let moved = advance_within(&root, STAGING, &one, &base, REF_LOCK_WAIT_MS);
+    holder.join().unwrap();
+    assert_eq!(moved, Ok(Swap::Moved));
+    assert_eq!(tip(&root, STAGING), Ok(Some(one)));
 }
