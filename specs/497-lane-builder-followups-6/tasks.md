@@ -33,6 +33,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T19 [kind: local/tooling] scripts/hooks/lib/tool-source.sh: the switch home's rule (tools_home_crates, 477 T72, T74) names fewer crates than rust/gate/src/lib.rs's dispatch runs - builder-next and task-add run the lane_dispatch crate, tick and land the lane's, every command is handed cohort's and claims' close check, push-checks runs the checks - so the coordinator's tree, at a staging whose lane crate differs, runs develop's task-add; weigh tools_command_paths (489 T64) there against the coordinator's own rebuilds (66 to 90 s each, 477 T353)
       research: rendering
+- [ ] T20 [bugfix] [kind: mechanism/tooling] a hand-in whose work changes how refs.json is written commits the lists as the older tool of the coordinator writes them: hand_in/generated.rs written, called by hand_in/committed.rs on every run, runs in process on the tool of the coordinator, where 495 T16 (own_check.rs) sends the checks alone to the own build of the tree. 495 T45 had 797 lines naming a specs/ file put back into 19 files on 2026-12-19 and no check refused it. Where the change of the hand-in edits a crate the writer builds on, the lists are written by the own build of the tree, as its checks are; otherwise as today. Tests: a hand-in that edits the writer, its lists written by its own code; one that does not, no second build
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
