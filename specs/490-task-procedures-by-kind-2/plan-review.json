@@ -234,6 +234,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T80 (a close-out files what the drift review finds wrong in the code, and fixes only the ident's text)": {
+   "sha256": "55232f735f09d93718eb2445f43d2842f75c4e4d32d451821fc4abfb1067e89f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "450b03f0f805a601bf817dd9ba4e4bfea5530b289cfff3735db701658dd9bd5e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1336,6 +1348,64 @@
      "summary": "Red-first tests of the record and of the flow through the real filing door; a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Verification of the repair itself; nothing is left undone and no new scope is added."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T80 (a close-out files what the drift review finds wrong in the code, and fixes only the ident's text)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T80-1 code drift filed",
+     "summary": "A DRIFTED claim naming fix: code becomes an ordinary task, not held by the close-out, and no builder is briefed for it in the close-out",
+     "class": "within",
+     "why": "FR-006 keeps a conversion to one decision's directory and its citing comments, so guard code was never the conversion's to change; the GM, 2026-12-18, on improvements a trial shows: 'go ahead and make the improvements'. The fault is moved to a task, not left."
+    },
+    {
+     "id": "T80-2 first in the queue",
+     "summary": "A fault the judge marks 'a wrong write passes' is filed DETECTION=1, ranked after an owed repair only; BLOCKING=1 weighed and not taken; the words sit in the dispatch",
+     "class": "within",
+     "why": "The request asks no order for a fault found in a close-out. The GM's 'give them the highest priority' is for the trial builders, one or two at a time; one queued task ranked early does not take that from them, and the most serious faults wait least."
+    },
+    {
+     "id": "T80-3 text routing",
+     "summary": "fix: claim, MISLABELED and CANNOT-TELL findings go to one text fix round",
+     "class": "within",
+     "why": "Each is about what the ident's text says, or whether it can be shown: a wrong statement, a wrong label, an unverifiable claim. All are inside FR-006's reach, none is dropped, and what is left after the second pass goes to the round arbiter as before."
+    },
+    {
+     "id": "T80-4 fix round's checks",
+     "summary": "The fix round edits the directory and citation comment lines alone and runs the document checks in place of its brief's tests",
+     "class": "within",
+     "why": "The round changes no code, so the tests have nothing of its to check. FR-004's 'the lane's mechanical checks stand for every kind' (its index line is cut, judged on the text shown) is about the lane, which the blocks do not change."
+    },
+    {
+     "id": "T80-5 named in history.md",
+     "summary": "Each filed task is named in the ident's history.md, why.md being barred from task ids; the round runs for this even with code faults alone",
+     "class": "within",
+     "why": "It keeps the open fault visible beside the decision; a choice of file, taking nothing from the request."
+    },
+    {
+     "id": "T80-6 settled as known",
+     "summary": "The second pass marks a claim that disagrees only by a filed fault known (<feature> T<n>) and the script drops it; a mark naming a task this run did not file settles nothing",
+     "class": "within",
+     "why": "The one decision shaped like an exception: the close-out ends with the fault unfixed. The fault has its own task and is named in history.md, only a task filed in this run can settle a claim, and only where the disagreement is that fault. FR-004 and SC-001 ask that the claims triage be recorded, which this does, and FR-006 bars the code fix here."
+    },
+    {
+     "id": "T80-7 no third pass",
+     "summary": "A code fault new in the second pass is filed and named with no third pass; text findings left go to the round arbiter",
+     "class": "within",
+     "why": "The two-pass limit and the arbiter past it already stand; the new fault is filed like the first pass's, so nothing is lost."
+    },
+    {
+     "id": "T80-8 savings not measured here",
+     "summary": "Minutes and tokens saved are left to the next conversion's close-out that finds a code fault",
+     "class": "within",
+     "why": "The GM's own order is to make the improvement and then run the next trial and report its numbers; SC-006 measures the conversions and sets no target."
     }
    ]
   }

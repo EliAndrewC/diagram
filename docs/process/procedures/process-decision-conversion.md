@@ -152,9 +152,8 @@ ask:t24-procedure-close).
 
 ## Close-out
 
-Run after the hand-in by ONE run of the saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133; the GM
-2026-12-16: "scripting the close-out sequence since making things mechanical is almost always a win"), a wave of idents one
-run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
+Run after the hand-in by ONE run of the saved `close-out` workflow (`.claude/workflows/close-out.js`, 485 T133), a wave of idents
+one run each: each judgment an agent of its type, each branch a condition on its verdict, each `make` a `close-out-runner` step,
 the steps in this order; the task is ticked, pushed and passed by the
 landing's first pass only once its record below is written (plan D5, D6; 485 T04).
 
@@ -168,20 +167,19 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   in one `make arbiter-ask` (`old_text_to_arbiter`), whose ruling binds. Closes on the last run's verdict passing, or an
   arbiter ruling of accept.
   - Pitfall: in the pilot's runs after the first, 27 of 31 findings fell on text an earlier run had read whole (483 T31), so a
-    run past the rule's last finds little new ground; process-format took 2.6 of the trial's minutes (5%).
+    run past the rule's last finds little new ground.
   - Pitfall: a run does not find fewer as the rounds go - the citation trials' three runs found 31, 29 and 17 (485 T65), 15, 7
     and 9 (T67) and 22, 9 and 16 (T66), a third run finding a new gap in text earlier runs passed in three of the four
     conversions (485 T121) - so the third run's findings are classed, never read as the directory converging.
 - No decision quiz (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): it was the trials'
-  check (plan D7), measured at 8.7% of five close-outs' weighted cost (2.5M of 29.2M) before its fix rounds, so the close-out
-  runs none and `make procedure-close` asks none; `make decision-quiz IDENT=<IDENT>` stays for a hand run.
+  check (plan D7), so the close-out runs none and `make procedure-close` asks none; `make decision-quiz IDENT=<IDENT>` stays
+  for a hand run.
   - Pitfall: what the quiz caught, a reason restated from memory (the pilot's Q9), is now the working checklist's sourced
     reasons and process-format's to catch.
 - The process claims triage: `make claims-triage KIND=process`, its reply recorded by `make claims-triaged KIND=process
   BUNDLE=<dir> REPLY=<file>`, each claim it names TOUCHES going on to `process-drift`. Kept beside process-format because that
   judges the directory against its sources, never whether each `PROCESS:` citation in the code still matches the rewritten
   text (spec US2 scenario 3).
-  - Pitfall: a citation whose ident's rule was rewritten stays unjudged where only the directory is reviewed.
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as
     `TRIAGE=` (485 T20); a triage's `triage.json` names the claims owed nothing `checked`, which `make procedure-close` takes.
 - The ident's new citations judged: `make claims-bundle KIND=process IDENT=<IDENT>` bundles every claim citing the ident
@@ -189,6 +187,9 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`; it prints that none is owed where none is (485 T28).
   - Pitfall: the triage shows only claims whose decision text moved, so a citation the run added is never in it (485 T24's
     18 new citations, its triage `NONE`).
+  - A DRIFTED claim whose fix is code is filed as an ordinary task (`DETECTION=1`, first in the queue, where it lets a wrong
+    write through), named in the ident's `history.md` and settled for this close; every other finding goes to one fix round on
+    the text, which changes no code and runs no tests, those left after the second run to the arbiter (490 T80).
 - The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
   decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
   wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites

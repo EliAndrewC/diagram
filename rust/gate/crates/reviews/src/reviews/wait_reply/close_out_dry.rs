@@ -785,3 +785,126 @@ fn the_third_run_is_sorted_by_the_diff_since_the_second() {
     let ok = sort.contains("/c/l7r-process-format/3/X.md") && !sort.contains("BASE");
     assert!(ok, "{sort}");
 }
+
+// RED FIRST (490 T80): a drift claim whose fix is code is filed as an ordinary task, never built inside the close-out - 490 T73's two
+// guard faults cost 86 of trial 3's 140 active minutes and 6.2 of its 11.5 M tokens; the fix round is the ident's text alone
+const UNSURE: &str = "rust/guard/shared/src/tree/unsure.rs::(file)#X";
+const STRAY: &str = "rust/guard/src/guards/stray.rs::(file)#X";
+const CARD: &str = "rust/guard/src/guards/confine.rs::(file)#X";
+const NAMING: &str = "builder process-drift naming round";
+const FIX_ROUND: &str = "builder process-drift fix round";
+
+// A process-drift reply of `lines`, each a key, its verdict and its note.
+fn drifted(lines: &[(&str, &str)]) -> Value {
+    let said: Vec<String> = lines
+        .iter()
+        .map(|(key, ruled)| format!("VERDICT {key} {ruled}"))
+        .collect();
+    json!({"verdict": "process-drift: DRIFTED", "count": lines.len(), "text": said.join("\n")})
+}
+
+// A run whose drift passes reply `drift`, its code faults filed as T901, T902 and T903, `over` the runner's other steps.
+fn drift_run(drift: &Value, over: &Value) -> (String, Vec<Value>) {
+    let bundle = json!({"line": "BUNDLE", "path": CLAIMS});
+    let filed = json!([{"line": "T999", "prompt": BRIEF}]);
+    let mut runner = json!({
+        "drift1 bundle": [bundle], "drift2 bundle": [bundle],
+        "drift1 code 1 file": [{"line": "T901"}], "drift1 code 2 file": [{"line": "T902"}],
+        "drift2 code 1 file": [{"line": "T903"}],
+        "process-drift fix round file": filed, "process-drift naming round file": filed,
+        "X-drift ask": [{"line": "ask:x", "path": "/b/MANIFEST.md"}],
+    });
+    runner
+        .as_object_mut()
+        .unwrap()
+        .extend(over.as_object().unwrap().clone());
+    let accept = json!([{"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"}]);
+    let scene = json!({"format": [0], "drift": drift, "runner": runner, "arbiter": accept});
+    scene_run(&json!({}), "", &scene)
+}
+
+#[test]
+fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
+    let code = "DRIFTED - `sep` over-reads \"$x\"; fix: code; effect: a safe write is refused";
+    let wrong = "DRIFTED - a directory is dropped; fix: code; effect: a wrong write passes: rm -r";
+    let text = "DRIFTED - the card omits the shell; fix: claim; effect: none";
+    let again = "DRIFTED - known (485 T901): `sep` over-reads; fix: code; effect: the same";
+    let first = drifted(&[(UNSURE, code), (STRAY, wrong), (CARD, text)]);
+    let second = drifted(&[(UNSURE, again), (CARD, "IN-STEP - ok")]);
+    let (result, calls) = drift_run(&json!([first, second]), &json!({}));
+    ends(&result, "; fallback none");
+    let settled = "code faults filed, settled for the close: T901 T902;";
+    assert!(result.contains(settled), "{result}");
+
+    // an ordinary task each, on the run list: no CLOSE_OUT= hold, no brief here, nothing a shell would run in its title
+    let plain = prompt_of(&calls, "runner drift1 code 1 file");
+    let filing = "make task-add F=485 KIND=local/tooling TITLE=\"X: ";
+    let ok = plain.contains(filing)
+        && plain.contains(&format!("{UNSURE} - sep over-reads x; fix: code"))
+        && !plain.contains("CLOSE_OUT=")
+        && !plain.contains("builder-brief");
+    assert!(ok, "{plain}");
+    // a fault that lets a wrong write through goes first in the queue
+    let urgent = prompt_of(&calls, "runner drift1 code 2 file");
+    let detection = "KIND=local/tooling DETECTION=1 TITLE=";
+    assert!(urgent.contains(detection), "{urgent}");
+
+    // one fix round, the text's: it names the two tasks, changes no code and runs no tests
+    assert_eq!(of_type(&calls, "builder"), 1);
+    let sent = prompt_of(&calls, FIX_ROUND);
+    let ok = [CARD, "T901 (", "T902 (", "CHANGE NO CODE", "no tests"]
+        .iter()
+        .all(|w| sent.contains(w));
+    assert!(ok && sent.contains("docs/process/X/history.md"), "{sent}");
+    // the second pass is told what was filed; the known fault goes to no arbiter
+    let judge = prompt_of(&calls, "process-drift drift2");
+    let told = format!("{UNSURE} (485 T901)");
+    assert!(judge.contains(&told), "{judge}");
+    assert_eq!(of_type(&calls, "round-arbiter"), 0);
+}
+
+#[test]
+fn a_code_fault_alone_owes_a_round_that_names_its_task() {
+    let code = "DRIFTED - x; fix: code; effect: none";
+    let known = "DRIFTED - known (485 T901): x; fix: code; effect: none";
+    let first = drifted(&[(UNSURE, code)]);
+    let (result, calls) = drift_run(&json!([first, drifted(&[(UNSURE, known)])]), &json!({}));
+    ends(&result, "; fallback none");
+    assert!(prompt_of(&calls, FIX_ROUND).contains("T901 ("));
+
+    // a fault the second pass finds is filed and named too, with no third pass; what is left of the text is the arbiter's
+    let text = "CANNOT-TELL - needs y";
+    let second = drifted(&[(UNSURE, known), (STRAY, code), (CARD, text)]);
+    let (result, calls) = drift_run(&json!([first, second]), &json!({}));
+    ends(&result, "; fallback none");
+    assert!(result.contains("close: T901 T903;"), "{result}");
+    let naming = prompt_of(&calls, NAMING);
+    let ok = naming.contains("T903 (") && !naming.contains("T901 (");
+    assert!(ok, "{naming}");
+    let ask = prompt_of(&calls, "runner X-drift ask");
+    let ok = ask.contains(CARD) && !ask.contains(STRAY) && !ask.contains(UNSURE);
+    assert!(ok, "{ask}");
+    assert_eq!(of_type(&calls, "process-drift"), 2);
+
+    // a known mark naming a task this run did not file settles nothing
+    let other = "DRIFTED - known (485 T5): x; fix: code; effect: none";
+    let (_, calls) = drift_run(&json!([drifted(&[(UNSURE, other)])]), &json!({}));
+    assert!(!prompt_of(&calls, "runner drift1 code 1 file").is_empty());
+}
+
+#[test]
+fn a_code_fault_s_filing_refused_stops_at_that_step() {
+    let code = "DRIFTED - x; fix: code; effect: none";
+    let found = json!([drifted(&[(UNSURE, code)])]);
+    for no in [
+        json!({"ok": false, "line": "task-add: refused"}),
+        json!({"line": "filed"}),
+    ] {
+        let (result, calls) = drift_run(&found, &json!({"drift1 code 1 file": [no]}));
+        let ok = result.contains("STOPPED at step 4")
+            && result.contains("rerun: 'drift1 code 1 file'")
+            && result.contains(no["line"].as_str().unwrap());
+        assert!(ok, "{result}");
+        assert_eq!(of_type(&calls, "builder"), 0);
+    }
+}

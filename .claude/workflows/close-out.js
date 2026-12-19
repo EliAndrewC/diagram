@@ -117,10 +117,10 @@ const unnamed = (step, r) => {
   stoppedStep = step
   return { stop: `${step} returned no bundle path (${r.path || 'empty'}), so no judge was dispatched` }
 }
-const judged = async (type, step, bundle, name, todo, phase) => {
+const judged = async (type, step, bundle, name, todo, phase, more = '') => {
   const file = fileAt(bundle.path, name)
   if (!file) return unnamed(`${step} bundle`, bundle)
-  const body = `Read the bundle ${file} and ${todo}, as your contract says.`
+  const body = `Read the bundle ${file} and ${todo}, as your contract says.${more}`
   let reply = await judge[type](step, body, phase)
   if (reply && !JUDGED[type].test(reply.text)) {
     log(`close-out: ${type} ${step} judged nothing (${reply.verdict}) - asked once more (490 T65)`)
@@ -381,7 +381,54 @@ for (; runNo <= 3; runNo++) {
 if (A.format) format = A.format
 if (!format) return stopped(1, `no format run passed (run ${runNo})`)
 
-// 3-4. the process claims triage, then the ident's citations judged; one drift fix round, then both once more, then the arbiter.
+// A DRIFTED CLAIM WHOSE FIX IS CODE IS A TASK OF ITS OWN (490 T80): 490 T73 fixed two guard faults inside trial 3's close-out, 86 of its
+// 140 active minutes (about 79 of them on checks) and 6.2 of its 11.5 M tokens, and its new code drifted again (T78). So each
+// `fix: code` claim is filed as an ordinary task, with no close-out's hold, and settled for this close; the fix round gets the
+// rest and the filed tasks to name in the ident's history.md (why.md holds no task id, process-format.md's why_no_ids),
+// changing no code. A fault whose effect opens `a wrong write passes` is filed DETECTION=1, ranked first after an owed repair.
+// The second pass marks what was filed `known (<feature> T<n>)`, which settles it; a code fault new there is filed and named
+// with no third pass, and the text claims left go to the arbiter.
+const WRONG_WRITE = /\beffect: a wrong write passes\b/i
+const filedCode = []
+const driftMore = () => {
+  const opens = ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.'
+  if (!filedCode.length) return opens
+  const list = filedCode.map(c => `${c.key} (${F} ${c.id})`).join(', ')
+  return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (${F} T<n>):\`; any other fault of it is judged as new.`
+}
+const driftOwed = text => {
+  const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({ key: m[1], verdict: m[2], note: m[3] }))
+  const left = found.filter(c => !filedCode.some(k => c.note.startsWith(`known (${F} ${k.id})`)))
+  const isCode = c => c.verdict === 'DRIFTED' && c.note.includes('fix: code') && !c.note.includes('fix: claim')
+  return { code: left.filter(isCode), text: left.filter(c => !isCode(c)) }
+}
+// each code claim filed, one step a claim, so a resume past a refused filing files none twice
+const fileCode = async (pass, code) => {
+  for (const [i, c] of code.entries()) {
+    const step = `drift${pass} code ${i + 1} file`
+    const first = WRONG_WRITE.test(c.note) ? ' DETECTION=1' : ''
+    const title = `${ID}: the code disagrees with the decision's text, which stands (process-drift in ${T}'s close-out): ${quotable(c.key)} - ${quotable(c.note)}`
+    const r = await run(step, `Run: cd ${TREE} && make task-add F=${F} KIND=local/tooling${first} TITLE="${title}"\nReturn the id it printed in line.`, 'Claims')
+    const id = !failed(r) && (r.line.match(/\bT\d+\b/) || [])[0]
+    if (!id) {
+      stoppedStep = step
+      return { stop: `${step} filed no task: ${said(r)}` }
+    }
+    filedCode.push({ key: c.key, id })
+  }
+  return {}
+}
+const driftRound = (step, dfile, text, named) => {
+  const todo = []
+  if (text.length) todo.push(`the claims whose fix is the text: ${text.map(c => `${c.key} (${c.verdict})`).join(', ')} - a CANNOT-TELL settled from the code, the ident's text made to say what the code does`)
+  if (named.length) todo.push(`the faults of the code already filed as tasks of their own, each named, never fixed, in an entry of docs/process/${ID}/history.md (the text stands, the code is to follow, the task its Reopens): ${named.map(c => `${c.id} (${c.key})`).join(', ')}`)
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: make process-refs IDENT=${ID}, then scripts/gates/l7r-gate.sh check process-idents, house-style-delta and md-size; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${F} KIND=local/tooling TITLE="<it>", with DETECTION=1 where it lets a wrong write through, then named in history.md the same way`
+  const title = [...text.map(c => c.key), ...named.map(c => `${c.id} named in history.md`)].join(', ')
+  return builderRound(step, dfile, `${todo.join('; and ')}. ${rule}`, title)
+}
+
+// 3-4. the process claims triage, then the ident's citations judged; the code's faults filed and one fix round on the text, then both
+// once more, then the arbiter.
 phase('Claims')
 let triage = ''
 let drift = 'none owed'
@@ -406,7 +453,7 @@ for (let pass = 1; pass <= 2; pass++) {
   const cb = await run(`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Claims')
   if (failed(cb)) return stopped(4, said(cb), triage)
   if (cb.line === 'NONE' || /\bno claim citing \S+ owes process-drift\b/.test(`${cb.line || ''} ${cb.text || ''}`)) break
-  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims')
+  const dv = await judged('process-drift', `drift${pass}`, cb, 'MANIFEST.md', 'judge every claim in it', 'Claims', driftMore())
   if (dv.stop) return stopped(4, dv.stop, triage)
   const d = dv.reply
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
@@ -414,13 +461,19 @@ for (let pass = 1; pass <= 2; pass++) {
   if (failed(r)) return stopped(4, said(r), dfile)
   drift = d.verdict
   // read from its VERDICT lines, MISLABELED among them: the count a judge gave left that one out (490 T65)
-  if (!/^\s*VERDICT .* (DRIFTED|MISLABELED|CANNOT-TELL) - /m.test(d.text)) break
-  if (pass === 1) {
-    const br = await builderRound('process-drift fix round', dfile, 'every DRIFTED, MISLABELED and CANNOT-TELL claim - a CANNOT-TELL settled from the code, the ident\'s text made to say what the code does or the disagreement filed and pointed to')
+  const { code, text } = driftOwed(d.text)
+  if (!code.length && !text.length) break
+  const before = filedCode.length
+  const fc = await fileCode(pass, code)
+  if (fc.stop) return stopped(4, fc.stop, dfile)
+  const named = filedCode.slice(before)
+  if (pass === 1 || named.length) {
+    const br = await driftRound(`process-drift ${pass === 1 ? 'fix' : 'naming'} round`, dfile, pass === 1 ? text : [], named)
     if (br.stop) return stopped(4, br.stop, dfile)
-    continue
   }
-  const ar = await arbiter(`${ID}-drift`, `the second run's DRIFTED, MISLABELED and CANNOT-TELL claims, after one drift fix round: ${d.verdict} (${dfile})`, 'Claims')
+  if (pass === 1) continue
+  if (!text.length) break
+  const ar = await arbiter(`${ID}-drift`, `the second run's claims whose fix is the text, after one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
   if (ar.stop) return stopped(4, ar.stop, dfile)
   if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file)
   ruled = ruled || ar.trigger
@@ -440,4 +493,4 @@ if (A.procedure === 'process-decision-conversion') {
 }
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
 const fileLine = filed ? filed.line : 'no reply'
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${filedCode.map(c => c.id).join(' ') || 'none'}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`
