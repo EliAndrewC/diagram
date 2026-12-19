@@ -11,3 +11,5 @@
       research: rendering
 - [ ] T05 [kind: structural/tooling] (waits: T02 lands) the callers use the lookup, third group: rust/guard and its shared crates, scripts/, the Makefile, .claude/ (FR-006), as T03
       research: rendering
+- [ ] T06 [kind: mechanism/tooling] (waits: T02 lands) the standalone task's file (FR-001 to FR-004): S and a number, the header between two --- lines, the parser every tool shares, an unknown field ignored, a malformed file reported and never dropped from a list, and the command that files one, warning of a likely misspelled field; two trees filing at once never get one id
+      research: rendering
