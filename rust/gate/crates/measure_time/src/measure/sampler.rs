@@ -121,6 +121,8 @@ pub struct Env {
     pub host_timeout_ms: u64,
     // The builders' ceiling where a test names it; none: the tiers' setting, read each sample.
     pub ceiling: Option<usize>,
+    // Where the weekly usage is read, for the usage log's line when it moves (494 T86).
+    pub usage: super::usage_log::Homes,
 }
 
 impl Env {
@@ -157,6 +159,7 @@ impl Env {
                 .parse()
                 .unwrap_or(others::TIMEOUT_MS),
             ceiling: None,
+            usage: super::usage_log::Homes::of(&var),
         }
     }
 
@@ -612,6 +615,8 @@ pub fn work(
             l7r_base::mem_limit::write(&env.slots, limit);
         }
         append(&env.samples(), &row.to_string());
+        // the weekly percentage, where it moved since the usage log's last line (494 T86)
+        super::usage_log::moved(&env.common, &env.usage, at);
         if let Some(said) = said {
             append(&dir.join(LOG), &said);
         }

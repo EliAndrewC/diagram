@@ -1,0 +1,245 @@
+// The usage log on fixture files: the hook's state, a login and transcripts (494 T86).
+
+use std::path::Path;
+
+use l7r_base::tempdir::TempDir;
+use serde_json::{json, Map, Value};
+
+use super::{finished, moved, Homes, FILE, TAIL};
+
+// 2026-12-19T14:00:00Z, and the week's reset after it.
+pub const NOW: u64 = 1_797_688_800;
+const RESETS: u64 = 1_798_081_200;
+const ELI: &str = "10d9fc9e-c80f-4835-a8a4-d792e885fba0";
+const JULIE: &str = "aa8548da-3403-475f-9537-f21f6e690b08";
+
+fn put(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+// The homes of a home directory `dir`, both accounts' tokens known to the hook.
+pub fn homes(dir: &Path) -> Homes {
+    let hash = |t: &str| l7r_base::sha256::hex(t.as_bytes());
+    let who = |id: &str, name: &str, email: &str| json!({"uuid": id, "name": name, "email": email});
+    let known = json!({
+        hash("eli-refresh"): who(ELI, "Eli C", "eli.c@example.org"),
+        hash("julie-access"): who(JULIE, "Julie B", "julie.b@example.org"),
+    });
+    put(
+        &dir.join(".claude/usage-cap/tokens.json"),
+        &known.to_string(),
+    );
+    let home = dir.to_string_lossy().into_owned();
+    Homes::of(&|n| {
+        if n == "HOME" {
+            home.clone()
+        } else {
+            String::new()
+        }
+    })
+}
+
+pub fn login(dir: &Path, access: &str, refresh: &str) {
+    let text = json!({"claudeAiOauth": {"accessToken": access, "refreshToken": refresh}});
+    put(&dir.join(".claude/.credentials.json"), &text.to_string());
+}
+
+// Eli's reading: `percent` of the week that resets at `resets`.
+pub fn reading(dir: &Path, percent: u64, resets: u64) {
+    let text = json!({"seven_day": percent, "seven_day_resets_at": resets, "at": 1_797_688_790.58, "account": {"uuid": ELI, "email": "eli.c@example.org"}});
+    put(
+        &dir.join(format!(".claude/usage-cap/account-{ELI}.json")),
+        &text.to_string(),
+    );
+}
+
+pub fn logged(common: &Path) -> Vec<Value> {
+    std::fs::read_to_string(common.join(FILE))
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect()
+}
+
+fn said(role: &str, text: &str) -> String {
+    json!({"type": role, "message": {"content": text}}).to_string()
+}
+
+fn turn(id: &str, (input, write, read, out): (u64, u64, u64, u64)) -> String {
+    json!({"type": "assistant", "message": {"id": id, "model": "m", "content": [{"type": "text", "text": "x"}], "usage": {
+        "input_tokens": input, "cache_creation_input_tokens": write, "cache_read_input_tokens": read, "output_tokens": out}}})
+    .to_string()
+}
+
+fn brief(feature: &str, tasks: &str) -> String {
+    let marker = format!("BUILDER-BRIEF {feature} {tasks} KIND=fix JOBS=1 TREE=/t/b2");
+    said("user", &format!("Read this.\n{marker}\nBlocks: none"))
+}
+
+fn tasks(t: &[&str]) -> Vec<String> {
+    t.iter().map(|t| (*t).to_owned()).collect()
+}
+
+#[test]
+fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents_counted() {
+    let dir = TempDir::new("usage-log-task");
+    let (homes, common) = (homes(&dir), dir.join("git"));
+    login(&dir, "a-new-access-token", "eli-refresh");
+    reading(&dir, 58, RESETS);
+    let at = |p: &str| dir.join(".claude/projects").join(p);
+    // a headless builder: its preamble, its brief, a message streamed as two records, a tool result naming "usage", a line cut short
+    let own = [
+        json!({"type": "agent-setting"}).to_string(),
+        brief("494", "T86"),
+        turn("m1", (1, 10, 100, 5)),
+        turn("m1", (1, 10, 100, 7)),
+        json!({"type": "user", "usage": "named"}).to_string(),
+        "{\"usage\"".to_owned(),
+    ];
+    put(&at("-diagram--worktrees-b2/s1.jsonl"), &own.join("\n"));
+    // its plan review, and a workflow's agent further down
+    put(
+        &at("-diagram--worktrees-b2/s1/subagents/agent-r.jsonl"),
+        &turn("m2", (2, 0, 0, 1)),
+    );
+    put(
+        &at("-diagram--worktrees-b2/s1/subagents/workflows/w/agent-w.jsonl"),
+        &turn("m3", (3, 0, 0, 1)),
+    );
+    // a builder the coordinating session dispatched: its own agent counted, the session and its other agents not
+    let under = |n: &str| at(&format!("-diagram/co/subagents/agent-{n}"));
+    put(&at("-diagram/co.jsonl"), &turn("co", (9000, 0, 0, 0)));
+    let handoff = [brief("494-lane", "T85,T86"), turn("m4", (4, 0, 0, 1))];
+    put(&under("b.jsonl"), &handoff.join("\n"));
+    put(&under("c.jsonl"), &turn("m5", (5, 0, 0, 1)));
+    let parent = json!({"parentAgentId": "b"}).to_string();
+    put(&under("c.meta.json"), &parent);
+    put(&under("d.jsonl"), &turn("other", (9000, 0, 0, 0)));
+    // another task's, another feature's, and another project's
+    for (path, f, t) in [
+        ("-diagram/x1.jsonl", "494", "T8"),
+        ("-diagram/x2.jsonl", "495", "T86"),
+        ("-medical/x3.jsonl", "494", "T86"),
+    ] {
+        let text = [brief(f, t), turn(path, (9000, 0, 0, 0))];
+        put(&at(path), &text.join("\n"));
+    }
+    finished(&common, ("494", &tasks(&["T86"])), &homes, NOW);
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    assert!(!text.contains('@') && !text.contains("d792e885fba0"));
+    assert_eq!(
+        logged(&common),
+        [json!({
+            "utc": "2026-12-19T14:00:00Z", "feature": "494", "tasks": ["T86"], "percent": 58,
+            "resets": "2026-12-24T03:00:00Z", "read": "2026-12-19T13:59:50Z",
+            "account": {"name": "Eli C", "id": "10d9fc9e"}, "turns": 5,
+            "tokens": {"fresh": 25, "cache_read": 100, "output": 11, "total": 136}
+        })]
+    );
+}
+
+#[test]
+fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_the_same() {
+    let dir = TempDir::new("usage-log-unknown");
+    let (homes, common) = (homes(&dir), dir.join("git"));
+    let line = |homes: &Homes| {
+        finished(&common, ("main", &tasks(&["r5"])), homes, NOW);
+        logged(&common).pop().unwrap()
+    };
+    let all = json!({
+        "utc": "2026-12-19T14:00:00Z", "feature": "main", "tasks": ["r5"], "percent": "unknown", "resets": "unknown",
+        "read": "unknown", "account": "unknown", "turns": "unknown", "tokens": "unknown"
+    });
+    // no home, no login, and a token the hook has not met: the account before it is never guessed
+    assert_eq!(line(&Homes::default()), all);
+    assert_eq!(line(&homes), all);
+    login(&dir, "unmet", "unmet-too");
+    reading(&dir, 58, RESETS);
+    assert_eq!(line(&homes), all);
+    // the account known, its week reset since the reading
+    login(&dir, "x", "eli-refresh");
+    reading(&dir, 58, NOW - 1);
+    let old = line(&homes);
+    assert_eq!(old["account"], json!({"name": "Eli C", "id": "10d9fc9e"}));
+    for key in ["percent", "resets", "read"] {
+        assert_eq!(old[key], "unknown", "{key}");
+    }
+    // the other account logged in, with no reading of its own: Eli's is not taken for it
+    reading(&dir, 58, RESETS);
+    login(&dir, "julie-access", "y");
+    let other = line(&homes);
+    assert_eq!(other["account"]["name"], "Julie B");
+    assert_eq!(other["percent"], "unknown");
+    // a log that cannot be written fails nothing
+    put(&dir.join("file"), "");
+    finished(&dir.join("file"), ("494", &[]), &homes, NOW);
+}
+
+#[test]
+fn a_name_the_hook_took_from_the_email_is_not_written() {
+    let who = |name: &str| {
+        let row = json!({"name": name, "email": "eli.c@example.org"});
+        super::name(row.as_object().unwrap()).to_owned()
+    };
+    assert_eq!(who("Eli C"), "Eli C");
+    for name in ["eli.c", "eli.c@example.org", ""] {
+        assert_eq!(who(name), "unknown", "{name}");
+    }
+    assert_eq!(super::name(&Map::new()), "unknown");
+}
+
+#[test]
+fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
+    let dir = TempDir::new("usage-log-moved");
+    let (homes, common) = (homes(&dir), dir.join("git"));
+    let percents = || -> Vec<Value> {
+        let rows = logged(&common);
+        rows.iter().map(|r| r["percent"].clone()).collect()
+    };
+    // unknown: no line
+    moved(&common, &homes, NOW);
+    assert_eq!(percents(), Vec::<Value>::new());
+    login(&dir, "x", "eli-refresh");
+    reading(&dir, 58, RESETS);
+    moved(&common, &homes, NOW);
+    moved(&common, &homes, NOW + 10);
+    assert_eq!(percents(), [json!(58)]);
+    assert!(logged(&common)[0].get("tasks").is_none());
+    // a task's line that says it first leaves nothing to say
+    reading(&dir, 59, RESETS);
+    finished(&common, ("494", &tasks(&["T86"])), &homes, NOW);
+    moved(&common, &homes, NOW);
+    assert_eq!(percents(), [json!(58), json!(59)]);
+    // a line that knew nothing is no movement
+    finished(&common, ("494", &tasks(&["T9"])), &Homes::default(), NOW);
+    moved(&common, &homes, NOW);
+    assert_eq!(percents().len(), 3);
+    // the other account at the same figure
+    let hers = json!({"seven_day": 59, "at": NOW}).to_string();
+    let file = dir.join(format!(".claude/usage-cap/account-{JULIE}.json"));
+    put(&file, &hers);
+    login(&dir, "julie-access", "y");
+    moved(&common, &homes, NOW);
+    assert_eq!(logged(&common)[3]["account"]["id"], "aa8548da");
+    assert_eq!(logged(&common)[3]["resets"], "unknown");
+    // only the log's tail is read: past it, the figure is said again
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap();
+    let pad = " ".repeat(usize::try_from(TAIL).unwrap());
+    put(&common.join(FILE), &format!("{text}{pad}\n"));
+    moved(&common, &homes, NOW);
+    assert_eq!(percents().len(), 5);
+}
+
+#[test]
+fn the_hook_s_own_variables_name_its_files() {
+    let homes = Homes::of(&|n| match n {
+        "USAGE_CAP_DIR" => "/cap".to_owned(),
+        "USAGE_CAP_CREDENTIALS" => "/cred.json".to_owned(),
+        _ => String::new(),
+    });
+    assert_eq!(homes.cap.as_deref(), Some(Path::new("/cap")));
+    assert_eq!(homes.credentials.as_deref(), Some(Path::new("/cred.json")));
+    assert_eq!(homes.projects, None);
+}

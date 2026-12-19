@@ -58,6 +58,11 @@ the review ledger (`docs/records/review-ledger/`, each review's cost cells); the
 (`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 
+**The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed: a line for each finished task, written by
+`make builder-done` - the weekly usage percentage, when its week resets, when it was read, the account (its name and 8 characters
+of its id), and the task's whole turns and tokens, its subagents counted - and a line without a task from the sampler each time the
+percentage moves. What could not be read is `unknown` (`rust/gate/crates/measure_time/src/measure/usage_log.rs`).
+
 
 ## 6. The reports
 

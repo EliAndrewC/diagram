@@ -30,7 +30,6 @@
 - `plan/27-t77-to-t80.md`
 - `plan/28-t81.md`
 - `plan/29-t82-to-t85.md`
-- `plan/30-t86.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T87 (<why: the finding or measurement that files it>)

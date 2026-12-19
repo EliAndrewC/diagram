@@ -589,6 +589,66 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T86": {
+   "section_sha256": "8d3c050bccdb1dff307eea7b88c17c042554af5d5ccb57a00d776b51e5679495",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each hand-in that ends 0 writes one line, fix-ups, already-built tasks and lane repairs included; a refusal and ONTO_STAGING=1 write none",
+     "class": "within",
+     "why": "The GM asked for a line when each task logs its final numbers; every hand-in that ends spent tokens, so repairs and fix-ups belong to 'what generated our token spend'. A refused hand-in has not finished. ONTO_STAGING=1 is read here, from the block's own pairing of it with a refusal, as a call that ends no task; the bundle does not define it, so that premise is taken from the plan and not checked."
+    },
+    {
+     "id": "D1-bundle",
+     "summary": "A bundle of tasks is one line naming all its tasks, not a line each",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for task-level figures 'if that is something that we can mechanically do'. One builder's turns over a bundle carry no mark of which task each served, so a split would be invented; the line names every task, so the spend is kept and not lost. His own condition covers it."
+    },
+    {
+     "id": "D2",
+     "summary": "A task's tokens are its whole up to the line, over the transcripts carrying its BUILDER-BRIEF marker and every agent under them; a later line supersedes an earlier",
+     "class": "within",
+     "why": "This is the task's own spend with its subagents counted, folded as make spent folds it; the cumulative form loses nothing and says how a reader uses it."
+    },
+    {
+     "id": "D2-after",
+     "summary": "A builder's turns after its hand-in (its report) are in neither line; left to T87",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line is written at the hand-in, so turns not yet taken cannot be on it: physically impossible at that moment, which is the moment the GM named ('when each task logged its final numbers'). The transcripts keep them, the plan states the gap, and it names T87 as the task that adds them."
+    },
+    {
+     "id": "D3",
+     "summary": "The account comes from the token hash in the hook's tokens.json; a token the hook has not met is written unknown, with no network request and no ~/.claude.json fallback",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for 'the account that was currently logged in'. The file fallback can name the previous account after a login, which would put usage on the wrong account and defeat the purpose. The percentage comes from the same hook's per-account file, so a token the hook has not met has no reading to attach either, and the sampler writes the account once it is known (D5). He asked for 'not anything serious', only what is tracked mechanically."
+    },
+    {
+     "id": "D4",
+     "summary": "A name that is the opening of the account's email is written unknown",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says never the email, and this name is a part of it, not a display name. The first 8 characters of the account id stay on the line, so the two accounts are still told apart, which is what the GM wanted the account for."
+    },
+    {
+     "id": "D5",
+     "summary": "The sampler writes when the percentage or the account differs from the latest line that knew it, read from the log's tail; an unknown percentage is no movement",
+     "class": "within",
+     "why": "It records every movement of the history the GM asked for. A change of account is a change of which percentage is being read, so it serves the same clause; no known value is dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "The log has its own folder under l7r-events/",
+     "class": "within",
+     "why": "A place in the git common directory beside the event logs, never committed, as the task says."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -856,6 +916,24 @@
   },
   "### T49 Approach (checklist part A)": {
    "sha256": "36694ebc89b48771f186a01ddc26503a82ceef8b2980257959fe2d85f4c12e85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T86 (the GM, 2026-12-19: each finished task logs the weekly usage percentage, its account and its own tokens)": {
+   "sha256": "43ff94dbd925cf12fb4b5a3b389406babde68166f5c92be71331beb36e68ee20",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "20285904ad32eb1273008f2eae0273f2f0c82491addddcc4f400572aac778c23",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)#2": {
+   "sha256": "3c42b3357f4b48df6da670260d47592e189573535c93b35c50900abe3ec3f63a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -2414,6 +2492,69 @@
      "summary": "pool-hold naming the stop, and the idle pre-warm's count, left to T76",
      "class": "within",
      "why": "Neither is in T49's line; both are their own open task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T86 (the GM, 2026-12-19: each finished task logs the weekly usage percentage, its account and its own tokens)",
+    "### T86 Approach (checklist part A)",
+    "### T86 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each hand-in that ends 0 writes one line, fix-ups, already-built tasks and lane repairs included; a refusal and ONTO_STAGING=1 write none",
+     "class": "within",
+     "why": "The GM asked for a line when each task logs its final numbers; every hand-in that ends spent tokens, so repairs and fix-ups belong to 'what generated our token spend'. A refused hand-in has not finished. ONTO_STAGING=1 is read here, from the block's own pairing of it with a refusal, as a call that ends no task; the bundle does not define it, so that premise is taken from the plan and not checked."
+    },
+    {
+     "id": "D1-bundle",
+     "summary": "A bundle of tasks is one line naming all its tasks, not a line each",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for task-level figures 'if that is something that we can mechanically do'. One builder's turns over a bundle carry no mark of which task each served, so a split would be invented; the line names every task, so the spend is kept and not lost. His own condition covers it."
+    },
+    {
+     "id": "D2",
+     "summary": "A task's tokens are its whole up to the line, over the transcripts carrying its BUILDER-BRIEF marker and every agent under them; a later line supersedes an earlier",
+     "class": "within",
+     "why": "This is the task's own spend with its subagents counted, folded as make spent folds it; the cumulative form loses nothing and says how a reader uses it."
+    },
+    {
+     "id": "D2-after",
+     "summary": "A builder's turns after its hand-in (its report) are in neither line; left to T87",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line is written at the hand-in, so turns not yet taken cannot be on it: physically impossible at that moment, which is the moment the GM named ('when each task logged its final numbers'). The transcripts keep them, the plan states the gap, and it names T87 as the task that adds them."
+    },
+    {
+     "id": "D3",
+     "summary": "The account comes from the token hash in the hook's tokens.json; a token the hook has not met is written unknown, with no network request and no ~/.claude.json fallback",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked for 'the account that was currently logged in'. The file fallback can name the previous account after a login, which would put usage on the wrong account and defeat the purpose. The percentage comes from the same hook's per-account file, so a token the hook has not met has no reading to attach either, and the sampler writes the account once it is known (D5). He asked for 'not anything serious', only what is tracked mechanically."
+    },
+    {
+     "id": "D4",
+     "summary": "A name that is the opening of the account's email is written unknown",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says never the email, and this name is a part of it, not a display name. The first 8 characters of the account id stay on the line, so the two accounts are still told apart, which is what the GM wanted the account for."
+    },
+    {
+     "id": "D5",
+     "summary": "The sampler writes when the percentage or the account differs from the latest line that knew it, read from the log's tail; an unknown percentage is no movement",
+     "class": "within",
+     "why": "It records every movement of the history the GM asked for. A change of account is a change of which percentage is being read, so it serves the same clause; no known value is dropped."
+    },
+    {
+     "id": "D6",
+     "summary": "The log has its own folder under l7r-events/",
+     "class": "within",
+     "why": "A place in the git common directory beside the event logs, never committed, as the task says."
     }
    ]
   }

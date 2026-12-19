@@ -170,7 +170,9 @@ pub(super) fn cli_held(
         moot: &|r: &str, why: &str| hold.moot(r, why),
         report: &already_built::report,
     };
-    cli_with(args, cwd, var, &close)
+    let done = cli_with(args, cwd, var, &close);
+    used::logged(args, cwd, var, &done);
+    done
 }
 
 // [`cli`] reading its variables from `var` (a test's own, never the process's), `close` what closes an already-built task.
@@ -974,6 +976,7 @@ pub(super) use rows::MARK;
 mod since_base;
 mod spec_lint;
 mod staged;
+mod used;
 mod waived;
 mod wording;
 

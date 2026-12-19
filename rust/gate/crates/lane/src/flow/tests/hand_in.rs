@@ -341,3 +341,28 @@ fn a_hand_in_that_changes_a_check_is_refused_by_its_own_tree_s_build() {
     assert_eq!(w.tip(STAGING), was);
     handed(&with_checks("flow-hand-in-no-check", tool).hand_in());
 }
+
+// 494 T86: a hand-in that ended logs its task's line of the usage log - unknown where no home is set, the hand-in standing all the
+// same - and one refused, or work only brought onto `staging`, logs none.
+#[test]
+fn a_hand_in_that_ended_logs_its_task_s_usage_line_and_a_refused_one_none() {
+    let w = World::new("flow-hand-in-usage");
+    let log = || {
+        std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl")).unwrap_or_default()
+    };
+    let args = ["T01".to_owned(), "900".to_owned()];
+    let refused = l7r_gate_land::land::hand_in_with(&args, &w.tree, &|_| String::new());
+    assert_ne!(refused.code, 0);
+    put(&w.tree, WORK, "the flow's work\n");
+    let bring = |n: &str| if n == "ONTO_STAGING" { "1" } else { "" }.to_owned();
+    let brought = l7r_gate_land::land::hand_in_with(&args, &w.tree, &bring);
+    assert_eq!(brought.code, 0, "{}", brought.stderr);
+    assert_eq!(log(), "");
+    handed(&w.hand_in());
+    let text = log();
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap_or_default();
+    assert_eq!(line["feature"], "900");
+    assert_eq!(line["tasks"], serde_json::json!(["T01"]));
+    assert_eq!(line["percent"], "unknown");
+    assert_eq!(line["turns"], "unknown");
+}

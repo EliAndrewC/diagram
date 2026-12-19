@@ -91,6 +91,7 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
         host_diag: Vec::new(),
         host_timeout_ms: 1000,
         ceiling: Some(4),
+        usage: crate::measure::usage_log::Homes::default(),
     };
     (dir, env)
 }
@@ -741,4 +742,37 @@ fn a_rotation_keeps_the_files_before_it_for_a_week_and_the_report_reads_them_all
     let text = report(&env, &[]);
     let span = " - 3 samples, 2026-11-26T08:00:00Z to 2026-11-26T12:00:10Z";
     assert!(text.contains(span), "{text}");
+}
+
+// 494 T86: the usage log's line without a task, written by the sampler when the percentage moves and only then.
+#[test]
+fn the_sampler_logs_the_weekly_percentage_when_it_moves() {
+    use crate::measure::usage_log::tests::{homes, logged, login, reading, NOW};
+    let (dir, mut env) = world("usage");
+    env.usage = homes(&dir);
+    login(&dir, "x", "eli-refresh");
+    reading(&dir, 58, NOW + 3600);
+    let pid = env.common.join(PID);
+    let (mut at, mut naps) = (NOW, 0);
+    work(
+        &env,
+        (7, 42),
+        &mut || {
+            at += 1;
+            at
+        },
+        &mut |_| {
+            naps += 1;
+            match naps {
+                2 => reading(&dir, 59, NOW + 3600),
+                4 => std::fs::remove_file(&pid).unwrap(),
+                _ => {}
+            }
+        },
+    );
+    let got: Vec<_> = logged(&env.common)
+        .iter()
+        .map(|r| (r["percent"].as_u64(), r.get("tasks").is_some()))
+        .collect();
+    assert_eq!(got, [(Some(58), false), (Some(59), false)]);
 }

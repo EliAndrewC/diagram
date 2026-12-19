@@ -10,6 +10,7 @@ pub mod sampler;
 pub mod spent;
 pub mod task_phases;
 pub mod task_time;
+pub mod usage_log;
 pub mod where_time;
 
 pub use l7r_gate_core::measure::reply;
