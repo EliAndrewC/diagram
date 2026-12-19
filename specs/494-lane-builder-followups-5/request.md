@@ -155,4 +155,8 @@ On the session's plan to close 490 at its cap of 100 tasks and move its open tas
 
 (the GM, 2026-12-19, at about 16:10Z)
 
+> We did have a step where we manually closed out one very large feature that had over 700 tasks in it, but that was meant to be a one-time thing, not the general process going forward.
+
+(the GM, 2026-12-19, minutes later)
+
 Read by the session as: a full feature takes no more tasks, its successor takes the new ones, and it closes when its own tasks are done; nothing is moved. This takes the second of the two routes of his words of 2026-12-16 ("or by filing a new one and leaving the old one") as the ordinary one, in place of the close-out he then preferred.
