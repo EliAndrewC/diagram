@@ -96,18 +96,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/left.rs",
     "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
-    "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
-    "specs/484-docs-dev-cleanup/moved.md",
-    "specs/485-task-procedures-by-kind/arbiter.jsonl",
-    "specs/485-task-procedures-by-kind/archive/plan-done/074-T94-T94.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/080-T115-T115.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/045-T67-T67.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/071-T94-T94.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md"
+    "rust/gate/crates/rustc/src/rustc/under_load/warden.rs"
   ],
   "names": [
     {

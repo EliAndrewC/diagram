@@ -137,45 +137,7 @@
     "rust/guard/src/guards/spec_commit_hooks.rs",
     "rust/guard/src/guards/spec_commit_hooks/tests.rs",
     "scripts/container/builder-brief.md",
-    "scripts/sync-with-main.sh",
-    "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/484-T615-T615.md",
-    "specs/477-lane-builder-followups/plan-review.json",
-    "specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md",
-    "specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md",
-    "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md",
-    "specs/481-guard-process-idents/archive/tasks-done/008-T12-T12.md",
-    "specs/483-process-ident-format/archive/plan-done/002-T11-T11.md",
-    "specs/483-process-ident-format/archive/plan-done/012-T23-T23.md",
-    "specs/483-process-ident-format/pilot.md",
-    "specs/483-process-ident-format/plan-review.json",
-    "specs/483-process-ident-format/plan/decisions-01-d1-to-d10.md",
-    "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
-    "specs/483-process-ident-format/spec-2026-12-09.md",
-    "specs/483-process-ident-format/spec-us2-summary.md",
-    "specs/483-process-ident-format/spec.md",
-    "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md",
-    "specs/484-docs-dev-cleanup/moved.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/114-T169-T169.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/103-T50-T50.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/112-T169-T169.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/010-T70-T70.md",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/011-T68-T68.md",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/013-T73-T73.md",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/017-T68-T80.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/011-T70-T70.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/012-T68-T74.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/014-T73-T73.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/015-T71-T71.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/016-T03-T03.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/019-T80-T80.md",
-    "specs/490-task-procedures-by-kind-2/plan-review.json",
-    "specs/490-task-procedures-by-kind-2/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks.md",
-    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
+    "scripts/sync-with-main.sh"
   ],
   "names": [
     {
@@ -442,18 +404,6 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks.md",
-      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     }
   ]

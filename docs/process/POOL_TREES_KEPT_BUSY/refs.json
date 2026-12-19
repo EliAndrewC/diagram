@@ -216,52 +216,7 @@
     "rust/guard/src/guards/pool_idle_hooks/tests/retired.rs",
     "rust/guard/src/guards/pool_idle_hooks/tests/unwoken.rs",
     "rust/guard/src/guards/pool_idle_hooks/tests/watched.rs",
-    "scripts/container/builder-brief.md",
-    "specs/477-lane-builder-followups/archive/plan-done/124-T385-T385.md",
-    "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
-    "specs/477-lane-builder-followups/archive/plan-done/135-T398-T398.md",
-    "specs/477-lane-builder-followups/archive/plan-done/159-T416-T416.md",
-    "specs/477-lane-builder-followups/archive/plan-done/209-T420-T433.md",
-    "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-    "specs/477-lane-builder-followups/archive/plan-done/467-T695-T695.md",
-    "specs/477-lane-builder-followups/archive/plan-done/481-T633-T633.md",
-    "specs/477-lane-builder-followups/archive/plan-done/488-T678-T700.md",
-    "specs/477-lane-builder-followups/archive/plan-done/490-T718-T718.md",
-    "specs/477-lane-builder-followups/archive/plan-done/516-T656-T753.md",
-    "specs/477-lane-builder-followups/archive/plan-done/517-T656-T753.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/511-T695-T695.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/525-T633-T633.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/564-T713-T756.md",
-    "specs/477-lane-builder-followups/plan-review.json",
-    "specs/485-task-procedures-by-kind/arbiter.jsonl",
-    "specs/485-task-procedures-by-kind/archive/plan-done/077-T116-T116.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/095-T131-T131.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/054-T65-T65.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/075-T116-T116.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/102-T165-T165.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
-    "specs/489-lane-builder-followups-2/archive/plan-done/040-T72-T72.md",
-    "specs/489-lane-builder-followups-2/archive/plan-done/047-T98-T98.md",
-    "specs/489-lane-builder-followups-2/archive/tasks-done/036-T85-T85.md",
-    "specs/489-lane-builder-followups-2/plan-review.json",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/005-T62-T62.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/007-T59-T59.md",
-    "specs/490-task-procedures-by-kind-2/plan-review.json",
-    "specs/490-task-procedures-by-kind-2/tasks/04-t50-to-t52.md",
-    "specs/494-lane-builder-followups-5/archive/plan-done/001-T27-T45.md",
-    "specs/494-lane-builder-followups-5/archive/plan-done/019-T65-T65.md",
-    "specs/494-lane-builder-followups-5/archive/plan-done/021-T83-T83.md",
-    "specs/494-lane-builder-followups-5/plan/15-t46-to-t49.md",
-    "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/001-T11-T28.md",
-    "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
-    "specs/497-lane-builder-followups-6/plan-done.md"
+    "scripts/container/builder-brief.md"
   ],
   "names": [
     {
@@ -1665,86 +1620,6 @@
     {
       "file": "scripts/container/builder-brief.md",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/516-T656-T753.md",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/517-T656-T753.md",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/plan-review.json",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
-      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
-      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "POOL_TREES_KEPT_BUSY.run_list"
-    },
-    {
-      "file": "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
-      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
-      "file": "specs/489-lane-builder-followups-2/archive/plan-done/047-T98-T98.md",
-      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
-      "rule": "POOL_TREES_KEPT_BUSY.run_list"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/archive/tasks-done/007-T59-T59.md",
-      "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/04-t50-to-t52.md",
-      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
-    },
-    {
-      "file": "specs/494-lane-builder-followups-5/archive/plan-done/001-T27-T45.md",
-      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/archive/tasks-done/001-T11-T28.md",
-      "rule": "POOL_TREES_KEPT_BUSY.run_list"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
-      "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
-      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
-    },
-    {
-      "file": "specs/497-lane-builder-followups-6/plan-done.md",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     }
   ]
 }

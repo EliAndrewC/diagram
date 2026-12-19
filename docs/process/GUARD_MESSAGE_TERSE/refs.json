@@ -170,31 +170,7 @@
     "rust/guard/src/suite_tools/messages.rs",
     "rust/guard/src/suite_tools/messages/tests.rs",
     "rust/guard/src/suite_tools/messages/worst.rs",
-    "scripts/container/builder/common.md",
-    "specs/485-task-procedures-by-kind/arbiter.jsonl",
-    "specs/485-task-procedures-by-kind/archive/plan-done/058-T117-T117.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/061-T122-T122.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/066-T124-T124.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/081-T76-T125.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/095-T131-T131.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/097-T143-T143.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/098-T143-T152.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/058-T117-T117.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/060-T113-T113.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/061-T122-T122.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/065-T124-T124.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/068-T68-T68.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/079-T125-T125.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/093-T131-T131.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/102-T165-T165.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-    "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/015-T50-T50.md",
-    "specs/495-task-procedures-by-kind-3/plan-review.json"
+    "scripts/container/builder/common.md"
   ],
   "names": [
     {
@@ -653,26 +629,6 @@
     },
     {
       "file": "scripts/container/builder/common.md",
-      "rule": "GUARD_MESSAGE_TERSE.review_owed"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/arbiter.jsonl",
-      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/060-T113-T113.md",
-      "rule": "GUARD_MESSAGE_TERSE.review_owed"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/081-T76-T125.md",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/plan-review.json",
-      "rule": "GUARD_MESSAGE_TERSE.list_capped"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/plan-review.json",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     }
   ]

@@ -97,23 +97,7 @@
     "rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs",
     "rust/gate/crates/reviews/CLAUDE.md",
     "rust/gate/crates/reviews/src/reviews/calibration.rs",
-    "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
-    "specs/477-lane-builder-followups/arbiter.jsonl",
-    "specs/479-process-idents/plan-done.md",
-    "specs/479-process-idents/plan.md",
-    "specs/479-process-idents/tasks-done.md",
-    "specs/483-process-ident-format/request/01-the-question-2026-12-07.md",
-    "specs/484-docs-dev-cleanup/moved.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/001-T01-T56.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/001-T01-T57.md",
-    "specs/490-task-procedures-by-kind-2/queue.txt",
-    "specs/490-task-procedures-by-kind-2/tasks.md",
-    "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-    "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
-    "specs/490-task-procedures-by-kind-2/tasks/04-t50-to-t52.md",
-    "specs/495-task-procedures-by-kind-3/arbiter.jsonl"
+    "rust/gate/crates/task/src/builder_brief/tests/procedure.rs"
   ],
   "names": [
     {
@@ -293,22 +277,6 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/calibration.rs",
       "rule": "REVIEWER_CALIBRATION.unread_said"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
-      "rule": "REVIEWER_CALIBRATION.too_harsh"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
-      "rule": "REVIEWER_CALIBRATION.too_harsh"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md",
-      "rule": "REVIEWER_CALIBRATION.too_harsh"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/tasks/04-t50-to-t52.md",
-      "rule": "REVIEWER_CALIBRATION.too_lenient"
     }
   ]
 }

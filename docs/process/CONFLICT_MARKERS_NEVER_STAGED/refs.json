@@ -92,18 +92,6 @@
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
     "scripts/gates/static-run.sh",
-    "specs/477-lane-builder-followups/archive/plan-done/409-T578-T578.md",
-    "specs/477-lane-builder-followups/plan-review.json",
-    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/archive/plan-done/028-T94-T94.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/028-T96-T96.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/029-T95-T95.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/032-T92-T92.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/033-T93-T93.md",
-    "specs/490-task-procedures-by-kind-2/archive/tasks-done/034-T99-T99.md",
-    "specs/490-task-procedures-by-kind-2/queue.txt",
-    "specs/495-task-procedures-by-kind-3/tasks/02-t19.md",
-    "specs/496-retire-spec-kit/arbiter.jsonl",
     "tests/hooks/test-conflict-marker-hooks.sh"
   ],
   "names": [
@@ -300,10 +288,6 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
-    },
-    {
-      "file": "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
       "file": "tests/hooks/test-conflict-marker-hooks.sh",

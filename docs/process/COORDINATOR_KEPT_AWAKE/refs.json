@@ -349,45 +349,7 @@
     "rust/guard/src/guards/pool_idle_hooks/tests/deliberate.rs",
     "rust/guard/src/guards/pool_idle_hooks/tests/pause.rs",
     "rust/guard/src/guards/pool_idle_hooks/tests/unwoken.rs",
-    "rust/guard/src/guards/pool_idle_hooks/tests/watched.rs",
-    "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
-    "specs/477-lane-builder-followups/archive/plan-done/134-T400-T400.md",
-    "specs/477-lane-builder-followups/archive/plan-done/361-T488-T488.md",
-    "specs/477-lane-builder-followups/archive/plan-done/371-T494-T494.md",
-    "specs/477-lane-builder-followups/archive/plan-done/392-T548-T548.md",
-    "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-    "specs/477-lane-builder-followups/archive/plan-done/481-T633-T633.md",
-    "specs/477-lane-builder-followups/archive/plan-done/516-T656-T753.md",
-    "specs/477-lane-builder-followups/archive/plan-done/517-T656-T753.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md",
-    "specs/477-lane-builder-followups/archive/tasks-done/561-T473-T570.md",
-    "specs/477-lane-builder-followups/plan-review.json",
-    "specs/483-process-ident-format/archive/plan-done/052-T60-T60.md",
-    "specs/483-process-ident-format/plan-review.json",
-    "specs/485-task-procedures-by-kind/arbiter.jsonl",
-    "specs/485-task-procedures-by-kind/archive/plan-done/026-T45-T45.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/028-T44-T44.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/048-T54-T54.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/049-T69-T69.md",
-    "specs/485-task-procedures-by-kind/archive/plan-done/111-T163-T163.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/025-T45-T45.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/028-T39-T39.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/029-T44-T44.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/050-T72-T72.md",
-    "specs/485-task-procedures-by-kind/archive/tasks-done/115-T05-T101.md",
-    "specs/485-task-procedures-by-kind/plan-review.json",
-    "specs/485-task-procedures-by-kind/queue.txt",
-    "specs/486-one-writer-one-home/request.md",
-    "specs/489-lane-builder-followups-2/archive/plan-done/021-T54-T54.md",
-    "specs/489-lane-builder-followups-2/plan/24-t77-to-t79.md",
-    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
-    "specs/490-task-procedures-by-kind-2/tasks/03-t33-to-t49.md",
-    "specs/493-lane-builder-followups-4/tasks/01-t01-to-t17.md",
-    "specs/494-lane-builder-followups-5/archive/plan-done/019-T65-T65.md",
-    "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
-    "specs/495-task-procedures-by-kind-3/archive/tasks-done/015-T50-T50.md",
-    "specs/495-task-procedures-by-kind-3/plan-review.json"
+    "rust/guard/src/guards/pool_idle_hooks/tests/watched.rs"
   ],
   "names": [
     {
@@ -1339,34 +1301,6 @@
     {
       "file": "rust/guard/src/guards/pool_idle_hooks/tests/watched.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/437-T615-T615.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/plan-done/481-T633-T633.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
-      "file": "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/archive/plan-done/111-T163-T163.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
-      "file": "specs/485-task-procedures-by-kind/plan-review.json",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
-      "file": "specs/489-lane-builder-followups-2/plan/24-t77-to-t79.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     }
   ]
 }
