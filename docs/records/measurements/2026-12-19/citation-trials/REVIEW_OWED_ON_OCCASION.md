@@ -75,3 +75,19 @@ None found recorded by another converted ident.
 
 Not read into this file by the runner; the session adds them with what found each. The sources file records one site set aside by
 495 T28 (`escape_skips_refusal`, found by the format run's `behavior_named`).
+
+## Measured as trial 5 was (a measure-reader, 2026-12-19)
+
+The tokens above leave out the fix round's builder, its plan review and the last filing; these count all 36 close-out agents.
+
+| part | working min | turns | tokens |
+|---|---|---|---|
+| builder 1 (met the context cap, nothing written) | 5.8 | 14 | 2,884,096 |
+| builder 2 | 20.8 | 26 | 4,578,274 |
+| close-out | 36.6 | 116 | 3,123,199 |
+| total | 63.1 | 156 | 10,585,569 |
+
+Waits apart: 16.0 min in the pool's queue before the first brief, 2.0 min between steps. The close-out's longest: the builder round of 495
+T28, 13.64 min and 1,142,036 tokens; format runs and their applies, 10.36 min and 673,398. Findings: format runs 12, 0 and 1, the
+facts reader 3; drift 4 of 66 claims, each a fault older than the conversion (495 T30 to T33). Not measured: the coordinator's own
+turns, and why `l7r-gate` was built again.

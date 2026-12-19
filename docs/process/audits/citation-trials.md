@@ -31,8 +31,14 @@ does not explain: 13.1 min of checks run for saved scripts (490 T95) and 5.1 min
 495 T20, T21). The text a close-out writes after its last format run went unchecked: 5 of the 12 findings 494 T61's check drew on
 trial 4's decision stood in such text (495 T22). Not a success, so the count of three starts at trial 6.
 
+Trial 6 (495 T23, REVIEW_OWED_ON_OCCASION; figures: the same folder) - **adopted**: trial 7 runs after 495 T24, T25, T29, T34 and T35. It
+took 63.1 working min, 156 turns and 10.6M tokens for 9 rules and 65 sites: 0.97 min and 163k tokens a site, the least of the six. What
+its size does not explain: a builder that met the context cap with nothing written (up to 7.9 min and 4.1M tokens, T25), a builder round
+for one comment line (13.6 min, 1.1M tokens, T34), tools built for a read of the knobs (about 4.9 min, T35) and 75 repeated
+`untested_by_design` entries (22,689 bytes, T29). Not a success: the count of three starts at trial 7.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the tenth trial. Cost
 is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
-beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-5 counts toward the three.
+beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-6 counts toward the three.
