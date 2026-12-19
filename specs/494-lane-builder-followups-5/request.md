@@ -46,3 +46,11 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > Any reason why only splitting it in half?  I mean, you say "along its natural seams" so is that because 2 pieces is natural given the design?  I ask because that's still >40k lines of code each, which seems like a lot!
 
 (the GM, 2026-12-17 14:04Z, on the two-way splits 477 T703 and T704 were filed with; T704 is now 494 T16. Copied from the session's transcript, where the task line holds it shortened)
+
+## 2026-12-19: the prompt hook times out on a GitHub fetch (494 T45)
+
+His words as the coordinating session filed them on T45's line of tasks.md, the first with its ellipsis:
+
+> I keep seeing this: ... timed out after 1m
+
+> Why are we doing a git fetch on a user prompt submit? That seems inefficient

@@ -37,7 +37,6 @@ key	verdict	chars	guard	kind	by	over	head
 12d1f7068361bf80	PASS	507	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, the
 12dc82d97524fb1d	PASS	251	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): JOBS=N - a brief holds at most N jobs. Split
 12e7cf0aa14c9098	PASS	129	no-poll-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		The process-match pattern was bracketed for you: a literal pattern finds the
-133155a99eb0131c	PASS	252	clone-sync-hooks	notice	af7bb30dc15851966		clone-sync: <path> has a make run going (a gate or a roll)
 148a016bbf6544b8	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py A
 14905b56d6fc119d	PASS	302	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make tick (it writes a tracked record) while this tree's
 158df11509828c1e	PASS	428	finished-run-hooks	refuse	message-check aa1b39d9c15293f13		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
@@ -80,6 +79,7 @@ key	verdict	chars	guard	kind	by	over	head
 2a9a72c911bebcba	PASS	310	no-poll-hooks	notice	a681c7b028abb2461		POLL_OK permitted this wait, and its process-match pattern was bracketed for you:
 2b3a07f55ee07a6e	PASS	451	finished-run-hooks	refuse	message-check affbe78b423ae7cbc		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 2bc0273b230d794a	BASELINE	390	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
+2c10cba4112e325a	PASS	223	clone-sync-hooks	notice	message-check a57b99cb36edde8fe		clone-sync: <path> holds a running gate's lock - clone merge skipped; mirror
 2da2687f3e0cb20f	PASS	504	escalation-hooks	refuse	message-check a86aec18df8c571c0		STANDING PROMISE, NOT RULED: you promised a change in how you work,
 2dc9ddd26fbc3dbf	PASS	956	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 2e49b1fbdbd6c90b	PASS	298	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: '<path>' is a FORBIDDEN clone name (a repository's name, not a
@@ -97,7 +97,6 @@ key	verdict	chars	guard	kind	by	over	head
 3460b8cc7db4403f	BASELINE	347	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
 3488e078d1c01eaf	BASELINE	606	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review's paired gate reads RED, so its verdict would be
 34a1d7be28159c54	BASELINE	367	wakeup-hooks	refuse	unreviewed - stood before 451 T170		A WAKEUP WOULD OUTLIVE THIS TURN (feature N): a ScheduleWakeup is still
-353237cec32b9c59	PASS	240	clone-sync-hooks	notice	af7bb30dc15851966		clone-sync: <path> holds a running gate's lock - clone merge skipped; mirror
 35752aaead0bdfa9	PASS	387	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - the coordinating session's own code changes go to a
 358d467db25961a8	BASELINE	422	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`licence` -> `license`).
 362dc7d1dfc04ec0	PASS	956	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
@@ -110,7 +109,6 @@ key	verdict	chars	guard	kind	by	over	head
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
 3aeb1120680ff988	PASS	492	escalation-hooks	refuse	message-check a28c41d79ea2f0303		A STEP WAITS ON A LANDING, NOTHING WAKES YOU FOR IT: your
 3bc796316759183e	PASS	331	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType: agent('x', {label: 'a'}) A default
-3c3322154cceed7c	PASS	244	clone-sync-hooks	notice	af7bb30dc15851966		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refreshed
 3c518d125bb41c89	PASS	165	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 3c5c0ca843bd070c	BASELINE	209	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 3cdd5bf61494687a	PASS	163	main-tree-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: MAIN_TREE_OK with no reason given. Give one where the token is,
@@ -347,7 +345,6 @@ aa351e44197ce05e	BASELINE	370	pair-hooks	refuse	unreviewed - stood before 451 T1
 aac02b07c0b22175	PASS	651	finished-run-hooks	refuse	message-check a6ff2fc0f7f9545cd		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 ab3fdd5d99ccc9fe	PASS	409	builder-confine-hooks	refuse	a80824fa59262076d		BLOCKED (builder-confine): N TN's plan review has no reply yet and this
 ab6158ccff04f17f	BASELINE	616	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
-ab9d6b142b4753bb	PASS	833	clone-sync-hooks	notice	a8aaf8dd775383c99		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 abcc154991d38173	PASS	169	builder-confine-hooks	refuse	a80824fa59262076d		BLOCKED: REVIEW_SLEEP_OK with no reason given. Give one where the token is,
 abe19e7484342f12	PASS	196	house-style-hooks	notice	ad-hoc sonnet message-check a6b3eebea2a8587d9 (round 3), 2026-11-23		House style was applied to this command for you (`centre` -> `center`).
 abf6fe50d6b293b1	PASS	468	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
@@ -355,6 +352,7 @@ ac4424a6d3fa2c76	PASS	699	main-tree-hooks	notice	message-check a9a2fc677d890a4aa
 ac4aace767663ba4	PASS	442	ledger-hooks	notice	a876ed5dc80051b22		ledger-owed: N check pass(es) have no row in <path>'s measured table -
 acb2a805eef1d0b1	BASELINE	466	review-round-hooks	notice	unreviewed - stood before 451 T170		review-round: <path> already records a review round, but the tooling holds no
 acf076cf0fba8245	BASELINE	1130	shell-check-hooks	refuse	unreviewed - shell-check's parse refusal, a family of 4 keys: 5 shown a session, 5,650 characters, under 4 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: the command does not parse: bash: -c: line N: syntax error
+ad901adc00276d08	PASS	227	clone-sync-hooks	notice	message-check a57b99cb36edde8fe		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refreshed.
 adf50a4bc1524316	BASELINE	497	escalation-hooks	refuse	unreviewed - stood before 451 T170		FINDINGS UNFILTERED: settlement-review returned and no escalation-check has read what you are
 ae27b83d178d9b2b	PASS	394	pool-idle-hooks	refuse	a7434519940796cab		pool-idle: batch N-N's tier review is already dispatched: the lane's runner started
 aec4f3125d1fbcc9	PASS	444	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
@@ -382,7 +380,9 @@ ba4003e5af51e83d	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 45
 ba57ec8c56dbda5c	BASELINE	1013	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 bab208a705eb23c9	BASELINE	120	finished-run-hooks	notice	unreviewed - stood before 451 T170		finished-run: `make done` finished N h ago and it is failed (Ns)
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
+bc614bd374f3195e	PASS	235	clone-sync-hooks	notice	message-check a57b99cb36edde8fe		clone-sync: <path> has a make run going (a gate or a roll)
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
+bca076b785518b0b	PASS	816	clone-sync-hooks	notice	message-check a57b99cb36edde8fe		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 bd7ca924db8c7ff6	BASELINE	183	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: check-wave is run by name from the Workflow tool, its args
 bec909c39f0408a1	BASELINE	622	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
 bf0b09dc207d4e69	BASELINE	649	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo job is put in the background
@@ -483,6 +483,7 @@ edba516b24f6471a	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e
 ee111d8def80a0e2	PASS	355	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:
 ef61e1f3080925d4	PASS	157	context-cap-hooks	refuse	a428547a5cd4d6ca2		BLOCKED: SPLIT_OK with no reason. Put one in the prompt: SPLIT_OK="<why this
 ef6aa6fc8d491f09	PASS	523	discard-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified
+ef8c82a37124d808	PASS	149	clone-sync-hooks	notice	message-check a57b99cb36edde8fe		clone-sync: auto-synced <path> with develop (git)
 ef9533c10a2d83ee	PASS	484	research-switch-hooks	refuse	a298fc28230da3c64		BLOCKED: a research-pass dispatch - research is DEFERRED (make switches; since N-N-NTN:N:NZ
 f1f787afa84a2a3c	BASELINE	446	blocked-fetch-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this Bash refused: https:/<path> is on the blocked list (blocked-domains.json: grokipedia.com
 f22d676a05efeec8	PASS	159	context-cap-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: CONTEXT_OK with no reason given. Give one where the token is,

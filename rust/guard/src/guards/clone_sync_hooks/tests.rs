@@ -46,7 +46,7 @@ fn script(p: &Path, body: &str) {
 // written. A thread that forks in another test copies every open descriptor until its child execs (`write_executable`'s hazard), so a
 // child forked during the copy of `scripts/sync-with-main.sh` and slow to its exec still held the script open for writing when the hook
 // ran it: the run failed with "Text file busy", `ask` gave code -1 and no output, and the mid-task notice ended `mirror refresh FAILED: `
-// with nothing after it, where the test read `mirror refreshed from GitHub main` (once in 449/451's landing gate, 2026-11-26; forced red
+// with nothing after it, where the test read `mirror refreshed` (once in 449/451's landing gate, 2026-11-26; forced red
 // that day by a `sleep` child handed the copied script open for append). `cp` holds the only descriptors that write a world's files,
 // and it has exited by the time this returns. Do not copy a world's scripts in-process again.
 fn copy(from: &Path, to: &Path) {
@@ -681,7 +681,7 @@ fn an_unchanged_mid_task_notice_is_said_once_then_not_again() {
     let w = World::new("midtask-once");
     std::fs::write(w.clone.join("wip.txt"), "mid-task").unwrap();
     let full = w.prompt("s", "");
-    assert!(full.contains("has uncommitted work (mid-task) - clone merge skipped; mirror refreshed from GitHub main. Finish, then run scripts/sync-with-main.sh done"), "{full}");
+    assert!(full.contains("has uncommitted work (mid-task) - clone merge skipped; mirror refreshed. Finish, then run scripts/sync-with-main.sh done"), "{full}");
     let again = w.prompt("s", "");
     assert!(!again.contains("mid-task"), "{again}");
     // another session in the same tree is told in full

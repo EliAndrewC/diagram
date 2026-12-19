@@ -151,3 +151,43 @@ no engine stage is timed.
 
 (P) `before.sh`, `before-redo.sh`, `after.sh` and `replay.py` beside the record, run 2026-12-18 17:43Z to 20:41Z.
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T45 (two prompts stood in the hook's unbounded `git fetch` past its timeout)
+
+- **Approach**: in `scripts/sync-with-main.sh` `sync_in`: (1) a prompt's run (`--background-render`) asks GitHub nothing, in any tree: it goes on with the `origin/main` at hand, which the push that moves main moves. The staged coordinator's tree takes `develop`'s tip, pulls stubs and refreshes the index as before; a coordinator's tree that takes main merges that ref; the mirror follows it in both. (2) The edit hook's run (`--hook`, before an edit in a clean tree behind its base; no prompt) asks nothing in the staged coordinator's tree, and in a tree that takes main asks once, cut by `timeout` at `SYNC_FETCH_SECS` (10 s, a GUESS knob), then goes on with the ref it has and says so in one line. No hook's mirror refresh or merge asks GitHub again: the old path asked up to three times (fetch, mirror, pull). (3) A run by hand is unchanged. (4) `sync-with-main.sh mirror`, the correctness tier's direct push's refresh, now starts the background render. (5) The guard's notices: "auto-synced <tree> with develop" in the staged coordinator's tree, and "mirror refreshed" without "from GitHub main".
+
+**Where this goes past the task line.** The line keeps the fetch, bounded, for a session whose tree takes main. The first plan review (2026-12-18) found no reason in his words or in the table below for a prompt to fetch in any tree, so the bounded fetch stays on the edit hook alone.
+
+**What leaned on the prompt's fetch** (read in the code, 2026-12-18):
+
+| what | where it has it now |
+|---|---|
+| `/diagram`'s fast-forward | the push: `done` and `push` call `mirror_refresh`; the tier's direct, alone and filings pushes call `mirror` (`direct.rs`, `alone.rs`, `filings.rs`). A push here that ran neither is still taken at the next prompt, from the ref it moved |
+| the background render | `done` starts it; `mirror` did not, and waited for the next prompt: fixed here. The prompt still starts the runner, so a FAILED render is retried |
+| `refuse_unrelated_history` | `push` after its own fetch, and the landing's first pass (`parity.rs`); the prompt still asks it of the ref at hand |
+| the mid-task mirror refresh | the same push; the prompt's `--mirror-only` follows the ref at hand |
+| a push to GitHub from elsewhere | the landing's own fetch (`push_cmd`; the tier and the lane fetch `origin main` before they read it): case 48 |
+
+### T45 Approach (checklist part A)
+
+1. **The goal, in the world.** A message to the session is answered at once, whatever GitHub does.
+2. **The constraints.** The staged coordinator's tree takes `develop` alone (477 T452); the mirror is fast-forward only and a hand commit in it is refused (feature 169); a skipped refresh is said (464 T106); the hook waits a bounded time (`SYNC_IN_LOCK_BOUNDED`).
+3. **Where each comes from.** G: "Why are we doing a git fetch on a user prompt submit? That seems inefficient" (2026-12-19). O: one hook fetch of 59.2 s and one never ended, of 290 with a median of 0.26 s and no other past 10 s, measured 2026-12-19 (the task line's reading of `.sync-in.steps.log`). O: `origin/main`'s reflog, its newest 20 entries all `update by push`, measured 2026-12-18 (`git reflog show origin/main`).
+4. **Do they describe the world here?** Red-first over a remote that hangs: 17 failures in cases 35 and 46 to 48 on the old script, measured 2026-12-18 (the suite run with `SYNC_CASES` on those four).
+5. **The order.** Alone; after no other task.
+6. **The exits.** Green: `tests/hooks/test-sync-with-main.sh` whole. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one cause, read from the steps log.
+8. **The budget.** One landing.
+9. **Done, measured.** Case 46: the stub that marks each ask of GitHub is never run by the staged coordinator's three hook forms. Case 47, a tree that takes main: its two prompt forms never ask either, its edit hook's fetch of a remote that hangs is cut at the setting, asked once and said in one line, and a hand run waits it out. No timing is claimed.
+10. **Before moving a constant.** n/a: `SYNC_FETCH_SECS` is new, its value the task line's, labeled a GUESS.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A prompt is held for a minute and its hook then killed.
+
+**A choice the task line did not dictate.** The edit hook's fetch that fails quickly (no network) also goes on with the refs at hand and says git's reason, where it stopped the sync before: it is the same GitHub not answering, and a stop would hold the tree on a stale base for it.
+
+**Found and left?** none
+
+**Performance work?** no: a bound on a wait and a call removed; no speed is claimed.
+
+**Decided by a measurement?** no
+

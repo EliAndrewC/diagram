@@ -186,6 +186,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "46628cb2558cad992503c4adaa9ad35382da419c14d99af28d86b06a7755e632",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A prompt's run (--background-render) asks GitHub nothing, in any tree, and goes on with the origin/main at hand",
+     "class": "within",
+     "why": "His words question any git fetch on a user prompt submit. This removes it from every prompt, where the earlier text kept it, bounded, in trees that take main; that was round 1's BLOCKED item."
+    },
+    {
+     "id": "A2",
+     "summary": "The edit hook's run asks nothing in the staged coordinator's tree; in a tree that takes main it asks once, cut at SYNC_FETCH_SECS (10 s, a GUESS knob), then goes on with the ref it has and says so in one line",
+     "class": "within",
+     "why": "The edit hook is not a prompt submit, so his question does not reach it. The bound serves his complaint of a hook that timed out after 1m, and keeps nothing on the prompt."
+    },
+    {
+     "id": "A3",
+     "summary": "No hook's mirror refresh or merge asks GitHub again",
+     "class": "within",
+     "why": "Closes the second and third unbounded asks of the same path, so the fetch is really gone from the prompt and the edit hook's one ask is really bounded."
+    },
+    {
+     "id": "A4",
+     "summary": "A run by hand is unchanged",
+     "class": "within",
+     "why": "His words are about the hook on a prompt; a hand run is neither a prompt nor a hook."
+    },
+    {
+     "id": "A5",
+     "summary": "sync-with-main.sh mirror now starts the background render",
+     "class": "within",
+     "why": "Carries what the prompt's fetch used to trigger after a direct push, so removing the fetch loses nothing."
+    },
+    {
+     "id": "A6",
+     "summary": "The guard's notices say develop for the staged coordinator's tree and drop 'from GitHub main'",
+     "class": "within",
+     "why": "Keeps the notices true once no prompt asks GitHub."
+    },
+    {
+     "id": "A7",
+     "summary": "The duties that leaned on the prompt's fetch sit with the push or the landing's own fetch; a push from elsewhere is met at the landing, not at the next prompt",
+     "class": "within",
+     "why": "The direct consequence of taking the fetch off the prompt, with each duty given a place and the outside push tested by case 48."
+    },
+    {
+     "id": "A8",
+     "summary": "An edit hook's fetch that fails quickly also goes on with the refs at hand and says git's reason, where it stopped the sync before",
+     "class": "within",
+     "why": "The same GitHub not answering, treated as the cut fetch is, and said aloud; it narrows nothing he asked for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -269,6 +325,18 @@
    "sha256": "ee322e08f58841446494fbb4fa218d26488226ac71c6cd35d54a24b1505c16fe",
    "verdict": "CLEAR",
    "reviewed": "2026-12-18",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (two prompts stood in the hook's unbounded `git fetch` past its timeout)": {
+   "sha256": "cd03c30c67e87023743250803f128198986cb0f99de1785e58c011586280373f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "d9404bb6dd6f324bd83189bb0b65debc853e1e4bf76a37958fbc210a719703fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   }
  },
@@ -470,6 +538,126 @@
      "summary": "walls taken under load 13 to 60, so the choice rests on peaks and the graph",
      "class": "within",
      "why": "A statement of what the measurement can carry; the before and after figures asked for are given on the measures that hold."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T45 (two prompts stood in the hook's unbounded `git fetch` past its timeout)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A hook's run in the staged coordinator's tree fetches nothing from GitHub; the mirror follows the origin/main at hand",
+     "class": "within",
+     "why": "This is what the GM asked for: no git fetch on a user prompt submit, and no prompt held to its timeout."
+    },
+    {
+     "id": "A2",
+     "summary": "Any other tree's hook run, the prompt's included, keeps one GitHub fetch, cut at SYNC_FETCH_SECS (10 s)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's words are 'Why are we doing a git fetch on a user prompt submit? That seems inefficient', with no tree named; 'keeps its fetch' is the task line's, the session's build and not his words. A bound answers the timeout and not the fetch on every prompt. The section gives no reason these trees need it: its own table gives every dependant of the prompt's fetch to the push or to the landing's own fetch, no row specific to a tree, and its reflog reading has origin/main moved by pushes alone. It also fails the section's own goal, answered at once whatever GitHub does, by up to 10 s. 'Any other tree' bundles unlike cases (a coordinator not staged, a builder's tree) under one sentence and neither is named or measured. An Edit-path hook's fetch is not a prompt submit and its bound is not what is ruled against."
+    },
+    {
+     "id": "A3",
+     "summary": "A run by hand is unchanged and waits its fetch out",
+     "class": "within",
+     "why": "A hand run is not a prompt submit and has no hook timeout."
+    },
+    {
+     "id": "A4",
+     "summary": "sync-with-main.sh mirror, the direct push's refresh, now starts the background render",
+     "class": "within",
+     "why": "It gives the push what the prompt's fetch had started, so the fetch can leave the prompt."
+    },
+    {
+     "id": "A5",
+     "summary": "The guard's notices reworded: synced with develop; mirror refreshed without 'from GitHub main'",
+     "class": "within",
+     "why": "The notices say what the hook now does."
+    },
+    {
+     "id": "T1",
+     "summary": "A push to GitHub from elsewhere is met by the landing's own fetch, not at the prompt (case 48)",
+     "class": "within",
+     "why": "The consequence of removing the prompt's fetch, shown by a test."
+    },
+    {
+     "id": "T2",
+     "summary": "The prompt still starts the render runner, takes a push that ran neither refresh, and asks refuse_unrelated_history, all of the ref at hand",
+     "class": "within",
+     "why": "Local work that asks GitHub nothing; the GM's words are about the fetch."
+    },
+    {
+     "id": "C1",
+     "summary": "A hook's fetch that fails quickly goes on with the refs at hand and says git's reason, where it stopped the sync before",
+     "class": "within",
+     "why": "It takes nothing from what was asked: the prompt is not held for GitHub, and the failure is said."
+    }
+   ],
+   "tasks": [
+    "T45"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T45 (two prompts stood in the hook's unbounded `git fetch` past its timeout)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A prompt's run (--background-render) asks GitHub nothing, in any tree, and goes on with the origin/main at hand",
+     "class": "within",
+     "why": "His words question any git fetch on a user prompt submit. This removes it from every prompt, where the earlier text kept it, bounded, in trees that take main; that was round 1's BLOCKED item."
+    },
+    {
+     "id": "A2",
+     "summary": "The edit hook's run asks nothing in the staged coordinator's tree; in a tree that takes main it asks once, cut at SYNC_FETCH_SECS (10 s, a GUESS knob), then goes on with the ref it has and says so in one line",
+     "class": "within",
+     "why": "The edit hook is not a prompt submit, so his question does not reach it. The bound serves his complaint of a hook that timed out after 1m, and keeps nothing on the prompt."
+    },
+    {
+     "id": "A3",
+     "summary": "No hook's mirror refresh or merge asks GitHub again",
+     "class": "within",
+     "why": "Closes the second and third unbounded asks of the same path, so the fetch is really gone from the prompt and the edit hook's one ask is really bounded."
+    },
+    {
+     "id": "A4",
+     "summary": "A run by hand is unchanged",
+     "class": "within",
+     "why": "His words are about the hook on a prompt; a hand run is neither a prompt nor a hook."
+    },
+    {
+     "id": "A5",
+     "summary": "sync-with-main.sh mirror now starts the background render",
+     "class": "within",
+     "why": "Carries what the prompt's fetch used to trigger after a direct push, so removing the fetch loses nothing."
+    },
+    {
+     "id": "A6",
+     "summary": "The guard's notices say develop for the staged coordinator's tree and drop 'from GitHub main'",
+     "class": "within",
+     "why": "Keeps the notices true once no prompt asks GitHub."
+    },
+    {
+     "id": "A7",
+     "summary": "The duties that leaned on the prompt's fetch sit with the push or the landing's own fetch; a push from elsewhere is met at the landing, not at the next prompt",
+     "class": "within",
+     "why": "The direct consequence of taking the fetch off the prompt, with each duty given a place and the outside push tested by case 48."
+    },
+    {
+     "id": "A8",
+     "summary": "An edit hook's fetch that fails quickly also goes on with the refs at hand and says git's reason, where it stopped the sync before",
+     "class": "within",
+     "why": "The same GitHub not answering, treated as the cut fetch is, and said aloud; it narrows nothing he asked for."
     }
    ]
   }

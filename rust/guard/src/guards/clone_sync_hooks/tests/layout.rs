@@ -267,3 +267,16 @@ fn a_staged_coordinators_tree_is_never_judged_against_main() {
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
 }
+
+// 494 T45: the prompt's notice names what the tree took - under the staged tiers `develop`, where it said main.
+#[test]
+fn a_staged_coordinators_prompt_says_it_took_develop() {
+    let w = World::new("layout-staged-said");
+    staged(&w.clone);
+    let said = w.prompt("s", "");
+    let want = format!(
+        "clone-sync: auto-synced {} with develop (git)",
+        w.clone.display()
+    );
+    assert!(said.starts_with(&want), "{said}");
+}

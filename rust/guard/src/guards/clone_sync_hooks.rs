@@ -734,7 +734,9 @@ fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
             )]
         }
     };
-    let mut lines = vec![format!("clone-sync: auto-synced {c} with main (git)")];
+    // GUARD_EDIT_OK: 494 T45 - the notice names what the tree took: the staged coordinator's takes develop, never main (477 T452)
+    let took = ["main", "develop"][usize::from(staged(cx))];
+    let mut lines = vec![format!("clone-sync: auto-synced {c} with {took} (git)")];
     let root = clone.to_string_lossy();
     // the merge recorded as an automatic step, in process by the one writer, where `usage_log.py` was run by path (feature 449 T129)
     crate::shared::usage::record(clone, USAGE_LOG_TOOL, "step", "changed");
@@ -815,7 +817,7 @@ fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
     // AN UNCHANGED MID-TASK NOTICE IS SAID ONCE (451 T170): in full, then in one line until it changes, a sync or a failed refresh
     // comes between, or a compaction forgets it; the coordinator's 1,870 prompts each carried its 172 characters, measured
     // 2026-11-23 over its transcript (`/tmp/t170/rank.py`)
-    let full = format!("clone-sync: {c} {midtask} - clone merge skipped; mirror refreshed from GitHub main. Finish, then run scripts/sync-with-main.sh done");
+    let full = format!("clone-sync: {c} {midtask} - clone merge skipped; mirror refreshed. Finish, then run scripts/sync-with-main.sh done");
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));

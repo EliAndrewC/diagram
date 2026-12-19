@@ -415,12 +415,21 @@ stub "$MIDC"
 printf '%s' "$MIDC" > "$FMAIN4/.clones/.session-clones/sid-mid"
 OUT=$(printf '{"session_id":"sid-mid"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-case $OUT in *"has uncommitted work (mid-task) - clone merge skipped; mirror refreshed from GitHub main"*) printf 'ok    a mid-task prompt says the notice in full first (451 T170)\n' ;;
+case $OUT in *"has uncommitted work (mid-task) - clone merge skipped; mirror refreshed. Finish"*) printf 'ok    a mid-task prompt says the notice in full first (451 T170)\n' ;;
              *) printf 'FAIL  the first mid-task prompt did not say the notice in full\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
 OUT=$(printf '{"session_id":"sid-mid"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 case $OUT in *"mid-task"*) printf 'FAIL  the unchanged mid-task notice was said again\n      out: %s\n' "$OUT"; FAILED=1 ;;
              *) printf 'ok    ...and the unchanged notice not again on the next prompt (468 T107)\n' ;; esac
+
+# 494 T45: the staged coordinator's prompt says it took develop, rendered here so the message check reads the wording
+FSTAGED=$TMP/main-staged; git init -q "$FSTAGED"; git -C "$FSTAGED" config user.email t@t; git -C "$FSTAGED" config user.name t
+mkdir -p "$FSTAGED/docs/settings"; printf '.worktrees/\n.claude/\n' > "$FSTAGED/.gitignore"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$FSTAGED/docs/settings/switches.json"
+stub "$FSTAGED"; git -C "$FSTAGED" add -A; git -C "$FSTAGED" commit -qm base; git -C "$FSTAGED" update-ref refs/heads/develop HEAD
+git -C "$FSTAGED" worktree add -q --detach "$FSTAGED/.worktrees/coordinator"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": "t"}]}\n' "$FSTAGED/.worktrees/coordinator" > "$FSTAGED/.git/builder-pool.json"
+OUT=$(printf '{"session_id":"sid-staged"}' | CLONE_MAIN="$FSTAGED" CLONE_GITHUB="$FSTAGED" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+case $OUT in *"auto-synced $FSTAGED/.worktrees/coordinator with develop (git)"*) echo "ok    the staged coordinator's prompt names develop (494 T45)" ;; *) echo "FAIL  the staged coordinator's prompt did not name develop: $OUT"; FAILED=1 ;; esac
 
 # 467 T21: A SYNC SCRIPT THAT FAILS SILENTLY IS SAID AS WHICH SILENCE (451 T268), rendered here so the message check reads every
 # wording; the guard's own test pins the rule. Each of the four, in both notices: the clean clone's sync-in and, mid-task (a tracked
