@@ -312,6 +312,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T95 (a conversion's saved scripts and its baseline prune read as code; found on 490 T92's builder, 2026-12-19)": {
+   "sha256": "a6d2eee40580bf20c706fe6935bcf5b53f59420cf95d96a05ca93f239b8f80c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "23b1e044356ead62ed38f0b9e21ec6fdff5a02e8c71c789f587927ba6f856d8e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "1911aa0119ba6136d84cc8ef4cf287750dd74ef90c764b2e0c242ce8c8fe461a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1779,6 +1797,59 @@
      "why": "A tooling fault outside what this task's line asks, filed with an order that unblocks T98."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T95 (a conversion's saved scripts and its baseline prune read as code; found on 490 T92's builder, 2026-12-19)",
+    "### T95 Approach (checklist part A)",
+    "### T95 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": ".py and .sh under docs/process/<IDENT>/measurements/ and docs/records/measurements/ read as saved data, not code",
+     "class": "within",
+     "why": "The task line asks for exactly this, and it serves the GM's 2026-12-18/19 direction to fix what makes a conversion slow between trials."
+    },
+    {
+     "id": "D2",
+     "summary": "A .rs, .toml or extensionless file there, and a script anywhere else, stays code",
+     "class": "within",
+     "why": "The task line names only .py and .sh; every other file keeps today's reading, so no check is dropped beyond what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "A change to process-citation-baseline.jsonl that only removes rows, the rest in order, reads as no code; a row added, changed, moved or doubled is code",
+     "class": "within",
+     "why": "This is the task line's 'a baseline change that only removes rows', stated exactly."
+    },
+    {
+     "id": "D4",
+     "summary": "The baseline file new, gone or emptied reads as code, and no other baseline is read this way",
+     "class": "within",
+     "why": "The task line names this one baseline. A prune of the last row still runs the crates' checks: the cautious side of an edge case, costing time once and dropping no check or GM clause."
+    },
+    {
+     "id": "D5",
+     "summary": "The skip rests on only the checks crate declaring a path over these files, process-idents --delta running whatever the verdict, and the promotion running every test",
+     "class": "within",
+     "why": "The tests still run at the promotion and the baseline's reader still runs in the builder's tree, so verification moves and is not removed."
+    },
+    {
+     "id": "D6",
+     "summary": "T90's 'a script there is code' cases are reversed for .py and .sh, and the printed line, header, Makefile comment and CLAUDE.md row are updated",
+     "class": "within",
+     "why": "The task line asks for the reversal; tests and text follow the behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "Done is shown by the verdict on e85916d493 turning to comments and a green builder-checks, with no wall time taken",
+     "class": "within",
+     "why": "The plan says plainly that the saving is a guess and no wall time was taken; the request sets no time bar for this fix."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1967,6 +2038,56 @@
      "summary": "The hand-in judging a change to its own check by the old build is filed as 495 T16, landing before T98",
      "class": "within",
      "why": "A tooling fault outside what this task's line asks, filed with an order that unblocks T98."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T95": {
+   "section_sha256": "92216a24b1d6e2dee066c1cc8ea6ade5e442af78a4def351e0eed403e0352ad1",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": ".py and .sh under docs/process/<IDENT>/measurements/ and docs/records/measurements/ read as saved data, not code",
+     "class": "within",
+     "why": "The task line asks for exactly this, and it serves the GM's 2026-12-18/19 direction to fix what makes a conversion slow between trials."
+    },
+    {
+     "id": "D2",
+     "summary": "A .rs, .toml or extensionless file there, and a script anywhere else, stays code",
+     "class": "within",
+     "why": "The task line names only .py and .sh; every other file keeps today's reading, so no check is dropped beyond what was asked."
+    },
+    {
+     "id": "D3",
+     "summary": "A change to process-citation-baseline.jsonl that only removes rows, the rest in order, reads as no code; a row added, changed, moved or doubled is code",
+     "class": "within",
+     "why": "This is the task line's 'a baseline change that only removes rows', stated exactly."
+    },
+    {
+     "id": "D4",
+     "summary": "The baseline file new, gone or emptied reads as code, and no other baseline is read this way",
+     "class": "within",
+     "why": "The task line names this one baseline. A prune of the last row still runs the crates' checks: the cautious side of an edge case, costing time once and dropping no check or GM clause."
+    },
+    {
+     "id": "D5",
+     "summary": "The skip rests on only the checks crate declaring a path over these files, process-idents --delta running whatever the verdict, and the promotion running every test",
+     "class": "within",
+     "why": "The tests still run at the promotion and the baseline's reader still runs in the builder's tree, so verification moves and is not removed."
+    },
+    {
+     "id": "D6",
+     "summary": "T90's 'a script there is code' cases are reversed for .py and .sh, and the printed line, header, Makefile comment and CLAUDE.md row are updated",
+     "class": "within",
+     "why": "The task line asks for the reversal; tests and text follow the behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "Done is shown by the verdict on e85916d493 turning to comments and a green builder-checks, with no wall time taken",
+     "class": "within",
+     "why": "The plan says plainly that the saving is a guess and no wall time was taken; the request sets no time bar for this fix."
     }
    ],
    "verdict": "CLEAR"

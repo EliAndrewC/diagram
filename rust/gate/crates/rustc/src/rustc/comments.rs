@@ -11,9 +11,11 @@
 //   `refs.json` any line as its `.md` is (490 T67: check process-idents, which runs whatever this says, reads them; 490 T02's
 //   conversion of comment lines, .md and those two ran every test of two crates), a saved measurement's data (`.txt`, `.tsv`, `.csv`,
 //   `.json`, `.log` under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`) any line too (490 T90: 490 T81's
-//   conversion saved its run's two such files and compiled and tested, 21.1 of its 31.2 minutes); a script there is code. No build, test or lint runs; the correctness tier's promotion runs
-//   them as always, so a doc line clippy refuses (lane-486's r530, `doc_lazy_continuation` on a `//!` line) is red there, not here
-//   (the plan review of 2026-12-15: the GM's words part no comment from another).
+//   conversion saved its run's two such files and compiled and tested, 21.1 of its 31.2 minutes), its scripts (`.py`, `.sh`) there
+//   too, and a change of the citation baseline that only takes rows out, `check process-idents --prune`'s (490 T95: 490 T92's
+//   conversion saved two scripts and pruned one row, and 5 crates' checks ran past 10 minutes). No build, test or lint runs; the
+//   correctness tier's promotion runs them as always, so a doc line clippy refuses (lane-486's r530, `doc_lazy_continuation` on a
+//   `//!` line) is red there, not here (the plan review of 2026-12-15: the GM's words part no comment from another).
 // - `code`: anything else, so every check runs as before. A file it cannot read or a base it cannot find is `code` too: the answer
 //   that skips is given only where it is sure.
 //
@@ -160,8 +162,9 @@ fn decision(path: &str) -> bool {
         })
 }
 
-// Is `path` a saved measurement's data: under a process decision's own `measurements/` or `docs/records/measurements/`, by an
-// extension no program runs (490 T90)? A script or source there is read as it is anywhere.
+// Is `path` a saved measurement's data (490 T90) or a script it ran (490 T95), by its extension, under a process decision's own
+// `measurements/` or `docs/records/measurements/`? No crate builds on a script there and no test runs one; a Rust source or a
+// manifest there is read as it is anywhere.
 fn measured(path: &str) -> bool {
     let held = path.starts_with("docs/records/measurements/")
         || path
@@ -169,7 +172,19 @@ fn measured(path: &str) -> bool {
             .and_then(|rest| rest.split_once('/'))
             .is_some_and(|(ident, rest)| !ident.is_empty() && rest.starts_with("measurements/"));
     let ext = Path::new(path).extension().and_then(|e| e.to_str());
-    held && matches!(ext, Some("txt" | "tsv" | "csv" | "json" | "log"))
+    held && matches!(
+        ext,
+        Some("txt" | "tsv" | "csv" | "json" | "log" | "py" | "sh")
+    )
+}
+
+// The citation baseline (`check process-idents`' own, which `make builder-checks` runs whatever this says).
+const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
+
+// Does `new` hold only lines of `old`, in its order - rows taken out and nothing else (490 T95)? A file gone or emptied is no prune.
+fn pruned(old: &str, new: &str) -> bool {
+    let mut was = old.lines();
+    !new.is_empty() && new.lines().all(|row| was.any(|o| o == row))
 }
 
 // Is the change of `path` from `old` to `new` comments alone (either side empty where the file is new or gone)?
@@ -178,6 +193,7 @@ pub(super) fn comments_only(path: &str, old: &str, new: &str) -> bool {
     match ext {
         Some("md") => true,
         _ if measured(path) => true,
+        _ if path == BASELINE => pruned(old, new),
         Some("json") => decision(path),
         Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
         _ => (shell(path, old) || shell(path, new)) && uncommented(old) == uncommented(new),
@@ -213,7 +229,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     }
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json and refs.json or a saved measurement's data - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json and refs.json, a saved measurement's data or scripts or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
     }
     let shown: Vec<&str> = code.iter().take(3).copied().collect();
     let more = if code.len() > 3 { " ..." } else { "" };
