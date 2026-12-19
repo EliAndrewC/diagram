@@ -106,7 +106,7 @@ Method: sites from `git show <commit>:docs/process/<IDENT>/refs.json | python -c
 
 ## 6. 494 T61's format check of trial 4's decision: 12 findings, where each quoted passage came from
 
-Text compared: the trial 4 last format run is format3, bundle /diagram/.git/l7r-process-format/20261219T014521Z (0 findings, 490-T81-format3.md). Its BUILDER_TREES_FROM_POOL.files.json equals `git show 4bed0fa8c0:` of CLAUDE.md, why.md and history.md byte for byte (checked), so "the text trial 4 passed" = commit 4bed0fa8c0 (format fix round 2 applied). Each quote was searched in each commit of `git log docs/process/BUILDER_TREES_FROM_POOL/` after 90f2e86c04, whitespace collapsed (line wraps ignored), CLAUDE.md + why.md + history.md; the first commit holding it is named. Commits: cd9d5727f4 = 490 T84 (the T81 drift fix round, builder), d6c79a954c = 490 T88 (the naming round, builder), 23fd655caf = 494 T61.
+Text compared: the trial 4 last format run is format3, bundle /diagram/.git/l7r-process-format/20261219T014521Z (0 findings, 490-T81-format3.md). Its files.json for BUILDER_TREES_FROM_POOL equals `git show 4bed0fa8c0:` of CLAUDE.md, why.md and history.md byte for byte (checked), so "the text trial 4 passed" = commit 4bed0fa8c0 (format fix round 2 applied). Each quote was searched in each commit of `git log docs/process/BUILDER_TREES_FROM_POOL/` after 90f2e86c04, whitespace collapsed (line wraps ignored), CLAUDE.md + why.md + history.md; the first commit holding it is named. Commits: cd9d5727f4 = 490 T84 (the T81 drift fix round, builder), d6c79a954c = 490 T88 (the naming round, builder), 23fd655caf = 494 T61.
 
 | # | finding (check, where) | verdict on the quote |
 |---|---|---|
