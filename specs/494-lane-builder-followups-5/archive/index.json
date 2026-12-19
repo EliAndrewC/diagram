@@ -135,8 +135,11 @@
       "T83": [
         "tasks-done/017-T83-T83.md"
       ],
+      "T83a": [
+        "tasks-done/019-T83a-T83a.md"
+      ],
       "T90": [
-        "tasks-done/018-T90-T90.md"
+        "tasks-done/020-T90-T90.md"
       ]
     }
   },
@@ -183,7 +186,8 @@
       "tasks-done/015-T65-T65.md",
       "tasks-done/016-T79-T79.md",
       "tasks-done/017-T83-T83.md",
-      "tasks-done/018-T90-T90.md"
+      "tasks-done/019-T83a-T83a.md",
+      "tasks-done/020-T90-T90.md"
     ]
   },
   "bound": 20000

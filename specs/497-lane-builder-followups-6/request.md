@@ -16,3 +16,21 @@ On the session's plan to close 490 at its cap of 100 tasks and move its open tas
 (the GM, 2026-12-19, minutes later)
 
 Read by the session as: a full feature takes no more tasks, its successor takes the new ones, and it closes when its own tasks are done; nothing is moved. This takes the second of the two routes of his words of 2026-12-16 ("or by filing a new one and leaving the old one") as the ordinary one, in place of the close-out he then preferred.
+
+## 2026-12-19: one backlog for general improvements, a file a task
+
+> So with re- regards to tasks and features','for the last several days?
+
+(the GM, 2026-12-19, at about 16:07Z)
+
+The session proposed: features kept for work with a real goal and an end; general improvements in one standing backlog, labeled by topic, a file a task, no spec and no task cap; nothing reorganized until the types of work are settled.
+
+> My question about the general improvements in one labeled backlog is that, as a sanity check, is the idea that, like, we would have something like a backlog folder with maybe like an open subdirectory and then like a closed subdirectory, and then each task is just an individual file within that folder? Like, is that the general shape of the kind of thing you're describing? And therefore, because each task is only a single file, then there's no overhead and it doesn't matter how large the backlog gets or whatever? Does that sound right?  I just want to make sure I understand kind of the general shape of what you're proposing.
+
+(at about 16:28Z)
+
+> I think that for the tasks, it seems like we would probably want to have some kind of, like, rules around how backlog tasks are structured so that the first few lines maybe are, like machine parsable because they're in some kind of, uh, predefined format that has, like, the name of the task or whatever. And, uh, I don't know, maybe the name of the task is also in the file name, but... Then again, maybe it's not because then it becomes complicated. Actually, it probably should not be in the name of the file name because I think what would happen is that if we ever had to change a task name, then we would run into issues because then the file name has to change. Whereas if the task file name is just the unchanging ID, then we never have to worry about an entire class of problems that's like old stale references to file names that don't exist anymore, you know? I mean, we can solve all of that with symlinks, and we can solve it with automated updates, but that's just like a whole lot of work for something that we could eliminate completely by just having file names be only the ID.
+> 
+> I don't have an exact idea in mind for what this format would be, but it seems like it would cover the things you're talking about, like what type of task this is, so that our automated tooling could automatically extract that. So, like, this might be what you already had in mind when you talked about reading the first few lines, but I was thinking we could go a step further and then have some kind of separator, like if there's a line that just contains `---` Below the lines that contain the task metadata, then our parsers could check for that up to some max amount or whatever. Because that is the kind of thing that detecting malformed files is something that all parsers and kind of tooling already has to deal with. And then that allows us to kind of annotate and tag things, and then like we can also essentially add arbitrary key value pairs, or labels, or just things in general, even that don't have use yet. And then any tool that doesn't consider those things just ignores them, which I feel like is a generally good design for how to handle stuff like this. Does that make sense to you, and are you able to incorporate that into the proposal and the move?
+
+(at about 17:00Z; all copied from the session's transcript)
