@@ -34,3 +34,22 @@ The session proposed: features kept for work with a real goal and an end; genera
 > I don't have an exact idea in mind for what this format would be, but it seems like it would cover the things you're talking about, like what type of task this is, so that our automated tooling could automatically extract that. So, like, this might be what you already had in mind when you talked about reading the first few lines, but I was thinking we could go a step further and then have some kind of separator, like if there's a line that just contains `---` Below the lines that contain the task metadata, then our parsers could check for that up to some max amount or whatever. Because that is the kind of thing that detecting malformed files is something that all parsers and kind of tooling already has to deal with. And then that allows us to kind of annotate and tag things, and then like we can also essentially add arbitrary key value pairs, or labels, or just things in general, even that don't have use yet. And then any tool that doesn't consider those things just ignores them, which I feel like is a generally good design for how to handle stuff like this. Does that make sense to you, and are you able to incorporate that into the proposal and the move?
 
 (at about 17:00Z; all copied from the session's transcript)
+
+> As I think about it, though, um, naming things is hard, and we probably do want to distinguish, like, a feature backlog from a, like, unaffiliated task backlog. Like, I'm honestly not sure what to call this. So, can you pitch for me some possible, like, short terms that we could use for, like, what do we call this kind of task? You know, is this a standalone task? That might be best, but there might be other terms, especially if there are things like this that, uh are used more widely out in the world, then kind of being able to reuse an existing term is always nice.
+
+(at about 17:02Z)
+
+> Let's go with `standalone task` because `ticket` feels like it could refer to either a feature or a task.
+> 
+> So I think I want something like this directory structure:
+> specs/
+> ├── open/
+>     ├── features/
+>     ├── standalone-tasks/
+> ├── closed/
+>     ├── features/
+>     ├── standalone-tasks/
+> 
+> Does that seem reasonable? I mean, one concern that I have is that if we are referring to tasks and feature files by file path, then that would cause a problem when they move from open to closed. But I think in general, we probably shouldn't be doing that, right? Like, actually, I haven't checked to verify this, but I think that even in our, um, process decision references, that we specifically exclude our specs directory from things that we track references to, because that's mechanically assembled and that's something that was easy to do, right? So does that seem like something that we can/should do?  What do you think?
+
+(at about 17:12Z; both copied from the session's transcript)
