@@ -123,3 +123,26 @@ fn a_task_built_inside_the_hand_in_is_completed_by_it() {
     let done = direct::completed(&w.root, &h);
     assert_eq!(done.tasks, vec!["T01".to_owned(), "T02".to_owned()]);
 }
+
+// 477 T298: a task its message leaves open is completed once every rest it was filed as is closed at the tree's HEAD, and not
+// while one is open there.
+// Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
+#[test]
+fn a_task_left_open_to_closed_rests_alone_is_completed() {
+    let (w, _origin) = world("direct-completed-rests");
+    let tasks = "- [x] T01 done\n- [ ] T08 open\n- [x] T09 withdrawn\n";
+    l7r_gate_core::ci::fixtures::put(&w.root, "specs/77-x/tasks.md", tasks);
+    git(&w.root, &["add", "-A"]);
+    let message = "77 T01: work\n\nCompletes: T01\nLeaves open: T02 -> T09\nLeaves open: T03 -> T08\n\nDecisions: none";
+    git(&w.root, &["commit", "-qm", message]);
+    let h = crate::log::HandIn {
+        feature: "77".into(),
+        tasks: vec!["T01".into(), "T02".into(), "T03".into()],
+        commit: git(&w.root, &["rev-parse", "HEAD"]),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    let done = direct::completed(&w.root, &h);
+    assert_eq!(done.tasks, ["T01", "T02"]);
+}

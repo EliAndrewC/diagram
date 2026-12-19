@@ -35,6 +35,7 @@ pub const EVENT: &str = "eject-asked";
 // ([`since_t215`], 470 T138). WHY: a landing after a gate beside its review gates nothing again - lane-211
 // (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
 // `make land` on beside 2's stamp, the push checks alone.
+#[must_use]
 pub fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     let (mut ran, mut runs, mut unread) = (0, 0, None);
     for x in own {
@@ -78,6 +79,7 @@ fn since_t215(x: &Value) -> bool {
 // listed as ejected, its runs ([`counted`]) and its minutes ([`batch_minutes`]: its `run` and `beside` lines') - with that count
 // of ejected, those minutes and those runs. The one form [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write,
 // so every reader of the lane's log reads either ended.
+#[must_use]
 pub fn landed_line(
     lines: &[Value],
     id: &str,
@@ -103,6 +105,7 @@ pub fn landed_line(
 // THE BATCH'S MINUTES (470 T137): the sum of its `run` lines' and its `beside` lines' minutes, to a tenth - every gate it ran, as
 // [`counted`] counts its runs. WHY: lane-214 (2026-12-05) gated 9.9 and 3.4 minutes beside its review and its fix-up check, then
 // landed by a 1.4-minute `run` on the second's stamp, and its landed line read `1.4 minutes`, the `run` lines alone.
+#[must_use]
 pub fn batch_minutes(lines: &[Value]) -> f64 {
     let minutes: f64 = lines
         .iter()
@@ -117,7 +120,11 @@ pub fn batch_minutes(lines: &[Value]) -> f64 {
 // each `beside` and each `run` but a landing's on a gate beside it), and each attempt of the runner's own count `runs` (its `run`
 // lines' and its own steps') that no `run` line holds yet. WHY: lane-214 (2026-12-05) gated beside its review and again beside its
 // fix-up's check, then landed on that gate's stamp, and its landed line read `1 run(s)`, the `run` lines alone.
+#[must_use]
 pub fn counted(lines: &[Value], runs: usize) -> usize {
     let logged = lines.iter().filter(|x| x["event"] == "run").count();
     gate_runs(lines).0 + runs.saturating_sub(logged)
 }
+
+#[cfg(test)]
+mod tests;

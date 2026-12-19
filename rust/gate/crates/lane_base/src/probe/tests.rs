@@ -36,3 +36,15 @@ fn a_lock_another_open_file_holds_is_not_free() {
     assert_eq!(answered("flock", &holder, "-u"), Some(true));
     assert!(free(&other));
 }
+
+// 461 T14: let go before the file closes, so a copy of the descriptor still open holds nothing.
+#[test]
+fn a_released_lock_is_free_though_a_copy_of_its_descriptor_stays_open() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-probe-release");
+    let held = lock_file(dir.path());
+    assert_eq!(answered("flock", &held, "-n"), Some(true));
+    let copy = held.try_clone().unwrap();
+    super::release(held);
+    assert!(free(&lock_file(dir.path())));
+    drop(copy);
+}

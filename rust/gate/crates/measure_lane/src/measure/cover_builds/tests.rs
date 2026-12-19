@@ -211,3 +211,13 @@ fn the_cli_reads_its_window_and_refuses_a_bad_one() {
     assert_eq!(cli(&[], 0.0).code, 2);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn an_events_directory_that_is_none_is_refused_naming_it() {
+    let args = ["--events", "/no/such/events"].map(str::to_owned);
+    let r = cli(&args, 1e12);
+    assert_eq!(r.code, 2);
+    assert!(r
+        .stderr
+        .contains("--events /no/such/events: not a directory"));
+}

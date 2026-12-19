@@ -24,6 +24,10 @@ pub fn name_coordinator(common: &Path, tree: &Path) {
 
 // The coordinator's tree of the main checkout `checkout` (its `.git` the common directory), `<checkout>/.worktrees/coordinator`,
 // named in the registry; the directory itself is made by the caller where its test needs it to stand.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a test that only makes the world takes no path from it"
+)]
 pub fn coordinator_of(checkout: &Path) -> PathBuf {
     let tree = checkout.join(l7r_base::layout::WORKTREES).join(COORDINATOR);
     name_coordinator(&checkout.join(".git"), &tree);
@@ -34,6 +38,10 @@ pub fn coordinator_of(checkout: &Path) -> PathBuf {
 // committed (476 T38, for the tiers' and the switch's worlds, whose knobs are set in that tree); `/.worktrees/` added to the
 // checkout's `info/exclude`, as the repository's own ignore keeps the trees out of its status (476 T53, from 463 T068's
 // `coordinated`, which this replaces).
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a test that only makes the world takes no path from it"
+)]
 pub fn coordinator_tree(checkout: &Path) -> PathBuf {
     let tree = checkout.join(l7r_base::layout::WORKTREES).join(COORDINATOR);
     let info = checkout.join(".git").join("info");
@@ -52,6 +60,10 @@ pub fn coordinator_tree(checkout: &Path) -> PathBuf {
 
 // A repository of the old shape's session clone at `<dir>/.clones/old` (`git init`, its `.git` a directory of its own), holding the event
 // log `l7r-events/<file>` with `text` and a `task-starts.jsonl`: none stands since 463 step 13, so no reader reaches it (476 T79).
+#[expect(
+    clippy::must_use_candidate,
+    reason = "a test that only makes the world takes no path from it"
+)]
 pub fn stray_clone(dir: &Path, file: &str, text: &str) -> PathBuf {
     let clones = dir.join(".clones");
     let old = clones.join("old");

@@ -605,6 +605,7 @@ fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &st
 // filed as integrate repair `filed` (`lane_batch::fixup_carry::kept_or_filed`) answered moot by that filing at `now`, as [`fixup_ended`] answers
 // it, its done refs parked - that repair carries the commit now, so a hand-in no longer names `id` to close by hand (477 T121's did,
 // and the session ran `make repair-moot R=r331`). True where the moot line was written.
+#[must_use]
 pub fn filed(common: &Path, id: &str, batch: &str, filed: &str, now: &str) -> bool {
     let reason =
         format!("its delta filed as integrate repair {filed} by its batch's end (477 T127)");

@@ -63,6 +63,7 @@ pub fn prebuild(exe: &Path) -> Result<(), String> {
 }
 
 // A failed build's `words` kept in [`BUILD_LOG`] of `common`'s lane directory: the file's path.
+#[must_use]
 pub fn keep(common: &Path, words: &str) -> PathBuf {
     let log = common.join(log::DIR).join(BUILD_LOG);
     let _ = std::fs::create_dir_all(common.join(log::DIR));
@@ -218,3 +219,6 @@ pub fn built_line(
         _ => String::new(),
     }
 }
+
+#[cfg(test)]
+mod tests;

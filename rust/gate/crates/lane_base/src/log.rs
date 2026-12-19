@@ -148,6 +148,7 @@ impl<'a> Repaired<'a> {
 // THE `flaky` LINES READ (461 T127; their writer `lane_batch::run::flaky`): before it nothing read them, so a suite filed flaky stayed
 // unfixed until someone read the log. A batch's lines (`lines`, from its `batch` line on), one indented row each for `make lane`:
 // its attempt, the suites green alone, whether the set ran again, the kept logs.
+#[must_use]
 pub fn flaky_rows(lines: &[Value]) -> String {
     let strs = |l: &Value, k: &str| -> Vec<String> {
         l[k].as_array()

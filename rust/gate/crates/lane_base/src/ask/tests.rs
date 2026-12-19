@@ -1,0 +1,72 @@
+// The lane's `make`: its environment, its outcome, and what an owed line says of each end of the arbiter's ask (494 T35).
+
+use std::collections::BTreeMap;
+
+use l7r_gate_core::ci::fixtures::{put, scratch};
+
+use super::*;
+
+#[test]
+fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
+    let c = in_tree(Path::new("/t"), &["land", "T=T1"], &[(ATTEMPT, "lane-1-1")]);
+    assert_eq!(c.get_program(), "make");
+    assert_eq!(c.get_args().collect::<Vec<_>>(), ["land", "T=T1"]);
+    assert_eq!(c.get_current_dir(), Some(Path::new("/t")));
+    let env: BTreeMap<String, Option<String>> = c
+        .get_envs()
+        .map(|(k, v)| {
+            let v = v.map(|v| v.to_string_lossy().into_owned());
+            (k.to_string_lossy().into_owned(), v)
+        })
+        .collect();
+    let set = [
+        (ATTEMPT, "lane-1-1"),
+        ("LINT_OWN", branches::MAIN),
+        (l7r_gate_rustc::rustc::BUILD_CRITICAL, "1"),
+    ];
+    for (k, v) in set {
+        assert_eq!(env[k].as_deref(), Some(v), "{k}");
+    }
+    for k in STRIPPED {
+        let ours = set.iter().any(|(s, _)| *s == k);
+        assert!(ours || env[k].is_none(), "{k}");
+    }
+}
+
+#[test]
+fn an_outcome_is_the_exit_and_both_streams_and_a_start_that_failed_its_error() {
+    let ran = Command::new("sh")
+        .args(["-c", "echo out; echo err >&2; exit 3"])
+        .output();
+    assert_eq!(outcome(ran), (3, "out\n".into(), "err\n".into()));
+    let (code, out, err) = outcome(Command::new("/no/such/program").output());
+    assert_eq!((code, out.as_str()), (-1, ""));
+    assert!(err.contains("No such file"), "{err}");
+}
+
+// The ask run by a Makefile of the case's own: the bundle it names, one that names none, and a refusal.
+#[test]
+fn the_arbiter_s_ask_is_said_by_its_bundle_its_kept_output_or_its_refusal() {
+    let dir = scratch("lane-ask");
+    let attempt = dir.path().join("lane-1-1").to_string_lossy().into_owned();
+    let kept = format!("{attempt}.arbiter.log");
+    let ask = |recipe: &str| {
+        put(&dir, "Makefile", &format!("arbiter-ask:\n\t{recipe}\n"));
+        ask_in(&dir, "477-x", "lane-1", "red twice", "a.rs", &attempt)
+    };
+    assert_eq!(
+        ask("@echo \"$(SUBJECT) $$SPECIFY_FEATURE_DIRECTORY: /b/MANIFEST.md\""),
+        "dispatch round-arbiter on /b/MANIFEST.md"
+    );
+    let text = std::fs::read_to_string(&kept).unwrap();
+    assert_eq!(text, "lane-1 specs/477-x: /b/MANIFEST.md\n");
+    assert_eq!(
+        ask("@echo \"$(WHY)\""),
+        format!("dispatch round-arbiter on the bundle its output names ({kept})")
+    );
+    let said = ask("@echo refused: $(FILES) >&2; exit 1");
+    let held = said.starts_with(
+        "make arbiter-ask SUBJECT=lane-1 FILES=\"a.rs\" failed (exit 2: refused: a.rs), its output",
+    );
+    assert!(held, "{said}");
+}

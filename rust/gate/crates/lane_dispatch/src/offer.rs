@@ -194,6 +194,7 @@ fn walked(
 // (`Idle::next`, 468 T185); none for any other verdict. A repair pick's `Idle::tasks` is decorated - `461 T13 (repair r3), a
 // FRESH builder` - while `Idle::next` names it bare, so the decoration is dropped and a repair moving between the next picks and
 // the pick reads as the one name it is (468 T187, the tier review of lane-193's f249).
+#[must_use]
 pub fn named(v: l7r_queue::builder_queue::Verdict) -> Vec<String> {
     let l7r_queue::builder_queue::Verdict::Idle(i) = v else {
         return Vec::new();

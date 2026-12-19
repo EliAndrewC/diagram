@@ -297,3 +297,20 @@ fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
     let ends = said.ends_with(tail);
     assert!(ends, "{said}");
 }
+
+// `make lane-end`'s words of an ended batch's fix-up: none where none was asked, and where no `staged` setting lets it be carried,
+// the commit kept and said.
+#[test]
+fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
+    let (dir, fix) = world("lane-end-carried");
+    let common = dir.path().join(".git");
+    assert_eq!(super::carried(&common, &[], "lane-13", "ask:lane-13"), "");
+    let lines = [
+        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
+    ];
+    let said = super::carried(&common, &lines, "lane-13", "ask:lane-13");
+    assert!(said.contains("hand-in-base is not staged"), "{said}");
+    let kept = git(dir.path(), &["rev-parse", "refs/l7r/fixup-ended/lane-13"]);
+    assert_eq!(kept, fix.commit);
+}

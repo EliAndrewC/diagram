@@ -1,6 +1,7 @@
 // The lane's log (feature 461 T11): its write, its reading of a torn line and the repairs open; the computed states' tests moved
 // with them to `l7r_lane::lane_log` (461 T63).
 
+use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use serde_json::{json, Value};
 
 use super::{append, path, read, repairs_open};
@@ -82,4 +83,69 @@ fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
     )
     .unwrap();
     assert_eq!(repairs_open(common), ["r2"]);
+}
+
+// A hand-in is landed on a rev that holds its commit or ticks its every task, and not once ejected; one ejected whose repair the
+// rev holds is read by that repair.
+#[test]
+fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
+    let dir = repo("lane-log-landed");
+    let root = dir.path();
+    commit(
+        root,
+        "specs/461-x/tasks.md",
+        "- [x] T01 ticked\n- [ ] T02 open\n",
+    );
+    let held = git(root, &["rev-parse", "HEAD"]);
+    let pool = [
+        done("t1", "461 T02", &held),
+        done("t2", "461 T01", A),
+        done("t3", "461 T01,T02", B),
+        done("t4", "461 T02", C),
+    ];
+    let hand_ins = super::hand_ins(&pool);
+    let landed = |log: &[Value]| super::landed_on(root, "HEAD", &hand_ins, log);
+    assert_eq!(landed(&[]), [held.clone(), A.to_owned()].into());
+    let eject =
+        |change: &str, repair: &str| json!({"event": "eject", "change": change, "repair": repair});
+    let lane = [eject(A, "r1"), eject(B, "r2"), eject(C, "")];
+    assert_eq!(landed(&lane), [held.clone()].into());
+
+    let mut answers = pool.to_vec();
+    for (r, commit) in [("r1", held.as_str()), ("r2", "d"), ("r3", "e")] {
+        answers.push(json!({"event": "done", "repair_of": r, "commit": commit}));
+    }
+    let repaired = super::Repaired::of(&hand_ins, &lane, &answers);
+    assert_eq!(repaired.commits(), [held.as_str(), "d"]);
+    let by: Vec<(String, String)> = repaired.on(&[held].into()).into_iter().collect();
+    assert_eq!(by, [(A.to_owned(), "r1".to_owned())]);
+}
+
+#[test]
+fn a_batch_s_flaky_lines_are_listed_and_its_suites_counted_once() {
+    assert_eq!(super::flaky_rows(&[]), "");
+    assert_eq!(super::flaky_said(&[json!({"event": "run"})]), "");
+    let lines = [
+        json!({"event": "flaky", "n": 1, "suites": ["a", "b"], "again": true, "logs": ["/l/a", "/l/b"]}),
+        json!({"event": "flaky", "n": 2, "suites": ["a"]}),
+    ];
+    assert_eq!(
+        super::flaky_rows(&lines),
+        "  flaky at attempt 1: a, b green alone, the set run again (kept: /l/a, /l/b)\n  flaky at attempt 2: a green alone (no kept log)\n"
+    );
+    assert_eq!(
+        super::flaky_said(&lines),
+        "; 2 suite(s) flaky, green alone: a, b (make lane names the kept logs)"
+    );
+}
+
+// The pool's log is read as the lane's is.
+#[test]
+fn the_pool_s_log_is_read_from_the_common_directory() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-log-pool");
+    assert!(super::pool(dir.path()).is_empty());
+    let line = done("t1", "461 T01", A);
+    let file = dir.path().join(l7r_base::names::POOL_LOG);
+    std::fs::write(file, format!("{line}\n")).unwrap();
+    assert_eq!(super::pool(dir.path()).to_vec(), [line]);
 }

@@ -49,3 +49,6 @@ pub fn holds(common: &Path, line: &Value, id: &str) -> String {
     let (tip, base) = (short(tip), short(base));
     format!("{name} holds {tip}, not taken: {why} the batch as carried ({base}), where the lane takes ONE whose parent is that commit - make it one commit on {base} and move the ref there.")
 }
+
+#[cfg(test)]
+mod tests;

@@ -70,3 +70,6 @@ pub fn queued(h: &Hold, now: f64) -> String {
         h.said(now)
     )
 }
+
+#[cfg(test)]
+mod tests;

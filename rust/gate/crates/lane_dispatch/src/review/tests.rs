@@ -988,4 +988,5 @@ fn a_fold_the_log_cannot_take_is_said() {
 }
 
 mod criteria;
+mod named;
 mod record_carry;

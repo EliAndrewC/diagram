@@ -89,3 +89,12 @@ fn a_change_a_first_pass_hold_held_out_with_no_ejection_is_not_run_again() {
     );
     assert_eq!(remaining(&b, &BTreeSet::new()), [E906]);
 }
+
+// A change `origin/main` holds, named there by its short sha, is not run again.
+#[test]
+fn a_change_already_on_main_is_not_run_again() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-left-on-main");
+    let b = batch_of(dir.path(), &[C7F6, E906], &[]);
+    let on_main = BTreeSet::from(["c7f6f2149e".to_owned()]);
+    assert_eq!(remaining(&b, &on_main), [E906]);
+}

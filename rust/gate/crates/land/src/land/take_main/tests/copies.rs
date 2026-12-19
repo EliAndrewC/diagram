@@ -168,3 +168,29 @@ fn a_joining_git_refuses_is_an_error() {
         "git's own words"
     );
 }
+
+// Copies that follow each other on main are one step, and only a main holding one is taken by steps.
+#[test]
+fn copies_in_a_row_are_one_step_and_a_main_with_none_is_no_copy() {
+    let w = World::new("take-main-copy-row", &[(CODE, "fn code() { 1 }\n")]);
+    change(&w, "T1: ejected", &[("rust/ejected.rs", "fn e() {}\n")]);
+    let two = change(&w, "T2: landed", &[(CODE, "fn code() { 2 }\n")]);
+    let four = change(&w, "T4: landed", &[("rust/four.rs", "fn four() {}\n")]);
+    let (main, staging) = (w.main(), w.staging());
+    assert!(!super::super::copies::any(&w.tree, &main, &staging));
+    picked(&w, &two);
+    let to = picked(&w, &four);
+    assert!(super::super::copies::any(&w.tree, &to, &staging));
+    let steps = super::super::copies::steps(&w.tree, &to, &staging).unwrap();
+    assert_eq!(steps, [super::super::copies::Step { to, copies: 2 }]);
+}
+
+// A revert `staging` does not hold (one made on another branch) reverted nothing there.
+#[test]
+fn a_revert_staging_does_not_hold_leaves_the_change_a_copy() {
+    let (w, two, copy) = relaid("take-main-copy-elsewhere");
+    ejected(&w, &two, Some(&copy));
+    let took = take_main(&w.tree, NOW).unwrap();
+    assert!(matches!(took, Took::Merged { .. }), "{took:?}");
+    assert_eq!(w.text(CODE), "fn code() { 3 }\n");
+}

@@ -648,7 +648,7 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
         assert!(ok, "{task}: {got:?}");
     }
     let binary = format!(
-        "diff --git a/{ledger} b/{ledger}\nBinary files a/{ledger} and b/{ledger} differ\n"
+        "diff --git a/{ledger} b/{ledger}\nBinary files a/{ledger} and b/{ledger} differ\ndiff --git a/x b/x\nBinary files a/x and b/x differ\n"
     );
     let scope = Scope {
         ident: "X_Y",
@@ -656,6 +656,8 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
         declared: &[],
     };
     let got = out_of_scope(&binary, &scope, &|p| (p == "x").then(String::new));
-    let ok = got.len() == 1 && got[0].contains("(`a binary change`)");
+    let ok = got.len() == 2
+        && got[0].contains("(`a binary change`)")
+        && got[1].starts_with("x is outside");
     assert!(ok, "{got:?}");
 }

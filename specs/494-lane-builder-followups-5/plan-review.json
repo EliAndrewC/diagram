@@ -379,75 +379,45 @@
    "verdict": "CLEAR"
   },
   "T40": {
-   "section_sha256": "7007780abada1531c782cd58f161fc6e7275f6419f24b281f83c2e129d637539",
+   "section_sha256": "a5a8b9bcbc389d7839c2459a4f30135d2433e11d7edabf1352a32c91d5e54e69",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "Approach",
-     "summary": "l7r_shared is cut into five crates (base, records, hooks, lane, queue) by T16's module lists, layered with no cycle",
+     "id": "T40-r635-1",
+     "summary": "Merge origin/main 8d00647842 (r633) into staging with both sides kept: r633's lines under T40's crate names, no behavior of its own",
      "class": "within",
-     "why": "The task line's own five-way cut; it answers the GM's question why only in half (2026-12-17) with the pieces a measurement chose."
+     "why": "The lane repair T40's split made necessary; it keeps the no-facade five-crate split already judged CLEAR and drops nothing of r633, so nothing asked for is reduced."
     },
     {
-     "id": "1",
-     "summary": "No facade: l7r_shared and the guard's shared re-export are removed, each manifest names the pieces it uses",
+     "id": "T40-r635-2",
+     "summary": "Three conflicts: offer.rs and watchdog.rs take r633's #[must_use] above T40's signature; runner.rs takes r633's keep_logs(gate, enable)",
      "class": "within",
-     "why": "The task line asks for exactly this."
+     "why": "Each resolution keeps both sides' change; none drops a check or a behavior."
     },
     {
-     "id": "2",
-     "summary": "The tests' setup moves to l7r_base::testkit under test-env; tests naming a higher piece move up into the queue",
+     "id": "T40-r635-3",
+     "summary": "Ten lines git merged but that could not compile are re-pathed to l7r_base and l7r_lane; no manifest moves",
      "class": "within",
-     "why": "Tests are moved, none dropped; a consequence of the layering the task asks for."
+     "why": "Follows the judged decision that each dependent names the pieces it uses and no facade stays; the list states its date, its search command and its space."
     },
     {
-     "id": "3",
-     "summary": "The guard-file holds are re-pathed to each new piece's src/ and Cargo.toml, the old path stays held",
+     "id": "T40-r635-4",
+     "summary": "r633's ref_name test sits in rust/guard/shared/lane/src/lane_log/tests.rs and no file is left under rust/guard/shared/src/",
      "class": "within",
-     "why": "Keeps the existing hold on the same files after they move; its reach is the moved files, and tests stay free as before."
+     "why": "The test is kept, moved with its module as the split moved the rest."
     },
     {
-     "id": "4",
-     "summary": "Every place that holds the crate's path names the pieces",
+     "id": "T40-r635-5",
+     "summary": "Two l7r_shared:: strings in builder_queue/policy/tests/held.rs stay as they stand",
      "class": "within",
-     "why": "Required for the split to work without a facade."
+     "why": "They are T40's own test text for reading an old task line's crate name, not paths; the behavior they test was judged within in round 1."
     },
     {
-     "id": "5",
-     "summary": "An old task line's shared::<m> is read as the piece holding <m>.rs",
+     "id": "T40-r635-6",
+     "summary": "No new test; the red was the aborted merge, and green is make builder-checks over every crate the merge changes plus the comparison of r633's lines with the merge's",
      "class": "within",
-     "why": "Keeps existing task lines working after the rename."
-    },
-    {
-     "id": "6",
-     "summary": "mem_limit, added after T16's lists, goes in the base",
-     "class": "within",
-     "why": "Places a module the lists could not name, where its dependencies and readers allow."
-    },
-    {
-     "id": "7",
-     "summary": "The process-citation baseline keeps the old path",
-     "class": "within",
-     "why": "Its own rule carries a moved setting by its old line; nothing asked for is left out."
-    },
-    {
-     "id": "8",
-     "summary": "Conflicts with newer staging work take that work's text, re-pathed to the pieces",
-     "class": "within",
-     "why": "Preserves landed work; the split still covers it."
-    },
-    {
-     "id": "9",
-     "summary": "Live docs name the pieces; history, dated measurements and records stay as written",
-     "class": "within",
-     "why": "The task asks for a code split; records of the past are not its subject."
-    },
-    {
-     "id": "After-measurement",
-     "summary": "The after figures are taken by the record's run.sh and replay.py and saved under 494-t40-after-split",
-     "class": "within",
-     "why": "The task line asks for measurement after by run.sh."
+     "why": "No behavior changes, r633's own tests are kept and run, and no check asked for is dropped."
     }
    ],
    "verdict": "CLEAR"
@@ -592,6 +562,18 @@
   },
   "### T52 Approach (checklist part A)": {
    "sha256": "3c4944ec2f4eb7da7dfd6e1cc83bcb86537e0b6be607a82cbb8742296ac0df26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 repair r635 (main's r633 and T40's crate split changed the same lines)": {
+   "sha256": "d4cb6d65c32a87477bc1b6672cd8844efe15a27e8ff2ff7440417bd499153774",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (r635, checklist part A)": {
+   "sha256": "e52e9bd77ca3043f6605af09f78d16fa81a913a4406f0a1573e2ed1080bc2886",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1293,6 +1275,52 @@
      "summary": "The take-tip.sh defect found on the way is filed as T57, to land before T56, not fixed here",
      "class": "within",
      "why": "It is the pool's tool, outside what T52 asks, and it is filed with an order rather than left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T40 Approach (r635, checklist part A)",
+    "### T40 repair r635 (main's r633 and T40's crate split changed the same lines)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T40-r635-1",
+     "summary": "Merge origin/main 8d00647842 (r633) into staging with both sides kept: r633's lines under T40's crate names, no behavior of its own",
+     "class": "within",
+     "why": "The lane repair T40's split made necessary; it keeps the no-facade five-crate split already judged CLEAR and drops nothing of r633, so nothing asked for is reduced."
+    },
+    {
+     "id": "T40-r635-2",
+     "summary": "Three conflicts: offer.rs and watchdog.rs take r633's #[must_use] above T40's signature; runner.rs takes r633's keep_logs(gate, enable)",
+     "class": "within",
+     "why": "Each resolution keeps both sides' change; none drops a check or a behavior."
+    },
+    {
+     "id": "T40-r635-3",
+     "summary": "Ten lines git merged but that could not compile are re-pathed to l7r_base and l7r_lane; no manifest moves",
+     "class": "within",
+     "why": "Follows the judged decision that each dependent names the pieces it uses and no facade stays; the list states its date, its search command and its space."
+    },
+    {
+     "id": "T40-r635-4",
+     "summary": "r633's ref_name test sits in rust/guard/shared/lane/src/lane_log/tests.rs and no file is left under rust/guard/shared/src/",
+     "class": "within",
+     "why": "The test is kept, moved with its module as the split moved the rest."
+    },
+    {
+     "id": "T40-r635-5",
+     "summary": "Two l7r_shared:: strings in builder_queue/policy/tests/held.rs stay as they stand",
+     "class": "within",
+     "why": "They are T40's own test text for reading an old task line's crate name, not paths; the behavior they test was judged within in round 1."
+    },
+    {
+     "id": "T40-r635-6",
+     "summary": "No new test; the red was the aborted merge, and green is make builder-checks over every crate the merge changes plus the comparison of r633's lines with the merge's",
+     "class": "within",
+     "why": "No behavior changes, r633's own tests are kept and run, and no check asked for is dropped."
     }
    ]
   }

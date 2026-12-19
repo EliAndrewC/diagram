@@ -621,3 +621,17 @@ fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
         format!("lane: check-3124 red - the run list's builder run-468-r1 (pid {pid}, output ");
     assert!(line.starts_with(&want), "{line}");
 }
+
+// A line from before 468 T201 names no marker: its builder is known by its own snapshot's.
+#[test]
+fn a_line_with_no_marker_is_read_by_its_own_snapshot_s() {
+    let t = TempDir::new("t201-old-line");
+    let at = t.path().join("4242");
+    std::fs::create_dir_all(&at).unwrap();
+    let env = format!("L7R_LANE_AGENT={}\0HOME=/h", super::marker("check-7", "r1"));
+    std::fs::write(at.join("environ"), env).unwrap();
+    std::fs::write(at.join("stat"), "4242 (claude) S 1 4242 0").unwrap();
+    let line = |id: &str| json!({"id": id, "repair": "r1", "pid": 4242});
+    assert!(super::alive(t.path(), &line("check-7")));
+    assert!(!super::alive(t.path(), &line("check-8")));
+}

@@ -13,6 +13,7 @@ use l7r_gate_core::spawn::{SPAWN_PAUSE_MS, SPAWN_TRIES};
 // killed runner's lock as still held, 1 of 16 whole-crate runs at load 160-196; a probe that failed one time in four went red 4 runs
 // in 20). Only where no answer came at all is it read as held, the reading that starts no second runner; and a `-u` follows
 // every try but a refused one, since a `flock -n` that took the lock and lost its answer leaves it on `f`.
+#[must_use]
 pub fn free(f: &std::fs::File) -> bool {
     let got = answered("flock", f, "-n");
     if got != Some(false) {
