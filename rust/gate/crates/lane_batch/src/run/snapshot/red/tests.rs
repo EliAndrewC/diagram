@@ -269,6 +269,13 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
     );
     let run = crate::log::read(&w.common).to_vec().pop().unwrap();
     assert_eq!(run["reverted"], json!([w.r1]));
+    // at y: r1 itself picks; the gate runs, green
+    reset(&w, &w.y);
+    let span = (0, w.e.clone(), 1, w.r1.clone());
+    assert_eq!(
+        gate(&l, "lane-1", &w.root, &todo, &[span], &w.y, (1, 1), &[]),
+        Ok(true)
+    );
     // at y: neither applies - read red, nothing run
     reset(&w, &w.y);
     let span = (0, w.e.clone(), 1, w.r2.clone());
@@ -728,3 +735,82 @@ fn a_tip_that_built_on_a_change_main_holds_as_a_copy_is_brought_onto_main() {
 }
 
 mod ejection;
+
+// 464 T88: a prefix's gate the tree's lock refused while a live gate held it is waited out and run again in the same tree.
+#[test]
+fn a_prefix_s_gate_refused_by_a_live_gate_s_lock_is_waited_out_and_run_again() {
+    let w = world("lane-red-gate-lock");
+    let l = lane(&w);
+    let h = hand_in(&w.e);
+    reset(&w, &w.e);
+    // refused this once: the gate's end puts the tree's own Makefile back
+    let words = crate::run::gate_lock::GATE_REFUSED;
+    let refused = format!("done:\n\t@echo '{words}'; exit 1\n");
+    put(&w.root, "Makefile", &refused);
+    // the live gate: a `make done` elsewhere, ended once the runner says it waits
+    let other = w.root.with_file_name("other");
+    let live = "done:\n\t@while [ ! -e over ]; do sleep 0.05; done\n";
+    put(&other, "Makefile", live);
+    let mut holder = std::process::Command::new("make")
+        .arg("-C")
+        .arg(&other)
+        .arg("done")
+        .spawn()
+        .unwrap();
+    let lock = json!({"pid": holder.id(), "t": 0}).to_string();
+    put(&w.common, "gate.lock", &lock);
+    let common = w.common.clone();
+    let ender = std::thread::spawn(move || {
+        let waits = || {
+            crate::log::read(&common)
+                .iter()
+                .any(|x| x["event"] == "again")
+        };
+        let seen = crate::locks::within(60.0, waits);
+        put(&other, "over", "");
+        seen
+    });
+    let ran = gate(&l, "lane-1", &w.root, &[&h], &[], &w.e, (1, 1), &[]);
+    assert!(ender.join().unwrap());
+    holder.wait().unwrap();
+    assert_eq!(ran, Ok(true));
+    let lines = crate::log::read(&w.common);
+    let events: Vec<&serde_json::Value> = lines.iter().map(|x| &x["event"]).collect();
+    assert_eq!(events, ["run", "again", "run"]);
+}
+
+// 468 T176, review f245: a hold-out takes the fix-up whose pick stops hunk by hunk, and a candidate formed again holds the held change
+// out again, as it stands on the log.
+#[test]
+fn a_hold_out_takes_the_fix_up_hunk_by_hunk_and_is_made_again_on_a_candidate_formed_again() {
+    let w = world("lane-red-hold-again");
+    let l = lane(&w);
+    git(
+        &w.root,
+        &["update-ref", "refs/remotes/origin/main", &w.base],
+    );
+    git(&w.root, &["checkout", "-q", "--detach", &w.e]);
+    // the fix-up edits the held change's file and adds one of its own
+    put(&w.root, "f.txt", "mended\n");
+    put(&w.root, "g.txt", "g\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the fix-up"]);
+    let fix = git(&w.root, &["rev-parse", "HEAD"]);
+    let name = ref_of("lane-1");
+    let on_fix = || git(&w.common, &["update-ref", &name, &fix]);
+    let again = || super::super::out::hold_again(&l, "lane-1", &w.root, Some(&fix));
+    on_fix();
+    assert_eq!(again(), Ok(false));
+    assert_eq!(git(&w.root, &["rev-parse", &name]), fix);
+    let held = [w.e.clone()];
+    let made = super::super::out::hold_out(&l, "lane-1", &w.root, &held, Some(&fix)).unwrap();
+    assert!(made.built_on.is_empty() && !made.dropped, "{made:?}");
+    let files = || git(&w.root, &["ls-tree", "--name-only", &name]);
+    let without = files();
+    let names: Vec<&str> = without.lines().collect();
+    assert!(names.contains(&"g.txt") && !names.contains(&"f.txt"));
+    on_fix();
+    assert!(files().contains("f.txt"));
+    assert_eq!(again(), Ok(false));
+    assert_eq!(files(), without);
+}

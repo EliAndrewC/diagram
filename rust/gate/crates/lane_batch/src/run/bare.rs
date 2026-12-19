@@ -2,6 +2,7 @@
 // lane's tree holding two features' spec directories, nothing of git in either - an actor's git calls fail there, and a hand-in is a
 // value with a made-up commit.
 
+use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use l7r_base::tempdir::TempDir;
@@ -86,7 +87,7 @@ impl Bare {
 
     // The repair entries, their stamps dropped.
     pub(super) fn entries(&self) -> Vec<Value> {
-        let mut all = repairs::read(&self.common).to_vec();
+        let mut all = repairs::read(&self.common).clone();
         for e in &mut all {
             e.as_object_mut().unwrap().remove("utc");
         }
@@ -99,7 +100,7 @@ impl Bare {
         let line = json!({"utc": h.at, "event": "done", "handed_in": true, "detail": detail, "commit": h.commit, "built_on": built_on});
         let at = self.common.join(l7r_base::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&at).unwrap_or_default();
-        text.push_str(&format!("{line}\n"));
+        let _ = writeln!(text, "{line}");
         std::fs::write(at, text).unwrap();
     }
 }

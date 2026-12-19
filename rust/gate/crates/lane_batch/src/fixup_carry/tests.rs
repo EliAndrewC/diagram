@@ -4,7 +4,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
 use super::{onto, Ended, STAGING, TRIES};
 
@@ -337,21 +337,25 @@ fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
 #[test]
 fn an_ended_batch_s_fix_up_goes_by_what_landed_and_what_was_ejected() {
     use super::Road;
-    let unread = || -> Option<Vec<String>> { unreachable!() };
+    let reads = Cell::new(0);
+    let unread = || {
+        reads.set(reads.get() + 1);
+        None::<Vec<String>>
+    };
     assert_eq!(super::road(false, true, true, unread), Road::Dropped);
     assert_eq!(super::road(false, true, false, unread), Road::Dropped);
     assert_eq!(super::road(false, false, true, unread), Road::Outside);
-    let Road::Carry(how) = super::road(false, false, false, unread) else {
-        panic!("not carried");
-    };
-    assert!(how.contains("landed nothing and ejected nothing"));
+    let whole = super::road(false, false, false, unread);
+    let how = "landed nothing and ejected nothing";
+    assert!(matches!(whole, Road::Carry(h) if h.contains(how)));
+    assert_eq!(reads.get(), 0);
     let mend = vec!["x.txt".to_owned()];
     let kept = super::road(true, false, true, || Some(mend.clone()));
     assert_eq!(kept, Road::Mend(mend));
-    let Road::Carry(how) = super::road(true, false, true, || None) else {
-        panic!("not carried");
-    };
-    assert!(how.contains("its fix-up not on origin/main"));
+    let landed = super::road(true, false, true, unread);
+    let how = "its fix-up not on origin/main";
+    assert!(matches!(landed, Road::Carry(h) if h.contains(how)));
+    assert_eq!(reads.get(), 1);
 }
 
 // Each road's words at the batch's end, on a bare directory where no git answers: kept, never said carried.
@@ -383,4 +387,51 @@ fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
     assert!(named, "{said}");
     let named = said.contains("the ejected change's mend (x.txt), no carry owed");
     assert!(named, "{said}");
+}
+
+// Under the `staged` setting the fix-up is carried onto `staging`: whole, or but for the ejected change's files (468 T123), the commit
+// then kept for that change's repair; one that mends only those files is kept and owes no carry.
+#[test]
+fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
+    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
+    let kept = "refs/l7r/fixup-ended/lane-13";
+    let (dir, fix) = world("lane-end-staged");
+    let p: &Path = dir.path();
+    let common = p.join(".git");
+    put(p, "docs/settings/switches.json", staged);
+    let lines = [
+        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
+    ];
+    let mends = ["rust/fix.rs".to_owned()].into();
+    let was = git(p, &["rev-parse", STAGING]);
+    let said = super::outside_carry(&common, p, &fix, "lane-13", &mends);
+    let only = "mends only the ejected change's files";
+    assert!(said.contains(only), "{said}");
+    assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
+    assert_eq!(git(p, &["rev-parse", STAGING]), was);
+
+    let said = super::carried(&common, &lines, "lane-13", "ask:lane-13");
+    let tip = git(p, &["rev-parse", STAGING]);
+    let to = format!("carried onto staging as {}", &tip[..10]);
+    assert!(said.contains(&to), "{said}");
+    let text = git(p, &["show", &format!("{tip}:rust/fix.rs")]);
+    assert_eq!(text, "the fix-up's lines");
+
+    // a fix-up of two files, one of them the ejected change's
+    put(p, "rust/mine.rs", "kept out\n");
+    put(p, "rust/other.rs", "carried\n");
+    git(p, &["add", "rust"]);
+    git(p, &["commit", "-qm", "the second fix-up"]);
+    let two = Ended {
+        commit: git(p, &["rev-parse", "HEAD"]),
+        ..fix
+    };
+    let mends = ["rust/mine.rs".to_owned()].into();
+    let said = super::outside_carry(&common, p, &two, "lane-13", &mends);
+    let but = "but for the ejected change's files";
+    assert!(said.contains(but), "{said}");
+    let held = git(p, &["ls-tree", "--name-only", "-r", STAGING]);
+    assert!(held.contains("rust/other.rs") && !held.contains("rust/mine.rs"));
+    assert_eq!(git(p, &["rev-parse", kept]), two.commit);
 }

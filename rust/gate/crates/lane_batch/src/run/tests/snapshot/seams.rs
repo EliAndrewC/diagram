@@ -178,3 +178,26 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch_and_none_alone() {
     assert!(moved.take().is_some(), "{:?}", w.lane());
     assert!(lines_of(&w, "batch").is_empty(), "{:?}", w.lane());
 }
+
+// D22: a first-pass row naming a change's task ejects that change, its record file named in the row kept as the red's, and the rest of
+// the batch lands.
+#[test]
+fn a_first_pass_refusal_ejects_the_change_it_names_and_the_rest_lands() {
+    const NOTES: &str = "specs/461-x/notes.md";
+    let w = world("lane-seam-refusal");
+    w.staged();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop_all("T02", &[("b.txt", "b\n"), (NOTES, "n\n")]);
+    let row = format!("T02: owes its claims round ({NOTES})");
+    let said = crate::run::fixup::tests::row(&row);
+    std::fs::write(w.common.join("refuse-T02"), said).unwrap();
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    let gone = lines_of(&w, "eject");
+    assert_eq!(gone.len(), 1);
+    assert_eq!(
+        (&gone[0]["change"], &gone[0]["why"]),
+        (&json!(two), &json!("refusal"))
+    );
+    assert_eq!(last_landed(&w)["landed"], json!([one]));
+    assert_eq!(w.origin_holds("a.txt"), "a");
+}

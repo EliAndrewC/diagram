@@ -146,12 +146,18 @@ fn the_held_changes_are_folded_first_and_those_built_on_them_after() {
 // nothing past the reading that settles it is asked.
 #[test]
 fn a_taking_is_in_flight_only_where_develop_conflicts_with_a_main_taken_or_being_taken() {
-    let unread = || -> bool { unreachable!() };
+    let asks = std::cell::Cell::new(0);
+    let unread = || {
+        asks.set(asks.get() + 1);
+        false
+    };
     assert!(!in_flight(true, unread, unread, unread));
     assert!(!in_flight(false, || true, unread, unread));
     assert!(in_flight(false, || false, || true, unread));
+    assert_eq!(asks.get(), 0);
     assert!(in_flight(false, || false, || false, || true));
-    assert!(!in_flight(false, || false, || false, || false));
+    assert!(!in_flight(false, || false, || false, unread));
+    assert_eq!(asks.get(), 1);
 }
 
 // An `integrate` repair keyed by main's tip `main`, as a taking's conflict files it and as a red base does: its id.
@@ -218,4 +224,22 @@ fn a_green_re_check_holds_the_step_until_develop_moves() {
     let why = quiet(&l, &lines, D).unwrap();
     assert!(why.starts_with("a re-check ended the batch"), "{why}");
     assert_eq!(quiet(&l, &lines, "another"), None);
+}
+
+// 464 T21: the fix-up a rebuilt candidate could not take is dropped on the log once, and one it took is left.
+#[test]
+fn a_fix_up_the_rebuilt_candidate_could_not_take_is_dropped_on_the_log() {
+    let t = TempDir::new("lane-drop-fixup");
+    let l = lane(t.path());
+    let mut fix = fixup::Fix {
+        spent: true,
+        waiting: false,
+        commit: Some("c0ffee".to_owned()),
+    };
+    drop_fixup(&l, "lane-1", &mut fix, false).unwrap();
+    assert!(fix.commit.is_some() && of(t.path(), "fixed").is_empty());
+    drop_fixup(&l, "lane-1", &mut fix, true).unwrap();
+    assert_eq!(fix.commit, None);
+    let lines = of(t.path(), "fixed");
+    assert_eq!((lines.len(), &lines[0]["commit"]), (1, &json!("c0ffee")));
 }

@@ -7,6 +7,10 @@ use super::super::MOVED;
 
 // THE DESCRIPTION: the staged setting, a ruling's repair filed by this step, a batch picked, the wait that cut it (the change's commit
 // and the one it is built on), and a waiting hand-in put off on its hold.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each is one independent reading of the lane, not a state (491 T08)"
+)]
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Desc {
     pub staged: bool,

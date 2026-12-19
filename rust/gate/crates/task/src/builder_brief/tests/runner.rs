@@ -215,3 +215,26 @@ fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_namin
     assert_eq!(gone.code, 0, "{}", gone.stderr);
     drop(dir);
 }
+
+// 494 T49: a lock another command holds past the wait is missed, the others still taken; one that cannot be asked holds no one.
+#[test]
+fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_holds_no_one() {
+    use crate::builder_brief::run_held::{briefing_path, briefing_within, turn};
+    let dir = l7r_base::tempdir::TempDir::new("brief-missed");
+    let common = dir.path();
+    let first = briefing_within(common, "9001 T01", 1, 0.0);
+    assert!(!first.missed());
+    assert!(briefing_within(common, "9001 T01,T02", 2, 0.0).missed());
+    drop(first);
+    assert!(!briefing_within(common, "9001 T01,T02", 2, 0.0).missed());
+
+    let dir = l7r_base::tempdir::TempDir::new("brief-unasked");
+    let locks = briefing_path(dir.path(), "9001", "T01");
+    let locks = locks.parent().unwrap();
+    std::fs::create_dir_all(locks.parent().unwrap()).unwrap();
+    // the locks' directory a file: none can be opened
+    std::fs::write(locks, "").unwrap();
+    let proc = std::path::Path::new("/proc");
+    let taken = turn(dir.path(), proc, ("9001", &["T01".to_owned()]), 0.0);
+    assert!(!taken.unwrap().missed());
+}

@@ -95,13 +95,16 @@ fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended()
     assert!(r.stdout.contains(lift), "{}", r.stdout);
     assert_eq!(ran(&h), "make builder-tree-release T=T16 F=477\n");
     assert_eq!(pool_hold::read(&h.common)[0].reason, WHY);
-    let s = moves_named(&h.common, STOPPED);
-    assert_eq!((s.len(), &s[0]["agent_log"]), (1, &json!("/a/2.log")));
+    let stops = moves_named(&h.common, STOPPED);
+    assert_eq!(
+        (stops.len(), &stops[0]["agent_log"]),
+        (1, &json!("/a/2.log"))
+    );
     // its end the session's stop: no wake, no resume, though its tree is its task's still and the hold lifted
     let _ = pool_hold::clear(&h.common, &[]);
     let _ = swept(&h);
-    let e = moves_named(&h.common, ENDED);
-    assert_eq!(e[1]["stopped"], WHY);
+    let ends = moves_named(&h.common, ENDED);
+    assert_eq!(ends[1]["stopped"], WHY);
     assert!(woke(&h.common).is_empty());
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2);
     // and no attempt: the one before it alone is counted

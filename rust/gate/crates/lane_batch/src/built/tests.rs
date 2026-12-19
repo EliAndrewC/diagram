@@ -34,6 +34,8 @@ fn a_tool_with_no_id_is_unmoved_a_new_one_moved_and_a_launcher_that_cannot_start
 
     l7r_gate_core::write_executable(&launcher, &script);
     assert_eq!(tool_moved(&common, tree, Some(OWN)), Ok(None));
+    put(tree, "tool.build.json", &format!("{OWN}\n"));
+    assert_eq!(tool_moved(&common, tree, Some(OWN)), Ok(None));
     put(tree, "tool.build.json", THEIRS);
     let moved = tool_moved_said(&common, tree, Some(OWN), Some("check"));
     let moved = moved.unwrap().unwrap();
@@ -49,6 +51,13 @@ fn a_tool_with_no_id_is_unmoved_a_new_one_moved_and_a_launcher_that_cannot_start
         [(&json!("rebuild"), &tier), (&json!("rebuilt"), &tier)]
     );
     assert_eq!(lines[1]["moved"], true);
+
+    // a build that failed: its exit, its words kept
+    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\necho 'error[E0425]' >&2\nexit 3\n");
+    let why = tool_moved(&common, tree, Some(OWN)).unwrap_err();
+    assert!(why.contains("did not build (exit 3)"), "{why}");
+    let kept = std::fs::read_to_string(common.join(log::DIR).join(BUILD_LOG)).unwrap();
+    assert!(kept.contains("error[E0425]"), "{kept}");
 
     std::fs::set_permissions(&launcher, std::fs::Permissions::from_mode(0o644)).unwrap();
     let why = tool_moved(&common, tree, Some(OWN)).unwrap_err();
@@ -77,4 +86,17 @@ fn make_lane_s_line_names_the_live_runner_s_build_where_the_tip_is_another() {
     assert!(said.starts_with(&want), "{said}");
     assert_eq!(line("aaaaaaaaaaaa1111"), "");
     drop(lock);
+}
+
+#[test]
+fn the_tools_follow_develop_under_the_staged_setting_and_origin_main_otherwise() {
+    let dir = scratch("lane-built-tools-ref");
+    let common = dir.path().join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let unset = r#"{"hand-in-base": {"state": "origin"}}"#;
+    put(dir.path(), "docs/settings/switches.json", unset);
+    assert_eq!(tools_ref(&common), ("origin/main", "origin/main"));
+    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
+    put(dir.path(), "docs/settings/switches.json", staged);
+    assert_eq!(tools_ref(&common), ("develop", "refs/heads/develop"));
 }

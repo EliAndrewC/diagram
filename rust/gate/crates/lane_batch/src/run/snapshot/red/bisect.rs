@@ -13,11 +13,10 @@ use super::{
 };
 use crate::log;
 use crate::place::Place;
+use crate::run::attempt::{stopped_by, Stop};
 use crate::run::seam::drive;
 use crate::run::snapshot::{out, recheck, rev_list};
-use crate::run::{
-    attempt_file, bring, disk_floor, gate_lock, git, in_tree, land, spec_of, HandIn, Lane, Redden,
-};
+use crate::run::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
 
 pub(in crate::run) mod step;
 
@@ -104,9 +103,9 @@ struct Moving<'a> {
 }
 
 // THE ACTOR: one call, its outcome; no `if` over the repository's state.
-fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, a: Do) -> Result<Outcome, String> {
-    let (s, todo, r) = (on.s, on.todo, on.r);
-    Ok(match a {
+fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome, String> {
+    let (s, todo, red) = (on.s, on.todo, on.r);
+    Ok(match call {
         Do::Bring(0) => {
             git(s.tree, &["rev-parse", "origin/main"])
                 .1
@@ -140,18 +139,18 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, a: Do) -> Result<Outcome, S
         Do::Recheck => {
             // nothing ejected or filed for a red `staging` no longer has, the green prefixes landed (489 T77)
             clean(s.tree);
-            Outcome::Recheck(recheck::dropped(l, s.id, s.d, s.tree, todo, r)?)
+            Outcome::Recheck(recheck::dropped(l, s.id, s.d, s.tree, todo, red)?)
         }
-        Do::Merge(sha) => Outcome::Said(main_red(l, s, todo, &sha, r)?),
-        Do::Base => Outcome::Said(base_red(l, s, todo, &at.main, r)?),
+        Do::Merge(sha) => Outcome::Said(main_red(l, s, todo, &sha, red)?),
+        Do::Base => Outcome::Said(base_red(l, s, todo, &at.main, red)?),
         Do::Eject(change) => {
             let h = todo.iter().find(|h| h.commit == change);
             let none = || format!("lane: batch {}: no change {change} to eject", s.id);
             let h = h.ok_or_else(none)?;
-            let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
+            let one = eject_twice(l, s, h, "red", &red.units, &red.attempt, Vec::new(), false)?;
             Outcome::Ejected(one)
         }
-        Do::Cannot(sha) => Outcome::Said(cannot(s, r, &sha)),
+        Do::Cannot(sha) => Outcome::Said(cannot(s, red, &sha)),
     })
 }
 
@@ -313,11 +312,13 @@ fn judged_as(
     at: &str,
     judged: &Judged,
 ) -> Result<Option<bool>, String> {
-    match judged {
-        Judged::Green(green) => Ok(Some(*green)),
-        Judged::Lock(line) => gate_lock::wait(l, id, n, tree, line, at).map(|()| None),
-        Judged::Floor(line) => disk_floor::freed(l, id, n, line, at).map(|()| None),
-    }
+    let stop = match judged {
+        Judged::Green(green) => return Ok(Some(*green)),
+        Judged::Lock(line) => Stop::Lock(line),
+        Judged::Floor(line) => Stop::Floor(line),
+    };
+    stopped_by(l, (id, tree), n, &stop, at)?;
+    Ok(None)
 }
 
 #[cfg(test)]

@@ -7,6 +7,7 @@ use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 
+use super::super::super::hand_in_with;
 use super::super::super::tests::has;
 use super::super::tests::{commit, files, handed_out, holds, nothing_done, pool, SCRATCH};
 use super::super::{none, run_named, Named};
@@ -132,4 +133,47 @@ fn a_path_under_no_package_names_no_crate_and_each_crate_is_named_once() {
         "rust/x/Cargo.toml",
     ];
     assert_eq!(crates_of(&tree, paths.into_iter()), ["rust/x"]);
+}
+
+// `make builder-done T=T01 F=9001 ONTO_STAGING=1` as the binary reads its variables.
+fn asked_by_make(tree: &Path) -> Reply {
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let var = |name: &str| if name == super::VAR { "1" } else { "" }.to_owned();
+    hand_in_with(&args, tree, &var)
+}
+
+#[test]
+fn a_clean_tree_is_moved_to_the_tip_and_stays_held() {
+    let (_dir, root, tree) = pool("onto-clean");
+    commit(&root, "later", &[("rust/b.rs", "fn b() {}\n")]);
+    staging_at_head(&root);
+    let said = asked_by_make(&tree);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "held no work and stands on staging's tip ");
+    let tip = git(&root, &["rev-parse", STAGING]);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), tip);
+    assert!(!builder_pool::read(&root.join(".git"))[0].free());
+}
+
+#[test]
+fn the_crates_to_check_are_named_and_a_recorded_start_is_moved_to_the_tip() {
+    let (_dir, root, tree) = pool("onto-started");
+    let manifest = ("rust/x/Cargo.toml", "[package]\nname = \"x\"\n");
+    commit(&root, "the crate", &[manifest]);
+    handed_out(&root, &tree);
+    let common = root.join(".git");
+    let from = builder_pool::Started {
+        start: "develop".to_owned(),
+        base: git(&tree, &["rev-parse", "HEAD"]),
+    };
+    builder_pool::set_started(&common, &tree, &from).unwrap();
+    commit(&root, "later", &[("rust/b.rs", "fn b() {}\n")]);
+    staging_at_head(&root);
+    put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
+    let said = asked_by_make(&tree);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "make builder-checks CRATE=\"rust/x\"");
+    let now = builder_pool::started(&common, &tree).unwrap();
+    let tip = git(&root, &["rev-parse", STAGING]);
+    assert_eq!((now.start.as_str(), now.base), ("staging", tip));
 }

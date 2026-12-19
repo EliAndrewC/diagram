@@ -362,7 +362,9 @@ fn each_git_in(
                 continue;
             }
             Step::Close => {
-                *here = stood.pop().unwrap_or_else(|| here.clone());
+                if let Some(was) = stood.pop() {
+                    *here = was;
+                }
                 continue;
             }
             Step::Run { text, fed } => (text, fed),

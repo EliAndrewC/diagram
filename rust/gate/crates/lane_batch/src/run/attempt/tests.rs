@@ -149,14 +149,9 @@ const HELD: &str = "held by T09 [bugfix] a test that never ends  <- started (mak
 fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
     let b = bare("lane-attempt-hold");
     let came = ended(&b, 2, false, &row(HELD), None).unwrap();
-    let Attempt::Held {
-        waiting, commands, ..
-    } = came
-    else {
-        panic!("no hold")
-    };
-    assert_eq!(waiting, [0]);
-    assert_eq!(commands, ["make land F=461 T=\"T01 T09\""]);
+    assert!(
+        matches!(came, Attempt::Held { waiting, commands, .. } if waiting == [0] && commands == ["make land F=461 T=\"T01 T09\""])
+    );
     // 462 T636: a closing tick owing only the report is a filing's wait
     let filing = "T01: tick: refused - this tick would close the feature, and:\n      461-x has no report.md - `make feature-report F=461 WRITE=1` writes it (FR-009)";
     let came = ended(&b, 2, false, &row(filing), None).unwrap();
@@ -171,11 +166,9 @@ fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
 fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with_nothing_ejected() {
     let b = bare("lane-attempt-rows");
     let two = ended(&b, 2, false, &row("T01, T02: owe their claims round"), None).unwrap();
-    let Attempt::Refused(_, named) = two else {
-        panic!("not routed")
-    };
     let rows = strings(&["T01, T02: owe their claims round"]);
-    assert_eq!(named, [(0, rows.clone()), (1, rows)]);
+    let each = [(0, rows.clone()), (1, rows)];
+    assert!(matches!(two, Attempt::Refused(_, named) if named == each));
     let lock = "another landing holds the clone's lock (pid 42)";
     for text in [
         lock.to_owned(),
