@@ -485,9 +485,11 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
         assert_eq!(ti["timeout"], json!(600_000));
         assert_eq!(ti["description"], json!("d"));
         assert!(text.contains(&format!("`make {target}`")), "{text}");
+        // a moved call is stopped 10 min later (489 T68): only the last-run checks outlive it, so each is waited on by itself (494 T95)
+        let again = text.contains(&format!("`timeout 170 make {target} <the same arguments>`"));
+        assert_eq!(again, target != "lint-fix", "{text}");
         let wait = text.contains("timeout 170 tail --pid=<pid> -f /dev/null");
-        assert!(wait, "{text}");
-        // a moved call is stopped 10 min later (489 T68): only the last-run checks outlive it
+        assert_eq!(wait, target == "lint-fix", "{text}");
         let lost = text.contains("10 min after the move: its run is lost");
         assert_eq!(lost, target == "lint-fix", "{text}");
     }

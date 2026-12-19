@@ -649,6 +649,97 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T95": {
+   "section_sha256": "4df297815c6d13a4db271b42bbb9827b722e5da12306f181dcdc99a126eab62c",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1a",
+     "summary": "specs/, docs/ but docs/settings/, and the crates' notes stand beside the code: one moved stops no run and starts none over",
+     "class": "within",
+     "why": "This is the rerun the GM named: a check cut by its call and then started over, here because a plan was written while it ran."
+    },
+    {
+     "id": "D1b",
+     "summary": "Code the check reads (the crates it names, what they build from, and for builder-checks the crates built on them and what those build from) still starts it over when it moves",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The running check is compiling and testing source that has changed, so its answer would be for other code. builder-checks compiles and tests the dependents, so they are read too."
+    },
+    {
+     "id": "D1c",
+     "summary": "Every file outside rust/ that is not set aside (scripts, settings, makefiles, shell tests) is code and starts a check over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These files can decide how a check runs and what it answers, and the task keeps a file it cannot place in the key. Unchanged since it was ruled in round 1."
+    },
+    {
+     "id": "D1d",
+     "summary": "A crate the check does not read is set aside, read from the manifests' path dependencies at each ask",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item: an edit to a crate the check neither names, builds from nor tests no longer starts it over. The task line also lists the gate in the key and the section does not; a gate crate set aside brings fewer reruns, and D2's second ask covers a green by the checks' own keys."
+    },
+    {
+     "id": "D1e",
+     "summary": "Where a name is no crate, or none is named, all of rust/ is code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no crate to start from there is no read set to work out, and a check that names none may read the whole workspace. The task line keeps what cannot be placed in the key."
+    },
+    {
+     "id": "D2",
+     "summary": "A followed green is asked once more where a file beside the code moved; the second ask runs only what read the moved file",
+     "class": "within",
+     "why": "Not the rerun the GM complained of: the ended run's greens are kept by each crate's key, so only a check that read the moved file runs, which its changed input owes."
+    },
+    {
+     "id": "D3",
+     "summary": "A followed red is given as it ended, with a line saying what moved",
+     "class": "within",
+     "why": "It avoids a second full run and tells the reader what changed since."
+    },
+    {
+     "id": "D3a",
+     "summary": "A check that ended before the next ask, its end unread, answers that ask once",
+     "class": "within",
+     "why": "Extends the fix to a cut call whose check finished while the builder was writing, the same wasted rerun."
+    },
+    {
+     "id": "D3b",
+     "summary": "Once read, an ended check answers no more over moved files",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The answer was already given, so the next ask is a new check after an edit and not the rerun of a cut one. Repeating an old red after the edit that may have mended it would be a wrong answer."
+    },
+    {
+     "id": "D4",
+     "summary": "An output is kept for the code and the files beside it, and answers a later ask only where neither moved",
+     "class": "within",
+     "why": "It concerns repeated asks after an answer was given, not a cut call, and keeps an old answer from being given for changed files."
+    },
+    {
+     "id": "D5a",
+     "summary": "The one wait for a check is timeout 170 make ..., the same command until it ends, said in common.md, the brief and the long-make notice",
+     "class": "within",
+     "why": "It removes the cut itself, the first half of the GM's complaint, and the task line asks for one way of waiting."
+    },
+    {
+     "id": "D5b",
+     "summary": "Other long makes keep tail --pid",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As the section states, these makes end with their call, so timeout 170 would kill each one and cause the rerun the GM wants gone. The rule cannot be applied to them."
+    },
+    {
+     "id": "D6",
+     "summary": "Every tree's stand-in make is taken off the PATH",
+     "class": "within",
+     "why": "Without it a run could follow the run it was inside and never end; it is needed for the follow to work."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -982,6 +1073,18 @@
   },
   "### T90 Approach (checklist part A)": {
    "sha256": "8c53fb67855d42d3a195bcd0dc5e55eb470e5cc3b4c3eed6079033f86c09558e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T95 (the GM, 2026-12-19: a check cut by its call's limit is followed, not started over, where only text moved)": {
+   "sha256": "64595c81ea7db4f82ce2ad1175a96fb300515132baa1f418c8e6ddf0512fd107",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "6a8a5268b03593e2565dfefd4cce7d61778bbe7b50bee28cd090e7770faa4b9b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -3027,6 +3130,169 @@
      "summary": "Left as is: a re-brief of a stopped builder runs on the ends' thread, so an end during it waits for that one brief",
      "class": "within",
      "why": "It exempts nothing from the minute: exit 6 counts any end read later than that, this one included, as red. The re-brief is itself the acting on an end, and the wait is bounded by one brief"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T95 (the GM, 2026-12-19: a check cut by its call's limit is followed, not started over, where only text moved)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1a",
+     "summary": "Text is specs/, docs/ but docs/settings/, and the crates' notes; text moved stops no run and starts none over",
+     "class": "within",
+     "why": "This is the GM's ask: a cut check is not rerun because text was written meanwhile."
+    },
+    {
+     "id": "D1b",
+     "summary": "Code the check reads (the crates it names and what they build from) still starts it over when it moves",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Following here would give an answer for code that no longer stands, and the run is owed again whatever the time limit did; the rerun comes from the edit, not from the cut."
+    },
+    {
+     "id": "D1c",
+     "summary": "Every file outside rust/ that is not text (scripts, settings, makefiles, shell tests) is code and starts a check over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These are largely what the check runs with, the gate and its settings, so an answer followed across a change to them is one from machinery that no longer stands. Nothing in a file's place tells one the check does not read from one it does."
+    },
+    {
+     "id": "D1d",
+     "summary": "All of rust/ but the notes stays in the key, crates the check neither names nor builds from included, so an edit to one starts the check over",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked that cut builds not have to be rerun. Here a check whose answer still stands is stopped and rerun. The reason given, that a guess could be wrong, is that it is harder to get right: the block itself says which crates a check reaches is the checks' own reading, so it can be known, and D2 already has a way to follow a run and ask once more. D5 does not cover it: an edit between two 170 s waits still restarts the run. Checklist item 2 cites only half of the task's falsifier and leaves out 'a check started over with nothing it reads changed', which this does by design. How often is not measured: 9 cases wrote code or named it, with no word on whether the check read it. To lift it: take such crates out of what stops a run, by the checks' own reading, with a crate that cannot be placed staying in; or measure those cases, show none was an unread crate, and say so for a new ruling."
+    },
+    {
+     "id": "D2",
+     "summary": "A followed green over moved text is asked once more, make's own keys leaving only what read the moved text to run",
+     "class": "within",
+     "why": "Keeps the answer true for the text as it now stands; the run is not started over."
+    },
+    {
+     "id": "D3",
+     "summary": "A followed red over moved text is given as it ended, with a line saying text moved",
+     "class": "within",
+     "why": "The run is followed and its staleness is said; by D4 the next ask is not answered from it."
+    },
+    {
+     "id": "D4",
+     "summary": "An output is kept for the code and the text it ran on, and answers a later ask only where neither moved",
+     "class": "within",
+     "why": "Guards against an old answer; takes nothing from the ask."
+    },
+    {
+     "id": "D5",
+     "summary": "The one wait for a check is timeout 170 make, repeated until it ends; other long makes keep tail --pid",
+     "class": "within",
+     "why": "Answers the builds that timed out at their cause. Other long makes keep the wait they have and lose nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "Every tree's stand-in make is taken off the PATH, not the script's own alone",
+     "class": "within",
+     "why": "Needed for following to end: a nested check otherwise follows the run it is in for ever."
+    }
+   ],
+   "tasks": [
+    "T95"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T95 (the GM, 2026-12-19: a check cut by its call's limit is followed, not started over, where only text moved)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1a",
+     "summary": "specs/, docs/ but docs/settings/, and the crates' notes stand beside the code: one moved stops no run and starts none over",
+     "class": "within",
+     "why": "This is the rerun the GM named: a check cut by its call and then started over, here because a plan was written while it ran."
+    },
+    {
+     "id": "D1b",
+     "summary": "Code the check reads (the crates it names, what they build from, and for builder-checks the crates built on them and what those build from) still starts it over when it moves",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The running check is compiling and testing source that has changed, so its answer would be for other code. builder-checks compiles and tests the dependents, so they are read too."
+    },
+    {
+     "id": "D1c",
+     "summary": "Every file outside rust/ that is not set aside (scripts, settings, makefiles, shell tests) is code and starts a check over",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "These files can decide how a check runs and what it answers, and the task keeps a file it cannot place in the key. Unchanged since it was ruled in round 1."
+    },
+    {
+     "id": "D1d",
+     "summary": "A crate the check does not read is set aside, read from the manifests' path dependencies at each ask",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE item: an edit to a crate the check neither names, builds from nor tests no longer starts it over. The task line also lists the gate in the key and the section does not; a gate crate set aside brings fewer reruns, and D2's second ask covers a green by the checks' own keys."
+    },
+    {
+     "id": "D1e",
+     "summary": "Where a name is no crate, or none is named, all of rust/ is code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no crate to start from there is no read set to work out, and a check that names none may read the whole workspace. The task line keeps what cannot be placed in the key."
+    },
+    {
+     "id": "D2",
+     "summary": "A followed green is asked once more where a file beside the code moved; the second ask runs only what read the moved file",
+     "class": "within",
+     "why": "Not the rerun the GM complained of: the ended run's greens are kept by each crate's key, so only a check that read the moved file runs, which its changed input owes."
+    },
+    {
+     "id": "D3",
+     "summary": "A followed red is given as it ended, with a line saying what moved",
+     "class": "within",
+     "why": "It avoids a second full run and tells the reader what changed since."
+    },
+    {
+     "id": "D3a",
+     "summary": "A check that ended before the next ask, its end unread, answers that ask once",
+     "class": "within",
+     "why": "Extends the fix to a cut call whose check finished while the builder was writing, the same wasted rerun."
+    },
+    {
+     "id": "D3b",
+     "summary": "Once read, an ended check answers no more over moved files",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The answer was already given, so the next ask is a new check after an edit and not the rerun of a cut one. Repeating an old red after the edit that may have mended it would be a wrong answer."
+    },
+    {
+     "id": "D4",
+     "summary": "An output is kept for the code and the files beside it, and answers a later ask only where neither moved",
+     "class": "within",
+     "why": "It concerns repeated asks after an answer was given, not a cut call, and keeps an old answer from being given for changed files."
+    },
+    {
+     "id": "D5a",
+     "summary": "The one wait for a check is timeout 170 make ..., the same command until it ends, said in common.md, the brief and the long-make notice",
+     "class": "within",
+     "why": "It removes the cut itself, the first half of the GM's complaint, and the task line asks for one way of waiting."
+    },
+    {
+     "id": "D5b",
+     "summary": "Other long makes keep tail --pid",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As the section states, these makes end with their call, so timeout 170 would kill each one and cause the rerun the GM wants gone. The rule cannot be applied to them."
+    },
+    {
+     "id": "D6",
+     "summary": "Every tree's stand-in make is taken off the PATH",
+     "class": "within",
+     "why": "Without it a run could follow the run it was inside and never end; it is needed for the follow to work."
     }
    ]
   }

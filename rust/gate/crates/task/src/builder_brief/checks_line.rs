@@ -4,6 +4,10 @@
 
 use l7r_queue::builder_queue::repairs::Repair;
 
+// The wait for a check `scripts/gates/last-run.sh` keeps, in a brief with no plan review (494 T95).
+pub(super) const CHECK_WAIT: &str =
+    " Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.";
+
 // The first tier's CHECKS line for a block of `kind` over `crates`, its review tier the builder's where `at_builder`, the repair it
 // mends `fixing`; and the long run's wait every other CHECKS line that runs a check ends with.
 pub(super) fn first_tier(
@@ -39,6 +43,7 @@ pub(super) fn first_tier(
     // 464 T86: the wait a check run is given, in both CHECKS lines that run one. A subagent's foreground Bash call is moved to the
     // background at 180 s whatever its timeout (93 moves in 400 transcripts on 2026-11-29, all at 180 s, 79 asked 600000 ms), so a
     // long run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule (464 T83) tells a held builder
+    // 494 T95: a check the last-run stand-in keeps is waited on by itself, `timeout 170 make ...` again: never moved, so never cut
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
     // 477 T407: where a plan review stands (a fix or closing half at review-tier builder), its reply is waited on by `make wait-reply
@@ -46,9 +51,9 @@ pub(super) fn first_tier(
     // /dev/null`, `sleep 150`) outlasted the reply, 4,636 s idle; the line kept short for the block's cap, common.md saying it whole
     let reviewed = at_builder && matches!(kind, "fix" | "closing-half");
     let first_wait = if reviewed {
-        " Long runs, repeated: `timeout 170 tail --pid=<pid> -f /dev/null`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end."
+        " Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end."
     } else {
-        wait
+        CHECK_WAIT
     };
     let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{first_wait}");
     (first_tier, wait)

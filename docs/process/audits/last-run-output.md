@@ -24,5 +24,10 @@ always run. A killed run is never replayed: it has no finished output.
 489 T68 (with T97) took those reruns, the larger cause: the harness stops a call 10 minutes after it moves it to the background, so the
 check now runs in a session of its own and the same command follows it to its end (`last-run.sh`'s header). Its falsifier: a run no call
 follows still working over code since moved, past two of its looks (30 s each, GUESS), or a same-command rerun after a stopped call
-that starts the check from its beginning, the code unmoved. This goes with 489
+that starts the check from its beginning, the code unmoved.
+
+494 T95 (the GM 2026-12-19: "some of our builds were timing out and then having to be rerun") took out of that code what the
+check does not read: a plan section written beside a running check had stopped it. `specs/`, `docs/` but `docs/settings/`, the
+crates' own notes and the crates it does not build stop no run; a followed green is then asked once more, for what reads them. Its falsifier: a check started over within a
+day with nothing it reads changed, or an old answer given for changed code. This goes with 489
 T61's amendment in `docs/process/process-decisions/part-2.md`, whose kept greens spare the work a rerun does.

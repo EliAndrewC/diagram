@@ -170,6 +170,25 @@ fn a_revision_a_flag_and_two_checks_are_answered_too() {
     assert!(dry.0.contains("echo one") && dry.1 == shell(&w, "make -n rust-test").1);
 }
 
+// Two trees' stand-ins on one PATH: a suite that runs this one in a fixture's tree, inside a call of a tree's own (494 T95). Each took
+// out itself alone, so the run's make was the other, which followed the run it was in.
+#[test]
+fn another_tree_s_stand_in_on_the_path_is_no_make() {
+    let w = built("last-run-two");
+    let other = w.base.join("other/scripts/gates");
+    for f in ["last-run.sh", "last-run/make"] {
+        let text = std::fs::read_to_string(w.tree.join("scripts/gates").join(f)).unwrap();
+        std::fs::create_dir_all(other.join(f).parent().unwrap()).unwrap();
+        crate::guards::write_executable(&other.join(f), &text);
+    }
+    let path = format!(
+        "PATH=\"$PWD/scripts/gates/last-run:{}/last-run:$PATH\"",
+        other.display()
+    );
+    let (text, runs) = shell(&w, &format!("export {path}; timeout 60 {CHECK}; echo $?"));
+    assert_eq!((text.as_str(), runs), ("one\n2", 1));
+}
+
 #[test]
 fn every_other_call_is_left_alone() {
     let w = built("last-run-pass");
