@@ -13,8 +13,8 @@ Judged at a session's Stop, from `/proc`, for each live make of the tree:
 **The turn closes** over a run:
 
 - `tracked_passes`: the harness holds, so a Bash call with `run_in_background`, which needs no loop;
-- `starter_waits`: started by a builder still running, by that builder's own helper, or by another session; once the builder has
-  stopped, its run is judged as a detached one;
+- `starter_waits`: started by a builder still running, by that builder's own helper, or by another session, whether or not
+  that session still runs; once the builder has stopped, its run is judged as a detached one;
 - `watched_passes`: a live `until` or `while` loop with a `grep` and a `sleep` names the output of, or a file of the chain it
   runs in.
 

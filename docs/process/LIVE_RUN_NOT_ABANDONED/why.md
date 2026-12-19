@@ -35,9 +35,12 @@ put at the one moment it can still be answered, the end of the turn: is a run go
   that launch names the agent and the session. An agent is running by the reading the set-down Stop uses
   (`SESSION_SET_DOWN_CHECKED`, `docs/process/SESSION_SET_DOWN_CHECKED/`), an agent's last word being its latest by its record's
   own time, and a helper is followed up its dispatchers, at most four (`HOPS`, a GUESS), past which it reads as stopped. A stopped
-  builder is woken by nothing, so its run is refused or watched like a detached one. A run no launch line names is a call an agent
-  is still in, whose line has not been written yet, and stays the harness's. A detached run writes to no background task's output
-  and has no launch line, so nothing names its starter, and it is judged as the session's own.
+  builder is woken by nothing, so its run is refused or watched like a detached one. Another session is known by the session id in
+  the launch line alone, and whether it still runs is not read: its run is left to it, since its own Stop names it, and passes here
+  after that session has ended too. Why an ended session is not told from a live one, as a stopped builder is, is unexplained. A
+  run no launch line names is a call an agent is still in, whose line has not been written yet, and stays the harness's. A detached
+  run writes to no background task's output and has no launch line, so nothing names its starter, and it is judged as the session's
+  own.
 - **`watched_passes`: a loop counts only where it names the run.** The loop's exit is what wakes the session, so it must watch
   what this run writes: its output, that of a shell above it, or a file one of their command lines names, whether it exists yet or
   not, since a chain's waiter watches the last file of the chain. Names are compared after the loop's own simple assignments are

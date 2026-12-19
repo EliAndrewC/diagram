@@ -46,7 +46,8 @@
   names no file of the first; feature 291's session was refused over both
   (`specs/295-hook-misfires-and-silent-stalls/research.md` R1).
 - **Taken**: `watched_passes`, as why.md gives it. 451 T71 made the filling-in read an assignment behind a quote too, as the harness's
-  `eval '...'` writes it.
+  `eval '...'` writes it: the task was filed on another cause, and its measurement found this one (commit f33657c225; its plan
+  section, `specs/451-time-retro-and-efficiency/archive/plan-done/057-T36-T530.md`).
 - **Reopens**: a run refused whose waiter named its file in a form not read.
 
 ## The wait on a verify gate: a loop on its log, or a command (2026-10-17, feature 385)
@@ -62,7 +63,9 @@
 - **Weighed**: every harness-held run as the session's, the harness known by its process name, against the run's starter read from
   the event log's launch line.
 - **Rejected**: the name alone: a background session's harness is named by its version, so 10 of the 24 refusals of 2026-11-21
-  00:00 to 08:00 were the session's own background calls.
+  00:00 to 08:00 were the session's own background calls (451 T85's plan section,
+  `specs/451-time-retro-and-efficiency/archive/plan-done/012-T78-T85.md`, whose measurement restates the task line's 24 builders'
+  runs as 14 and these 10).
 - **Rejected**: the Stop payload's list of agents: each builder missing from a Stop's list there was waiting on its own work.
 - **Taken**: the harness's first word in `tracked_passes`, and `starter_waits`: the other 14 of the 24 were runs of builders still
   running.
@@ -72,10 +75,11 @@
 
 - **Weighed**: the starter read for the session's own builders alone, against following a helper to its dispatcher and a launch line
   to another session; and, for a detached run, matching it to the builder that launched something shortly before.
-- **Rejected**: the match by time: a guess, and a wrong one closes a turn over a run nothing watches.
+- **Rejected**: the match by time: a guess, and a wrong one closes a turn over a run nothing watches (451 T171's
+  plan section, D1, `specs/451-time-retro-and-efficiency/archive/plan-done/022-T155-T171.md`).
 - **Taken**: both in `starter_waits`, and the run that has ended in `runs_by_tree`: on 2026-11-23 a `make quick` was refused 3 s after
-  it ended. The same task's one line for a refusal said again unchanged is a rule of the shared guard code, which no ident owns yet
-  (490 T05).
+  its Phase line ended (the same plan section's Measured table). The same task's one line for a refusal said again unchanged is a
+  rule of the shared guard code, which no ident owns yet (490 T05).
 - **Reopens**: a helper's run refused while the helper still ran.
 
 ## The refusal's words (2026-11-23, 451 T177)
@@ -115,8 +119,10 @@
 - **Weighed**: the transcript read in file order, against each notice read by its record's own time; and the task line's way,
   skipping a run whose ancestor is a live agent.
 - **Rejected**: file order: a finish notice delivered after the agent was resumed read it as stopped, and the coordinator's Stop was
-  refused over its `make wait-reply` runs.
-- **Taken**: the record's time, in `starter_waits`. Why the ancestor was not used is recorded nowhere.
+  refused over its `make wait-reply` runs (477 T299's plan section,
+  `specs/477-lane-builder-followups/archive/plan-done/061-T299-T299.md`, which found this cause in place of the task line's).
+- **Taken**: the record's time, in `starter_waits`. No skip by ancestor was added: the run was already attributed to its
+  agent rightly, and only the agent's life was misread (the same plan section's Decisions).
 - **Reopens**: a running agent read as stopped.
 
 ## The lane runner's makes: the session's, or set aside (2026-12-13, 477 T461)
@@ -131,7 +137,7 @@
 ## The label: `CONVENTION`, or `RULED` (2026-12-19, 495 T46)
 
 - **Weighed**: `CONVENTION`, given by 481 T08 because no record of the GM's words was found in a `request.md` or
-  `docs/gm-rulings.md`, against `RULED`.
+  `docs/gm-rulings.md` (commit b1adb545a2: its message, and the `decision.md` it wrote here), against `RULED`.
 - **Rejected**: `CONVENTION`: commit 12755772c8's message holds his words on the hook, and 246's `request.md` his approval of its
   second question.
 - **Taken**: `RULED`.
