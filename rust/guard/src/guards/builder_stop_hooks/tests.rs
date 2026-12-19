@@ -602,7 +602,7 @@ fn any_agent_s_live_background_shell_holds_its_stop() {
             (103, 101, 'Z', &out),
         ],
     );
-    let never = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
+    let gate = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
     let mut adhoc = w.input("report written");
     adhoc["agent_type"] = json!("measure-reader");
     let mut defined = w.input("report written");
@@ -619,14 +619,18 @@ fn any_agent_s_live_background_shell_holds_its_stop() {
     ] {
         w.meta(depth, brief);
         put(&w.own, &launched("hung", &out, true));
-        let said = judge_at(input, &w.tree, None, &never, &procs);
+        let said = judge_at(input, &w.tree, None, &gate, &procs);
         let held =
             matches!(&said, Said::Running(r, d) if d == named && r.contains("`kill 102 101 100`"));
         assert!(held, "{said:?}");
         put(&w.own, "");
-        let said = judge_at(input, &w.tree, None, &never, &procs);
+        let said = judge_at(input, &w.tree, None, &gate, &procs);
         assert_eq!(said, Said::Quiet, "{named}");
     }
+    // a builder's, with nothing live, is still held by its section
+    w.meta(1, "451 T84: the stop");
+    let said = judge_at(&w.input("done"), &w.tree, None, &gate, &procs);
+    assert!(matches!(said, Said::Held(..)), "{said:?}");
 }
 
 // 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the

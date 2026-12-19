@@ -182,7 +182,7 @@
    "declared": "spec-fidelity"
   },
   "### T08 Approach (checklist part A)": {
-   "sha256": "5bd681b4284c051a55fee5d5d903fdf7cf07c135b32c666cc93c61bfb6ad0b47",
+   "sha256": "0f4b2b461658c6783e6afa65645ec57d67d575aacfda3fbad91457eee7c416e0",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -207,6 +207,12 @@
   },
   "### T11 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
    "sha256": "9b65a28fe515a0683d63eae340137146a1f42d31f6f45e57400fedc3692d12c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T08 repair r643 (origin/main 05d0a46f8a not taken into staging: one list of tests shortened on one side, added to on the other)": {
+   "sha256": "1f182779c25f3fea91dd7a2c98ed2b51b4e12cfff07edaf479888695b7acfbe1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -1247,6 +1253,46 @@
      "summary": "TASK_TICK_BRANCH's untested_by_design rows for the 12 deleted test files are removed and refs.json regenerated",
      "class": "within",
      "why": "Upkeep the removal itself causes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T08 Approach (checklist part A)",
+    "### T08 repair r643 (origin/main 05d0a46f8a not taken into staging: one list of tests shortened on one side, added to on the other)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r643-1",
+     "summary": "ident.json and refs.json resolved to staging's list: T08's 46 removed entries stay out and main's one entry for run/tests/snapshot/seams.rs is dropped",
+     "class": "within",
+     "why": "An untested_by_design entry only says why a test names no rule; the check refuses it once the citation moved to run/form.rs. No test and no behavior goes, so nothing the GM asked of the fast-test refactor is reduced."
+    },
+    {
+     "id": "r643-2",
+     "summary": "Every other change of main's is taken as git merged it, seams.rs and its tests included",
+     "class": "within",
+     "why": "Nothing of lane-610's work or of T08's is left out of the merge."
+    },
+    {
+     "id": "r643-3",
+     "summary": "No rule joining both sides' lines is built for this file",
+     "class": "within",
+     "why": "The request asks for no merge tooling, and the joined result is the one the check refuses."
+    },
+    {
+     "id": "r643-4",
+     "summary": "Landed as one merge commit on staging's tip, green on check process-idents and make builder-checks over each crate main's side changed",
+     "class": "within",
+     "why": "Verification and order of the repair only; the batch's own tiers still run and no check is waived."
+    },
+    {
+     "id": "r643-5",
+     "summary": "T08's Approach block now states the repair's approach in place of the task's own, with found and left none and performance work no",
+     "class": "within",
+     "why": "The repair is a merge and changes no test's speed. The earlier approach was judged CLEAR, and the tests it left on real git are filed as T15; this text withdraws none of that."
     }
    ]
   }

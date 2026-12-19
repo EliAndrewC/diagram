@@ -11,6 +11,7 @@
 // created at the old path since is moved.
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -136,9 +137,11 @@ fn run(mirror: &Path, timeout: f64) -> Reply {
     for name in &names {
         match relocate(mirror, name) {
             Ok(Moved::Now) => {
-                said += &format!("moved   {NEW}/{name}, {OLD}/{name} a link to it\n");
+                let _ = writeln!(said, "moved   {NEW}/{name}, {OLD}/{name} a link to it");
             }
-            Ok(Moved::Already) => said += &format!("already {NEW}/{name}\n"),
+            Ok(Moved::Already) => {
+                let _ = writeln!(said, "already {NEW}/{name}");
+            }
             Err(e) => {
                 return reply(said, format!("tooling-home: stopped at {name} - {e}; the names above are moved, the rest are not: run it again\n"), 1)
             }

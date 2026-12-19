@@ -129,13 +129,25 @@ fn record_row(owed: usize, m: usize) -> String {
 }
 
 // Snapshot batch `id` of c1 and c2 formed over d1, its first pass refused on `text` whose stopping rows `stops` picks, each change
-// writing `files`: its end line, none where said already, or the stop.
+// writing `files`: its end line, none where said already, or the stop. `develop` stands at the snapshot.
 fn ended(
     l: &Lane,
     id: &str,
     text: &str,
     stops: &dyn Fn(&str) -> bool,
     files: &[&str],
+) -> Result<Option<String>, String> {
+    ended_at(l, id, text, stops, files, None)
+}
+
+// [`ended`], `develop` at `tip` where past the snapshot.
+fn ended_at(
+    l: &Lane,
+    id: &str,
+    text: &str,
+    stops: &dyn Fn(&str) -> bool,
+    files: &[&str],
+    tip: Option<&str>,
 ) -> Result<Option<String>, String> {
     let fields =
         json!({"batch": id, "mode": crate::lines::MODE, "snapshot": "d1", "changes": ["c1", "c2"]});
@@ -158,13 +170,14 @@ fn ended(
         each: &each,
         written: &|_| String::new(),
         subject: &|_| "461 T01: one".to_owned(),
-        past: &|_| Ok(None),
+        past: &|_| Ok(tip.map(str::to_owned)),
     };
     let out = refused(l, (id, l.common), (1, false), &units, (text, "at"), &reads)?;
-    let Attempt::Unowned(line) = out else {
-        unreachable!("the refusal is read as its rows'")
-    };
-    Ok(line)
+    let mut said = Err("the refusal is not read as its rows'".to_owned());
+    if let Attempt::Unowned(line) = out {
+        said = Ok(line);
+    }
+    said
 }
 
 // A bare directory holding the stale page, and a lane over it.
@@ -277,6 +290,13 @@ fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on
     let stop = ended(&l, "lane-2", &row(pathless), &stops, &["a.txt"]).unwrap_err();
     assert!(stop.contains("waits for develop to move past its snapshot"));
     assert_eq!(of(dir.path(), develop::WAIT)[0]["state"], "pending");
+    // `develop` moved past the snapshot while the attempt ran (477 T511): the batch ended to re-form on its tip, no stop
+    let files = ["a.txt", "b.txt"];
+    let line = ended_at(&l, "lane-3", &text, &stops, &files, Some("d2")).unwrap();
+    assert!(line
+        .unwrap()
+        .contains("develop has moved past its snapshot to d2"));
+    assert_eq!(of(dir.path(), develop::REFORMED)[0]["develop"], "d2");
 }
 
 // 468 T284: an md-size red on a file two changes grew ends the batch as a file no change holds does, saying how many hold it.

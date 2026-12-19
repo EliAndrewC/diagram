@@ -75,6 +75,19 @@ fn a_green_gate_is_waited_for_and_its_status_given_back_with_nothing_written() {
     assert!(log::read(t.path()).is_empty());
 }
 
+// Read here and not left to a real gate's length: whether an end-to-end gate runs past its first poll is the machine's load.
+#[test]
+fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
+    let t = TempDir::new("lane-stream-none-yet");
+    let l = Lane {
+        env: &paced,
+        ..lane(t.path())
+    };
+    let attempt = t.path().join("lane-9-1.log");
+    assert_eq!(early(&l, &watch(t.path(), &attempt)), Ok(false));
+    assert!(log::read(t.path()).is_empty());
+}
+
 // A `sleep` stopped is this test's own child, its pid from the spawn.
 #[test]
 fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {

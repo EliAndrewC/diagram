@@ -75,3 +75,12 @@ fn an_ordinary_builder_and_an_integrate_repair_wait_for_a_counted_slot() {
     // a tree in no repository holds no repair
     assert_eq!(critical::answer(Path::new("/proc")).code, 1);
 }
+
+// The verb asks it of the tree the run stands in, with no lock and nothing said.
+#[test]
+fn the_verb_answers_for_the_tree_it_runs_in() {
+    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, Into::into);
+    let said = crate::rustc::cli(&[critical::STEP.to_owned()]);
+    assert_eq!(said.code, critical::answer(&tree).code);
+    assert!(said.stdout.is_empty() && said.stderr.is_empty());
+}

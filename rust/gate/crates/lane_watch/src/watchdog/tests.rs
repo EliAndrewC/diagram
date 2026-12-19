@@ -697,3 +697,31 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
         ]
     );
 }
+
+// 489 T78: the command's live reader of `/proc`: a command of the harness's shell standing in the clone, past a bound of 0, wakes it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
+    use std::os::unix::process::CommandExt as _;
+    let t = l7r_gate_core::ci::fixtures::repo("lane-watchdog-still-live");
+    let common = t.path().join(".git");
+    lane(&common);
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" | "LANE_WATCHDOG_STILL_S" => Some("0".to_owned()),
+        "HOME" => Some(t.path().display().to_string()),
+        _ => None,
+    };
+    // `sleep` under the name the harness's shell has on its command line; it ends by itself were the test to fail before the kill
+    let mut hung = std::process::Command::new("sleep")
+        .arg0("/h/.claude/shell-snapshots/s.sh")
+        .arg("60")
+        .current_dir(t.path())
+        .spawn()
+        .unwrap();
+    let woke = cli(&common, &env);
+    hung.kill().unwrap();
+    hung.wait().unwrap();
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    let said = format!("no CPU spent and no output - pid {}", hung.id());
+    assert!(woke.stdout.contains(&said), "{}", woke.stdout);
+}

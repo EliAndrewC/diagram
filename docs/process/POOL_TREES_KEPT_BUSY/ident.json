@@ -81,6 +81,7 @@
     {"tests": "rust/guard/src/guards/pool_idle_hooks/tests.rs::a_session_the_lane_s_runner_started_is_never_held", "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"},
     {"tests": "rust/guard/src/guards/pool_idle_hooks/tests.rs::a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted", "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"},
     {"tests": "rust/guard/src/guards/pool_idle_hooks/tests.rs::the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in", "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"},
-    {"tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error", "why": "the priority file's own removal, plumbing; what is picked under a list is run_list's, which its neighbors assert"}
+    {"tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error", "why": "the priority file's own removal, plumbing; what is picked under a list is run_list's, which its neighbors assert"},
+    {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_command_wakes_over_a_command_that_stands_still_in_the_clone", "why": "the watchdog command's wake over a session's command that stands still (489 T78), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no pick, no rule of this card"}
   ]
 }

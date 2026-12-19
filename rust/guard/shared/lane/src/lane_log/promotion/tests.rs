@@ -1,6 +1,7 @@
 // 494 T58: r635's `make builder-checks` stood 720, 180 and 900 s in single waits for a wide slot, the critical slot kept from every
 // builder. A builder whose held repair promotion waits for is told apart from an ordinary one and from an integrate repair's.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::{self, Tree};
@@ -22,7 +23,10 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 fn write(file: &Path, lines: &[Value]) {
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    });
     std::fs::write(file, text).unwrap();
 }
 

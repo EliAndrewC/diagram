@@ -1,0 +1,180 @@
+// THE SNAPSHOT BATCH'S SEAMS ON A REAL REPOSITORY (491 T05, plan D1, D4): the rules are tested on descriptions and bare directories
+// beside their modules (`snapshot/`, `unowned/`, `spec_taken/`); here each reader and actor between them runs once on git and the
+// stand-in `make`, one case a road.
+
+use super::*;
+use crate::lines::REVIEW_ONLY;
+use crate::run::snapshot::ALONE;
+use crate::run::spec_taken::TOOK;
+use crate::run::unowned::develop::{REFORMED, WAIT};
+
+// The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`world.rs`'s `RED_LINES`).
+const PART: &str = "specs/461-x/archive/refuse.md";
+
+// A row on [`PART`], a file the session filed, as lane-50's attempt 5 printed it.
+const TAKEN: &str = "push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+
+// Lane-292's record row: it names no change and no file of the batch.
+const PATHLESS: &str = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
+
+// A row naming a file of T01's change.
+const BESIDE: &str = "push-checks: sync-with-main: a process ident's directory is incomplete (above) - it said: check-process-idents: a.txt:25: the setting WHOLE cites no process decision";
+
+// The world whose develop holds [`PART`], the first pass refused on `rows`, and T01's change above it.
+fn refusing(tag: &str, rows: &[&str]) -> (World, String) {
+    let w = world(tag);
+    w.staged();
+    w.filing(PART, &crate::run::fixup::tests::row(&rows.join("\n  ")));
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    (w, one)
+}
+
+fn lines_of(w: &World, event: &str) -> Vec<Value> {
+    let own = |x: &Value| x["event"] == event;
+    w.lane().into_iter().filter(own).collect()
+}
+
+fn last_landed(w: &World) -> Value {
+    lines_of(w, "landed").pop().unwrap()
+}
+
+// 465 T11: `staging` dropped the part after the snapshot was cut - taken from it, the attempt run again, and the batch lands.
+#[test]
+fn a_spec_row_staging_has_fixed_is_taken_from_it_and_the_batch_lands() {
+    let (w, one) = refusing("lane-seam-spec-taken", &[TAKEN]);
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    let fixed = w.removed_on_develop(PART);
+    git(&w.clone, &["update-ref", "refs/heads/develop", &develop]);
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    let took = &lines_of(&w, TOOK)[0];
+    assert_eq!(
+        (&took["paths"], &took["staging"]),
+        (&json!([PART]), &json!(fixed))
+    );
+    assert_eq!(lines_of(&w, "run").len(), 2);
+    assert_eq!(last_landed(&w)["landed"], json!([one]));
+}
+
+// 468 T11: the batch ends on the filed part, no batch forms again on its snapshot, the same files refusing the next say nothing new,
+// and the fix lands both changes.
+#[test]
+fn a_row_on_a_filed_part_ends_the_batch_once_and_its_fix_lands_the_changes() {
+    let (w, one) = refusing("lane-seam-unowned", &[TAKEN]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
+    assert_eq!(step(&l), Ok(false));
+    let why = w.lane().pop().unwrap()["why"].to_string();
+    assert!(why.contains("a first-pass row on files no change"), "{why}");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
+    assert_eq!(last_landed(&w)["batch"], "lane-2");
+    w.removed_on_develop(PART);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(last_landed(&w)["landed"], json!([one, two]));
+    assert!(lines_of(&w, "eject").is_empty());
+}
+
+// 477 T511, T579: the stop names the change a row beside it names; `develop` moved past the snapshot, the resume ends the batch to
+// re-form on the tip with no attempt run.
+#[test]
+fn a_stop_on_a_stale_snapshot_names_the_change_beside_and_its_resume_ends_the_batch() {
+    let (w, one) = refusing("lane-seam-stale", &[PATHLESS, BESIDE]);
+    let l = lane_of(&w);
+    let stop = step(&l).unwrap_err();
+    let said = format!(" names the batch's {} (461 T01)", &one[..10]);
+    assert!(stop.contains(&said), "{stop}");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    assert_eq!(resume(&l, &open(&w), std::slice::from_ref(&one)), Ok(()));
+    assert_eq!(lines_of(&w, REFORMED)[0]["develop"], json!(two));
+    assert_eq!(lines_of(&w, "run").len(), 1);
+    assert_eq!(last_landed(&w)["landed"], json!([]));
+    assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
+}
+
+// 477 T151 (lane-375): the batch waits on `develop`, whose tip is asked the row once by the first pass alone and answers it: the
+// batch re-forms there and lands.
+#[test]
+fn a_pathless_row_develop_answers_re_forms_the_batch_on_its_tip_which_lands_it() {
+    let (w, one) = refusing("lane-seam-develop", &[PATHLESS]);
+    let l = lane_of(&w);
+    let stop = step(&l).unwrap_err();
+    assert!(stop.contains("waits for develop to move past its snapshot"));
+    let set = std::slice::from_ref(&one);
+    let first_passes = || {
+        let text = std::fs::read_to_string(w.common.join("first-passes"));
+        text.unwrap_or_default().lines().count()
+    };
+    resume(&l, &open(&w), set).unwrap();
+    assert_eq!((first_passes(), lines_of(&w, WAIT).len()), (0, 1));
+    let answer = w.removed_on_develop(PART);
+    resume(&l, &open(&w), set).unwrap();
+    assert_eq!(first_passes(), 1);
+    assert_eq!(lines_of(&w, REFORMED)[0]["develop"], json!(answer));
+    assert_eq!(step(&l), Ok(true));
+    let landed = last_landed(&w);
+    assert_eq!(
+        (&landed["batch"], &landed["landed"]),
+        (&json!("lane-2"), &json!([one]))
+    );
+}
+
+// 477 T196 (lane-327): both changes' ticks wait on a fix pending on a task outside the batch - held out with no first pass asked.
+#[test]
+fn changes_whose_ticks_wait_on_a_fix_pending_elsewhere_are_held_before_the_gate() {
+    let w = world("lane-seam-pending");
+    w.staged();
+    let ruling = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"});
+    let row = json!({"fix_of": "ask:x", "status": "pending", "note": "n", "test": "t", "task": "462 T01"});
+    w.filing("specs/461-x/arbiter.jsonl", &format!("{ruling}\n{row}\n"));
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    assert!(lines_of(&w, "run").is_empty() && lines_of(&w, "eject").is_empty());
+    let hold = &last_landed(&w)["hold"];
+    assert_eq!(hold["held"], json!([one, two]));
+    let rows = hold["rows"].to_string();
+    assert!(rows.contains("ask:x") && rows.contains("462 T01"), "{rows}");
+}
+
+// 464 T163: develop's engine code with no hand-in is a batch of its own whose tier review is asked once; a run of it taken again
+// while that is owed writes nothing.
+#[test]
+fn engine_code_alone_owes_its_tier_review_and_a_run_taken_again_waits_for_it() {
+    let w = world("lane-seam-alone");
+    w.reviewed();
+    let code = w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(w.events(), ["batch", "owed"], "{:?}", w.lane());
+    let b = open(&w);
+    assert_eq!(b.lines[0][ALONE], true);
+    assert_eq!(b.lines[0][REVIEW_ONLY], json!([code]));
+    assert!(w.owed()[0].contains("tier review is owed"));
+    assert_eq!(crate::run::snapshot::again(&l, &b, &[]), Ok(()));
+    assert_eq!(w.events(), ["batch", "owed"], "{:?}", w.lane());
+}
+
+// 461 T153: a runner whose tree's tool moved forms no batch of filings, nor one of develop's own code.
+#[test]
+fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch_and_none_alone() {
+    let moved_tool = r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#;
+    let w = super::super::outrun::stamped("lane-seam-outrun", moved_tool);
+    w.staged();
+    let moved = std::cell::RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &now,
+        env: &super::super::outrun::old,
+        moved: &moved,
+    };
+    let filed = w.filing("specs/461-x/plan.md", "# plan\n");
+    w.tier_moved(&filed, &filed, false);
+    assert_eq!(step(&l), Ok(false));
+    assert!(moved.take().is_some(), "{:?}", w.lane());
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    assert_eq!(step(&l), Ok(false));
+    assert!(moved.take().is_some(), "{:?}", w.lane());
+    assert!(lines_of(&w, "batch").is_empty(), "{:?}", w.lane());
+}
