@@ -327,6 +327,9 @@
       ],
       "T09": [
         "tasks-done/050-T09-T09.md"
+      ],
+      "T28": [
+        "tasks-done/051-T28-T28.md"
       ]
     }
   },
@@ -431,7 +434,8 @@
       "tasks-done/047-T60-T60.md",
       "tasks-done/048-T61-T61.md",
       "tasks-done/049-T59-T59.md",
-      "tasks-done/050-T09-T09.md"
+      "tasks-done/050-T09-T09.md",
+      "tasks-done/051-T28-T28.md"
     ]
   },
   "bound": 20000
