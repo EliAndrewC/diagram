@@ -5,7 +5,7 @@
 // 2026-11-21, T58's `measure.sh`). A crate that named `l7r_guard` again would put the 32 back and fail nothing else, so every `Cargo.toml`
 // under `rust/` that names it in a dependency table - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the
 // workspace's, a `[*dependencies.l7r_guard]` table or a rename through `package` - is refused, naming the shared crates and their path from that
-// crate. The guard's own manifest alone is exempt: no other crate ships or tests the guard binary through a dependency (`l7r-guard.sh` and
+// crate. The guard's own manifest and its three families' (494 T41: an edit of one guard rebuilds its family and the leaf) are exempt: no other crate ships or tests the guard binary through a dependency (`l7r-guard.sh` and
 // `hookbench` build it with `-p l7r_guard`; no manifest under `rust/` but the guard's named it, measured 2026-11-21, `cargo tree -i
 // l7r_guard --workspace -e normal,dev,build`). The manifests are walked, not listed by git, because the workspace's `gate/crates/*` builds an
 // untracked crate too. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
@@ -22,13 +22,15 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-guard-deps";
 // The guard's package, which no crate but its own may name.
 const GUARD: &str = "l7r_guard";
-// The guard's own manifest, the one exempt (its tests may name it, as a crate may take itself as a dev-dependency).
-const OWN: &str = "rust/guard/Cargo.toml";
+// The crates it was split into (494 T41), each named by the guard, and one by another: no crate else may name them.
+const FAMILIES: [&str; 3] = ["run_state", "session", "tree_rules"];
 
 // A rename onto the guard: `x = { package = "l7r_guard", ... }`, `x.package = ...`, or `package = ...` in `[dependencies.x]`.
 static RENAMED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"\bpackage\s*=\s*["']l7r[_-]guard["']"#)
-        .unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_base::regex::build(
+        r#"\bpackage\s*=\s*["']l7r[_-]guard(?:[_-](?:run[_-]state|session|tree[_-]rules))?["']"#,
+    )
+    .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // Where a manifest's line stands: a dependency table, one dependency's own table (its name), or anything else.
@@ -91,9 +93,19 @@ fn dotted(key: &str) -> Vec<String> {
     parts.into_iter().map(|p| p.trim().to_owned()).collect()
 }
 
-// Is this a name for the guard's package? Cargo's `-` and `_` read alike.
+// Is this a name for the guard's package or a family's? Cargo's `-` and `_` read alike.
 fn is_guard(name: &str) -> bool {
-    name.replace('-', "_") == GUARD
+    let name = name.replace('-', "_");
+    let rest = name.strip_prefix(GUARD);
+    rest.is_some_and(|r| r.is_empty() || r.strip_prefix('_').is_some_and(|f| FAMILIES.contains(&f)))
+}
+
+// Is `rel` the manifest of the guard or of a family? Those alone are exempt: the guard is built of them.
+fn own(rel: &str) -> bool {
+    let dir = rel
+        .strip_prefix("rust/guard/")
+        .and_then(|r| r.strip_suffix("Cargo.toml"));
+    dir.is_some_and(|d| d.is_empty() || FAMILIES.contains(&d.trim_end_matches('/')))
 }
 
 // The section a `[header]` or `[[header]]` opens.
@@ -146,7 +158,7 @@ fn problems(root: &Path) -> (usize, Vec<(String, usize, String)>) {
     for manifest in &found {
         let rel = manifest.strip_prefix(root).unwrap_or(manifest);
         let shown = rel.display().to_string();
-        if shown == OWN {
+        if own(&shown) {
             continue;
         }
         let text = std::fs::read_to_string(manifest).unwrap_or_default();

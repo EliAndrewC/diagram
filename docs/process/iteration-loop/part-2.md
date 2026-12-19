@@ -98,7 +98,7 @@ WebFetch/WebSearch) and verified by `source-reader` in 2 minutes.
 
 The transcript says which it is: a finished agent's `subagents/agent-<id>.jsonl` ends on an
 `assistant` record with `stop_reason: end_turn`; a hung one ends on a `user` tool_result that never
-got its next turn, and its mtime is when it last did anything. `rust/guard/src/guards/agent_stall_hooks.rs`
+got its next turn, and its mtime is when it last did anything. `rust/guard/run_state/src/guards/agent_stall_hooks.rs`
 reads that: the prompt hook lists any agent whose transcript has not moved for 5 minutes, a
 `Monitor` on its `watch` mode surfaces the same mid-turn, and `pending` answers the narrower
 question feature 151's pairing guard asks (has the review I launched finished?). Measured on the
@@ -137,7 +137,7 @@ for. A waiter that assumes a process either prints its pattern or is still runni
 
 **What was done about it, which is the part worth copying.** The GM's ruling, `specs/227-homestead-envelope-first/request.md`, "The GM's fourth message (2026-09-12), verbatim - the tooling, the defect, the renders, the page". So:
 
-- the no-poll guard (`rust/guard/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
+- the no-poll guard (`rust/guard/run_state/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
   file the loop watches>`, `||`-negated for an `until` loop and ANDed for a `while` one - in the same rewrite that
   backgrounds a foreground wait. The helper asks the kernel's open-file table for a descriptor opened for WRITING (`/proc/<pid>/fdinfo`'s mode, 451 T61:
   `fuser` counted a `tail -f` reader as a holder), then `l7r-guard --finished-run alive`, which finds a live process whose text writes

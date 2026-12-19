@@ -1,0 +1,56 @@
+# One of the three families `l7r_guard` was split into (494 T41, by 494 T16's module graph): the guards on the session's own conduct: the coordinator, the builders' briefs and stops, the questions, the reviews, the workflows.
+# WHY: the one crate's test harness compiled at 1.09 GB, and an edit of one guard recompiled every guard
+# (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
+# GUARD_EDIT_OK: 494 T41 - the guard crate split by family; no guard's check changes
+[package]
+name = "l7r_guard_session"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
+[package.metadata.l7r]
+reads = ["scripts/", ".claude/settings.json", ".claude/workflows/", ".claude/agents/"]
+# The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
+# until it is named here.
+readers = [
+  "guards::last_run_hooks::tests::",
+  "guards::pool_idle_hooks::autostart::tests::a_session_start_entry_runs_it_with_async_rewake",
+  "guards::pool_idle_hooks::autostart::tests::a_stop_entry_restarts_the_watchdog_after_its_wake",
+  "guards::workflow_hooks::tests::the_repositorys_close_out_passes_the_guard",
+]
+
+[lib]
+name = "l7r_guard_session"
+
+[dependencies]
+l7r_guard_run_state = { path = "../run_state" }
+l7r_base = { path = "../shared/base" }
+l7r_records = { path = "../shared/records" }
+l7r_hooks = { path = "../shared/hooks" }
+l7r_lane = { path = "../shared/lane" }
+l7r_queue = { path = "../shared/queue" }
+serde = "1"
+# `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+fancy-regex = "0.14"
+
+# the tests read their own environment map (feature 451 T32, T58), one feature set over the guard's crates (451 T325)
+[dev-dependencies]
+l7r_base = { path = "../shared/base", features = ["test-env"] }
+l7r_records = { path = "../shared/records", features = ["test-env"] }
+l7r_hooks = { path = "../shared/hooks", features = ["test-env"] }
+l7r_lane = { path = "../shared/lane", features = ["test-env"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

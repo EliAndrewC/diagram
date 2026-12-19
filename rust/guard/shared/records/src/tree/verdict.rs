@@ -173,7 +173,7 @@ landed in main. It was rewritten to run in your clone: `cd {clone}` was prepende
     format!(
         "{opening}, and the shell stays in the clone for later commands. Read main with `git -C {main} <read>`; do everything else in the \
 clone (CLAUDE.md, 'Worktrees'). Rewritten rather than refused: a refusal costs a model round trip to say the same thing. \
-(rust/guard/src/guards/main_tree_hooks.rs; feature 204)"
+(rust/guard/tree_rules/src/guards/main_tree_hooks.rs; feature 204)"
     )
 }
 
@@ -237,6 +237,8 @@ pub fn explain(v: &Verdict, main: &str) -> String {
         "MAIN_TREE_OK in the command with the reason, and the reason ships with it.".to_owned(),
     );
     lines.push(String::new());
-    lines.push("(rust/guard/src/guards/main_tree_hooks.rs; features 169 and 204)".to_owned());
+    lines.push(
+        "(rust/guard/tree_rules/src/guards/main_tree_hooks.rs; features 169 and 204)".to_owned(),
+    );
     lines.join("\n")
 }

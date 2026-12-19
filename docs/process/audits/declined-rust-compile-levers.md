@@ -42,6 +42,10 @@ That split, measured after by 494 T40 (`docs/records/measurements/2026-12-18/494
 the five harnesses peaks at 0.66 GB against 1.45. One body edit of the queue recompiles 25 workspace units against 36. A commit
 compiles 27.9 crates on average against 32.
 
+The guard's split, measured after by 494 T41 (`docs/records/measurements/2026-12-19/494-t41-after-split/results.md`, 2026-12-19):
+the largest of the four harnesses peaks at 0.66 GB against 1.05-1.09. One body edit of a `session` guard rebuilds the guard's tests in 25 s
+against 112-115. A commit compiles 42.4k of the guard's 84.2k lines on average.
+
 The lane's and measure's splits, measured by 494 T35 (`docs/records/measurements/2026-12-18/494-t35-lane-measure-split/results.md`,
 2026-12-18): l7r_gate_lane (87.5k lines) into seven crates and l7r_gate_measure (33.2k) into three, cut by their module graphs. The
 largest test build peaks at 0.59 GB against 1.20, and measure's at 0.38 against 0.64. A commit recompiles 51.9k lines of them on

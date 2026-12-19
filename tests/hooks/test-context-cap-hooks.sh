@@ -6,7 +6,7 @@
 # Run: tests/hooks/test-context-cap-hooks.sh   (exit 0 = all green)
 #
 # Every case drives the REAL guard (through the shim, `l7r-guard --only context-cap-hooks PreToolUse`) with the REAL payloads pinned in
-# rust/guard/src/guards/context_cap_hooks/payloads.json (captured from Claude Code 2.1.325), their cwd and transcript path moved to a
+# rust/guard/run_state/src/guards/context_cap_hooks/payloads.json (captured from Claude Code 2.1.325), their cwd and transcript path moved to a
 # fixture tree and session - the tree built in the new shape (476 T64): a scratch checkout's coordinator's tree under its `.worktrees/`,
 # the registry naming it, so the handoffs are the checkout's common directory's and the permit store the tree's own git directory's;
 # the handoff's Write runs through the WHOLE chain too, since it is the cap's one exit.
@@ -15,7 +15,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 HOOK="$HERE/context-cap-hooks.sh"
-PINNED="$REPO/rust/guard/src/guards/context_cap_hooks/payloads.json"
+PINNED="$REPO/rust/guard/run_state/src/guards/context_cap_hooks/payloads.json"
 PASS=0; FAIL=0
 T=$(mktemp -d); export GUARD_LOG_DIR="$T/guard-log"
 unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE

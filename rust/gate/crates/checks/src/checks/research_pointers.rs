@@ -31,7 +31,7 @@ const REFUSAL_DATA: [&str; 8] = [
     "rust/gate/crates/owed/src/record/leaves/tests.rs",
     "tests/hooks/test-record-edit-hooks.sh",
     "tests/hooks/test-check-bundle-hooks.sh",
-    "rust/guard/src/guards/check_bundle_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "tests/interactive/test_record.py",
     "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
@@ -61,8 +61,8 @@ const FIXTURES: [&str; 22] = [
     "rust/gate/crates/arbiter/src/arbiter/bundle/",
     "rust/gate/crates/bundle/src/arbiter/bundle/",
     "rust/gate/crates/trials/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository (feature 449 T88)
-    "rust/guard/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
-    "rust/guard/src/guards/record_edit_hooks/",
+    "rust/guard/tree_rules/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
+    "rust/guard/tree_rules/src/guards/record_edit_hooks/",
     "rust/guard/shared/records/src/checks/", // the check state's tests name fixture records
     // the pages tree filing's tests commit a fixture page in a scratch repository (feature 477 T88)
     "rust/gate/crates/land/src/land/file_staged/tests/pages.rs",

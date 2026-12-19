@@ -18,10 +18,10 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::guards::agent_prefix_hooks::lines_kept;
-use crate::protocol::Reply;
 use crate::suite_tools::pylex;
 use l7r_base::sha256;
+use l7r_guard_session::guards::agent_prefix_hooks::lines_kept;
+use l7r_hooks::protocol::Reply;
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))

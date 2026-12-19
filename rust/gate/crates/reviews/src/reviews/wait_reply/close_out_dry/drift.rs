@@ -142,7 +142,8 @@ fn a_code_fault_s_filing_refused_stops_at_that_step() {
 const ROLLBACK: &str = "Makefile::.PHONY#BUILDER_TREES_FROM_POOL@2";
 const RULES: &str =
     "docs/process/worktrees/part-3.md::The tree rules in full#BUILDER_TREES_FROM_POOL@2";
-const GUARD: &str = "rust/guard/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL";
+const GUARD: &str =
+    "rust/guard/run_state/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL";
 const T81_TEXT: &str = "DRIFTED - the rollback is deliberate and refuses a held entry, so the decision's words should name it as the exception; fix: claim; effect: a rollback removes warm pool trees by a route the decision and the drop's help say does not exist";
 const HELP: &str =
     "DRIFTED - the help should name that exception; fix: code; effect: none (help text only)";

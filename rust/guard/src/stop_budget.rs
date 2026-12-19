@@ -14,8 +14,8 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-use crate::protocol::timing::STOP_BUDGET_SECS;
-use crate::protocol::{run, Event};
+use l7r_hooks::protocol::timing::STOP_BUDGET_SECS;
+use l7r_hooks::protocol::{run, Event};
 
 // The variable naming the fixture's input file a child run decides.
 const CHILD: &str = "L7R_STOP_BUDGET_INPUT";

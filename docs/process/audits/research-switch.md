@@ -11,7 +11,7 @@ threshold: more than 1 in 5 deferred UNRESEARCHED decisions changing a map visib
 cost: make task-time's research-pass and page-session rows (the minutes not spent while deferred); the guard's refusals in make guard-log
 last-audited: never
 cadence-days: 7
-covers: rust/guard/src/guards/research_switch_hooks.rs
+covers: rust/guard/tree_rules/src/guards/research_switch_hooks.rs
 ---
 
 451 T244: a `research` state in `docs/settings/switches.json` beside claims and port (`open` or `deferred`), thrown with the GM's words by

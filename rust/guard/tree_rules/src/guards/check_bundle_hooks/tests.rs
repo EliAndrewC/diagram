@@ -1,0 +1,338 @@
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{judge, GUARD};
+use l7r_base::session::Session;
+use l7r_base::tempdir::Held;
+use l7r_base::testkit::{dir, new_layout};
+use l7r_base::tool::ask;
+use l7r_hooks::protocol::{Answer, Event};
+
+fn gate(tree: &Path, script: &str) {
+    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
+    l7r_base::testkit::write_executable(
+        &tree.join("scripts/gates/l7r-gate.sh"),
+        &format!("#!/bin/sh\n{script}\n"),
+    );
+}
+
+fn event(tool: &str, cwd: Option<&Path>, sub: &str, prompt: &str) -> Event {
+    let mut input = json!({"tool_name": tool, "session_id": "s", "tool_use_id": "t1", "tool_input": {"subagent_type": sub, "prompt": prompt}});
+    if let Some(c) = cwd {
+        input["cwd"] = json!(c);
+    }
+    Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    }
+}
+
+fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
+    judge(e, &Session::from_input(&e.input), here, tree)
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+// The develop branch layout (463 T009, `testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
+// checkout's repository initialized and the coordinator's own git directory given its `HEAD` and `gitdir`, as `git worktree add`
+// writes them; a feature pointer at `specs/999-x` in the coordinator's tree. Answers the coordinator's tree.
+pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
+    new_layout(name, true).map(|checkout| {
+        let said = ask(&checkout, "git", &["init", "-q"], "");
+        assert!(said.ok(), "{}", said.err);
+        let tree = checkout.join(".worktrees/coordinator");
+        let own = checkout.join(".git/worktrees/coordinator");
+        std::fs::write(own.join("HEAD"), "ref: refs/heads/coordinator\n").unwrap();
+        std::fs::write(
+            own.join("gitdir"),
+            format!("{}\n", tree.join(".git").display()),
+        )
+        .unwrap();
+        std::fs::create_dir_all(tree.join(".tooling")).unwrap();
+        std::fs::write(
+            tree.join(".tooling/feature.json"),
+            r#"{"feature_directory": "specs/999-x"}"#,
+        )
+        .unwrap();
+        std::fs::create_dir_all(tree.join("specs/999-x")).unwrap();
+        tree
+    })
+}
+
+#[test]
+fn a_dispatch_into_the_repository_is_refused_with_its_command() {
+    l7r_base::log::quiet();
+    let d = dir("bundle");
+    gate(&d, "exit 0");
+    let at = Some(d.path());
+    let q = "research/questions/0087-road.html";
+    let s = "research/sources/010-works-cited/4220-edo-enwiki.html";
+    assert!(call(&event("Bash", at, "quote-check", q), &d, &d).is_empty());
+    assert!(refused(
+        &call(&event("Agent", at, "record-format", q), &d, &d),
+        "make check-bundle Q=0087\n"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "record-style", q), &d, &d),
+        "make check-bundle Q=0087 FOR=record-style"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "translation-check", q), &d, &d),
+        "FOR=translation-check"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "source-applicability", s), &d, &d),
+        "make check-bundle KEY=edo-enwiki\n"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "source-reader", s), &d, &d),
+        "KEY=edo-enwiki WHOLE=1"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "modal-form", q), &d, &d),
+        "make modal-bundle KIND=<the modal class> FOR=modal-form"
+    ));
+    let dup = format!("{q} and {q}");
+    let got = call(&event("Agent", at, "record-format", &dup), &d, &d);
+    assert!(matches!(&got[..], [Answer::Refuse(t)] if t.matches("Q=0087").count() == 1));
+    assert!(refused(
+        &call(
+            &event("Agent", at, "source-reader", "research/SOURCES.html"),
+            &d,
+            &d
+        ),
+        "Q=<question number>"
+    ));
+    assert!(call(
+        &event("Agent", at, "record-format", "no paths here"),
+        &d,
+        &d
+    )
+    .is_empty());
+    assert!(call(&event("Agent", at, "spec-fidelity", q), &d, &d).is_empty());
+    assert!(refused(
+        &call(
+            &event(
+                "Agent",
+                at,
+                "record-format",
+                &format!("CHECK_BUNDLE_OK=\"x\" {q}")
+            ),
+            &d,
+            &d
+        ),
+        "needs a REASON"
+    ));
+    assert!(call(
+        &event(
+            "Agent",
+            at,
+            "record-format",
+            &format!("CHECK_BUNDLE_OK=\"a good reason here\" {q}")
+        ),
+        &d,
+        &d
+    )
+    .is_empty());
+    assert!((GUARD.decide)(
+        &event("Bash", None, "x", ""),
+        &Session::from_input(&json!({}))
+    )
+    .is_empty());
+}
+
+#[test]
+fn a_bundle_is_held_to_what_it_owes() {
+    l7r_base::log::quiet();
+    let d = dir("owed");
+    gate(&d, "exit 0");
+    let at = Some(d.path());
+    let owes = d.join("a/MANIFEST.md");
+    std::fs::create_dir_all(owes.parent().unwrap()).unwrap();
+    std::fs::write(&owes, "owed-checks: record-format\n").unwrap();
+    let old = d.join("b/MANIFEST.md");
+    std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+    std::fs::write(&old, "no owed line\n").unwrap();
+    let read = |p: &Path| format!("Read {}", p.display());
+    assert!(call(&event("Agent", at, "record-format", &read(&owes)), &d, &d).is_empty());
+    assert!(refused(
+        &call(&event("Agent", at, "quote-check", &read(&owes)), &d, &d),
+        "owes: record-format"
+    ));
+    assert!(refused(
+        &call(&event("Agent", at, "record-format", &read(&old)), &d, &d),
+        "build it again"
+    ));
+    assert!(call(&event("Agent", at, "record-style", &read(&old)), &d, &d).is_empty());
+    assert!(call(
+        &event("Agent", at, "record-format", "see /gone/MANIFEST.md"),
+        &d,
+        &d
+    )
+    .is_empty());
+    assert!(refused(
+        &call(
+            &event(
+                "Agent",
+                at,
+                "quote-check",
+                &format!("CHECK_NOT_OWED_OK=\"x\" {}", read(&owes))
+            ),
+            &d,
+            &d
+        ),
+        "CHECK_NOT_OWED_OK needs a REASON"
+    ));
+    assert!(call(
+        &event(
+            "Agent",
+            at,
+            "quote-check",
+            &format!("CHECK_NOT_OWED_OK=\"the GM asked for it\" {}", read(&owes))
+        ),
+        &d,
+        &d
+    )
+    .is_empty());
+}
+
+#[test]
+fn decide_first_and_the_dispatch_counter_run_first() {
+    l7r_base::log::quiet();
+    let root = coordinator_at("decide");
+    gate(
+        &root,
+        r#"if [ "$1" = plan ]; then echo 'decide first: make decide F=9 T=T1'; exit 1; fi; exit 0"#,
+    );
+    let at = Some(root.as_path());
+    let got = call(
+        &event("Agent", at, "record-format", "9 T1: Read /x/MANIFEST.md"),
+        &root,
+        &root,
+    );
+    assert!(
+        refused(&got, "record-format on /x/MANIFEST.md: decide first")
+            && refused(&got, "DECIDE_OK")
+    );
+    assert!(refused(
+        &call(
+            &event("Agent", at, "record-format", "9 T1 plain words"),
+            &root,
+            &root
+        ),
+        "on its prompt: decide first"
+    ));
+    let escaped = call(
+        &event(
+            "Agent",
+            at,
+            "record-format",
+            "DECIDE_OK=\"the GM asked for it\" plain",
+        ),
+        &root,
+        &root,
+    );
+    assert!(escaped.is_empty());
+    assert!(refused(
+        &call(
+            &event("Agent", at, "record-format", "DECIDE_OK=\"x\" 9 T1 plain"),
+            &root,
+            &root
+        ),
+        "decide first"
+    ));
+    assert!(call(&event("Agent", at, "not-a-check", "x"), &root, &root).is_empty());
+    let nogit = dir("no-git");
+    gate(&nogit, "exit 1");
+    assert!(call(
+        &event("Agent", Some(&nogit), "record-format", "words"),
+        &nogit,
+        &nogit
+    )
+    .is_empty());
+    gate(&root, "echo ignored; exit 0");
+    std::fs::write(
+        root.parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join(".git/arbiter-owed.json"),
+        json!({"cascade@1": {"kind": "cascade", "feature": "999-x"}}).to_string(),
+    )
+    .unwrap();
+    let held = call(
+        &event("Agent", at, "impl-drift", "plain words"),
+        &root,
+        &root,
+    );
+    assert!(refused(&held, "cascade@1"));
+    let v: Value = json!(null);
+    assert!(v.is_null());
+}
+
+// 449 T258: DECIDE FIRST JUDGES THE CHECK'S OWN TASK. Two open tasks, T1 decided and T2 not; the stub gate answers `plan decided` by
+// its task, and its form with none (the mark's) names T2, as the real gate's did for each of T197 G1's checks.
+#[test]
+fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
+    l7r_base::log::quiet();
+    let root = coordinator_at("decide-own");
+    gate(
+        &root,
+        r#"[ "$1" = plan ] || exit 0
+[ -z "$5" ] && { echo "999-x T2: decide first (the mark's)"; exit 1; }
+[ "$5" = T1 ] && exit 0
+echo "$4 $5: no current CLEAR verdict"; exit 1"#,
+    );
+    let at = Some(root.as_path());
+    let decided = call(
+        &event("Agent", at, "quote-check", "999 T1: Read /x/MANIFEST.md"),
+        &root,
+        &root,
+    );
+    assert!(decided.is_empty(), "{decided:?}");
+    let undecided = call(
+        &event("Agent", at, "quote-check", "999 T2: Read /x/MANIFEST.md"),
+        &root,
+        &root,
+    );
+    let held = refused(&undecided, "999 T2: no current CLEAR verdict");
+    assert!(held, "{undecided:?}");
+    let none = call(
+        &event("Agent", at, "quote-check", "Read /x/MANIFEST.md"),
+        &root,
+        &root,
+    );
+    let named = refused(&none, "names no task it serves");
+    assert!(named, "{none:?}");
+    let mark = refused(&none, "999-x T2: decide first (the mark's)");
+    assert!(mark, "{none:?}");
+}
+
+// A repository path is read whole in the develop branch layout (463 T016, plan D2): a tree's `/diagram/.worktrees/<role>/` and the main
+// checkout's own.
+#[test]
+fn a_repository_path_is_read_whole_in_the_layout() {
+    let found = |text: &str| -> Vec<String> {
+        super::REPO_PATHS
+            .find_iter(text)
+            .map_while(Result::ok)
+            .map(|m| m.as_str().to_owned())
+            .collect()
+    };
+    for path in [
+        "/diagram/.worktrees/coordinator/research/questions/0123-x.html",
+        "/diagram/.worktrees/b1/research/sources/010-works-cited/1-key-a.html",
+        "/diagram/research/questions/0123-x.html",
+        "research/questions/0123-x.html",
+    ] {
+        assert_eq!(found(&format!("read {path} now")), vec![path.to_owned()]);
+    }
+    // a tree's name is one component: no deeper directory is taken for it
+    assert_eq!(
+        found("/diagram/.worktrees/a/b/research/q.html"),
+        vec!["research/q.html".to_owned()]
+    );
+}

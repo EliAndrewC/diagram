@@ -5,7 +5,7 @@
 //
 // `BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>`
 //
-// The guard (`rust/guard/src/guards/builder_brief_hooks.rs`) reads it back from a builder's dispatch. One format, written and read
+// The guard (`rust/guard/session/src/guards/builder_brief_hooks.rs`) reads it back from a builder's dispatch. One format, written and read
 // here, so the command and the guard cannot drift. WHY a line of its own: a brief that MENTIONS the marker in a sentence (this
 // task's own brief did) carries no block.
 // GUARD_EDIT_OK: feature 451 T334 - a new operation, the builder brief's marker, which the gate writes and the new guard reads

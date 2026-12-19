@@ -11,7 +11,7 @@
 //
 // THE RULES (443 FR-005; the GM's approval of the design, 2026-10-28): a FIRST budget is set only from a SOUND verdict (`set`; LOOSE or
 // UNDERIVED refuses); every later change, and the program's whole-roll budget, needs the GM's words (`change`, `program`, WORDS
-// checked against the session's transcript by `rust/guard/src/guards/budget_change_hooks.rs`, which a make target cannot do), and is
+// checked against the session's transcript by `rust/guard/tree_rules/src/guards/budget_change_hooks.rs`, which a make target cannot do), and is
 // logged with them. The table is a guard file: an edit other than through these targets needs `GUARD_EDIT_OK`.
 //
 // THE LEEWAY AND THE RAISE (feature 444 amendment 7, the GM 2026-11-03: "I would frankly be okay with things that are 50% higher or

@@ -1,0 +1,4 @@
+lines {'run_state': 41060, 'session': 25879, 'tree_rules': 10895, 'leaf': 6377} whole 84211 built on each {'run_state': ['session'], 'session': [], 'tree_rules': []}
+300 commits touched a library file; commits touching each {'session': 220, 'tree_rules': 52, 'leaf': 32, 'run_state': 83}
+before: 1 crate, 84211 lines a commit; after: a mean of 2.33 crates, 42399 lines (50%)
+counted as the leaf's {'suite_tools/deps': 5, 'lib': 11, 'guards/case_tables': 4, 'guards': 3, 'main': 2, 'stop_budget': 3, 'suite_tools': 2, 'suite_tools/bench': 2, 'suite_tools/deps/own': 2, 'suite_tools/deps/own/readers': 3, 'suite_tools/messages': 14, 'suite_tools/messages/store': 2, 'suite_tools/messages/worst': 3, 'suite_tools/trace': 2, 'guards/case_tables/shell_check': 2, 'guards/case_tables/house_style_cases': 2, 'guards/case_tables/repo_safety': 2}

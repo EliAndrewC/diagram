@@ -10,16 +10,13 @@ use std::path::{Path, PathBuf};
 
 use crate::record::repo::{git_out, git_show};
 
-// The guard a file belongs to, its suite under `tests/hooks/`: the first name under the guard crate's `rust/guard/src/guards/` or a
-// shared crate's `rust/guard/shared/<piece>/src/guards/`, any piece, so a guard that moves keeps its suite (490 T96: the five in
+// The guard a file belongs to, its suite under `tests/hooks/`: the first name under the `src/guards/` of any crate of `rust/guard/` (the
+// families of 494 T41, a shared piece), so a guard that moves keeps its suite (490 T96: the five in
 // `hooks` and `queue` had none found).
 fn guard(file: &str) -> Option<&str> {
-    let crates = file.strip_prefix("rust/guard/")?;
-    let within = match crates.strip_prefix("shared/") {
-        Some(shared) => shared.split_once('/')?.1,
-        None => crates,
-    };
-    let name = within.strip_prefix("src/guards/")?.split('/').next()?;
+    let within = file.strip_prefix("rust/guard/")?;
+    let (_, module) = within.split_once("src/guards/")?;
+    let name = module.split('/').next()?;
     Some(name.trim_end_matches(".rs"))
 }
 
@@ -140,12 +137,14 @@ mod tests {
             ("rust/a/tests/cites.rs", ""),
             ("rust/m/mod.rs", ""),
             ("rust/m/tests.rs", ""),
-            ("rust/guard/src/guards/no_poll_hooks/check.rs", ""),
+            ("rust/guard/run_state/src/guards/no_poll_hooks/check.rs", ""),
             ("tests/hooks/test-no-poll-hooks.sh", ""),
             ("rust/guard/shared/hooks/src/guards/style_hooks.rs", ""),
             ("tests/hooks/test-style-hooks.sh", ""),
             ("rust/guard/shared/queue/src/guards/log_hooks/filed.rs", ""),
             ("tests/hooks/test-log-hooks.sh", ""),
+            ("rust/guard/session/src/guards/stop_hooks/filed.rs", ""),
+            ("tests/hooks/test-stop-hooks.sh", ""),
             ("rust/guard/shared/queue/src/handout.rs", ""),
             ("tests/hooks/test-handout.sh", ""),
             ("rust/quiet.rs", ""),
@@ -157,9 +156,10 @@ mod tests {
         let code: Vec<String> = [
             "rust/a/cites.rs",
             "rust/m/mod.rs",
-            "rust/guard/src/guards/no_poll_hooks/check.rs",
+            "rust/guard/run_state/src/guards/no_poll_hooks/check.rs",
             "rust/guard/shared/hooks/src/guards/style_hooks.rs",
             "rust/guard/shared/queue/src/guards/log_hooks/filed.rs",
+            "rust/guard/session/src/guards/stop_hooks/filed.rs",
             "rust/guard/shared/queue/src/handout.rs",
             "rust/quiet.rs",
             "docs/x.md",
@@ -178,6 +178,7 @@ mod tests {
                 "tests/hooks/test-no-poll-hooks.sh",
                 "tests/hooks/test-style-hooks.sh",
                 "tests/hooks/test-log-hooks.sh",
+                "tests/hooks/test-stop-hooks.sh",
             ]
         );
         let _ = std::fs::remove_dir_all(&dir);

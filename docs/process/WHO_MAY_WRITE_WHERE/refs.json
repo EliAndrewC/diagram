@@ -46,6 +46,26 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_confine_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_confine_hooks/stray.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator"
+    },
+    {
       "file": "rust/guard/shared/records/src/tree/git.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -54,31 +74,11 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
-      "file": "rust/guard/src/guards/builder_confine_hooks.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_confine_hooks/stray.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator"
-    },
-    {
-      "file": "rust/guard/src/guards/make_only_hooks.rs",
-      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only"
-    },
-    {
-      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
-      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
@@ -126,27 +126,27 @@
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
     "rust/gate/crates/task/src/builder_brief.rs",
     "rust/gate/crates/task/src/builder_tree/standing.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+    "rust/guard/run_state/src/guards/make_only_hooks.rs",
+    "rust/guard/session/src/guards/builder_confine_hooks.rs",
+    "rust/guard/session/src/guards/builder_confine_hooks/stray.rs",
+    "rust/guard/session/src/guards/builder_confine_hooks/tests.rs",
+    "rust/guard/session/src/guards/coordinator_hooks.rs",
     "rust/guard/shared/records/src/tree/git.rs",
     "rust/guard/shared/records/src/tree/unsure.rs",
-    "rust/guard/src/guards/builder_confine_hooks.rs",
-    "rust/guard/src/guards/builder_confine_hooks/stray.rs",
-    "rust/guard/src/guards/builder_confine_hooks/tests.rs",
-    "rust/guard/src/guards/builder_pool_hooks.rs",
-    "rust/guard/src/guards/coordinator_hooks.rs",
-    "rust/guard/src/guards/make_only_hooks.rs",
-    "rust/guard/src/guards/spec_commit_hooks.rs",
-    "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+    "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
+    "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
     "scripts/container/builder-brief.md",
     "scripts/sync-with-main.sh"
   ],
   "names": [
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
-      "name": "rust/guard/src/guards/builder_confine_hooks.rs"
+      "name": "rust/guard/session/src/guards/builder_confine_hooks.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
-      "name": "rust/guard/src/guards/spec_commit_hooks.rs"
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -214,47 +214,63 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/builder_confine_hooks.rs"
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/builder_confine_hooks/tests.rs"
+      "name": "rust/guard/run_state/src/guards/make_only_hooks.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/builder_confine_hooks/tests/sleep.rs"
+      "name": "rust/guard/run_state/src/guards/make_only_hooks/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/builder_pool_hooks/tests.rs"
+      "name": "rust/guard/run_state/src/guards/make_only_hooks/tests/forms.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests"
+      "name": "rust/guard/session/src/guards/builder_confine_hooks.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests.rs"
+      "name": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/make_only_hooks.rs"
+      "name": "rust/guard/session/src/guards/builder_confine_hooks/tests/sleep.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/make_only_hooks/tests.rs"
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/make_only_hooks/tests/forms.rs"
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/spec_commit_hooks.rs"
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/spec_commit_hooks/tests.rs"
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/unbriefed.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -347,6 +363,34 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/make_only_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.make_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_confine_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_confine_hooks/stray.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.coordinator"
+    },
+    {
       "file": "rust/guard/shared/records/src/tree/git.rs",
       "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -355,47 +399,19 @@
       "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
-      "file": "rust/guard/src/guards/builder_confine_hooks.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_confine_hooks/stray.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_confine_hooks/tests.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_confine_hooks/tests.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "rust/guard/src/guards/coordinator_hooks.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.coordinator"
-    },
-    {
-      "file": "rust/guard/src/guards/make_only_hooks.rs",
-      "rule": "WHO_MAY_WRITE_WHERE.make_only"
-    },
-    {
-      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
-      "file": "rust/guard/src/guards/spec_commit_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
-      "file": "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
-      "file": "rust/guard/src/guards/spec_commit_hooks/tests.rs",
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {

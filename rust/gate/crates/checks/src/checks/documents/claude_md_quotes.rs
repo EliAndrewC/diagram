@@ -26,8 +26,7 @@ fn sources(root: &Path) -> Vec<PathBuf> {
         .iter()
         .flat_map(|s| files_under(&scripts, s))
         .chain(files_in(&root.join(".claude/agents"), ".md"))
-        .chain(files_under(&root.join("rust/guard/src"), ".rs"))
-        .chain(files_under(&root.join("rust/guard/shared"), ".rs"))
+        .chain(files_under(&root.join("rust/guard"), ".rs"))
         .filter(|p| !p.components().any(|c| c.as_os_str() == "__pycache__"))
         .chain(
             [root.join(".claude/settings.json"), root.join("Makefile")]
@@ -93,7 +92,17 @@ fn a_quote_whose_phrase_moved_out_is_caught() {
         "rust/guard/src/a.rs",
         "// tests/CLAUDE.md \"Running it\"\n",
     );
-    crate::checks::tests::put(&dir, "tests/CLAUDE.md", "## Running it\n");
+    // a family crate of the guard's is read too (494 T41)
+    crate::checks::tests::put(
+        &dir,
+        "rust/guard/session/src/b.rs",
+        "// tests/CLAUDE.md \"Running them\"\n",
+    );
+    crate::checks::tests::put(
+        &dir,
+        "tests/CLAUDE.md",
+        "## Running it\n\n## Running them\n",
+    );
     crate::checks::tests::put(&dir, "CLAUDE.md", "# Project\n\n## The worktrees\n");
     assert_eq!(unresolved(&dir), Vec::<String>::new());
     crate::checks::tests::put(
@@ -101,5 +110,8 @@ fn a_quote_whose_phrase_moved_out_is_caught() {
         "CLAUDE.md",
         "# Project\n\nThe trees moved to docs/layout.md.\n",
     );
-    assert_eq!(unresolved(&dir), ["scripts/x-hooks.sh: CLAUDE.md 'The worktrees' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
+    crate::checks::tests::put(&dir, "tests/CLAUDE.md", "## Running it\n");
+    let said = unresolved(&dir);
+    assert!(said[0].starts_with("rust/guard/session/src/b.rs: "));
+    assert_eq!(said[1..], ["scripts/x-hooks.sh: CLAUDE.md 'The worktrees' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
 }

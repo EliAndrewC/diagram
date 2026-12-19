@@ -155,7 +155,7 @@ fn defined() -> BTreeSet<String> {
 
 fn decider() -> Vec<String> {
     wave_decider(&read(
-        &root().join("rust/guard/src/guards/workflow_hooks.rs"),
+        &root().join("rust/guard/session/src/guards/workflow_hooks.rs"),
     ))
     .unwrap_or_default()
 }

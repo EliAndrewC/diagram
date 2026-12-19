@@ -8,8 +8,8 @@ mod shell_check;
 use serde_json::{json, Value};
 
 use crate::cli;
-use crate::protocol::Reply;
 use l7r_base::log::quiet;
+use l7r_hooks::protocol::Reply;
 
 // (label, the hook input, the verdict wanted): `blocked`, `ok`, `rewritten:<text>` or `warned:<word>`.
 pub(super) type Case = (&'static str, String, &'static str);
@@ -346,13 +346,13 @@ fn the_r6_corpus_replayed() {
 
 // One make-only row of the refusal corpus (feature 212): every such refusal recovered from the transcripts of 2026-08-25 to 09-07, with the verdict expected of it.
 fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
-    use crate::guards::make_only_hooks::{classify, wrapped};
+    use l7r_guard_run_state::guards::make_only_hooks::{classify_at, wrapped};
     let (command, want) = (row["command"].as_str().unwrap_or_default(), &row["expect"]);
     let (verdict_wanted, because) = (
         want["verdict"].as_str().unwrap_or_default(),
         want["because"].as_str().unwrap_or_default(),
     );
-    let verdict = classify(command);
+    let verdict = classify_at(command, "/");
     let answered = match verdict.as_str() {
         "engine-entry-point" => wrapped(command, makefile),
         "ok" => return verdict_wanted == "permit",

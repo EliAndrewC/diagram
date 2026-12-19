@@ -19,7 +19,7 @@ fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::write(dir.join(name), text).unwrap();
 }
 
-fn run(args: &[&str]) -> crate::protocol::Reply {
+fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
     cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 

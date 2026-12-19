@@ -176,7 +176,7 @@ fn each_unit_naming_one_change_places_that_change_with_its_units() {
         // `rust/gate/crates/land/` and `rust/gate/` both hold it: one unit of the line's two crates, and the lint's, one change
         change(&["rust/gate/crates/land/src/a.rs"], &["T02"]),
         change(
-            &["rust/guard/shared/hooks/src/guards/agent_model_hooks/x.rs"],
+            &["rust/guard/session/src/guards/agent_model_hooks/x.rs"],
             &["T03"],
         ),
         change(&["scripts/sync-with-main.sh"], &["T04"]),

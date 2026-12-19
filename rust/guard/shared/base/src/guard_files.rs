@@ -19,15 +19,15 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 
 static HOOK_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r"/scripts/.*-hooks\.sh$"));
 static HELD_SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-.*-hooks\.sh$"));
-// The guards' own sources (T229, ask:449-guard-sources-held): every file under `rust/guard/src/` (the `.rs` and the data files the guards read) but the test files, the crate's manifest, the dispatcher script and (451 T169) `scripts/hooks/l7r-hook`, the launcher every hook entry of the settings calls, which chooses the dispatcher the settings' commands chose before.
+// The guards' own sources (T229, ask:449-guard-sources-held): every file under the `src/` of a crate of `rust/guard/` - the leaf, its three families (494 T41), the shared pieces - (the `.rs` and the data files the guards read) but the test files, each crate's manifest, the dispatcher script and (451 T169) `scripts/hooks/l7r-hook`, the launcher every hook entry of the settings calls, which chooses the dispatcher the settings' commands chose before.
 static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(/rust/guard/(?:shared/(?:[a-z_]+/)?)?src/.+|/rust/guard/(?:shared/(?:[a-z_]+/)?)?Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-hook))$",
+        r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-hook))$",
     )
 });
 static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^ ]*)$"));
 
-// A guard's source: a file under `rust/guard/src/` (not its `tests.rs` or a `tests/` directory), the crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`, `scripts/hooks/l7r-hook`.
+// A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs` or a `tests/` directory), such a crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`, `scripts/hooks/l7r-hook`.
 #[must_use]
 pub fn source(file: &str) -> bool {
     hit(&GUARD_SOURCE, file) && !hit(&GUARD_TEST, file)
@@ -45,6 +45,18 @@ pub fn named(file: &str) -> bool {
         || file.ends_with("/docs/settings/work-budget.json");
     (guarded && !hit(&HELD_SUITE, file)) || source(file)
 }
+
+// WHERE A GUARD'S MODULE STANDS (494 T41): the family crates `l7r_guard` was split into, the two shared crates that hold guards the gate
+// reads, and the guard crate's own directory, where every guard stood before: a change or a commit of then still names it. The one list
+// the suite selection, the bench, the lane's attribution and the audit register read; each held a copy until the split.
+pub const MODULE_DIRS: [&str; 6] = [
+    "rust/guard/run_state/src/guards/",
+    "rust/guard/session/src/guards/",
+    "rust/guard/tree_rules/src/guards/",
+    "rust/guard/shared/hooks/src/guards/",
+    "rust/guard/shared/queue/src/guards/",
+    "rust/guard/src/guards/",
+];
 
 #[cfg(test)]
 mod tests;

@@ -10,11 +10,12 @@ use std::time::{Instant, SystemTime};
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use crate::guards::house_style_hooks::WORDS;
-use crate::protocol::{Answer, Event, Guard, Reply};
 use crate::suite_tools::deps::tool_root;
+use l7r_base::guard_files::MODULE_DIRS;
 use l7r_base::session::Session;
 use l7r_base::tool::ask;
+use l7r_hooks::guards::house_style_hooks::WORDS;
+use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 use l7r_records::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.
@@ -184,16 +185,11 @@ fn baseline(
     cargo: &str,
 ) -> Result<(String, Vec<String>, String), String> {
     let module = guard.name.replace('-', "_");
-    // a guard the gate reads lives in a shared crate (`l7r_hooks` or `l7r_queue`, 494 T40; the one `l7r_shared` from 451 T58 to it); an older ref holds every guard under rust/guard/src
-    let dirs = [
-        "rust/guard/src/guards",
-        "rust/guard/shared/hooks/src/guards",
-        "rust/guard/shared/queue/src/guards",
-        "rust/guard/shared/src/guards",
-    ];
-    if dirs
+    // where a guard stands today or stood at an older ref: each directory of the list, and the one `l7r_shared` (451 T58 to 494 T40)
+    if MODULE_DIRS
         .iter()
-        .any(|d| tree.join(format!("{d}/{module}.rs")).is_file())
+        .chain(&["rust/guard/shared/src/guards/"])
+        .any(|d| tree.join(format!("{d}{module}.rs")).is_file())
     {
         let manifest = tree.join("rust/Cargo.toml").to_string_lossy().into_owned();
         let target = tree.join("target");

@@ -1,0 +1,210 @@
+// The landing-wait Stop rule (489 T54), on the words of 2026-12-18 and on fixture logs: a final message that puts the session's
+// next step off until a task in flight lands is held until something reads that landing.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::json;
+
+use super::super::{owed, stop};
+use super::{waited, waits};
+use l7r_base::session::Session;
+use l7r_hooks::protocol::{Answer, Event};
+
+// The two lines the session ended on before the stall (13:29:11Z, 13:35:44Z).
+const FILED: &str = "The workflow fix is filed as 490 T54, and the runner is briefing it to a builder itself. Once it lands, I'll resume the close-out at the triage step; the earlier steps' results are cached.";
+const WAITING: &str = "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out.";
+
+// A clone with no git behind its `.git`: a landing is read from the lane's `landed` lines alone.
+fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+    l7r_base::log::quiet();
+    let d = l7r_base::tempdir::TempDir::new(&format!("guard-landing-{tag}"));
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
+    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
+    let held = d.canonicalize().unwrap();
+    d.hold(held)
+}
+
+// `490 <id>` handed in at `commit`, and landed where `landed`.
+fn hand_in(d: &Path, id: &str, commit: &str, landed: bool) {
+    let common = d.join(".git");
+    let done = json!({"event": "done", "handed_in": true, "detail": format!("490 {id}"), "commit": commit, "utc": "2026-12-18T13:38:47Z"});
+    let log = common.join(l7r_base::names::POOL_LOG);
+    std::fs::write(log, format!("{done}\n")).unwrap();
+    let lane = l7r_base::names::lane_dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let on = if landed { vec![commit] } else { vec![] };
+    let line = json!({"event": "landed", "batch": "lane-584", "landed": on, "ejected": []});
+    let log = lane.join(l7r_base::names::LANE_LOG);
+    std::fs::write(log, format!("{line}\n")).unwrap();
+}
+
+// What a Stop on the final message `last` refuses, by one rule at most; "" where it passes.
+fn said(d: &Path, last: &str) -> String {
+    let e = Event {
+        name: "Stop".to_owned(),
+        input: json!({"session_id": "t", "last_assistant_message": last}),
+    };
+    let got = stop(&e, &Session::from_input(&e.input), d);
+    assert!(got.len() < 2, "{got:?}");
+    let [Answer::Refuse(text)] = &got[..] else {
+        return String::new();
+    };
+    text.clone()
+}
+
+fn run(d: &Path, words: &[&str]) -> l7r_hooks::protocol::Reply {
+    let mut args = vec![words[0].to_owned(), d.to_string_lossy().into_owned()];
+    args.extend(words[1..].iter().map(|w| (*w).to_owned()));
+    owed::cli(&args).unwrap()
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_step_put_off_until_a_task_lands_is_held_until_its_landing_is_owed() {
+    let d = world("held");
+    for last in [FILED, WAITING] {
+        let got = said(&d, last);
+        assert!(got.starts_with("A STEP WAITS ON A LANDING"), "{got}");
+        assert!(got.contains("WHEN=\"landed:490 T54\""), "{got}");
+    }
+    // words in the list read no landing, and a condition on another task reads another
+    run(&d, &["owe", "resume the close-out", "T54 lands"]);
+    run(&d, &["owe", "tick T53", "landed:490 T51"]);
+    assert!(said(&d, WAITING).contains("landed:490 T54"));
+    run(&d, &["owe", "resume the close-out", "landed:490 T54"]);
+    assert_eq!(said(&d, WAITING), "");
+    run(&d, &["owed-done", "3"]);
+    assert!(said(&d, WAITING).contains("landed:490 T54"));
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
+    let d = world("owe");
+    // owed #313's own words (2026-12-18T13:35:42Z)
+    let r = run(&d, &["owe", "tick 490 T53", "490 T51 landed"]);
+    assert_eq!(r.code, 2);
+    let named = r.stderr.contains("WHEN=\"landed:490 T51\"");
+    assert!(named && owed::list(&d).is_empty(), "{}", r.stderr);
+    let r = run(&d, &["owe", "x", "once 490 T51 and T54 land"]);
+    let named = r.stderr.contains("WHEN=\"landed:490 T51,T54\"");
+    assert!(named, "{}", r.stderr);
+    let words = [
+        "r9's hand-in lands",
+        "490 T51's line on develop",
+        "T125 lands",
+    ];
+    for w in words {
+        assert_eq!(run(&d, &["owe", "x", w]).code, 0, "{w}");
+    }
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_landed_task_holds_nothing() {
+    let d = world("landed");
+    let commit = "dbb0911590dbb0911590dbb0911590dbb0911590";
+    hand_in(&d, "T54", commit, true);
+    assert_eq!(said(&d, WAITING), "");
+    // a hand-in git cannot place, and no landed line: unreadable, so nothing is held on it
+    hand_in(&d, "T54", commit, false);
+    assert_eq!(said(&d, WAITING), "");
+}
+
+// Every landing `text` puts a step off until, as `490 T54`.
+fn read(text: &str) -> Vec<String> {
+    let all = waits(text).into_iter().flat_map(|(_, t)| t);
+    all.map(|(f, id)| format!("{f} {id}")).collect()
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn the_words_that_wait_on_a_landing_and_those_that_do_not() {
+    let wait: [(&str, &[&str]); 9] = [
+        (FILED, &["490 T54"]),
+        (WAITING, &["490 T54"]),
+        ("I'll resume it once 490 T54 lands.", &["490 T54"]),
+        (
+            "As soon as `490 T54` has landed, I will run the trial.",
+            &["490 T54"],
+        ),
+        (
+            "I\u{2019}m waiting for 490 T51 and T54 to land.",
+            &["490 T51", "490 T54"],
+        ),
+        // a bare id by the feature the message gives it, whatever its own line names last
+        (
+            "490 T51 is handed in.\n\nOn 489 I can tick it when T51 lands.",
+            &["490 T51"],
+        ),
+        // the trigger's own task, not the one its step acts on
+        ("490 T51 is in; I'll tick T53 when T51 lands.", &["490 T51"]),
+        // a pronoun is the last task its line names before it
+        (
+            "490 T51 landed, 490 T54 has not. Once that lands I'll go on.",
+            &["490 T54"],
+        ),
+        (
+            "490 T51 is in. After they land I can go on, 490 T9 too.",
+            &["490 T51"],
+        ),
+    ];
+    for (text, tasks) in wait {
+        assert_eq!(read(text), tasks, "{text}");
+    }
+    let quiet = [
+        "When T125 lands I'll restart the lane.",
+        "490 T54 landed, and I'll resume now.",
+        "490 T54 is in. Once the batch lands, I'll resume.",
+        "Once it lands, I'll resume.",
+        "Once 490 T54 lands the runner briefs T55.",
+        "I'm waiting on 490 T54's review.",
+        "I'm waiting on your answer about 490 T54.",
+        "> Once 490 T54 lands, I'll resume.",
+        "```\nOnce 490 T54 lands, I'll resume.\n```",
+        "He wrote \"once 490 T54 lands, I'll resume\".",
+    ];
+    for text in quiet {
+        assert!(read(text).is_empty(), "{text}: {:?}", read(text));
+    }
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_running_wait_for_reads_the_landing() {
+    let d = world("proc");
+    let task = ("490".to_owned(), "T54".to_owned());
+    let argv = |pid: &str, args: &[&str]| {
+        std::fs::create_dir_all(d.join(pid)).unwrap();
+        std::fs::write(d.join(pid).join("cmdline"), args.join("\0") + "\0").unwrap();
+    };
+    assert!(!waited(&d, &task));
+    argv("1", &["make", "wait-for", "COND=landed:490 T51"]);
+    argv("2", &["grep", "landed:490 T54"]);
+    assert!(!waited(&d, &task));
+    argv("3", &["make", "wait-for", "COND=landed:490 T51,T54"]);
+    assert!(waited(&d, &task));
+    argv(
+        "3",
+        &[
+            "l7r-guard",
+            "--escalation",
+            "wait-for",
+            "/c",
+            "landed:490 T54",
+        ],
+    );
+    assert!(waited(&d, &task));
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn the_landing_escape_takes_a_reason() {
+    let d = world("escape");
+    let got = said(&d, &format!("{WAITING}\nLANDING_OK: no"));
+    assert!(got.starts_with("LANDING_OK WITH NO REASON"), "{got}");
+    let passed = format!("{WAITING}\nLANDING_OK: the runner resumes it");
+    assert_eq!(said(&d, &passed), "");
+}

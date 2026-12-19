@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/no_branch_hooks.rs refuses a local branch made by hand, escape NO_BRANCH_OK"
+      "what": "rust/guard/tree_rules/src/guards/no_branch_hooks.rs refuses a local branch made by hand, escape NO_BRANCH_OK"
     }
   ],
   "self_assessment": {

@@ -2,6 +2,86 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
+    },
+    {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
     },
@@ -16,86 +96,6 @@
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks/last_words.rs",
       "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`"
     },
     {
       "file": "scripts/hooks/finished-run-hooks.sh",
@@ -122,16 +122,16 @@
     "docs/records/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
     "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
     "rust/gate/crates/checks/src/checks/process_idents/refs/refresh.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/last_words.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/tests.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/tests/late_notice.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/tests/repeats.rs",
-    "rust/guard/src/guards/finished_run_hooks.rs",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs",
-    "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-    "rust/guard/src/guards/finished_run_hooks/tests.rs",
-    "rust/guard/src/guards/finished_run_hooks/tests/runner.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "tests/hooks/test-finished-run-hooks.sh"
   ],
@@ -230,6 +230,18 @@
     },
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks.rs"
+    },
+    {
+      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs"
+    },
+    {
+      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
       "name": "rust/guard/shared/queue/src/guards/set_down_hooks.rs"
     },
     {
@@ -267,18 +279,6 @@
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
       "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/stalls.rs"
-    },
-    {
-      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks.rs"
-    },
-    {
-      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs"
-    },
-    {
-      "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/tests.rs"
     },
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
@@ -339,6 +339,102 @@
       "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.pass_silent"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.wait_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runner_set_aside"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.pass_silent"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.wait_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runner_set_aside"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
+    },
+    {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
     },
@@ -357,102 +453,6 @@
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/repeats.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.pass_silent"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.wait_named"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.runner_set_aside"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.once_per_root"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.pass_silent"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.starter_waits"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.unwatched_refused"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.wait_named"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.watched_passes"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests/runner.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.runner_set_aside"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests/runner.rs",
-      "rule": "LIVE_RUN_NOT_ABANDONED.tracked_passes"
     },
     {
       "file": "tests/hooks/test-finished-run-hooks.sh",

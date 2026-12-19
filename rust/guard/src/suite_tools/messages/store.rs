@@ -24,7 +24,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::protocol::Reply;
+use l7r_hooks::protocol::Reply;
 
 // The store of the tree holding `dir`: `hooks-test/messages` under the tree's OWN git directory; none outside a repository.
 #[must_use]

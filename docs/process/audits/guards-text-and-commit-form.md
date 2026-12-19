@@ -11,10 +11,10 @@ cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard
 last-audited: never
 cadence-days: 30
 covers: rust/guard/shared/hooks/src/guards/house_style_hooks.rs
-covers: rust/guard/src/guards/readme_hooks.rs
-covers: rust/guard/src/guards/shell_check_hooks.rs
-covers: rust/guard/src/guards/new_file_hooks.rs
-covers: rust/guard/src/guards/ledger_hooks.rs
+covers: rust/guard/run_state/src/guards/readme_hooks.rs
+covers: rust/guard/run_state/src/guards/shell_check_hooks.rs
+covers: rust/guard/run_state/src/guards/new_file_hooks.rs
+covers: rust/guard/tree_rules/src/guards/ledger_hooks.rs
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Rewriting where the fix is exact (house-style, shell-check's `-m` heredoc) costs the session nothing; a refusal costs a turn. The record's own house-style rules are the root CLAUDE.md's.

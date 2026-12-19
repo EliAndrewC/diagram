@@ -8,4 +8,4 @@ Text between the GM's SOURCE markers is his own writing, and a session never edi
 
 | rule | mechanism |
 |---|---|
-| the GM's SOURCE blocks are not editable | [`rust/guard/src/guards/source_block_hooks.rs`](../../../rust/guard/src/guards/source_block_hooks.rs) - compares the blocks before and after an Edit or a Write, and reads the files a Bash command writes |
+| the GM's SOURCE blocks are not editable | [`rust/guard/tree_rules/src/guards/source_block_hooks.rs`](../../../rust/guard/tree_rules/src/guards/source_block_hooks.rs) - compares the blocks before and after an Edit or a Write, and reads the files a Bash command writes |

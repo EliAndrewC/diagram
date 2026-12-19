@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/measure_hooks.rs refuses a repeated or too-soon full gate, escape MEASURE_OK"
+      "what": "rust/guard/run_state/src/guards/measure_hooks.rs refuses a repeated or too-soon full gate, escape MEASURE_OK"
     }
   ],
   "self_assessment": {

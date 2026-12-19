@@ -37,8 +37,8 @@ use std::path::Path;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use crate::protocol::Reply;
 use l7r_base::sha256;
+use l7r_hooks::protocol::Reply;
 
 // THE BUDGETS, in characters, a GUESS (451 T170): a notice is read on the call it rides, often every call, a refusal or a block once
 // a fix. Set 2026-11-23 from the wordings `make hooks-test HOOKS_ALL=1` rendered after T170's cuts: the longest notice 838

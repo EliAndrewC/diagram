@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/idle_tests_hooks.rs cites it: a Stop arms the idle timer, a prompt disarms it"
+      "what": "rust/guard/run_state/src/guards/idle_tests_hooks.rs cites it: a Stop arms the idle timer, a prompt disarms it"
     }
   ],
   "self_assessment": {

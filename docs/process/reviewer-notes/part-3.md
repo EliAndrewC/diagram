@@ -34,7 +34,7 @@ for research prose), as the GM supposed.
 The GM's words: `docs/gm-rulings/part-6.md`, "RN-012: His eleventh message (2026-11-27, the afternoon after): INFORMAL RESEARCH on best practice before a tweak - structured, recorded where it is found again, never the formal record's rigor", from "Okay, so looking a little bit more at these".
 
 What exists today that bears on it (2026-11-27; a starting point, not a design): the batching guard he means is
-`rust/guard/src/guards/batching_hooks` (T020) - a run of single bare reads is refused, the turn told to send the calls it already
+`rust/guard/tree_rules/src/guards/batching_hooks` (T020) - a run of single bare reads is refused, the turn told to send the calls it already
 knows in parallel; its effect on turns or tokens has not been measured. Informal research of this kind has so far been kept ad hoc:
 the orchestrator notes beside this file (`port-talk-orchestrator-research.md`, 2026-11-26, and `port-talk-orchestrator-update.md`,
 2026-11-27, each dated, its sources and a confidence note) and feature 461's `research.md` R1 (the reuse decision); and

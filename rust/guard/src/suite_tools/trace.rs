@@ -10,10 +10,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use crate::protocol::Reply;
 use crate::suite_tools::deps::tool_root;
 use l7r_base::sha1;
 use l7r_base::sha256;
+use l7r_hooks::protocol::Reply;
 
 const SKIP: [&str; 2] = [".git/l7r-cache/", ".git/hooks-test/"]; // content caches and the stamps themselves
 

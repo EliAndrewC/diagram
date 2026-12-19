@@ -66,8 +66,7 @@
 // unplaced, the literal reading of "a crate by its directory", which the halving then places); a file's, every change whose delta
 // holds that path; a suite's, by its own file - the
 // guard's script of that name anywhere, `tests/hooks/test-<stem>.sh` and its shards - and its guard's sources
-// (`rust/guard/src/guards/<snake>*` and the shared crates' `rust/guard/shared/{hooks,queue}/src/guards/<snake>*`, the stem's dashes as
-// underscores); a row's, by a path of the delta the row's text names, or by the tasks the row opens with (`T13, T14: ...`, the first
+// (`<snake>*` in a directory of `l7r_base::guard_files::MODULE_DIRS`, the stem's dashes as underscores); a row's, by a path of the delta the row's text names, or by the tasks the row opens with (`T13, T14: ...`, the first
 // pass's own form for a task's refusal) - but where a change of the batch holds a file the row names as a failing line
 // (`<path>:<line>`), by those files alone (477 T194: lane-328's push-checks row named `eject_revert.rs:622`, a line only 477 T187
 // wrote, and cited `docs/process/process-idents.md`, which 484 T28 only moved, and ejected both as r380 and r381, 2026-12-08).
@@ -610,11 +609,7 @@ fn touches(red: &Red, change: &Change, batch: &[Change]) -> bool {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
             let snake = stem.replace('-', "_");
-            let sources = [
-                format!("rust/guard/src/guards/{snake}"),
-                format!("rust/guard/shared/hooks/src/guards/{snake}"),
-                format!("rust/guard/shared/queue/src/guards/{snake}"),
-            ];
+            let sources = l7r_base::guard_files::MODULE_DIRS.map(|d| format!("{d}{snake}"));
             change.files.iter().any(|f| {
                 Path::new(f)
                     .file_name()

@@ -264,7 +264,7 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
 }
 
 // 485 T166: every defined type the script names is one the Workflow guard lets the saved close-out dispatch (`CLOSE_OUT_TYPES` in
-// rust/guard/src/guards/workflow_hooks.rs) - T156 added the plan review's spec-fidelity to both in one commit, and the session's
+// rust/guard/session/src/guards/workflow_hooks.rs) - T156 added the plan review's spec-fidelity to both in one commit, and the session's
 // develop guard, a promotion behind, refused every close-out. A script change naming a type the guard does not admit fails here,
 // in its builder's checks; the guard's whole verdict over this file is its own test,
 // `workflow_hooks::tests::the_repositorys_close_out_passes_the_guard`.
@@ -273,7 +273,8 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
     let guard =
-        std::fs::read_to_string(root.join("rust/guard/src/guards/workflow_hooks.rs")).unwrap();
+        std::fs::read_to_string(root.join("rust/guard/session/src/guards/workflow_hooks.rs"))
+            .unwrap();
     let list = guard
         .split("const CLOSE_OUT_TYPES")
         .nth(1)

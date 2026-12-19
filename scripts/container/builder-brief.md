@@ -32,7 +32,7 @@ general-purpose, measured 2026-12-04, `docs/process/audits/builder-agent.md`), t
 builder starts on it too (`--agent builder`), and a read-only measurement goes to `measure-reader` in place of a general-purpose
 reader. A
 builder's dispatch without that marker, with a marker the pool does not bear out, or a measurement that orders a source edit, is
-refused (`rust/guard/src/guards/builder_brief_hooks.rs`; a dispatch that is no builder's takes a prompt line
+refused (`rust/guard/session/src/guards/builder_brief_hooks.rs`; a dispatch that is no builder's takes a prompt line
 `BUILDER_BRIEF_OK: <reason>`). Why a command: on 2026-11-26 the session broke the sizing rules below five times with nothing
 refusing (T285, T298, T316, T308, each at the 300k cap; T315 at 308k), and its briefs carried no STOP POINT line.
 

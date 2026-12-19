@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/builder_pool_hooks.rs refuses a hand-made worktree under the trees' directories and the hand removal or move of a pool tree or its cache"
+      "what": "rust/guard/run_state/src/guards/builder_pool_hooks.rs refuses a hand-made worktree under the trees' directories and the hand removal or move of a pool tree or its cache"
     },
     {
       "kind": "tool",
@@ -26,7 +26,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/src/guards/builder_pool_hooks/tests.rs::a_head_is_read_by_its_verb",
+      "tests": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs::a_head_is_read_by_its_verb",
       "why": "a parser's corner: what a command's head is read as, no rule's outcome"
     },
     {

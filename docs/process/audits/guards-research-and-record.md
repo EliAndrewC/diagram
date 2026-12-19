@@ -10,12 +10,12 @@ threshold: an escape rate past 50% over the thirty days before the audit, or one
 cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard.sh, one process); a refusal costs the session a turn; unbooked by make task-time
 last-audited: never
 cadence-days: 30
-covers: rust/guard/src/guards/archive_first_hooks.rs
-covers: rust/guard/src/guards/blocked_fetch_hooks.rs
-covers: rust/guard/src/guards/claims_file_hooks.rs
-covers: rust/guard/src/guards/record_edit_hooks.rs
-covers: rust/guard/src/guards/record_edit_gate.rs
-covers: rust/guard/src/guards/phase_source_hooks.rs
+covers: rust/guard/tree_rules/src/guards/archive_first_hooks.rs
+covers: rust/guard/run_state/src/guards/blocked_fetch_hooks.rs
+covers: rust/guard/tree_rules/src/guards/claims_file_hooks.rs
+covers: rust/guard/tree_rules/src/guards/record_edit_hooks.rs
+covers: rust/guard/tree_rules/src/guards/record_edit_gate.rs
+covers: rust/guard/run_state/src/guards/phase_source_hooks.rs
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. archive-first's 1,160 refusals are 1,160 fetches the archive answered instead of the web (the GM 2026-10-10, its header). record_edit_gate exists for the cost side: the prefilter answers without spawning the guard (feature 449 T053).

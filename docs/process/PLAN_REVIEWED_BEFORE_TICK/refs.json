@@ -230,12 +230,12 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
-      "file": "rust/guard/shared/records/src/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
-      "file": "rust/guard/src/guards/builder_stop_hooks.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
       "file": "scripts/container/builder/build-half.md",
@@ -342,9 +342,9 @@
     "rust/gate/crates/task/src/tick/refusal/tests.rs",
     "rust/gate/crates/task/src/tick/tests/procedure.rs",
     "rust/gate/crates/task/src/wording/tests.rs",
+    "rust/guard/session/src/guards/builder_stop_hooks.rs",
+    "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
     "rust/guard/shared/records/src/procedure.rs",
-    "rust/guard/src/guards/builder_stop_hooks.rs",
-    "rust/guard/src/guards/builder_stop_hooks/tests.rs",
     "scripts/container/builder/build-half.md",
     "scripts/container/builder/common.md",
     "scripts/container/builder/measurement.md",
@@ -691,11 +691,11 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/guard/shared/records/src/procedure/tests.rs"
+      "name": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/guard/src/guards/builder_stop_hooks/tests.rs"
+      "name": "rust/guard/shared/records/src/procedure/tests.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1432,16 +1432,16 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "rust/guard/shared/records/src/procedure.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_stop_hooks.rs",
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
-      "file": "rust/guard/src/guards/builder_stop_hooks/tests.rs",
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/guard/shared/records/src/procedure.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
       "file": "scripts/container/builder/build-half.md",

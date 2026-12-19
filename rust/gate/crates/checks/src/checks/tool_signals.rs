@@ -77,7 +77,13 @@ fn called(root: &Path) -> BTreeMap<String, String> {
         p.extension().is_some_and(|x| x == "py" || x == "sh")
             && !p.components().any(|c| c.as_os_str() == "__pycache__")
     });
-    for dir in ["rust/guard/src/guards", "rust/guard/shared", "rust/gate"] {
+    for dir in [
+        "rust/guard/run_state",
+        "rust/guard/session",
+        "rust/guard/tree_rules",
+        "rust/guard/shared",
+        "rust/gate",
+    ] {
         let mut rust = Vec::new();
         walk(&root.join(dir), &mut rust);
         // a test module records nothing: its fixtures name tools by the same `--tool` words (feature 449 T129, whose door's tests

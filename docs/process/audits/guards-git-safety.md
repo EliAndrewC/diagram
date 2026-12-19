@@ -11,13 +11,13 @@ cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard
 last-audited: never
 cadence-days: 30
 covers: rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs
-covers: rust/guard/src/guards/discard_hooks.rs
-covers: rust/guard/src/guards/repo_safety_hooks.rs
-covers: rust/guard/src/guards/no_branch_hooks.rs
-covers: rust/guard/src/guards/main_tree_hooks.rs
-covers: rust/guard/src/guards/gm_tree_hooks.rs
-covers: rust/guard/src/guards/clone_sync_hooks.rs
-covers: rust/guard/src/guards/gate_write_hooks.rs
+covers: rust/guard/tree_rules/src/guards/discard_hooks.rs
+covers: rust/guard/tree_rules/src/guards/repo_safety_hooks.rs
+covers: rust/guard/tree_rules/src/guards/no_branch_hooks.rs
+covers: rust/guard/tree_rules/src/guards/main_tree_hooks.rs
+covers: rust/guard/tree_rules/src/guards/gm_tree_hooks.rs
+covers: rust/guard/run_state/src/guards/clone_sync_hooks.rs
+covers: rust/guard/run_state/src/guards/gate_write_hooks.rs
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Each guard's module header names the incident that filed it (a conflicted merge committed twice in a day, a `git checkout --` typed as a note and run, two gates voided by a write mid-run, a money session's edits left in gm-assistant's tree). FIRST AUDIT OWED: discard (78%) and no-branch (86%) are already past the threshold - discard's 408 escapes are DISCARD_OK against 115 refusals, and 27 of no-branch's 50 are MAIN_PUSH_OK - so the audit reads what those escapes were for and whether the guard should pass that work without an escape.

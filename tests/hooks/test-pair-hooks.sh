@@ -496,7 +496,7 @@ check "...and names the remedy" 'grep -q "rename" <<< "$(note_says "$GHOSTREV")"
 check "a RESOLVED clone adds nothing" '! grep -q "could not be resolved" <<< "$(run_pretool "$GATE_FULL")"'
 QUIET_ONE=$(printf '{"tool_name":"Bash","tool_input":{"command":"make quick"},"transcript_path":"%s","session_id":"","cwd":"%s"}' "$TMP/proj/sid-1.jsonl" "$MIRROR")
 check "...and a branch that says nothing today still says nothing" '[ -z "$(note_says "$QUIET_ONE")" ]'
-check "the disclosure is ONE string, not five copies" '[ "$(cat "$(dirname "$HOOK")"/../../rust/guard/src/guards/pair_hooks.rs "$(dirname "$HOOK")"/../../rust/guard/src/guards/pair_hooks/review.rs "$(dirname "$HOOK")"/../../rust/guard/src/guards/pair_hooks/state.rs | grep -c "could not be resolved")" -eq 1 ]'
+check "the disclosure is ONE string, not five copies" '[ "$(cat "$(dirname "$HOOK")"/../../rust/guard/run_state/src/guards/pair_hooks.rs "$(dirname "$HOOK")"/../../rust/guard/run_state/src/guards/pair_hooks/review.rs "$(dirname "$HOOK")"/../../rust/guard/run_state/src/guards/pair_hooks/state.rs | grep -c "could not be resolved")" -eq 1 ]'
 }
 
 

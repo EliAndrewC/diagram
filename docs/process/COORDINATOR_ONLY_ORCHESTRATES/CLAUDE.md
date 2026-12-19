@@ -4,7 +4,7 @@ The coordinating session talks to the GM and orchestrates; agents and builders d
   lane's runner;
 - `pool_required`: a tree with no builder pool resolved passes every rule.
 
-**Refused** by `rust/guard/src/guards/coordinator_hooks.rs`; each write rule holds the coordinator's tree's working files
+**Refused** by `rust/guard/session/src/guards/coordinator_hooks.rs`; each write rule holds the coordinator's tree's working files
 alone:
 
 - `spec_and_plan_writes`: write of a `spec.md`, a `plan.md` or a part under `plan/`;

@@ -1367,13 +1367,57 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
+ "l7r_guard_run_state",
+ "l7r_guard_session",
+ "l7r_guard_tree_rules",
  "l7r_hooks",
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
  "serde",
  "serde_json",
- "unicode-normalization",
+]
+
+[[package]]
+name = "l7r_guard_run_state"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_guard_session"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_guard_run_state",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_guard_tree_rules"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "serde_json",
 ]
 
 [[package]]

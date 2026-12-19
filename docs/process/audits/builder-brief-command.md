@@ -10,14 +10,14 @@ threshold: one builder at the cap on a brief the command sized, or two escapes i
 cost: one command before each builder's brief (a pool handout, which the brief needed already); one read of the clones' pool registries on an Agent call whose prompt names a clone's path; the guard refusing a reader of a pool tree until it carries the escape line
 last-audited: 2026-11-26
 cadence-days: 7
-covers: rust/guard/src/guards/builder_brief_hooks.rs
+covers: rust/guard/session/src/guards/builder_brief_hooks.rs
 covers: MEASURES_MAX
 covers: JOBS_MAX
 covers: rule of scripts/container/builder-brief.md: the standing part of a brief made by make builder-brief and pasted at its head, the task's own text after it
 ---
 
 451 T334 (`rust/gate/crates/task/src/builder_brief.rs`, `rust/guard/shared/lane/src/builder_brief.rs`,
-`rust/guard/src/guards/builder_brief_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder is dispatched through the tooling (451 T334)". `make builder-brief T= F= KIND=` sizes a brief, takes the pool tree and prints the standing block, whose first
+`rust/guard/session/src/guards/builder_brief_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder is dispatched through the tooling (451 T334)". `make builder-brief T= F= KIND=` sizes a brief, takes the pool tree and prints the standing block, whose first
 line is a marker; the guard refuses a builder's dispatch - an ad-hoc agent whose prompt names a pool tree - without it.
 
 Weighed and not taken: reading the jobs out of a brief's prose (the count is the caller's `JOBS=`, and a guard that parsed prose

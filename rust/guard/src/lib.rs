@@ -5,7 +5,7 @@
 pub mod guards;
 // the hook protocol and what every guard reads live in the five crates under `shared/` (`l7r_base`, `l7r_records`, `l7r_hooks`,
 // `l7r_lane`, `l7r_queue`; feature 451 T58, split by 494 T40), so the gate's crates build on them and not on the hooks; a guard names
-// the piece it reads, and the protocol alone is re-exported under its old name, so `crate::protocol::...` reads as before
+// the piece it reads, and the protocol alone is re-exported under its old name, so `l7r_hooks::protocol::...` reads as before
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
 // the Stop's guards together held to the one-second budget, as a process of their own (477 T648); a time bar, left out of the

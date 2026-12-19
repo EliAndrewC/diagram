@@ -2,6 +2,62 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
+    },
+    {
       "file": "rust/guard/shared/base/src/wait.rs",
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
     },
@@ -20,62 +76,6 @@
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs",
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`"
     },
     {
       "file": "scripts/hooks/finished-run-hooks.sh",
@@ -110,15 +110,15 @@
     "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+    "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs",
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs",
-    "rust/guard/src/guards/finished_run_hooks.rs",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs",
-    "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-    "rust/guard/src/guards/finished_run_hooks/tests.rs",
-    "rust/guard/src/guards/no_poll_hooks.rs",
-    "rust/guard/src/guards/no_poll_hooks/tests.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "scripts/hooks/lib/writer-alive.sh",
     "tests/hooks/test-finished-run-hooks.sh",
@@ -235,6 +235,34 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/runner.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/no_poll_hooks.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/shared/base/src/wait.rs"
     },
     {
@@ -244,34 +272,6 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/shared/queue/src/guards/set_down_hooks/tests/idle.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/runs.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/finished_run_hooks/tests/runner.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/no_poll_hooks.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
-      "name": "rust/guard/src/guards/no_poll_hooks/tests.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -363,31 +363,31 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
+      "name": "rust/guard/run_state/src/guards/no_poll_hooks.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
+      "name": "rust/guard/run_state/src/guards/no_poll_hooks/pace.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
+      "name": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
       "name": "rust/guard/shared/base/src/wait.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
       "name": "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "rust/guard/src/guards/finished_run_hooks.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "rust/guard/src/guards/finished_run_hooks/runs.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "rust/guard/src/guards/no_poll_hooks.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "rust/guard/src/guards/no_poll_hooks/pace.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "rust/guard/src/guards/no_poll_hooks/tests.rs"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
@@ -528,6 +528,50 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
+    },
+    {
       "file": "rust/guard/shared/base/src/wait.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
     },
@@ -554,50 +598,6 @@
     {
       "file": "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.writer_alive"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/runs/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "rust/guard/src/guards/finished_run_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.no_self_match"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
-    },
-    {
-      "file": "rust/guard/src/guards/no_poll_hooks/tests.rs",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     },
     {
       "file": "scripts/hooks/finished-run-hooks.sh",

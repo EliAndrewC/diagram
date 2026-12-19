@@ -156,7 +156,7 @@ they themselves asked in this session, which is answered rather than filtered.
 
 A prompt that opens `MODE: PROMISE` hands you no draft to filter. It hands you one or more PROMISES: lines in which the session
 tells the GM it will work differently from here on ("What I'll change, starting now", "from now on I ...", "I'll make future
-briefs ..."). The Stop hook (`rust/guard/src/guards/escalation_hooks/promise.rs`, feature 461 T143) holds the turn until you have
+briefs ..."). The Stop hook (`rust/guard/session/src/guards/escalation_hooks/promise.rs`, 461 T143) holds the turn until you have
 ruled each. The GM asked for this on 2026-11-28, and his message names both failures you stand between:
 
 > any time that you say that you will do something in the future, then we ask whether or not that deserves a tooling change?

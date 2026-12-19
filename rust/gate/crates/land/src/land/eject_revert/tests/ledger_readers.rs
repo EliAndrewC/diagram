@@ -23,7 +23,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)",
     ),
     (
-        "rust/guard/src/guards/spec_commit_hooks.rs",
+        "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
         "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
     ),
     (
@@ -31,15 +31,15 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the started tasks whose edits a delta carries: the ledger a rider no task owns",
     ),
     (
-        "rust/guard/src/guards/ledger_hooks.rs",
+        "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
         "a commit's row short of a cell refused: the row's form",
     ),
     (
-        "rust/guard/src/guards/escalation_hooks.rs",
+        "rust/guard/session/src/guards/escalation_hooks.rs",
         "an escalation-check pass recorded: the pass's own row",
     ),
     (
-        "rust/guard/src/guards/coordinator_hooks.rs",
+        "rust/guard/session/src/guards/coordinator_hooks.rs",
         "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
     ),
     (

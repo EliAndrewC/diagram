@@ -1,0 +1,226 @@
+// The decider over a fixture file (`tests/hooks/test-source-block-hooks.sh`, replayed through the shim, is the verdict).
+
+use serde_json::{json, Value};
+
+use super::{decide, report};
+use l7r_base::session::Session;
+use l7r_hooks::protocol::{Answer, Event};
+
+const BLOCK: &str =
+    "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->\nThe color of the sky.\n<!-- END SOURCE -->";
+
+fn file(tag: &str, text: &str) -> l7r_base::tempdir::Held<String> {
+    l7r_base::log::quiet();
+    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-source-{tag}"));
+    let path = dir.join("doc.md");
+    std::fs::write(&path, text).unwrap();
+    let held = path.to_string_lossy().into_owned();
+    dir.hold(held)
+}
+
+// An Edit that takes `old` out, or, with no `old`, a Write of `content`.
+fn judged(path: &str, old: &str, content: &str) -> Option<String> {
+    report(&if old.is_empty() {
+        json!({"file_path": path, "content": content})
+    } else {
+        json!({"file_path": path, "old_string": old, "new_string": ""})
+    })
+}
+
+fn run(input: &Value) -> Vec<Answer> {
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Edit", "tool_input": input}),
+    };
+    decide(&e, &Session::from_input(&e.input))
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+#[test]
+fn an_edit_inside_a_block_and_a_write_dropping_one_are_named() {
+    let path = file("report", &format!("before\n{BLOCK}\nafter\n"));
+    assert!(judged(&path, " color of ", "")
+        .unwrap()
+        .contains("an Edit that would change or drop 1 SOURCE block(s)"));
+    assert_eq!(judged(&path, "before", ""), None);
+    assert_eq!(judged(&path, "  ", ""), None);
+    assert!(judged(&path, "", "all new")
+        .unwrap()
+        .contains("change or drop 1 SOURCE block(s)"));
+    assert_eq!(judged(&path, "", &format!("kept {BLOCK}")), None);
+    assert_eq!(judged("/no/such", "x", ""), None);
+    let plain = file("plain", "nothing protected");
+    assert_eq!(judged(&plain, "nothing", "all new"), None);
+}
+
+#[test]
+fn the_refusal_and_the_escape() {
+    let path = file("decide", &format!("{BLOCK}\n"));
+    assert!(refused(
+        &run(&json!({"file_path": path, "old_string": "color"})),
+        "the GM's own writing"
+    ));
+    assert!(run(&json!({"file_path": path, "old_string": "color", "new_string": "color SOURCE_EDIT_OK: the GM asked for this spelling"})).is_empty());
+    assert!(refused(
+        &run(
+            &json!({"file_path": path, "old_string": "color", "new_string": "color SOURCE_EDIT_OK"})
+        ),
+        "with no reason"
+    ));
+    assert!(run(&json!({"file_path": path, "old_string": "absent"})).is_empty());
+    let bare = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({}),
+    };
+    assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
+}
+
+// Shaped as the reviewer notes' lines 893 to 919 (479 T16, plan D27): two openings each met by the next before any closing,
+// then a closed block.
+const OPEN: &str = "<!-- SOURCE: GM NOTES -->";
+const FIRST: &str = "> Okay, carry on then.";
+const OURS: &str = "The case (measured 2026-12-02): 106 open, 71 filed.";
+const SECOND: &str = "> I see a lot more stuff in the main orchestration session.";
+const THEIRS: &str = "The reviewer's measure, repeated on its occasion.";
+
+fn notes() -> String {
+    format!(
+        "## His forty-ninth message\n\n{OPEN}\n{FIRST}\n\n{OURS}\n\n## His fiftieth message\n\n{OPEN}\n{SECOND}\n\n\
+         {THEIRS}\n\n## His fifty-first message\n\n{OPEN}\n> Why am I still seeing so many?\n\n> Also, the third time.\n\
+         <!-- END SOURCE -->\n\nafter\n"
+    )
+}
+
+#[test]
+fn an_unclosed_block_is_its_opening_and_its_quoted_lines() {
+    let path = file("unclosed", &notes());
+    assert_eq!(judged(&path, OURS, ""), None);
+    assert_eq!(judged(&path, THEIRS, ""), None);
+    assert_eq!(judged(&path, "## His fiftieth message", ""), None);
+    for held in [
+        FIRST,
+        SECOND,
+        "Okay, carry on",
+        "> Also, the third time.",
+        "so many?\n\n> Also",
+    ] {
+        assert!(judged(&path, held, "").is_some(), "{held}");
+    }
+    let closed = notes().replace(
+        &format!("{FIRST}\n"),
+        &format!("{FIRST}\n<!-- END SOURCE -->\n"),
+    );
+    let closed = closed.replace(
+        &format!("{SECOND}\n"),
+        &format!("{SECOND}\n<!-- END SOURCE -->\n"),
+    );
+    assert_eq!(judged(&path, "", &closed), None);
+    let dropped = notes().replace(FIRST, "> Okay.");
+    assert!(judged(&path, "", &dropped)
+        .unwrap()
+        .contains("change or drop 1 SOURCE block(s)"));
+    // 479 T19: the file's last opening with no closing after it, its quoted words held, the text after them not
+    let trailing = file("trailing", &format!("ours\n{OPEN}\n{FIRST}\n\n{OURS}\n"));
+    assert!(judged(&trailing, "carry on", "").is_some());
+    assert_eq!(judged(&trailing, OURS, ""), None);
+}
+
+#[test]
+fn the_blocks_read() {
+    let text = notes();
+    let got = super::blocks(&text);
+    assert_eq!(got.len(), 3);
+    assert_eq!(got[0], format!("{OPEN}\n{FIRST}"));
+    assert_eq!(got[1], format!("{OPEN}\n{SECOND}"));
+    assert!(
+        got[2].starts_with(OPEN)
+            && got[2].ends_with("<!-- END SOURCE -->")
+            && !got[2].contains(THEIRS)
+    );
+    let gap = format!("{OPEN}\n\n> one\n   \n> two\nours\n{OPEN}\n> three\n<!-- END SOURCE -->");
+    assert_eq!(
+        super::blocks(&gap)[0],
+        format!("{OPEN}\n\n> one\n   \n> two")
+    );
+    assert_eq!(
+        super::blocks(&format!("{OPEN}\n{OPEN}\nlast <!-- END SOURCE -->"))[0],
+        OPEN
+    );
+    assert_eq!(
+        super::blocks(&format!("ours\n{OPEN}\n> never closed\n")),
+        [format!("{OPEN}\n> never closed")]
+    );
+}
+
+// 496 T27: the Edit is made in memory, so where its anchor begins does not matter, only what it leaves of each block.
+#[test]
+fn an_edit_is_judged_by_what_it_leaves_of_each_block() {
+    let path = file(
+        "result",
+        &format!("ours\n{BLOCK}\nafter\n\n{BLOCK}\ntail \u{201c}x\u{201d}\n"),
+    );
+    let edit = |old: &str, new: &str, all: bool| {
+        report(
+            &json!({"file_path": path, "old_string": old, "new_string": new, "replace_all": all}),
+        )
+    };
+    assert!(edit("ours\n<!-- SOURCE", "ours\n<!-- OTHER", false).is_some());
+    assert!(edit(&format!("{BLOCK}\nafter"), "after", false).is_some()); // one of two like blocks dropped
+    assert_eq!(
+        edit(&format!("ours\n{BLOCK}"), &format!("mine\n{BLOCK}"), false),
+        None
+    );
+    assert!(edit("sky", "sea", true).is_some());
+    assert_eq!(edit("", "x", false), None);
+    assert_eq!(edit("tail \"x\"", "end", false), None); // the tool's own match of a curly quote by a straight one
+    let curly = file(
+        "curly",
+        "<!-- SOURCE: GM NOTES -->\r\nThe \u{201c}sky\u{201d}.\r\n<!-- END SOURCE -->\r\n",
+    );
+    assert!(judged(&curly, "The \"sky\".\n", "").is_some());
+    // words added to the last line of a block left open change it; a line after it does not
+    let open = file("open-tail", &format!("{OPEN}\n{FIRST}\n\n{OURS}\n"));
+    let edit =
+        |new: &str| report(&json!({"file_path": open, "old_string": FIRST, "new_string": new}));
+    assert!(edit(&format!("{FIRST} And on.")).is_some());
+    assert_eq!(edit(&format!("{FIRST}\n> And on.")), None);
+    // an emptied file keeps no block
+    assert!(judged(&open, "", "").is_some());
+}
+
+#[test]
+fn the_marker_named_in_prose_opens_no_block() {
+    let text = format!("quotes (`{OPEN}` blocks) keep theirs\nour rule\n");
+    assert!(super::blocks(&text).is_empty());
+    assert_eq!(super::blocks(&format!("a\n  {OPEN}\n  > his\n")).len(), 1);
+}
+
+// 496 T27: the shell's writes, a glob's files among them; a path that is no regular file is never read.
+#[test]
+fn a_shell_write_to_a_file_holding_a_block_is_named() {
+    let path = file("shell", &format!("{BLOCK}\n"));
+    let dir = path.trim_end_matches("/doc.md");
+    for cmd in [
+        "sed -i s/a/b/ doc.md",
+        "perl -pi -e s/a/b/ doc.md",
+        "sed -i s/a/b/ *.md",
+        "sed -i s/a/b/ ./d?c.md",
+        "cp other.md doc.md",
+    ] {
+        let said = super::shell(cmd, dir).unwrap_or_default();
+        assert!(said.contains("doc.md, which holds"), "{cmd}: {said}");
+    }
+    for cmd in [
+        "sed -i s/a/b/ *.txt",
+        "cat doc.md",
+        "echo x >> doc.md",
+        "echo x | tee /dev/stdout",
+        "git checkout -- doc.md",
+        "cp doc.md other.md",
+    ] {
+        assert_eq!(super::shell(cmd, dir), None, "{cmd}");
+    }
+}

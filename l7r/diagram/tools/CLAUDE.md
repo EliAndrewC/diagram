@@ -8,7 +8,7 @@ Python any more: the Rust generation cache keys a map on its engine's binary and
 
 Run them through their `make` targets at the repository root (named in the table; `docs/generated/make-targets.html` lists each
 target's arguments). A tool with no target of its own is run by a test or by another target, never by a bare
-interpreter (`rust/guard/src/guards/make_only_hooks.rs` refuses one).
+interpreter (`rust/guard/run_state/src/guards/make_only_hooks.rs` refuses one).
 
 ## Which tool answers which question
 

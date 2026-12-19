@@ -18,7 +18,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/builder_brief_hooks.rs cites it: a dispatch naming a pool tree without a sound marker is refused"
+      "what": "rust/guard/session/src/guards/builder_brief_hooks.rs cites it: a dispatch naming a pool tree without a sound marker is refused"
     },
     {
       "kind": "tool",

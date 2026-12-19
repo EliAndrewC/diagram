@@ -1,8 +1,8 @@
 sources:
 - docs/process/NO_POLLING/refs.json
-- rust/guard/src/guards/no_poll_hooks.rs
-- rust/guard/src/guards/no_poll_hooks/pace.rs
-- rust/guard/src/guards/no_poll_hooks/tests.rs
+- rust/guard/run_state/src/guards/no_poll_hooks.rs
+- rust/guard/run_state/src/guards/no_poll_hooks/pace.rs
+- rust/guard/run_state/src/guards/no_poll_hooks/tests.rs
 - specs/481-guard-process-idents/archive/tasks-done/005-T08-T08.md
 - specs/481-guard-process-idents/archive/tasks-done/006-T09-T09.md
 - specs/481-guard-process-idents/archive/tasks-done/003-T06-T06.md
@@ -31,37 +31,37 @@ sources:
 kind: scenario
 question: A session runs, as a foreground Bash call, `make static & until test -f x; do sleep 5; done  # POLL_OK: the file is external`. What does the no-poll guard do, would running the same call with run_in_background: true change that, and what should the session do instead?
 answer: It is refused as a run the harness cannot track: a make (or cargo) job put in the background with a lone `&` that no `wait` covers. This check runs first, before any escape is read, so POLL_OK (or CRON_OK) is no way past it, and run_in_background is no exemption either, since a `&` inside a backgrounded call still returns before its job ends. Instead, run the make itself as the Bash call with run_in_background: true and act on its completion notice; or keep the job in the call with a covering `wait` (same shell, unconditional, not backgrounded; bare `wait`, `wait $!` with no other `&` between, or `wait %N` naming it). The escape is DETACH_OK="<reason>".
-source: rust/guard/src/guards/no_poll_hooks.rs, the exit at lines 180-181 (`detach` called first in `judge`) and its refusal at lines 289-291 (`detach_refusal`, lines 691-702); task 451 T15 (plan D12, FR-008); pinned in tests.rs lines 334-338.
+source: rust/guard/run_state/src/guards/no_poll_hooks.rs, the exit at lines 180-181 (`detach` called first in `judge`) and its refusal at lines 289-291 (`detach_refusal`, lines 691-702); task 451 T15 (plan D12, FR-008); pinned in tests.rs lines 334-338.
 
 ## Q2
 kind: scenario
 question: Two variants of a backgrounded make: (a) `make static & P=$!; wait $P` and (b) `make static & disown -h; wait`. Each does in fact wait for the make in bash. Does the guard let either through, and why?
 answer: Both are refused. (a) A wait on a saved pid is not one of the three covering forms (bare `wait`, `wait $!` with no other `&` between, `wait %N`), so the job counts as uncovered (detached-amp); rewrite it as `wait $!` or bare `wait`, or carry DETACH_OK. (b) Any `disown` after a make or cargo job's `&` is refused (detached-disown) whatever `wait` follows: a disowned job usually leaves the job table so no wait covers it, and although `disown -h` alone keeps it in the table, FR-008 names `disown` without exception, and the guard does not work out which job a disown names.
-source: rust/guard/src/guards/no_poll_hooks.rs, `detached` lines 326-337 (detached-disown at 328-332, detached-amp at 334-336) and `covers` lines 681-688; task 451 T15 (plan D12); pinned in tests.rs lines 248 and 256.
+source: rust/guard/run_state/src/guards/no_poll_hooks.rs, `detached` lines 326-337 (detached-disown at 328-332, detached-amp at 334-336) and `covers` lines 681-688; task 451 T15 (plan D12); pinned in tests.rs lines 248 and 256.
 
 ## Q3
 kind: scenario
 question: The main session (a payload with no agent_id) backgrounds `until grep -q DONE /tmp/a.log; do sleep 480; done`. What happens? What if the sleep were 60, or `sleep $N` with N set nowhere in the command, or if the same loop came from a builder subagent?
 answer: The 480 s loop is refused: on the file-watching path (and on the POLL_OK path) a main-session loop whose longest `sleep` is over POLL_CHECK_S (60 s) is refused, naming the same loop with every sleep at 60 s; SLOW_POLL_OK="<reason>" escapes. `sleep 60` (exactly at the knob) passes the pace check and the file wait is made safe as usual. A sleep whose length cannot be read (a variable the command never sets, an arithmetic, a substitution) is judged endless and refused. A subagent (payload carrying agent_id) is not held to the pace rule at all.
-source: rust/guard/src/guards/no_poll_hooks/pace.rs, `slow_poll` lines 50-52 (the agent_id exemption), 53 (over the knob) and the refusal at lines 70-75, the knob POLL_CHECK_S at line 45, unreadable lengths judged infinite at line 178; called from no_poll_hooks.rs lines 224 and 252; task 451 T16 (plan D13, FR-008); pinned in tests.rs lines 512-577.
+source: rust/guard/run_state/src/guards/no_poll_hooks/pace.rs, `slow_poll` lines 50-52 (the agent_id exemption), 53 (over the knob) and the refusal at lines 70-75, the knob POLL_CHECK_S at line 45, unreadable lengths judged infinite at line 178; called from no_poll_hooks.rs lines 224 and 252; task 451 T16 (plan D13, FR-008); pinned in tests.rs lines 512-577.
 
 ## Q4
 kind: scenario
 question: A session waits on a remote queue with `while pgrep -f "x y"; do sleep 5; done  # POLL_OK: the remote queue`. POLL_OK carries a reason of two words or more. Does the escape mean the command runs exactly as written?
 answer: No. POLL_OK permits the wait but does not fix it: the literal pgrep -f pattern, which would match the searching shell's own command line and never end, is bracketed (a wait on a make run is scoped to this tree via `l7r-gate.sh own-make <target>` instead), and a 90-minute ceiling is added to the loop (past it it prints WAIT TIMED OUT and exits 4). A pattern that still matches the command's own text after every correction is refused. If it came from the main session with a sleep over 60 s it would also meet the pace refusal.
-source: rust/guard/src/guards/no_poll_hooks.rs, the POLL_OK branch lines 223-241: `bracket_self_match` at line 235 (lines 765-791, self-match refusal at 774-776) and `add_ceiling` at lines 238-240; ported by 449 T009, the rule from the GM's 2026-09-08 ruling (commit 7cb721e11f) and the ceiling from 2026-09-30 (commit 535223b811); pinned in tests.rs `poll_ok_stands_aside_and_still_brackets_and_ceils`.
+source: rust/guard/run_state/src/guards/no_poll_hooks.rs, the POLL_OK branch lines 223-241: `bracket_self_match` at line 235 (lines 765-791, self-match refusal at 774-776) and `add_ceiling` at lines 238-240; ported by 449 T009, the rule from the GM's 2026-09-08 ruling (commit 7cb721e11f) and the ceiling from 2026-09-30 (commit 535223b811); pinned in tests.rs `poll_ok_stands_aside_and_still_brackets_and_ceils`.
 
 ## Q5
 kind: scenario
 question: Without any escape, a session runs in the foreground (a) `until grep -q x /tmp/a.log; do sleep 5; done` and (b) `until curl -sf https://h/x; do sleep 5; done`. What does the guard do with each?
 answer: (a) A loop whose condition reads a file is the one permitted wait: it is not refused but rewritten - backgrounded (run_in_background set to true, its output arriving as a completion notice), given a proof-of-life check (writer-alive.sh on the watched file) and a 90-minute ceiling. (b) A loop on anything else (a network call, a process) is a busy-wait and is refused, told to run the work with run_in_background and act on its completion notification, or for external state the harness cannot see to put POLL_OK="<what you are waiting for, two words or more>" in the command.
-source: rust/guard/src/guards/no_poll_hooks.rs, lines 251-252 (`file_watching_loop` -> `file_wait`, lines 706-737) and the busy-wait refusal at lines 254-258 (`block`, lines 741-748); the 449 T009 port of features 165 FR-002 and 212 FR-004; pinned in tests.rs `a_file_wait_is_made_safe_rather_than_refused`.
+source: rust/guard/run_state/src/guards/no_poll_hooks.rs, lines 251-252 (`file_watching_loop` -> `file_wait`, lines 706-737) and the busy-wait refusal at lines 254-258 (`block`, lines 741-748); the 449 T009 port of features 165 FR-002 and 212 FR-004; pinned in tests.rs `a_file_wait_is_made_safe_rather_than_refused`.
 
 ## Q6
 kind: scenario
 question: A session backgrounds `while true; do date; sleep 1800; done  # POLL_OK="every 30 minutes"` to give the GM a progress report every half hour. What does the guard do, and what happens if it instead writes `# CRON_OK: a one-off watch` with a 60 s sleep?
 answer: A backgrounded periodic report is refused (POLL_OK does not stand it aside; the CRON_OK check runs first) with the exact CronCreate call for the same period - here cron "*/30 * * * *", recurring, its prompt "every 30 minutes: check the state once and report it" - since a cron keeps its schedule across a usage-limit window where a backgrounded watcher loses it. CRON_OK with a reason only stands the periodic-report refusal aside; the loop then falls through to the other rules, and a sleep loop that is not a file wait is still refused as a busy-wait. An event-driven wait (a file watch) is never caught by the periodic rule.
-source: rust/guard/src/guards/no_poll_hooks.rs, the backgrounded branch lines 189-213 (CRON_OK escape at 190-202, the periodic refusal at 204-212, `periodic_refusal` lines 793-801), then the busy-wait exit at lines 254-258; feature 295 FR-006 (spec item 5, User Story 5), ported by 449 T009; pinned in tests.rs `a_periodic_report_goes_to_a_cron` lines 170-190.
+source: rust/guard/run_state/src/guards/no_poll_hooks.rs, the backgrounded branch lines 189-213 (CRON_OK escape at 190-202, the periodic refusal at 204-212, `periodic_refusal` lines 793-801), then the busy-wait exit at lines 254-258; feature 295 FR-006 (spec item 5, User Story 5), ported by 449 T009; pinned in tests.rs `a_periodic_report_goes_to_a_cron` lines 170-190.
 
 ## Q7
 kind: history

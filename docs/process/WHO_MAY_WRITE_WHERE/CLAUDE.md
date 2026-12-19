@@ -1,6 +1,6 @@
 Who may write where: a builder in its own pool tree, a spec agent commits its own feature, the rest by narrower idents
 
-**Refused** by `rust/guard/src/guards/builder_confine_hooks.rs`, naming the same path in the builder's tree and the `cd` its
+**Refused** by `rust/guard/session/src/guards/builder_confine_hooks.rs`, naming the same path in the builder's tree and the `cd` its
 reset shell needs:
 
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
@@ -10,7 +10,7 @@ reset shell needs:
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
   failure judged in the coordinator's tree too.
 
-**Refused** by `rust/guard/src/guards/spec_commit_hooks.rs`, naming the commit limited to the agent's own paths and the unstage:
+**Refused** by `rust/guard/tree_rules/src/guards/spec_commit_hooks.rs`, naming the commit limited to the agent's own paths and the unstage:
 
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/<feature>-*/`;
 - `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`.

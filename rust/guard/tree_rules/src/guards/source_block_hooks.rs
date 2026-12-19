@@ -1,0 +1,309 @@
+// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
+// `source-block-hooks` (constitution V, NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
+// between the SOURCE markers is the GM's original prose. An Edit or a Write whose result does not keep every block the file already had, byte for
+// byte, is refused, judged against the file on disk. `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
+//
+// 496 T27: an Edit was judged by its anchor lying whole inside a block, so one that began outside and ran into it passed; the Edit is
+// now made on the file's text in memory and the blocks compared. No shell write was read (`sed -i` passed): a Bash command that may
+// change the standing text of a file holding a block (`l7r_records::tree::written::changes`: any write but an append or a git
+// discard) is refused, whatever it means to change, since its result is not known before it runs. Not seen: a file named by a
+// substitution or by `xargs`, and what a `make` target or a script file writes.
+
+use std::path::Path;
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
+use serde_json::Value;
+
+use l7r_base::escape::{enough, escape_or_refuse, reason, Escape};
+use l7r_base::log;
+use l7r_base::session::Session;
+use l7r_base::state::field;
+use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_records::tree::glob_is;
+use l7r_records::tree::written::changes;
+
+// The guard.
+pub const GUARD: Guard = Guard {
+    name: "source-block-hooks",
+    events: &["PreToolUse"],
+    matcher: "Bash|Edit|Write|NotebookEdit",
+    decide,
+};
+
+pub const TOKEN: &str = "SOURCE_EDIT_OK";
+
+// An opening stands at its line's start: one further along is the marker named in prose or a code span (`CLAUDE.md`, the builder's
+// rules) or in a source's string, read as a block to its file's end before 496 T27 (every block in the repository opened so,
+// 2026-12-18).
+static OPENING: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_base::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
+        .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+static CLOSING: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_base::regex::build(r"(?i)<!--\s*END SOURCE\s*-->").unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+// The first match of `re` in `disk` at or after `from`, as its start and end.
+fn find(re: &Regex, disk: &str, from: usize) -> Option<(usize, usize)> {
+    re.find_from_pos(disk, from)
+        .ok()
+        .flatten()
+        .map(|m| (m.start(), m.end()))
+}
+
+// The file's SOURCE blocks, in order. A block is an opening to its next closing; an opening met by another opening before
+// any closing (left open, 479 T16, plan D27) is its opening line and the run of quoted (`>`) lines after it, blank lines
+// between them included - read to the next closing, it took in the session's own text and the next block. An opening with
+// no closing and no opening after it is read the same way (479 T19): as no block, the GM's words in it could be edited.
+pub(crate) fn blocks(disk: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Some((start, end)) = find(&OPENING, disk, at) {
+        let next = find(&OPENING, disk, end).map(|(s, _)| s);
+        match (next, find(&CLOSING, disk, end)) {
+            (Some(n), c) if c.is_none_or(|(c, _)| n < c) => {
+                out.push(&disk[start..quoted(disk, start)]);
+                at = n;
+            }
+            (_, Some((_, c))) => {
+                out.push(&disk[start..c]);
+                at = c;
+            }
+            _ => {
+                out.push(&disk[start..quoted(disk, start)]);
+                break;
+            }
+        }
+    }
+    out
+}
+
+// Where an unclosed block opening at `start` ends: the end of its last quoted line, or of its opening line if none follows.
+fn quoted(disk: &str, start: usize) -> usize {
+    let line_end = |from: usize| disk[from..].find('\n').map_or(disk.len(), |i| from + i);
+    let mut end = line_end(start);
+    let mut pos = end;
+    while pos < disk.len() {
+        let next = line_end(pos + 1);
+        let line = disk[pos + 1..next].trim_start();
+        if line.starts_with('>') {
+            end = next;
+        } else if !line.is_empty() {
+            break;
+        }
+        pos = next;
+    }
+    end
+}
+
+// The text of `path` if it is a regular file: a shell's write may name `/dev/stdout` or a pipe, whose read never ends.
+fn text_of(path: &str) -> Option<String> {
+    Path::new(path)
+        .is_file()
+        .then(|| std::fs::read_to_string(path).ok())
+        .flatten()
+}
+
+// How many times `text` holds `block` whole: a block left open ends at a line's end, so words added to its last line change it.
+fn held(text: &str, block: &str) -> usize {
+    text.match_indices(block)
+        .filter(|(i, _)| {
+            let after = &text[i + block.len()..];
+            block.ends_with("-->") || after.is_empty() || after.starts_with(['\n', '\r'])
+        })
+        .count()
+}
+
+// How many of `disk`'s blocks `result` changes or drops.
+fn lost(disk: &str, result: &str) -> usize {
+    blocks(disk)
+        .iter()
+        .filter(|b| held(result, b) < held(disk, b))
+        .count()
+}
+
+// `text` as the Edit tool reads it where an anchor is not in the file as written: curly quotes straight, line ends `\n`.
+fn plain(text: &str) -> String {
+    text.replace("\r\n", "\n")
+        .replace(['\u{2018}', '\u{2019}'], "'")
+        .replace(['\u{201c}', '\u{201d}'], "\"")
+}
+
+// How many blocks of `disk` an Edit of `old` to `new` changes; none where the tool would find no `old`.
+fn edited(disk: &str, old: &str, new: &str, all: bool) -> usize {
+    if old.is_empty() {
+        return 0;
+    }
+    let count = if all { usize::MAX } else { 1 };
+    if disk.contains(old) {
+        return lost(disk, &disk.replacen(old, new, count));
+    }
+    let (disk, old) = (plain(disk), plain(old));
+    lost(&disk, &disk.replacen(&old, &plain(new), count))
+}
+
+fn name_of(path: &str) -> String {
+    Path::new(path)
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+// What an Edit's or a Write's input would do to a block, or None.
+pub(crate) fn report(input: &Value) -> Option<String> {
+    let path = field(input, "file_path");
+    let disk = text_of(path)?;
+    let (old, new) = (field(input, "old_string"), field(input, "new_string"));
+    let all = input.get("replace_all").and_then(Value::as_bool) == Some(true);
+    let (what, n) = input.get("content").and_then(Value::as_str).map_or_else(
+        || ("an Edit", edited(&disk, old, new, all)),
+        |content| ("a Write", lost(&disk, content)),
+    );
+    let name = name_of(path);
+    (n > 0).then(|| format!("{what} that would change or drop {n} SOURCE block(s) in {name}"))
+}
+
+// The files a written path names: itself, or where the shell would expand it (`docs/gm-rulings/*.md`), each on disk it matches.
+fn named(path: &str) -> Vec<String> {
+    if !path.contains(['*', '?', '[']) {
+        return vec![path.to_owned()];
+    }
+    let mut found = vec![String::new()];
+    for part in path.split('/').filter(|p| !p.is_empty()) {
+        found = found
+            .iter()
+            .flat_map(|dir| {
+                if !part.contains(['*', '?', '[']) {
+                    return vec![format!("{dir}/{part}")];
+                }
+                std::fs::read_dir(format!("{dir}/"))
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .filter(|n| glob_is(part, n))
+                    .map(|n| format!("{dir}/{n}"))
+                    .collect()
+            })
+            .collect();
+    }
+    found
+}
+
+// What a shell command run in `cwd` would do to a file holding a block, or None.
+fn shell(cmd: &str, cwd: &str) -> Option<String> {
+    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    changes(cmd, cwd, &home)
+        .iter()
+        .flat_map(|p| named(p))
+        .find(|p| text_of(p).is_some_and(|t| !blocks(&t).is_empty()))
+        .map(|p| {
+            let name = name_of(&p);
+            format!("a shell write to {name}, which holds a SOURCE block")
+        })
+}
+
+const NO_REASON: &str = "BLOCKED: SOURCE_EDIT_OK with no reason given.
+
+This escape permits an edit to the GM S OWN WRITING (constitution V: only they may change
+it). Say what they told you, in the edit, so the record shows it:
+
+    SOURCE_EDIT_OK: <what the GM asked for, in their words>";
+
+// The refusal of `what`, `instead` the way to change the session's own text in the file and `escape` the token's form in this tool.
+fn refusal(what: &str, instead: &str, escape: &str) -> String {
+    format!(
+        "BLOCKED: {what}.
+
+Text between <!-- SOURCE: GM NOTES --> and <!-- END SOURCE --> is the GM's own writing, and only the GM
+edits it: no spelling fix, no rewrap, no update to match l7r.md.
+
+{instead}
+If the GM told you to change the block: {escape}"
+    )
+}
+
+// The Bash call's answer: the escape read as a command's, then the files the command writes.
+fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
+    let fire = |what: &str, detail: &str, rule: &str| {
+        let detail: String = detail.chars().take(200).collect();
+        log::fire("source-block", what, &detail, rule, &event.input, session);
+    };
+    let Some(what) = shell(cmd, field(&event.input, "cwd")) else {
+        return Vec::new();
+    };
+    match escape_or_refuse(cmd, TOKEN) {
+        Escape::Escaped(why) => {
+            fire("escaped", &why, "source-edit-ok");
+            Vec::new()
+        }
+        Escape::Refused(text) => {
+            fire("blocked", cmd, "SOURCE_EDIT_OK-no-reason");
+            vec![Answer::Refuse(text)]
+        }
+        Escape::None => {
+            fire("blocked", cmd, "gm-source-block-shell");
+            vec![Answer::Refuse(refusal(
+                &what,
+                "To change your own text in this file, use the Edit tool; an append (`>>`) passes.",
+                &format!("{TOKEN}=\"<the GM's instruction>\" before the command."),
+            ))]
+        }
+    }
+}
+
+fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    let Some(input) = event.input.get("tool_input") else {
+        return Vec::new();
+    };
+    if event.tool() == "Bash" {
+        return decide_shell(event, session, field(input, "command"));
+    }
+    let (path, new) = (field(input, "file_path"), field(input, "content"));
+    let shown: String = path.chars().take(200).collect();
+    let written = format!("{}{new}", field(input, "new_string"));
+    if written.contains(TOKEN) {
+        let why = reason(&written, TOKEN);
+        if enough(&why) {
+            log::fire(
+                "source-block",
+                "escaped",
+                &why,
+                "source-edit-ok",
+                &event.input,
+                session,
+            );
+            return Vec::new();
+        }
+        log::fire(
+            "source-block",
+            "blocked",
+            &shown,
+            "SOURCE_EDIT_OK-no-reason",
+            &event.input,
+            session,
+        );
+        return vec![Answer::Refuse(NO_REASON.to_owned())];
+    }
+    let Some(what) = report(input) else {
+        return Vec::new();
+    };
+    log::fire(
+        "source-block",
+        "blocked",
+        &shown,
+        "gm-source-block",
+        &event.input,
+        session,
+    );
+    vec![Answer::Refuse(refusal(
+        &what,
+        "To edit your own text beside a block, keep the block byte for byte.",
+        &format!("{TOKEN}: <the GM's instruction> in the new text."),
+    ))]
+}
+
+#[cfg(test)]
+mod tests;

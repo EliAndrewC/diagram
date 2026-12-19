@@ -43,6 +43,15 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
             "[dependencies]\nl7r_guard = { path = \"../gu#ard\" } # kept\n",
             vec![2],
         ),
+        // a family of the guard's (494 T41): a dependent of one is rebuilt by a hook edit as one of the whole guard was
+        (
+            "[dependencies]\nl7r_guard_session = { path = \"../guard/session\" }\n",
+            vec![2],
+        ),
+        (
+            "[dependencies]\nhooks = { package = \"l7r-guard-run-state\", path = \"../guard/run_state\" }\n",
+            vec![2],
+        ),
     ] {
         assert_eq!(guard_lines(text), lines, "{text}");
     }
@@ -96,6 +105,9 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     let tree = super::super::scratch("guard-deps-walk");
     let named = "[dev-dependencies]\nl7r_guard = { path = \".\", features = [\"x\"] }\n";
     put(&tree, "rust/guard/Cargo.toml", named);
+    // the guard's own families build on each other, and the guard on them (494 T41)
+    let family = "[dependencies]\nl7r_guard_run_state = { path = \"../run_state\" }\n";
+    put(&tree, "rust/guard/session/Cargo.toml", family);
     put(&tree, "rust/target/debug/x/Cargo.toml", named);
     put(&tree, "rust/.hidden/Cargo.toml", named);
     put(
@@ -107,7 +119,7 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     let passed = cli(&[], &tree);
     assert_eq!(passed.code, 0, "{}", passed.stderr);
     assert!(
-        passed.stdout.contains("(2 manifests read)"),
+        passed.stdout.contains("(3 manifests read)"),
         "{}",
         passed.stdout
     );

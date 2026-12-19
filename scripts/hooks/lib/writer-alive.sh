@@ -72,7 +72,7 @@ fi
 # the belt while the run goes on. Read alone, that was death: T55's builder's `until grep -q ^total seq.times` ended at 55 s, exit
 # 3, while its run ran, and 8 of the 11 firings whose wait's output was still on disk (2026-11-17 to 21) were followed by a write to
 # the file. So the last question is the run's own process, asked of the kernel by pid (`l7r-guard --finished-run alive`, the /proc
-# walk of rust/guard/src/guards/finished_run_hooks/runs.rs): is a live process - not this wait's own ancestry, not a waiter - WRITING
+# walk of rust/guard/run_state/src/guards/finished_run_hooks/runs.rs): is a live process - not this wait's own ancestry, not a waiter - WRITING
 # the file (a `>`, `>>` or `tee` into it) on its command line or in the script it runs? Naming it is not enough: a reader names it
 # too, inside the harness's `bash -c` wrapper (a Monitor's `tail -f f | grep`, a file-test wait `until [ -s f ]`). Only its printed
 # `alive` line is life: any other answer (no binary built yet, an older one without the verb) leaves the answer this script always gave.

@@ -12,10 +12,10 @@ last-audited: 2026-11-25
 cadence-days: 14
 covers: CAP_TOKENS
 covers: CONTEXT_CAP_TOKENS
-covers: rust/guard/src/guards/context_cap_hooks.rs
+covers: rust/guard/run_state/src/guards/context_cap_hooks.rs
 covers: WRAP_UP_CEILING_TOKENS
 covers: CEILING_TOKENS
-covers: rust/guard/src/guards/context_cap_hooks/band.rs
+covers: rust/guard/run_state/src/guards/context_cap_hooks/band.rs
 ---
 
 451 T12's guard stops a builder at `CAP_TOKENS` (300,000, a GUESS knob in spec FR-006) and has it write a handoff under

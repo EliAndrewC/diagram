@@ -1,6 +1,6 @@
 A builder's worktree comes from the standing pool and nothing else, so its build cache is warm
 
-**Refused** by `rust/guard/src/guards/builder_pool_hooks.rs` in a Bash command, each refusal naming the pool's command:
+**Refused** by `rust/guard/run_state/src/guards/builder_pool_hooks.rs` in a Bash command, each refusal naming the pool's command:
 
 - `made_by_pool`: a `git worktree add` of a path under the main checkout's `.worktrees/` (or the directory
   trees stood in before it). Instead: `make builder-tree T=<task> [F=<feature>]`, which hands out a free pool tree and makes

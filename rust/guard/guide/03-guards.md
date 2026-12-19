@@ -1,6 +1,6 @@
 # `rust/guard/` - the guards
 
-These are the rows of the guard crate's file table for the guards (`src/guards.rs`, `src/guards/`), split out of
+These are the rows of the guard crate's file table for the guards (`<family>/src/guards/`, 494 T41), split out of
 `rust/guard/CLAUDE.md` (481 T04) so that the whole table is not attached to every agent that reads a file under `rust/guard/`.
 The index, [`../CLAUDE.md`](../CLAUDE.md), is attached with this part. It lists every part and holds
 the crate's preamble, the one-entry-a-line rule and how the suites run.
@@ -8,7 +8,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 
 | file | look here when |
 |---|---|
-| `src/guards.rs`, `src/guards/` | the guards, one module each in their fixed order (the five whose code the gate's crates call - `conflict_marker_hooks`, `event_log_hooks`, `feature_approval_hooks`, `house_style_hooks`, `set_down_hooks` - in `shared/hooks/src/guards/` and `shared/queue/src/guards/`, named here by a `pub use`, 451 T58): `pair_hooks` (T006) - the gate and its review together, its state (`state.rs`) and its review checks (`review.rs`); |
+| `{run_state,session,tree_rules}/src/guards/`, `src/guards.rs` | the guards, one module each in the family crate it fits (494 T41), named by the leaf (the five whose code the gate's crates call - `conflict_marker_hooks`, `event_log_hooks`, `feature_approval_hooks`, `house_style_hooks`, `set_down_hooks` - in `shared/hooks/src/guards/` and `shared/queue/src/guards/`, named here by a `pub use`, 451 T58): `pair_hooks` (T006) - the gate and its review together, its state (`state.rs`) and its review checks (`review.rs`); |
 |  | `gate_hooks` (T007) - no `-k` subset as the only run before the gate, quick and done combined; |
 |  | `measure_hooks` (T008) - the expensive measurement batched; |
 |  | `no_poll_hooks` (T009) - no busy-wait, the file wait made safe; a detached make or cargo run refused (451 T15) and a main-session wait slower than POLL_CHECK_S (451 T16); |

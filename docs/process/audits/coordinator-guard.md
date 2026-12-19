@@ -10,14 +10,14 @@ threshold: three escapes in a day, or a median above five rounds an amendment ov
 cost: one screen of the call's text on every main-session Bash, Edit and Write; where it names spec.md, plan.md, rust, scripts or carry, one read of the pool's registry and, for Bash, one walk of the command; each amendment one spec-amend dispatch (opus, high) with its reports under 300 words
 last-audited: 2026-11-28
 cadence-days: 7
-covers: rust/guard/src/guards/coordinator_hooks.rs
+covers: rust/guard/session/src/guards/coordinator_hooks.rs
 covers: .claude/agents/spec-amend.md
 covers: PERMIT_SECONDS
-covers: rust/guard/src/guards/coordinator_hooks/doc.rs
+covers: rust/guard/session/src/guards/coordinator_hooks/doc.rs
 covers: SMALL_LINES
 covers: SMALL_BYTES
 covers: standing orders of .claude/agents/spec-amend.md: the named request.md section read whole with the touched parts of spec.md or plan.md, reads in one message; make stale-terms and spec-lint run after writing; a verdict's every item applied with a Review history line and both checks re-run; a commit by pathspec; a report under 300 words in the fixed form
-covers: rust/guard/src/guards/spec_commit_hooks.rs
+covers: rust/guard/tree_rules/src/guards/spec_commit_hooks.rs
 ---
 
 461 T129. The GM, 2026-11-28: "anytime you say you'll do something differently, it should be presumed that you cannot \"simply just
@@ -35,7 +35,7 @@ The write refusals name the repair of a carry's conflict as the escape's case (1
 
 474 T24 read spec-amend's file whole on 2026-12-02: its `standing orders` covers line is the file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.
 
-**The spec agents' own-paths commit (467 T32, `rust/guard/src/guards/spec_commit_hooks.rs`).** A `git commit` by `spec-amend` or
+**The spec agents' own-paths commit (467 T32, `rust/guard/tree_rules/src/guards/spec_commit_hooks.rs`).** A `git commit` by `spec-amend` or
 `spec-cycle` is refused where it would carry a path outside its own feature's `specs/<feature>-*/` (and, for `spec-cycle`,
 `docs/records/review-ledger.md`), naming the commit limited to its own paths; `SPEC_COMMIT_OK` the escape, recorded. Why: several cycles
 commit in the one coordinating clone side by side (346, 358, 463, 467-474 on 2026-12-01), and a plain `git commit` sweeps in what

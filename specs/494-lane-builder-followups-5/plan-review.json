@@ -951,6 +951,86 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T41": {
+   "section_sha256": "3ad3de4e6d68ce39d7feb6a833b14056ddb28a22c357b68e236d813ffa5baf3a",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Split l7r_guard into run_state, session, tree_rules and a leaf keeping guards() in order; run_state is left whole rather than cut further",
+     "class": "within",
+     "why": "It is the four-way cut the task line names, chosen by T16's measurement. It answers the GM's question about stopping at two pieces, and the cut is T16's, not one this plan narrows."
+    },
+    {
+     "id": "1",
+     "summary": "last_run_hooks goes in session, not T16's fallback tree_rules",
+     "class": "within",
+     "why": "The guard is newer than T16's lists and tree_rules would make a crate cycle; the named families stand."
+    },
+    {
+     "id": "2",
+     "summary": "The leaf re-exports every guard by pub use; pub(crate) becomes pub only where another crate reads the item",
+     "class": "within",
+     "why": "The means of splitting with callers unchanged; nothing asked for is dropped."
+    },
+    {
+     "id": "3",
+     "summary": "The guard-file holds cover each family's sources and manifest, and the old path stays held",
+     "class": "within",
+     "why": "It keeps the existing hold on files that moved, so the split frees no guard. Holding the manifests is stated openly and takes nothing from the request."
+    },
+    {
+     "id": "4",
+     "summary": "One list of the guards' directories replaces four copies and keeps the old directory",
+     "class": "within",
+     "why": "Four readers of the old path must follow the split; one list does it, and the old entry serves earlier commits."
+    },
+    {
+     "id": "5",
+     "summary": "check guard-deps refuses a dependent of a family too, the guard's own four manifests exempt",
+     "class": "within",
+     "why": "It carries the existing refusal to the moved code. The exemption is what the split needs: the leaf must depend on the families and session on run_state."
+    },
+    {
+     "id": "6",
+     "summary": "The three families have opt-level 2",
+     "class": "within",
+     "why": "The task line requires it of the crates the Stop budget test runs."
+    },
+    {
+     "id": "7",
+     "summary": "The launcher heals the families' build state after a failed link",
+     "class": "within",
+     "why": "Keeps for the new crates what the one crate had."
+    },
+    {
+     "id": "8",
+     "summary": "The tests' four shared helpers move to l7r_base::testkit",
+     "class": "within",
+     "why": "A family cannot depend on the leaf, so the helpers sit below both."
+    },
+    {
+     "id": "9",
+     "summary": "34 message wordings recorded anew, 32 old rows dropped",
+     "class": "within",
+     "why": "Only the guard paths in the trailers changed; each was checked again."
+    },
+    {
+     "id": "10",
+     "summary": "Live docs name the families; history and dated records stand as written",
+     "class": "within",
+     "why": "Dated records describe the code of their date; nothing asked for rewriting them."
+    },
+    {
+     "id": "Red-first",
+     "summary": "tool_signals, research_pointers and the overlap.rs registry were not run red",
+     "class": "within",
+     "why": "Only their paths moved, and the plan says so; no requested check is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1368,6 +1448,12 @@
   },
   "### T68 Approach (checklist part A)": {
    "sha256": "47c09c4e2ef1c705406be4394f9fc575cd201cd6742abcab62e42b0f61375ef6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "002a2788ca23862304a0d68bb0661550caa2e938f99fed557dfbfdeed4d5f8ac",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -4224,6 +4310,88 @@
      "summary": "Done is two cases red on the base's code (the land crate's and the flow test's) passing, with both crates' other tests holding",
      "class": "within",
      "why": "The task line asks for red-first on that shape; the flow case enforces the same behavior."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T41 (494 T16 found l7r_guard's test harness the second largest compile of the workspace, and it parts by family with no cycle)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Split l7r_guard into run_state, session, tree_rules and a leaf keeping guards() in order; run_state is left whole rather than cut further",
+     "class": "within",
+     "why": "It is the four-way cut the task line names, chosen by T16's measurement. It answers the GM's question about stopping at two pieces, and the cut is T16's, not one this plan narrows."
+    },
+    {
+     "id": "1",
+     "summary": "last_run_hooks goes in session, not T16's fallback tree_rules",
+     "class": "within",
+     "why": "The guard is newer than T16's lists and tree_rules would make a crate cycle; the named families stand."
+    },
+    {
+     "id": "2",
+     "summary": "The leaf re-exports every guard by pub use; pub(crate) becomes pub only where another crate reads the item",
+     "class": "within",
+     "why": "The means of splitting with callers unchanged; nothing asked for is dropped."
+    },
+    {
+     "id": "3",
+     "summary": "The guard-file holds cover each family's sources and manifest, and the old path stays held",
+     "class": "within",
+     "why": "It keeps the existing hold on files that moved, so the split frees no guard. Holding the manifests is stated openly and takes nothing from the request."
+    },
+    {
+     "id": "4",
+     "summary": "One list of the guards' directories replaces four copies and keeps the old directory",
+     "class": "within",
+     "why": "Four readers of the old path must follow the split; one list does it, and the old entry serves earlier commits."
+    },
+    {
+     "id": "5",
+     "summary": "check guard-deps refuses a dependent of a family too, the guard's own four manifests exempt",
+     "class": "within",
+     "why": "It carries the existing refusal to the moved code. The exemption is what the split needs: the leaf must depend on the families and session on run_state."
+    },
+    {
+     "id": "6",
+     "summary": "The three families have opt-level 2",
+     "class": "within",
+     "why": "The task line requires it of the crates the Stop budget test runs."
+    },
+    {
+     "id": "7",
+     "summary": "The launcher heals the families' build state after a failed link",
+     "class": "within",
+     "why": "Keeps for the new crates what the one crate had."
+    },
+    {
+     "id": "8",
+     "summary": "The tests' four shared helpers move to l7r_base::testkit",
+     "class": "within",
+     "why": "A family cannot depend on the leaf, so the helpers sit below both."
+    },
+    {
+     "id": "9",
+     "summary": "34 message wordings recorded anew, 32 old rows dropped",
+     "class": "within",
+     "why": "Only the guard paths in the trailers changed; each was checked again."
+    },
+    {
+     "id": "10",
+     "summary": "Live docs name the families; history and dated records stand as written",
+     "class": "within",
+     "why": "Dated records describe the code of their date; nothing asked for rewriting them."
+    },
+    {
+     "id": "Red-first",
+     "summary": "tool_signals, research_pointers and the overlap.rs registry were not run red",
+     "class": "within",
+     "why": "Only their paths moved, and the plan says so; no requested check is dropped."
     }
    ]
   }

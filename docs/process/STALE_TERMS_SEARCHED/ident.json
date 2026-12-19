@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/review_round_hooks.rs cites it"
+      "what": "rust/guard/session/src/guards/review_round_hooks.rs cites it"
     },
     {
       "kind": "tool",

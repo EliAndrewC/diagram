@@ -8,7 +8,7 @@
 //
 // - the hook itself: a file of `scripts/` or `tests/hooks/` with the guard's name (a ported guard's shim link among them);
 // - its suite: `tests/hooks/test-<stem>.sh`, or a shard `test-<stem>.<k>.sh`;
-// - its Rust module, under `rust/guard/src/guards/` or a shared crate's `rust/guard/shared/<piece>/src/guards/`: the entry whose name is the guard's
+// - its Rust module, in a directory of `guard_files::MODULE_DIRS` (the families' and the shared crates'): the entry whose name is the guard's
 //   words (`pool-idle-hooks.sh`: `pool_idle`) followed by `_` or `.rs` - its `.rs`, its directory, a resource beside it. A
 //   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
@@ -28,16 +28,11 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::Tree;
-use crate::protocol::Reply;
+use l7r_base::guard_files::MODULE_DIRS;
+use l7r_hooks::protocol::Reply;
 
 // The harness every suite runs under: a change to it selects every suite.
 const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];
-// Where a ported guard's Rust module lives.
-const MODULES: [&str; 3] = [
-    "rust/guard/src/guards/",
-    "rust/guard/shared/hooks/src/guards/",
-    "rust/guard/shared/queue/src/guards/",
-];
 // Where a hook, its suite and its helpers live.
 const HOOK_DIRS: [&str; 2] = ["scripts/", "tests/hooks/"];
 
@@ -70,7 +65,7 @@ pub(super) fn suite_of(name: &str, stem: &str) -> bool {
 fn module_of(path: &str, guard: &str) -> bool {
     let snake = stem(guard).replace('-', "_");
     let words = snake.strip_suffix("_hooks").unwrap_or(&snake);
-    MODULES.iter().any(|dir| {
+    MODULE_DIRS.iter().any(|dir| {
         path.strip_prefix(dir)
             .and_then(|rest| rest.split('/').next())
             .is_some_and(|entry| {
@@ -81,7 +76,7 @@ fn module_of(path: &str, guard: &str) -> bool {
 
 // The entries of `guard`'s Rust module under `root` (its `.rs`, its directory, a longer module sharing its words), by repository path.
 fn module_entries(root: &Path, guard: &str) -> Vec<String> {
-    MODULES
+    MODULE_DIRS
         .iter()
         .flat_map(|dir| {
             std::fs::read_dir(root.join(dir))

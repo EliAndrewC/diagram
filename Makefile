@@ -521,11 +521,11 @@ context-ok:     ## [project] let one builder past the context cap for an hour, a
 	@[ -n "$(AID)" ] && [ -n "$$CONTEXT_WHY" ] || { echo 'Usage: make context-ok AID=<agent id> WHY="<why this builder goes on past the cap>"' >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$$(git rev-parse --show-toplevel)/context-cap:$(AID)" "$$CONTEXT_WHY"
 
-# The sweep a prompt starts once a day (rust/guard/src/guards/scratch_sweep_hooks.rs), run now; DRY=1 takes no lock and stamps nothing.
+# The sweep a prompt starts once a day (rust/guard/run_state/src/guards/scratch_sweep_hooks.rs), run now; DRY=1 takes no lock and stamps nothing.
 scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude-<uid> now - idle 3 days, held by no live process, never this session's (449 T103), and the review snapshots of the main checkout and the old shape's session clones idle a week and dead .gencache stores (451 T246); DRY=1 lists what it would remove and the total   [DRY=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),dry,now)
 
-# THE DISK AND THE BUILD CACHE (451 T158, rust/guard/src/guards/scratch_sweep_hooks/disk.rs; the GM 2026-11-22: "make sure that we clean
+# THE DISK AND THE BUILD CACHE (451 T158, rust/guard/run_state/src/guards/scratch_sweep_hooks/disk.rs; the GM 2026-11-22: "make sure that we clean
 # up after ourselves in terms of the file system"): the cache's share of the sweep alone, idle past HOURS (12, a GUESS knob), never while a
 # cargo or rustc process runs; DISK_FLOOR, the first line of make done, make land and make closing-checks, refuses below the free-space
 # floor (L7R_DISK_FLOOR_GB, 15, a GUESS knob), naming the largest build directories and the scratch worktrees; DISK_OK="<reason>" escapes,
@@ -980,7 +980,7 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to
 # keep our tasks in flight"): specs/<feature>/queue.txt, one entry a line, each state computed and never typed. The format, the
 # states and the overlap rule: rust/guard/shared/queue/src/builder_queue.rs; the commands: rust/gate/crates/task/src/builder_queue.rs;
-# the Stop refusal over them: rust/guard/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
+# the Stop refusal over them: rust/guard/session/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
 # lists: the binary reads NOTE from the environment, and the lists reach the recipe as "$$NAME".
 .PHONY: queue queue-add builder-next
 # PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`

@@ -1,4 +1,6 @@
-# The guards on Claude Code's tool calls, one process an event (feature 449 phase 1, `specs/449-rust-codebase/plan.md`).
+# The guards on Claude Code's tool calls, one process an event (feature 449 phase 1, `specs/449-rust-codebase/plan.md`): the leaf that
+# runs every guard in its fixed order, the command line and the suite tools. The guards themselves stand in three family crates beside
+# it (494 T41, by 494 T16's module graph), so an edit of one recompiles its family and this crate, not all 85,000 lines.
 [package]
 name = "l7r_guard"
 version = "0.1.0"
@@ -14,17 +16,8 @@ reads = ["tests/hooks/", "Makefile", "scripts/", ".claude/settings.json", ".clau
 # (inotifywait on every declared path, the same day). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them
 # is refused by `make rust-test` until it is named here.
 readers = [
-  "guards::last_run_hooks::tests::",
   "guards::case_tables::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts",
   "guards::case_tables::the_r6_corpus_replayed",
-  "guards::clone_sync_hooks::tests::every_test_target_named_is_a_target_of_the_makefile",
-  "guards::guard_file_hooks::tests::no_recipe_comment_in_the_repository_would_run",
-  "guards::main_tree_hooks::tests::a_python_program_run_from_stdin_is_judged_by_its_body",
-  "guards::no_poll_hooks::tests::the_frozen_corpora_replayed",
-  "guards::no_poll_hooks::tests::the_frozen_corpora_through_the_pace_check",
-  "guards::pool_idle_hooks::autostart::tests::a_session_start_entry_runs_it_with_async_rewake",
-  "guards::pool_idle_hooks::autostart::tests::a_stop_entry_restarts_the_watchdog_after_its_wake",
-  "guards::workflow_hooks::tests::the_repositorys_close_out_passes_the_guard",
   "suite_tools::deps::tests::",
   "tests::every_guard_has_its_link_and_its_suite",
 ]
@@ -33,8 +26,12 @@ readers = [
 name = "l7r_guard"
 
 [dependencies]
-# what every guard reads, the hook protocol and the guards the gate's crates call (feature 451 T58): its own crate, so a hook edit
-# rebuilds this crate alone
+# GUARD_EDIT_OK: 494 T41 - the guard crate split by family; no guard's check changes
+l7r_guard_run_state = { path = "run_state" }
+l7r_guard_session = { path = "session" }
+l7r_guard_tree_rules = { path = "tree_rules" }
+# what every guard reads, the hook protocol and the guards the gate's crates call (feature 451 T58): their own crates, so a hook edit
+# rebuilds no crate of the gate
 l7r_base = { path = "shared/base" }
 l7r_records = { path = "shared/records" }
 l7r_hooks = { path = "shared/hooks" }
@@ -46,9 +43,6 @@ serde = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # the guards' patterns, 43 of them with lookaround or backreferences (research R8)
 fancy-regex = "0.14"
-# a URL's host read as CPython's `urlsplit` reads it, NFKC included (feature 449 T148, `l7r_base::url_host`): the workspace's pin, Unicode 16.0
-# as CPython 3.14.4's `unicodedata` (`rust/Cargo.toml`)
-unicode-normalization = "=0.1.24"
 
 # the guard's tests read their own environment map, as they did while `shared` was this crate's (feature 451 T32, T58)
 [dev-dependencies]

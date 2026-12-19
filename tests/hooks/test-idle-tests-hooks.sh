@@ -303,7 +303,7 @@ rm -f "$GA/idle-tests.json"
 OUT=$(printf '{"cwd":"%s","session_id":"sid-a"}' "$CA" | (cd "$CA" && IDLE_ARM=0 IDLE_ROOT="$CA" "$HOOK" stop 2>&1)); RC=$?
 check "disabled: a Stop arms nothing"        '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
 check "disabled: and says nothing"           '[ -z "$OUT" ]'
-check "the shipped default IS disabled"      'grep -q "pub const DEF_ARM: bool = false;" "$REAL/rust/guard/src/guards/idle_tests_hooks.rs"'
+check "the shipped default IS disabled"      'grep -q "pub const DEF_ARM: bool = false;" "$REAL/rust/guard/run_state/src/guards/idle_tests_hooks.rs"'
 # the disarm half stays live: a timer armed BEFORE the switch must still be cleanable
 printf '{"session":"s","session_id":"sid-a","armed_at":1,"wait_min":9,"timer_pid":999999}' > "$GA/idle-tests.json"
 hook prompt "$CA" >/dev/null 2>&1

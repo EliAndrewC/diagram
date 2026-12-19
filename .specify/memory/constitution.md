@@ -1098,7 +1098,7 @@ artifacts. Specifically:
     records and the bookends are keyed by the content and commits that were
     tested - a rewrite would silently invalidate a paid verification. The
     `main` ruleset refuses force pushes and deletions to every credential;
-    `rust/guard/src/guards/repo_safety_hooks.rs` refuses `git rebase`, `pull --rebase`,
+    `repo_safety_hooks.rs` (`rust/guard/`) refuses `git rebase`, `pull --rebase`,
     `merge --squash` and `commit --amend` in a session.
 
   - (RETIRED with the Python engine, feature 444 T39.) This does not replace `GEN_TIME_BUDGETS`, which is a per-gen ceiling. This is
@@ -2248,7 +2248,7 @@ context at the moment the decision was made.
 who wants an orientation. The GM writes those. If a README is factually wrong, say so and offer the
 correction rather than making it.
 
-**Enforcement**: `rust/guard/src/guards/readme_hooks.rs` intercepts a Write or Edit to any `README*`, and any
+**Enforcement**: `readme_hooks.rs` (`rust/guard/`) intercepts a Write or Edit to any `README*`, and any
 shell command that writes one. It carries no silent escape - a genuine exception is the GM's to make.
 
 ### XIX. Placed Right, Never Repaired
@@ -2373,7 +2373,7 @@ at once:
 4. at the port switch's `rust-only`, `make seeds` (the known-failing seeds rolled again, and fresh ones); otherwise the
    reference map (`make done FULL=1` also audits the bypass log)
 
-Nothing in this list is run bare - `rust/guard/src/guards/make_only_hooks.rs` refuses
+Nothing in this list is run bare - `make_only_hooks.rs` (`rust/guard/`) refuses
 it. The TDD order - write failing test, watch it fail, implement,
 watch it pass, refactor - is the working mode for new code.
 

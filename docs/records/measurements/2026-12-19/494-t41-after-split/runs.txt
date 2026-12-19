@@ -1,0 +1,7 @@
+warm rc=0 wall=252.97 load 17.86->28.13 start=17:23Z
+rest1 rc=0 wall=304.09 load 25.54->29.80 start=17:32Z
+rest2 rc=0 wall=353.74 load 45.94->35.77 start=17:41Z
+guardt1 rc=0 wall=113.49 load 35.77->66.40 start=17:47Z
+guardt2 rc=0 wall=71.099 load 66.40->35.82 start=17:49Z
+sessiont1 rc=0 wall=25.614 load 35.82->39.44 start=17:51Z
+sessiont2 rc=0 wall=25.375 load 39.44->44.99 start=17:51Z

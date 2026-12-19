@@ -108,3 +108,121 @@ pub const T02_CASES: [(&str, &[&str]); 26] = [
     ("cat <<EOF\nmake static\nEOF", &[]),
     ("grep -n 'make static' Makefile", &[]),
 ];
+
+// Write an executable a test will run, the file written by a child process.
+//
+// A thread that forks in another test copies every open descriptor until its child execs, so a
+// script this process has just written can still be open for writing in that child and running
+// it fails with "Text file busy". `install` holds the only descriptor that writes the file, and
+// it has exited by the time this returns.
+//
+// # Panics
+//
+// Where a file or a child process fails: a test's setup.
+pub fn write_executable(path: &std::path::Path, text: &str) {
+    let draft = path.with_extension("draft");
+    std::fs::write(&draft, text).unwrap();
+    let done = std::process::Command::new("install")
+        .args(["-m", "755"])
+        .arg(&draft)
+        .arg(path)
+        .status();
+    assert!(done.unwrap().success());
+    std::fs::remove_file(&draft).unwrap();
+}
+
+// A real clone at `<base>/clone` and a linked worktree of it at `<base>/tree` (`git worktree add`, as a builder's pool tree is), both
+// canonical (451 T441): the tree's `.git` is a FILE, so a guard that joins its state onto `<tree>/.git` loses it.
+//
+// # Panics
+//
+// Where a file or a child process fails: a test's setup.
+pub fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path::PathBuf) {
+    let (clone, tree) = (base.join("clone"), base.join("tree"));
+    std::fs::create_dir_all(&clone).unwrap();
+    let git = |args: &[&std::ffi::OsStr]| {
+        let done = std::process::Command::new("git")
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .output()
+            .unwrap();
+        assert!(done.status.success());
+    };
+    git(&["init".as_ref(), "-q".as_ref(), clone.as_os_str()]);
+    git(&[
+        "-C".as_ref(),
+        clone.as_os_str(),
+        "commit".as_ref(),
+        "-q".as_ref(),
+        "--allow-empty".as_ref(),
+        "-m".as_ref(),
+        "x".as_ref(),
+    ]);
+    git(&[
+        "-C".as_ref(),
+        clone.as_os_str(),
+        "worktree".as_ref(),
+        "add".as_ref(),
+        "-q".as_ref(),
+        "--detach".as_ref(),
+        tree.as_os_str(),
+    ]);
+    (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
+}
+
+// A hang pin's deadline (451 T103's form, T113): the test `name` (its path in this crate) run again as a child with `var` set, which
+// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
+// the deadline and fails its test, rather than holding the run.
+//
+// # Panics
+//
+// Where a file or a child process fails: a test's setup.
+pub fn passes_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
+    use std::time::{Duration, Instant};
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", name, "--nocapture"])
+        .env(var, "1")
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(secs);
+    let done = loop {
+        let status = child.try_wait().unwrap();
+        if status.is_some() || Instant::now() > deadline {
+            break status;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    let _ = child.kill();
+    let out = child.wait_with_output().unwrap();
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    (done.is_some_and(|s| s.success()), said)
+}
+
+// Every text of up to `most` of `pieces`, the empty text first: a differential test's inputs, a scan held to the pattern it replaced
+// on each (451 T103's form, T113).
+//
+// # Panics
+//
+// Where a file or a child process fails: a test's setup.
+pub fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
+    let mut texts = vec![String::new()];
+    let mut longest = vec![String::new()];
+    for _ in 0..most {
+        longest = longest
+            .iter()
+            .flat_map(|t| pieces.iter().map(move |p| format!("{t}{p}")))
+            .collect();
+        texts.extend(longest.iter().cloned());
+    }
+    texts
+}

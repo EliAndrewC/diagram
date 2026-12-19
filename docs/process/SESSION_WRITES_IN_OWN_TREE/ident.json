@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/main_tree_hooks.rs cites it: a write landing in the mirror is moved to the session's tree, one naming the mirror refused"
+      "what": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs cites it: a write landing in the mirror is moved to the session's tree, one naming the mirror refused"
     }
   ],
   "self_assessment": {

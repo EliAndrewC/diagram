@@ -4,6 +4,12 @@ One binary, `l7r-guard`, replaces the repository's 44 shell guards one task at a
 T006-T049): Claude Code calls it once a hook event through `scripts/hooks/l7r-guard.sh` (T004), it reads the input once and runs
 every guard's check in a fixed order, and merges their answers by `specs/449-rust-codebase/contracts/guard-protocol.md`.
 
+**Where a guard stands** (494 T41): `l7r_guard` (`src/`) is the leaf - `guards()` in its fixed order, the command line, the suite tools -
+over three family crates, each with its guards under `src/guards/`: `run_state/` (what runs or ran: gates, builds, waits, sweeps,
+make-only), `session/` (the session's conduct: coordinator, briefs, stops, reviews, questions) and `tree_rules/` (what a call writes or
+reads in the tree). `session` builds on `run_state`; no other family names another. A new guard goes into the family it fits, its line in
+that family's `src/guards.rs`, the leaf's `pub use` and `guards()`.
+
 **Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; `docs/process/worktrees.md`): a row written before
 it says "the clone" or "the session's clone" for the coordinating session's tree, now `/diagram/.worktrees/coordinator`, which
 the guards resolve from the pool's registry; "the clone's git directory" for `/diagram/.git`, which every tree shares; and "the
@@ -22,7 +28,7 @@ work in; this index is attached with it. The lines and bytes are the rows' own i
 |---|---|---|
 | [`guide/01-crate.md`](guide/01-crate.md) | the crate's surface (`src/lib.rs`: `guards()`, `cli`), the binary (`src/main.rs`), the suites' own tooling (`src/suite_tools/`) | 18, 141-147 (1,124) |
 | [`guide/02-shared.md`](guide/02-shared.md) | the five shared crates (`shared/<piece>/`, 494 T40): the hook protocol, the modules the guards and the gate share, `spelled`, `signal` | 19-63 (12,911) |
-| [`guide/03-guards.md`](guide/03-guards.md) | the guards (`src/guards.rs`, `src/guards/`), one module each in their fixed order | 64-140 (17,608) |
+| [`guide/03-guards.md`](guide/03-guards.md) | the guards (`<family>/src/guards/`, 494 T41), one module each, in the leaf's fixed order | 64-140 (17,608) |
 | [`guide/05-shared-more.md`](guide/05-shared-more.md) | the shared crates' rows past `02-shared.md`'s bar: `procedure` (485 T02) | none before 485 T02 |
 | [`guide/06-guards-more.md`](guide/06-guards-more.md) | the guards' rows past `03-guards.md`'s bar: `coordinator_hooks/archive_merge.rs` (477 T451), `builder_confine_hooks/sleep.rs` (477 T413) | none before 477 T451 |
 | [`guide/04-writing-a-guard.md`](guide/04-writing-a-guard.md) | writing or changing a guard: its message, its test companion, its hook entry, how it reads a command, its escape ("Writing a guard", moved from `docs/process/guards/` by 481 T05) | none (prose, no rows) |

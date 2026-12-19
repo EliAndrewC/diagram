@@ -8,7 +8,7 @@ shell it launched itself still runs. Its `SubagentStop` is answered `decision: b
 `make decide F= T=` and the review to dispatch, or the foreground wait on its own run. The last of these holds every agent, builder or
 not: none ends its turn while a background shell of its own runs.
 
-The two holds, both in `rust/guard/src/guards/builder_stop_hooks.rs`:
+The two holds, both in `rust/guard/session/src/guards/builder_stop_hooks.rs`:
 
 | hold | what it holds | where it stands | escape |
 |---|---|---|---|

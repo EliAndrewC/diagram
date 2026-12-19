@@ -46,15 +46,15 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/guard/shared/base/src/builder_pool.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
@@ -90,6 +90,7 @@
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+    "docs/records/review-ledger/2026-12-41.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land/src/land/parity.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry/drift.rs",
@@ -102,16 +103,16 @@
     "rust/gate/crates/task/src/builder_tree/tests/check.rs",
     "rust/gate/crates/task/src/builder_tree/tests/lane.rs",
     "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/base/src/builder_pool.rs",
-    "rust/guard/src/guards/builder_pool_hooks.rs",
-    "rust/guard/src/guards/builder_pool_hooks/tests.rs",
     "scripts/container/builder-brief.md",
     "scripts/sync-with-main.sh"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
-      "name": "rust/guard/src/guards/builder_pool_hooks.rs"
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -307,15 +308,15 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/guard/shared/base/src/builder_pool.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/guard/src/guards/builder_pool_hooks.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/guard/src/guards/builder_pool_hooks/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",
@@ -396,23 +397,23 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
       "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks/tests.rs",
-      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
-    },
-    {
-      "file": "rust/guard/src/guards/builder_pool_hooks/tests.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {

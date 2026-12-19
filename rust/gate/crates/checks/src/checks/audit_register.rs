@@ -432,6 +432,7 @@ fn selftest() -> Outcome {
         && detect::is_guard_module("rust/guard/src/guards/x_hooks.rs")
         && detect::is_guard_module("rust/guard/shared/hooks/src/guards/x_hooks.rs")
         && detect::is_guard_module("rust/guard/shared/queue/src/guards/x_hooks.rs")
+        && detect::is_guard_module("rust/guard/session/src/guards/x_hooks.rs")
         && !detect::is_guard_module("rust/guard/src/guards/x_hooks/part.rs")
         && reach.contains("_quick")
         && !reach.contains("other")

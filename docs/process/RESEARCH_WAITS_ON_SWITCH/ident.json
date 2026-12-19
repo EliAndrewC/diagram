@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred"
+      "what": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs refuses a research-pass dispatch and make page-session while the switch is deferred"
     }
   ],
   "self_assessment": {

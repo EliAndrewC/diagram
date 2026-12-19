@@ -1,0 +1,595 @@
+// The decider against a fixture clone whose tools are a few lines of Python answering from files the test writes - each test a
+// handful of tool starts, under a tenth of a second (FR-008). The verdicts against today's are the suite's
+// (`tests/hooks/test-pair-hooks.sh`, replayed through the shim).
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
+use l7r_base::session::Session;
+use l7r_hooks::protocol::{Answer, Event};
+
+// The fake tools: the gate binary's `plan decided` and `reviews` (the checkpoint, the prerequisites and the owed lookup, feature
+// 449 T89) as one `bash` script, each answering from the clone's `.git/<file>` - the arguments after `reviews <tool>` are the
+// Python's were, so each answer reads them where it did.
+const TOOLS: [(&str, &str); 2] = [
+    (
+        "scripts/gates/l7r-gate.sh",
+        "if [ \"$1\" = plan ]; then cat \"$3/.git/undecided\" 2>/dev/null; exit 0; fi\n\
+         if [ \"$1\" = reviews ]; then tool=$2; shift 2\n\
+         case $tool in\n\
+         checkpoint) cat \"$3/.git/due\" 2>/dev/null; exit 0 ;;\n\
+         prereq) if [ \"$1\" = content-key ]; then printf ck; exit 0; fi\n\
+           if [ \"$1\" = gate-state ]; then f=\"$3/.git/gate-state\"; [ -f \"$f-$5\" ] && f=\"$f-$5\"; cat \"$f\" 2>/dev/null; exit 0; fi\n\
+           if [ \"$1\" = named ]; then cat \"$3/.git/named\" 2>/dev/null; exit 0; fi\n\
+           [ -f \"$3/.git/problems\" ] || exit 0; cat \"$3/.git/problems\"; echo; echo 'on stderr' >&2; exit 1 ;;\n\
+         owed) c=$2\n\
+           if [ $# -eq 2 ]; then : > \"$c/.git/owed-asked\"; cat \"$c/.git/owed\" 2>/dev/null; exit 0; fi\n\
+           if [ \"$3\" = --glyph-gate ]; then [ -f \"$c/.git/early\" ] && { echo \"not due: $4\"; exit 1; }; exit 0; fi\n\
+           suffix=; [ $# -gt 4 ] && suffix=-escaped\n\
+           : > \"$c/.git/glyph-$4$suffix\" ;;\n\
+         esac; exit 0; fi\n\
+         [ -f .git/green ]\n",
+    ),
+    ("Makefile", "engine-key:\n\t@printf KEY\n"),
+];
+
+struct Fixture {
+    clone: l7r_base::tempdir::TempDir,
+    input: Value,
+}
+
+impl Fixture {
+    fn new(tag: &str, tool: &str, tool_input: &Value) -> Self {
+        l7r_base::log::quiet();
+        let clone = l7r_base::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
+        std::fs::create_dir_all(clone.join(".git")).unwrap();
+        for (path, body) in TOOLS {
+            let p = clone.join(path);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, body).unwrap();
+        }
+        Self {
+            input: json!({"tool_name": tool, "tool_input": tool_input, "session_id": "s"}),
+            clone,
+        }
+    }
+
+    fn set(&self, file: &str, text: &str) -> &Self {
+        std::fs::write(self.clone.join(".git").join(file), text).unwrap();
+        self
+    }
+
+    // A ruling on the fixture's own feature (`specs/900-x`, the clone's `.specify/feature.json`).
+    fn ruling(&self, trigger: &str, ruling: &str) {
+        std::fs::create_dir_all(self.clone.join(".specify")).unwrap();
+        std::fs::write(
+            self.clone.join(".specify/feature.json"),
+            r#"{"feature_directory": "specs/900-x"}"#,
+        )
+        .unwrap();
+        std::fs::create_dir_all(self.clone.join("specs/900-x")).unwrap();
+        std::fs::write(
+            self.clone.join("specs/900-x/arbiter.jsonl"),
+            format!("{}\n", json!({"trigger": trigger, "ruling": ruling})),
+        )
+        .unwrap();
+        // the feature pointer moves the rounds' count to that feature's key
+        let rounds = std::fs::read_to_string(self.clone.join(".git/review-rounds.json"))
+            .unwrap_or_default()
+            .replace("\"none\"", "\"specs/900-x\"");
+        std::fs::write(self.clone.join(".git/review-rounds.json"), rounds).unwrap();
+    }
+
+    fn has(&self, file: &str) -> bool {
+        self.clone.join(".git").join(file).exists()
+    }
+
+    fn judge_as(&self, event: &str, fell_back: bool) -> Vec<Answer> {
+        let e = Event {
+            name: event.to_owned(),
+            input: self.input.clone(),
+        };
+        let session = Session::from_input(&json!({}));
+        judge(&Ctx {
+            event: &e,
+            session: &session,
+            clone: self.clone.to_path_buf(),
+            tree: self.clone.to_path_buf(),
+            fell_back,
+        })
+    }
+
+    fn judge(&self) -> Vec<Answer> {
+        self.judge_as("PreToolUse", false)
+    }
+}
+
+fn refusal(answers: &[Answer]) -> String {
+    let [Answer::Refuse(why)] = answers else {
+        return format!("not one refusal: {answers:?}");
+    };
+    why.clone()
+}
+
+fn review(prompt: &str) -> Value {
+    json!({"subagent_type": "settlement-review", "prompt": prompt})
+}
+
+#[test]
+fn a_gate_is_an_invocation_not_a_mention() {
+    assert!(is_gate_invocation("make done"));
+    assert!(is_gate_invocation("cd x && make -s FULL=1 done 2>&1"));
+    assert!(is_gate_invocation("echo hi\nmake done"));
+    assert!(!is_gate_invocation("make maps")); // the self-scoping map sweep (449 T252), no gate
+    assert!(!is_gate_invocation("echo 'make done'"));
+    assert!(!is_gate_invocation("cat <<EOF\nmake done\nEOF"));
+    assert!(!is_gate_invocation("make -n done"));
+    assert!(!is_gate_invocation("make doneish"));
+    // feature 451 T02: the one make detector - a mention is no gate, a shell's `-c` string and a timed run are
+    assert!(!is_gate_invocation("echo make done"));
+    assert!(is_gate_invocation("bash -c 'make done'"));
+    assert!(is_gate_invocation("(timeout 2400 make done > log) &"));
+    assert!(is_gate_invocation(
+        "cat <<EOF\nmake -n done\nEOF\nmake done"
+    ));
+}
+
+#[test]
+fn a_gate_runs_as_typed_with_its_key_kept() {
+    let f = Fixture::new("gate", "Bash", &json!({"command": "make done"}));
+    assert!(f.judge().is_empty());
+    let state: Value = serde_json::from_str(
+        &std::fs::read_to_string(f.clone.join(".git/pairing-state.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(state["gate_key"], "KEY");
+    let other = Fixture::new("plain", "Bash", &json!({"command": "ls"}));
+    assert!(other.judge().is_empty() && !other.has("pairing-state.json"));
+}
+
+#[test]
+fn the_step_back_refuses_a_gate_and_an_agent_past_its_hour() {
+    let f = Fixture::new("due", "Bash", &json!({"command": "make done"}));
+    f.set("due", "the hour's step-back is due");
+    assert_eq!(
+        refusal(&f.judge()),
+        "\n\x1b[1mBLOCKED: the hour's step-back is due\x1b[0m\n"
+    );
+    let a = Fixture::new(
+        "due-agent",
+        "Agent",
+        &json!({"subagent_type": "spec-fidelity"}),
+    );
+    a.set("due", "due");
+    assert!(refusal(&a.judge()).contains("BLOCKED: due"));
+    a.set("due", "");
+    assert!(a.judge().is_empty(), "a check that is not a review passes");
+}
+
+#[test]
+fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
+    let f = Fixture::new(
+        "decide",
+        "Agent",
+        &review("read /tmp/l7r-check/x/MANIFEST.md"),
+    );
+    f.set("undecided", "T1's decisions have no verdict")
+        .set("green", "");
+    let why = refusal(&f.judge());
+    assert!(why.contains("BLOCKED: settlement-review on /tmp/l7r-check/x/MANIFEST.md: T1's decisions have no verdict"), "{why}");
+    let bare = Fixture::new("decide-bare", "Agent", &review("no bundle named"));
+    bare.set("undecided", "no verdict");
+    assert!(refusal(&bare.judge()).contains("on its prompt: no verdict"));
+    let ok = Fixture::new(
+        "decide-ok",
+        "Agent",
+        &review(r#"DECIDE_OK="ruled in the hour" go"#),
+    );
+    ok.set("undecided", "no verdict").set("green", "");
+    assert!(ok.judge().is_empty());
+    let short = Fixture::new("decide-short", "Agent", &review(r#"DECIDE_OK="ok""#));
+    short.set("undecided", "no verdict");
+    assert!(refusal(&short.judge()).contains("on its prompt"));
+}
+
+#[test]
+fn one_unit_an_agent() {
+    let f = Fixture::new("multi", "Agent", &review("two maps"));
+    f.set("named", "m1\nm2\n");
+    std::fs::create_dir_all(f.clone.join(".git/review-snapshot/m1")).unwrap();
+    std::fs::write(f.clone.join(".git/review-snapshot/m1/dispatch.md"), "").unwrap();
+    let why = refusal(&f.judge());
+    assert!(
+        why.contains("asks for 2 units in ONE agent")
+            && why.contains("m1/dispatch.md\n")
+            && why.contains("    m2: no prompt file")
+    );
+    assert!(why.ends_with("There is no escape for this shape (feature 248 D1).\n"));
+}
+
+// A glyph-check dispatch naming `g1`, its gate green.
+fn glyph(tag: &str, prompt: &str) -> Fixture {
+    let f = Fixture::new(
+        tag,
+        "Agent",
+        &json!({"subagent_type": "glyph-check", "prompt": prompt}),
+    );
+    f.set("named", "g1\n").set("green", "");
+    f
+}
+
+#[test]
+fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
+    let early = glyph("glyph-early", "check g1");
+    early.set("early", "");
+    let why = refusal(&early.judge());
+    assert!(why.contains("BLOCKED: not due: g1") && why.contains("GLYPH_DUE_OK=\"<why>\""));
+    let due = glyph("glyph-due", "check g1");
+    assert!(due.judge().is_empty() && due.has("glyph-g1"));
+}
+
+// The escape and the unnamed unit, split from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under
+// FR-008's tenth of a second, each judgment starting the fake tools (feature 449 T167).
+#[test]
+fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
+    let escaped = glyph("glyph-ok", r#"GLYPH_DUE_OK="the GM asked now""#);
+    escaped.set("early", "");
+    assert!(escaped.judge().is_empty() && escaped.has("glyph-g1-escaped"));
+    let bare = glyph("glyph-bare", "GLYPH_DUE_OK=now");
+    assert!(refusal(&bare.judge()).contains("GLYPH_DUE_OK needs a REASON"));
+    let none = Fixture::new(
+        "glyph-none",
+        "Agent",
+        &json!({"subagent_type": "glyph-check", "prompt": "x"}),
+    );
+    none.set("green", "");
+    assert!(none.judge().is_empty(), "no unit named, no glyph hour");
+}
+
+#[test]
+fn a_review_is_not_spent_on_unverified_work() {
+    let f = Fixture::new("prereq", "Agent", &review("m1"));
+    f.set("named", "m1\n")
+        .set("problems", "the map is stale\nits notes are missing");
+    let why = refusal(&f.judge());
+    assert!(
+        why.contains("  - the map is stale\n  - its notes are missing\n  - on stderr\n")
+            && why.contains("REVIEW_PREREQ_OK")
+    );
+    let owed = Fixture::new("prereq-owed", "Agent", &review("none named"));
+    owed.set("owed", "m9\n").set("problems", "stale");
+    assert!(refusal(&owed.judge()).contains("  - stale\n"));
+    let ok = Fixture::new(
+        "prereq-ok",
+        "Agent",
+        &review(r#"REVIEW_PREREQ_OK="left so on purpose""#),
+    );
+    ok.set("problems", "stale").set("green", "");
+    assert!(ok.judge().is_empty());
+    let bare = Fixture::new("prereq-bare", "Agent", &review(r#"REVIEW_PREREQ_OK="no""#));
+    assert!(refusal(&bare.judge()).contains("REVIEW_PREREQ_OK needs a REASON"));
+}
+
+// A fixture at its third round of `m1`, in its feature `specs/900-x`: a tripwire is filed under a feature or not at all (451 T179).
+fn third_round(tag: &str) -> Fixture {
+    let f = Fixture::new(tag, "Agent", &review("m1"));
+    f.set("named", "m1\n").set("green", "");
+    std::fs::create_dir_all(f.clone.join(".specify")).unwrap();
+    std::fs::create_dir_all(f.clone.join("specs/900-x")).unwrap();
+    std::fs::write(
+        f.clone.join(".specify/feature.json"),
+        r#"{"feature_directory": "specs/900-x"}"#,
+    )
+    .unwrap();
+    std::fs::write(
+        f.clone.join(".git/review-rounds.json"),
+        r#"{"specs/900-x": {"m1": ["a@1", "b@2"]}}"#,
+    )
+    .unwrap();
+    f
+}
+
+#[test]
+fn past_two_rounds_the_round_arbiter_is_owed_its_ruling() {
+    let f = third_round("rounds-owed");
+    let why = refusal(&f.judge());
+    assert!(
+        why.contains("BLOCKED: round 3 of m1 for settlement-review")
+            && why.contains("round:settlement-review|m1@3")
+    );
+    assert!(
+        std::fs::read_to_string(f.clone.join(".git/arbiter-owed.json"))
+            .unwrap()
+            .contains("round:settlement-review|m1@3")
+    );
+}
+
+#[test]
+fn a_continue_ruling_lets_the_round_go() {
+    let f = third_round("rounds-continue");
+    f.ruling("round:settlement-review|m1@9", "continue");
+    assert!(f.judge().is_empty());
+}
+
+#[test]
+fn a_closed_unit_is_not_re_asked() {
+    let f = third_round("rounds-closed");
+    f.ruling("round:settlement-review|m1@9", "accept");
+    let said = refusal(&f.judge());
+    assert!(said.contains("the round arbiter closed"), "{said}");
+}
+
+#[test]
+fn a_review_needs_a_green_gate_unless_pair_ok() {
+    let f = Fixture::new("green", "Agent", &review("m1"));
+    f.set("named", "m1\n").set("owed", "m1\n");
+    let why = refusal(&f.judge());
+    assert!(why.contains("a settlement-review with no green gate") && !why.contains("NOTE:"));
+    assert!(refusal(&f.judge_as("PreToolUse", true))
+        .contains("NOTE: this session's clone could not be resolved"));
+    f.set("green", "");
+    assert!(f.judge().is_empty());
+    let state: Value = serde_json::from_str(
+        &std::fs::read_to_string(f.clone.join(".git/pairing-state.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            state["review_dispatch_key"].as_str(),
+            state["dispatched"]["m1"]["key"].as_str()
+        ),
+        (Some("KEY"), Some("KEY"))
+    );
+}
+
+// The escape and a gate with no key, split from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under FR-008's tenth of a
+// second, each judgment starting the fake tools (feature 449 T167).
+#[test]
+fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
+    let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
+    ok.set("named", "m1\n");
+    assert!(ok.judge().is_empty());
+    let unkeyed = Fixture::new("unkeyed", "Agent", &review("m1"));
+    unkeyed.set("named", "m1\n").set("green", "");
+    std::fs::write(unkeyed.clone.join("Makefile"), "engine-key:\n\t@true\n").unwrap();
+    assert!(
+        refusal(&unkeyed.judge()).contains("no green gate") && !unkeyed.has("pairing-state.json")
+    );
+}
+
+// The 449 arbiter fix (round:building-review|building-review--county-magistracy-example@3): `PAIR_OK` and `REVIEW_PREREQ_OK` let two
+// building-reviews run on a RED paired gate on 2026-11-22, and the verdict tool recorded each NOT-REVIEWABLE (687 s and 558 s thrown
+// away); a red gate refuses the dispatch whatever those say, a running one does not, and only `GATE_RED_OK="<why>"` escapes it.
+// RED FIRST (451 T164): a unit the review tree snapshotted is keyed and gated by its snapshot - with the clone's stamp red (another
+// builder's edit) it was refused "no green gate" and its rounds keyed to the clone's tree; now its snapshot's green gate lets it go at
+// the snapshot's key, and its snapshot's red refuses it whatever the clone reads.
+#[test]
+fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
+    let f = Fixture::new("snap", "Agent", &review("m1"));
+    f.set("named", "m1\n").set("gate-state-m1", "green\n");
+    std::fs::create_dir_all(f.clone.join(".git/review-snapshot/m1")).unwrap();
+    f.set(
+        "review-snapshot/m1/tree.json",
+        r#"{"commit": "c1", "key": "SNAPKEY"}"#,
+    );
+    // no .git/green: the clone's stamp is red
+    assert!(f.judge().is_empty(), "{:?}", f.judge());
+    let state: Value = serde_json::from_str(
+        &std::fs::read_to_string(f.clone.join(".git/pairing-state.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(state["dispatched"]["m1"]["key"].as_str(), Some("SNAPKEY"));
+    f.set("gate-state-m1", "red\n").set("green", "");
+    assert!(refusal(&f.judge()).contains("no green gate"));
+    // a record with no commit, or an empty unit, is no snapshot
+    f.set("review-snapshot/m1/tree.json", r#"{"key": "SNAPKEY"}"#);
+    assert_eq!(super::state::snapshot_key(&f.clone, "m1"), None);
+    assert_eq!(super::state::snapshot_key(&f.clone, ""), None);
+}
+
+#[test]
+fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
+    let both = r#"m1 PAIR_OK REVIEW_PREREQ_OK="the earlier rounds were not reviewable""#;
+    let red = Fixture::new("gate-red", "Agent", &review(both));
+    red.set("named", "m1\n").set("gate-state", "red\n");
+    let why = refusal(&red.judge());
+    let says = [
+        "paired gate reads RED",
+        "NOT-REVIEWABLE",
+        "make review-paired-gate",
+        "make verify",
+        "GATE_RED_OK",
+    ];
+    let missing: Vec<&str> = says.into_iter().filter(|s| !why.contains(s)).collect();
+    assert_eq!(missing, Vec::<&str>::new());
+    let running = Fixture::new("gate-running", "Agent", &review(both));
+    running.set("named", "m1\n").set("gate-state", "running\n");
+    assert!(running.judge().is_empty());
+    let ok = Fixture::new(
+        "gate-red-ok",
+        "Agent",
+        &review(&format!(
+            r#"{both} GATE_RED_OK="the verdict is not wanted, only the read""#
+        )),
+    );
+    ok.set("named", "m1\n").set("gate-state", "red\n");
+    assert!(ok.judge().is_empty());
+    let bare = Fixture::new(
+        "gate-red-bare",
+        "Agent",
+        &review(&format!(r#"{both} GATE_RED_OK="no""#)),
+    );
+    bare.set("named", "m1\n").set("gate-state", "red\n");
+    assert!(refusal(&bare.judge()).contains("GATE_RED_OK needs a REASON"));
+}
+
+#[test]
+fn owed_units_sent_together_are_logged_parallel_and_apart_serialized() {
+    for (tag, gap, rule) in [("par", 5, "parallel"), ("ser", 500, "serialized")] {
+        let f = Fixture::new(tag, "Agent", &review("m"));
+        f.set("owed", "m1\nm2\n").set("green", "");
+        std::fs::write(
+            f.clone.join(".git/pairing-state.json"),
+            format!(
+                r#"{{"dispatched": {{"m1": {{"key": "KEY", "at": {}}}}}}}"#,
+                super::state::wall() - gap
+            ),
+        )
+        .unwrap();
+        f.set("named", "m2\n");
+        assert!(f.judge().is_empty(), "{rule}");
+    }
+}
+
+// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+#[test]
+fn a_turn_may_not_end_with_a_dropped_dispatch() {
+    let mut f = Fixture::new("stop", "", &json!({}));
+    assert!(f.judge_as("Stop", false).is_empty());
+    let transcript = f.clone.join("t.jsonl");
+    let rows = [
+        json!({"timestamp": "1", "message": {"content": [{"type": "tool_use", "name": "Agent", "id": "a", "input": {"subagent_type": "x", "description": "d"}}]}}),
+        json!({"message": {"content": [{"type": "tool_result", "tool_use_id": "a", "is_error": true, "content": "PreToolUse:Agent hook error"}]}}),
+    ];
+    std::fs::write(
+        &transcript,
+        rows.iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n"),
+    )
+    .unwrap();
+    f.input["transcript_path"] = json!(transcript);
+    assert!(refusal(&f.judge_as("Stop", false)).contains("neither sent again nor recorded dropped"));
+    assert!(!f.has("owed-asked"));
+}
+
+#[test]
+fn the_clone_is_the_sessions_else_the_cwds_tree() {
+    let d = l7r_base::tempdir::TempDir::new("guard-pair-root");
+    std::fs::create_dir_all(d.join(".clones/.session-clones")).unwrap();
+    std::fs::create_dir_all(d.join(".clones/mine/.git")).unwrap();
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    std::fs::write(
+        d.join(".clones/.session-clones/sid"),
+        d.join(".clones/mine").to_string_lossy().as_bytes(),
+    )
+    .unwrap();
+    let mut s = Session::from_input(&json!({"session_id": "sid"}));
+    s.main_seam = Some(d.to_string_lossy().into_owned());
+    assert_eq!(
+        find_root(&s, Path::new("/")),
+        Some((d.join(".clones/mine"), false))
+    );
+    let mut none = Session::from_input(&json!({}));
+    none.main_seam = Some(d.to_string_lossy().into_owned());
+    assert_eq!(find_root(&none, &d), Some((d.to_path_buf(), true)));
+    assert_eq!(
+        find_root(&none, &d.join(".clones/mine")),
+        Some((d.join(".clones/mine"), false))
+    );
+    assert_eq!(find_root(&none, Path::new("/")), None);
+    let ls = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
+    };
+    assert!(resolved(&ls, &none, &d, None).is_empty());
+    assert!(decide(&ls, &none).is_empty());
+    assert!(refusal(&[]).starts_with("not one refusal"));
+    assert!(resolved(&ls, &none, Path::new("/"), Some("/t".to_owned())).is_empty());
+    assert_eq!(
+        super::tree(Some("/t".to_owned()), Path::new("/c")),
+        PathBuf::from("/t")
+    );
+    assert_eq!(super::tree(None, Path::new("/c")), PathBuf::from("/c"));
+}
+
+// 463 T020 (FR-008): in the develop branch layout - the registry names the coordinator's tree under `/diagram/.worktrees/` - the
+// main checkout is main's tree whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
+#[test]
+fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
+    let d = l7r_base::tempdir::TempDir::new("guard-pair-layout");
+    let root = std::fs::canonicalize(d.path()).unwrap();
+    let main = root.join("diagram");
+    let common = main.join(".git");
+    let tree = main.join(".worktrees/coordinator");
+    let private = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&private).unwrap();
+    std::fs::create_dir_all(tree.join("rust")).unwrap();
+    std::fs::write(private.join("commondir"), "../..\n").unwrap();
+    std::fs::write(
+        tree.join(".git"),
+        format!("gitdir: {}\n", private.display()),
+    )
+    .unwrap();
+    let mut none = Session::from_input(&json!({}));
+    none.main_seam = Some(main.to_string_lossy().into_owned());
+    // before step 8 writes the coordinator's entry, today's rule: no `.clones/`, not main's tree
+    assert_eq!(find_root(&none, &main), Some((main.clone(), false)));
+    let entry = l7r_base::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
+    assert_eq!(
+        find_root(&none, &tree.join("rust")),
+        Some((tree.clone(), false))
+    );
+    std::fs::create_dir_all(main.join(".clones")).unwrap();
+    assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
+    assert_eq!(find_root(&none, &tree), Some((tree, false)));
+}
+
+// 451 T170: a prerequisite refusal's items reached a session at 1,870 characters; past the first few it names the file holding them all.
+#[test]
+fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
+    let f = Fixture::new("prereq-many", "Agent", &review("m1"));
+    let problems: Vec<String> = (1..=12).map(|i| format!("map m{i} is stale")).collect();
+    f.set("named", "m1\n").set("problems", &problems.join("\n"));
+    let why = refusal(&f.judge());
+    assert!(why.contains("  - map m2 is stale\n  and 11 more: `cat ") && !why.contains("m3 is"));
+    let kept = why
+        .split("more: `cat ")
+        .nth(1)
+        .unwrap()
+        .split('`')
+        .next()
+        .unwrap();
+    assert!(std::fs::read_to_string(kept)
+        .unwrap()
+        .contains("  - map m12 is stale\n  - on stderr\n"));
+    assert!(why.contains("REVIEW_PREREQ_OK"));
+}
+
+// RED FIRST (489 T01): a gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review
+// checks - the glyph hour, the prerequisites, the clone's green stamp, a snapshot's gate - each of which refused before. The units
+// named still come from the lookup, so each check is reached.
+#[test]
+fn a_gate_not_built_skips_the_review_checks() {
+    let unbuilt = |f: &Fixture| {
+        let named = "[ \"$1 $2 $3\" = 'reviews prereq named' ] && { cat \"$5/.git/named\"; exit 0; }\nexit 75\n";
+        std::fs::write(f.clone.join("scripts/gates/l7r-gate.sh"), named).unwrap();
+    };
+    let early = glyph("unbuilt-glyph", "check g1");
+    early.set("early", "").set("problems", "stale");
+    unbuilt(&early);
+    assert!(early.judge().is_empty(), "{:?}", early.judge());
+    let plain = Fixture::new("unbuilt-review", "Agent", &review("m1"));
+    plain.set("named", "m1\n").set("problems", "stale");
+    unbuilt(&plain);
+    assert!(plain.judge().is_empty(), "{:?}", plain.judge());
+    let snapped = Fixture::new("unbuilt-snap", "Agent", &review("m1"));
+    snapped.set("named", "m1\n");
+    std::fs::create_dir_all(snapped.clone.join(".git/review-snapshot/m1")).unwrap();
+    snapped.set(
+        "review-snapshot/m1/tree.json",
+        r#"{"commit": "c1", "key": "SNAPKEY"}"#,
+    );
+    unbuilt(&snapped);
+    assert!(snapped.judge().is_empty(), "{:?}", snapped.judge());
+}

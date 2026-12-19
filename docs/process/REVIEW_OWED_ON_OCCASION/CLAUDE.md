@@ -23,7 +23,7 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 - `escape_skips_refusal`: `REVIEW_GATE_OK="<reason>"`, two words and eight characters or more, logged, passes each refusal above;
   what the gate records is still recorded.
 
-**Refused at a turn's end** by `rust/guard/src/guards/pair_hooks/dropped.rs`:
+**Refused at a turn's end** by `rust/guard/run_state/src/guards/pair_hooks/dropped.rs`:
 
 - `dispatch_answered`: an agent dispatch a guard refused, neither sent again nor dropped. Instead: send it, or `make
   dispatch-dropped TYPE=<agent type> BUNDLE=<path> WHY="<reason>"`. No escape.

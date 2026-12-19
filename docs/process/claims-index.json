@@ -653,12 +653,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -866,12 +866,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -1105,11 +1105,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1169,11 +1169,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1233,11 +1233,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1297,11 +1297,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1361,11 +1361,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1425,11 +1425,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1489,11 +1489,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -1553,11 +1553,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -4726,11 +4726,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -11443,11 +11443,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -11507,11 +11507,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -12375,9 +12375,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -12416,9 +12416,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -12457,9 +12457,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -12498,9 +12498,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -12975,11 +12975,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -13247,12 +13247,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -13501,11 +13501,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -13565,11 +13565,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -13697,11 +13697,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -13761,11 +13761,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -13963,11 +13963,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -14027,11 +14027,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -14460,11 +14460,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -15874,7 +15874,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/blocked_fetch_hooks.rs::attempts_said#GUARD_MESSAGE_TERSE": {
+ "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::attempts_said#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "45e42bc9c344e5c0",
@@ -15899,7 +15899,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/blocked_fetch_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
+ "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "3e47feb153cfc9c1",
@@ -15924,7 +15924,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/session/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
   "code": "d0bb78c325e301b4",
@@ -15956,7 +15956,7 @@
   "research": "7d0b2fa8889a2a3e",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/session/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
   "code": "33c0615ff55be502",
@@ -15988,7 +15988,7 @@
   "research": "7d0b2fa8889a2a3e",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL": {
+ "rust/guard/run_state/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
   "code": "8953666f4bb8ce20",
@@ -16017,7 +16017,7 @@
   "research": "12a2d3628ef4b5b9",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL@2": {
+ "rust/guard/run_state/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL@2": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
   "code": "8953666f4bb8ce20",
@@ -16046,7 +16046,7 @@
   "research": "12a2d3628ef4b5b9",
   "verdict": "CANNOT-TELL"
  },
- "rust/guard/src/guards/builder_pool_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/run_state/src/guards/builder_pool_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees",
   "code": "29084165528d4b38",
@@ -16079,7 +16079,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+ "rust/guard/session/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
   "code": "c4e0fa2d9b468786",
@@ -16121,7 +16121,7 @@
   "triaged": "2026-12-16",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "326969cba4da3337",
@@ -16176,7 +16176,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator",
   "code": "d6f8273d38112010",
@@ -16209,7 +16209,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::PERMIT_SECONDS#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::PERMIT_SECONDS#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -16218,12 +16218,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -16281,7 +16281,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::carries_here#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::carries_here#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "dc95a7d19450e458",
@@ -16336,7 +16336,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::carry_of#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::carry_of#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "46cc509a2a46cd2a",
@@ -16391,7 +16391,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::escape#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::escape#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "386b4f8927b60638",
@@ -16446,7 +16446,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::escape#COORDINATOR_ONLY_ORCHESTRATES@2": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::escape#COORDINATOR_ONLY_ORCHESTRATES@2": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -16455,12 +16455,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -16518,7 +16518,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::grant#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::grant#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "eb9d9e55f2a84bc8",
@@ -16573,7 +16573,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -16582,12 +16582,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -16645,7 +16645,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held#COORDINATOR_ONLY_ORCHESTRATES@2": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held#COORDINATOR_ONLY_ORCHESTRATES@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "0878c1f7ba86c351",
@@ -16700,7 +16700,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held_edit#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held_edit#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "9816af5c6eeee016",
@@ -16755,7 +16755,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held_shell#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held_shell#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "00de689088585725",
@@ -16810,7 +16810,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held_shell#COORDINATOR_ONLY_ORCHESTRATES@2": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held_shell#COORDINATOR_ONLY_ORCHESTRATES@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "00de689088585725",
@@ -16865,7 +16865,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held_shell#COORDINATOR_ONLY_ORCHESTRATES@3": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held_shell#COORDINATOR_ONLY_ORCHESTRATES@3": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "00de689088585725",
@@ -16920,7 +16920,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::held_under#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::held_under#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -16929,12 +16929,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -16992,7 +16992,7 @@
   "triaged": "2026-12-15",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17001,12 +17001,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17064,7 +17064,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@10": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@10": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "42b465b6ad27f15d",
@@ -17119,7 +17119,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@11": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@11": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "42b465b6ad27f15d",
@@ -17174,7 +17174,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@12": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@12": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "42b465b6ad27f15d",
@@ -17229,7 +17229,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@13": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@13": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17238,12 +17238,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17301,7 +17301,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@2": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@2": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17310,12 +17310,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17373,7 +17373,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@3": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@3": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17382,12 +17382,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17445,7 +17445,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@4": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@4": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17454,12 +17454,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17517,7 +17517,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@5": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@5": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "42b465b6ad27f15d",
@@ -17572,7 +17572,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@6": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@6": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17581,12 +17581,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17644,7 +17644,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@7": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@7": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "42b465b6ad27f15d",
@@ -17699,7 +17699,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@8": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@8": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "42b465b6ad27f15d",
@@ -17754,7 +17754,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@9": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::judge#COORDINATOR_ONLY_ORCHESTRATES@9": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17763,12 +17763,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -17826,7 +17826,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::kept#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "de941ebff4fc3046",
@@ -17881,7 +17881,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::permit#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::permit#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "19bedb091edf0417",
@@ -17936,7 +17936,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -17945,12 +17945,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18008,7 +18008,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES@2": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES@2": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18017,12 +18017,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18080,7 +18080,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES@3": {
+ "rust/guard/session/src/guards/coordinator_hooks.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES@3": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "cf3bbd0848107c5c",
@@ -18135,7 +18135,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/archive_merge.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "72b9253e0a5ac6b3",
@@ -18190,7 +18190,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/coordinator_hooks/archive_merge.rs::held#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs::held#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "431e5870b3e580ed",
@@ -18245,7 +18245,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/archive_merge.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs::refusal#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "de9e0a4be8878a81",
@@ -18300,7 +18300,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "fd43ccdd73558aff",
@@ -18355,7 +18355,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES@2": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES@2": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "fd43ccdd73558aff",
@@ -18410,7 +18410,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::HEAD_LINES#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::HEAD_LINES#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "701d3ab7860c2a36",
@@ -18465,7 +18465,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::SMALL_BYTES#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::SMALL_BYTES#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18474,12 +18474,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18537,7 +18537,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::SMALL_LINES#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::SMALL_LINES#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18546,12 +18546,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18609,7 +18609,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::judge#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::judge#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "e793748b4e9a7ad5",
@@ -18664,7 +18664,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/doc.rs::shell#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/doc.rs::shell#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18673,12 +18673,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18736,7 +18736,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/logs.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/logs.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "ac8d902e88e80733",
@@ -18791,7 +18791,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/logs.rs::ONE_LINE_COMMANDS#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/logs.rs::ONE_LINE_COMMANDS#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18800,12 +18800,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18863,7 +18863,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/logs.rs::script#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/logs.rs::script#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "897f3dbf8051a8a2",
@@ -18918,7 +18918,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/scratch.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/scratch.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18927,12 +18927,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -18990,7 +18990,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/scratch.rs::escape#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/scratch.rs::escape#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -18999,12 +18999,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -19062,7 +19062,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/scratch.rs::read#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/scratch.rs::read#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -19071,12 +19071,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -19134,7 +19134,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/unbriefed.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs::(file)#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
    "dirty": {
@@ -19143,12 +19143,12 @@
     "rust/guard/shared/lane/src/coordinator.rs": "26e97524f97f4f293565b49fc8121ea76d4955a6",
     "rust/guard/shared/lane/src/lane_wake/agent.rs": "8ed2fbaedc055a3bbc59cf6541775c3c7c281b9c",
     "rust/guard/shared/records/src/tree/written.rs": "ab656d63a729c8f5d498c820e475657956068306",
-    "rust/guard/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
-    "rust/guard/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
-    "rust/guard/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
-    "rust/guard/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
-    "rust/guard/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
-    "rust/guard/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
+    "rust/guard/session/src/guards/coordinator_hooks.rs": "3464f952c8ed100b6499e8bfce748b5ff528d2d3",
+    "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs": "ad8d63a32acc013bbdf306d1177d7b1f3d371b85",
+    "rust/guard/session/src/guards/coordinator_hooks/doc.rs": "3f7904725ecb80b9b9f97d5be102ffdde23040f4",
+    "rust/guard/session/src/guards/coordinator_hooks/logs.rs": "ef93569352e06afcfce9a4cfc70a4cd6e1187295",
+    "rust/guard/session/src/guards/coordinator_hooks/scratch.rs": "96bf4b01aa03f32c612926d92f8845b454a252c9",
+    "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs": "6260a6ea2812f6fd6e6a7d22fb6c8dcf4fb83191"
    }
   },
   "checked": "2026-12-15",
@@ -19206,7 +19206,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/coordinator_hooks/unbriefed.rs::judge#COORDINATOR_ONLY_ORCHESTRATES": {
+ "rust/guard/session/src/guards/coordinator_hooks/unbriefed.rs::judge#COORDINATOR_ONLY_ORCHESTRATES": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` - The coordinating session talks to the GM and orchestrates; agents and builders do the work",
   "code": "810586e1c39b7dc8",
@@ -19261,7 +19261,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "6ab9daf76fe1e2fc",
@@ -19286,7 +19286,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/discard_hooks.rs::tree_refusal#GUARD_MESSAGE_TERSE": {
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "06e192b1ad514b2a",
@@ -19311,7 +19311,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "bedf1018bbdd5fcd",
@@ -19346,7 +19346,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "e965d9b797c7056c",
@@ -19381,7 +19381,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::Ctx.stale#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::Ctx.stale#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
   "code": "e4a713455d9ec9a8",
@@ -19409,7 +19409,7 @@
   "research": "48045f4f63601c9a",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::hold#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::hold#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`",
   "code": "0563d9369b25ddaa",
@@ -19448,7 +19448,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::hold#LIVE_RUN_NOT_ABANDONED@2": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::hold#LIVE_RUN_NOT_ABANDONED@2": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`",
   "code": "0563d9369b25ddaa",
@@ -19487,7 +19487,7 @@
   "triaged": "2026-12-19",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::hold#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::hold#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -19495,9 +19495,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -19528,7 +19528,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::judge#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::judge#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`",
   "code": "631b6fc3f63c2361",
@@ -19567,7 +19567,7 @@
   "triaged": "2026-12-19",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#GUARD_MESSAGE_TERSE": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::refusal_of#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "25dd86c9282021a1",
@@ -19592,7 +19592,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::refusal_of#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`",
   "code": "fd135748fe360640",
@@ -19631,7 +19631,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#LIVE_RUN_NOT_ABANDONED@2": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::refusal_of#LIVE_RUN_NOT_ABANDONED@2": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`",
   "code": "fd135748fe360640",
@@ -19670,7 +19670,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::run_said#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::run_said#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`",
   "code": "ec9160a83f2e4622",
@@ -19709,7 +19709,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::starter#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::starter#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
   "code": "b942e518ec3c79ae",
@@ -19748,7 +19748,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks.rs::woken#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks.rs::woken#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`",
   "code": "b1f52db55ea3d1ff",
@@ -19787,7 +19787,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.belongs#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.belongs#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
   "code": "0097f5db5d0354b9",
@@ -19826,7 +19826,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.gone#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.gone#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
   "code": "0dcec292bbc3500a",
@@ -19865,7 +19865,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.harness#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.harness#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`",
   "code": "b4ba39167e5edb5f",
@@ -19904,7 +19904,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.judge_runs_by#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.judge_runs_by#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`",
   "code": "0d3b9bb1b4e026ed",
@@ -19943,7 +19943,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.live_runs#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.live_runs#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
   "code": "29fdf13dcecf4d41",
@@ -19982,7 +19982,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.loops#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.loops#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`",
   "code": "7f604e1ff7189465",
@@ -20020,7 +20020,7 @@
   "research": "a047a6b0a01df569",
   "verdict": "CANNOT-TELL"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.runner_of#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.runner_of#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20028,9 +20028,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20061,7 +20061,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.runners#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.runners#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`",
   "code": "6a489850201c827b",
@@ -20100,7 +20100,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.stale_waiters#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.stale_waiters#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
   "code": "71af36931f95bf1e",
@@ -20128,7 +20128,7 @@
   "research": "48045f4f63601c9a",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`",
   "code": "a56263f00a371907",
@@ -20167,7 +20167,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED@2": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED@2": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
   "code": "a56263f00a371907",
@@ -20206,7 +20206,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED@3": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED@3": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`",
   "code": "a56263f00a371907",
@@ -20245,7 +20245,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::files_named#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::files_named#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`",
   "code": "0f272c975bb25538",
@@ -20284,7 +20284,7 @@
   "triaged": "2026-12-19",
   "verdict": "DRIFTED"
  },
- "rust/guard/src/guards/finished_run_hooks/runs.rs::owner#LIVE_RUN_NOT_ABANDONED": {
+ "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs::owner#LIVE_RUN_NOT_ABANDONED": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
   "code": "83f57016c4ceb859",
@@ -20323,7 +20323,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/ledger_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
+ "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "afee7e84b9bb238a",
@@ -20348,7 +20348,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/run_state/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only",
   "code": "d1d920e73ea928d0",
@@ -20381,7 +20381,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20389,9 +20389,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20422,7 +20422,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@2": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20430,9 +20430,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20463,7 +20463,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@3": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER@3": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20471,9 +20471,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20504,7 +20504,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20512,9 +20512,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20545,7 +20545,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER@2": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::bracket_self_match#WAIT_BOUNDED_BY_PRODUCER@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20553,9 +20553,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20586,7 +20586,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20594,9 +20594,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20627,7 +20627,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@2": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@2": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20635,9 +20635,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20668,7 +20668,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@3": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::file_wait#WAIT_BOUNDED_BY_PRODUCER@3": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20676,9 +20676,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20709,7 +20709,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::judge#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::judge#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20717,15 +20717,15 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`",
   "code": "80330b173d83d20c",
-  "note": "the POLL_OK path adds the ceiling, but `waiter::backgrounded` (line 199) can return before any ceiling or proof is added; I would need rust/guard/src/guards/no_poll_hooks/waiter.rs to see whether the wait it lets through gets one",
+  "note": "the POLL_OK path adds the ceiling, but `waiter::backgrounded` (line 199) can return before any ceiling or proof is added; I would need rust/guard/run_state/src/guards/no_poll_hooks/waiter.rs to see whether the wait it lets through gets one",
   "pages": {
    "WAIT_BOUNDED_BY_PRODUCER": {
     "blocks": [
@@ -20750,7 +20750,7 @@
   "triaged": "2026-12-15",
   "verdict": "CANNOT-TELL"
  },
- "rust/guard/src/guards/no_poll_hooks.rs::refuse_self_match#WAIT_BOUNDED_BY_PRODUCER": {
+ "rust/guard/run_state/src/guards/no_poll_hooks.rs::refuse_self_match#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -20758,9 +20758,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",
@@ -20791,7 +20791,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pair_hooks.rs::stop#REVIEW_OWED_ON_OCCASION": {
+ "rust/guard/run_state/src/guards/pair_hooks.rs::stop#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered",
   "code": "abecbb4dab527409",
@@ -20848,7 +20848,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pair_hooks/dropped.rs::drop_one#REVIEW_OWED_ON_OCCASION": {
+ "rust/guard/run_state/src/guards/pair_hooks/dropped.rs::drop_one#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered",
   "code": "640ce1b8b8242a3e",
@@ -20905,7 +20905,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pair_hooks/dropped.rs::refusal#GUARD_MESSAGE_TERSE": {
+ "rust/guard/run_state/src/guards/pair_hooks/dropped.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "dd972f69203aaac0",
@@ -20930,7 +20930,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pair_hooks/dropped.rs::refusal_for#REVIEW_OWED_ON_OCCASION": {
+ "rust/guard/run_state/src/guards/pair_hooks/dropped.rs::refusal_for#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered",
   "code": "30e76987ea5433fe",
@@ -20987,7 +20987,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pair_hooks/review.rs::arbiter_verdict#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/run_state/src/guards/pair_hooks/review.rs::arbiter_verdict#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "f64d8abc2b8c7752",
@@ -21024,7 +21024,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pair_hooks/review.rs::prereq_refusal#GUARD_MESSAGE_TERSE": {
+ "rust/guard/run_state/src/guards/pair_hooks/review.rs::prereq_refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "a02f65230b33a025",
@@ -21049,7 +21049,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "31b80268ee56e793",
@@ -21084,7 +21084,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -21119,7 +21119,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -21154,7 +21154,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -21189,7 +21189,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -21224,7 +21224,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -21240,11 +21240,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -21288,7 +21288,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "7e83f5183f7ed62a",
@@ -21323,7 +21323,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "0c5bfbe523142916",
@@ -21358,7 +21358,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/session/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "0c5bfbe523142916",
@@ -21393,7 +21393,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a1c68da28d9b6ba9",
@@ -21428,7 +21428,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "613dc5719e8cc82a",
@@ -21463,7 +21463,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "613dc5719e8cc82a",
@@ -21498,7 +21498,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a96ff327a8df65f0",
@@ -21533,7 +21533,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a96ff327a8df65f0",
@@ -21568,7 +21568,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a96ff327a8df65f0",
@@ -21603,7 +21603,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "4060959e70525f4f",
@@ -21638,7 +21638,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "4060959e70525f4f",
@@ -21673,7 +21673,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "4060959e70525f4f",
@@ -21708,7 +21708,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "42a0aa9ed76be962",
@@ -21743,7 +21743,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "42a0aa9ed76be962",
@@ -21778,7 +21778,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "e65178a1972cf57a",
@@ -21813,7 +21813,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/session/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "15c09caf538726f6",
@@ -21848,7 +21848,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/session/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
@@ -21864,11 +21864,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -21912,7 +21912,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/review_round_hooks.rs::PLAN_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/session/src/guards/review_round_hooks.rs::PLAN_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "5e9d3c0c2f769146",
@@ -21949,7 +21949,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/review_round_hooks.rs::SPEC_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/session/src/guards/review_round_hooks.rs::SPEC_ROUND_CAP#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "04f052d29e5a5a63",
@@ -21986,7 +21986,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/review_round_hooks.rs::arbiter_trip#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
+ "rust/guard/session/src/guards/review_round_hooks.rs::arbiter_trip#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped",
   "code": "a47a7927d762d228",
@@ -22023,7 +22023,7 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/review_round_hooks.rs::stale_check#GUARD_MESSAGE_TERSE": {
+ "rust/guard/session/src/guards/review_round_hooks.rs::stale_check#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "f420aeff82c38142",
@@ -22048,7 +22048,7 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature",
   "code": "3d66030a62db31f8",
@@ -22081,7 +22081,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE@2": {
+ "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs::(file)#WHO_MAY_WRITE_WHERE@2": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool",
   "code": "3d66030a62db31f8",
@@ -22114,7 +22114,7 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
- "rust/guard/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
+ "rust/guard/run_state/src/guards/static_runs_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "7d3adf7398261a81",
@@ -22452,11 +22452,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -22516,11 +22516,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -22580,11 +22580,11 @@
     "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
     "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
     "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
+    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
    }
   },
   "checked": "2026-12-15",
@@ -23759,9 +23759,9 @@
     "rust/guard/shared/base/src/wait.rs": "1fa3fc12243c3861424e9ce1b99ce98363871fd5",
     "rust/guard/shared/lane/src/wait_for.rs": "cdd64520472479176359598ac411a6df2b4a4477",
     "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs": "c54a7773f243b47548f5d5b26c1c279b2afcf9ef",
-    "rust/guard/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
-    "rust/guard/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
-    "rust/guard/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
+    "rust/guard/run_state/src/guards/finished_run_hooks.rs": "6ea7b81f0d9a9c2346544a033bae962e0339cab3",
+    "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs": "8b23dbb1624d6c4f5fd76c6d74134872a929a08e",
+    "rust/guard/run_state/src/guards/no_poll_hooks.rs": "2a76a1c0dd7ff0bae613769f66dbcdf248e2dcdb"
    }
   },
   "checked": "2026-12-15",

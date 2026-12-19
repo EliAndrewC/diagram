@@ -24,7 +24,7 @@ configuration in `pyproject.toml`, its plugins in `requirements-dev.txt` (both f
     make hooks-test                                    # the guard suites
     make done                                          # the real gate: the static checks, the crates, the guard suites
 
-A bare `cargo` is refused and named its make target (`rust/guard/src/guards/make_only_hooks.rs`).
+A bare `cargo` is refused and named its make target (`rust/guard/run_state/src/guards/make_only_hooks.rs`).
 
 ## `tests/` is invisible to the generation cache, on purpose
 

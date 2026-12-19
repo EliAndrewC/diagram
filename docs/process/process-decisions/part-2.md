@@ -187,9 +187,9 @@ feature's first plan review is taken to behave alike, and the falsifier is what 
 
 **What followed.** The root `CLAUDE.md`'s "Development workflow" line and its full text in `docs/process/feature-work.md` now say
 a spec is reviewed before implementation, the plan review gates ticks and landings, and that once the spec is FAITHFUL a feature's first task may be BUILT while its plan review runs, the
-builder adjusting to the verdict. No guard refused building before the review, so none changed: `scripts/gates/review-gate.sh`
-refuses the PUSH, `make tick` and `scripts/gates/plan-gate.sh` the TICK, decide-first (`rust/guard/src/guards/pair_hooks/review.rs`)
-holds a task's CHECKS, not its code; the plan hold (`rust/guard/shared/records/src/checks/planhold.rs`) holds the plan block under
+builder adjusting to the verdict. No guard refused building before the review; none changed: `scripts/gates/review-gate.sh`
+refuses the PUSH, `make tick` and `scripts/gates/plan-gate.sh` the TICK, decide-first (`rust/guard/run_state/src/guards/pair_hooks/review.rs`)
+holds a task's CHECKS, not code; the plan hold (`rust/guard/shared/records/src/checks/planhold.rs`) holds the plan block under
 review and not the code. Open question for the GM: extending the early build to the SPEC review would change `feature-work/part-1.md`'s rule ("reviewed against the GM's own words before
 implementation begins") and needs his explicit word and a measurement of first spec reviews (ruled by spec-fidelity 2026-11-25). The audit entry is `docs/process/audits/building-before-review-clears.md`. **Falsifier:** on a later sample, the share
 of BLOCKED rounds that reverse built work passing about one in five - then the wait is cheaper than the rework and the old

@@ -19,7 +19,7 @@ covers: SNAPSHOT_DAYS
 covers: EVERY
 ---
 
-451 T245 (`rust/guard/src/guards/scratch_sweep_hooks/`: `disk/audit.rs`, `disk/low.rs`, `sweep/evict.rs`) and T246 (the per-clone
+451 T245 (`rust/guard/run_state/src/guards/scratch_sweep_hooks/`: `disk/audit.rs`, `disk/low.rs`, `sweep/evict.rs`) and T246 (the per-clone
 leftovers: task scratch, handoff scratch, review snapshots, the gencache, finished sessions' task outputs). The GM, 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: what this container leaves on disk (451 T245)".
 
 Every budget and the 20% trigger (`L7R_DISK_FREE_PCT`) are GUESS knobs, set from the 2026-11-25 measurement. The price, recorded by

@@ -27,7 +27,7 @@
 # The commands also carried the guard-file guard's escape marker and its reason: the marker is that guard's escape for an edit of the
 # settings, so it rode in the edited text. Its supported form is `make guard-edit FILE=.claude/settings.json WHY="<reason>"` (the
 # reason in the guard log and the commit message), never a command every hook message repeats. This file is a guard file too, on
-# both routes (rust/guard/src/guards/guard_file_hooks.rs, make_only_hooks.rs), its name distinct enough for make-only's name screen.
+# both routes (rust/guard/run_state/src/guards/guard_file_hooks.rs, make_only_hooks.rs), its name distinct enough for make-only's name screen.
 #
 # POSIX sh, not bash: it runs before every guard call, and as dash it adds about 0.4 ms a call where bash added about 3 ms (100 calls
 # into a stub, best of 3, 2026-11-23).

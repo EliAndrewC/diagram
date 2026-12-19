@@ -6,7 +6,7 @@ use std::path::Path;
 use super::store;
 use l7r_base::tempdir::TempDir;
 
-fn run(args: &[&str]) -> crate::protocol::Reply {
+fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
     super::super::cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 

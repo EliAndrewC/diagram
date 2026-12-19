@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/make_only_hooks.rs rewrites a wrapped entry point to its make target and refuses the rest"
+      "what": "rust/guard/run_state/src/guards/make_only_hooks.rs rewrites a wrapped entry point to its make target and refuses the rest"
     }
   ],
   "self_assessment": {

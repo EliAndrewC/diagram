@@ -14,14 +14,14 @@
       "value": 2,
       "date": "2026-10-10",
       "measurement": null,
-      "at": "rust/guard/src/guards/review_round_hooks.rs:PLAN_ROUND_CAP"
+      "at": "rust/guard/session/src/guards/review_round_hooks.rs:PLAN_ROUND_CAP"
     },
     {
       "name": "SPEC_ROUND_CAP",
       "value": 5,
       "date": "2026-10-10",
       "measurement": null,
-      "at": "rust/guard/src/guards/review_round_hooks.rs:SPEC_ROUND_CAP"
+      "at": "rust/guard/session/src/guards/review_round_hooks.rs:SPEC_ROUND_CAP"
     },
     {
       "name": "ROUND_CAP",
@@ -103,7 +103,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/records/src/checks/rounds.rs, rounds/cap.rs, budget.rs, rust/guard/src/guards/pair_hooks/review.rs and review_round_hooks.rs cite it: the round caps"
+      "what": "rust/guard/shared/records/src/checks/rounds.rs, rounds/cap.rs, budget.rs, rust/guard/run_state/src/guards/pair_hooks/review.rs and review_round_hooks.rs cite it: the round caps"
     },
     {
       "kind": "tool",
@@ -306,7 +306,7 @@
       "why": "a call's writes named, HOOK_EVENTS_LOGGED's"
     },
     {
-      "tests": "rust/guard/src/guards/review_round_hooks/tests.rs",
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
       "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; past_the_spec_cap_the_arbiter_rules and the_third_plan_round_goes_to_the_arbiter assert round_capped - their rule comments wait on 485 T148"
     }
   ]

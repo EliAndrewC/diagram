@@ -7,7 +7,7 @@
 # of the gate's and the guard's builds. `mode_a` is the Mode A engine (feature 449 T168, the engine port's step 1), its own binary
 # `l7r-mode-a` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
 [workspace]
-members = ["phases", "guard", "guard/shared/*", "gate", "gate/crates/*", "browser", "embed", "mode_a"]
+members = ["phases", "guard", "guard/run_state", "guard/session", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "browser", "embed", "mode_a"]
 resolver = "2"
 
 # ONE FEATURE SET FOR EVERY OUTSIDE CRATE (feature 449 T92): a gate crate names an outside dependency only as `{ workspace = true }`, so
@@ -139,6 +139,16 @@ opt-level = 2
 # hook's one-second budget, a claim of the shipped `tool` build; at 0 they took 1.6-4.0 s (the correctness tier's check-2998, a
 # rerun 1.588 s), at 2 under the budget as before T691.
 [profile.dev.package.l7r_guard]
+opt-level = 2
+
+# its families (494 T41): the Stop's guards are their code
+[profile.dev.package.l7r_guard_run_state]
+opt-level = 2
+
+[profile.dev.package.l7r_guard_session]
+opt-level = 2
+
+[profile.dev.package.l7r_guard_tree_rules]
 opt-level = 2
 
 # THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `l7r-gate`, `l7r-rust`

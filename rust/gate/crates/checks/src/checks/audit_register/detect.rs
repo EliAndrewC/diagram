@@ -149,11 +149,7 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 // Is `path` a guard module, as the module doc says?
 pub(super) fn is_guard_module(path: &str) -> bool {
-    let dirs = [
-        "rust/guard/src/guards/",
-        "rust/guard/shared/hooks/src/guards/",
-        "rust/guard/shared/queue/src/guards/",
-    ];
+    let dirs = l7r_base::guard_files::MODULE_DIRS;
     let Some(file) = dirs.iter().find_map(|dir| path.strip_prefix(dir)) else {
         return false;
     };

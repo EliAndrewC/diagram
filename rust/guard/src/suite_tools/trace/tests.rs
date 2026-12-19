@@ -27,7 +27,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
 
 fn script(at: &Path, body: &str) -> String {
     // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160)
-    crate::guards::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
+    l7r_base::testkit::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
     at.to_string_lossy().into_owned()
 }
 

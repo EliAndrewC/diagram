@@ -108,7 +108,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   plan again, and `make plan-archive F=<n>` moves finished sections to `plan-done.md`, which no review reads. The tick
   also moves each ticked task, its lines with it, from `tasks.md` to `tasks-done.md` (feature 449 T142), so `tasks.md` holds the open
   tasks; every tool that counts ticked tasks reads both (`l7r_records::features::tasks`), and `make plan-archive` runs the same move by hand (`scripts/gates/l7r-gate.sh tick --archive <F>` the tasks' alone). A later
-  round is handed the previous verdict and the diff by `rust/guard/src/guards/review_round_hooks.rs`.
+  round is handed the previous verdict and the diff by `rust/guard/session/src/guards/review_round_hooks.rs`.
 - No known regressions ([part-2.md](part-2.md)). A regression is measured, never remembered: the baseline
   is taken in a detached worktree (`git worktree add --detach /tmp/base HEAD`, never a stash) and
   each failure is checked against your own tree, because a fresh worktree carries no gitignored artifacts.

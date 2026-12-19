@@ -10,9 +10,9 @@ use serde_json::{json, Value};
 use super::{
     answer, classify, classify_printed, cli, diff, guard_named, refresh, verdicts, window_commands,
 };
-use crate::protocol::{Answer, Event, Guard};
 use l7r_base::log::quiet;
 use l7r_base::session::Session;
+use l7r_hooks::protocol::{Answer, Event, Guard};
 
 fn center() -> String {
     ["cent", "re"].concat()
@@ -47,7 +47,7 @@ fn base(tag: &str) -> l7r_base::tempdir::TempDir {
 fn exe(path: &Path, body: &str) -> String {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // written by `install`, never this process: a fake it wrote itself can be "Text file busy" when run (451 T160)
-    crate::guards::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
+    l7r_base::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
     path.to_string_lossy().into_owned()
 }
 

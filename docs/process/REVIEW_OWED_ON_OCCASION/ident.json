@@ -19,7 +19,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/src/guards/pair_hooks/dropped.rs holds a turn's end while a refused dispatch is neither sent again nor dropped"
+      "what": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs holds a turn's end while a refused dispatch is neither sent again nor dropped"
     }
   ],
   "self_assessment": [
@@ -42,8 +42,8 @@
     },
     {"tests": "rust/gate/crates/reviews/src/reviews/owed/tests.rs", "why": "reading plumbing (the parser, the slugs, the pool's folders, the command line) that no card rule states"},
     {"tests": "rust/gate/crates/reviews/src/reviews/prereq/tests.rs", "why": "the prerequisites of a dispatch and the record a review writes, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH); ships_on_verdict is asserted by the two tests beside them that cite it"},
-    {"tests": "rust/guard/src/guards/pair_hooks/dropped/tests.rs", "why": "the transcript's reading and where the drops are kept: a file it cannot read, a directory that is no repository, the develop branch layout"},
-    {"tests": "rust/guard/src/guards/pair_hooks/tests.rs", "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs", "why": "the transcript's reading and where the drops are kept: a file it cannot read, a directory that is no repository, the develop branch layout"},
+    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"},
     {
       "tests": "tests/hooks/test-pair-hooks.sh",
       "why": "when a review may be dispatched, other decisions' rules; dispatch_answered is asserted by the suite's section T22, which states it"
@@ -51,6 +51,98 @@
     {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests/held.rs",
       "why": "which tree a plan review's trigger is bundled and ruled in (ROUND_ARBITER_RULES_AT_TRIPWIRE's); no rule of this card"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs::what_it_cannot_read_passes",
+      "why": "the transcript's reading and where the drops are kept: a file it cannot read, a directory that is no repository, the develop branch layout"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs::a_directory_that_is_no_repository_still_answers",
+      "why": "the transcript's reading and where the drops are kept: a file it cannot read, a directory that is no repository, the develop branch layout"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/dropped/tests.rs::in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory",
+      "why": "the transcript's reading and where the drops are kept: a file it cannot read, a directory that is no repository, the develop branch layout"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_gate_is_an_invocation_not_a_mention",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_gate_runs_as_typed_with_its_key_kept",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::the_step_back_refuses_a_gate_and_an_agent_past_its_hour",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::one_unit_an_agent",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_review_is_not_spent_on_unverified_work",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::past_two_rounds_the_round_arbiter_is_owed_its_ruling",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_continue_ruling_lets_the_round_go",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_closed_unit_is_not_re_asked",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_review_needs_a_green_gate_unless_pair_ok",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_snapshotted_unit_is_judged_by_its_snapshots_gate",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_red_paired_gate_refuses_a_review_pair_ok_or_not",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::owed_units_sent_together_are_logged_parallel_and_apart_serialized",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::the_clone_is_the_sessions_else_the_cwds_tree",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
+    },
+    {
+      "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs::a_gate_not_built_skips_the_review_checks",
+      "why": "when a review may be dispatched, other decisions' rules (REVIEW_ON_GREEN_GATE, REVIEW_ONE_UNIT_PER_DISPATCH, GLYPH_CHECK_HOURLY); dispatch_answered is asserted by a_turn_may_not_end_with_a_dropped_dispatch"
     }
   ]
 }
