@@ -212,7 +212,11 @@ pub(in crate::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), String> {
         let s = super::red::Snap { id, d, tree: &tree };
         if super::review::asked_here(l.common) {
             match tier_review::state(&tier_review::read(l.common), id) {
-                State::Owed => return super::review::owed(l, &s),
+                // said before (a run taken again), it writes no second
+                State::Owed => {
+                    let fresh = !super::review::said(l.common, id);
+                    return fresh.then(|| super::review::owed(l, &s)).unwrap_or(Ok(()));
+                }
                 red @ State::Red(_) => {
                     let line = repair(
                         l,

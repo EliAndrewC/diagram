@@ -5,9 +5,9 @@
 // - OWED (no reply recorded): the bundle written (`crate::review::write_bundle`, `l7r-lane/reviews/<batch>.md`) and ONE `owed` line
 //   naming the ONE `tier-cycle` dispatch (464 T84: it runs `spec-fidelity` on the bundle and the `make tier-review DO=record` that
 //   records its reply, and writes the ledger row), the line carrying `review`
-//   (the bundle's path); the run ends with the batch OPEN - THE GATE RUN BESIDE IT (464 T66, [`beside_if`]): `make done` over the
+//   (the bundle's path); the run ends with the batch OPEN - THE GATE RUN BESIDE IT (464 T66, [`beside_gate`]): `make done` over the
 //   candidate after the `owed` line, pushing nothing, its result kept on a `beside` line and read once the reply is recorded
-//   ([`standing`], [`gated`], [`land_or_beside`]), so one fix-up is asked with both sets of reds. While it is owed a step and a resume pass the batch by
+//   ([`step::standing`], [`gated`]), so one fix-up is asked with both sets of reds. While it is owed a step and a resume pass the batch by
 //   ([`waits`]) and `make lane-wait` reads it as neither dead nor stalled; once a reply is recorded the next step takes it
 //   ([`poll`]). WHY before the gate: `make land` gates and pushes in one run (no no-push mode), so a gate asked while the review is
 //   owed would push a batch the review has not read.
@@ -19,7 +19,7 @@
 //   goes to that fix-up where every red is one pass's (464 T20, batch lane-15: `lane.rs`'s coverage, no change's), and a red no
 //   fix-up takes that would be bisected first ejects each change a finding names ([`first_out`], 464 T32) - a bisection gates
 //   prefixes and reads no review unit, so it pushed one with the findings open; a later attempt's findings on an ejected change
-//   hold nothing ([`unejected`]).
+//   hold nothing ([`step::next`]).
 // - The fix-up's commit, ARRIVED at the batch's ref (`Fix::commit`), answers NOTHING YET (464 T28, the tier review's 5bd10f8d1c):
 //   its CHECK is owed - the bundle written (`crate::review::write_check`: the open findings, then the fix-up's own Decisions list
 //   and diff) and ONE `owed` line carrying `review` and `fixup` (the commit), naming the ONE dispatch and the `make tier-review
@@ -27,7 +27,7 @@
 //   [`poll`]), the second gate run beside the
 //   check as the first beside the review (464 T66). The reply recorded, a finding it
 //   ANSWERED is fixed; one it left OPEN, or filed on the fix-up's own commit, stays red.
-// - RED WITH THE FIX-UP SPENT ([`spent`]): an open finding is the red the fix-up's gate repeats (FR-004) - a finding on a change of
+// - RED WITH THE FIX-UP SPENT ([`step::next`]): an open finding is the red the fix-up's gate repeats (FR-004) - a finding on a change of
 //   the set is gated as above and placed on that change, which the run then EJECTS (`fixup::owed` asks no second fix-up); a finding
 //   on a change already ejected, or on one a cut left out of the candidate, holds nothing; one on a commit the candidate holds that
 //   no ejection takes out (the fix-up's own, a review-only change) ENDS THE BATCH, nothing landed and nothing ejected, and is
@@ -44,20 +44,30 @@ use std::time::SystemTime;
 
 use l7r_gate_reviews::reviews::tier_review::{self, State};
 use l7r_shared::guards::event_log_hooks::now_stamp;
+use l7r_shared::lane_log;
 use l7r_shared::layout::log_path_in;
 use l7r_shared::tiers::ReviewTier;
 use serde_json::{json, Value};
 
+use super::super::attempt::stopped_by;
+use super::super::seam::drive;
 use super::super::{
     attempt_file, attempt_named, change_of, fixup, in_tree, read_refusal, stopped, stream, Attempt,
-    HandIn, LandArgs, Lane, Redden,
+    Change, HandIn, LandArgs, Lane, Redden,
 };
 use super::red::Snap;
-use crate::attribute::{self, Verdict};
+use crate::attribute;
 use crate::lines::{BESIDE, FIELD, FIXUP, TOOK};
 use crate::log::{self, Batch};
 use crate::place::Place;
 use l7r_gate_land::land::FIRST_PASS;
+
+pub(in crate::run) mod gate;
+pub(in crate::run) mod step;
+
+pub(in crate::run) use gate::first_out;
+use gate::{After, Read};
+use step::{Arrived, Beside, Desc, Do, Fin, Found, Open, Outcome};
 
 // What the attempt does after asking the review.
 pub(in crate::run) enum Ask {
@@ -69,9 +79,9 @@ pub(in crate::run) enum Ask {
     // Red: the candidate gated alone, its red with the review's units for the run's reading - or its first pass's refusal, read
     // as `make land`'s is (464 T67).
     Red(Box<Attempt>),
-    // Spent (468 T157, [`spent`]): stopping findings open on a commit no ejection takes out, the fix-up spent - the batch ends,
+    // Spent (468 T157): stopping findings open on a commit no ejection takes out, the fix-up spent - the batch ends,
     // nothing landed and nothing ejected, and these findings are filed as its one repair (`super::spent`).
-    Spent(Vec<(String, tier_review::Class)>),
+    Spent(Found),
 }
 
 // Whether the clone `common` asks the review at this tier.
@@ -84,7 +94,8 @@ fn tier_review_at(common: &Path) -> ReviewTier {
     l7r_shared::tiers::review_tier(common).unwrap_or(ReviewTier::Builder)
 }
 
-// THE ASK (the module's doc) of attempt `n` of the snapshot `s` over `todo`.
+// THE ASK (the module's doc) of attempt `n` of the snapshot `s` over `todo`: decided by [`step::next`] (491 T04), each call made by
+// [`act`].
 //
 // # Errors
 //
@@ -99,41 +110,69 @@ pub(in crate::run) fn ask(
     if !asked_here(l.common) {
         return Ok(Ask::Land(None));
     }
-    let log = tier_review::read(l.common);
-    let state = tier_review::state(&log, s.id);
-    if let (State::Red(_), Some(commit)) = (&state, &fix.commit) {
-        if !tier_review::checked(&log, s.id, commit) {
-            let fresh = !said(l.common, s.id, Some(commit));
-            check_owed(l, s, commit)?;
-            return beside_if(fresh, l, s, todo, (n, Some(commit))).map(|()| Ask::Owed);
+    let desc = read(l, s, todo, fix, n);
+    Ok(match drive(&desc, step::next, |a| act(l, s, todo, n, a))? {
+        Fin::Owed => Ask::Owed,
+        Fin::Land(took) => Ask::Land(took),
+        Fin::Gate(red) => Ask::Red(Box::new(gated(l, s, todo, &red, n)?)),
+        Fin::Spent(found) => Ask::Spent(found),
+    })
+}
+
+// THE READER of the step's description: the findings log's review of the batch, the lane's log's lines of it, the fix-up, and where
+// each open finding's commit stands.
+fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: &fixup::Fix, n: usize) -> Desc {
+    let findings = tier_review::read(l.common);
+    let lane = log::read(l.common);
+    let state = tier_review::state(&findings, s.id);
+    let held = |c: &String| {
+        let args = ["merge-base", "--is-ancestor", c.as_str(), "HEAD"];
+        super::super::git(s.tree, &args).0 == Some(0)
+    };
+    let stands = |(id, class): &(String, tier_review::Class)| {
+        let on = step::commit_of(&findings, s.id, id);
+        let is = |f: &dyn Fn(&String) -> bool| on.as_ref().is_some_and(f);
+        Open {
+            id: id.clone(),
+            class: *class,
+            change: is(&|c| todo.iter().any(|h| h.commit == *c)),
+            ejected: is(&|c| lane_log::ejected(c, &lane)),
+            // asked of git only where it decides: the fix-up spent
+            held: fix.spent && is(&held),
         }
-    }
-    match state {
-        State::Green => land_or_beside(l, s, todo, n),
-        State::Owed => {
-            let fresh = !said(l.common, s.id, None);
-            owed(l, s)?;
-            beside_if(fresh, l, s, todo, (n, None)).map(|()| Ask::Owed)
-        }
-        State::Red(open) if fix.spent => spent(l, s, todo, &open, n),
-        State::Red(open) => {
-            let standing = unejected(l.common, s.id, open);
-            if standing.is_empty() {
-                return land_or_beside(l, s, todo, n);
-            }
-            gated(l, s, todo, &State::Red(standing), n).map(|a| Ask::Red(Box::new(a)))
-        }
+    };
+    let open = match &state {
+        State::Red(open) => open.iter().map(stands).collect(),
+        _ => Vec::new(),
+    };
+    Desc {
+        said: step::said(&lane, s.id, None),
+        fix: fix.commit.as_ref().map(|c| Arrived {
+            commit: c.clone(),
+            checked: tier_review::checked(&findings, s.id, c),
+            said: step::said(&lane, s.id, Some(c)),
+        }),
+        spent: fix.spent,
+        open,
+        beside: standing(l, s, n).map(|b| Beside {
+            n: b["n"].as_u64(),
+            red: b["done"] != 0,
+        }),
+        state,
     }
 }
 
-// Whether batch `id` already has its `owed` line for the review (`fixup` none) or for the fix-up `fixup`'s check.
-fn said(common: &Path, id: &str, fixup: Option<&str>) -> bool {
-    log::read(common).iter().any(|x| {
-        x["event"] == "owed"
-            && x["batch"] == id
-            && x[FIELD].is_string()
-            && fixup.is_none_or(|c| x[FIXUP] == c)
-    })
+// THE ACTOR: one call, its outcome; no `if` over the repository's state.
+fn act(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize, a: Do) -> Result<Outcome, String> {
+    match a {
+        Do::Say(None) => owed(l, s).map(|()| Outcome::Said(None)),
+        Do::Say(Some(c)) => check_owed(l, s, &c).map(|()| Outcome::Said(Some(c))),
+        Do::Beside(of) => beside_gate(l, s, todo, (n, of.as_deref())).map(|()| Outcome::Gated),
+        // read neither green nor red (FR-012, 464 T66)
+        Do::Drop => l
+            .append(BESIDE, &json!({"batch": s.id, "n": n, "dropped": true}))
+            .map(|()| Outcome::Dropped),
+    }
 }
 
 // THE GATE BESIDE THE OWED REVIEW OR CHECK (464 T66; FR-012's "The order of a batch's steps"): where its `owed` line was `fresh`ly
@@ -147,16 +186,12 @@ fn said(common: &Path, id: &str, fixup: Option<&str>) -> bool {
 // commit; 468 T224, found by 468 T205): a gate beside the review red while it ran owes the fix-up then (468 T25), so the batch's next
 // attempt keeps its `n` and the gate beside the check is attempt `n` again - under one name it wrote over the red gate's log, which
 // that fix-up's `fixup` line names (lane-169 to lane-216, 2026-12-05: the re-run on the fix-up's commit alone was kept).
-pub(in crate::run) fn beside_if(
-    fresh: bool,
+pub(in crate::run) fn beside_gate(
     l: &Lane,
     s: &Snap,
     todo: &[&HandIn],
     (n, fixup): (usize, Option<&str>),
 ) -> Result<(), String> {
-    if !fresh {
-        return Ok(());
-    }
     let began = (l.now)();
     let args = LandArgs::of(s.tree, s.id, todo)?;
     let spec = args.spec.as_str();
@@ -196,19 +231,13 @@ pub(in crate::run) fn beside_if(
     // a gate beside the tree's lock or the disk floor refused (464 T88, `gate_lock`; 477 T755, `disk_floor`) is read neither green
     // nor red: the attempt's landing gates afresh
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-    let refused = done != 0
-        && (super::super::gate_lock::refusal(&output).is_some()
-            || super::super::disk_floor::refusal(&output).is_some());
     // MAIN TOOK EVERY CHANGE while it ran (468 T166, `stream::overtaken`, which stopped it): read neither green nor red, and the
     // batch ended as superseded at once, as a batch awaiting its fix-up is (`fixup/stuck.rs`) - its review owed no more
     let over = stream::overtaken(l, todo, None);
     let mut line = json!({"batch": s.id, "n": n, "head": head(s.tree), "done": done, "t0": t0, "t1": t1, "minutes": minutes,
                 "attempt": attempt.to_string_lossy()});
-    if refused || over {
-        line["dropped"] = json!(true);
-    }
-    if over {
-        line["superseded"] = json!(true);
+    for mark in gate::marks(done, &output, over) {
+        line[mark] = json!(true);
     }
     l.append(BESIDE, &line)?;
     let batch = over
@@ -224,7 +253,7 @@ pub(in crate::run) fn beside_if(
     })
 }
 
-// The file name of the gate beside batch `id`'s review, attempt `n`, or beside its fix-up `fixup`'s check ([`beside_if`]).
+// The file name of the gate beside batch `id`'s review, attempt `n`, or beside its fix-up `fixup`'s check ([`beside_gate`]).
 fn beside_name(id: &str, n: usize, fixup: Option<&str>) -> String {
     fixup.map_or_else(
         || format!("{id}.{BESIDE}-{n}.log"),
@@ -240,68 +269,13 @@ fn head(tree: &Path) -> String {
         .to_owned()
 }
 
-// The gate beside the review that attempt `n` of `s` may read: the batch's last `beside` line, where it is of attempt `n` (no `run`
-// line has read it), over the tree the attempt gates (its `head` the candidate's now - a gate over a tree since moved is never
-// read: SC-008's "exactly what lands") and not dropped.
+// The gate beside the review that attempt `n` of `s` may read ([`step::standing`]), the candidate's commit its tree's now.
 fn standing(l: &Lane, s: &Snap, n: usize) -> Option<Value> {
-    let lines = log::read(l.common);
-    let last = lines
-        .iter()
-        .rev()
-        .find(|x| x["event"] == BESIDE && x["batch"] == s.id)?;
-    (last["n"] == n && last["dropped"] != true && last["head"] == head(s.tree).as_str())
-        .then(|| last.clone())
+    step::standing(&log::read(l.common), s.id, n, &head(s.tree)).cloned()
 }
 
-// A green review's (or check's) attempt: where the gate beside it was red, that red read as `make land`'s ([`gated`], no landing
-// run, which would gate the same tree again); else the landing, which gates and pushes.
-fn land_or_beside(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Ask, String> {
-    match standing(l, s, n) {
-        Some(b) if b["done"] != 0 => {
-            gated(l, s, todo, &State::Green, n).map(|a| Ask::Red(Box::new(a)))
-        }
-        b => Ok(Ask::Land(b.and_then(|b| b["n"].as_u64()))),
-    }
-}
-
-// The `open` findings of batch `id` but those on a change the batch ejected (464 T32: an ejection taken before a bisection, which a
-// later attempt's fix-up is not asked to answer - as [`spent`] holds them).
-fn unejected(
-    common: &Path,
-    id: &str,
-    open: Vec<(String, tier_review::Class)>,
-) -> Vec<(String, tier_review::Class)> {
-    let log = tier_review::read(common);
-    let lane = log::read(common);
-    open.into_iter()
-        .filter(|(fid, _)| {
-            commit_of(&log, id, fid).is_none_or(|c| !l7r_shared::lane_log::ejected(&c, &lane))
-        })
-        .collect()
-}
-
-// THE REVIEW'S CHANGES EJECTED BEFORE A BISECTION (464 T20, T32): a red whose review units the gate's red leaves unplaced or on
-// several changes, and that no fix-up took, is not bisected while a finding names a change of the set - a bisection gates prefixes
-// and reads no review unit, so it pushed one with the finding open (batch lane-15, 2026-11-29) - but each such change ejected first,
-// its review units its own, and the rest run again. None such: the bisection goes on as before.
-pub(in crate::run) fn first_out(r: &Redden) -> Vec<(usize, Vec<String>)> {
-    let mut on: Vec<(usize, Vec<String>)> = Vec::new();
-    for (i, unit) in &r.review {
-        let Some(i) = *i else { continue };
-        match on.iter_mut().find(|(j, _)| *j == i) {
-            Some((_, its)) => its.push(unit.clone()),
-            None => on.push((i, vec![unit.clone()])),
-        }
-    }
-    on.sort_by_key(|(i, _)| *i);
-    on
-}
-
-// THE FIX-UP CHECK OWED (the module's doc) for the fix-up's `commit`: its bundle and ONE `owed` line - none where one names it already.
-pub(in crate::run) fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
-    if said(l.common, s.id, Some(commit)) {
-        return Ok(());
-    }
+// THE FIX-UP CHECK OWED (the module's doc) for the fix-up's `commit`: its bundle and ONE `owed` line, asked where none names it already ([`step::next`]).
+fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
     let file = crate::review::write_check(l.common, s.tree, s.id, commit)?;
     let line = format!(
         "lane: batch {} (develop's snapshot {}) waits - its fix-up {} is owed its check before it answers any tier review finding (464 T28, FR-004): {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
@@ -325,49 +299,6 @@ fn moved(l: &Lane, id: &str, prompt: &str, mut fields: Value, at: &str) -> Resul
     crate::dispatch::logged(l.common, id, sent.as_ref(), at)
 }
 
-// RED WITH THE FIX-UP SPENT (the module's doc): the `open` findings on a change of `todo` gated and placed, to be ejected; none
-// such, the attempt lands; one the candidate holds that no ejection takes out, [`Ask::Spent`] (468 T157: it stopped the runner).
-fn spent(
-    l: &Lane,
-    s: &Snap,
-    todo: &[&HandIn],
-    open: &[(String, tier_review::Class)],
-    n: usize,
-) -> Result<Ask, String> {
-    let log = tier_review::read(l.common);
-    let lane = log::read(l.common);
-    let (mut live, mut stuck): (Vec<(String, tier_review::Class)>, _) = (Vec::new(), Vec::new());
-    for (id, class) in open {
-        let commit = commit_of(&log, s.id, id).unwrap_or_default();
-        let one = std::collections::BTreeSet::from([commit.clone()]);
-        if todo.iter().any(|h| h.commit == commit) {
-            live.push((id.clone(), *class));
-        } else if !l7r_shared::lane_log::less_ejected(one, &lane).is_empty()
-            && super::super::git(s.tree, &["merge-base", "--is-ancestor", &commit, "HEAD"]).0
-                == Some(0)
-        {
-            stuck.push((id.clone(), *class));
-        }
-    }
-    if !stuck.is_empty() {
-        // the gate beside the fix-up's check dropped, read neither green nor red (FR-012, 464 T66)
-        l.append(BESIDE, &json!({"batch": s.id, "n": n, "dropped": true}))?;
-        return Ok(Ask::Spent(stuck));
-    }
-    if live.is_empty() {
-        return land_or_beside(l, s, todo, n);
-    }
-    gated(l, s, todo, &State::Red(live), n).map(|a| Ask::Red(Box::new(a)))
-}
-
-// The commit batch `id`'s finding `fid` is on.
-fn commit_of(log: &[Value], id: &str, fid: &str) -> Option<String> {
-    let line = log
-        .iter()
-        .find(|x| x["event"] == "finding" && x["batch"] == id && x["id"] == fid)?;
-    line["commit"].as_str().map(str::to_owned)
-}
-
 // THE DROPPED FIX-UP VOIDED (the module's doc): where a cut's candidate could not take batch `id`'s fix-up `commit` again, its
 // `fixed` line answers nothing.
 //
@@ -383,11 +314,8 @@ pub(in crate::run) fn dropped(l: &Lane, id: &str, commit: Option<&str>) -> Resul
     }
 }
 
-// The owed review's bundle and its ONE `owed` line - none where the batch already has one (a resume).
+// The owed review's bundle and its ONE `owed` line, asked where the batch has none yet ([`said`]).
 pub(in crate::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
-    if said(l.common, s.id, None) {
-        return Ok(());
-    }
     let (file, count, _, _) = crate::review::write_bundle(l.common, s.tree, s.id, &[])?;
     let at = file.to_string_lossy().into_owned();
     let line = format!(
@@ -406,6 +334,11 @@ pub(in crate::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     )
 }
 
+// Whether batch `id` already has its `owed` line for the review: a batch taken again writes no second.
+pub(in crate::run) fn said(common: &Path, id: &str) -> bool {
+    step::said(&log::read(common), id, None)
+}
+
 // Whether the open batch `b` waits for its review's reply: held by its `owed` line (its state `awaiting its tier review`, the lane
 // log's one mapping, 464 T19) and the reply not recorded - where that line names a fix-up ([`FIXUP`], 464 T28), its check's reply. A resume passes it by; `make lane-wait` reads the state alone as neither
 // dead nor stalled (`crate::wake`, which asks no reply: a held batch whose reply is recorded is the next step's at once).
@@ -415,48 +348,16 @@ pub(in crate::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
 // holding a review is the review's own (no fix-up check) and the review still owed.
 #[must_use]
 pub fn waits(common: &Path, b: &Batch) -> bool {
-    if b.state == log::BatchState::Fixing {
-        let review = b
-            .lines
-            .iter()
-            .rev()
-            .find(|x| x["event"] == "owed" && x[FIELD].is_string());
-        return review.is_some_and(|x| x[FIXUP].is_null())
-            && tier_review::state(&tier_review::read(common), &b.id) == State::Owed;
-    }
-    if b.state != log::BatchState::Reviewing {
-        return false;
-    }
-    let log = tier_review::read(common);
-    let last = b
-        .lines
-        .iter()
-        .rev()
-        .find(|x| x["event"] == "owed" && x[FIELD].is_string());
-    match last.and_then(|x| x[FIXUP].as_str()) {
-        Some(commit) => !tier_review::checked(&log, &b.id, commit),
-        None => tier_review::state(&log, &b.id) == State::Owed,
-    }
+    use log::BatchState::{Fixing, Reviewing};
+    matches!(b.state, Fixing | Reviewing) && step::waiting(b, &tier_review::read(common))
 }
 
 // THE REPLY'S UNITS FOR A FIX-UP OWED BESIDE THE REVIEW (468 T30): batch `b` awaiting its fix-up, its last `owed` line holding a
 // review the review's own (no fix-up check owed yet, as [`waits`] reads it) and the reply recorded RED - its open findings but
-// those on a change the batch ejected ([`unejected`]), as units (`review <id> <class>`); none otherwise.
+// those on a change the batch ejected (464 T32), as units (`review <id> <class>`); none otherwise.
 #[must_use]
 pub(in crate::run) fn reply_units(common: &Path, b: &Batch) -> Vec<String> {
-    let review = b
-        .lines
-        .iter()
-        .rev()
-        .find(|x| x["event"] == "owed" && x[FIELD].is_string())
-        .filter(|_| b.state == log::BatchState::Fixing);
-    if !review.is_some_and(|x| x[FIXUP].is_null()) {
-        return Vec::new();
-    }
-    match tier_review::state(&tier_review::read(common), &b.id) {
-        State::Red(open) => State::Red(unejected(common, &b.id, open)).units(),
-        _ => Vec::new(),
-    }
+    step::reply(b, &tier_review::read(common), &log::read(common))
 }
 
 // THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it was held for its review and the reply is now
@@ -473,57 +374,6 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     l.append("taken", &json!({"batch": b.id, "why": "review"}))?;
     let left = crate::left::remaining(b, &std::collections::BTreeSet::new());
     super::again(l, b, &left).map(|()| true)
-}
-
-// Each open finding of batch `id` as its unit, with the index among `todo` of the change it names where `todo` holds it.
-pub(in crate::run) fn placements(
-    common: &Path,
-    id: &str,
-    red: &State,
-    todo: &[&HandIn],
-) -> Vec<(Option<usize>, String)> {
-    let State::Red(open) = red else {
-        return Vec::new();
-    };
-    let lines = tier_review::read(common);
-    open.iter()
-        .map(|(fid, class)| {
-            let commit = commit_of(&lines, id, fid);
-            let i = commit.and_then(|c| todo.iter().position(|h| h.commit == c));
-            (i, format!("review {fid} {}", class.word()))
-        })
-        .collect()
-}
-
-// THE BATCH'S OWN TIER-REVIEW ROW IS THE REVIEW'S (464 T113, T127): while batch `id`'s review is red (`tier_review::state`, read
-// here, not from the row's text) its findings ride as the review's units ([`placements`]), so the plan gate's row naming batch `id`
-// is dropped from `reds`, whatever of its wording the first pass's cut left - never a refusal naming no change, which stopped
-// lane-28, lane-31, lane-32 and lane-36 (2026-11-30) - and a first pass whose exit `first` that row alone refused reads as clean, 0.
-fn without_own_row(common: &Path, reds: &mut Vec<attribute::Red>, id: &str, first: i32) -> i32 {
-    let red = matches!(
-        tier_review::state(&tier_review::read(common), id),
-        State::Red(_)
-    );
-    if red && attribute::drop_own_review_row(reds, id) && !reds.iter().any(attribute::Red::is_row) {
-        0
-    } else {
-        first
-    }
-}
-
-// [`gated`]'s stop where its first pass (`first`) or its `make done` ended with no exit code (moved out of it for clippy's
-// `too_many_lines`): the runner stopped, the batch open.
-fn no_exit(l: &Lane, id: &str, n: usize, first: bool, at: &str) -> Result<Attempt, String> {
-    let what = if first {
-        "make land's first pass"
-    } else {
-        "make done"
-    };
-    stopped(
-        l,
-        id,
-        format!("lane: batch {id}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
-    )
 }
 
 // THE CANDIDATE GATED ALONE (`make done`, nothing pushed) while the review is red, attempt `n`: its `run` line, and its red as
@@ -576,31 +426,30 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let done = gate_done(beside.as_ref(), (l, &watch), &env, file2, err2);
     let t1 = now_stamp(SystemTime::now());
     let at = attempt.to_string_lossy().into_owned();
-    if first == -1 || done == -1 {
-        return no_exit(l, s.id, n, first == -1, &at);
+    if let Some(what) = gate::no_exit(first, done) {
+        let line = format!("lane: batch {}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}", s.id);
+        return stopped(l, s.id, line);
     }
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
     let mut reds = attribute::reds(&events, (&t0, &t1), &Place::read(s.tree, &events), &output);
-    let pass = without_own_row(l.common, &mut reds, s.id, first);
-    let code = if done == 0 { pass } else { done };
-    let Read {
-        mut units,
-        mut one_pass,
-        mut verdict,
-        own,
-        stray,
-        refused,
-    } = if code == 0 {
+    // the batch's review as it stands now, read after the gate: its findings the review's own row names
+    let findings = tier_review::read(l.common);
+    let open = matches!(tier_review::state(&findings, s.id), State::Red(_));
+    let code = gate::code(open, &mut reds, s.id, (first, done));
+    let commits: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
+    let rides = gate::placements(&findings, s.id, red, &commits);
+    let read = if code == 0 {
         Read::green()
     } else {
-        Read::of(l, s, todo, mixed, &reds)
+        let changes: Vec<Change> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
+        Read::of(
+            &reds,
+            &changes,
+            fixup::own(l, s.id, s.tree, &reds, &changes),
+        )
     };
-    let rides = placements(l.common, s.id, red, todo);
-    let placed = rides.iter().filter_map(|(i, u)| i.map(|i| (i, u.clone())));
-    units.extend(also.iter().cloned());
-    one_pass.extend(also.iter().cloned());
-    place(&mut verdict, placed);
+    let read = read.with(&rides);
     // the run's own minutes: a gate beside the review it took keeps its minutes on its `beside` line, and the run names its `n` in
     // `took` (468 T215: lane-211's run n=1 read 2.2 minutes, 1.9 of them its beside gate's, and was filed as a second gate)
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
@@ -608,7 +457,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         .iter()
         .map(|h| super::super::short(&h.commit))
         .collect();
-    let mut line = json!({"batch": s.id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units,
+    let mut line = json!({"batch": s.id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": read.units,
                 "gate": "done", "first_pass": first, FIELD: also});
     if let Some(b) = &beside {
         line[TOOK] = b["n"].clone();
@@ -617,46 +466,20 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let red = Redden {
         n,
         attempt: at,
-        units,
-        one_pass,
-        verdict,
+        units: read.units,
+        one_pass: read.one_pass,
+        verdict: read.verdict,
         review: rides,
-        own,
-        stray,
-        lint: super::super::fixup::head::of(&reds),
+        own: read.own,
+        stray: read.stray,
+        lint: fixup::head::of(&reds),
     };
-    red_of(l, s, (n, code), &output, refused, red)
-}
-
-// The gated attempt `n`'s `red` read where its gate exited `code` with `output`: a refusal of the tree's gate lock or of the disk
-// floor is no red, else the red, or its first-pass refusal `refused` read as `make land`'s is.
-fn red_of(
-    l: &Lane,
-    s: &Snap,
-    (n, code): (usize, i32),
-    output: &str,
-    refused: attribute::Refusal,
-    red: Redden,
-) -> Result<Attempt, String> {
-    // the gate lock's refusal is no red (464 T88, `gate_lock`): its holder waited out, the attempt run again
-    if let Some(line) = (code != 0)
-        .then(|| super::super::gate_lock::refusal(output))
-        .flatten()
-    {
-        super::super::gate_lock::wait(l, s.id, n, s.tree, line, &red.attempt)?;
-        return Ok(Attempt::Waited);
+    // a refusal of the gate lock or the disk floor is no red; a first-pass refusal is read as `make land`'s is
+    match gate::after(code, &output, &read.refused) {
+        After::Stopped(stop) => stopped_by(l, (s.id, s.tree), n, &stop, &red.attempt),
+        After::Red => Ok(Attempt::Red(red)),
+        After::Refused => read_refusal(l, (s.id, s.tree), (n, false), &output, read.refused, red),
     }
-    // and so is the disk floor's (477 T755): the runner stopped, the batch open
-    if let Some(line) = (code != 0)
-        .then(|| super::super::disk_floor::refusal(output))
-        .flatten()
-    {
-        return super::super::disk_floor::stop(l, s.id, n, line, &red.attempt);
-    }
-    if matches!(refused, attribute::Refusal::None) {
-        return Ok(Attempt::Red(red));
-    }
-    read_refusal(l, (s.id, s.tree), (n, false), output, refused, red)
 }
 
 // What snapshot `s`'s gate of attempt `n` over `todo` is told (468 T203): `fixup::across::told`.
@@ -689,64 +512,5 @@ fn gate_done(
             .spawn()
             .and_then(|child| stream::wait(l, watch, child))
             .map_or(-1, |x| x.code().unwrap_or(-1)),
-    }
-}
-
-// A red attempt's reading: its units, those one fix-up pass fixes, the changes they are placed on, the fix-up's own and the stray
-// ones, and the first pass's refusal.
-struct Read {
-    units: Vec<String>,
-    one_pass: Vec<String>,
-    verdict: Verdict,
-    own: Vec<String>,
-    stray: Verdict,
-    refused: attribute::Refusal,
-}
-
-impl Read {
-    // A green attempt's: nothing red, nothing refused.
-    fn green() -> Self {
-        Self {
-            units: Vec::new(),
-            one_pass: Vec::new(),
-            verdict: Verdict::Placed(Vec::new()),
-            own: Vec::new(),
-            stray: Verdict::Placed(Vec::new()),
-            refused: attribute::Refusal::None,
-        }
-    }
-
-    // The reds `reds` of the set `todo` read against its changes.
-    fn of(l: &Lane, s: &Snap, todo: &[&HandIn], mixed: bool, reds: &[attribute::Red]) -> Self {
-        let changes: Vec<_> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
-        Self {
-            units: reds.iter().map(|r| r.unit.clone()).collect(),
-            one_pass: fixup::one_pass(reds),
-            verdict: attribute::attribute(reds, &changes),
-            own: fixup::own(l, s.id, s.tree, reds, &changes),
-            stray: fixup::stray(reds, &changes),
-            refused: attribute::refusal(reds, &changes),
-        }
-    }
-}
-
-// The review's units placed on the changes their findings name (`placed`, each with its index in the set), beside the gate's.
-fn place(verdict: &mut Verdict, placed: impl Iterator<Item = (usize, String)>) {
-    match verdict {
-        Verdict::Placed(on) => {
-            for (i, unit) in placed {
-                match on.iter_mut().find(|(j, _)| *j == i) {
-                    Some((_, its)) => its.push(unit),
-                    None => on.push((i, vec![unit])),
-                }
-            }
-            on.sort_by_key(|(i, _)| *i);
-        }
-        Verdict::Candidates(c) => {
-            c.extend(placed.map(|(i, _)| i));
-            c.sort_unstable();
-            c.dedup();
-        }
-        Verdict::Unplaced => {}
     }
 }

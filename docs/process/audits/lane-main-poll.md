@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the seconds between two readings of origin/main while a gate runs beside an owed tier review
-for: a gate beside an owed tier review whose batch main has taken whole by another route is stopped within L7R_LANE_MAIN_S seconds (the stream's MAIN_KNOB, default MAIN_S, 30) and its batch ended as superseded, so no gate runs on for a batch nothing will land (rust/gate/crates/lane_batch/src/run/stream.rs, overtaken; snapshot/review.rs, beside_if)
+for: a gate beside an owed tier review whose batch main has taken whole by another route is stopped within L7R_LANE_MAIN_S seconds (the stream's MAIN_KNOB, default MAIN_S, 30) and its batch ended as superseded, so no gate runs on for a batch nothing will land (rust/gate/crates/lane_batch/src/run/stream.rs, overtaken; snapshot/review.rs, beside_gate)
 measured: 2026-12-05
 measurement: 468 T162's report (/diagram/.git/l7r-reports/468-T162.md, its script 468-t162-when.py over lane.jsonl's batch and end lines and the origin/main reflog of the backlog clone): of 23 superseded batches the reflog covers, 4 had their beside gate still running when main took every change - lane-72 2.3 min, lane-73 6.5, lane-100 11.2, lane-103 8.6, 28.6 min over 2026-11-28 to 12-05; the other 19 ended 0.1 to 0.2 min after main moved. Not yet measured with the poll in place.
 command: make rust-test CRATE=rust/gate/crates/lane_batch ONLY="run::tests::snapshot::review::beside"; grep '"superseded":true' .git/l7r-lane/lane.jsonl

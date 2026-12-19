@@ -33,8 +33,13 @@ use l7r_gate_land::land::branches::{self, short, STAGING};
 use l7r_gate_rustc::rustc::unit_tests_only;
 use serde_json::{json, Value};
 
+use super::super::seam::drive;
 use super::super::{features, git, in_tree, spec_of, HandIn, Lane, Redden};
 use crate::log;
+
+mod step;
+
+use step::{Desc, Do, OnTip, Outcome};
 
 // The lane log's event of a re-check.
 pub const EVENT: &str = "recheck";
@@ -134,7 +139,8 @@ pub(super) fn waits(lane: &[Value], d: &str) -> bool {
 }
 
 // The red `r` of batch `id`'s `set`, frozen at `d`, its candidate checked out in `tree` (the module's doc): the batch's end line
-// where its check is green on `staging`'s tip, else none - the tree's HEAD put back where it was either way.
+// where its check is green on `staging`'s tip, else none - the tree's HEAD put back where it was either way. Decided by
+// [`step::next`] (491 T04), each call made by [`act`].
 //
 // # Errors
 //
@@ -147,12 +153,35 @@ pub(super) fn dropped(
     set: &[&HandIn],
     r: &Redden,
 ) -> Result<Option<String>, String> {
-    let Some((step, paths)) = checkable(&r.units) else {
-        return Ok(None);
+    let desc = read(l, id, d, tree, r)?;
+    let on = On {
+        id,
+        tree,
+        set,
+        r,
+        kept: format!("{}.recheck.log", r.attempt),
     };
-    let Some(tip) = branches::tip(tree, STAGING)? else {
-        return Ok(None);
-    };
+    let green = drive(&desc, step::next, |a| act(l, &on, &desc, a))?;
+    Ok(green.then(|| {
+        let step = desc.check.as_ref().map_or("", |(s, _)| s.as_str());
+        format!(
+            "lane: batch {id} (develop's snapshot {}) red at attempt {} in {} - green on staging's tip {} ({step} over its crates, one run): repair dropped, nothing ejected; the batch ends and its changes wait for develop's next snapshot: {}",
+            short(d),
+            r.n,
+            r.units.join(", "),
+            short(desc.tip.as_deref().unwrap_or_default()),
+            on.kept
+        )
+    }))
+}
+
+// THE READER of the step's description: the red's one run, and only where it has one `staging`'s tip and the lane's log's lines.
+fn read(l: &Lane, id: &str, d: &str, tree: &Path, r: &Redden) -> Result<Desc, String> {
+    let check = checkable(&r.units);
+    if check.is_none() {
+        return Ok(Desc::default());
+    }
+    let tip = branches::tip(tree, STAGING)?;
     let lines = log::read(l.common);
     let frozen = lines
         .iter()
@@ -160,59 +189,71 @@ pub(super) fn dropped(
         .and_then(|x| x["snapshot"].as_str())
         .unwrap_or(d)
         .to_owned();
-    let done = lines
-        .iter()
-        .any(|x| x["event"] == EVENT && x["batch"] == id && x["staging"] == tip.as_str());
-    if tip == d || tip == frozen || done {
-        return Ok(None);
-    }
-    let back = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
-    if git(tree, &["checkout", "-q", "--detach", &tip]).0 != Some(0) {
-        let _ = git(tree, &["checkout", "-q", "--detach", &back]);
-        return Ok(None);
-    }
-    // the crates read on the tip itself: a file's crate is where the tip has it (465 T22); a `test` unit in a `cover` run only where
-    // cover answers for it there (465 T23)
-    let crates = crates_of(tree, &paths)
-        .filter(|_| step != "cover" || cover_answers(tree, &r.units))
-        .unwrap_or_default();
-    let code = (!crates.is_empty())
-        .then(|| run(tree, id, set, &step, &crates, &r.attempt))
-        .transpose()?;
-    let _ = git(tree, &["reset", "-q", "--hard"]);
-    let _ = git(tree, &["checkout", "-q", "--detach", &back]);
-    let Some(code) = code else {
-        return Ok(None);
-    };
-    let kept = format!("{}.recheck.log", r.attempt);
-    l.append(
-        EVENT,
-        &json!({"batch": id, "n": r.n, "snapshot": d, "frozen": frozen, "staging": tip, "units": r.units,
-                "step": step, "crates": crates, "code": code, "attempt": kept}),
-    )?;
-    if code != 0 {
-        return Ok(None);
-    }
-    Ok(Some(format!(
-        "lane: batch {id} (develop's snapshot {}) red at attempt {} in {} - green on staging's tip {} ({step} over its crates, one run): repair dropped, nothing ejected; the batch ends and its changes wait for develop's next snapshot: {kept}",
-        short(d),
-        r.n,
-        r.units.join(", "),
-        short(&tip)
-    )))
+    let done = lines.iter().any(|x| {
+        x["event"] == EVENT && x["batch"] == id && x["staging"].as_str() == tip.as_deref()
+    });
+    Ok(Desc {
+        check,
+        tip,
+        snapshots: [d.to_owned(), frozen],
+        done,
+        back: git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned(),
+    })
 }
 
-// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output kept beside `attempt`: its exit (-1 where it could not start or be kept).
+// What the actor acts on: batch `id`'s red `r` of `set` in `tree`, the run's output `kept`.
+struct On<'a> {
+    id: &'a str,
+    tree: &'a Path,
+    set: &'a [&'a HandIn],
+    r: &'a Redden,
+    kept: String,
+}
+
+// THE ACTOR: one call, its outcome; no `if` over the repository's state.
+fn act(l: &Lane, on: &On, desc: &Desc, a: Do) -> Result<Outcome, String> {
+    let (tree, r) = (on.tree, on.r);
+    Ok(match a {
+        Do::Tip(tip) => {
+            let held = git(tree, &["checkout", "-q", "--detach", &tip]).0 == Some(0);
+            // the crates read on the tip itself: a file's crate is where the tip has it (465 T22)
+            Outcome::Tip(held.then(|| OnTip {
+                crates: (desc.check.as_ref()).and_then(|(_, paths)| crates_of(tree, paths)),
+                cover: cover_answers(tree, &r.units),
+            }))
+        }
+        Do::Run { step, crates } => {
+            let code = run(tree, on.id, on.set, &step, &crates, &on.kept)?;
+            Outcome::Ran { code, crates }
+        }
+        Do::Back { checked } => {
+            let _ = checked.then(|| git(tree, &["reset", "-q", "--hard"]));
+            let _ = git(tree, &["checkout", "-q", "--detach", &desc.back]);
+            Outcome::Back
+        }
+        Do::Line { code, crates } => {
+            let [d, frozen] = &desc.snapshots;
+            let step = desc.check.as_ref().map(|(s, _)| s);
+            l.append(
+                EVENT,
+                &json!({"batch": on.id, "n": r.n, "snapshot": d, "frozen": frozen, "staging": desc.tip, "units": r.units,
+                        "step": step, "crates": crates, "code": code, "attempt": on.kept}),
+            )?;
+            Outcome::Line { code }
+        }
+    })
+}
+
+// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output `kept`: its exit (-1 where it could not start or be kept).
 fn run(
     tree: &Path,
     id: &str,
     set: &[&HandIn],
     step: &str,
     crates: &[String],
-    attempt: &str,
+    kept: &str,
 ) -> Result<i32, String> {
-    let kept = format!("{attempt}.recheck.log");
-    let Ok((out, err)) = std::fs::File::create(&kept).and_then(|f| Ok((f.try_clone()?, f))) else {
+    let Ok((out, err)) = std::fs::File::create(kept).and_then(|f| Ok((f.try_clone()?, f))) else {
         return Ok(-1);
     };
     // the filing feature's, as the landing's own `make` was given it (`flaky::alone`'s rule)

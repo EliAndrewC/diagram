@@ -23,7 +23,7 @@
 // Label: the algorithmically easier route.
 //
 // IN THE LANE'S OWN MODE (468 T25, lane-71's review finding f110): a snapshot batch at `review-tier` `develop-to-main` gates first
-// BESIDE its owed tier review (`snapshot::review::beside_if`) and, where no such gate stands, ALONE at the reply (`review::gated`),
+// BESIDE its owed tier review (`snapshot::review::beside_gate`) and, where no such gate stands, ALONE at the reply (`review::gated`),
 // both by `make done` - each now spawned and read here as `make land` is. The gate alone of a red review owes the fix-up with the
 // review's units beside its first red ([`Watch::also`]), as its attempt's end would. A fix-up owed beside the review takes its
 // commit only once the review's reply is recorded (`review::waits`), so the next attempt reads both. Each early `fixup` line names
@@ -31,7 +31,7 @@
 //
 // MAIN READ BESIDE THE REVIEW (468 T166): a gate beside an owed review ([`Watch::beside`]) also reads `origin/main`, fetched, every
 // [`MAIN_S`] seconds (the environment's [`MAIN_KNOB`] over it); once main holds every change of the set ([`overtaken`]) the gate
-// and every process under it are stopped, and `beside_if` ends the batch as superseded (`fixup/stuck.rs`). WHY: the runner, inside
+// and every process under it are stopped, and `beside_gate` ends the batch as superseded (`fixup/stuck.rs`). WHY: the runner, inside
 // the gate, read nothing of main, so four gates ran 28.6 minutes in all after the direct route had taken their batches (468 T162).
 //
 // THE LATER REDS OF THE SAME ATTEMPT (468 T20; lane-71's review finding f111; 461 FR-004, the GM 2026-11-28: "let's fix all the
@@ -101,7 +101,7 @@ pub(super) struct Watch<'a> {
     pub spec: &'a str,
     pub mixed: bool,
     pub also: &'a [String],
-    // The gate beside an owed tier review or fix-up check (`snapshot::review::beside_if`): `origin/main` read as it runs, and the
+    // The gate beside an owed tier review or fix-up check (`snapshot::review::beside_gate`): `origin/main` read as it runs, and the
     // gate stopped once main holds every change of `todo` (468 T166, [`overtaken`]).
     pub beside: bool,
 }

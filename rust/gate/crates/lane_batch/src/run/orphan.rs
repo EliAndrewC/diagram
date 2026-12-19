@@ -17,7 +17,7 @@
 // its ended line, its lint head start, its builder briefed. The batch then reads `awaiting its fix-up` and the poll after takes
 // the commit as before. Label: the algorithmically easier route - the result read from the attempt's log, not the gate run again.
 //
-// A GATE BESIDE THE REVIEW (`snapshot::review::beside_if`) ends at its `beside` line alone - its early fix-up's builder started at
+// A GATE BESIDE THE REVIEW (`snapshot::review::beside_gate`) ends at its `beside` line alone - its early fix-up's builder started at
 // the owed line, or its whole head start taken once that line and the reply are in (`fixup::head::held`), else briefed then
 // (`fixup/unbriefed.rs`) - so its adoption is that line: `done` 2 red, 0 green, -1 no end, its `t0` the early line's, its `head` the
 // lane's tree's (the gate moves no commit), `adopted` the dead runner's pid. Without it `head::held` held the fix-up for good.

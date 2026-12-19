@@ -102,6 +102,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T04 (plan D1, D6: the snapshot batch's review, re-check and spent steps on T03's seam)": {
+   "sha256": "d615cf9843b2b58ce1cf8c796e472c9e743e03353e86a938a0c6caa4d778635f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "1e7e9541dc716c423fe8b01735e5a29b9d30f1bcc1d6f7cf436a3a234578ee53",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "91cf2004d6b7e8f90b2c2fd4dfd476dd139367ece798e3d4e3182a5fa61e690e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -569,6 +587,77 @@
      "summary": "No speed gain is claimed; the task is one landing after T03 and before the T10 census",
      "class": "within",
      "why": "States the work honestly as finishing T03's seam; it waives no measurement FR-006 owes for the module's landing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T04 (plan D1, D6: the snapshot batch's review, re-check and spent steps on T03's seam)",
+    "### T04 Approach (checklist part A)",
+    "### T04 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-a",
+     "summary": "Three steps (review, recheck, spent) each as reader, decider and actor over run/seam.rs, their order unchanged",
+     "class": "within",
+     "why": "It is D1's seam applied to the group D6 puts first; FR-001."
+    },
+    {
+     "id": "T04-b",
+     "summary": "The gated attempt's reading is pure functions in gate.rs called by the actor, not a second decider",
+     "class": "within",
+     "why": "It picks no next call and reads only what two makes returned, which D1 makes an outcome; as pure functions it is testable with no git or make (FR-001)."
+    },
+    {
+     "id": "T04-c",
+     "summary": "The gate lock's and disk floor's refusals are read in one place for the landing and the gated attempt",
+     "class": "within",
+     "why": "The two read the same words before; behavior is stated unchanged (FR-004)."
+    },
+    {
+     "id": "T04-d",
+     "summary": "Whether a finding's commit is in the candidate is asked of git only with the fix-up spent",
+     "class": "within",
+     "why": "The one case that reads it, as before; the decider still works on a description."
+    },
+    {
+     "id": "T04-e",
+     "summary": "One real-git test kept end to end in place of four",
+     "class": "within",
+     "why": "FR-003 and D4 allow at most 5 a module, and the block gives its reason."
+    },
+    {
+     "id": "T04-f",
+     "summary": "11 of the group's 40 real-git tests left to T13",
+     "class": "within",
+     "why": "Sequencing, not an exemption: each waits for a decider that T05, T06 or T07 builds, is mapped as left, and is filed as T13 to land before T10. FR-001 and FR-003 bind the refactored module and still reach all 11."
+    },
+    {
+     "id": "T04-g",
+     "summary": "an_integrate_repair_s_commit... stays without its tail from the first fix-up on",
+     "class": "within",
+     "why": "The tail's decisions are named against the spent step's unit tests, as FR-004 asks."
+    },
+    {
+     "id": "T04-h",
+     "summary": "A removed test's decision with no unit test elsewhere got one written, or the test stayed",
+     "class": "within",
+     "why": "This is FR-004 carried out."
+    },
+    {
+     "id": "T04-i",
+     "summary": "Tests to cut chosen by reading, no coverage run in the task; an unreached line is the landing tier's red",
+     "class": "within",
+     "why": "It settles how the cut was chosen and where a gap is caught, and does not claim FR-002 met or waived. FR-002 and SC-001 still owe coverage measured at every branch of the decision code before the module counts as done."
+    },
+    {
+     "id": "T04-j",
+     "summary": "The census after is T10's, not this task's",
+     "class": "within",
+     "why": "FR-006 asks for before and after measured per module landing with its record; the block defers the group's after figure to the module's measuring task and gives no after census as if measured."
     }
    ]
   }

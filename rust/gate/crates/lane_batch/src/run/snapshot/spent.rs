@@ -9,7 +9,7 @@
 //    waiting again for develop's next snapshot.
 // 2. ITS FIX-UP IS CARRIED onto `staging` by the end every batch has (`fixup_carry::at_end`, 468 T122: a batch that landed nothing
 //    and ejected nothing carries it) - or, where the carry stops in conflict, kept at `refs/l7r/fixup-ended/<batch>`, and the repair
-//    below is told to take it first ([`filed`]'s unit naming the kept commit), so the carry has its builder too.
+//    below is told to take it first ([`step`]'s unit naming the kept commit), so the carry has its builder too.
 // 3. THE FINDINGS ARE FILED AS ONE REPAIR: ONE `integrate` entry, `why` [`WHY`] (the queue's `staged::WHY_SPENT`), no `eject` line
 //    and no task, its units the findings (`review <id> <class>`), its attempt the findings log - held under `main` and briefed as
 //    a fix as a red merge's entry is (`make builder-brief REPAIR=r<n>`, 477 T108), its one commit handed in on
@@ -27,14 +27,16 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::short;
 use l7r_gate_reviews::reviews::tier_review::{self, Class};
 use serde_json::{json, Value};
 
+use super::super::seam::drive;
 use super::super::{git, spec_of, Lane};
-use super::red::{APART, STARTED};
-use super::MODE;
 use crate::log::HandIn;
+
+mod step;
+
+use step::{Desc, Do, Finding, Outcome};
 
 // The `why` of the repair entry ([`l7r_shared::builder_queue::repairs::staged::WHY_SPENT`], which the queue reads).
 pub const WHY: &str = l7r_shared::builder_queue::repairs::staged::WHY_SPENT;
@@ -50,7 +52,7 @@ pub fn key(id: &str) -> String {
 
 // Batch `id`'s end over the snapshot `d` (its `changes`, candidate in `tree`) for the stopping `found` findings (the module's doc,
 // steps 3 and 4), called once its fix-up's end has carried or kept it: the entry filed, its [`EVENT`] line written, its builder
-// owed - the batch's end line.
+// owed - the batch's end line, decided by [`step::next`] (491 T04).
 //
 // # Errors
 //
@@ -62,99 +64,93 @@ pub(in crate::run) fn filed(
     changes: &[HandIn],
     found: &[(String, Class)],
 ) -> Result<String, String> {
+    let desc = read(l, id, d, found);
+    let first = changes.first().map_or("", |h| h.feature.as_str());
+    drive(&desc, step::next, |a| act(l, &desc, (tree, first), a))
+}
+
+// THE READER of the step's description: each finding's line, the fix-up a stopped carry kept, and the repair it was filed as.
+fn read(l: &Lane, id: &str, d: &str, found: &[(String, Class)]) -> Desc {
     let log = tier_review::read(l.common);
-    let mut units: Vec<String> = found
-        .iter()
-        .map(|(f, c)| format!("review {f} {}", c.word()))
-        .collect();
-    let texts: Vec<String> = found
-        .iter()
-        .map(|(f, c)| {
-            let line = log
-                .iter()
-                .find(|x| x["event"] == "finding" && x["batch"] == id && x["id"] == f.as_str());
-            let on = line.and_then(|x| x["commit"].as_str()).unwrap_or_default();
-            let text = line.and_then(|x| x["text"].as_str()).unwrap_or_default();
-            format!("review {f} ({}, on {}): {text}", c.word(), short(on))
-        })
-        .collect();
+    let finding = |(f, class): &(String, Class)| {
+        let own = |x: &&Value| x["event"] == "finding" && x["batch"] == id && x["id"] == f.as_str();
+        let line = log.iter().find(own);
+        let word = |k: &str| line.and_then(|x| x[k].as_str()).unwrap_or_default();
+        Finding {
+            id: f.clone(),
+            class: *class,
+            on: word("commit").to_owned(),
+            text: word("text").to_owned(),
+        }
+    };
     // the carry stopped (step 2): its kept commit is the repair's to take first
     let kept = format!("{}{id}", crate::fixup_carry::KEPT);
     let carry = git(l.common, &["rev-parse", "-q", "--verify", &kept]).1;
-    let carry = carry.trim();
+    let carry = carry.trim().to_owned();
     // 477 T29: a carry that stopped is filed as a repair of its own (`fixup_carry`'s `ended` entry), never taken here a second time
     let ended = format!("ended-{id}");
-    let filed = crate::repairs::read(l.common)
+    let apart = crate::repairs::read(l.common)
         .into_iter()
         .find(|e| e["batch"] == ended.as_str())
         .and_then(|e| e["repair"].as_str().map(str::to_owned));
-    if !carry.is_empty() {
-        units.push(carry_unit(&kept, carry, filed.as_deref()));
+    Desc {
+        id: id.to_owned(),
+        d: d.to_owned(),
+        found: found.iter().map(finding).collect(),
+        kept: (!carry.is_empty()).then_some((kept, carry)),
+        apart,
+        dispatches: l7r_shared::tiers::runner_dispatches(l.common),
     }
-    let first = changes.first().map_or("", |h| h.feature.as_str());
-    let entry = crate::repairs::Entry {
-        feature: spec_of(tree, id, first)?,
-        tasks: Vec::new(),
-        kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
-        ejected: Vec::new(),
-        batch: key(id),
-        why: WHY.to_owned(),
-        units: units.clone(),
-        attempt: tier_review::path(l.common).to_string_lossy().into_owned(),
-    };
-    let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
-    l.append(
-        EVENT,
-        &json!({"batch": id, "snapshot": d, "repair": repair}),
-    )?;
-    let said = |how: &str| {
-        format!("lane: batch {id} (develop's snapshot {}) has stopping tier review finding(s) open on a commit no ejection takes out, its one fix-up spent - {} - ended, nothing landed, nothing ejected (468 T157, the runner's own end in place of the round arbiter's): filed as integrate repair {repair}{how}; no snapshot batch forms until its commit is on develop", short(d), [texts.clone(), units[found.len()..].to_vec()].concat().join("; "))
-    };
-    if !l7r_shared::tiers::runner_dispatches(l.common) {
-        return Ok(said(""));
-    }
-    let fields = json!({"id": id, "snapshot": d, "why": WHY, "repair": repair, "line": said("")});
-    let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
-    Ok(said(&format!(
-        ", {}",
-        if built.is_some() { STARTED } else { APART }
-    )))
 }
 
-// The repair's unit for the fix-up `carry` kept at `kept`: taken first by its builder, or - where the stopped carry was `filed` as
-// a repair of its own (477 T29) - named as that repair's, never picked twice.
-fn carry_unit(kept: &str, carry: &str, filed: Option<&str>) -> String {
-    match filed {
-        Some(r) => format!("carry {kept}: filed apart as repair {r}, whose hand-in carries it"),
-        None => format!("carry {kept}: take it first, git cherry-pick -n {carry}"),
-    }
+// THE ACTOR: one call, its outcome, over the batch's candidate in `tree`, its repair filed under `feature`'s spec.
+fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<Outcome, String> {
+    let (id, d) = (desc.id.as_str(), desc.d.as_str());
+    Ok(match a {
+        Do::File(units) => {
+            let entry = crate::repairs::Entry {
+                feature: spec_of(tree, id, feature)?,
+                tasks: Vec::new(),
+                kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+                ejected: Vec::new(),
+                batch: key(id),
+                why: WHY.to_owned(),
+                units,
+                attempt: tier_review::path(l.common).to_string_lossy().into_owned(),
+            };
+            let now = l7r_gate_core::record::repo::utc_now();
+            Outcome::Filed(crate::repairs::file(l.common, &now, &entry)?)
+        }
+        Do::Line(repair) => {
+            let fields = json!({"batch": id, "snapshot": d, "repair": repair});
+            l.append(EVENT, &fields)?;
+            Outcome::Line(repair)
+        }
+        Do::Owe { repair, line } => {
+            let fields =
+                json!({"id": id, "snapshot": d, "why": WHY, "repair": repair, "line": line});
+            let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
+            let started = built.is_some();
+            Outcome::Owed { repair, started }
+        }
+    })
 }
 
 // Whether the last such end still holds `develop`'s next snapshot (the module's doc, step 4), `d` its tip in `clone`: no snapshot
 // batch has formed since its [`EVENT`] line, and its repair is open or answered by a commit `d` does not hold.
 pub(super) fn waits(common: &Path, clone: &Path, lane: &[Value], d: &str) -> bool {
-    let Some(at) = lane.iter().rposition(|x| x["event"] == EVENT) else {
+    let Some(repair) = step::last(lane) else {
         return false;
     };
-    if lane[at..]
-        .iter()
-        .any(|x| x["event"] == "batch" && x["mode"] == MODE)
-    {
-        return false;
-    }
-    let repair = lane[at]["repair"].as_str().unwrap_or_default();
     let dones = crate::log::pool(common);
-    let answer = dones
+    let answered = dones
         .iter()
         .rev()
         .find(|x| x["event"] == "done" && x["repair_of"] == repair)
-        .and_then(|x| x["commit"].as_str());
-    match answer {
-        Some(c) => !super::holds(clone, d, c),
-        None => l7r_shared::builder_queue::repairs::open(common)
-            .iter()
-            .any(|r| r.id == repair),
-    }
+        .and_then(|x| x["commit"].as_str())
+        .map(|c| super::holds(clone, d, c));
+    let open = || l7r_shared::builder_queue::repairs::open(common);
+    step::holds(answered, || open().iter().any(|r| r.id == repair))
 }
 
 #[cfg(test)]

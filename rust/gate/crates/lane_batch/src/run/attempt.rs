@@ -31,7 +31,7 @@ pub(super) fn attempt_file(
 }
 
 // The attempts directory's file `name`, created, as [`attempt_file`] - for a gate whose file is named otherwise (468 T224: the gate
-// beside a fix-up's check, `snapshot::review::beside_if`).
+// beside a fix-up's check, `snapshot::review::beside_gate`).
 pub(super) fn attempt_named(
     l: &Lane,
     name: &str,
@@ -101,26 +101,21 @@ pub(super) fn land(
         .then(|| output.lines().find(|x| x.contains(PUSH_FAILED)))
         .flatten()
         .map(|x| x.trim().to_owned());
-    // the gate lock's refusal is no red (464 T88): read before the reds, which it would leave placed on no change
-    let lock = (!pushed && code != -1 && push_failed.is_none())
-        .then(|| gate_lock::refusal(&output))
+    // the gate lock's refusal and the disk floor's are no red: read before the reds, which they would leave placed on no change
+    let stop = (!pushed && code != -1 && push_failed.is_none())
+        .then(|| stop_of(&output))
         .flatten();
-    // and so is the disk floor's (477 T664 r604)
-    let floor = (!pushed && code != -1 && push_failed.is_none() && lock.is_none())
-        .then(|| disk_floor::refusal(&output))
-        .flatten();
-    let red = (!pushed && code != -1 && push_failed.is_none() && lock.is_none() && floor.is_none())
-        .then(|| {
-            reds_of(
-                l,
-                (id, tree),
-                todo,
-                (spec, mixed),
-                (&t0, &t1),
-                &output,
-                (n, &at),
-            )
-        });
+    let red = (!pushed && code != -1 && push_failed.is_none() && stop.is_none()).then(|| {
+        reds_of(
+            l,
+            (id, tree),
+            todo,
+            (spec, mixed),
+            (&t0, &t1),
+            &output,
+            (n, &at),
+        )
+    });
     let units = red.as_ref().map_or(Vec::new(), |(r, _)| r.units.clone());
     let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units});
     // the green gate beside the review this run stood on, `make land` on its stamp (468 T215, `review::TOOK`)
@@ -139,11 +134,8 @@ pub(super) fn land(
         )?;
         return Ok(Attempt::PushFailed { line, attempt: at });
     }
-    if let Some(line) = lock {
-        return gate_lock::wait(l, id, n, tree, line, &at).map(|()| Attempt::Waited);
-    }
-    if let Some(line) = floor {
-        return disk_floor::stop(l, id, n, line, &at);
+    if let Some(stop) = stop {
+        return stopped_by(l, (id, tree), n, &stop, &at);
     }
     let Some((redden, refused)) = red else {
         return stopped(
@@ -153,6 +145,35 @@ pub(super) fn land(
         );
     };
     read_refusal(l, (id, tree), (n, halving), &output, refused, redden)
+}
+
+// A GATE REFUSED BEFORE IT JUDGED ANYTHING, no change's red: by the tree's gate lock (464 T88, [`gate_lock`]) or the build cache's
+// disk floor (477 T664 r604, [`disk_floor`]), each with its line.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Stop<'a> {
+    Lock(&'a str),
+    Floor(&'a str),
+}
+
+// The refusal a gate's `output` holds, the lock's first.
+pub(super) fn stop_of(output: &str) -> Option<Stop<'_>> {
+    let floor = || disk_floor::refusal(output).map(Stop::Floor);
+    gate_lock::refusal(output).map(Stop::Lock).or_else(floor)
+}
+
+// Attempt `n` (its file `at`) of batch `id` so refused: the lock's holder waited out, the attempt run again; or the floor's stop of
+// the runner, the batch open.
+pub(super) fn stopped_by(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    n: usize,
+    stop: &Stop,
+    at: &str,
+) -> Result<Attempt, String> {
+    match stop {
+        Stop::Lock(line) => gate_lock::wait(l, id, n, tree, line, at).map(|()| Attempt::Waited),
+        Stop::Floor(line) => disk_floor::stop(l, id, n, line, at),
+    }
 }
 
 // A red attempt `n` (its file `at`) of batch `id` read against the gate's record over `t`, its span (`attribute`, T15): its

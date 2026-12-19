@@ -1,7 +1,7 @@
 // A DEFERRED FIX-UP NEVER BRIEFED (feature 468 T97; lane-123's r173, 2026-12-03): at `lane-dispatch` `runner` a fix-up owed while
 // its gate ran is held for the runner's brief at the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS) - every `owed` line of
 // its repair written moved and [`builder::DEFERRED`], so no session is woken. Only [`super::owed`]'s gate-end step briefs it, and a
-// gate BESIDE the owed tier review (`snapshot::review::beside_if`) ends its run at its `beside` line with no such step: lane-123's
+// gate BESIDE the owed tier review (`snapshot::review::beside_gate`) ends its run at its `beside` line with no such step: lane-123's
 // gate ended at 03:04:31Z, its runner re-exec'd in place a second later ("the lane's tree's tool moved under this runner"), and no
 // headless builder ever started - the stranded wake (`builder::wake`) recovers only a builder that started, and the poll passed a
 // batch still waiting by (`super::waits`) until the 45-minute ceiling said "never briefed" (`stuck::reowe`).

@@ -57,4 +57,4 @@ against these first.
 ## Its map
 
 Written here by its task (D4): past the md-size bar, [`map-runner-run.tsv`](map-runner-run.tsv), one row a test (T03: the
-`tests::snapshot::red` group).
+`tests::snapshot::red` group; T04: `tests::snapshot::review`, its 40 tests 28 removed, 1 kept, 11 left to T13).

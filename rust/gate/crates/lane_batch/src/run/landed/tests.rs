@@ -69,3 +69,17 @@ fn an_attempt_the_runner_counted_with_no_run_line_yet_still_counts() {
     let (fields, _, _, _) = landed_line(&lines, "lane-1", &[], 1);
     assert_eq!(fields["runs"], 2);
 }
+
+// The tier review's finding f266 on lane-217 (470 T138): main moved between the gate beside the review and the landing, so the landing
+// gated its own rebuilt tree and its `run` line, written since 468 T215, names no `took` - two gates ran.
+#[test]
+fn a_landing_that_gated_afresh_after_main_moved_counts_both_runs() {
+    let mut lines = [
+        json!({"event": "batch"}),
+        json!({"event": "beside", "n": 1, "done": 0}),
+        json!({"utc": "2026-12-06T00:00:00Z", "event": "run", "n": 1, "code": 0}),
+    ];
+    assert_eq!(landed_line(&lines, "lane-1", &[], 1).0["runs"], 2);
+    lines[2]["took"] = json!(1);
+    assert_eq!(landed_line(&lines, "lane-1", &[], 1).0["runs"], 1);
+}

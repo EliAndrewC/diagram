@@ -146,7 +146,7 @@ fn a_test_red_owes_nothing_while_the_gate_runs_and_is_ejected_at_its_end_as_befo
 }
 
 // THE GATE READ AS IT RUNS IN THE LANE'S OWN MODE (468 T25, lane-71's review finding f110): a snapshot batch at `review-tier`
-// `develop-to-main` gates first beside its owed tier review (`review::beside_if`) and, where no such gate stands, alone at the reply
+// `develop-to-main` gates first beside its owed tier review (`review::beside_gate`) and, where no such gate stands, alone at the reply
 // (`review::gated`) - neither by `make land` - so T18's reading never ran there. A world whose `make done` streams the red
 // `phase` (the [`STREAM`] recipe, as the landing's), its `stream-red` written by the caller.
 fn reviewed_streaming(tag: &str) -> World {
