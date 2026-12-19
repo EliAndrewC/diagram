@@ -91,10 +91,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         // a pass's spent tokens, its transcripts folded by message id (477 T165, first built as 484 T09; 484 T01's spent.sh)
         Some("spent") => spent::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand (494 T87)
-        Some("usage-fill") => {
-            let var = |n: &str| std::env::var(n).unwrap_or_default();
-            usage_log::after::cli(rest, &var, now_secs())
-        }
+        Some("usage-fill") => usage_log::after::cli(rest, &l7r_base::env::var, now_secs()),
         // the builder pre-review trial's five figures (477 T296, 477 T289's baseline.sh)
         Some("pre-review") => pre_review::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // the per-file docs audit, every docs/ path kept or deleted by its live citations (484 T30, 484 T29's t29-audit.sh)
@@ -192,6 +189,7 @@ mod tests {
         assert_eq!(ask(&["fix-yield"]), 2);
         // the pre-review trial's figures (477 T296): a directory with no lane log is said, not the usage
         assert_eq!(ask(&["pre-review", "--common", &there]), 1);
+        assert_eq!(ask(&["usage-fill"]), 2);
         assert_eq!(ask(&["tool-yield", "--kind", "x"]), 2);
         assert_eq!(ask(&["turn-time"]), 2);
         assert_eq!(ask(&["tier-counts", "--nope"]), 2);

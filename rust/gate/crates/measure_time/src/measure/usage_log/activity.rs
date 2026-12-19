@@ -4,7 +4,7 @@
 use l7r_base::make::invoked;
 use l7r_queue::guards::event_log_hooks::bucket_of;
 
-use super::super::task_time::book::{FIRST_TIER, MAP_TARGETS};
+use super::super::task_time::book::FIRST_TIER;
 use super::super::task_time::program;
 use super::read::Turn;
 
@@ -62,11 +62,8 @@ fn of_call(tool: &str, said: &str) -> &'static str {
 fn of_command(command: &str) -> &'static str {
     let makes = invoked(command);
     let runs = |f: &dyn Fn(&str) -> bool| makes.iter().any(|m| f(m));
-    let checks = |m: &str| {
-        matches!(bucket_of(m), "tests" | "gate" | "land")
-            || FIRST_TIER.contains(&m)
-            || MAP_TARGETS.contains(&m)
-    };
+    let checks =
+        |m: &str| matches!(bucket_of(m), "tests" | "gate" | "land") || FIRST_TIER.contains(&m);
     if runs(&|m| m == "builder-done") {
         HAND_IN
     } else if runs(&|m| bucket_of(m) == "review" || matches!(m, "wait-reply" | "guard-messages")) {

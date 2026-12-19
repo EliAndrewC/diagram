@@ -74,6 +74,7 @@ pub fn sweep(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Valu
 }
 
 // One look (the module's doc): the [`respawn::TRY`] line written, where a restart was made or tried.
+#[must_use]
 pub fn look(ask: &Ask) -> Option<Value> {
     let seen = handover::seen(ask.common)?;
     let (job, state) = job_of(ask.home, &seen.session)?;

@@ -101,16 +101,12 @@ pub fn said(tried: &Value, tree: &Path) -> String {
             .into_iter()
             .flatten()
             .filter(|r| (r["kind"] == "shell") == shell);
-        of_kind
-            .map(|r| {
-                let (kind, label) = (r["kind"].as_str(), r["label"].as_str());
-                format!(
-                    "\n  - {}: {}",
-                    kind.unwrap_or("task"),
-                    label.unwrap_or("no label")
-                )
-            })
-            .collect()
+        let line = |r: &Value| {
+            let (kind, label) = (r["kind"].as_str(), r["label"].as_str());
+            let (kind, label) = (kind.unwrap_or("task"), label.unwrap_or("no label"));
+            format!("\n  - {kind}: {label}")
+        };
+        of_kind.map(line).collect::<Vec<_>>().concat()
     };
     let mut out = format!(
         "RESTARTED: the lane's runner restarted this session from Claude Code {} to {} (make tiers, session-restart).\n\

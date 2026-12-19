@@ -114,7 +114,7 @@ mod tests {
         }
         let one = load(&dir, since).pop().unwrap();
         assert_eq!((one.sid.as_str(), one.tree), ("s1", "/t/b2".into()));
-        assert_eq!(one.span.1 - one.span.0, 30.0);
+        assert!((one.span.1 - one.span.0 - 30.0).abs() < f64::EPSILON);
         // a log last written before the time asked is not read, and none at all is none
         assert_eq!(load(&dir, l7r_base::iso::now() + 60.0), []);
         assert_eq!(load(&dir.join("none"), since), []);
