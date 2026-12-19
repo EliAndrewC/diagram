@@ -15,18 +15,21 @@
 
 **Input**: `request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks" (cited here
 as "the request"), whole; this feature's request.md is a copy of 490's, written by the move (489 plan D9). Its quotation speaks of
-"this feature" (477). For the conversion trials, 490's request.md, "2026-12-19: ten trials, not five, and two or three good ones
-in a row before a rollout" (cited here as "the trials' words"); this feature's request.md holds none of them. Four things here are
-not the GM's words and are written as choices: 495 as a further successor of 485, claimed by 489's move when 485's open tasks
-outran 490's fill (489 FR-011, plan D9; the fill of 50 is 489's GUESS); 495, rather than a new feature, as 490's successor at the
-cap, taking the conversion trials from trial 6 on and the findings in 490's scope, and 490's open tasks when it is closed (the
-session's dispatch and ruling of 2026-12-19; that the 100th task goes "in a new feature" is the GM's, the request); 495 as a
-container for the tasks moved into it and filed in it, carrying no requirement of its own past them (this spec's choice, the
-simpler route: 485's scope carried on - the procedure framework and its kinds - stays 490's, US1 to US5 of 490's spec, until 490
-is closed, whichever of the two features holds the task); and this spec standing alone for the moved tasks, naming 485 and 490 by
-number but needing neither's files to be read (this spec's choice, on the GM's concern with work "still part of the feature that
-our sub-agents might end up loading in", the request), while a task 495 takes in 490's place rests on the part of 490's spec, and
-for a trial on the trials' words, that its line names (this spec's choice).
+"this feature" (477). For the conversion trials, 490's request.md, "2026-12-19: ten trials, not five, and two or three good ones in
+a row before a rollout" (cited here as "the trials' words"); this feature's request.md holds none of them. For the question lists
+(US4), this feature's request.md, "2026-12-19: a question list for every type of work" (cited here as "the opening words") and
+"2026-12-19: the first three steps now, nothing in force before his review" (cited here as "the review words"); what in US4 is the
+session's design is marked there. Four more things here are not the GM's words and are written as choices: 495 as a further
+successor of 485, claimed by 489's move when 485's open tasks outran 490's fill (489 FR-011, plan D9; the fill of 50 is 489's
+GUESS); 495, rather than a new feature, as 490's successor at the cap, taking the conversion trials from trial 6 on and the findings
+in 490's scope, and 490's open tasks when it is closed (the session's dispatch and ruling of 2026-12-19; that the 100th task goes
+"in a new feature" is the GM's, the request); 495 as a container for the tasks moved into it and filed in it, carrying no
+requirement of its own past them but US4's (this spec's choice, the simpler route: 485's scope carried on - the procedure framework
+and its kinds - stays 490's, US1 to US5 of 490's spec, until 490 is closed, whichever of the two features holds the task); and this
+spec standing alone for the moved tasks, naming 485 and 490 by number but needing neither's files to be read (this spec's choice, on
+the GM's concern with work "still part of the feature that our sub-agents might end up loading in", the request), while a task 495
+takes in 490's place rests on the part of 490's spec, and for a trial on the trials' words, that its line names (this spec's
+choice).
 
 ## Why
 
@@ -42,20 +45,25 @@ is refused (489 FR-001) while its work goes on: the GM has extended the one-at-a
 had set aside for this one, it will basically be extended to 10" (the trials' words), and 490 holds trials 1 to 5 of the ten, the
 fifth as 490 T92. What 490 can no longer file is filed here (US3).
 
+On 2026-12-19 the GM asked for "a different specialized checklist for every type of work that we are doing" (the opening words),
+and for the parts of it that can be done before anything changes to be done now (the review words). The hooks' and the
+measurements' lists are not written yet (observed 2026-12-19, method: no `question-lists/` folder in the tree, T40 and T41 open).
+
 ## Scope
 
 In: the 15 tasks the move placed in 495 (US1), each worked as its own line and plan section say, under the procedure its kind
 names (US2); the work in 490's scope that 490 can no longer file under its cap - the conversion trials from trial 6 on, and the
 findings in that scope, the fixes between trials among them, and 490's open tasks at the move that closes it (US3); 495's own
-tasks under the 100-task cap (US3).
+tasks under the 100-task cap (US3); the question lists by type of work as drafts, and the GM's review of them (US4).
 
-Out: the requirements on the procedure framework, the kinds and their procedures, the verdict-apply kind and the scripted
-close-out (490's, US1 to US5 of its spec, also where a task of 495 carries one on); 490's own tasks until that move, and the
-move's route and time (490 US6); the rollout of the conversions past the trials, which waits for the GM's go-ahead (490's
-request.md, "2026-12-18: the conversion trials go first, and the rollout waits for his go"); the move tool, the task map, the
-moves, the holds and the cap's tooling (489's); which of 485's tasks reached 490 and which 495 (the move's, 489 FR-011); 485's and
-490's Status and Successors lines (their own amendments, 489 US3); tasks.md's size and tasks as individual files (477 T589's,
-moved by 489); the general question of feature size (RN-199's, for the process reviewer).
+Out: what follows the GM's sign-off on the question lists - attaching a list to a task and checking its answers are complete, the
+trials, the other types' lists - which comes as a later amendment (US4); the requirements on the procedure framework, the kinds and
+their procedures, the verdict-apply kind and the scripted close-out (490's, US1 to US5 of its spec, also where a task of 495 carries
+one on); 490's own tasks until that move, and the move's route and time (490 US6); the rollout of the conversions past the trials,
+which waits for the GM's go-ahead (490's request.md, "2026-12-18: the conversion trials go first, and the rollout waits for his
+go"); the move tool, the task map, the moves, the holds and the cap's tooling (489's); which of 485's tasks reached 490 and which
+495 (the move's, 489 FR-011); 485's and 490's Status and Successors lines (their own amendments, 489 US3); tasks.md's size and tasks
+as individual files (477 T589's, moved by 489); the general question of feature size (RN-199's, for the process reviewer).
 
 ## User Scenarios & Testing
 
@@ -118,6 +126,38 @@ builds none of the cap.
 3. **Given** a sixth or later conversion trial, **When** it is filed, **Then** it is a task of 495 carrying the conversion kind, and
    its place in the ten, and in any run of successful conversions, is counted on from 490's trials, not begun again.
 
+### User Story 4 - A question list for each type of work, drafted for the GM's review (Priority: P2)
+
+The GM asks for a checklist for each type of work, "totally separate from" a task's own itemized list: "when we're doing a type of
+work, then there are a set of questions that we need to make sure have been considered" (the opening words). Of the steps the
+session then proposed he takes the first three now and keeps the rest behind his review: the work types settled "sooner rather than
+later"; the sets of questions collected, where "we don't actually put things in place"; the lists for hooks and measurements
+written, "but then before we actually put those lists into effect, then that would be a thing where you would be waiting for my
+review"; and "only after I give my sign-off there would we proceed with steps four through six" (the review words).
+
+The session's design, not his words: the name "question list", and its being kept apart from a procedure. A procedure is the steps
+of work already known, in 485's three parts, one kind a task (490 FR-001); a question list is what must be considered, and a task
+may be of several types, so several lists may apply to it. A type of work is therefore not a kind, and US4 adds no kind and changes
+no procedure. The session's too: the six steps, the sources the questions are collected from, the folder
+`specs/495-task-procedures-by-kind-3/question-lists/` (cited here as "the drafts' folder"), and one page for the whole review.
+
+The tasks, each task's detail on its own line: T37 the types; T38 and T39 the questions; T40 the hooks' list; T41 the measurements'
+list; T42 the review page; T43 his review, held for him; T44 the filing of what follows his sign-off, held for it. T37 to T42 are
+not held, and run while the conversion trials go on (the review words).
+
+**Acceptance Scenarios**:
+
+1. **Given** the types and the collected questions, **When** the hooks' and the measurements' lists are drafted, **Then** the hooks'
+   list asks what the GM named - whether a hook "is still serving its purpose", "how long it takes", whether "there's a better way
+   to do it" - and the measurements' list asks "what we are measuring" (the opening words).
+2. **Given** the review page ready, **When** T42 lands, **Then** the session tells the GM so (his "let me know when that is ready")
+   and the page shows him the drafts and every checklist in use, so that he can judge that "the general framework is good" (the
+   review words).
+3. **Given** his comments, **When** a round of review ends without his sign-off, **Then** the drafts are revised and put to him
+   again, for "however many revisions they need" (the review words).
+4. **Given** no sign-off yet, **When** any task is filed, briefed, built or reviewed, **Then** no draft is attached to it, asked of
+   it or read for it, but for T37 to T43, whose work the drafts are, and this spec's own reviews.
+
 ### Edge Cases
 
 - A moved task citing another of 485's tasks by number in prose (495 T04 cites 485 T66): 489's to resolve (489's Edge Cases).
@@ -135,12 +175,23 @@ builds none of the cap.
   not this feature's to lift; once the spec is FAITHFUL, T15 can be handed out and T01 to T14 stay held until their own holds are
   lifted (489 plan D9, D11 (e); US1 scenario 2).
 - **FR-003**: Each task of 495 runs the procedure its kind names under 490's kinds, or the default where none applies (490 FR-002,
-  FR-006); this spec adds no kind and no requirement past its tasks' own lines and plan sections and, for a task taken in 490's
-  place, the requirements of 490's and the trials' words that task carries on (US2, US3).
+  FR-006); this spec adds no kind and no requirement past its tasks' own lines and plan sections but FR-005 to FR-007's and, for a
+  task taken in 490's place, the requirements of 490's and the trials' words that task carries on (US2, US3, US4).
 - **FR-004**: A task in 490's scope that 490 can no longer file under its cap - a conversion trial from trial 6 on, a finding in
   that scope - is filed in 495, the trials' count carried on from 490's; 495 receives 490's open tasks at the move that closes
   490, up to 489's fill (489 FR-011), the rest going to a further successor claimed then; and 495 is itself bound by the cap as
   any feature is (489 FR-001, FR-013) (US3).
+- **FR-005**: The drafts' folder holds, as drafts, the types of work settled from the tasks done, with how they stand to the kinds
+  and to the categories a task carries (T37, which takes over 490 T26 and with it 490 FR-007); the questions collected under each
+  type, each with the note or the mistake on record it comes from, none invented (T38, T39); and the question lists for hooks and
+  for measurements, built from them (T40, T41) (US4 scenario 1).
+- **FR-006**: One review page shows the GM the types, the two lists whole, where the collected questions stand, and every checklist
+  in use; the session tells him when it is ready, and the review takes as many rounds as he wants, each round's words copied to
+  request.md (T42, T43) (US4 scenarios 2-3).
+- **FR-007**: Until the GM's sign-off is in request.md, nothing in the drafts' folder is in force: no draft is attached to a task,
+  and no tool, brief or review reads one, T37 to T43's own work and this spec's reviews excepted; no checklist in use is changed
+  on the review page's account; and nothing of steps 4 to 6 is built or filed. After it, T44 files them under a later amendment of
+  this spec (US4 scenario 4).
 
 ## Success Criteria
 
@@ -151,12 +202,17 @@ builds none of the cap.
   are exactly those that stood before.
 - **SC-003** (FR-003): each task of 495, moved into it or filed in it, closes under its kind's close-out, or the default's, its
   record readable where that close-out records it; and one filed in 490's place names on its line the requirement of 490's, or the
-  trials' words, that it carries on.
+  trials' words, that it carries on. What FR-005 to FR-007 add is measured by SC-005 to SC-007.
 - **SC-004** (FR-004): 489's SC-001 test, a feature of 99 tasks refused its 100th, passes; the cap is one setting for every
   feature (489 FR-003), so it holds for 495 unchanged, and 495 builds no test of its own. 490's spec names 495 on its Successors
   line, the line that test's refusal reads; and every conversion trial past the fifth is a task of 495, its line giving its number
   of the ten. After 490's closing move, each task open in 490 at that move is in 495 or a further successor, once, in the task
   map, and 495 received none past 50 tasks.
+- **SC-005** (FR-005): every type in the drafts' folder names done tasks that are of it, every question names its source, and every
+  question of the two lists traces to a collected one or to the GM's words.
+- **SC-006** (FR-006): the review page names every checklist in use, checked against a search of the tree whose method the page
+  states; request.md holds his words for each round and, at the end, his sign-off.
+- **SC-007** (FR-007): until that sign-off, `git grep -l question-lists/` names no file outside `specs/`, and T43 and T44 are held.
 
 ## Review history
 
@@ -167,7 +223,8 @@ builds none of the cap.
 
 ## Assumptions
 
-- The moved tasks' lines and plan sections carry their own detail (489 FR-004); this spec carries only what they rest on.
+- The moved tasks' lines and plan sections carry their own detail (489 FR-004); this spec carries only what they rest on. The same
+  holds for T37 to T44: a number on one of their lines is that line's, not a requirement here.
 - 490's kinds and procedures, as built, apply to 495's tasks as to any task; a change to them is made under 490's requirements,
   whichever of the two features holds its task, and reaches 495 unasked.
 - Until 490 is closed its spec stands to be read by the tasks 495 takes in its place. At the closing move the requirements those
