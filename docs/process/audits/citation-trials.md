@@ -24,8 +24,15 @@ Trial 4 (490 T81, BUILDER_TREES_FROM_POOL; figures: `docs/records/measurements/2
 ones) - **adopted**: one more trial, after two fixes. It took 80.8 working min, 183 turns and 12.3M tokens, more than trial 3. Tests run
 for two saved data files took 21 min, and two drift fix rounds by builders 22 min and 2.6M tokens; a 490 task each ends them.
 
+Trial 5 (490 T92, CONFLICT_MARKERS_NEVER_STAGED; figures: the same folder) - **adopted**: trial 6 runs after the close-out's fixes. It took
+48.2 working min, 119 turns and 6.9M tokens, against trial 4's 80.8, 183 and 12.3M for a decision of like size (16 sites and 16 drift
+claims each; 5 rules against 2). 490 T91 ended the text's fix rounds by builders (trial 4: 22.2 min, 2.6M tokens; here none). What its size
+does not explain: 13.1 min of checks run for saved scripts (490 T95) and 5.1 min and 0.6M tokens of stops in the close-out (494 T62,
+495 T20, T21). The text a close-out writes after its last format run went unchecked: 5 of the 12 findings 494 T61's check drew on
+trial 4's decision stood in such text (495 T22). Not a success, so the count of three starts at trial 6.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the tenth trial. Cost
 is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
-beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-4 counts toward the three.
+beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-5 counts toward the three.
