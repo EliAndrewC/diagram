@@ -221,6 +221,36 @@ is "the refresh: on the reserved token, no fixed -j" "jobs=unset token-0=held fl
 is "the refresh: the old critical knob is read no more" "jobs=unset token-0=held flags=set" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=5)"
 is "the refresh: no pool is cargo's own" "jobs=unset token-0=free flags=" "$(refresh_jobs L7R_BUILD_TOKENS=0)"
 is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "$("$TMP/t11/good/l7r-gate" x 2>/dev/null)"
+
+# 12. DEVELOP'S REFRESH TAKES THE CRITICAL SLOT (497 T11): promotion and validation both stand until it ends, and on 2026-12-19 it
+# waited 780 s, then 1200 s, for one of the four wide and room slots behind builders' builds, `critical-0` free beside them. Every
+# wide and room slot held, it starts at once in `critical-0`; staging's kept build, on which no runner waits, never takes it.
+S12="$TMP/slots12"; HELD12=()
+hold12() { # <file>...: each held by a process of its own until release12; back once every one is
+  local f; mkdir -p "$S12"
+  for f in "$@"; do
+    bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$S12/$f" & HELD12+=($!)
+    until [ -e "$S12/$f" ] && ! flock -n "$S12/$f" true; do sleep 0.02; done
+  done
+}
+release12() { kill "${HELD12[@]}" 2>/dev/null; wait "${HELD12[@]}" 2>/dev/null; HELD12=(); }
+# built12 <function> <sha>: that build in a fresh tools directory, a wait given up at once (ceiling 0): the slot it signed, its start
+# mark's `slot`, whether it waited and whether cargo ran
+built12() {
+  local t="$TMP/t12" out; rm -rf "$t" "$TMP/jobs.log" "$S12/holds.jsonl"; mkdir -p "$t/staging"; : > "$S12/critical-0"
+  out=$( unset L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_SLOT_HELD L7R_BUILD_SLOTS L7R_BUILD_SLOTS_ROOM L7R_BUILD_SLOTS_CRITICAL CARGO_MAKEFLAGS
+    . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export L7R_BUILD_SLOT_CEILING=0 L7R_BUILD_SLOT_DIR="$S12" JOBS_LOG="$TMP/jobs.log" \
+    CARGO_TOOLS="$TMP/cargo-tools" L7R_TOOLS_CARGO="$TMP/cargo-jobs"; "$1" "$C" "$2" 2>&1 )
+  printf 'critical-0=%s mark=%s waited=%s cargo=%s' "$([ -s "$S12/critical-0" ] && echo signed || echo empty)" \
+    "$(sed -n 's/.*"slot":"\([^"]*\)".*/\1/p' "$S12/holds.jsonl" 2>/dev/null | tail -n 1)" \
+    "$(case $out in *"on a build slot"*) echo yes ;; *) echo no ;; esac)" "$(grep -c . "$TMP/jobs.log" 2>/dev/null)"
+}
+hold12 slot-0 slot-1 slot-2 slot-3
+is "develop's refresh, every wide and room slot held: it starts at once in critical-0" "critical-0=signed mark=critical waited=no cargo=1" "$(built12 tools_refresh "$d11")"
+is "staging's kept build, the same slots held: it waits, critical-0 never taken" "critical-0=empty mark= waited=yes cargo=1" "$(built12 tools_staged "$d11")"
+release12; hold12 critical-0
+is "develop's refresh, the critical slot held: a wide slot, with no wait" "critical-0=empty mark=wide waited=no cargo=1" "$(built12 tools_refresh "$d11")"
+release12
 record origin
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"

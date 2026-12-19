@@ -30,6 +30,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T11 repair r647 (a guard test that asked two streams' last lines in one order)": {
+   "sha256": "408ae7631848bda2cf33a93e73cc5e3bcf7f6c54274a3ee841b91950faf2556f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T11 repair r647 Approach (checklist part A)": {
+   "sha256": "cdad19543b7fb073d74912f24a028b6ae9ed7a8394b209ac243054276f7b0120",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -132,6 +144,46 @@
      "summary": "No after figure is claimed; a falsifier is recorded for the live refreshes.",
      "class": "within",
      "why": "Nothing asked is dropped: done is the test's world, which the task line names, and the missing live figure is stated."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T11 repair r647 (a guard test that asked two streams' last lines in one order)",
+    "### T11 repair r647 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r647-D1",
+     "summary": "The test asks that the kept output holds `new`, holds no `old`, and that two runs were made, in place of asking that the output end with the plan's text.",
+     "class": "within",
+     "why": "The dropped part was an order between two separately piped streams, which nothing asked for and the script does not promise. By the blocks' account the test still fails where the first run's answer is kept or a third run starts, so what it guards is still guarded."
+    },
+    {
+     "id": "r647-D2",
+     "summary": "The script and the test's stand-in stay as they are; only the assertion changes.",
+     "class": "within",
+     "why": "The kept output is right in either order, so the wrong outcome is the test refusing good work; no known defect is left in the code."
+    },
+    {
+     "id": "r647-D3",
+     "summary": "The same mend is carried here as tree b1 holds uncommitted for 494 T91, with the same lines.",
+     "class": "within",
+     "why": "It repairs the red that put T11's snapshot out; the duplicate takes nothing from either task."
+    },
+    {
+     "id": "r647-D4",
+     "summary": "No red run was made for this repair; the red-first evidence is the three kept runs of 2026-12-19, as the failure comes by chance.",
+     "class": "within",
+     "why": "The old assertion's failure is on record and dated; nothing in the request asks for a fresh one."
+    },
+    {
+     "id": "r647-D5",
+     "summary": "T11's own work is handed in again unchanged.",
+     "class": "within",
+     "why": "The red was not in T11's build slot, and the repair leaves T11's reviewed scope as it was."
     }
    ]
   }

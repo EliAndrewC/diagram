@@ -208,7 +208,9 @@ fn a_followed_green_whose_text_moved_is_asked_once_more_for_what_reads_it() {
     assert_eq!((lines(&w, "count"), lines(&w, "ends")), (2, 2));
     assert!(String::from_utf8_lossy(&out.stderr).contains("asked once more"));
     let (text, runs) = shell(&w, CHECK);
-    assert!(text.ends_with("new") && runs == 2, "{text}");
+    // its stdout and stderr are kept by a `tee` each, so which of their last lines stands last is not fixed
+    let kept = text.lines().any(|l| l == "new") && !text.contains("old");
+    assert!(kept && runs == 2, "{text}");
 }
 
 #[test]

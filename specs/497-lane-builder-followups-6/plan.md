@@ -111,6 +111,41 @@ so no after figure is claimed; the falsifier is in the record below.
 **Decided by a measurement?** No: the cause was read in the code. The figures are recorded in `docs/process/audits/build-slot/part-2.md`,
 "Develop's tool refresh, on the critical slot".
 
+### T11 repair r647 (a guard test that asked two streams' last lines in one order)
+
+- **Cause**: check-3295's one red is `a_followed_green_whose_text_moved_is_asked_once_more_for_what_reads_it`
+  (`rust/guard/src/guards/last_run_hooks/tests/detached.rs`, 494 T95's), and not T11's build slot. The test's check writes `two` on stderr and then
+  the plan's text on stdout. `scripts/gates/last-run.sh` keeps the two by a `tee` each, both appending to one file, so either line may be
+  kept last. The test asked that the kept output END with the plan's text; the red run kept `one`, `new`, `two`.
+- **Approach**: the test asks what it is about: the kept output holds the line `new`, holds no `old`, and the count of runs stays 2. The stand-in is
+  unchanged: the caller has its streams apart there, and two pipes carry no order between them to keep.
+- **The same words as 494 T91's tree**: tree b1 holds this same mend, uncommitted; the lines here are the same, so whichever lands second merges clean.
+- **T11's own work** stands in this tree as it was handed in, unchanged; its section is the archived one.
+
+### T11 repair r647 Approach (checklist part A)
+
+1. **The goal, in the world.** A snapshot is judged on its own code, so T11's change reaches develop and no later one is put out by chance.
+2. **The constraints.** The test still fails where the answer kept is the first run's, read before the plan moved, or where a third run is started.
+3. **Where each comes from.** O: the red's kept output, `1797709294-rust-guard-1309204.txt`; the case's own comment says the second run's answer is the one kept.
+4. **Do they describe the world here?** Yes: the script's `tee -a` lines were read, one to a stream.
+5. **The order.** None: it needs no other task.
+6. **The exits.** Green: the suite below. Red: the output read again, what failed recorded.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The assertion names no order, so either passes; `make builder-checks` ran it green among 48 tests of `rust/guard` (observed 2026-12-19, method: that run's output).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect in the test, not a difference: the code did what it should and the test called it wrong. Nothing on a map changes.
+
+**Red-first**: the old assertion's red is the live one, the same three lines in three kept runs of 2026-12-19 (observed 2026-12-19, method: the
+kept outputs `1797708278`, `1797708557` and `1797709294` under `l7r-events/rust-failed/`, each at `detached.rs:211`). It comes by chance, so no run of it was made for this repair.
+
+**Found and left?** none
+
+**Performance work?** No.
+
+**Decided by a measurement?** No: the cause was read in the script and the kept output.
+
 ### T15 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
