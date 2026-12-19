@@ -114,3 +114,9 @@ His words, whole (T45's line of tasks.md shortens the first):
 > Are you able to schedule respawns yourself? Like, is that something that we can build into the project where you as the orchestrator are able to tell when a respawn would apply an update and when it is safe to do without disrupting anything?
 
 (the GM, 2026-12-19, at about 14:29Z. Copied from the session's transcript)
+
+## 2026-12-19: the go-ahead on the coordinator's own restart, the first one watched (494 T91)
+
+> Okay. So how about you go ahead and build that, and then when we're ready to do the restart, like kind of for the, for the first time, you can let me know, and then I will pay attention to whether or not things restarted properly. Like, I can prompt you and ask you after the restart. Though I would think that your startup hooks could just, like, ensure that the correct thing happens, I would think. But I can still be here to check the first time it happens. Does that sound like a plan?
+
+(the GM, 2026-12-19, at about 14:51Z. Copied from the session's transcript)
