@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun? (a step or a list)}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim>`)}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -17,11 +17,19 @@ export const meta = {
 // it, and the figures find the run's transcripts by it.
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
-  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun?}: ${k} missing`)
+  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, held?, run?, format?, fallback?, rerun?, filed?}: ${k} missing`)
 }
 const { tree: TREE, feature: F, task: T, ident: ID } = A
 const HELD = !!A.held
 const HEAD = `CLOSE-OUT ${F} ${T} ${ID}`
+// A RESUME OF A RUN THAT FILED ITS FAULTS ONE A CLAIM (494 T62): `filed` names each fault a task holds already, `<feature> T<n> <claim>`,
+// so the rest alone are filed (490 T92's first stood as 490 T99). It is read at the filing, never in an earlier prompt, which would
+// miss the cache.
+const FILED = [].concat(A.filed || []).map(entry => {
+  const m = String(entry).match(/^(\d+) (T\d+) (\S.*)$/)
+  if (!m) throw new Error(`close-out: filed '${entry}' is no \`<feature> T<n> <claim>\``)
+  return { feature: m[1], id: m[2], key: m[3] }
+})
 const REPLY = {
   type: 'object',
   properties: {
@@ -176,6 +184,27 @@ const OUT = `${take.path}/l7r-close-out`
 const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
 const fixes = []
 
+// A FILING REFUSED FOR ITS FEATURE GOES TO THE SUCCESSOR NAMED (494 T62): `make task-add` refuses a feature's 100th task and any in a
+// Closed feature, naming the successor that takes it (task_add/cap.rs, closed.rs) - 490 T92's close-out (2026-12-19) stopped there,
+// four faults unfiled. So the filing is made again in that successor, a step of its own, a full successor passed to its own in turn,
+// and every later filing of the run goes there at once. A task's id is kept with its feature, as two features hold the same ids.
+let filesIn = F
+const successorOf = r => (`${r.line} ${r.text}`.match(/task-add: refused, nothing written\b.*File it in a successor\b.*?make task-add F=(\d+)/s) || [])[1]
+const filing = async (step, bodyIn, phase) => {
+  const tried = [filesIn]
+  for (let at = step; ; at = `${step} in ${filesIn}`) {
+    const r = await run(at, bodyIn(filesIn), phase)
+    const into = r && failed(r) ? successorOf(r) : ''
+    if (!into || tried.includes(into)) return { r, step: at }
+    log(`close-out: ${at} refused, ${filesIn} taking no task - filed in its successor ${into} (494 T62)`)
+    tried.push(into)
+    filesIn = into
+  }
+}
+// this close-out's task as a line of `feature` names it, and as a fix round's CLOSE_OUT= there does (builder_brief/close_out.rs)
+const taskIn = feature => (feature === F ? T : `${F} ${T}`)
+const closeIn = feature => (feature === F ? T : `${F}:${T}`)
+
 // A set-aside finding the fix-reader leaves (factsRead), of a format or a drift fix round, goes to a builder: in a held tree a resume of the
 // task itself, else a filed task, briefed with CLOSE_OUT= (485 T129: past the scheduling policy's pick and the builder count, which refused each of 485 T66's
 // three rounds, its tree held for this close-out alone - builder_brief/close_out.rs).
@@ -197,7 +226,7 @@ const NO_TREE = /no tree handed out/
 // returning the review's dispatch and its commit's subject; the script runs the review (spec-fidelity, which records its own
 // verdict, `make plan-verdict`) and, CLEAR, the hand-in by a runner. One round: a BLOCKED stops for the session, which owns the
 // plan's second round and its cap (review_round_hooks.rs, read on an Agent dispatch, which a script's call is not).
-const INSIDE = `THE CLOSE-OUT WORKFLOW SENT YOU (485 T156): you have no Agent tool, so the close-out runs your plan review and your hand-in. Work to your plan section and \`make decide\`, run \`make plan-delta F=${F}\`, write your report (COMMIT: handed in by the close-out) and end, your final message STOP_OK="the close-out workflow dispatches the plan review (485 T156)" and then exactly:
+const insideOf = feature => `THE CLOSE-OUT WORKFLOW SENT YOU (485 T156): you have no Agent tool, so the close-out runs your plan review and your hand-in. Work to your plan section and \`make decide\`, run \`make plan-delta F=${feature}\`, write your report (COMMIT: handed in by the close-out) and end, your final message STOP_OK="the close-out workflow dispatches the plan review (485 T156)" and then exactly:
 PLAN REVIEW OWED
 MSG: <your commit's subject, no double quote>
 GUARD: <only where you changed a guard file: the guard-edit reason the hand-in's GUARD= takes, no double quote; else leave the line out>
@@ -211,22 +240,29 @@ const quotable = s => s.replace(/[`"$\\]/g, '').trim()
 const builderRound = async (step, verdict, what, title = what) => {
   let block
   let tree = TREE
+  // the feature the round is filed in, and its task
+  let home = F
+  let fix = ''
   if (HELD) {
     block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
   } else {
-    let filed = await run(`${step} file`, `Run: cd ${TREE} && make task-add F=${F} KIND=docs/tooling CLOSE_OUT=${T} TITLE="${ID} ${step} of ${T}: ${verdict}, ${quotable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${F} KIND=fix CLOSE_OUT=${T}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+    const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${quotable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+    let filed = file.r
+    home = filesIn
     const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*(T\d+)\b/) || [])[1])
+    const brief = `make builder-brief T=${id} F=${home} KIND=fix CLOSE_OUT=${closeIn(home)}`
     const asksBrief = ask => id && failed(filed) && (NO_TREE.test(filed.line) || (ask === 1 && rerunAt(`${step} brief`)))
     for (let ask = 1; asksBrief(ask) && ask <= BRIEF_ASKS; ask++) {
       log(`close-out: ${step}'s brief of ${id} was refused (${filed.line}) - asked again, ${ask} of ${BRIEF_ASKS} (485 T156, 490 T77)`)
-      filed = await run(`${step} brief`, `Run: cd ${TREE} && { pid=$(pidof -s rustc cargo) && timeout 170 tail --pid=$pid -f /dev/null; make builder-brief T=${id} F=${F} KIND=fix CLOSE_OUT=${T}; }\nReturn ${id} in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
+      filed = await run(`${step} brief`, `Run: cd ${TREE} && { pid=$(pidof -s rustc cargo) && timeout 170 tail --pid=$pid -f /dev/null; ${brief}; }\nReturn ${id} in line, the printed block whole in prompt; a refused brief: ok false and its first line.`, 'Format')
     }
-    const takes = id ? `; ${id} is held from the run list: make builder-brief T=${id} F=${F} KIND=fix CLOSE_OUT=${T} takes it` : ''
+    const takes = id ? `; ${id} is held from the run list: ${brief} takes it` : ''
     if (failed(filed) && id) stoppedStep = `${step} brief`
     if (failed(filed)) return { stop: `${step} ${filed ? filed.line : ''}, its brief refused or filing failed: ${said(filed)}${takes}` }
-    fixes.push(filed.line)
+    fix = filed.line
+    fixes.push(`${home} ${fix}`)
     tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
-    block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.\n${INSIDE}`
+    block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.\n${insideOf(home)}`
   }
   const b = await agent(block, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
   const done = HELD ? /fixed|staged/i : /handed in/i
@@ -242,11 +278,11 @@ const builderRound = async (step, verdict, what, title = what) => {
     const review = await agent(dispatch, { agentType: 'spec-fidelity', label: `plan review ${step}`, phase: 'Format' })
     const verdictLine = review ? (review.match(/^\W*(CLEAR|BLOCKED)\b.*$/m) || [''])[0] : ''
     if (!/^\W*CLEAR\b/.test(verdictLine)) return { stop: `${step}'s plan review: ${verdictLine || (review ? review.split('\n')[0] : 'no reply')}` }
-    const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fixes[fixes.length - 1]} F=${F} MSG="${msg}"${guard ? ` GUARD="${guard}"` : ''}\nReturn its line opening "handed in" in line.`, 'Format')
+    const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fix} F=${home} MSG="${msg}"${guard ? ` GUARD="${guard}"` : ''}\nReturn its line opening "handed in" in line.`, 'Format')
     if (failed(h)) return { stop: `${step}'s hand-in: ${said(h)}` }
   }
   if (!HELD) {
-    const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${F} T=${fixes[fixes.length - 1]}`, 'Format')
+    const t = await run(`${step} take`, `Run: cd ${TREE} && make procedure-take F=${home} T=${fix}`, 'Format')
     if (failed(t)) return { stop: said(t) }
   }
   return {}
@@ -382,8 +418,8 @@ if (A.format) format = A.format
 if (!format) return stopped(1, `no format run passed (run ${runNo})`)
 
 // A DRIFTED CLAIM WHOSE FIX IS CODE IS A TASK OF ITS OWN (490 T80): 490 T73 fixed two guard faults inside trial 3's close-out, 86 of its
-// 140 active minutes (about 79 of them on checks) and 6.2 of its 11.5 M tokens, and its new code drifted again (T78). So each
-// `fix: code` claim is filed as an ordinary task, with no close-out's hold, and settled for this close, its task named in the
+// 140 active minutes (about 79 of them on checks) and 6.2 of its 11.5 M tokens, and its new code drifted again (T78). So the
+// `fix: code` claims are filed as ordinary tasks, one a source file (fileCode), with no close-out's hold, and settled for this close, their task named in the
 // ident's history.md (why.md holds no task id, process-format.md's why_no_ids); the fix round changes no code. A fault whose effect opens `a wrong write passes` is filed DETECTION=1, ranked first after an owed repair.
 // The second pass marks what was filed `known (<feature> T<n>)`, which settles it; a code fault new there is filed and named
 // with no third pass, and the text claims left go to the arbiter.
@@ -397,32 +433,41 @@ const NO_EFFECT = /\beffect: none(?=\s*(?:[(.;,]|$))/i
 const listed = []
 const WRONG_WRITE = /\beffect: a wrong write passes\b/i
 const filedCode = []
+const refOf = c => `${c.feature} ${c.id}`
 const driftMore = () => {
   const opens = ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.'
   if (!filedCode.length) return opens
-  const list = filedCode.map(c => `${c.key} (${F} ${c.id})`).join(', ')
-  return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (${F} T<n>):\`; any other fault of it is judged as new.`
+  const list = filedCode.map(c => `${c.key} (${refOf(c)})`).join(', ')
+  return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (<the feature and task named beside it>):\`; any other fault of it is judged as new.`
 }
 const driftOwed = text => {
   const found = [...text.matchAll(/^\s*VERDICT (\S.*?) (DRIFTED|MISLABELED|CANNOT-TELL) - (.*)$/gm)].map(m => ({ key: m[1], verdict: m[2], note: m[3] }))
-  const left = found.filter(c => !filedCode.some(k => c.note.startsWith(`known (${F} ${k.id})`)))
+  const left = found.filter(c => !filedCode.some(k => c.note.startsWith(`known (${refOf(k)})`)))
   const isCode = c => c.verdict === 'DRIFTED' && c.note.includes('fix: code') && !c.note.includes('fix: claim')
   const none = left.filter(c => c.verdict === 'DRIFTED' && NO_EFFECT.test(c.note))
   return { code: left.filter(isCode), text: left.filter(c => !isCode(c) && !none.includes(c)), none }
 }
-// each code claim filed, one step a claim, so a resume past a refused filing files none twice
+// The code claims filed, ONE TASK A SOURCE FILE (494 T62; the GM 2026-12-06: small fixes sharing a file fold into one task), each fault
+// its own numbered item, DETECTION=1 where any lets a wrong write through: 490 T92's five faults of one file were five tasks. One step
+// a task, so a resume past a refused filing files none twice.
 const fileCode = async (pass, code) => {
-  for (const [i, c] of code.entries()) {
-    const step = `drift${pass} code ${i + 1} file`
-    const first = WRONG_WRITE.test(c.note) ? ' DETECTION=1' : ''
-    const title = `${ID}: the code disagrees with the decision's text, which stands (process-drift in ${T}'s close-out): ${quotable(c.key)} - ${quotable(c.note)}`
-    const r = await run(step, `Run: cd ${TREE} && make task-add F=${F} KIND=local/tooling${first} TITLE="${title}"\nReturn the id it printed in line.`, 'Claims')
+  const before = c => FILED.find(f => f.key === c.key)
+  for (const c of code.filter(before)) filedCode.push({ ...before(c), note: c.note })
+  const files = new Map()
+  for (const c of code.filter(c => !before(c))) {
+    const file = c.key.split('::')[0]
+    files.set(file, [...(files.get(file) || []), c])
+  }
+  for (const [i, faults] of [...files.values()].entries()) {
+    const first = faults.some(c => WRONG_WRITE.test(c.note)) ? ' DETECTION=1' : ''
+    const items = faults.map((c, n) => `${faults.length > 1 ? `(${n + 1}) ` : ''}${quotable(c.key)} - ${quotable(c.note)}`).join('; ')
+    const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${first} TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
     const id = !failed(r) && (r.line.match(/\bT\d+\b/) || [])[0]
     if (!id) {
       stoppedStep = step
       return { stop: `${step} filed no task: ${said(r)}` }
     }
-    filedCode.push({ key: c.key, id, note: c.note })
+    filedCode.push(...faults.map(c => ({ key: c.key, feature: filesIn, id, note: c.note })))
   }
   return {}
 }
@@ -448,7 +493,7 @@ const driftText = async (pass, dfile, text) => {
     }
   }
   if (!left.length) return {}
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${F} KIND=local/tooling TITLE="<it>", with DETECTION=1 where it lets a wrong write through, then named in docs/process/${ID}/history.md (the text stands, the code is to follow, the task its Reopens)`
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault: make task-add F=${filesIn} KIND=local/tooling TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow, the task its Reopens)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
 // The filed faults named in history.md by the runner, in the close-out's tree; a rerun finds its entry there and appends none twice.
@@ -456,10 +501,10 @@ const driftNaming = async (pass, named) => {
   const history = `docs/process/${ID}/history.md`
   const file = `${OUT}/${F}-${T}-drift${pass}-naming.md`
   const mark = `(${F} ${T}, drift run ${pass})`
-  const ids = named.map(c => `${F} ${c.id}`).join(', ')
+  const ids = [...new Set(named.map(refOf))].join(', ')
   const entry = [
     `## Where the code and the text disagreed at the close-out ${mark}`, '',
-    `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found: ${named.map(c => `\`${quotable(c.key)}\` (${F} ${c.id}): ${quotable(c.note)}`).join('; ')}.`,
+    `- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found: ${named.map(c => `\`${quotable(c.key)}\` (${refOf(c)}): ${quotable(c.note)}`).join('; ')}.`,
     `- **Taken**: the text stands and the code is to follow, filed as ${ids}.`,
     `- **Reopens**: the fix of ${ids}.`,
   ].join('\n')
@@ -539,4 +584,4 @@ if (A.procedure === 'process-decision-conversion') {
 }
 const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
 const fileLine = filed ? filed.line : 'no reply'
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${filedCode.map(c => c.id).join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`

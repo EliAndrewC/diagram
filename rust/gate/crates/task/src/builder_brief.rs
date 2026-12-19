@@ -745,6 +745,7 @@ pub(crate) fn hinted(
         &key,
         &bundle,
         (&all, &common),
+        (&clone, env.staged),
         &mut notes,
     ) {
         Ok(c) => c,

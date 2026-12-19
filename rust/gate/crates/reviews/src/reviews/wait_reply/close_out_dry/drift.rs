@@ -15,7 +15,7 @@ const APPLY: &str = "verdict-apply applydrift1";
 const FIX_ROUND: &str = "builder process-drift fix round";
 
 // A process-drift reply of `lines`, each a key, its verdict and its note.
-fn drifted(lines: &[(&str, &str)]) -> Value {
+pub(super) fn drifted(lines: &[(&str, &str)]) -> Value {
     let said: Vec<String> = lines
         .iter()
         .map(|(key, ruled)| format!("VERDICT {key} {ruled}"))
@@ -24,7 +24,12 @@ fn drifted(lines: &[(&str, &str)]) -> Value {
 }
 
 // A run whose drift passes reply `drift`, its code faults filed as T901, T902 and T903, `over` the runner's other steps.
-fn drift_run(drift: &Value, over: &Value) -> (String, Vec<Value>) {
+pub(super) fn drift_run(drift: &Value, over: &Value) -> (String, Vec<Value>) {
+    drift_run_with(&json!({}), drift, over)
+}
+
+// [`drift_run`] given `args` beside the close-out's own.
+pub(super) fn drift_run_with(args: &Value, drift: &Value, over: &Value) -> (String, Vec<Value>) {
     let bundle = json!({"line": "BUNDLE", "path": CLAIMS});
     let filed = json!([{"line": "T999", "prompt": BRIEF}]);
     let mut runner = json!({
@@ -40,7 +45,7 @@ fn drift_run(drift: &Value, over: &Value) -> (String, Vec<Value>) {
         .extend(over.as_object().unwrap().clone());
     let accept = json!([{"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"}]);
     let scene = json!({"format": [0], "drift": drift, "runner": runner, "arbiter": accept});
-    scene_run(&json!({}), "", &scene)
+    scene_run(args, "", &scene)
 }
 
 #[test]
@@ -53,7 +58,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     let second = drifted(&[(UNSURE, again), (CARD, "IN-STEP - ok")]);
     let (result, calls) = drift_run(&json!([first, second]), &json!({}));
     ends(&result, "; fallback none");
-    let settled = "code faults filed, settled for the close: T901 T902;";
+    let settled = "code faults filed, settled for the close: 485 T901 485 T902;";
     assert!(result.contains(settled), "{result}");
 
     // an ordinary task each, on the run list: no CLOSE_OUT= hold, no brief here, nothing a shell would run in its title
@@ -100,7 +105,7 @@ fn a_code_fault_alone_owes_a_round_that_names_its_task() {
     let second = drifted(&[(UNSURE, known), (STRAY, code), (CARD, text)]);
     let (result, calls) = drift_run(&json!([first, second]), &json!({}));
     ends(&result, "; fallback none");
-    assert!(result.contains("close: T901 T903;"), "{result}");
+    assert!(result.contains("close: 485 T901 485 T903;"), "{result}");
     let naming = prompt_of(&calls, NAMING);
     let ok = naming.contains("485 T903") && !naming.contains("485 T901");
     assert!(ok, "{naming}");

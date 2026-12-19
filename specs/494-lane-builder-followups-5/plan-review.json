@@ -682,6 +682,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T62 (a close-out stopped where its feature was at the task cap, its faults filed one a task)": {
+   "sha256": "b9690b6040265a1005c5e118fbdcd08b439703fbfc15b9271305c8a8914c6875",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "d493b9c577aac49d872517e6ab7f865b0449dd136027b3b8a2c11809094747e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1685,6 +1697,58 @@
      "summary": "The floor, the cache budget and the count are left as they are; a repair's builder past the count may take a cold tree",
      "class": "within",
      "why": "The task line asks for no change to the constants, and the cold tree is the cost of the drop it asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T62 (a close-out stopped where its feature was at the task cap, its faults filed one a task)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62-1",
+     "summary": "One drift run's code faults are grouped by source file into one task a file, each fault a numbered item, DETECTION=1 where any lets a wrong write through; a one-fault file keeps its old line",
+     "class": "within",
+     "why": "The task line's item (1) as written, on the GM's 2026-12-06 folding rule it cites; every fault is still filed."
+    },
+    {
+     "id": "T62-2",
+     "summary": "One filing step serves code faults and fix rounds: a refusal at the cap or as Closed that names a successor is filed again there, on through a full successor to its own, and later filings of the run go there at once",
+     "class": "within",
+     "why": "Item (2), and 489 D1 and FR-010: the 100-task cap stands and the finding goes to the successor, as the GM asked on 2026-12-16 (the 100th task filed in a new feature)."
+    },
+    {
+     "id": "T62-3",
+     "summary": "A refusal naming no successor, or one already tried, stops the run as before",
+     "class": "within",
+     "why": "Item (2) asks for the re-filing only where a successor is named; with none there is nowhere to file, and the stop is stated rather than silent."
+    },
+    {
+     "id": "T62-4",
+     "summary": "Each task id is kept with the feature it was filed in, in the known mark, history entry, result line, brief, plan-delta, hand-in and take, and the builder's rule names that feature and its successor",
+     "class": "within",
+     "why": "Item (2)'s 'the id kept with the feature it was filed in'; the result line's form is a consequence of it."
+    },
+    {
+     "id": "T62-5",
+     "summary": "A new argument, filed, names faults a task already holds, read only at the filing",
+     "class": "within",
+     "why": "Needed for item (3): T99 stays the first fault's task and only faults 2 to 5 are filed, with the cache kept. Named by the plan as its own choice; it drops no fault."
+    },
+    {
+     "id": "T62-6",
+     "summary": "make builder-brief takes CLOSE_OUT=<feature>:T<n> and reads that feature's line, every other condition standing",
+     "class": "within",
+     "why": "Without it a round filed in a successor is refused a brief, so item (2) would not work; no condition is loosened."
+    },
+    {
+     "id": "T62-7",
+     "summary": "The resume of 490 T92 is the session's to run after landing; the builder shows it by a replay on that run's own journal",
+     "class": "within",
+     "why": "Item (3)'s outcome is kept and ordered (the task lands before the resume); only who runs it is settled, and the plan says so."
     }
    ]
   }
