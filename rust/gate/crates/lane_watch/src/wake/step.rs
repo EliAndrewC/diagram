@@ -3,14 +3,13 @@
 //
 // ONE POLL OF THE WAIT (477 T548): `make lane-wait`'s loop body, cut out of [`super::wait`] so the coordinator watchdog
 // (`crate::watchdog`) steps the same wait once a poll - the lines the wait writes (a dead runner's, a stall's, the heartbeat, a
-// hold gone stale, the promotion's) written and the wakes it gives (the lane's owed lines, an owed item come due, a handout
-// served again, a pick offered, the lane drained) given by the one process a session runs. WHY: two wake-ups, `make lane-wait`
+// hold gone stale, the promotion's) written and the wakes it gives (the lane's owed lines, an owed item come due, a pick
+// offered, the lane drained) given by the one process a session runs. WHY: two wake-ups, `make lane-wait`
 // and `make watchdog`, fired for the same lane line and were restarted apart, and on 2026-12-15 the pool-idle Stop trusted a
 // lane-wait's record whose process was gone (477 T543's bgd1vetek), the session's wake down unnoticed.
 
 use std::collections::BTreeSet;
 
-use l7r_lane::base_refused::{self, Refused};
 use l7r_lane::lane_wake::{owes, take_unread_split, wake_lines};
 use l7r_lane::owed_due;
 use serde_json::json;
@@ -50,8 +49,6 @@ pub struct Waiter {
     stops_before: usize,
     // The owed items due as the wait started, which the session has seen (470 T114).
     due_before: BTreeSet<usize>,
-    // A handout refusal standing (470 T114).
-    refused: Option<Refused>,
     // The pick offered as the wait started (468 T184).
     seen: offer::Seen,
     // The lane idle as the wait started (468 T275).
@@ -74,7 +71,6 @@ impl Waiter {
                 .into_iter()
                 .map(|(id, _)| id)
                 .collect(),
-            refused: base_refused::standing(w.common),
             seen: offer::Seen::start(w.offer.as_ref()),
             drain: drained::Seen::start(w.drained),
             asked: f64::MIN,
@@ -106,14 +102,8 @@ impl Waiter {
                     return Ok(Some(wake_lines(taken)));
                 }
             }
-            // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a handout served again
-            let outside = outside(
-                w,
-                &self.due_before,
-                &mut self.refused,
-                &mut self.seen,
-                &self.drain,
-            );
+            // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a pick offered
+            let outside = outside(w, &self.due_before, &mut self.seen, &self.drain);
             if !outside.is_empty() {
                 let mut lines = wake_lines(take_unread_split(w.common));
                 lines.extend(outside);

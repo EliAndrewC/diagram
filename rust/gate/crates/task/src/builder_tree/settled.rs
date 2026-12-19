@@ -92,8 +92,7 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
 // moved, a commit `staging` lacks, and every `make builder-brief` refused on it until the session ran `make file-staged` by hand
 // (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
 // neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
-// tree, the handout filing its HEAD onto `staging` from the held tree right after it takes main (`base.rs`, `land
-// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts but a held spec draft ([`drafts`], 468 T43).
+// tree, the handout filing its HEAD onto `staging` from the held tree (`base.rs`, `land --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts but a held spec draft ([`drafts`], 468 T43).
 //
 // NOR ARE THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
 // 1269da7fd6 and 4f73097c8c, 2026-12-01) sat in the clone unfiled and refused every brief, a brief round each. An own commit

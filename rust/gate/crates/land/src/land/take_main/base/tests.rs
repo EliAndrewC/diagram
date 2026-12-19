@@ -1,4 +1,4 @@
-// A builder's own base (feature 461 T134, plan D18) on a scratch repository: held where `develop` holds main, merged by the taking's
+// Main merged onto a commit (`develop`'s tip here) on a scratch repository: held where `develop` holds main, merged by the taking's
 // rules where it does not - no branch moved - and a conflict aborted with nothing filed.
 
 use std::path::{Path, PathBuf};
@@ -9,10 +9,15 @@ use l7r_lane::lane_log::write;
 
 use super::super::super::branches::DEVELOP;
 use super::super::super::unfinished::tests::{repo, TASKS};
-use super::{cli, merge_main, Based};
+use super::{merge_onto, Based};
 
 const MAIN_REF: &str = "refs/remotes/origin/main";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
+
+// `origin/main` merged onto `onto` in `tree`.
+fn merged(tree: &Path, onto: &str) -> Result<Based, String> {
+    merge_onto(tree, MAIN_REF, onto)
+}
 
 // The clone (`origin/main` and `develop` at its HEAD) and a tool-owned tree detached beside it.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -53,19 +58,12 @@ fn a_develop_that_holds_main_is_the_base_itself_and_nothing_is_made() {
     let develop = commit_to(&tree, DEVELOP, &[("rust/ran.rs", "fn ran() {}\n")], DEVELOP);
     git(&tree, &["checkout", "-q", "--detach", MAIN_REF]);
     assert_eq!(
-        merge_main(&tree, DEVELOP),
+        merged(&tree, DEVELOP),
         Ok(Based::Held {
             base: develop.clone()
         })
     );
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
-    let said = cli(&tree, DEVELOP);
-    assert_eq!((said.code, said.stdout), (0, format!("{develop}\n")));
-    assert!(
-        said.stderr.contains("already holds origin/main"),
-        "{}",
-        said.stderr
-    );
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
 }
 
@@ -83,9 +81,9 @@ fn main_ahead_is_merged_onto_develop_by_the_carrys_rules_and_no_branch_moves() {
     );
     let main = commit_to(&tree, MAIN_REF, &[(TASKS_MD, &with_line("T8"))], MAIN_REF);
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let said = cli(&tree, DEVELOP);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let base = said.stdout.trim().to_owned();
+    let Ok(Based::Merged { base, resolved }) = merged(&tree, DEVELOP) else {
+        panic!("{:?}", merged(&tree, DEVELOP));
+    };
     // a merge commit, develop its first parent and main its second; develop and main where they stood
     assert_eq!(
         git(&root, &["rev-list", "--parents", "-n1", &base]),
@@ -94,12 +92,7 @@ fn main_ahead_is_merged_onto_develop_by_the_carrys_rules_and_no_branch_moves() {
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
     assert_eq!(git(&root, &["rev-parse", MAIN_REF]), main);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
-    assert!(
-        said.stderr
-            .contains(&format!("resolved {TASKS_MD} (both sides' list lines)")),
-        "{}",
-        said.stderr
-    );
+    assert_eq!(resolved, [format!("{TASKS_MD} (both sides' list lines)")]);
     let tasks = std::fs::read_to_string(tree.join(TASKS_MD)).unwrap();
     assert!(tasks.contains("- none: T7 - tooling only\n- none: T8 - tooling only\n"));
     assert!(tree.join("rust/ran.rs").exists());
@@ -122,35 +115,24 @@ fn a_conflict_is_aborted_nothing_filed_and_a_dirty_tree_or_a_missing_ref_refused
         MAIN_REF,
     );
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let said = cli(&tree, DEVELOP);
-    assert_eq!(said.code, 3);
-    assert!(
-        said.stderr
-            .contains("NOT merged onto refs/heads/develop - the merge stops in rust/lib.rs")
-            && said.stderr.contains("aborted"),
-        "{}",
-        said.stderr
-    );
+    let stopped = merged(&tree, DEVELOP);
+    let names = |f: &[String]| f.len() == 1 && f[0].starts_with("rust/lib.rs");
+    assert!(matches!(&stopped, Ok(Based::Conflict { files }) if names(files)));
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
     assert!(write::repairs(&root.join(".git")).is_empty());
     // refused: a ref naming nothing, a tree with changes
-    let none = cli(&tree, "refs/heads/nowhere");
-    assert_eq!(none.code, 2);
-    assert!(
-        none.stderr.contains("refs/heads/nowhere names no commit"),
-        "{}",
-        none.stderr
+    assert_eq!(
+        merged(&tree, "refs/heads/nowhere"),
+        Err("refs/heads/nowhere names no commit".to_owned())
     );
     put(&tree, "rust/lib.rs", "changed\n");
-    let dirty = cli(&tree, DEVELOP);
-    assert_eq!(dirty.code, 2);
-    assert!(dirty.stderr.contains("is not clean"), "{}", dirty.stderr);
+    let dirty = merged(&tree, DEVELOP).unwrap_err();
+    assert!(dirty.contains("is not clean"), "{dirty}");
 }
 
 #[test]
-fn a_clean_merge_through_the_gate_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout_is_refused(
-) {
+fn a_clean_merge_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout_is_refused() {
     let (_dir, root, tree) = world("base-clean");
     let develop = commit_to(&tree, DEVELOP, &[("rust/ran.rs", "fn ran() {}\n")], DEVELOP);
     commit_to(
@@ -160,26 +142,23 @@ fn a_clean_merge_through_the_gate_names_nothing_resolved_and_a_missing_main_or_a
         MAIN_REF,
     );
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let said = super::super::super::cli(&["--merge-main".to_owned(), DEVELOP.to_owned()], &tree);
-    let base = said.stdout.trim().to_owned();
-    let line = format!(
-        "merge-main: origin/main merged onto {DEVELOP} as {} - verified, no branch moved\n",
-        &base[..10]
-    );
-    assert_eq!((said.code, said.stderr), (0, line));
+    let Ok(Based::Merged { base, resolved }) = merged(&tree, DEVELOP) else {
+        panic!("{:?}", merged(&tree, DEVELOP));
+    };
+    assert!(resolved.is_empty(), "{resolved:?}");
     // develop holds main once it stands at that merge: a checkout git refuses is said with its words
     git(&root, &["update-ref", DEVELOP, &base]);
     let lock = root.join(".git/worktrees/tool/index.lock");
     std::fs::write(&lock, "").unwrap();
-    let why = merge_main(&tree, DEVELOP).unwrap_err();
+    let why = merged(&tree, DEVELOP).unwrap_err();
     let opens = format!("git checkout --detach {} failed in ", &base[..10]);
     let said = why.starts_with(&opens) && why.contains("index.lock");
     assert!(said, "{why}");
     std::fs::remove_file(&lock).unwrap();
     git(&root, &["update-ref", "-d", MAIN_REF]);
     assert_eq!(
-        merge_main(&tree, DEVELOP),
-        Err("origin/main names no commit".to_owned())
+        merged(&tree, DEVELOP),
+        Err(format!("{MAIN_REF} names no commit"))
     );
 }
 
@@ -216,8 +195,9 @@ fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part
     let develop = ticked(&tree, DEVELOP, &["T92"], DEVELOP);
     ticked(&tree, MAIN_REF, &["T240", "T193"], MAIN_REF);
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let said = cli(&tree, DEVELOP);
-    assert_eq!(said.code, 0, "{}", said.stderr);
+    let Ok(Based::Merged { resolved, .. }) = merged(&tree, DEVELOP) else {
+        panic!("{:?}", merged(&tree, DEVELOP));
+    };
     let part = |n: &str| tree.join(FEATURE).join("archive/tasks-done").join(n);
     assert!(!part("003-T92-T92.md").exists());
     let moved = std::fs::read_to_string(part("005-T92-T92.md")).unwrap();
@@ -256,12 +236,8 @@ fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part
     let ends = "| `tasks-done/001-T1-T1.md` | `tasks-done/005-T92-T92.md` |";
     assert!(row.ends_with(ends), "{row}");
     assert!(!note.contains("003-T92"));
-    assert!(
-        said.stderr
-            .contains("archive/index.json (the archive's merge"),
-        "{}",
-        said.stderr
-    );
+    let index = |r: &String| r.contains("archive/index.json (the archive's merge");
+    assert!(resolved.iter().any(index), "{resolved:?}");
 }
 
 mod archived;

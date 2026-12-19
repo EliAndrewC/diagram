@@ -73,7 +73,6 @@ fn run(
         sleep: &sleep,
         alive: &runner,
         waiting: None,
-        pool_idle: None,
         offer: None,
         drained,
         promotion: None,

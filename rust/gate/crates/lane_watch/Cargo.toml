@@ -9,7 +9,6 @@ publish = false
 l7r_gate_core = { path = "../core" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
-l7r_gate_land = { path = "../land" }
 l7r_gate_task = { path = "../task" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }

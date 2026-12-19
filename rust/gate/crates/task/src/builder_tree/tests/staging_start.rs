@@ -1,6 +1,5 @@
 // A HANDOUT AT `staging`'S TIP (468 T49): at start-base `develop`, a `[blocking]` task - one that repairs what `staging` holds - and
-// any task whose line names a commit `staging` holds and `develop` lacks are handed a tree at `staging`'s tip (main taken in first),
-// not at `develop`'s, which lacks the commits they repair (467 T52, T34, T35, T37 detached their trees there by hand); any other
+// any task whose line names a commit `staging` holds and `develop` lacks are handed a tree at `staging`'s tip, not at `develop`'s, which lacks the commits they repair (467 T52, T34, T35, T37 detached their trees there by hand); any other
 // task still starts at `develop`.
 
 use std::path::{Path, PathBuf};
@@ -53,7 +52,7 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
 ) {
     let (dir, root) = layout_world("pool-staging-start");
     let (develop, staging) = three(&root, "- [ ] T01 [blocking] staging is red: fix it\n");
-    let e = at_develop(&dir, 0);
+    let e = at_develop(&dir);
     let take = || run(&words(&["take", "T01", "9001"]), &root, &e);
     let release = || run(&words(&["release", "T01", "9001"]), &root, &e);
     // [blocking]: the tree at staging's tip, said and recorded so, its base kept; develop and staging unmoved
@@ -99,7 +98,7 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
         named.stderr
     );
     release();
-    // a line naming a commit develop holds, or none: develop's tip as before, main merged into its own base
+    // a line naming a commit develop holds, or none: develop's tip
     filed(
         &root,
         &only,
@@ -107,14 +106,14 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
     );
     let plain = take();
     assert_eq!(plain.code, 0, "{}", plain.stderr);
-    let base = git(&tree, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
     assert!(tree.join("scripts/ran.py").exists(), "{}", plain.stderr);
     assert!(!plain.stderr.contains("staging's tip"), "{}", plain.stderr);
     assert_eq!(
         started(&root, &tree).map(|s| s.start),
         Some("develop".to_owned())
     );
-    assert_eq!(git(&root, &["rev-parse", BASE]), base);
+    assert_eq!(git(&root, &["rev-parse", BASE]), develop);
 }
 
 // The start reason's own cases (none, digits, a task named, a task branch) moved with the rule to the shared crate's

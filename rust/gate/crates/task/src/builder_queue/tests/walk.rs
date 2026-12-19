@@ -1,38 +1,41 @@
-// RED FIRST (470 T164): `make builder-next` named the ranking's first pick without asking the handout's refusal, so where `make
-// builder-tree` refused it - here the refused base at `develop`'s start - a lower pick it would serve, one starting at `staging`'s
-// tip (`staging_start`, 468 T49), went unnamed. It now walks the ranking as the pool-idle Stop does (470 T160) and names the first
-// pick the handout serves, briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
+// 470 T164: `make builder-next` named the ranking's first pick without asking the handout's refusal, so where `make builder-tree`
+// refused it - here the builder count - a lower pick it would serve, the task building its own feature's open tooling fix (477
+// T643), went unnamed. It walks the ranking as the pool-idle Stop does (470 T160) and names the first pick the handout serves,
+// briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::base_refused::{record, DEVELOP, MAIN};
 
-use super::ask;
+use super::{ask, run};
 use crate::builder_tree::tests::{common_of, layout_world};
 
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
-fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_below_it() {
+fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     let (_dir, root) = layout_world("queue-walk");
-    put(&root, "staged.txt", "staged\n");
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "staged"]);
-    let sha = git(&root, &["rev-parse", "--short=10", "HEAD"]);
+    let file = |fix: &str| {
+        put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
+        put(&root, "specs/9002-y/tasks.md", fix);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "tasks"]);
+        git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    };
+    for (dir, line) in [
+        ("9001-x", "T01 fix crates=rust/guard files=-\n"),
+        ("9002-y", "T02 fix crates=rust/gate files=-\n"),
+    ] {
+        put(&root, &format!("specs/{dir}/queue.txt"), line);
+    }
     put(
         &root,
-        "specs/9001-x/tasks.md",
-        &format!("- [ ] T01 open\n- [ ] T02 repairs {sha}\n"),
+        "specs/9002-y/arbiter.jsonl",
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
-    put(
-        &root,
-        "specs/9001-x/queue.txt",
-        "T01 fix crates=rust/guard files=-\nT02 fix crates=rust/gate files=-\n",
-    );
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "tasks"]);
-    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
-    // no refusal standing: the ranking's first, as before
-    let said = ask("builder-next", &["9001"], &root).stdout;
+    file("- [ ] T02 the round arbiter's fix (ask:x-stuck)\n");
+    let next = |builders: usize| run("builder-next", &[], &root, "", builders).stdout;
+    // under the count: the ranking's first
+    let said = next(3);
     assert!(
         said.contains(
             "\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n"
@@ -43,37 +46,23 @@ fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_belo
         !said.contains("passed over, ranked above the pick"),
         "{said}"
     );
-    // origin/main refused onto develop: T01 starts at develop and is refused, T02 starts at staging's tip and is named
-    let common = common_of(&root);
-    let (d, m) = (
-        "1111111111111111111111111111111111111111",
-        "2222222222222222222222222222222222222222",
-    );
-    put(&common, DEVELOP, &format!("{d}\n"));
-    put(&common, MAIN, &format!("{m}\n"));
-    record(&common, d, m, "merge-main: stops in scripts/both.py\n").unwrap();
-    let said = ask("builder-next", &["9001"], &root).stdout;
+    // at the count: 9001 T01 refused, the task building the open fix named
+    let said = next(0);
     assert!(
-        said.starts_with("builder-next: 9001 T02, line 2 of specs/9001-x/queue.txt, the scheduling policy's pick"),
+        said.starts_with("builder-next: 9002 T02, line 1 of specs/9002-y/queue.txt, the scheduling policy's pick"),
         "{said}"
     );
     assert!(
-        said.contains("\n  make builder-brief T=T02 F=9001 KIND=fix CRATE=\"rust/gate\" ENTRY=1 SCHED_OK=\"9001 T01 refused by the handout\"\n"),
+        said.contains("\n  make builder-brief T=T02 F=9002 KIND=fix CRATE=\"rust/gate\" ENTRY=1 SCHED_OK=\"9001 T01 refused by the handout\"\n"),
         "{said}"
     );
     assert!(
-        said.contains("  passed over, ranked above the pick - make builder-tree refuses it now: 9001 T01 (its handout starts at develop, and origin/main 2222222222 does not merge onto develop's tip 1111111111)\n"),
+        said.contains("  passed over, ranked above the pick - make builder-tree refuses it now: 9001 T01 (builder-tree refuses every tree: 0 builders' trees are held, at or past the builder count of 0)\n"),
         "{said}"
     );
-    // every pick refused (T02's line no longer names a commit staging holds): the ranking's first, as before
-    put(
-        &root,
-        "specs/9001-x/tasks.md",
-        "- [ ] T01 open\n- [ ] T02 open\n",
-    );
-    git(&root, &["commit", "-qam", "plain"]);
-    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
-    let said = ask("builder-next", &["9001"], &root).stdout;
+    // every pick refused (9002's line builds no fix): the ranking's first, as before
+    file("- [ ] T02 open\n");
+    let said = next(0);
     assert!(
         said.starts_with("builder-next: 9001 T01, line 1 of specs/9001-x/queue.txt"),
         "{said}"

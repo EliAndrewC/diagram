@@ -10,7 +10,7 @@
 // - a pick whose task line names its standing evidence of being built (`super::built::found`), which the brief refuses for want of
 //   `BUILT_OK` - a lane repair is briefed for its entry and never asked, as the brief never asks it.
 //
-// A pick whose tree the handout refuses (the memory line, the count, the refused base) is the walk's own (`builder_queue.rs`'s
+// A pick whose tree the handout refuses (the count, the clone's own commits) is the walk's own (`builder_queue.rs`'s
 // `walked`), named with its `SCHED_OK`, which the brief takes.
 
 use std::collections::BTreeMap;

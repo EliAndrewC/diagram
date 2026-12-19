@@ -193,7 +193,7 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
 }
 
 // 477 T61: a `waits=` on a task handed in is met once its done commit is in the tree a builder starts from - at `start-base`
-// `develop`, `develop`'s tip (with origin/main merged into the tree's own base, so either holds it) - not only once it reaches
+// `develop`, `develop`'s tip, which alone decides it (494 T83) - not only once it reaches
 // origin/main. Found 2026-12-07 ~05:00Z: `make builder-next` held 479 T03 and T04 (waits=T02), "T02's done commit 84b1a1e7f6 not
 // yet on origin/main", while `make builder-brief T=T03 F=479` handed out tree b3, which held 84b1a1e7f6 - at `staging`'s tip,
 // T03's line naming T02 (develop first held it at dcb720b4e5, 05:00:13Z): that case is [`a_wait_a_staging_start_holds_is_met`].
@@ -242,7 +242,7 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
     assert!(b.facts.unlanded.is_empty(), "{:?}", b.facts.unlanded);
-    // on neither develop nor origin/main: waiting, naming both
+    // on neither develop nor origin/main: waiting, naming develop
     git(
         &clone,
         &[
@@ -252,12 +252,13 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
         ],
     );
     let b = board(&clone, &common, &dir, &trees).unwrap();
-    let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
+    let why = format!("T3 (its done commit {short} not yet on develop)");
     assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
-    // on origin/main alone (merged into the tree's own base): met
+    // on origin/main alone: waiting still, the tree standing at develop's tip with nothing of main in it (494 T83)
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
     let b = board(&clone, &common, &dir, &trees).unwrap();
-    assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+    let why = format!("T3 (its done commit {short} not yet on develop)");
+    assert_eq!(b.states[1], State::Waiting(why), "{:?}", b.states);
 }
 
 // 477 T61's redo (lane-259 f329): at `start-base` `develop` an entry whose handout starts at `staging`'s tip (its line names the
@@ -328,7 +329,7 @@ fn a_wait_a_staging_start_holds_is_met() {
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert!(b.facts.staged.is_empty(), "{:?}", b.facts.staged);
     assert!(matches!(b.states[1], State::Waiting(_)), "{:?}", b.states);
-    let why = format!("T3 (its done commit {short} not yet on develop or origin/main)");
+    let why = format!("T3 (its done commit {short} not yet on develop)");
     assert_eq!(b.states[2], State::Waiting(why), "{:?}", b.states);
 }
 

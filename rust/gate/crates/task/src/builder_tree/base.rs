@@ -1,14 +1,17 @@
-// THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended): at `start-base` = `develop` (`l7r_lane::tiers`), a
-// handout's tree, held and out of the registry's turn, first takes main into `staging` (`land --take-main`: the coordinator's
-// pushed filings and the landing's own commits under `staging` before any hand-in onto it), then stands at `develop`'s tip and,
-// where `origin/main` holds commits `develop` lacks, merges `origin/main` there as the TREE'S OWN base (`land --merge-main`, the
-// taking's rules, no branch moved) - kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never
-// moves here: only the correctness tier moves it (D16). The registry's entry records the start and the base's sha at every
-// handout (`l7r_base::builder_pool::Started`), `origin` too, so a hand-in follows its tree's start whatever the knob says later.
+// THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended; 494 T83): at `start-base` = `develop` (`l7r_lane::tiers`), a
+// handout's tree, held and out of the registry's turn, stands at `develop`'s tip, the commit kept at
+// `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never moves here: only the correctness tier moves it
+// (D16). The registry's entry records the start and the base's sha at every handout (`l7r_base::builder_pool::Started`), `origin`
+// too, so a hand-in follows its tree's start whatever the knob says later.
 //
-// The land crate builds on this one, so its two doors are run as the gate binary's programs (`Env::land`), as the no-commit
-// carry's is. Read from the clone's refs as they stand, no fetch: D13's refusal, asked first, holds the clone's HEAD equal to
-// `origin/main`, which the prompt hook's `sync-in` fetches each turn (`settled.rs`'s reading, the easier route).
+// NOTHING OF MAIN IS ASKED (494 T83; the GM 2026-12-19: "do we have some kind of dependency on main that we're not supposed to
+// have"): the handout took main into `staging` and merged `origin/main` onto `develop`'s tip as the tree's base, and was refused
+// where either failed - on 2026-12-19 fix-up r642 on main did not merge, and no tree was handed out from 13:19Z until `develop` took
+// repair r643. What main holds that `develop` lacks, the correctness tier's runner takes into `staging` at each step and files the
+// repair of where it conflicts (`lane_tier/src/snapshot.rs`), so no builder needs it.
+//
+// The land crate builds on this one, so its filing door is run as the gate binary's program (`Env::land`), as the no-commit
+// carry's is.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -88,10 +91,8 @@ pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, Strin
     }
 }
 
-// The held tree `tree` brought to its own base at `develop` (the module's doc) - or, where `staging` gives why (468 T49,
-// `start.rs`), to `staging`'s tip once main is taken in and the clone's HEAD filed: what was said and the base's sha, or why the
-// handout is refused. A conflict taking main into `staging` is said, not refused: its repair is filed (`take_main`), and the
-// tree's own base is merged apart.
+// The held tree `tree` brought to its own base, `develop`'s tip (the module's doc) - or, where `staging` gives why (468 T49,
+// `start.rs`), `staging`'s - once the clone's HEAD is filed: what was said and the base's sha, or why the handout is refused.
 pub(super) fn develop(
     p: &Pool,
     tree: &Path,
@@ -103,11 +104,7 @@ pub(super) fn develop(
     let refused = |what: &str, said: &str| {
         format!("builder-tree: refused - no tree handed out: at start-base develop, {what} in {}: {said}", tree.display())
     };
-    let (code, out, err) = door(env, tree, &["--take-main"]);
-    if code != 0 && code != 3 {
-        return Err(refused("main could not be taken into staging", &err));
-    }
-    let mut said = format!("builder-tree: {out}{err}");
+    let mut said = String::new();
     // the clone's HEAD under staging (464 T130): the sync's merges of main, all `settled.rs` let through, filed from this tree -
     // at `staged` only (lane-40 f69): `develop` with `hand-in-base` `clone` is allowed, its HEAD routinely past staging, and the
     // door refuses off `staged`, which refused every handout there
@@ -129,103 +126,32 @@ pub(super) fn develop(
             let _ = write!(said, "builder-tree: {out}{err}");
         }
     }
-    let base = if let Some(why) = staging {
-        // the tip as it stands once main is taken in and the HEAD filed, which moved it
-        let tip = staging_tip(p)?;
-        git(tree, &["checkout", "-q", "-f", "--detach", &tip]);
+    // the tip as it stands once the HEAD is filed, which moved `staging`
+    let base = if staging.is_some() {
+        staging_tip(p)?
+    } else {
+        develop_tip(p)?
+    };
+    let short = base.get(..10).unwrap_or(&base);
+    if git(tree, &["checkout", "-q", "-f", "--detach", &base]).0 != Some(0) {
+        return Err(refused(
+            &format!("git checkout --detach {short} failed"),
+            "make builder-tree again\n",
+        ));
+    }
+    if let Some(why) = staging {
         let _ = writeln!(
             said,
-            "builder-tree: the tree stands at staging's tip {} ({why}, 468 T49)",
-            tip.get(..10).unwrap_or(&tip)
+            "builder-tree: the tree stands at staging's tip {short} ({why}, 468 T49)"
         );
-        tip
-    } else {
-        let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
-        // 470 T108: a merge the rules cannot finish (exit 3) refuses every handout over the same pair of tips, so the pair is
-        // recorded for the pool-idle Stop, which holds no stop over a free tree while it stands (a record unwritten costs one block)
-        if code == 3 {
-            if let Some((develop, main)) = l7r_lane::base_refused::tips(&p.common) {
-                let _ = l7r_lane::base_refused::record(&p.common, &develop, &main, &err);
-            }
-            episode::refused(
-                p,
-                env,
-                tree,
-                &format!("{feature} {}", tasks.join(" ")),
-                &err,
-            );
-        } else if code == 0 {
-            episode::cleared(p, env, tree, &format!("{feature} {}", tasks.join(" ")));
-        }
-        if code != 0 {
-            return Err(refused(
-                "origin/main could not be merged onto develop's tip as the tree's own base",
-                &err,
-            ));
-        }
-        let _ = write!(said, "builder-tree: {err}");
-        out.trim().to_owned()
-    };
+    }
     let at = builder_pool::base_ref(feature, tasks);
     git(&p.clone, &["update-ref", &at, &base]);
     let _ = writeln!(
         said,
-        "builder-tree: the tree's own base {} kept at {at} until its release (develop is not moved)",
-        base.get(..10).unwrap_or(&base)
+        "builder-tree: the tree's own base {short} kept at {at} until its release (develop is not moved)"
     );
     Ok((said, base))
-}
-
-// THE HANDOUT'S MAIN-MERGE REFUSALS, COUNTED (468 T221; the GM 2026-12-05: how often does main conflicting with develop block the
-// handout, and what does it cost): each handout refused because `origin/main` would not merge onto `develop`'s tip writes one
-// `base-refused` line on the pool's log (the files the merge stops in, both tips), and the first handout whose merge passes after
-// one writes one `base-cleared` line - an episode `make tier-counts` reads from its first refusal to that end. Before T221 the
-// refusal wrote nothing, so a measure-reader found only take-then-release pairs and could count no episode.
-pub(super) mod episode {
-    use std::path::Path;
-
-    use serde_json::{json, Value};
-
-    use super::super::{log_line, Env, Pool};
-    use l7r_lane::base_refused::tips;
-
-    // The tips as the line names them, empty where one cannot be read.
-    fn pair(p: &Pool) -> (String, String) {
-        tips(&p.common).unwrap_or_default()
-    }
-
-    // The files a refusal's `said` names: the text after "stops in " up to its " - " (the door's "- aborted ..."), trimmed.
-    pub(in crate::builder_tree) fn stops(said: &str) -> String {
-        let rest = said.split_once("stops in ").map_or("", |(_, r)| r);
-        let rest = rest.lines().next().unwrap_or_default();
-        rest.rsplit_once(" - ")
-            .map_or(rest, |(l, _)| l)
-            .trim()
-            .to_owned()
-    }
-
-    // One `base-refused` line for the handout of `holder` in `tree`, the door having said `said`.
-    pub(super) fn refused(p: &Pool, env: &Env, tree: &Path, holder: &str, said: &str) {
-        let (develop, main) = pair(p);
-        let line = json!({"utc": env.now, "event": "base-refused", "tree": tree, "detail": holder, "develop": develop, "main": main, "stops": stops(said)});
-        log_line(p, &line);
-    }
-
-    // One `base-cleared` line where the pool's log's last `base-` line is a refusal: the episode's end.
-    pub(super) fn cleared(p: &Pool, env: &Env, tree: &Path, holder: &str) {
-        let log = std::fs::read_to_string(p.common.join(super::super::LOG)).unwrap_or_default();
-        let last = log
-            .lines()
-            .rev()
-            .filter(|l| l.contains("\"base-"))
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .find(|v| v["event"] == "base-refused" || v["event"] == "base-cleared");
-        if last.is_some_and(|v| v["event"] == "base-refused") {
-            let (develop, main) = pair(p);
-            let line = json!({"utc": env.now, "event": "base-cleared", "tree": tree, "detail": holder, "develop": develop, "main": main});
-            log_line(p, &line);
-        }
-    }
 }
 
 // The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.

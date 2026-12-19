@@ -5,7 +5,7 @@
 // WHICH SIDE ARCHIVED: the side whose commit's archive holds MORE copies of the heading as a line than the other side's - one
 // where the other holds none, or a reopened task's second copy beside the older one both hold. Equal counts archive nothing.
 //
-// THE MERGES THAT ASK IT: the carry's plan rule (`carry.rs`'s `ruled`: the hand-in, `make file-staged`, `--merge-main`) and
+// THE MERGES THAT ASK IT: the carry's plan rule (`carry.rs`'s `ruled`: the hand-in, `make file-staged`, `take_main/base.rs`) and
 // `pull_archive.rs` in a work tree ([`by_section`]); the fast track's merge-tree (`fast_track/spec_files.rs`: the promotion's
 // merge under `staging`, a filing's lay onto `develop`) on the tree it writes ([`in_tree`]), after its archive parts are settled.
 //

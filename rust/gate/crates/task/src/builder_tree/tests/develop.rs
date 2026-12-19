@@ -1,7 +1,6 @@
-// THE START BASE AT `develop` (feature 461 T134, plan D18): main taken into `staging` in the handed-out tree, the tree at
-// `develop`'s tip with `origin/main` merged into its own base kept at `refs/l7r/base/<feature>-<tasks>` until its release,
-// `develop` never moved, and the registry recording the start and the base. The land crate's doors are its own tests'
-// (`land/take_main/base/tests.rs`); here they are a stand-in program doing what each door does to the refs.
+// THE START BASE AT `develop` (feature 461 T134, plan D18; 494 T83): the handed-out tree at `develop`'s tip, kept at
+// `refs/l7r/base/<feature>-<tasks>` until its release, nothing of main asked, neither `develop` nor `staging` moved, and the registry
+// recording the start and the base.
 
 use std::path::{Path, PathBuf};
 
@@ -17,24 +16,14 @@ const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 const BASE: &str = "refs/l7r/base/9001-T01";
 
-// The stand-in for the gate binary's `land` doors: `--take-main` moves `staging` to `origin/main` where it does not hold it
-// already, and exits `take`;
-// `--file-onto-staging <sha>` moves `staging` to that sha (464 T130);
-// `--merge-main <ref>` merges `origin/main` onto that ref in the tree with git's own merge, the base's sha on stdout, 3 on a conflict.
-pub(super) fn doors(dir: &Path, take: i32) -> Vec<String> {
-    let script = dir.join(format!("land-doors-{take}"));
+// The stand-in for the gate binary's `land` doors: `--file-onto-staging <sha>` moves `staging` to that sha (464 T130); any other
+// door - the taking of main, its merge onto `develop` - is one no handout runs (494 T83), and fails.
+pub(super) fn doors(dir: &Path) -> Vec<String> {
+    let script = dir.join("land-doors");
     write_executable(
         &script,
         &format!(
-            "#!/bin/sh\n\
-             case \"$2\" in\n\
-             --take-main) git merge-base --is-ancestor {MAIN} {STAGING} || git update-ref {STAGING} {MAIN}; echo \"take-main: taken\"; exit {take};;\n\
-             --file-onto-staging) git update-ref {STAGING} \"$3\"; echo \"file-staged: filed $3\"; exit 0;;\n\
-             --merge-main) git checkout -q -f --detach \"$3\" || exit 2\n\
-             if git merge-base --is-ancestor {MAIN} HEAD; then git rev-parse HEAD; echo \"merge-main: held\" >&2; exit 0; fi\n\
-             if git merge -q --no-ff --no-edit {MAIN} >/dev/null 2>&1; then git rev-parse HEAD; echo \"merge-main: merged\" >&2; exit 0; fi\n\
-             git merge --abort; echo \"merge-main: stops in scripts/both.py\" >&2; exit 3;;\n\
-             esac\nexit 2\n"
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] || {{ echo \"a door no handout runs: $2\" >&2; exit 2; }}\ngit update-ref {STAGING} \"$3\"; echo \"file-staged: filed $3\"\n"
         ),
     );
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
@@ -53,10 +42,10 @@ fn branches(root: &Path) -> (String, String) {
     (develop, main)
 }
 
-pub(super) fn at_develop(dir: &Path, take: i32) -> Env {
+pub(super) fn at_develop(dir: &Path) -> Env {
     Env {
         develop: true,
-        land: doors(dir, take),
+        land: doors(dir),
         ..env(dir)
     }
 }
@@ -66,38 +55,34 @@ fn started(root: &Path, tree: &Path) -> Option<Started> {
 }
 
 #[test]
-fn a_develop_handout_takes_main_into_staging_and_stands_on_its_own_merged_base_until_released() {
+fn a_develop_handout_stands_at_develop_s_tip_until_released() {
     let (dir, root) = layout_world("pool-develop");
-    let (develop, main) = branches(&root);
-    let e = at_develop(&dir, 0);
+    let (develop, _) = branches(&root);
+    let staging = git(&root, &["rev-parse", STAGING]);
+    let e = at_develop(&dir);
     let take = |t: &str| run(&words(&["take", t, "9001"]), &root, &e);
-    // cold: a new tree, main taken into staging, its HEAD develop with main merged in, kept at its own ref; develop unmoved
+    // cold: a new tree at develop's tip, kept at its own ref; main's commit not in it, develop and staging unmoved
     let cold = take("T01");
     assert_eq!(cold.code, 0, "{}", cold.stderr);
     let tree = PathBuf::from(cold.stdout.trim());
-    let base = git(&tree, &["rev-parse", "HEAD"]);
-    assert_eq!(
-        git(&root, &["rev-list", "--parents", "-n1", &base]),
-        format!("{base} {develop} {main}")
-    );
-    assert_eq!(git(&root, &["rev-parse", BASE]), base);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
+    assert_eq!(git(&root, &["rev-parse", BASE]), develop);
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
-    assert_eq!(git(&root, &["rev-parse", STAGING]), main);
-    assert!(tree.join("scripts/ran.py").exists() && tree.join("scripts/filed.py").exists());
+    assert_eq!(git(&root, &["rev-parse", STAGING]), staging);
+    assert!(tree.join("scripts/ran.py").exists() && !tree.join("scripts/filed.py").exists());
     assert!(
-        cold.stderr.contains("take-main: taken")
-            && cold.stderr.contains(&format!(
-                "the tree's own base {} kept at {BASE} until its release (develop is not moved)",
-                &base[..10]
-            )),
+        cold.stderr.contains(&format!(
+            "the tree's own base {} kept at {BASE} until its release (develop is not moved)",
+            &develop[..10]
+        )),
         "{}",
         cold.stderr
     );
-    let want = Started {
+    let want = Some(Started {
         start: "develop".to_owned(),
-        base: base.clone(),
-    };
-    assert_eq!(started(&root, &tree), Some(want.clone()));
+        base: develop.clone(),
+    });
+    assert_eq!(started(&root, &tree), want);
     // released: the ref and the record gone
     run(&words(&["release", "T01", "9001"]), &root, &e);
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
@@ -113,35 +98,18 @@ fn a_develop_handout_takes_main_into_staging_and_stands_on_its_own_merged_base_u
         "{}",
         warm.stderr
     );
-    // merged afresh at this handout: the same two parents, recorded and kept as this hold's
-    let again = git(&tree, &["rev-parse", "HEAD"]);
-    assert_eq!(
-        git(&root, &["rev-list", "--parents", "-n1", &again]),
-        format!("{again} {develop} {main}")
-    );
-    assert_eq!(git(&root, &["rev-parse", BASE]), again);
-    assert_eq!(
-        started(&root, &tree),
-        Some(Started {
-            base: again,
-            ..want
-        })
-    );
-    // once develop holds main, the base is develop's tip itself
-    run(&words(&["release", "T01", "9001"]), &root, &e);
-    git(&root, &["update-ref", DEVELOP, &base]);
-    let held = take("T01");
-    assert_eq!(held.code, 0, "{}", held.stderr);
-    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
-    assert_eq!(git(&root, &["rev-parse", BASE]), base);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
+    assert_eq!(git(&root, &["rev-parse", BASE]), develop);
+    assert_eq!(started(&root, &tree), want);
 }
 
 #[test]
-fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_will_not_merge() {
+fn a_develop_handout_is_refused_where_develop_is_missing_or_its_checkout_fails() {
     let (dir, root) = layout_world("pool-develop-refused");
     git(&root, &["update-ref", MAIN, "HEAD"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
     // no develop: refused before any tree is made
-    let e = at_develop(&dir, 0);
+    let e = at_develop(&dir);
     let none = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(none.code, 2);
     assert!(
@@ -151,79 +119,48 @@ fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_wi
         none.stderr
     );
     assert!(pool_of(&root).is_empty());
-    // develop and main changing one file both ways: the base stops, the handout refused and the tree freed, nothing kept
-    git(&root, &["update-ref", STAGING, "HEAD"]);
-    commit(&root, "scripts/both.py", "a = 1\n");
+    // a checkout git refuses (another git's index lock in the tree): refused naming it, no base kept
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
-    git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
-    commit(&root, "scripts/both.py", "a = 2\n");
-    git(&root, &["update-ref", MAIN, "HEAD"]);
-    let conflict = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(conflict.code, 2, "{}", conflict.stderr);
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let lock = root.join(git(&root, &["rev-parse", "--git-path", "index.lock"]));
+    std::fs::write(&lock, "").unwrap();
+    let tasks = words(&["T01"]);
+    let locked =
+        crate::builder_tree::base::develop(&p, &root, &tasks, "9001", None, &e).unwrap_err();
+    std::fs::remove_file(&lock).unwrap();
+    let head = git(&root, &["rev-parse", "HEAD"]);
     assert!(
-        conflict
-            .stderr
-            .contains("origin/main could not be merged onto develop's tip as the tree's own base")
-            && conflict
-                .stderr
-                .contains("merge-main: stops in scripts/both.py"),
-        "{}",
-        conflict.stderr
+        locked.contains(&format!("git checkout --detach {} failed", &head[..10])),
+        "{locked}"
     );
-    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
-    // 470 T108: the refusal recorded over develop's and main's tips, which the pool-idle Stop reads
-    let kept = l7r_lane::base_refused::standing(&common_of(&root)).unwrap();
-    assert_eq!(
-        (kept.develop, kept.main),
-        (
-            git(&root, &["rev-parse", DEVELOP]),
-            git(&root, &["rev-parse", MAIN])
-        )
-    );
-    assert!(kept.said.contains("merge-main: stops in scripts/both.py"));
-    // a take of main that is refused refuses the handout too; one that conflicts (its repair filed) is said and passed
-    let refused = run(
-        &words(&["take", "T01", "9001"]),
-        &root,
-        &at_develop(&dir, 2),
-    );
-    assert!(
-        refused.code == 2
-            && refused
-                .stderr
-                .contains("main could not be taken into staging"),
-        "{}",
-        refused.stderr
-    );
-    git(&root, &["update-ref", DEVELOP, "HEAD"]);
-    let passed = run(
-        &words(&["take", "T01", "9001"]),
-        &root,
-        &at_develop(&dir, 3),
-    );
-    assert_eq!(passed.code, 0, "{}", passed.stderr);
-    // no binary known: refused naming it
-    let unknown = Env {
-        land: Vec::new(),
-        ..at_develop(&dir, 0)
-    };
-    run(&words(&["release", "T01", "9001"]), &root, &unknown);
-    let blind = run(&words(&["take", "T01", "9001"]), &root, &unknown);
-    assert!(
-        blind.stderr.contains("the gate binary is not known"),
-        "{}",
-        blind.stderr
-    );
-    // a binary named that cannot be started: refused naming it
-    let gone = dir.join("no-such-gate");
-    let missing = Env {
-        land: vec![gone.to_string_lossy().into_owned(), "land".to_owned()],
-        ..at_develop(&dir, 0)
-    };
-    let lost = run(&words(&["take", "T01", "9001"]), &root, &missing);
-    let said = format!("{} could not run: ", gone.display());
-    assert!(lost.stderr.contains(&said), "{}", lost.stderr);
+}
+
+// The filing door (464 T130) with no binary known, or one that cannot be started: the handout refused naming it.
+#[test]
+fn a_handout_whose_filing_door_cannot_run_is_refused_naming_it() {
+    let (dir, root) = layout_world("pool-develop-door");
+    for r in [MAIN, STAGING, DEVELOP] {
+        git(&root, &["update-ref", r, "HEAD"]);
+    }
+    commit(&root, "specs/9001-x/spec.md", "# 9001\n");
+    let gone = dir.join("no-such-gate").to_string_lossy().into_owned();
+    let could_not = format!("{gone} could not run: ");
+    for (land, want) in [
+        (Vec::new(), "the gate binary is not known"),
+        (vec![gone, "land".to_owned()], could_not.as_str()),
+    ] {
+        let e = Env {
+            origin: true,
+            staged: true,
+            land,
+            ..at_develop(&dir)
+        };
+        let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+        assert_eq!(said.code, 2, "{}", said.stderr);
+        assert!(said.stderr.contains(want), "{}", said.stderr);
+        assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    }
 }
 
 #[test]
@@ -256,72 +193,22 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
-// The pool's log's lines of `event`, parsed.
-fn events(root: &Path, event: &str) -> Vec<serde_json::Value> {
-    std::fs::read_to_string(common_of(root).join("builder-pool.log"))
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-        .filter(|v| v["event"] == event)
-        .collect()
-}
-
+// RED FIRST (494 T83): on 2026-12-19 fix-up r642 on `origin/main` did not merge, and no tree was handed out from 13:19Z until
+// `develop` took its repair. A handout at `develop` asks nothing of main: the tree stands at `develop`'s tip, `staging` unmoved.
 #[test]
-fn a_handout_refused_on_main_not_merging_is_logged_and_the_first_handout_past_it_logs_its_end() {
-    // 468 T221: each refusal one `base-refused` line (the files, both tips), the first handout that merges past it one `base-cleared`
-    let (dir, root) = layout_world("pool-develop-episode");
+fn a_main_that_merges_onto_neither_branch_holds_no_handout() {
+    let (dir, root) = layout_world("pool-develop-main-conflict");
     git(&root, &["update-ref", STAGING, "HEAD"]);
+    let staging = git(&root, &["rev-parse", STAGING]);
     commit(&root, "scripts/both.py", "a = 1\n");
     let develop = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", DEVELOP, &develop]);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
     commit(&root, "scripts/both.py", "a = 2\n");
-    let main = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", MAIN, &main]);
-    let e = at_develop(&dir, 0);
-    // a success with no refusal before it logs nothing
-    assert!(events(&root, "base-cleared").is_empty());
-    for _ in 0..2 {
-        let r = run(&words(&["take", "T01", "9001"]), &root, &e);
-        assert_eq!(r.code, 2, "{}", r.stderr);
-    }
-    let refused = events(&root, "base-refused");
-    assert_eq!(refused.len(), 2);
-    assert_eq!(
-        (
-            &refused[0]["develop"],
-            &refused[0]["main"],
-            &refused[0]["stops"],
-            &refused[0]["detail"]
-        ),
-        (
-            &develop.clone().into(),
-            &main.clone().into(),
-            &"scripts/both.py".into(),
-            &"9001 T01".into()
-        )
-    );
-    // develop comes to hold main: the next handout merges, and its end is logged once
-    git(&root, &["update-ref", DEVELOP, &main]);
-    let passed = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(passed.code, 0, "{}", passed.stderr);
-    run(&words(&["release", "T01", "9001"]), &root, &e);
-    let again = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!(again.code, 0, "{}", again.stderr);
-    let cleared = events(&root, "base-cleared");
-    assert_eq!(cleared.len(), 1);
-    assert_eq!(
-        (&cleared[0]["develop"], &cleared[0]["main"]),
-        (&main.clone().into(), &main.into())
-    );
-}
-
-#[test]
-fn a_refusals_stops_are_the_files_the_door_names() {
-    use crate::builder_tree::base::episode::stops;
-    assert_eq!(
-        stops("merge-main: origin/main NOT merged onto refs/heads/develop - the merge stops in Makefile (a file the carry has no rule for), dev/a.md - aborted, the tree back at refs/heads/develop\n"),
-        "Makefile (a file the carry has no rule for), dev/a.md"
-    );
-    assert_eq!(stops("merge-main: refused - no clean tree\n"), "");
+    git(&root, &["update-ref", MAIN, "HEAD"]);
+    let took = run(&words(&["take", "T01", "9001"]), &root, &at_develop(&dir));
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
+    assert_eq!(git(&root, &["rev-parse", STAGING]), staging);
 }

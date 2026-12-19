@@ -11,7 +11,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_lane::base_refused::{tip, MAIN};
+use l7r_lane::clone_refused::{tip, MAIN};
 
 // The branches `origin/main` must hold for the lane to be drained: the hand-ins' and the correctness tier's (461 plan D16).
 const BRANCHES: [&str; 2] = ["refs/heads/staging", "refs/heads/develop"];

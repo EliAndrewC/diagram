@@ -32,7 +32,6 @@ pub(super) fn run_live_at(
         sleep: &sleep,
         alive: &alive,
         waiting: None,
-        pool_idle: None,
         offer: None,
         drained: None,
         promotion: None,

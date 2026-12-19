@@ -141,12 +141,12 @@ fn a_change_ejected_with_nothing_reverted_is_still_a_copy() {
     assert_eq!(w.text(CODE), "fn code() { 3 }\n");
 }
 
-// A builder's own base, `develop`'s tip, is merged by the same steps: lane-587's copies refused every handout until r624.
+// Main merged onto a commit with no branch moved takes the copies by the same steps.
 #[test]
-fn a_builders_base_takes_the_copies_too() {
+fn a_merge_onto_a_commit_takes_the_copies_too() {
     let (w, _, copy) = relaid("take-main-copy-base");
     let old = w.staging();
-    let based = super::super::base::merge_main(&w.tree, STAGING).unwrap();
+    let based = super::super::base::merge_onto(&w.tree, "origin/main", STAGING).unwrap();
     assert!(
         matches!(&based, super::super::base::Based::Merged { resolved, .. } if resolved[0].contains(&copy[..10])),
         "{based:?}"

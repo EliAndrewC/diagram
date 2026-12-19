@@ -58,10 +58,6 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
     },
     {
-      "file": "rust/guard/shared/lane/src/base_refused.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
-    },
-    {
       "file": "rust/guard/shared/lane/src/clone_refused.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
     },
@@ -186,8 +182,6 @@
     "rust/gate/crates/task/src/builder_queue/tests/staged_box.rs",
     "rust/gate/crates/task/src/builder_queue/tests/walk.rs",
     "rust/guard/guide/03-guards.md",
-    "rust/guard/shared/lane/src/base_refused.rs",
-    "rust/guard/shared/lane/src/base_refused/tests.rs",
     "rust/guard/shared/lane/src/clone_refused.rs",
     "rust/guard/shared/lane/src/clone_refused/tests.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
@@ -262,6 +256,7 @@
     "specs/494-lane-builder-followups-5/archive/plan-done/001-T27-T45.md",
     "specs/494-lane-builder-followups-5/archive/plan-done/019-T65-T65.md",
     "specs/494-lane-builder-followups-5/plan/15-t46-to-t49.md",
+    "specs/494-lane-builder-followups-5/plan/29-t82-to-t85.md",
     "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
     "specs/495-task-procedures-by-kind-3/archive/tasks-done/001-T11-T28.md",
     "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md"
@@ -536,6 +531,10 @@
       "name": "494 T35"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "494 T83"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
       "name": "docs/process/audits/pool-idle-queue.md"
     },
@@ -798,10 +797,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
       "name": "rust/gate/crates/task/src/builder_queue.rs"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
-      "name": "rust/guard/shared/lane/src/base_refused.rs"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
@@ -1480,14 +1475,6 @@
     {
       "file": "rust/guard/guide/03-guards.md",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/base_refused.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/base_refused/tests.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
     {
       "file": "rust/guard/shared/lane/src/clone_refused.rs",

@@ -4,7 +4,7 @@
 // removed"). The archived section wins and the open side's words are carried into its archive part; the merge never stops.
 
 use super::super::super::super::branches::DEVELOP;
-use super::{commit_to, git, merge_main, world, Based, MAIN_REF};
+use super::{commit_to, git, merged, world, Based, MAIN_REF};
 
 const PLAN: &str = "specs/451-x/plan.md";
 const DEV_PART: &str = "specs/451-x/archive/plan-done/001-T2-T2.md";
@@ -75,8 +75,8 @@ fn a_section_one_side_archived_and_the_other_edited_is_archived_its_edit_carried
         MAIN_REF,
     );
     git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let Ok(Based::Merged { resolved, .. }) = merge_main(&tree, DEVELOP) else {
-        panic!("{:?}", merge_main(&tree, DEVELOP));
+    let Ok(Based::Merged { resolved, .. }) = merged(&tree, DEVELOP) else {
+        panic!("{:?}", merged(&tree, DEVELOP));
     };
     assert!(resolved.iter().any(|r| r.starts_with(PLAN)), "{resolved:?}");
     // both archived sections out of the open plan, the clone's marker kept (a plan's markers are the clone's, 461 T74)

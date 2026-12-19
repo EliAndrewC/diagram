@@ -961,6 +961,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T83 (a main that does not merge refused every handout from 13:19Z on 2026-12-19)": {
+   "sha256": "b8fe187e8cccd67f4c18ba9842b36f25109b28543a893877bb8539bbd6ec9d62",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "af95ca3024de519f953f4a5d7c2db84dc7ea1eab128f0024b9e474487b2cf4f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2717,6 +2729,161 @@
      "summary": "The 3 tasks already open on develop are left for the session to tick through the owed line",
      "class": "within",
      "why": "They were handed in before this change, so no hand-in remains to tick them. The plan names all three and the route, and make tick is refused in the builder's tree."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T83 (a main that does not merge refused every handout from 13:19Z on 2026-12-19)",
+    "### T83 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T83-scope-develop",
+     "summary": "Main is asked nothing at start-base develop; at start-base origin, origin/main still decides",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "At start-base origin the tree's base is main itself (461 D18), so a handout there cannot be independent of main. The GM's complaint is of builders that start from develop, and that setting is covered in full."
+    },
+    {
+     "id": "T83-1",
+     "summary": "develop() runs neither take-main nor merge-main; it refuses only a missing branch, a failed checkout, or a failed filing of the clone's own commits",
+     "class": "within",
+     "why": "This is the request: main must not block starting a builder. It replaces 461 D18's merge of origin/main at a handout, which the GM's later words of 2026-12-19 overrule. As the block states, no remaining refusal reads whether main merges."
+    },
+    {
+     "id": "T83-2",
+     "summary": "The repair of a main that does not merge is filed by the correctness tier at each step, never by a handout",
+     "class": "within",
+     "why": "Task line item 2; 461 D18 already has the tier take main before each snapshot, so the repair is still owed and filed."
+    },
+    {
+     "id": "T83-3",
+     "summary": "At start-base develop a waits= is met by a done commit develop holds, no longer by one origin/main alone holds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The one place a task can still be held while main does not merge. It holds only a task whose awaited work is absent from the tree it would be given, and that work cannot be there once the merge is gone. Other ranked tasks are still handed out, so a free builder is not held. Meeting the wait from main alone would start a builder without the work it waits for."
+    },
+    {
+     "id": "T83-4",
+     "summary": "base_refused, Refusal::Base, the pair re-check and its trial tree, the merge-main verb and the tier-count row are removed; merge_onto stays for lane_batch; a leftover pool-base-refused.json is read by nothing",
+     "class": "within",
+     "why": "Task line item 4 and what only served the removed merge. An unread leftover file is no wrong outcome."
+    },
+    {
+     "id": "T83-5a",
+     "summary": "settled.rs unpushed is kept, asked at hand-in-base origin alone",
+     "class": "within",
+     "why": "There a hand-in applies onto origin/main itself; as the block states it is not asked at staged, so it holds no builder working from develop."
+    },
+    {
+     "id": "T83-5b",
+     "summary": "settled.rs at staged still reads origin/main to leave out commits it holds",
+     "class": "within",
+     "why": "As the block states, the reading only lets more through and does not ask whether main merges."
+    },
+    {
+     "id": "T83-5c",
+     "summary": "builder_brief/built.rs still refuses a brief for work origin/main already holds",
+     "class": "within",
+     "why": "It refuses work already done, not a builder because of main's state; whether main merges does not change it."
+    },
+    {
+     "id": "T83-5d",
+     "summary": "land/hand_in/spec_lint.rs still judges findings less those at the merge base with origin/main",
+     "class": "within",
+     "why": "As the block states, no merge is made, so a main that conflicts refuses nothing."
+    },
+    {
+     "id": "T83-6",
+     "summary": "The walk past a refused pick is tested through builder-next; the lane offer's copy of the test goes",
+     "class": "within",
+     "why": "The walk's behavior is unchanged; which test holds it is not a fidelity matter."
+    },
+    {
+     "id": "T83-7",
+     "summary": "The flow test gains no case; the handout's own tests run on real repositories",
+     "class": "within",
+     "why": "A choice of where the requested behavior is tested; it takes nothing from what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T83 (a main that does not merge refused every handout from 13:19Z on 2026-12-19)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T83-1",
+     "summary": "develop() takes no main and merges no main; the tree stands at the tip of develop (or staging's, 468 T49)",
+     "class": "within",
+     "why": "This is the GM's 2026-12-19 complaint answered directly: main no longer decides whether a builder starts."
+    },
+    {
+     "id": "T83-scope-develop",
+     "summary": "Main is asked nothing at start-base develop; at start-base origin, origin/main still decides",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "At start-base origin the tree is by definition built from origin/main, so main cannot be left out of it. The GM's words concern builders starting from develop, which is the whole of the change."
+    },
+    {
+     "id": "T83-2",
+     "summary": "The repair of a main that does not merge is filed by the correctness tier at each step, never by a handout",
+     "class": "within",
+     "why": "Main's conflicts are still repaired, where validation works, and hold no builder."
+    },
+    {
+     "id": "T83-3",
+     "summary": "At start-base develop a waits= is met by a done commit develop holds, no longer by one origin/main alone holds",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With the merge gone a tree at develop does not contain a commit only origin/main holds, so the old rule would start a builder without the work its task declares it needs. It holds only a task naming such a wait, and it removes a reading of main rather than adding one."
+    },
+    {
+     "id": "T83-4",
+     "summary": "Remove base_refused.rs, Refusal::Base, the moved-pair re-check and trial tree, the merge-main verb and the tier-count row; keep merge_onto for snapshot/red.rs",
+     "class": "within",
+     "why": "Each served only the refusal that is gone; the one function with another caller stays."
+    },
+    {
+     "id": "T83-4-servable",
+     "summary": "Remove 494 T65's check (servable.rs and its callers in wake.rs and watchdog.rs), which kept the watchdog quiet over a main that does not merge onto develop",
+     "class": "within",
+     "why": "New in this text. The check rested on such a main making picks unservable; a handout now serves them, so keeping it would leave builder slots idle and unreported because of main, the dependency the GM asked about. Removing it narrows nothing."
+    },
+    {
+     "id": "T83-unpushed",
+     "summary": "settled.rs unpushed keeps both refusals at hand-in-base origin alone",
+     "class": "within",
+     "why": "There the hand-in applies onto origin/main; hand-ins at staged are untouched by it."
+    },
+    {
+     "id": "T83-staged-own",
+     "summary": "settled.rs at staged reads origin/main only to leave out commits it holds",
+     "class": "within",
+     "why": "The reading only lets more through, so main holds nothing back."
+    },
+    {
+     "id": "T83-built",
+     "summary": "A brief for work origin/main already holds is still refused as built",
+     "class": "within",
+     "why": "It refuses finished work, not a start, and does not turn on whether main merges."
+    },
+    {
+     "id": "T83-spec-lint",
+     "summary": "spec_lint.rs still judges findings less those at the merge base with origin/main",
+     "class": "within",
+     "why": "No merge is made, so a conflicting main refuses nothing."
+    },
+    {
+     "id": "T83-tests",
+     "summary": "Red-first tests; the refused-pick walk re-tested at the builder count with the lane offer's copy dropped; no new flow-test case",
+     "class": "within",
+     "why": "Tests of the requested behavior; the dropped copy exercised the same walk, and the flow world's handout is a stand-in that would not run this code."
     }
    ]
   }

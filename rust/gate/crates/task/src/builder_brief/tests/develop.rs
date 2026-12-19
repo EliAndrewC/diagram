@@ -87,12 +87,9 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
     let mut e = env(&dir);
     e.staged = true;
     e.develop = true;
-    // the land doors: main already in staging, nothing else asked of a staging start
+    // the land doors: none asked of a staging start whose clone HEAD staging holds
     let doors = dir.join("land-doors");
-    l7r_gate_core::write_executable(
-        &doors,
-        "#!/bin/sh\n[ \"$2\" = --take-main ] && exit 0\nexit 2\n",
-    );
+    l7r_gate_core::write_executable(&doors, "#!/bin/sh\nexit 2\n");
     e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 [blocking] staging is red\n      research: rendering\n");
@@ -217,10 +214,7 @@ fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
     e.staged = true;
     e.develop = true;
     let doors = dir.join("land-doors");
-    l7r_gate_core::write_executable(
-        &doors,
-        "#!/bin/sh\n[ \"$2\" = --take-main ] && exit 0\nexit 2\n",
-    );
+    l7r_gate_core::write_executable(&doors, "#!/bin/sh\nexit 2\n");
     e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     git(&root, &["checkout", "-q", "--detach"]);

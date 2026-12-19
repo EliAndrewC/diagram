@@ -13,7 +13,7 @@ use super::{filed, kept_ref, must, refused, said};
 
 // THE CLONE'S COMMIT FILED FROM A HELD TREE (464 T130; the task line: "the sync files its own merge onto `staging`, or builder-brief
 // does so itself before handing out"): `l7r-gate land --file-onto-staging <sha>`, run by a `develop` handout in the tree it holds,
-// clean, right after it takes main (`builder_tree/base.rs`). Under the staged tiers the prompt hook's `sync-in` merges `origin/main`
+// clean (`builder_tree/base.rs`). Under the staged tiers the prompt hook's `sync-in` merges `origin/main`
 // into the clone as a commit `staging` lacks, and every `make builder-brief` then refused until `make file-staged` was run by hand
 // (2026-11-30, three times). The handout refuses only for the clone's OWN commits (`builder_tree/settled.rs`); a clone ahead of
 // `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or its own

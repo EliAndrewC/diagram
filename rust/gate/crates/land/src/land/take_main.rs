@@ -2,7 +2,7 @@
 // main without passing `staging` - the coordinator's filings and the landing's own commits (the ticks, a fix-up, a tooling
 // landing) - and a builder fills a plan stub the coordinator filed, so both must be under `staging` before its hand-in.
 //
-// In a tree that is clean, where `origin/main` (as last fetched: the callers - a handout, a tier's loop - fetch, this does not)
+// In a tree that is clean, where `origin/main` (as last fetched: the callers, the lane's and the correctness tier's loops, fetch, this does not)
 // holds commits `staging` lacks: the tree is detached at `staging`'s tip, `origin/main` merged there, the merge committed and
 // `staging` moved to it by the swap ([`branches::advance`]); a lost swap is done again on the tip that stands, at most [`TAKE_TRIES`]
 // times. The tree is left detached at the tip `staging` holds. One `take-main` line on the lane's log (`main`, `to`).
@@ -26,7 +26,7 @@
 //
 // A MERGE THE RULES CANNOT FINISH is aborted - the tree back at `staging`'s tip, `staging` unmoved - and filed as ONE `integrate`
 // repair entry, `why` `main`: its `batch` is `main-<origin/main's sha>` and its `ejected` empty, so the writer's filed-once rule
-// (`l7r_lane::lane_log::write::file`) keeps one entry a tip of main however many handouts and tier loops meet the conflict, and
+// (`l7r_lane::lane_log::write::file`) keeps one entry a tip of main however many of their steps meet the conflict, and
 // the `take-main` line that names it (`main`, `conflict`, `repair`) is written with the entry, once. Its `units` are the files
 // with why each stops, its `attempt` one line saying what was merged into what.
 
@@ -36,11 +36,8 @@ use l7r_gate_core::Reply;
 use l7r_lane::lane_log::write;
 use serde_json::json;
 
-// The stops no rule can flip, read by the lane's wait over a moved pair (470 T121).
-pub use super::carry::{NOT_HELD, NO_RULE, ONE_SIDE};
-
 use super::branches::{self, short, Swap, MAIN, STAGING};
-use super::carry::{self, Form};
+use super::carry::{self, Form, ONE_SIDE};
 use super::unfinished::{git, git_dir, lines, refusals};
 
 // A lost swap is done again this many times before the taking gives up (a GUESS knob, `docs/process/audits/take-main-tries.md`: a swap is lost only to a hand-in or a

@@ -84,8 +84,7 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 
 // The pick `make builder-next` would offer in the coordinator's tree ([`crate::git::pool_tree`]) with no tree of the pool held and no
 // pause: the name the pool-idle Stop names (an unlisted pick's from its brief list). WALKED (470 T164) as the Stop walks it (470
-// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the count, the refused base
-// at `develop`'s start), where it refuses every one the ranking's first. WHY: the offer named the
+// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the count), where it refuses every one the ranking's first. WHY: the offer named the
 // ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
@@ -107,7 +106,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 
 // 477 T398: the work a FREE TREE would be offered now, builders in flight or not, walked as the pool-idle Stop walks it
 // (`pool_idle_hooks`' `full::walk`): the held trees and their count as the handout reads them; none where the handout refuses every
-// pick (the count, the clone's own commits, the refused base), under the GM's pause, or with no free tree on disk.
+// pick (the count, the clone's own commits), under the GM's pause, or with no free tree on disk.
 // The coordinator watchdog's "a free tree with work offered" (`crate::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
@@ -160,7 +159,6 @@ fn walked(
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let pool = handout::Pool {
         common,
-        clone: &tree,
         held,
         counted: counted(&read, builders),
         builders,

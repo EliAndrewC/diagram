@@ -18,10 +18,7 @@ const STAGING: &str = "refs/heads/staging";
 // The gate binary's `land` doors as r77's world asks them: main already taken, `origin/main` already in `develop`.
 fn doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors");
-    write_executable(
-        &script,
-        "#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; echo \"merge-main: held\" >&2; exit 0;;\nesac\nexit 2\n",
-    );
+    write_executable(&script, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 
@@ -172,7 +169,7 @@ fn resolving_doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors-resolve");
     write_executable(
         &script,
-        "#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; echo \"merge-main: held\" >&2; exit 0;;\n--keep) [ \"$3\" = resolve ] || exit 2\n  for p in $(git diff --name-only --diff-filter=U); do case \"$p\" in specs/*) git checkout -q --theirs -- \"$p\" && git add -- \"$p\";; esac; done\n  left=$(git diff --name-only --diff-filter=U)\n  [ -z \"$left\" ] && { echo \"keep: resolved\" >&2; exit 0; }\n  echo \"$left\"; echo \"keep: $4 applied uncommitted, IN CONFLICT - left unmerged: $left\" >&2; exit 3;;\nesac\nexit 2\n",
+        "#!/bin/sh\ncase \"$2\" in\n--keep) [ \"$3\" = resolve ] || exit 2\n  for p in $(git diff --name-only --diff-filter=U); do case \"$p\" in specs/*) git checkout -q --theirs -- \"$p\" && git add -- \"$p\";; esac; done\n  left=$(git diff --name-only --diff-filter=U)\n  [ -z \"$left\" ] && { echo \"keep: resolved\" >&2; exit 0; }\n  echo \"$left\"; echo \"keep: $4 applied uncommitted, IN CONFLICT - left unmerged: $left\" >&2; exit 3;;\nesac\nexit 2\n",
     );
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }

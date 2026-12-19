@@ -191,8 +191,8 @@ pub fn path(common: &Path) -> PathBuf {
 
 // The repairs' lock, in the lane's directory (lane-72's review f116): held by `flock` around each read-and-write of [`REPAIRS`] -
 // [`file_with`]'s read for the next id and its append, [`amend`]'s read and rename - since the lane is NOT the file's one writer:
-// the land crate's `take_main.rs` files an `integrate` entry through [`file`], from a handout's own process too
-// (`builder_tree/base.rs`, `--take-main`), and an entry appended between `amend`'s read and its rename was lost.
+// the land crate's `take_main.rs` files an `integrate` entry through [`file`], from a process of its own
+// (`land --take-main`), and an entry appended between `amend`'s read and its rename was lost.
 pub const REPAIRS_LOCK: &str = "repairs.lock";
 
 // How long a writer waits for [`REPAIRS_LOCK`] before refusing, in seconds: a GUESS knob, far past one read and write of the file.

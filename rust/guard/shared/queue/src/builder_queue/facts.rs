@@ -561,13 +561,13 @@ pub(super) fn promoted(
     ticked_in(&(open_md + "\n" + &l7r_records::features::archive::text(&both, done)))
 }
 
-// A WAIT ENDS ON MAIN, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
+// A WAIT ENDS ON THE START BASE, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
 // `done` line of the pool's log carrying a commit - a repair's after the change it repairs - names a commit that is not an ancestor
-// of origin/main ([`super::policy::on_main::MAIN`]), nor, where `develop` says the start base is `develop` ([`develop_start`], 477 T61), of `develop`, with
-// that commit. WHY: the done ref goes at the carry onto `staging`, so on
+// of origin/main ([`super::policy::on_main::MAIN`]) - of `develop` alone where `develop` says the start base is `develop`
+// ([`develop_start`], 477 T61; 494 T83: a commit origin/main alone holds is in no such tree) - with that commit. WHY: the done ref goes at the carry onto `staging`, so on
 // 2026-12-01 `make builder-next` offered 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
-// Each task's feature read by [`l7r_base::names::own`] (`9 T1,451:T3` is 451's T3). A commit the clone lacks, or an origin/main it
-// cannot read, is not on main: the line waits (the safe side), naming the commit. Read from the ranking's shared [`Reads`] (472
+// Each task's feature read by [`l7r_base::names::own`] (`9 T1,451:T3` is 451's T3). A commit the clone lacks, or a base it
+// cannot read, is not on it: the line waits (the safe side), naming the commit. Read from the ranking's shared [`Reads`] (472
 // T12): the pool's log already parsed, and every waited commit asked in one [`held_by`]; no git call where nothing is waited on.
 pub(super) fn unlanded(
     clone: &Path,
@@ -593,18 +593,19 @@ pub(super) fn unlanded(
         }
     }
     let asked: Vec<&str> = last.values().map(String::as_str).collect();
-    let mut revs = vec![(super::policy::on_main::MAIN, asked.clone())];
-    if develop {
-        revs.push((super::policy::on_main::DEVELOP, asked));
-    }
-    let held: BTreeSet<String> = held_by_each(clone, &revs).into_iter().flatten().collect();
+    let base = if develop {
+        super::policy::on_main::DEVELOP
+    } else {
+        super::policy::on_main::MAIN
+    };
+    let held = held_by(clone, &asked, base);
     last.retain(|_, c| !held.contains(c.as_str()));
     last
 }
 
 // IS A BUILDER'S TREE STARTED AT `develop`'s TIP (477 T61; `start-base`, 461 plan D18)? Then a wait is met by a commit `develop`
-// holds as well as one origin/main holds: the handout stands at `develop`'s tip with origin/main merged into the tree's own base,
-// so either is in the tree a builder starts from - the test `make builder-brief`'s handout applies. WHY: on 2026-12-07 ~05:00Z
+// holds, and by no commit origin/main alone holds: the handout stands at `develop`'s tip, nothing of main merged in (494 T83), so
+// `develop` alone says what the tree a builder starts from holds - the test `make builder-brief`'s handout applies. WHY: on 2026-12-07 ~05:00Z
 // `make builder-next` held 479 T03 and T04 (waits=T02) for T02's 84b1a1e7f6 not yet on origin/main, while `make builder-brief
 // T=T03 F=479` handed out b3, which held it - each link of a chained feature waited a lane landing (hours). b3 stood at
 // `staging`'s tip, not `develop`'s (develop first held 84b1a1e7f6 at dcb720b4e5, 05:00:13Z): T03's line names T02, whose done commit

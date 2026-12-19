@@ -38,10 +38,6 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
-      "file": "rust/gate/crates/lane_watch/src/wake/servable.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
-    },
-    {
       "file": "rust/gate/crates/lane_watch/src/wake/step.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
@@ -283,8 +279,6 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/decision_quiz/CLAUDE.md",
     "rust/gate/crates/lane_watch/src/wake.rs",
-    "rust/gate/crates/lane_watch/src/wake/servable.rs",
-    "rust/gate/crates/lane_watch/src/wake/servable/tests.rs",
     "rust/gate/crates/lane_watch/src/wake/step.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/find.rs",
@@ -1033,14 +1027,6 @@
     {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
-    },
-    {
-      "file": "rust/gate/crates/lane_watch/src/wake/servable.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
-      "file": "rust/gate/crates/lane_watch/src/wake/servable/tests.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/wake/step.rs",

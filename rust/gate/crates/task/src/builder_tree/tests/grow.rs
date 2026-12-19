@@ -24,7 +24,7 @@ fn doors_keeping(dir: &Path, keep: &str) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
         &script,
-        &format!("#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; exit 0;;\n--keep) {keep};;\nesac\nexit 2\n"),
+        &format!("#!/bin/sh\ncase \"$2\" in\n--keep) {keep};;\nesac\nexit 2\n"),
     );
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }

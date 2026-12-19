@@ -291,7 +291,7 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
                 .collect(),
         ),
         // a red alone batch's (465 T03): develop's own commits already on `staging`, the fix made on top - and develop's own red or a
-        // spent fix-up's findings (468 T247: at develop's tip with main merged as its base, r266's handout was refused while main
+        // spent fix-up's findings (468 T247: at develop's tip, with main then merged as its base, r266's handout was refused while main
         // would not merge onto develop, and develop could not move until r266 was fixed)
         // ... and the hand-ins' red behind a red merge of main (477 T79): the code it mends is on `staging` alone
         // ... and an eject whose stacked revert reached past its files (477 T587): nothing reverted, the red fixed on top

@@ -4,8 +4,7 @@
 // disagree. WHY: at 2026-12-06 ~01:35Z the Stop held the coordinator's Stops naming 468 T247, T245 and T243 while every handout was
 // refused for two reasons it did not read - 470 T140 had re-read the count and the memory line alone: the yield of an ordinary
 // handout to a lane repair owed that holds no tree ("the lane's owed repair main r266 holds no tree yet ... memory in use 3.91 of
-// 10.00 GiB"), and `origin/main` not merging onto `develop` (`pool-base-refused.json` stood) for picks the ranking flags blocking
-// but whose handout starts at `develop`.
+// 10.00 GiB"), and a refused base.
 //
 // - NO MEMORY LINE (477 T631, retiring 470 T25, T28, T38, T47's line, yield and share): a builder held adds 0.10 GiB on the mean
 //   and the rustc-0 floor reads p50 3.23-3.77 GiB at 0 to 5 trees, while a reading's next five minutes rose up to 6.02 GiB, so no
@@ -13,8 +12,7 @@
 //   (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
 // - THE COUNT ([`counted`], 470 T66): the builders' trees held at or past the builder count refuse every handout but an owed
 //   repair's own, and the task building its feature's open tooling fix ([`passes`], 477 T643).
-// - THE BASE ([`refusal`], 470 T108): at `develop`'s start (no `staging_start` reason, the handout's own rule, 468 T49) a standing
-//   refusal of `origin/main`'s merge onto `develop` refuses it; a lane repair starts at its ref, never there.
+// - NO BASE (494 T83, retiring 470 T108's): a handout at `develop` merges nothing of main, so no pair of tips refuses one.
 // - THE CLONE'S OWN COMMITS ([`refusal`], 477 T134): asked first, as the take asks it first - while `make builder-tree` stands
 //   refused for commits the clone holds and its hand-in's base lacks (`l7r_lane::clone_refused`, 477 T133), every pick is refused, a
 //   lane repair's too. WHY: 477 T133 taught the pool-idle Stop alone to read it, so `make builder-next` and the lane's offer, both
@@ -28,9 +26,7 @@ pub mod idle;
 use std::path::Path;
 
 use crate::builder_queue::repairs::{self, Repair};
-use crate::builder_queue::staging_start::staging_start;
 use l7r_base::builder_pool::Tree;
-use l7r_lane::base_refused::{self, Refused};
 use l7r_lane::clone_refused;
 
 // THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
@@ -111,8 +107,7 @@ pub fn counted(held: usize, builders: usize, own: impl FnOnce() -> bool) -> bool
     held >= builders && !own()
 }
 
-// A pick as the handout reads it: its feature's key, its tasks and whether a lane repair (which starts
-// at its own ref, never at `develop`'s base).
+// A pick as the handout reads it: its feature's key, its tasks and whether a lane repair.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Pick {
     pub key: String,
@@ -120,11 +115,10 @@ pub struct Pick {
     pub repair: bool,
 }
 
-// The pool as a handout of a pick meets it: the git common directory and the clone, the trees held (not free), how many of them
-// count against `builders`.
+// The pool as a handout of a pick meets it: the git common directory, the trees held (not free), how many of them count
+// against `builders`.
 pub struct Pool<'a> {
     pub common: &'a Path,
-    pub clone: &'a Path,
     pub held: &'a [Tree],
     pub counted: usize,
     pub builders: usize,
@@ -137,7 +131,6 @@ pub struct Pool<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
     Count { held: usize, builders: usize },
-    Base(Refused),
     // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the take's standing refusal for the clone's own commits
     // Every take refused for the clone's own commits (477 T134).
     Clone(clone_refused::Refused),
@@ -149,31 +142,19 @@ impl Refusal {
     pub fn said(&self) -> String {
         match self {
             Self::Count { held, builders } => format!("builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"),
-            Self::Base(r) => r.line(),
             // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the clone's refusal in the take's words
             Self::Clone(r) => r.take(),
         }
     }
 
     // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording moved here from the pool-idle Stop, so make builder-next says it too
-    // The refusal as it is said beside a lower pick the walk named in its place (470 T160, T164): the refused base as that pick's
-    // start at `develop` (its own line, [`Refused::line`], is the pool's wait, said where every pick waits), the rest in the
-    // handout's words less their task reference.
+    // The refusal as it is said beside a lower pick the walk named in its place (470 T160, T164): the handout's words less their
+    // task reference.
     #[must_use]
     pub fn passed(&self) -> String {
-        let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
-        match self {
-            Self::Base(b) => format!(
-                "its handout starts at develop, and origin/main {} does not merge onto develop's tip {}",
-                short(&b.main),
-                short(&b.develop)
-            ),
-            other => {
-                let said = other.said();
-                said.rfind(" (470 T")
-                    .map_or(said.clone(), |at| said[..at].to_owned())
-            }
-        }
+        let said = self.said();
+        said.rfind(" (470 T")
+            .map_or(said.clone(), |at| said[..at].to_owned())
     }
 }
 
@@ -192,7 +173,7 @@ pub fn sched_ok(command: &str, passed: &[&str]) -> String {
     )
 }
 
-// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the count, the base. None where it would hand the tree out.
+// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the clone's own commits, the count. None where it would hand the tree out.
 #[must_use]
 pub fn refusal(pool: &Pool, pick: &Pick) -> Option<Refusal> {
     refusal_in(pool, pick, &mut None)
@@ -214,21 +195,13 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
         })
         .clone()
     };
-    if counted(pool.counted, pool.builders, || {
+    counted(pool.counted, pool.builders, || {
         passes(pool.common, ask, &pick.key, &pick.tasks)
-    }) {
-        return Some(Refusal::Count {
-            held: pool.counted,
-            builders: pool.builders,
-        });
-    }
-    if pick.repair {
-        return None;
-    }
-    let r = base_refused::standing(pool.common)?;
-    staging_start(pool.clone, &pick.key, &pick.tasks)
-        .is_none()
-        .then_some(Refusal::Base(r))
+    })
+    .then_some(Refusal::Count {
+        held: pool.counted,
+        builders: pool.builders,
+    })
 }
 
 #[cfg(test)]

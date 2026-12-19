@@ -19,10 +19,7 @@ const STAGING: &str = "refs/heads/staging";
 // The gate binary's doors: main already taken, a merge of main a checkout of develop's tip.
 fn doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors");
-    write_executable(
-        &script,
-        "#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; exit 0;;\nesac\nexit 2\n",
-    );
+    write_executable(&script, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
 

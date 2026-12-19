@@ -62,7 +62,7 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     // staging at the clone's HEAD, develop with it; main gains a tick and staging a hand-in; the sync merges main into the clone
     let filed = git(&root, &["rev-parse", "HEAD"]);
@@ -105,7 +105,7 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
 #[test]
 fn a_develop_start_off_staged_files_nothing_onto_staging() {
     let (dir, root) = layout_world("pool-develop-clone");
-    let mut e = at_develop(&dir, 0);
+    let mut e = at_develop(&dir);
     // the real door's refusal off `staged`; the other doors the stand-in's
     let refusing = dir.join("land-doors-refusing");
     l7r_gate_core::write_executable(
@@ -135,7 +135,7 @@ fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let refusing = dir.join("land-doors-refusing");
     l7r_gate_core::write_executable(
@@ -164,9 +164,9 @@ fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
         .stderr
         .contains("the clone's sync merge could not be filed onto staging"));
     assert!(said.stderr.contains("file-staged: STOPPED"));
-    // the sync merge is not filed (the take of main moved staging on its own)
+    // the sync merge is not filed, staging where it stood
     let synced = git(&root, &["rev-parse", "HEAD"]);
-    assert_ne!(git(&root, &["rev-parse", STAGING]), synced);
+    assert_eq!(git(&root, &["rev-parse", STAGING]), handed);
     assert_ne!(handed, synced);
 }
 
@@ -180,7 +180,7 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
     let e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let filed = git(&root, &["rev-parse", "HEAD"]);
     for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
@@ -238,14 +238,14 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     // the real doors with origin/main already under staging and every new change held: staging unmoved, exit 0
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );
@@ -293,13 +293,13 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );
@@ -330,13 +330,13 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );
@@ -367,13 +367,13 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );
@@ -405,13 +405,13 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );
@@ -454,13 +454,13 @@ fn split_world(
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );
@@ -518,13 +518,13 @@ fn superseded_world(
     let mut e = crate::builder_tree::Env {
         origin: true,
         staged: true,
-        ..at_develop(&dir, 0)
+        ..at_develop(&dir)
     };
     let holding = dir.join("land-doors-holding");
     l7r_gate_core::write_executable(
         &holding,
         &format!(
-            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
             e.land[0]
         ),
     );

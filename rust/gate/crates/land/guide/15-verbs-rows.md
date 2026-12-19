@@ -8,4 +8,4 @@ says otherwise; one entry a line, as there.
 
 | crate | look here when | builds on |
 |---|---|---|
-|  | `verbs.rs` (477 T89, split out of `land.rs` at the 1,000-line bar): `cli_held`'s verbs that are not a landing - `--unfinished`, `--carry`, `--hand-in`, the merge drivers, `--pull-stubs`, `--merge-archive`, `--tiers-init`, the filings onto `staging`, `--take-main`, `--keep`, `--merge-main` - each dispatched to its module, none recorded as a landing |  |
+|  | `verbs.rs` (477 T89, split out of `land.rs` at the 1,000-line bar): `cli_held`'s verbs that are not a landing - `--unfinished`, `--carry`, `--hand-in`, the merge drivers, `--pull-stubs`, `--merge-archive`, `--tiers-init`, the filings onto `staging`, `--take-main`, `--keep` - each dispatched to its module, none recorded as a landing |  |

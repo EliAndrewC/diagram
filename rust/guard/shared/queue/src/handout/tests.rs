@@ -1,11 +1,10 @@
-// The handout's one decision (470 T157): the count and the base, each as `make builder-tree` and the pool-idle Stop read it - no
-// memory line since 477 T631.
+// The handout's one decision (470 T157): the clone's own commits and the count, as `make builder-tree` and the pool-idle
+// Stop read them - no memory line since 477 T631, no base since 494 T83.
 
 use std::path::Path;
 
 use super::*;
 use l7r_base::tempdir::TempDir;
-use l7r_lane::base_refused::{record, DEVELOP, MAIN};
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -36,12 +35,6 @@ fn each_refusal_is_said_in_the_handout_s_words() {
         builders: 2,
     };
     assert!(count.said().contains("2 builders' trees are held"));
-    let base = Refused {
-        develop: "1".repeat(40),
-        main: "2".repeat(40),
-        said: "stops in a.rs".to_owned(),
-    };
-    assert_eq!(Refusal::Base(base.clone()).said(), base.line());
 }
 
 // The lane's repair r9 of 451 T9 ejected and open under `common`, holding no tree: the session's to brief.
@@ -58,14 +51,13 @@ fn owe(common: &Path) {
 
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
-fn the_decision_asks_the_count_then_the_base_and_never_the_memory() {
+fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     let dir = TempDir::new("handout-refusal");
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let mut pool = Pool {
         common: &common,
-        clone: &clone,
         held: &[],
         counted: 0,
         builders: 2,
@@ -89,13 +81,19 @@ fn the_decision_asks_the_count_then_the_base_and_never_the_memory() {
     assert_eq!(refusal(&pool, &plain), None);
     pool.counted = 2;
     assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
-    // the base: refused at develop's start, a repair starts at its own ref
+    // 494 T83: main's and develop's tips, whatever they are, refuse nothing - a record an older handout left is read by none
     pool.counted = 0;
-    put(&common.join(DEVELOP), &format!("{}\n", "1".repeat(40)));
-    put(&common.join(MAIN), &format!("{}\n", "2".repeat(40)));
-    record(&common, &"1".repeat(40), &"2".repeat(40), "stops in a.rs\n").unwrap();
-    assert!(matches!(refusal(&pool, &plain), Some(Refusal::Base(_))));
-    assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
+    let (d, m) = ("1".repeat(40), "2".repeat(40));
+    put(&common.join("refs/heads/develop"), &format!("{d}\n"));
+    put(
+        &common.join(l7r_lane::clone_refused::MAIN),
+        &format!("{m}\n"),
+    );
+    put(
+        &common.join("pool-base-refused.json"),
+        &format!("{{\"develop\": \"{d}\", \"main\": \"{m}\", \"said\": \"stops\"}}"),
+    );
+    assert_eq!(refusal(&pool, &plain), None);
     // GUARD_EDIT_OK: feature 477 T134 - the take's standing refusal for the clone's own commits, asked first, a repair refused too
     l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     let clone = refusal(&pool, &pick(&["T9"], true)).unwrap();
@@ -105,17 +103,10 @@ fn the_decision_asks_the_count_then_the_base_and_never_the_memory() {
 }
 
 // GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording and SCHED_OK form: their own tests
-// 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
-// handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.
+// 470 T164: a refusal said beside the lower pick named in its place, in the handout's words less their task reference, and the pick's brief carrying the `SCHED_OK` its departure test asks.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_them() {
-    let base = Refusal::Base(Refused {
-        develop: "1".repeat(40),
-        main: "2".repeat(40),
-        said: "stops\n".to_owned(),
-    });
-    assert_eq!(base.passed(), "its handout starts at develop, and origin/main 2222222222 does not merge onto develop's tip 1111111111");
     let count = Refusal::Count {
         held: 3,
         builders: 3,
@@ -150,7 +141,6 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
     let pool = Pool {
         common: &common,
-        clone: &clone,
         held: &[],
         counted: 2,
         builders: 2,
@@ -202,7 +192,6 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let pool = Pool {
         common: &common,
-        clone: &clone,
         held: &[],
         counted: 2,
         builders: 2,

@@ -41,10 +41,8 @@ pub(super) fn dispatch(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Opti
         Some("--take-main") if args.len() == 1 => {
             take_main::cli(&root(), &l7r_gate_core::record::repo::utc_now())
         }
-        // a builder's own base at start-base develop (461 T134): origin/main merged onto develop's tip, no branch moved
         // a staged integrate repair's handout (464 T03): main merged, or a change reverted, uncommitted, its conflict kept
         Some("--keep") if args.len() == 3 => keep::cli(&root(), &args[1], &args[2]),
-        Some("--merge-main") if args.len() == 2 => take_main::base::cli(&root(), &args[1]),
         _ => return None,
     })
 }

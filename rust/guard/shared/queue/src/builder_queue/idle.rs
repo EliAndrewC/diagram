@@ -66,8 +66,7 @@ pub struct Walk<R> {
 // [`idle_past_in`] WALKED (470 T160): each piece of the ranked work in turn - the pick [`policy::handout`]
 // names of the work from it down - is asked of `refused` (the pool-idle Stop's `handout::refusal`), and the first it clears is the
 // verdict's. WHY: the Stop asked the ranking's first alone (470 T157), so where the handout refused it (the memory line, the yield
-// to an owed repair, the refused base at `develop`'s start) a lower-ranked pick it would serve - a measurement on its share, one
-// starting at `staging`'s tip - was never named and the Stop passed with a tree free.
+// to an owed repair) a lower-ranked pick it would serve - a measurement on its share - was never named and the Stop passed with a tree free.
 pub fn idle_walk_in<R>(
     clone: &Path,
     builders: usize,

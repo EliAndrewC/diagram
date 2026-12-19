@@ -3,8 +3,8 @@
 // whose tasks landed, named and left held at a handout ([`landed_held`], 468 T172).
 //
 // AT `staging`'S TIP (468 T49, 470 T34): at start-base `develop`, a `[blocking]` task, or one whose line names a commit or a task's
-// done commit `staging` holds and `develop` lacks, starts at `staging`'s tip ([`staging_start_waiting`]), main taken in first
-// as at `develop` (`base.rs`). The rule is the shared crate's (`l7r_queue::builder_queue::staging_start`, moved there by 468
+// done commit `staging` holds and `develop` lacks, starts at `staging`'s tip ([`staging_start_waiting`],
+// `base.rs`). The rule is the shared crate's (`l7r_queue::builder_queue::staging_start`, moved there by 468
 // T186), so the ranking passes over a task whose line `develop` lacks only where its tree would start at `develop`.
 
 use std::fmt::Write as _;
@@ -24,10 +24,10 @@ pub(super) struct Start {
     pub name: String,
     // The handout builds on its tasks' done commits not yet carried ([`crate::builder_done::build_on`]): never at a batch's ref.
     pub builds: bool,
-    // At `develop`'s tip, main taken into `staging` and the tree's own base made there once held (`base.rs`).
+    // At `develop`'s tip, the tree brought to it once held (`base.rs`).
     pub develop: bool,
-    // At `staging`'s tip in its place, and why ([`staging_start_waiting`], 468 T49): main taken in first, the tree brought to
-    // the tip that then stands (`base.rs`).
+    // At `staging`'s tip in its place, and why ([`staging_start_waiting`], 468 T49): the tree brought to the tip
+    // that then stands (`base.rs`).
     pub staging: Option<String>,
 }
 

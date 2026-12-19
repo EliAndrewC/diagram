@@ -385,7 +385,7 @@ fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -
 }
 
 // 470 T164: the ranking WALKED as the pool-idle Stop walks it (470 T160, `l7r_queue::builder_queue::served`) - each pick asked of
-// the handout's own refusal (`l7r_queue::handout::refusal`: the count, the refused base at `develop`'s start) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
+// the handout's own refusal (`l7r_queue::handout::refusal`: the count) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
 // first. WHY: `make builder-next` named the ranking's first unasked, so where the handout refused it a lower pick it would serve
 // went unnamed.
 fn walked<'a>(
@@ -397,7 +397,6 @@ fn walked<'a>(
     let held: Vec<builder_pool::Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let pool = handout::Pool {
         common: &p.common,
-        clone: &p.clone,
         counted: builder_tree::count::held(&p.common, Path::new("/proc"), &trees).len(),
         held: &held,
         builders,

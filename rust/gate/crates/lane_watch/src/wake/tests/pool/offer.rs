@@ -45,7 +45,6 @@ fn run(
         sleep: &sleep,
         alive: &alive,
         waiting: None,
-        pool_idle: Some(&|| true),
         offer: Some(Offer {
             pick,
             grace_s: GRACE_S,

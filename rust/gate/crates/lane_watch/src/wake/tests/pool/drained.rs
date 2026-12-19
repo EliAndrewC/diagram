@@ -83,7 +83,6 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
         sleep: &sleep,
         alive: &alive,
         waiting: None,
-        pool_idle: Some(&|| true),
         offer: Some(Offer {
             pick: &pick,
             grace_s: GRACE_S,

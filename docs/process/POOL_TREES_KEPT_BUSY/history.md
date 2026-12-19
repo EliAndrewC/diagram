@@ -219,3 +219,13 @@
   - `measurements/results/2026-12-17T02-45-00Z/` - the pool-idle firings 2026-12-10 to 2026-12-17T02:13Z (`counts.tsv`), each
     held Stop and what followed it (`blocks.tsv`), the commands (`commands.txt`): the counts above; since
     2026-12-13T17:21Z no held Stop led to a brief no other mechanism made.
+
+## A main that does not merge: no handout, or no part of one (2026-12-19, 494 T83)
+
+- **Weighed**: a handout at `develop` taking main into `staging` and merging `origin/main` onto `develop`'s tip, each failure
+  recorded as a refusal of every pick for that pair of tips, against a tree that stands at `develop`'s tip.
+- **Rejected**: the merge and its recorded refusal: on 2026-12-19 fix-up r642 (05d0a46f8a) on main did not merge, and no new
+  tree was handed out from 13:19Z until `develop` took repair r643 (494 T83's line).
+- **Taken**: the tree at `develop`'s tip; what main holds that `develop` lacks is the correctness tier's to take into `staging`,
+  and a wait is met by `develop` alone, the base the tree stands at.
+- **Reopens**: a builder's work redone because its tree lacked a commit only main held.

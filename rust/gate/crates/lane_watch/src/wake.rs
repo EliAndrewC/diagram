@@ -62,8 +62,7 @@
 // commits landed, a heartbeat while the lane's log still moves, [`moving`]) ends no wait. It stays past the mark and is printed,
 // summed up in ONE line, ahead of the next line that owes an action (`lane_wake::wake_lines`).
 //
-// WAKES FROM OUTSIDE THE LOG (470 T114, [`outside`]): an owed item come due since the wait started, and a handout refusal the wait
-// saw standing (470 T108) that stands no more while the pool is idle, and (468 T184, [`offer`]) a pick `make builder-next` newly
+// WAKES FROM OUTSIDE THE LOG (470 T114, [`outside`]): an owed item come due since the wait started, and (468 T184, [`offer`]) a pick `make builder-next` newly
 // offers with no builder in flight - each said once as the wait's own line, the lines owing
 // nothing that lie past the mark summed up before it. The tooling run of 2026-12-04 stalled 11 hours with neither said.
 // And (468 T275, [`drained`]) the lane gone IDLE - nothing held, open, waiting, ahead of `origin/main` or offered - over a main it
@@ -72,8 +71,8 @@
 // THE QUIET WAIT (477 T446, RN-191, [`quiet`]): at `run-dispatch=runner` with a run list standing, an `owed` line naming the
 // repair a builder takes (a fix-up started or appended to, the correctness tier's repair) is held, and a stall line (heartbeat,
 // frozen tier) is held while a runner, a run-list builder or a repair builder the runner started works the lane (477 T486) - each printed
-// ahead of the next line that wakes, every other line waking as ever (the standing run list landed on `develop` among them; its landing again on `origin/main`, or a list set again since, `info` since 477 T546); a pick offered, a
-// handout served again and the lane drained wake nothing.
+// ahead of the next line that wakes, every other line waking as ever (the standing run list landed on `develop` among them; its landing again on `origin/main`, or a list set again since, `info` since 477 T546); a pick offered
+// and the lane drained wake nothing.
 //
 // Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 // `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
@@ -84,13 +83,11 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
-use l7r_lane::base_refused::{self, Refused};
 use l7r_lane::lane_hold::Hold;
 use l7r_lane::lane_wake::{heartbeat, INFO};
 use l7r_lane::owed_due;
 use serde_json::json;
 
-use crate::git::pool_tree;
 use crate::lines::STOPPED;
 use crate::locks::DEAD_GRACE_S;
 use crate::log::{self, Batch, HandIn};
@@ -100,10 +97,8 @@ use crate::{ask, batch_ref, locks, offer, supervised};
 
 pub mod drained;
 mod owed_now;
-pub(crate) mod pair;
 pub mod promotion;
 pub mod quiet;
-pub(crate) mod servable;
 // 477 T548: the wait's poll, its own module, which the watchdog steps too
 pub mod step;
 
@@ -161,9 +156,6 @@ pub struct Wait<'a> {
     pub alive: &'a dyn Fn() -> bool,
     // The hand-ins waiting ([`waiting_on`]), asked only from phase 2's base (461 T56): none in phase 1, whose hand-ins start no runner.
     pub waiting: Option<&'a dyn Fn() -> Vec<HandIn>>,
-    // Whether a builder could be handed work now - a pool tree free under the count and a pick (`l7r_queue::builder_queue::idle`,
-    // 470 T114) - asked only once a handout refusal this wait saw standing stands no more; none where the clone has no pool.
-    pub pool_idle: Option<&'a dyn Fn() -> bool>,
     // The pick and next picks `make builder-next` would offer with no builder in flight and how long a new one must stand before
     // it wakes the wait (468 T184, T185, [`offer`]); none where the clone has no pool.
     pub offer: Option<offer::Offer<'a>>,
@@ -504,21 +496,14 @@ fn secs(now: f64) -> u64 {
 // - AN OWED ITEM COME DUE: an open item of the owed list (`l7r_lane::owed_due`, the escalation guard's rule) due now that was not
 //   due as the wait started (`due_before`) - said once, since a wait armed again starts with it due. One due at the start the
 //   session has seen, and the Stop rule names it each hold interval.
-// - A HANDOUT SERVED AGAIN: a handout refusal (`l7r_lane::base_refused`, 470 T108) this wait saw standing (`refused`) stands no
-//   more - `develop` or `origin/main` moved - and the pool is idle (`Wait::pool_idle`: a tree free under the count, a pick), asked
-//   once at that moment and the refusal then forgotten, so a builder freed later (which wakes the session itself) wakes nothing
-//   here. A record already stale when the wait starts is the pool-idle Stop's, never a wake of every wait armed after it.
-// - A PICK OFFERED (468 T184, T185, [`offer`]): with no refusal standing, a pick or next pick `make builder-next` would offer
+// - A PICK OFFERED (468 T184, T185, [`offer`]): a pick or next pick `make builder-next` would offer
 //   with no builder in flight, not offered as the wait started, that has stood `LANE_OFFER_GRACE_S` - the 10:03Z-12:33Z stall of
-//   2026-12-05, when tasks had waited on landings and no refusal stood.
+//   2026-12-05, when tasks had waited on landings.
 //
-// The moved pair is merged first with no side effect ([`pair`], the tier review's f226): every lane landing moves `origin/main`,
-// and a pair whose files that stopped the handout still conflict is recorded over the new tips and waited on, never a wake a
-// landing. No Stop block is added: the GM asked that this cost no extra turns or false alarms.
+// No Stop block is added: the GM asked that this cost no extra turns or false alarms.
 fn outside(
     w: &Wait,
     due_before: &BTreeSet<usize>,
-    refused: &mut Option<Refused>,
     seen: &mut offer::Seen,
     drain: &drained::Seen,
 ) -> Vec<String> {
@@ -533,60 +518,13 @@ fn outside(
     if w.quiet.is_some() {
         return lines;
     }
-    let served = served(w, refused);
-    // 468 T184: a pick offered with no builder in flight, no refusal standing ([`offer`]); a refusal's end is [`served`]'s wake
-    let offered = match (&served, refused.is_none(), w.offer) {
-        (None, true, Some(o)) => seen.poll(&o, (w.now)()),
-        _ => None,
-    };
-    lines.extend(served.into_iter().chain(offered));
+    // 468 T184: a pick offered with no builder in flight ([`offer`])
+    lines.extend(w.offer.and_then(|o| seen.poll(&o, (w.now)())));
     // 468 T275: the lane drained, asked only where nothing else wakes
     if lines.is_empty() {
         lines.extend(w.drained.and_then(|d| drain.poll(d)));
     }
     lines
-}
-
-// A handout refusal this wait saw that stands no more (the pair moved), checked over the new pair first ([`pair`], f226): one that
-// still refuses there is recorded over it and kept, waking nothing; one that passes is forgotten and said where the pool is idle.
-fn served(w: &Wait, refused: &mut Option<Refused>) -> Option<String> {
-    if let Some(r) = base_refused::standing(w.common) {
-        *refused = Some(r);
-        return None;
-    }
-    let r = refused.take()?;
-    let (develop, main) = base_refused::tips(w.common)?;
-    if let Some(said) = pair::still_refused(w.common, &r, &develop, &main) {
-        // the record unwritten costs one more check a poll, never a wake
-        let _ = base_refused::record(w.common, &develop, &main, &said);
-        *refused = Some(Refused {
-            develop,
-            main,
-            said,
-        });
-        return None;
-    }
-    w.pool_idle
-        .is_some_and(|idle| idle())
-        .then(|| served_line(&r, &develop, &main))
-}
-
-// The line a handout served again owes: what moved, from the pair the refusal was recorded over, and the command that names the pick.
-fn served_line(r: &Refused, develop: &str, main: &str) -> String {
-    let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
-    let mut moved = Vec::new();
-    if develop != r.develop {
-        moved.push(format!("develop moved to {}", short(develop)));
-    }
-    if main != r.main {
-        moved.push(format!("origin/main moved to {}", short(main)));
-    }
-    format!(
-        "lane: the handout refused over develop {} and origin/main {} stands no more ({}) and a pool tree is free with a pick - make builder-next names it",
-        short(&r.develop),
-        short(&r.main),
-        moved.join(", ")
-    )
 }
 
 // The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed - its
@@ -678,20 +616,6 @@ fn frozen_said(full: &[serde_json::Value]) -> bool {
         .is_some_and(|l| l["why"] == promotion::FROZEN)
 }
 
-// The pool idle as the pool-idle Stop reads it, in [`pool_tree`], under no pause of the GM's (468 T140): a tree free under the
-// count and a pick - the asking [`Wait::pool_idle`] holds.
-fn pool_idle(common: &Path) -> impl Fn() -> bool + '_ {
-    move || {
-        let tree = pool_tree(common);
-        let builders = l7r_queue::builder_queue::builders(Some(&tree));
-        l7r_lane::pool_hold::paused(common).is_none()
-            && matches!(
-                l7r_queue::builder_queue::idle(&tree, builders),
-                l7r_queue::builder_queue::Verdict::Idle(_)
-            )
-    }
-}
-
 // `l7r-gate lane wait`: [`wait`] with the standing seams - the hand-ins waiting asked where the lane serves hand-ins (the clone's
 // `hand-in-base` at `origin` or `staged`, 461 T56, T130; a `HAND_IN_BASE=` in the environment refused, exit 2) -
 // its lines printed, exit 0; a knob that is no number refused (exit 2), a line it could not write an error (exit 1).
@@ -705,15 +629,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             code: 2,
         };
     }
-    // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
-    let mut stderr = String::new();
-    match live(common, env, &mut |w| {
-        for l in pair::sweep(common) {
-            let _ = writeln!(stderr, "{l}");
-        }
-        wait(w)
-    }) {
-        Ok(got) => replied(stderr, got),
+    match live(common, env, &mut |w| wait(w)) {
+        Ok(got) => replied(got),
         Err(stderr) => Reply {
             stdout: String::new(),
             stderr,
@@ -769,13 +686,8 @@ pub fn live<R>(
     // 486 T12: a supervisor in its grace after its runner's death holds its own lock - no dead-runner line beside its restart
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
     let waiting = || waiting_on(common);
-    // 470 T114: the pool idle as the pool-idle Stop reads it
-    let idle = pool_idle(common);
     // 468 T184: the pick offered with no builder in flight
     let pick = offer::pick(common);
-    // 494 T65: said only where a handout from `develop` would not be refused; the drain reads the bare pick, whatever refuses it
-    let passed = servable::Passed::default();
-    let servable = || servable::offered(common, &passed, &pick);
     // 468 T275: the lane drained
     let idle_lane = || drained::idle(common, &pick);
     // 477 T104: the correctness tier's runner alive, and the repairs no builder holds
@@ -797,9 +709,8 @@ pub fn live<R>(
         sleep: &sleep,
         alive: &alive,
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
-        pool_idle: Some(&idle),
         offer: Some(offer::Offer {
-            pick: &servable,
+            pick: &pick,
             grace_s: offer_grace_s,
         }),
         drained: Some(&idle_lane),
@@ -814,8 +725,8 @@ pub fn live<R>(
     Ok(f(&w))
 }
 
-// [`wait_cli`]'s reply: the wait's lines printed after `stderr`'s sweep lines, exit 0; its error, exit 1.
-fn replied(stderr: String, got: Result<Vec<String>, String>) -> Reply {
+// [`wait_cli`]'s reply: the wait's lines printed, exit 0; its error, exit 1.
+fn replied(got: Result<Vec<String>, String>) -> Reply {
     match got {
         Ok(lines) => {
             let mut stdout = String::new();
@@ -824,13 +735,13 @@ fn replied(stderr: String, got: Result<Vec<String>, String>) -> Reply {
             }
             Reply {
                 stdout,
-                stderr,
+                stderr: String::new(),
                 code: 0,
             }
         }
         Err(e) => Reply {
             stdout: String::new(),
-            stderr: format!("{stderr}{e}\n"),
+            stderr: format!("{e}\n"),
             code: 1,
         },
     }

@@ -2,7 +2,6 @@
 // into), read by the lane, the hand-in and the Stop rules.
 
 // GUARD_EDIT_OK: feature 470 T108 - adding an operation, the handout's base refusal recorded for the pool-idle Stop
-pub mod base_refused;
 // GUARD_EDIT_OK: feature 461 T231 - adding an operation, the builder count the sampler steps
 pub mod builder_auto;
 // GUARD_EDIT_OK: feature 451 T334 - adding an operation, the builder brief's marker

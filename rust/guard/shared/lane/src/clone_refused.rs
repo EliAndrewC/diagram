@@ -12,7 +12,7 @@
 // THE KEY IS `staging`'s AND `origin/main`'s TIPS, NOT THE CLONE'S HEAD: the clone's HEAD grows with each filing the handout files
 // for it (a spec or coordinator commit), which ends no refusal; filing onto `staging` or pushing to `origin/main` moves a tip, and
 // the record holds nothing after. PROCESS: GUESS - a refusal ended some other way (a tool's rule changed) holds the Stop's pick
-// back until the next take reads it, which clears it. The tips are read from the files ([`crate::base_refused::tip`]), the Stop
+// back until the next take reads it, which clears it. The tips are read from the files ([`tip`]), the Stop
 // starting no git; a record that cannot be read or parsed holds nothing (it only silences a nudge).
 // GUARD_EDIT_OK: feature 477 T133 - adding an operation, the handout's refusal for the clone's own commits recorded for the pool-idle Stop
 
@@ -20,13 +20,14 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use crate::base_refused::{tip, MAIN};
-
 // The record's file, in the git common directory.
 pub const FILE: &str = "pool-clone-refused.json";
 
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
+
+// `origin/main`'s ref.
+pub const MAIN: &str = "refs/remotes/origin/main";
 
 // A refusal recorded: the tips it was read against (empty where a ref is missing), and what the take said.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -70,6 +71,22 @@ impl Refused {
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
     common.join(FILE)
+}
+
+// The commit the ref `name` names in the git common directory `common`: its loose file, else its line of `packed-refs`; none where
+// neither holds it.
+#[must_use]
+pub fn tip(common: &Path, name: &str) -> Option<String> {
+    let loose = std::fs::read_to_string(common.join(name)).unwrap_or_default();
+    let loose = loose.trim();
+    if !loose.is_empty() {
+        return Some(loose.to_owned());
+    }
+    let packed = std::fs::read_to_string(common.join("packed-refs")).unwrap_or_default();
+    packed.lines().find_map(|l| {
+        let (sha, at) = l.split_once(' ')?;
+        (at == name).then(|| sha.to_owned())
+    })
 }
 
 // `staging`'s and `origin/main`'s tips under `common`, each empty where it is missing.

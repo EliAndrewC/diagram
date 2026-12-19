@@ -1,8 +1,7 @@
 // 477 T133: the take's refusal for the clone's own commits stands while `staging` and `origin/main` are the tips it was recorded
 // against; a moved tip, a cleared record, no record or a damaged one holds nothing.
 
-use super::{clear, path, record, standing, tips, Refused, STAGING};
-use crate::base_refused::MAIN;
+use super::{clear, path, record, standing, tip, tips, Refused, MAIN, STAGING};
 use l7r_base::tempdir::TempDir;
 
 const S: &str = "1111111111111111111111111111111111111111";
@@ -69,4 +68,20 @@ fn a_damaged_record_holds_nothing_and_a_missing_ref_is_an_empty_tip() {
     std::fs::remove_file(path(common)).unwrap();
     std::fs::create_dir_all(path(common).join("x")).unwrap();
     assert!(clear(common).is_err());
+}
+
+// A tip is read loose, else from `packed-refs`; none where neither holds it.
+// Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
+#[test]
+fn a_tip_is_read_loose_else_packed_and_none_where_neither_holds_it() {
+    let dir = TempDir::new("clone-refused-tips");
+    let common = dir.path();
+    assert_eq!(tip(common, STAGING), None);
+    put(
+        &common.join("packed-refs"),
+        &format!("# pack-refs with: peeled\n{M} {MAIN}\n{S} {STAGING}\n"),
+    );
+    assert_eq!(tips(common), (S.to_owned(), M.to_owned()));
+    put(&common.join(STAGING), &format!("{M}\n"));
+    assert_eq!(tip(common, STAGING).as_deref(), Some(M));
 }

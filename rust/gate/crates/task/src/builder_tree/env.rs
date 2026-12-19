@@ -51,11 +51,11 @@ pub(crate) struct Env {
     // clone's commits `staging` lacks, not `origin/main`'s, and the brief reads `staging`'s tasks (464 T144; the tree still
     // starts at `develop`).
     pub staged: bool,
-    // The start base is `develop` (`l7r_lane::tiers::start_base`, 461 T134, plan D18): a handout takes main into `staging` and
-    // stands at `develop`'s tip with `origin/main` merged into the tree's own base (`base.rs`).
+    // The start base is `develop` (`l7r_lane::tiers::start_base`, 461 T134, plan D18): a handout stands at
+    // `develop`'s tip, asking nothing of main (`base.rs`, 494 T83).
     pub develop: bool,
-    // The gate binary's `land`, whose `--take-main` and `--merge-main` doors a `develop` handout runs (461 T134); empty where the
-    // binary is not known.
+    // The gate binary's `land`, whose `--file-onto-staging` door a `develop` handout runs (464 T130); empty where the binary is not
+    // known.
     pub land: Vec<String>,
     // Why the clone's knobs hand no tree out ([`knobs`], 461 T130), a line; empty where they hand one out.
     pub knobs: String,

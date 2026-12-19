@@ -44,23 +44,19 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   `waits=lane:` only while the lane's log reads its batch or repair unlanded; past that the entry is READY and flagged. A hold
   ends when its task's box is ticked (at the next ranking), when a builder's tree is taken for the task (the go acted on), or at
   `make pool-hold CLEAR=1`. A lane repair is held by its id alone (`TASKS=r224`), never by its task's name: a repair is the
-  batch's critical path, so only a hold naming it sets it aside, and one that does keeps the memory line's yield and the count
-  from holding room for a repair the session cannot work. `make pool-hold`'s file that does not parse holds nothing: a hold
+  batch's critical path, so only a hold naming it sets it aside, and one that does keeps it out of the repairs the count
+  lets past. `make pool-hold`'s file that does not parse holds nothing: a hold
   only silences a wake, so failing open costs one wake naming the pick.
 - **`no_handout_passes`: a wake over a pick no handout would serve forces a turn that decides nothing.** The walk asks each
-  pick the one decision `make builder-tree` makes - the memory line, the yield to a lane repair owed no tree, the merge of
-  `origin/main` onto `develop` refused for the pair of tips it was asked of, the coordinator's own commits its hand-in's base
-  lacks - and offers none where every pick would be refused. At the builder count the session's walk names no pick
+  pick the one decision `make builder-tree` makes - the coordinator's own commits its hand-in's base lacks, then the builder
+  count - and offers none where every pick would be refused. At the builder count the session's walk names no pick
   (`idle_pick`); yet `make builder-tree` lets an owed lane repair's own handout past the count, and the lane's runner's walk asks
   it of each pick and takes that repair. So at the count the two disagree over an owed repair the session would brief: no wake
-  names it while its handout would be served. Why the session's walk does not ask there is unexplained; it is filed to be weighed. The memory line is 0.7 of the containers' 10 GiB cap less a reserve for the lane's
-  and the tier's runners, 5.19 to 7.00 GiB (a GUESS, recalibrated on samples), and within a compile's measured 2.54 GiB of it an
-  ordinary handout yields to an owed lane repair; no ident records either value yet. A measurement's warm handout stands up to
-  its share past the line (1 GiB, a GUESS: a measurement session's shell, scripts and log reading, well under one), so a
-  measurement pick is offered there and only past the share is not; a cold tree is refused it as any. The handout of a
-  round-arbiter tooling fix whose trigger is open yields to no repair, since the repairs it would yield to are the ones the fix
-  answers. Under a refused base, a pick whose handout starts at `staging`'s tip (a `[blocking]` pick, or one whose line names a
-  commit `staging` holds) is served, so offered.
+  names it while its handout would be served. Why the session's walk does not ask there is unexplained; it is filed to be
+  weighed. The task that builds its feature's open round-arbiter tooling fix passes the count too, since the feature's other
+  hand-ins wait on it. No memory line bounds a handout: an instant reading says nothing of the next minutes' compiles, which
+  wait on the build slots. A handout at `develop` asks nothing of main, so a main that merges onto neither `develop` nor
+  `staging` refuses none: the correctness tier takes it and files its repair.
 - **`pause_silences`: a run the GM stopped has no free tree to fill.** Under `make pool-pause` no pick is offered, and each task filed meanwhile is held as it is filed, so `make pool-resume`, which ends it, brings back
   no burst of picks. `make pool-hold FILINGS=on` holds each filing the same way while handouts still run, with no pause. A
   pause set for the weekly soft cap (`SOFT_CAP=1`) records its account and figure, and the first Stop after that account's cap
@@ -97,7 +93,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   repair-moot`. A run builder whose report is written, or whose output holds its final message with no report, and which
   lives on past the grace (`LANE_AGENT_REAP_S`, 900 s after the later of that write and its output's last, a GUESS knob) is
   ended by the runner, its end's line saying so. A refused brief is held back a minute (`LANE_RUN_RETRY_S`, 60 s, a GUESS:
-  twelve polls, well inside a builder's minutes, so a memory refusal is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
+  twelve polls, well inside a builder's minutes, so a refusal for the count is asked again soon) or until `staging` or the coordinator's `HEAD` moves, the walk
   going on to the next listed task; only its first refusal under that list wakes the session. A run builder that stopped short
   with its work uncommitted in the tree its task still holds is briefed again there from its report or handoff, its end then
   waking no one, up to twice (`RESUMES`, 2, a GUESS: the stopped builders seen each needed one more). From the third stop on a

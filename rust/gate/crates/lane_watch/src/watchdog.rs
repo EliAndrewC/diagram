@@ -33,7 +33,6 @@ use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
 use crate::locks;
-use crate::wake::servable;
 
 pub mod find;
 pub mod heal;
@@ -314,11 +313,9 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         transcript: transcript.as_deref(),
     };
     let now = crate::hold::now;
-    let passed = servable::Passed::default();
     let readers = find::Readers {
         due: &|| live.due(now()),
-        // 494 T65: no pick whose handout main not merging onto `develop` refuses
-        free_pick: &|| servable::offered(common, &passed, &|| crate::offer::free_pick(common)),
+        free_pick: &|| crate::offer::free_pick(common),
         dispatch: &|| live.dispatch(),
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
@@ -347,8 +344,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             )
         },
     };
-    // 477 T548: the wait `make lane-wait` waits by, stepped by the watch; a killed one's trial tree removed as it starts
-    let _ = crate::wake::pair::sweep(common);
+    // 477 T548: the wait `make lane-wait` waits by, stepped by the watch
     let got = crate::wake::live(common, env, &mut |wait| {
         let waiter = std::cell::RefCell::new(crate::wake::step::Waiter::start(wait));
         let w = Watch {

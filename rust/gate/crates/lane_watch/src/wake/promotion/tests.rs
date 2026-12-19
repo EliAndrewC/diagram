@@ -108,7 +108,6 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
         sleep: &sleep,
         alive: &alive,
         waiting: None,
-        pool_idle: None,
         offer: None,
         drained: None,
         promotion: Some(Watch {
@@ -194,7 +193,6 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
         sleep: &sleep,
         alive: &alive,
         waiting: None,
-        pool_idle: None,
         offer: None,
         drained: None,
         promotion: Some(Watch {
