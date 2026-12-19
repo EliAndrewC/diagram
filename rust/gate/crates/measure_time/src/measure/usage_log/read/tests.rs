@@ -57,7 +57,7 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
         .is_empty());
     assert!(index.oldest() > 0.0 && index.oldest() < f64::MAX);
     assert_eq!(head(&dir.join("none.jsonl")), Head::Other);
-    assert_eq!(written(&dir.join("none.jsonl")), 0.0);
+    assert!(written(&dir.join("none.jsonl")).abs() < f64::EPSILON);
 }
 
 #[test]

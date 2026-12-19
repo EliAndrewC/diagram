@@ -1,5 +1,6 @@
 // The usage log on fixture files: the hook's state, a login and transcripts (494 T86).
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
@@ -259,7 +260,10 @@ fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
     put(&common.join(FILE), &{
         let rows = logged(&common);
         let kept = rows.iter().filter(|r| r.get("filled").is_none());
-        kept.map(|r| format!("{r}\n")).collect::<String>()
+        kept.fold(String::new(), |mut folded, r| {
+            let _ = writeln!(folded, "{r}");
+            folded
+        })
     });
     // a line that knew nothing is no movement
     finished(&common, ("494", &tasks(&["T9"])), &Homes::default(), NOW);

@@ -55,6 +55,7 @@ fn has_parts(row: &Row) -> bool {
 
 // The tasks `tasks` mended, as `<feature's number>:<task>`: a repair's from the lane's entry, a fix round's the one whose
 // close-out sent it.
+#[must_use]
 pub fn mended(
     common: &Path,
     index: &Index,

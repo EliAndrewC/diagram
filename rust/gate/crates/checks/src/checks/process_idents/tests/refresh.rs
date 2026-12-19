@@ -2,7 +2,7 @@
 // paths tell which new-layout idents' `refs.json` to write again - a file under its directory, a file its stored lists name, a file
 // that names it now, a path its own files name - and only those are written, from one scan of the tree for them.
 
-use super::super::{refresh_refs, regenerate_refs, ASKED, DIR};
+use super::super::{refresh_refs, refresh_work, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, GOOD};
 use crate::checks::tests::{commit, put, repo};
@@ -302,4 +302,8 @@ fn a_list_a_written_one_moves_is_held_for_a_draft() {
     assert_eq!(done.written, ["NEW_RULE", "THIRD_RULE"].map(path).to_vec());
     assert_eq!(done.held, vec!["SECOND_RULE"]);
     assert_eq!(refs(&root, "SECOND_RULE"), before);
+    // a hand-in's work takes the draft in its one commit, so the list held is written (486 T10), and the one it moves
+    let want = ["NEW_RULE", "SECOND_RULE"].map(path).to_vec();
+    assert_eq!(refresh_work(&root, &changed(&[&draft])), Ok(want));
+    settled(&root);
 }

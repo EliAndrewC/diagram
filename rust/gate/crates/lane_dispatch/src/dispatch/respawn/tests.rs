@@ -230,10 +230,12 @@ fn the_runner_looks_only_with_the_switch_on() {
     let w = World::new("respawn-switch");
     let home = w.at("home").display().to_string();
     let claude = w.at("claude").display().to_string();
-    let env = |k: &str| match k {
-        "HOME" => Some(home.clone()),
-        super::super::PROGRAM => Some(claude.clone()),
-        _ => None,
+    let named = [("HOME", &home), (super::super::PROGRAM, &claude)];
+    let env = |k: &str| {
+        named
+            .iter()
+            .find(|(n, _)| *n == k)
+            .map(|(_, v)| (*v).clone())
     };
     assert_eq!(sweep(&w.common, &env), None);
     assert_eq!(w.ran(), "");
