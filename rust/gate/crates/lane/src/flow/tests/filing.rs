@@ -164,3 +164,71 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let tasks = w.tasks_at(DEVELOP);
     assert!(tasks.contains("- [ ] T09") && !tasks.contains("- [x] T09"));
 }
+
+// CASE: A TASK WITHDRAWN AS ALREADY BUILT, THEN ANOTHER LINE FILED (489 T95). The withdrawal, a hand-in onto `staging`, ticks the box
+// and takes out its unfilled stub; the next filing archives the box. `develop` takes neither until the promotion, then both. Red on
+// 00a4c22f4e's code: the filing's lay put the tick onto `develop` beside the stub it still held (490 T59, 2026-12-18), and lane-593's
+// plan gate refused the batch.
+#[test]
+fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
+    let w = World::new("flow-filing-withdrawn");
+    let c = &w.coordinator;
+    let by = l7r_shared::tiers::By {
+        why: "the flow test starts trees at develop",
+        who: "t",
+        utc: "2026-12-18T00:00:00Z",
+    };
+    let clone = l7r_shared::tiers::clone_of(&w.common);
+    l7r_shared::tiers::set(&clone, l7r_shared::tiers::START_BASE, "develop", by).unwrap();
+    let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
+    let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
+    let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
+    let stub = l7r_gate_plan::plan::template::stubs("T09")[1].clone();
+    let commit = |files: &[(&str, &str)], msg: &str| {
+        for (path, text) in files {
+            put(c, path, text);
+        }
+        git(c, &["add", "-A"]);
+        git(c, &["commit", "-qm", msg]);
+        git(c, &["rev-parse", "HEAD"])
+    };
+    let opened = format!("{tasks}- [ ] T09 cite a rule\n");
+    let stubbed = format!("{plan}\n{stub}");
+    let start = commit(&[(&tasks_md, &opened), (&plan_md, &stubbed)], "T09 filed");
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, &start]);
+    }
+    // what `make builder-done ALREADY_BUILT=` commits onto `staging`, the coordinator's tree moved there
+    let ticked = format!("{tasks}- [x] T09 cite a rule\n");
+    let built = commit(
+        &[(&tasks_md, &ticked), (&plan_md, &plan)],
+        "withdrawn as already built: 900 T09",
+    );
+    git(&w.root, &["update-ref", STAGING, &built]);
+    // the next filing
+    commit(
+        &[(&tasks_md, &format!("{ticked}- [ ] T10 filed\n"))],
+        "T10 filed",
+    );
+    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(w.ticked_at(STAGING, "T09"), "{}", w.tasks_at(STAGING));
+    let held = |rev: &str| {
+        let plan = git(&w.root, &["show", &format!("{rev}:{plan_md}")]);
+        (w.ticked_at(rev, "T09"), plan.contains("### T09"))
+    };
+    assert_eq!(held(DEVELOP), (false, true), "{}", said.stdout);
+    // the filing after it ticks nothing: its line stands on `develop` at once, the box and its stub there as they were
+    let open = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
+    commit(
+        &[(&tasks_md, &format!("{open}- [ ] T11 filed\n"))],
+        "T11 filed",
+    );
+    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let on = w.tasks_at(DEVELOP);
+    assert!(on.contains("- [ ] T11 filed"), "{}\n{on}", said.stdout);
+    assert_eq!(held(DEVELOP), (false, true), "{}", said.stdout);
+    assert!(w.promote());
+    assert_eq!(held(DEVELOP), (true, false));
+}

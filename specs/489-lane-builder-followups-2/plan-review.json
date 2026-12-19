@@ -618,6 +618,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T95 (a tick put onto develop without the plan section's change the plan gate reads)": {
+   "sha256": "10c0e8ebc2e137a69681def177acd64686af1155c3a5daab2aef0356f8e3dad3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "b7c11db46addc4254ce071733958e8fd65bbe6d266fe59c49c794774c9d394b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4537,6 +4549,58 @@
      "why": "Order, budget and exits only; they limit nothing asked for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T95 (a tick put onto develop without the plan section's change the plan gate reads)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Corrects which commit laid 490 T59's tick (01641c0f9d, not the line's 5b37a13240) and explains why plan.md stayed behind",
+     "class": "within",
+     "why": "The task line asks for exactly this reading; a correction of its premise by measurement."
+    },
+    {
+     "id": "D2",
+     "summary": "A filing that newly ticks a task waits for the promotion when the task's open plan section differs between the laid commit and staging, or stands on one side alone; said in its one line",
+     "class": "within",
+     "why": "The task line's 'reach develop together or not at all', by its 'not at all' arm."
+    },
+    {
+     "id": "D3",
+     "summary": "Case 2 (490 T03's plan-review.json row) is taken as built by r631 on staging (1d2f884b58), and T95 adds the section rule alone on those files",
+     "class": "within",
+     "why": "Both things the line names, the section and the row, are covered once T95 lands after r631; nothing asked is dropped, and the order is stated."
+    },
+    {
+     "id": "D4",
+     "summary": "Blank lines and the tick's archive markers are left out of the section comparison",
+     "class": "within",
+     "why": "They are not section content the plan gate judges; they record a neighbor's move and would cause waits with no mismatch."
+    },
+    {
+     "id": "D5",
+     "summary": "The line filed in the same filing as that rollover waits for the promotion too; a later one goes at once",
+     "class": "within",
+     "why": "Follows from 'not at all' applied to one filing. Neither the GM's request nor the accepted spec in this bundle promises that every filing goes at once; the plan states the cost and tests that a later line is not held."
+    },
+    {
+     "id": "D6",
+     "summary": "Not taken: laying the section's change beside the tick, or a rollover that skips a hand-in's tick",
+     "class": "within",
+     "why": "The line allows either arm of 'together or not at all'; choosing the waiting arm leaves nothing asked undone."
+    },
+    {
+     "id": "D7",
+     "summary": "Red-first on case 1's sequence at the land unit level and through the real make file-staged door, then a promotion",
+     "class": "within",
+     "why": "The line asks for red-first on that sequence; the tests only enforce the requested behavior."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5451,6 +5515,56 @@
      "summary": "the finding is not fixed here; it is filed as 494 T42, landing before 489 T89, since 489 is at its task cap",
      "class": "within",
      "why": "The task is a measurement, and filing in another feature at the cap is the GM's rule of 2026-12-16."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T95": {
+   "section_sha256": "cf6b8c4cd42889ab53f334f077e6be2f0e6f7ec45821716b88de5042cbcf831d",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Corrects which commit laid 490 T59's tick (01641c0f9d, not the line's 5b37a13240) and explains why plan.md stayed behind",
+     "class": "within",
+     "why": "The task line asks for exactly this reading; a correction of its premise by measurement."
+    },
+    {
+     "id": "D2",
+     "summary": "A filing that newly ticks a task waits for the promotion when the task's open plan section differs between the laid commit and staging, or stands on one side alone; said in its one line",
+     "class": "within",
+     "why": "The task line's 'reach develop together or not at all', by its 'not at all' arm."
+    },
+    {
+     "id": "D3",
+     "summary": "Case 2 (490 T03's plan-review.json row) is taken as built by r631 on staging (1d2f884b58), and T95 adds the section rule alone on those files",
+     "class": "within",
+     "why": "Both things the line names, the section and the row, are covered once T95 lands after r631; nothing asked is dropped, and the order is stated."
+    },
+    {
+     "id": "D4",
+     "summary": "Blank lines and the tick's archive markers are left out of the section comparison",
+     "class": "within",
+     "why": "They are not section content the plan gate judges; they record a neighbor's move and would cause waits with no mismatch."
+    },
+    {
+     "id": "D5",
+     "summary": "The line filed in the same filing as that rollover waits for the promotion too; a later one goes at once",
+     "class": "within",
+     "why": "Follows from 'not at all' applied to one filing. Neither the GM's request nor the accepted spec in this bundle promises that every filing goes at once; the plan states the cost and tests that a later line is not held."
+    },
+    {
+     "id": "D6",
+     "summary": "Not taken: laying the section's change beside the tick, or a rollover that skips a hand-in's tick",
+     "class": "within",
+     "why": "The line allows either arm of 'together or not at all'; choosing the waiting arm leaves nothing asked undone."
+    },
+    {
+     "id": "D7",
+     "summary": "Red-first on case 1's sequence at the land unit level and through the real make file-staged door, then a promotion",
+     "class": "within",
+     "why": "The line asks for red-first on that sequence; the tests only enforce the requested behavior."
     }
    ],
    "verdict": "CLEAR"

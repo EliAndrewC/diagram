@@ -9,7 +9,7 @@ use std::path::Path;
 use super::{git, ledger, lines, resolve_all, skipped_empty, taken, Form, CONTINUE, NO_DRIVER};
 
 // A task filing the tip holds already, which the filing's replay skips whole (477 T619).
-pub(in crate::land) use super::taken::filed::held as filing_held;
+pub(in crate::land) use super::taken::filed::{held as filing_held, open_plan_at};
 
 // What one pick came to.
 pub(in crate::land) enum Picked {

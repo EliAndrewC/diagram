@@ -148,7 +148,6 @@ amendment first.
 - `plan/28-t61-to-t89.md`
 - `plan/29-t90-to-t92.md`
 - `plan/30-t93-to-t94.md`
-- `plan/31-t95-to-t72.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T98 (<why: the finding or measurement that files it>)

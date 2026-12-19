@@ -17,18 +17,25 @@ use super::super::super::unfinished::{git, lines};
 use super::super::paths::{feature_dir, plan_file, tasks_md};
 use super::{held_at, task};
 
-// `dir`'s plan read whole at `rev` in `root` (its parts too) with its archive's plan-done.md; a file `rev` lacks is empty.
+// `dir`'s file `rel` as `rev` holds it in `root`; none where `rev` lacks it.
+fn file_at(root: &Path, rev: &str, dir: &str, rel: &str) -> Option<String> {
+    git(root, &["show", &format!("{rev}:{dir}{rel}")])
+        .ok()
+        .filter(|(rc, _)| *rc == 0)
+        .map(|(_, out)| out)
+}
+
+// `dir`'s open plan (`specs/<feature>/`) read whole at `rev` in `root`, its parts too; "" where `rev` lacks it.
+pub(in crate::land) fn open_plan_at(root: &Path, rev: &str, dir: &str) -> String {
+    plan_parts::full_with(&|rel: &str| file_at(root, rev, dir, rel))
+}
+
+// [`open_plan_at`] with its archive's plan-done.md.
 fn plan_at(root: &Path, rev: &str, dir: &str) -> String {
-    let read = |rel: &str| {
-        git(root, &["show", &format!("{rev}:{dir}{rel}")])
-            .ok()
-            .filter(|(rc, _)| *rc == 0)
-            .map(|(_, out)| out)
-    };
     format!(
         "{}\n{}",
-        plan_parts::full_with(&read),
-        archive::text(&read, PLAN_DONE)
+        open_plan_at(root, rev, dir),
+        archive::text(&|rel: &str| file_at(root, rev, dir, rel), PLAN_DONE)
     )
 }
 
