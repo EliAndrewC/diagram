@@ -45,8 +45,9 @@ put at the one moment it can still be answered, the end of the turn: is a run go
   what this run writes: its output, that of a shell above it, or a file one of their command lines names, whether it exists yet or
   not, since a chain's waiter watches the last file of the chain. Names are compared after the loop's own simple assignments are
   filled in, the quoted command the harness runs included, and relative paths are read from its working directory. A loop on
-  another file is no wait on this run. How such a wait ends when its run dies is `WAIT_BOUNDED_BY_PRODUCER`'s
-  (`docs/process/WAIT_BOUNDED_BY_PRODUCER/`).
+  another file is no wait on this run. A loop is known by its command line alone: the word `until` or `while`, the word `grep`
+  after it on the same line, and `sleep` anywhere in the command. Why only this shape counts is unexplained. How such a wait ends
+  when its run dies is `WAIT_BOUNDED_BY_PRODUCER`'s (`docs/process/WAIT_BOUNDED_BY_PRODUCER/`).
 - **`runner_set_aside`: the lane's runner waits on its own makes.** It runs detached, and briefs each builder by a make in the
   coordinator's tree, which had the shape of the session's own abandoned run. A make with a runner above it is set aside, read
   only up to the nearest harness: a headless builder the runner started is a session of its own, and its runs are judged as any
