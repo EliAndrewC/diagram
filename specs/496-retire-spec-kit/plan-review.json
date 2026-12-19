@@ -2,15 +2,15 @@
  "feature": "496-retire-spec-kit",
  "blocks": {
   "preamble": {
-   "sha256": "ed61a62b9fa9c2a3a09d3973ba96f6968d886fca26212e9baf3f27a3ce0d5d3b",
+   "sha256": "77d34bc5ffd51ad09d72094e84ef7299ed707f03a9b1a3ffc21b6749a3adeb32",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-18",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "a25aeba5edce0c1a4fb0a7a84eb4bbdb01464da50a990f92372b2094f1f94e48",
+   "sha256": "fd498ba92e1ac5017586ddd75f649286e13467dfcfafcdb067fad514448ec378",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-18",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -20,15 +20,15 @@
    "declared": "spec-fidelity"
   },
   "## Constitution Check": {
-   "sha256": "abd44819aecbec00fa5ead0ec7eac34d9e3b510785abfc3d94bd8028ffa180b5",
+   "sha256": "ae1d16b19016a1a8ed7f12e257e899b2cec3a76c92654c24d505d3a863516c12",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-18",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "f42ec8778a9b4ce7d8441e40f5e440e9ad57bc1d19c45705d99b68af0d98875d",
+   "sha256": "9bcf1467afe00c4da943e620619849f368c32e5e661e84a5345cbeb2a3f25310",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-18",
+   "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -193,6 +193,84 @@
      "summary": "T01 filed; the rest filed by the session in the list's order.",
      "class": "within",
      "why": "Filing mechanics; nothing asked is left out by it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Summary",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The inventory is split into six units by section plus a second reader",
+     "class": "within",
+     "why": "FR-001 asks for every rule of every section; the five constitution units sum to the whole 123,622 bytes, the opening and Governance included."
+    },
+    {
+     "id": "D2",
+     "summary": "The 42 files to be deleted are read whole for rules of ours; unused templates go, ours stay",
+     "class": "within",
+     "why": "FR-007 as written; T06 rules the templates by a recorded search."
+    },
+    {
+     "id": "D3",
+     "summary": "T08 is the coordinating session's: it reads the list whole, rules on each row dropped on judgment and records ruling, ground and date; the GM is asked nothing",
+     "class": "within",
+     "why": "His words of 2026-12-19 ('I don't need to sign off on the speckit deletions, I trust you to handle them based on the plan you've outlined') replace the proposal's 'after the GM has seen the list'. The inventory, second reader and list he trusted all stay, and every deleting task still waits on T08, as FR-002 and SC-002 say."
+    },
+    {
+     "id": "D4",
+     "summary": "The homes wait on T08, which may change a ruling; further tasks filed where a share is too large",
+     "class": "within",
+     "why": "FR-003 only needs the rule in its home before or with the deletion; the wait is ordering and drops nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "Citations repointed in every form, code then text; in legacy-hand-authored-pool only notes change, never a map",
+     "class": "within",
+     "why": "FR-005's reach, and SC-003's search at T14 and T24 still has to be clean over all tracked files, so the map limit hides no citation."
+    },
+    {
+     "id": "D5-late-rules",
+     "summary": "A rule added to the constitution since the inventory gets a row; where one would go, T14 stops until the session has ruled on it as on T08's rows",
+     "class": "within",
+     "why": "Carries FR-002 to late rules, with the session in the GM's place as his 2026-12-19 words allow; nothing is deleted unruled."
+    },
+    {
+     "id": "D6",
+     "summary": "Our own route written first and without waiting on T08, rule-stating sentences left alone; then Spec Kit's files and the code that served only them deleted",
+     "class": "within",
+     "why": "FR-006 and FR-008; T15 deletes no rule, and T16, which deletes, waits on T08 under D3."
+    },
+    {
+     "id": "D7",
+     "summary": "Our files move to .tooling/ with one resolver, links from the old paths until T20, and an atomic exchange of the shared state; T17 to T19 do not wait on T08",
+     "class": "within",
+     "why": "FR-009 leaves the home and name to the plan and FR-010 the method; these tasks move and delete nothing."
+    },
+    {
+     "id": "D8",
+     "summary": "speckit becomes features / open-features; SPECIFY_* names stay; readers keep recognizing the old event category",
+     "class": "within",
+     "why": "FR-011 leaves the names to the plan; the GM's word on 'specify' keeps the SPECIFY_* names; old records are FR-011's accepted exception."
+    },
+    {
+     "id": "D9",
+     "summary": "T21 waits on 494 T39 and T40 by its queue entry, the wait dropped if one is withdrawn; T08 and T19 are kept to the session by WAITS=session",
+     "class": "within",
+     "why": "FR-011's order; keeping T08 from builders enforces FR-002."
+    },
+    {
+     "id": "D10",
+     "summary": "The session files the task lines from the list in order",
+     "class": "within",
+     "why": "Bookkeeping that changes no scope."
     }
    ]
   }

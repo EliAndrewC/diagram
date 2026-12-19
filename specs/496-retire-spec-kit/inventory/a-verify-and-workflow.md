@@ -13,11 +13,11 @@ lines 873-1112 and 2328-2547. Line numbers below are that file's. Nothing is del
 ## How a rule was ruled
 
 - **enforced**: a process decision or a check (a guard, a gate step, a make target that refuses or does it) was opened and the
-  clause found there. The ground names it. Such a row goes into the list the GM is shown.
+  clause found there. The ground names it. Such a row goes into the list the session rules on (T08).
 - **wanted**: nothing enforces it and it still holds. A rule that stands only in a guidance document is here, not under `enforced`,
   since nothing holds a session to it. `Home` is the document or decision that will hold it; "stands there" means the rule is
   already written in it, so the move is to check the words and repoint. A part of the rule it lacks is named.
-- **dropped**: it no longer matters, and the ground says why. Such a row goes into the list the GM is shown.
+- **dropped**: it no longer matters, and the ground says why. Such a row goes into the list the session rules on (T08).
 - A rule whose parts are ruled differently is a row for each part (`VI-13a`, `VI-13b`).
 - `CONCERN_FITS_EXISTING_IDENT` and `CONCERN_NEEDS_OWN_IDENT` were opened for the rules no document owns: both say "No procedure
   yet", the judgment being the session's. The home such a row names is this builder's judgment, and the row says "No owner found".
