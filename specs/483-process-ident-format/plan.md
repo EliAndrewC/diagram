@@ -77,11 +77,9 @@ decision's rules (the plan's choice).
 
 <!-- plan-archive: T01 to T07 moved to plan-done.md, 2026-12-09 (feature 375 FR-044) -->
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t09.md`
 - `plan/02-t10.md`
 - `plan/03-t13.md`
 - `plan/06-t19.md`
-- `plan/08-t21-to-t29.md`
 - `plan/09-t30-to-t32.md`
 - `plan/10-t34-to-t36.md`
 - `plan/15-t53.md`

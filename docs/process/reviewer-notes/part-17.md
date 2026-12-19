@@ -63,3 +63,10 @@ The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: ti
 Until then only time was on record; turns and tokens stood in session transcripts, which an agent read by hand for each question. 494 T86 logs a task's totals with the weekly percentage and its account, 494's next task what they went on. For the reviewer: its figures on a task's cost come from these lines, not from transcripts read again. The weight he gives
 them (the same request, "2026-12-19: a breakdown of time, turns and tokens beside the task time breakdown (494 T84)", from "time is the
 most important factor"): time first, token usage second, turns as far as they move either.
+
+Whether a builder runs its new tests before it writes the code (the GM, 2026-12-19):
+
+<!-- item: RN-215 -->
+The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: whether running the failing tests before the code earns its compile", from "what do you think about not doing the test-driven development thing".
+
+Measured over 12 hours (`docs/records/measurements/2026-12-19/red-first/results.md`): of 33 tasks that landed code and ran their tests, 5 had a surprise and none changed its design. Three were faults of the test's own setup, which the first run after the code shows as well; one test passed early and stayed as a pin; one, 489 T99's, tested nothing until it was rewritten, and only the early run could show that. The runs took 207 of 4,382 builder minutes, of which 40 to 136 would be saved (an estimate). Decided on his rule: the early run goes, the tests and the 100% coverage stay, and it is kept only for a bug fix whose fault the builder has not seen happen. For the reviewer: make it a decision with a remeasure trigger. Falsifier: tests later found to test nothing, or fixes that did not mend their fault, in tasks with no early run; the measurement did not search for such cases before the change, so a base rate is owed.
