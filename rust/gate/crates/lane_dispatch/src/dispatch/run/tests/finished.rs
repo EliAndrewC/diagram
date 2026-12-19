@@ -51,8 +51,9 @@ impl Clone {
     pub fn transcript(&self, lines: &[Value], rest: &str) {
         let dir = self.home.join(".claude/projects/-pool-b1");
         std::fs::create_dir_all(&dir).unwrap();
-        let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-        std::fs::write(dir.join(format!("{SESSION}.jsonl")), text + rest).unwrap();
+        let mut text: Vec<String> = lines.iter().map(Value::to_string).collect();
+        text.push(rest.to_owned());
+        std::fs::write(dir.join(format!("{SESSION}.jsonl")), text.join("\n")).unwrap();
     }
 
     pub fn swept(&self, now: &str) -> Vec<Value> {
@@ -156,6 +157,31 @@ fn a_builder_still_at_work_is_left() {
         let made = c.swept(LATER);
         assert!(made.is_empty(), "{lines:?} {rest}: {made:?}");
     }
+    drop(b);
+}
+
+// A builder's launch is its prompt file's write, not its dispatch line's earlier time: the final message the builder ahead of it in the
+// tree said between the two is no end of its own; one said after its launch is.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
+    let c = Clone::new("t90-launch");
+    let b = Lingering::start("run-494-T83");
+    let out = c.common.join("83.log");
+    let mv = json!({"move": DISPATCHED, "task": "494 T83", "run": "u", "pid": b.0, "agent_log": out, FIELD: TREE, "marker": "run-494-T83"});
+    log::append(&c.common, SENT, moves::MOVE, &mv).unwrap();
+    c.transcript(&[closing(SAID, FINAL)], "");
+    let fed = std::fs::File::create(crate::dispatch::prompt_of(&out)).unwrap();
+    // its clock set: the test runs at any hour
+    let launched = |at: &str| {
+        let secs = std::time::Duration::from_secs_f64(l7r_base::iso::parse(at).unwrap());
+        fed.set_modified(std::time::UNIX_EPOCH + secs).unwrap();
+    };
+    launched("2026-12-19T14:11:50Z");
+    assert!(c.swept(LATER).is_empty());
+    launched("2026-12-19T13:49:40Z");
+    let made = c.swept(LATER);
+    assert_eq!(reaps(&made).len(), 1, "{made:?}");
     drop(b);
 }
 

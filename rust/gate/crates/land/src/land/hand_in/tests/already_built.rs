@@ -398,6 +398,37 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
     assert!(held(&root));
 }
 
+// 494 T86: a hand-in that ended 0 writes its tasks' line of the usage log - one found already built too; one refused writes none.
+#[test]
+fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
+    let (_dir, root, tree) = world("built-used");
+    let common = root.join(".git");
+    let log = common.join(l7r_gate_measure_time::measure::usage_log::FILE);
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let var = |n: &str| {
+        if n == "ALREADY_BUILT" {
+            "commit 0123abcd holds it".to_owned()
+        } else {
+            String::new()
+        }
+    };
+    let ran = || crate::land::hand_in::cli_held(&args, &tree, &var, &crate::land::NoHold);
+    // the knob unset: the withdrawal has no staging to go to
+    assert_eq!(ran().code, 2);
+    assert!(!log.exists());
+    put(
+        &root,
+        "docs/settings/switches.json",
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+    );
+    let said = ran();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let text = std::fs::read_to_string(&log).unwrap();
+    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
+    assert_eq!(line["feature"], "9001");
+    assert_eq!(line["tasks"], serde_json::json!(["T01"]));
+}
+
 // A tree a stopped hand-in left at staging's tip (r198): the commits since its start that staging holds are no change of its own.
 #[test]
 fn commits_since_the_start_that_staging_holds_are_no_change() {

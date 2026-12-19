@@ -18,7 +18,7 @@ use crate::{log, moves};
 
 // Whether `done` holds within `s` seconds, asked every 20 ms.
 fn within(s: u64, done: impl Fn() -> bool) -> bool {
-    l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), || done())
+    l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
 }
 
 #[test]
