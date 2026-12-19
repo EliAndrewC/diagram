@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "`BUILDER_TREE_OK` escapes or refusals of correct work (make guard-log GUARD=builder-pool) above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-18); or a pool tree or its cache found gone with no drop line on the pool's log, or a builder's tree made by hand unrefused"
+      "case": "`BUILDER_TREE_OK` escapes or refusals of correct work (make guard-log GUARD=builder-pool) above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-18); or a pool tree or its cache found gone with no drop line on the pool's log and no layout line on the lane's, or a builder's tree made by hand unrefused"
     }
   ],
   "enforcement": [
@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task/src/builder_tree.rs makes a pool tree only where none is free, and builder_tree/standing.rs's drop is the one removal"
+      "what": "rust/gate/crates/task/src/builder_tree.rs makes a pool tree only where none is free, and builder_tree/standing.rs's drop is the one removal but for the layout migration's rollback (builder_tree/layout/trees.rs's restore)"
     }
   ],
   "self_assessment": [

@@ -22,6 +22,12 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   tier's while that tier's runner lives or is restarting. The coordinator's it always refuses, as held, and the release that
   refusal names is refused too, the coordinator's word being reserved; no source gives a reason for the drop having no way to
   take it.
+- **The one other removal: the layout migration's rollback.** `make layout-restore STEP=trees` undoes `make layout-move
+  STEP=trees`: it removes the trees that move made (the coordinator's, `b1` to `b6`, the check's, the lane's, the review's and
+  the pages'), their build caches and their registry entries, warm or not, since it puts back the layout from before them (463
+  plan, step 7's rollback). It takes no reason, and writes to the lane's log, not the pool's. It removes nothing at all while
+  one of those entries is held, one of those trees holds an uncommitted path, or the registry names the coordinator's tree; so
+  it removes nothing once the cutover has run, until that is undone. It is no way to give a tree's disk back: that is the drop.
 - **Where `removed_by_pool` stops.** It reads `git` and `rm` alone, and an `rm` by the paths it names: a file or a directory
   inside a pool tree or its cache passes, and so does a plain `mv` of either. The tests pin a file of the cache as passing; no
   source says why the line stands there. An `rm` of everything inside the cache, or an `mv`, leaves the next builder as cold as

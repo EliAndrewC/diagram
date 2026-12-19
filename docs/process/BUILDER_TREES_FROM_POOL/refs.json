@@ -94,6 +94,7 @@
     "scripts/sync-with-main.sh",
     "specs/481-guard-process-idents/archive/tasks-done/004-T20-T20.md",
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
+    "specs/490-task-procedures-by-kind-2/plan.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
     "specs/490-task-procedures-by-kind-2/tasks.md",
     "specs/490-task-procedures-by-kind-2/tasks/02-t16-to-t32.md"
@@ -146,6 +147,18 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "490 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "490 T85"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -355,14 +368,6 @@
     },
     {
       "file": "Makefile",
-      "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {

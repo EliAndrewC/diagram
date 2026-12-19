@@ -8,7 +8,8 @@ A builder's worktree comes from the standing pool and nothing else, so its build
 - `removed_by_pool`: a `git worktree remove` or `move` of a pool tree, and an `rm` naming a pool tree, its build cache
   (`~/.cache/l7r-cargo-target/<tree's name>`) or a directory holding either. A pool tree is one the registry
   (`<git common dir>/builder-pool.json`) names, the reserved ones included. Instead: `make builder-tree-release T=<task>` to
-  free it, tree and cache kept; `make builder-tree-drop TREE=<path> REASON="<why>"`, the one removal.
+  free it, tree and cache kept; `make builder-tree-drop TREE=<path> REASON="<why>"`, the one removal
+  but for the layout migration's rollback, `make layout-restore STEP=trees` (why.md).
 
 **Passes**: a worktree made anywhere else, the removal of a tree no registry names, a mention, and a git call made inside a
 script or a make target.

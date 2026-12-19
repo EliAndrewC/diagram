@@ -63,3 +63,15 @@
 - **Measurements**:
   - `results/2026-12-19T01-00-39Z/` - the guard's firings since it was made: one refusal of `made_by_pool` and one escape, seconds apart on
     2026-12-05, none of `removed_by_pool`, and none over the last 50 landed tasks; the pool's log holds no drop.
+
+## Where the code and the text disagreed at the close-out (2026-12-18, 490 T84)
+
+- **Weighed**: the text brought to the code, against the code to the text, for the two disagreements process-drift found in 490
+  T81's close-out.
+- **Taken**: for the removals, the text brought to the code: the drop was called the one removal, while the layout migration's
+  rollback removes pool trees too, by design (463 plan, step 7; commit 3609708488), so the card and why.md name it. The help of
+  `make builder-tree-drop` still says "the ONE way"; the code is to follow, filed as 490 T85.
+- **Taken**: for `made_by_pool`'s refusal, the text stands and the code is to follow, filed as 490 T83: the guard refuses a path
+  under `.worktrees/` and under the directory trees stood in before it, but its message names only the second, and sends a
+  scratch worktree outside that one alone, so a tree moved elsewhere under `.worktrees/` as it says is refused again.
+- **Reopens**: 490 T83's fix or 490 T85's.
