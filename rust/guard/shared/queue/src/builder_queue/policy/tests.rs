@@ -532,6 +532,32 @@ fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
     assert!(unlisted(&ranked(&clone, "")).contains(&"461 T88".to_owned()));
 }
 
+// GUARD_EDIT_OK: feature 497 T02 - a wait clause naming two tasks was read as no wait
+// 497 T02: a `(waits: ...)` clause naming several tasks holds its task until every one of them landed, as one naming a single task
+// does. Found 2026-12-19: `make builder-next` offered 495 T40, its line opening `(waits: T38, T39 land)`, with both open.
+#[test]
+fn a_wait_clause_naming_several_tasks_holds_until_the_last_lands() {
+    let (_dir, clone) = world("waits-several", &format!("461 all{WORDS}\n"));
+    let offered = |t37: &str, t38: &str, t39: &str| -> Vec<String> {
+        put(
+            &clone.join("specs/461-landing-lane/tasks.md"),
+            &format!("- [{t37}] T37 the types\n- [{t38}] T38 (waits: T37 lands) one\n- [{t39}] T39 (waits: T37 lands) two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n- [ ] T41 (waits: T37 and T39 land) by a word\n- [ ] T42 (waits: T37-T38, T40, and T41 land) a range among them\n"),
+        );
+        let r = ranked(&clone, "");
+        let ours = r
+            .work
+            .iter()
+            .filter(|w| w.work.key == "461" && matches!(w.work.source, Source::Unlisted(_)));
+        ours.map(|w| w.work.name()).collect()
+    };
+    assert_eq!(offered(" ", " ", " "), ["461 T37"]);
+    assert_eq!(offered("x", " ", " "), ["461 T38", "461 T39"]);
+    // one of the two landed is not both, whichever it is
+    assert_eq!(offered("x", "x", " "), ["461 T39"]);
+    assert_eq!(offered("x", " ", "x"), ["461 T38", "461 T41"]);
+    assert_eq!(offered("x", "x", "x"), ["461 T40", "461 T41"]);
+}
+
 // GUARD_EDIT_OK: feature 461 T82 - a verdict's Idle, both arms reached, so a test asks it with no unreached panic line
 // A verdict's `Idle`, none for another verdict.
 fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idle> {

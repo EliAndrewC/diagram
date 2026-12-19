@@ -260,7 +260,8 @@
     "specs/494-lane-builder-followups-5/plan/15-t46-to-t49.md",
     "specs/494-lane-builder-followups-5/tasks/02-t15-to-t26.md",
     "specs/495-task-procedures-by-kind-3/archive/tasks-done/001-T11-T28.md",
-    "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md"
+    "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
+    "specs/497-lane-builder-followups-6/plan.md"
   ],
   "names": [
     {
@@ -1740,6 +1741,10 @@
     {
       "file": "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md",
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "specs/497-lane-builder-followups-6/plan.md",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     }
   ]
 }

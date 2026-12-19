@@ -285,16 +285,24 @@ static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bT(\d+)([a-z]?)(?:-T(\d
 // A task its line says it comes after (`after T86`).
 static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (T\d+[a-z]?)\b"));
 // A WAIT THE HOOK READS (451 T102): a task line's `(waits: <when>)`, right after its id's bracketed tags as FR-013's `[perf]` is, so a
-// line that only quotes the clause in its prose (T102's own) waits on nothing. `<when>` is a landing, `T88 lands` (no task it names
-// still open), or a day after one, `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, a
+// line that only quotes the clause in its prose (T102's own) waits on nothing. `<when>` is a landing, `T88 lands` or `T38, T39 land`
+// (no task it names still open), or a day after one, `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, a
 // CONVENTION: the plain reading of T22's "first full day of work after T02-T21 land"). Anything else in the parentheses is no wait:
 // it fails toward a start the session sees named, never a task hidden for good. A bare date is deliberately not a form (T102's plan
 // review, D7e): the clock against a typed date, with no landing behind it, would take a performance task out of FR-013's refusal
 // with no reason recorded.
 static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*\(waits: ([^)\n]+)\)"));
-// A `<when>` that is a landing: one task (`T88`) or a range of them (`T02-T21`, every task numbered in it), a day after it or not.
-static LANDS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(a full day after )?T(\d{1,9})([a-z]?)(?:-T(\d{1,9}))? lands?$"));
+// GUARD_EDIT_OK: feature 497 T02 - a clause naming several tasks was read as no wait, its task offered with them open
+// A `<when>` that is a landing: one task (`T88`), a range of them (`T02-T21`, every task numbered in it) or a list of either, by
+// commas, `and` or both (`T38, T39`, `T01-T04 and T07`, 497 T02), a day after it or not. WHY THE LIST: on 2026-12-19 `make
+// builder-next` offered 495 T40, its line `(waits: T38, T39 land)`, with both open: the clause was read as no wait.
+static LANDS: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"^(a full day after )?(T\d{1,9}[a-z]?(?:-T\d{1,9})?(?:(?:, and |, | and )T\d{1,9}[a-z]?(?:-T\d{1,9})?)*) lands?$",
+    )
+});
+// One task or range of a landing's list ([`LANDS`]): its number, its letter, the range's last number.
+static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"T(\d{1,9})([a-z]?)(?:-T(\d{1,9}))?"));
 // An open task's line saying it lands before another (`lands before T22`): that other waits on its landing.
 static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before (T\d+[a-z]?)\b"));
 // A task's number and letter (`T11a`).

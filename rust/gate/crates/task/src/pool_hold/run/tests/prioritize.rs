@@ -340,3 +340,18 @@ fn a_prioritized_task_s_hold_is_lifted_and_said() {
         got.stdout
     );
 }
+
+// 497 T02: a clause naming several tasks pulls each of them, the reading the scheduling policy passes the task over by.
+#[test]
+fn a_wait_clause_naming_several_tasks_pulls_each() {
+    let (_dir, root) = layout_world("prioritize-several");
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "# Tasks\n\n- [ ] T38 one\n- [ ] T39 two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the waits"]);
+    let got = prioritize(&root, "T40", "9001");
+    assert!(got.stdout.contains("9001 T38, 9001 T39, 9001 T40"));
+}
