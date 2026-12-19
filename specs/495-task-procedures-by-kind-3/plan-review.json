@@ -129,6 +129,20 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T46": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-19T20:41:04Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/495-T46-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/495-T46-triage2.md",
+    "ruled": "ask:495-T46-close-scope",
+    "waived": [
+     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+     "docs/process/GUARD_MESSAGE_TERSE/refs.json"
+    ]
+   }
   }
  },
  "blocks": {

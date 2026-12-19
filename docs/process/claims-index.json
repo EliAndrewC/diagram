@@ -10537,70 +10537,6 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/lane/src/base_refused.rs::(file)#POOL_TREES_KEPT_BUSY": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`",
-  "code": "6a3413de9c957420",
-  "note": "a refused base is recorded per pair of tips; an unreadable record holds nothing",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
  "rust/guard/shared/lane/src/builder_brief.rs::tick_only#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
@@ -12505,6 +12441,45 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/queue/src/guards/set_down_hooks.rs::HOPS#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
+  "code": "c1c3d0ad57a8a024",
+  "note": "the value 4 matches, but the comment (line 218) labels it \"a CONVENTION\" where why.md says \"at most four (`HOPS`, a GUESS)\" and ident.json has no measurement; the comment should say GUESS; fix: claim; effect: none",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/shared/queue/src/guards/set_down_hooks.rs::Pick#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking",
@@ -12539,6 +12514,84 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/queue/src/guards/set_down_hooks.rs::alive#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
+  "code": "a5edbfec7d98f530",
+  "note": "a helper is followed up its dispatchers, at most four, then reads as stopped",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/queue/src/guards/set_down_hooks.rs::still_running#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
+  "code": "e22d3412085bdbb5",
+  "note": "the set-down Stop's reading, as decided",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/queue/src/guards/set_down_hooks/idle.rs::Waiter#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
@@ -12565,6 +12618,45 @@
    }
   },
   "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/queue/src/guards/set_down_hooks/last_words.rs::still_running#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
+  "code": "7d81e01f6affdeef",
+  "note": "the same reading, kept, bounded by HOPS",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/queue/src/handout.rs::(file)#POOL_TREES_KEPT_BUSY": {
@@ -16926,6 +17018,84 @@
   "research": "48045f4f63601c9a",
   "verdict": "DRIFTED"
  },
+ "rust/guard/src/guards/finished_run_hooks.rs::hold#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`",
+  "code": "0563d9369b25ddaa",
+  "note": "one unwatched run refuses, listing the unwatched alone",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::hold#LIVE_RUN_NOT_ABANDONED@2": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`",
+  "code": "0563d9369b25ddaa",
+  "note": "line 387 overwrites the told set with only the roots unwatched now, so a told root that is watched when a new root is refused loses its mark, where CLAUDE.md says a run \"is refused once\" and why.md clears the set only \"at a Stop with no run going\"; fix: code; effect: if that root's waiter ends while it still runs, the turn is refused a second time over it",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/src/guards/finished_run_hooks.rs::hold#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -16967,6 +17137,45 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/finished_run_hooks.rs::judge#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`",
+  "code": "631b6fc3f63c2361",
+  "note": "hold, which judge relies on to record passes, calls `woken` only when no root is unwatched (lines 377-379); when the turn closes over an already-told unwatched run (lines 384-385), the tracked, builder, other-session or watched runs beside it are passed with no record, where CLAUDE.md says \"each such pass is recorded in the guard log\"; fix: code; effect: make guard-log undercounts what the guard let through",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -16991,6 +17200,434 @@
   },
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`",
+  "code": "fd135748fe360640",
+  "note": "names the unwatched runs and asks for a report of what they said",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::refusal_of#LIVE_RUN_NOT_ABANDONED@2": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`",
+  "code": "fd135748fe360640",
+  "note": "carries each run's wait and says a background call needs no loop",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::run_said#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`",
+  "code": "ec9160a83f2e4622",
+  "note": "verify-wait, pid loop or output loop at 20 s, as decided",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::starter#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
+  "code": "b942e518ec3c79ae",
+  "note": "session, builder, stopped and no-launch-line cases as decided",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks.rs::woken#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`",
+  "code": "b1f52db55ea3d1ff",
+  "note": "records under the four decided rule names",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.belongs#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
+  "code": "0097f5db5d0354b9",
+  "note": "cwd's nearest tree is the clone",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.gone#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
+  "code": "0dcec292bbc3500a",
+  "note": "a missing stat or a zombie is no run",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.harness#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`",
+  "code": "b4ba39167e5edb5f",
+  "note": "known by process name or first command word",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.judge_runs_by#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`",
+  "code": "0d3b9bb1b4e026ed",
+  "note": "a make with a live make above it is its root's",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.live_runs#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
+  "code": "29fdf13dcecf4d41",
+  "note": "make or gmake in the tree, named by first target",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.loops#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`",
+  "code": "7f604e1ff7189465",
+  "note": "`sleep` anywhere in the command and the files named from the loop's own cwd match why.md, but \"the word `until` or `while`, the word `grep` after it on the same line\" rests wholly on the `LOOP` regex, which the bundle still does not hold; need LOOP's definition in runs.rs",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "verdict": "CANNOT-TELL"
  },
  "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.runner_of#WAIT_BOUNDED_BY_PRODUCER": {
   "build": {
@@ -17033,6 +17670,45 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.runners#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`",
+  "code": "6a489850201c827b",
+  "note": "a runner above, read up to the nearest harness, sets the make aside",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.stale_waiters#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
@@ -17059,6 +17735,201 @@
    }
   },
   "research": "48045f4f63601c9a",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`",
+  "code": "a56263f00a371907",
+  "note": "a harness-held run passes as tracked",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED@2": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`",
+  "code": "a56263f00a371907",
+  "note": "builder and other-session runs pass; a stopped builder's is judged as detached",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::Procs.status#LIVE_RUN_NOT_ABANDONED@3": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`",
+  "code": "a56263f00a371907",
+  "note": "matches loops on the run's output, its shells' outputs and the files they name",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::files_named#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`",
+  "code": "0f272c975bb25538",
+  "note": "line 586 keeps only tokens containing `/`, so a bare relative name (`until grep -q done gate.log; do sleep 5; done`) is never resolved, where why.md says \"relative paths are read from its working directory\" and CLAUDE.md passes a loop that \"names the output of\" the run; fix: code; effect: a turn whose run is watched by such a loop is refused once as unwatched",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/src/guards/finished_run_hooks/runs.rs::owner#LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "// PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`",
+  "code": "83f57016c4ceb859",
+  "note": "the nearest enclosing .git",
+  "pages": {
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "a047a6b0a01df569",
+  "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
  "rust/guard/src/guards/ledger_hooks.rs::judge#GUARD_MESSAGE_TERSE": {
@@ -20275,6 +21146,57 @@
    }
   },
   "research": "e40b3f5403cd70d0",
+  "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {
+  "checked": "2026-12-19",
+  "claim": "# PROCESS: FINISHED_RUN_REPORTED, LIVE_RUN_NOT_ABANDONED",
+  "code": "e92d9a0962458edd",
+  "note": "the path to the one guard that holds both decisions",
+  "pages": {
+   "FINISHED_RUN_REPORTED": {
+    "blocks": [
+     "c0c0d7f5138b607b",
+     "ec98463069007347",
+     "a293192cbe684735",
+     "4e0cbeb134d9069f",
+     "cc81ecf58612f7a4",
+     "5d68cbe96605b293",
+     "9c6f017a70883915"
+    ],
+    "ident": "d49ce0225497e297"
+   },
+   "LIVE_RUN_NOT_ABANDONED": {
+    "blocks": [
+     "cf799cf34c567c94",
+     "191684125313729f",
+     "9e0699add676e1dd",
+     "4a79df123bda4fd2",
+     "1e0880b0488cc593",
+     "415c6623101fefbb",
+     "f0874ad598840c7a",
+     "2bb9d0a361417478",
+     "e029885bca9f5680",
+     "4a8390b8b1cc9185",
+     "dcfb20c5085fdd93",
+     "f71311d08b7acfca",
+     "845a746c3725be26",
+     "0590d00e81fcf7ec",
+     "a7d9b16dd0184e05",
+     "7efd605a3080c655",
+     "cf70e5e4bd110fcf",
+     "0c9760d4663f9da1",
+     "1c12684f0471be47",
+     "5ed3927fc7a56dfa",
+     "aa3ffea106cfaabb",
+     "235ba679b3399873",
+     "9103d7707ffbcf2f"
+    ],
+    "ident": "a4c9924ec71bcd6d"
+   }
+  },
+  "research": "1c9ac8aa965fc933",
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
