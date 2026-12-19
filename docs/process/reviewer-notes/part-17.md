@@ -60,4 +60,6 @@ Time, turns and tokens logged for each task (the GM, 2026-12-19):
 <!-- item: RN-214 -->
 The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: time, turns and tokens logged for each task (494 T86)", from "I think that time, turns, and tokens should all be things".
 
-Until then only time was on record; turns and tokens stood in session transcripts, which an agent read by hand for each question. 494 T86 logs a task's totals with the weekly percentage and its account, 494's next task what they went on. For the reviewer: its figures on a task's cost come from these lines, not from transcripts read again.
+Until then only time was on record; turns and tokens stood in session transcripts, which an agent read by hand for each question. 494 T86 logs a task's totals with the weekly percentage and its account, 494's next task what they went on. For the reviewer: its figures on a task's cost come from these lines, not from transcripts read again. The weight he gives
+them (the same request, "2026-12-19: a breakdown of time, turns and tokens beside the task time breakdown (494 T84)", from "time is the
+most important factor"): time first, token usage second, turns as far as they move either.
