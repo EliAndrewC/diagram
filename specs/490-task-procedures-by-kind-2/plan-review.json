@@ -1700,6 +1700,17 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T81": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-19T03:26:01Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/490-T81-format3.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md",
+    "ruled": "ask:BUILDER_TREES_FROM_POOL-drift",
+    "waived": []
+   }
   }
  }
 }

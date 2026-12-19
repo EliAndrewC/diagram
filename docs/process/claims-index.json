@@ -518,6 +518,64 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "CANNOT-TELL"
  },
+ "Makefile::.PHONY#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
+  "code": "e348c5a8ee58a0af",
+  "note": "free tree first, one more only where none is free, adopt joins a made one",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::.PHONY#BUILDER_TREES_FROM_POOL@2": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "e348c5a8ee58a0af",
+  "note": "the targets now match the decision, which names layout-restore STEP=trees as the exception, but builder-tree-drop's help (line 904) still says \"the ONE way a pool tree and its build cache are removed\" where CLAUDE.md says \"the one removal but for the layout migration's rollback\"; the help should name that exception; fix: code; effect: none (help text only)",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "DRIFTED"
+ },
  "Makefile::.PHONY#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -1836,6 +1894,64 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-3.md::The tree rules in full#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->",
+  "code": "32abe76baf14bb57",
+  "note": "free tree first, one more to the cap, cold said, guard built, hand add refused",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-3.md::The tree rules in full#BUILDER_TREES_FROM_POOL@2": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool -->",
+  "code": "32abe76baf14bb57",
+  "note": "line 42 calls make builder-tree-drop \"the one way a pool tree and its cache are removed\" where CLAUDE.md says \"the one removal but for the layout migration's rollback, `make layout-restore STEP=trees`\"; the line should name that exception; fix: code; effect: none (doc text only)",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/arbiter/src/arbiter.rs::record_ruling#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
   "checked": "2026-12-16",
   "claim": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds",
@@ -2538,6 +2654,64 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/land/src/land/parity.rs::Land.unrelated_history#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
+  "code": "cb1c18a189374ec6",
+  "note": "the escape's one named case, then adopted",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land/src/land/parity.rs::Land.unrelated_history#BUILDER_TREES_FROM_POOL@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "cb1c18a189374ec6",
+  "note": "retires the old tree by builder-tree-drop",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land/src/land/ticked.rs::(file)#TASK_TICK_BRANCH": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing",
@@ -2629,70 +2803,6 @@
    }
   },
   "research": "1b2c77882f01d198",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/lane_dispatch/src/dispatch/run.rs::after_verb#POOL_TREES_KEPT_BUSY": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/shared/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed",
-    "rust/guard/shared/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`",
-  "code": "4bafa8c15e05672a",
-  "note": "starts the runner after pool-run where the lane serves hand-ins, the knob is runner and a list stands",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane_batch/src/run.rs::form#TASK_TICK_BRANCH": {
@@ -5685,6 +5795,64 @@
   "research": "2a1faedc3527a657",
   "verdict": "IN-STEP"
  },
+ "rust/gate/crates/task/src/builder_brief.rs::block#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
+  "code": "a25e33b64e0a54df",
+  "note": "names the held tree, \"make or remove no worktree\"",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_brief.rs::block#BUILDER_TREES_FROM_POOL@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "a25e33b64e0a54df",
+  "note": "the same line forbids removal",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/task/src/builder_brief.rs::block#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
@@ -6043,6 +6211,64 @@
   },
   "research": "1b2c77882f01d198",
   "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/task/src/builder_tree.rs::make_cold#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
+  "code": "ee4b924727fc4d26",
+  "note": "made with none free, called cold, guard built before the handout",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_tree/standing.rs::drop_tree#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "02af1c189d5e6fde",
+  "note": "tree, cache and registry line go together, reason logged, held, lane and check refusals as decided",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
  },
  "rust/gate/crates/task/src/pool_hold.rs::run#BUILDER_SCHEDULING_POLICY": {
   "checked": "2026-12-18",
@@ -6594,6 +6820,35 @@
    }
   },
   "research": "1b2c77882f01d198",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/src/builder_pool.rs::pools_all#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "dfd49de2e6403d11",
+  "note": "registry read whole, reserved trees included",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
@@ -9842,6 +10097,64 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "verdict": "IN-STEP"
+ },
+ "rust/guard/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
+  "code": "8953666f4bb8ce20",
+  "note": "known (490 T83): the check refuses both directories, but the message ADD (lines 51-54) names only \"the clones directory\" and sends a scratch worktree \"outside the clones directory\", where CLAUDE.md decided \"a path under the main checkout's `.worktrees/` (or the directory trees stood in before it)\"; fix: code; effect: a session refused under `.worktrees/` is told the wrong directory, and a scratch tree moved elsewhere under `.worktrees/` is refused again",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/src/guards/builder_pool_hooks.rs::(file)#BUILDER_TREES_FROM_POOL@2": {
+  "checked": "2026-12-18",
+  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "8953666f4bb8ce20",
+  "note": "line 112 refuses `git worktree remove` or `move` only where the walked path equals the registry's tree path, but git also takes a worktree by its unique last path component (`git worktree remove b1` from any directory); if shared::tree::walk joins `b1` to the current directory, the removal the decision refuses passes; needed: walk's reading of a `git worktree remove`/`move` operand, or a test of that spelling; the rest (rm of a tree, its cache or a holder, the registry read whole, the commands named) is in step",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "CANNOT-TELL"
  },
  "rust/guard/src/guards/builder_pool_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
@@ -15254,6 +15567,35 @@
   "research": "38a2b3cadd62bec5",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->",
+  "code": "c10ce69e5045405e",
+  "note": "builder-tree and nothing else, hand add refused",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -15747,6 +16089,64 @@
   },
   "research": "4d42d27224ae4704",
   "triaged": "2026-12-16",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::refuse_unrelated_history() {#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
+  "code": "816e28f363a51528",
+  "note": "the escape's one named case, then adopted",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::refuse_unrelated_history() {#BUILDER_TREES_FROM_POOL@2": {
+  "checked": "2026-12-18",
+  "claim": "# PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool",
+  "code": "816e28f363a51528",
+  "note": "retires the old tree by builder-tree-drop",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "231edd33d55a1ddb",
+     "0dc8a13e1f3c7839",
+     "51f7dc74c6202486",
+     "2c95126e3f82a754",
+     "71c0897ee8ccb938",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "290d7eb6c210829f",
+     "052fe90e3ea01055",
+     "ef76064db31e6c97",
+     "b73f5102e95b8622"
+    ],
+    "ident": "727bd190df853034"
+   }
+  },
+  "research": "12a2d3628ef4b5b9",
   "verdict": "IN-STEP"
  }
 }
