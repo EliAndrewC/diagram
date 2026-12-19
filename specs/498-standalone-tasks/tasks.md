@@ -19,3 +19,5 @@
       research: rendering
 - [ ] T09 [kind: mechanism/tooling] (waits: T05 lands) a check refuses a new reference to a feature or a task by its path (FR-007), its message giving the number form; after T03 and after T04. Exceptions only as FR-007 and FR-009 name them
       research: rendering
+- [ ] T10 [kind: mechanism/tooling] (waits: T07 lands) closing a feature or a standalone task moves it to closed/ in the change that records it, and reopening moves it back (FR-012); an ejected change that reopens a task moves it back with it
+      research: rendering
