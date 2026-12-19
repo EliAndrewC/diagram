@@ -469,6 +469,48 @@ fn a_resume_past_two_stops_reruns_both_steps() {
     assert!(result.contains(next), "{result}");
 }
 
+// RED FIRST (495 T20): one step given twice is rerun at its highest number - given ['drift1 naming', 'drift1 naming #2'], the first was
+// read, the saved failure replayed, and the stop named 'drift1 naming #2' twice (490 T92, 2026-12-19)
+#[test]
+fn a_step_listed_twice_reruns_at_its_highest_number() {
+    let refused = json!([{"ok": false, "line": "refused - x"}]);
+    let scene = json!({"runner": {"record": refused}});
+    for list in [
+        ["record", "record #2", "triage1 bundle"],
+        ["record #2", "triage1 bundle", "record"],
+    ] {
+        let (result, calls) = scene_run(&json!({"rerun": list}), "", &scene);
+        let sent = prompt_of(&calls, "runner record");
+        assert!(sent.ends_with("\nRERUN: record #2 (485 T157)"), "{sent}");
+        let one = result.matches("record #").count() == 1 && result.contains("'record #3'");
+        assert!(one && result.contains("'triage1 bundle'"), "{result}");
+    }
+}
+
+// RED FIRST (495 T20): the stop carries the refusal's reasons, not its first line alone - 490 T92's record step stopped on a line
+// ending in a colon, its two reasons in the reply's `text` (2026-12-19 09:14Z)
+#[test]
+fn a_stop_carries_the_failed_reply_s_text() {
+    let line = "procedure-close: refused - T92 closes out with evidence missing:";
+    let stop = |text: &str| {
+        let no = json!([{"ok": false, "line": line, "text": text}]);
+        scene_run(&json!({}), "", &json!({"runner": {"record": no}})).0
+    };
+    let why = "\n  - FORMAT= counts 2 findings\n  - no TRIAGE= reply";
+    let said = format!("{line} - FORMAT= counts 2 findings - no TRIAGE= reply; last reply");
+    // the reasons alone, or the whole output with the line at its head, said once
+    for text in [why.to_owned(), format!("{line}{why}")] {
+        let result = stop(&text);
+        assert!(result.contains(&said), "{result}");
+    }
+    // a text that adds nothing is not repeated; a long one is shortened
+    let result = stop(line);
+    assert!(result.contains(&format!("{line}; last reply")), "{result}");
+    let result = stop(&"reason ".repeat(500));
+    let short = result.contains("reason ...; last reply") && result.len() < 1_200;
+    assert!(short, "{result}");
+}
+
 // RED FIRST (490 T77): a fix round filed whose brief is refused is resumed at its brief - the stop named the filing step, whose
 // rerun filed 490 T03's round a second time (T71, then T73)
 #[test]

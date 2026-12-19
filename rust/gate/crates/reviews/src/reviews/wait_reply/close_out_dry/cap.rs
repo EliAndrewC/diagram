@@ -64,7 +64,15 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     for (i, (unit, _)) in FIVE.iter().enumerate() {
         has(&cmd, &format!("({}) {HOOKS}::{unit}#X - ", i + 1));
         has(&judge, &format!("{HOOKS}::{unit}#X (485 T901)"));
-        has(&named, &format!("`{HOOKS}::{unit}#X` (485 T901)"));
+        let symbol = if *unit == "(file)" {
+            String::new()
+        } else {
+            format!("`{unit}` in ")
+        };
+        has(
+            &named,
+            &format!(" {symbol}`conflict_marker_hooks.rs` (485 T901): "),
+        );
     }
     has(&named, "filed as 485 T901.\n");
     has(&result, "for the close: 485 T901;");
@@ -149,7 +157,7 @@ fn a_resume_files_only_the_faults_not_filed_before_it() {
     let ok = cmd.contains("(4) ") && !cmd.contains("(5) ") && !cmd.contains("::(file)#X");
     assert!(ok, "{cmd}");
     let named = prompt_of(&calls, "runner drift1 naming");
-    has(&named, &format!("`{HOOKS}::(file)#X` (485 T99)"));
+    has(&named, " `conflict_marker_hooks.rs` (485 T99): ");
     has(&named, "filed as 485 T99, 486 T7.");
     // the first pass's judge is asked as the run before asked it, so its reply is taken from the cache
     let judge = prompt_of(&calls, "process-drift drift1");

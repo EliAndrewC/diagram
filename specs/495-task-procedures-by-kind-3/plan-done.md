@@ -43,3 +43,45 @@
 
 **Decided by a measurement?** no.
 
+<!-- plan-archive: archived 2026-12-19 -->
+### T20 (the entry a close-out writes after process-drift breaks the format its decision passed: 490 T92, 2026-12-19)
+
+- **Approach**: in `.claude/workflows/close-out.js` the step `drift<n> naming` writes one sentence a claim inside the Weighed bullet: the
+  symbol and its file in backticks, the task, and the fault's first clause, cut by code from the judge's note (asides in parentheses out; ended at
+  `; `, a sentence or `, where`; at most `CLAUSE_MAX`, 220 characters, a GUESS; no cut inside backticks or quotes), escapes and tags put in
+  backticks. The Rejected bullet says what the faults do, from each note's `effect:`; the Reopens is a fault that cannot be mended without
+  refusing correct work. The drift fix round's brief to a builder asked for the task as the Reopens too, and now asks for the same form.
+- **Asked by the coordinating session while this was built, same file**: (a) a STOPPED line carries the failed reply's `text` beside its
+  line, at most `STOP_TEXT_MAX`, 800 characters, a GUESS; (b) a step given twice in `rerun` is rerun at its highest number.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: tooling, no map drawn | | | | |
+
+### T20 Approach (checklist part A)
+
+1. **The goal, in the world.** A close-out whose drift check files faults of the code ends recorded, its history entry in the format the
+   decision was just passed on; one that stops says why, and its resume reruns the step that stopped.
+2. **The constraints.** No builder for a few lines of text (490 T91), so the clause is cut by code and judged by nobody; a nested bullet is
+   refused outside Measurements (`history_bullets`); the entry stays unwrapped, since the escape check reads backticks a line at a time.
+3. **Where each comes from.** The entry: O, 490 T92's close-out and 490 T81's format finding, as the task line records them. (a) and (b): O,
+   490 T92's record step at 09:14Z and its second resume, as the session's message tells them.
+4. **Do they describe the world here?** Four cases ran red on the old code: 6 passed and 2 failed in `close_out_dry::drift`, then 34 passed
+   and 2 failed in `close_out_dry` (measured 2026-12-19, `make rust-test CRATE=reviews ONLY=`).
+5. **The order.** Before the next conversion's close-out, which would write the old entry again.
+6. **The exits.** Green: the new cases and `make builder-checks` over reviews pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** 383 tests of reviews pass, none failing (measured 2026-12-19, `make builder-checks`). 490 T92's recorded reply put through
+   the new step and its entry appended to a new-layout history passes `make process-refs` and check process-idents, house-style-delta and md-size,
+   the step's own order (run by hand, 2026-12-19).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The entry is written after the last format run, so check process-idents, which the step already ran before its commit, is its only
+    reader; the fix is the form it writes, not another run. Entries written before stand as they are.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
