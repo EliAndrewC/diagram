@@ -170,3 +170,5 @@ Read by the session as: a full feature takes no more tasks, its successor takes 
 > For the cache cleanup, yes please go ahead, while I consider the general improvements question.
 
 (the GM, 2026-12-19, at about 16:25Z, on the session's proposal: an exact rule, each tree judged by its own code, run in the background when a tree takes code that changes its crates or their dependencies and again when the disk is low; a one-time removal of about 106 GB by the same rule; the age rule kept for what cannot be proven dead, with last-read times recorded on the disk again; incremental builds stay on)
+
+The last-read times were then declined: the host session relayed at about 16:30Z that the GM keeps the disk noatime, because recording access times slows the builds (his words not seen here).
