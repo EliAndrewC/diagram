@@ -1360,6 +1360,10 @@ process-refs: ## [project] a new-layout ident's generated docs/process/<IDENT>/r
 	@test -n "$(IDENT)" || { echo "usage: make process-refs IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --refs "$(IDENT)" "$$(git rev-parse --show-toplevel)"
 
+process-untested-fold: ## [project] an ident's untested_by_design list in docs/process/<IDENT>/ident.json folded - two or more entries of one why put as one naming their file, where it is the reason of every test there that cites no rule of the ident, or their tests/ directory, where no test cites one - and its refs.json written again; a second run changes nothing (495 T29, docs/process/process-idents.md)   IDENT=<the ident>
+	@test -n "$(IDENT)" || { echo "usage: make process-untested-fold IDENT=<the ident>" >&2; exit 2; }
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --fold-untested "$(IDENT)" "$$(git rev-parse --show-toplevel)"
+
 process-history-gaps: ## [project] history_on_change's mechanical half for the converting builder: each <feature> T<n> the files a new-layout ident's refs.json lists as citing it (their tests too: <stem>/tests.rs and <stem>/tests/; the Makefile and .md files left out, named) name that its history.md does not, each with the files naming it and its task line - each to weigh in an entry or call no change in the source notes; lists, refuses nothing; an old-layout ident, one with no directory or no refs.json exits 2 (485 T141, docs/process/procedures/process-decision-conversion.md)   IDENT=<the ident>
 	@test -n "$(IDENT)" || { echo "usage: make process-history-gaps IDENT=<the ident>" >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --history-gaps "$(IDENT)" "$$(git rev-parse --show-toplevel)"

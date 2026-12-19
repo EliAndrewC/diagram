@@ -85,22 +85,7 @@
       "tests": "rust/guard/src/guards/coordinator_hooks/tests.rs",
       "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
     },
-    {
-      "tests": "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
-      "tests": "rust/guard/src/guards/coordinator_hooks/tests/doc.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
-      "tests": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
-    {
-      "tests": "rust/guard/src/guards/coordinator_hooks/tests/unbriefed.rs",
-      "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
-    },
+    {"tests": "rust/guard/src/guards/coordinator_hooks/tests/", "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"},
     {
       "tests": "tests/hooks/test-coordinator-hooks.sh",
       "why": "asserts COORDINATOR_ONLY_ORCHESTRATES's rules, to which this card's pointer rule points; it states none of its own"
@@ -125,70 +110,7 @@
       "tests": "rust/gate/crates/task/src/builder_brief/tests.rs",
       "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
     },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/alive.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/built.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/departs.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/develop.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/offered.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/owed.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/runner.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/sources.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
-    {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/traced.rs",
-      "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    },
+    {"tests": "rust/gate/crates/task/src/builder_brief/tests/", "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"},
     {
       "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::a_ledger_in_no_repository_or_with_no_head_is_refused",
       "why": "plumbing: the commit's refusal where git has no repository or no HEAD"

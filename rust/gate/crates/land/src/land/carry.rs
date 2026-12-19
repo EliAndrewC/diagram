@@ -48,6 +48,9 @@
 //   stub its session appended to; and a merge of two merge bases, its file asked of each real base, not git's virtual one
 //   ([`crossed`], 477 T147).
 //
+// - `docs/process/<IDENT>/ident.json` ([`ident_json`], 495 T29): its `untested_by_design` list by whole entry, as a set, the rest as
+//   text; the ident's `refs.json` regenerated after it, conflicted or not.
+//
 // Any other conflict - another file, code, or words both sides changed - stops: nothing is resolved, the files and the next command are
 // printed, the pick is left standing, and `make land` refuses until it is finished. The carry ENDS by verifying: nothing in
 // progress, nothing unmerged, nothing staged, and each non-spec file of the carried commit in HEAD - changed by the carry (HEAD
@@ -320,6 +323,15 @@ fn refs_ident(path: &str) -> Option<&str> {
         .strip_suffix("/refs.json")
         .filter(|name| !name.contains('/'))
 }
+// The ident whose `docs/process/<IDENT>/ident.json` `path` is, where it is one: its list of untested tests is merged by whole entry,
+// the rest as text (495 T29), and its `refs.json`, which lists the paths it names, regenerated after.
+fn ident_json(path: &str) -> Option<&str> {
+    use l7r_gate_checks::checks::process_idents::DIR;
+    path.strip_prefix(DIR)?
+        .strip_prefix('/')?
+        .strip_suffix("/ident.json")
+        .filter(|name| !name.contains('/'))
+}
 // A feature's plan review record, merged beside its plan (451 T495).
 pub(super) const RECORD: &str = "plan-review.json";
 // The pick's record driver, failing: a record both sides changed stops unmerged and is merged in process, beside the merged plan.md
@@ -414,7 +426,8 @@ fn resolved(
         .iter()
         .any(|name| spec(name))
         || tasks_md(path)
-        || plan_file(path);
+        || plan_file(path)
+        || ident_json(path).is_some();
     let prose = words::kind(path);
     let records = Path::new(path)
         .extension()
@@ -518,6 +531,17 @@ fn ruled(
             notes::merged(&sides[0], &sides[1], &sides[2])?,
             notes::BY_ITEM,
         ));
+    }
+    if ident_json(path).is_some() {
+        let rest = |texts: &[String; 3]| {
+            for (file, text) in files.iter().zip(texts) {
+                std::fs::write(file, text).map_err(super::io)?;
+            }
+            added::held_only(&merge_file(root, &files)?).map(|(text, _)| text)
+        };
+        let sides = [&*sides[0], &*sides[1], &*sides[2]];
+        let text = l7r_gate_checks::checks::process_idents::merge_ident_json(sides, &rest)?;
+        return Ok((text, "the list of untested tests by entry"));
     }
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);

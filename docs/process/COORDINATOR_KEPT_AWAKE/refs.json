@@ -576,35 +576,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/wake/tests"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/gate/crates/lane_watch/src/wake/tests.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/heartbeat.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/info.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/live.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/pool.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/pool/drained.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/pool/offer.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests/settle.rs"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",

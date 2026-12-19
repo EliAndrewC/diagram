@@ -739,6 +739,65 @@ fn a_tip_that_built_on_a_change_main_holds_as_a_copy_is_brought_onto_main() {
     assert_eq!(git(&root, &["diff", "--name-only", &tip, "HEAD"]), "");
 }
 
+// 495 T29: a main that added an entry to an ident's list of untested tests where the tip took its neighbors out - lane-610's shape,
+// main pushed before the tier has taken it into `staging` - is brought on by the taking's rules, where git's merge stopped and the
+// batch filed a repair; a file no rule settles still stops, the tree left clean on the tip.
+#[test]
+fn a_main_git_cannot_merge_is_brought_on_by_the_taking_s_rules() {
+    let dir = l7r_base::tempdir::TempDir::new("lane-red-rules");
+    let root = dir.join("clone");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    let at = "docs/process/FLOW_RULE/ident.json";
+    let json = |files: &[&str]| {
+        let list: Vec<String> = files
+            .iter()
+            .map(|f| format!("    {{\"tests\": \"{f}\", \"why\": \"plumbing\"}}"))
+            .collect();
+        format!(
+            "{{\n  \"untested_by_design\": [\n{}\n  ]\n}}\n",
+            list.join(",\n")
+        )
+    };
+    // each its own subject: two commits of one author, second and subject read as copies (`take_main/copies.rs`)
+    let commit = |subject: &str, from: &str, rel: &str, text: &str| {
+        git(&root, &["checkout", "-q", "--detach", from]);
+        put(&root, rel, text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", subject]);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let base = commit_first(&root, at, &json(&["a.rs", "b.rs", "c.rs"]));
+    let tip = commit("the tip", &base, at, &json(&["a.rs"]));
+    let main = commit(
+        "main's own",
+        &base,
+        at,
+        &json(&["a.rs", "b.rs", "seams.rs", "c.rs"]),
+    );
+    assert!(onto_main(&root, &tip));
+    let parents = git(&root, &["rev-list", "--parents", "-n1", "HEAD"]);
+    assert_eq!(parents.split_once(' ').unwrap().1, format!("{tip} {main}"));
+    let merged = std::fs::read_to_string(root.join(at)).unwrap();
+    assert_eq!(merged, json(&["a.rs", "seams.rs"]));
+    // code both sides changed differently: no rule settles it
+    let tip = commit("the tip's code", &base, "code.rs", "two\n");
+    commit("main's code", &base, "code.rs", "three\n");
+    assert!(!onto_main(&root, &tip));
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), tip);
+    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+}
+
+// The first commit of `root`, holding `rel` as `text`.
+fn commit_first(root: &Path, rel: &str, text: &str) -> String {
+    put(root, rel, text);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the base"]);
+    git(root, &["rev-parse", "HEAD"])
+}
+
 mod ejection;
 
 // 464 T88: a prefix's gate the tree's lock refused while a live gate held it is waited out and run again in the same tree.

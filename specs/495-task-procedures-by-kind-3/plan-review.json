@@ -116,6 +116,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T29": {
+   "section_sha256": "ee4da9c7525d7b6a38cd8e6e1c207e0d0686f02cf15105081f4540857ba04632",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:495-task-procedures-by-kind-3#T29@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T29's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -226,6 +239,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T29 (one reason said once in an ident's untested list, and that list merged without a repair)": {
+   "sha256": "112813a7bf9a81cbaf43f0b43854e91255ddd64394307c6f8436e1325f7656a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "25752723e1bb088f50d11a72c68b727324039c9595c30eb394eef09d91004c25",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -778,6 +803,173 @@
      "class": "within",
      "why": "The task asks for the shared build, not a measured figure, and the plan does not overstate the saving."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T29 (one reason said once in an ident's untested list, and that list merged without a repair)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T29-cover",
+     "summary": "An entry names a test, a file or a directory and covers every test under it, later files included",
+     "class": "within",
+     "why": "Part (1) of the task line, which FR-003 makes the measure here (request.md does not speak of ident lists)."
+    },
+    {
+     "id": "T29-fold-shape",
+     "summary": "The fold goes to a file or its tests/ directory, never above a tests/; a directory only where no test cites a rule; a lone entry is never widened",
+     "class": "within",
+     "why": "Part (2) asks for a fold by command; the line speaks of a file or directory that cites no rule of the ident, and these limits keep to that."
+    },
+    {
+     "id": "T29-fold-mixed-file",
+     "summary": "A file holding a test that cites a rule is folded too, so a later uncited test in it passes under the file's reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from the line's 'whole file cites no rule', and loosens the check, but the literal reading defeats the line's purpose, measured: 75 entries to 69 on the line's own case. Part (1) itself has a file entry cover every test under it, and directories stay strict."
+    },
+    {
+     "id": "T29-merge-set",
+     "summary": "The list merges by whole entry as a set, an added entry the other side's wider one covers for the same why left out; the rest of the file merges as text; refs.json is written again",
+     "class": "within",
+     "why": "Part (3) as asked; it covers that list and the refs file, not the file's other keys."
+    },
+    {
+     "id": "T29-entry-both-changed",
+     "summary": "An entry both sides changed differently stops and files the repair",
+     "class": "within",
+     "why": "Part (3) is of sides that add or remove whole entries; one entry reworded two ways is neither, and picking a reason is a choice of content."
+    },
+    {
+     "id": "T29-list-taken-out-whole",
+     "summary": "A list one side took out whole while the other added to it stops and files the repair",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Taking out the list is removing every whole entry, and the other side adds one: literally part (3)'s case, which needs no repair agent. The plan's own rule already answers it (removed entries go, the added one stays), so there is no choice to make, and 'as before' keeps the stop the task is to end. The fold makes lists short, so removing the last entry becomes likelier. Merge it by the set rule, a missing list read as empty, with a test."
+    },
+    {
+     "id": "T29-onto-main-text",
+     "summary": "The lane's onto_main keeps git's text merge",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "On the plan's stated order the conflict cannot reach it: the taking of main into staging settles it by the new rule and no batch forms until develop holds that. Ruled on that premise (468 T136), not checked in the repository."
+    },
+    {
+     "id": "T29-sync-with-main-text",
+     "summary": "scripts/sync-with-main.sh's pulls in the coordinator's tree keep git's text merge",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The same order is stated to settle the conflict before the pull, so no stop of the line's kind is left there. Ruled on that premise, not checked in the repository."
+    },
+    {
+     "id": "T29-order-exits",
+     "summary": "After T24, before trial 7, one landing; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The line's own order."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T29 (one reason said once in an ident's untested list, and that list merged without a repair)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T29-entry-covers-place",
+     "summary": "An untested_by_design entry names a test, a file or a directory and covers every test under it; a later test file there asks no entry",
+     "class": "within",
+     "why": "Part (1) of the task line, as written."
+    },
+    {
+     "id": "T29-fold-command",
+     "summary": "make process-untested-fold folds two or more entries of one why to their file or tests/ directory, run over the 18 standing lists",
+     "class": "within",
+     "why": "Part (2) of the task line: the standing lists folded by a command and not by hand."
+    },
+    {
+     "id": "T29-fold-bounds",
+     "summary": "A lone entry is never widened, and no fold names a directory above a tests/ or a directory holding a test that cites a rule",
+     "class": "within",
+     "why": "The line asks that a repeated reason be said once; a lone entry repeats nothing, and part (1) says an entry MAY name a directory."
+    },
+    {
+     "id": "T29-fold-mixed-file",
+     "summary": "A file holding a test that cites a rule is folded too, so a later uncited test in it passes under the file's reason",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. The line's own words imply it: an entry names a file and covers every test under it, with no second entry asked. The strict reading left 69 of 75 entries in the line's own case, so it would defeat the line's purpose. The cost is stated."
+    },
+    {
+     "id": "T29-merge-by-entry",
+     "summary": "The carry's rules merge a conflicted untested list by whole entry as a set, at a carry, a hand-in and the taking of main; the rest of the file merges as text; refs.json is written again",
+     "class": "within",
+     "why": "Part (3) of the task line, for that list and the refs file; the line asks nothing of the file's other keys."
+    },
+    {
+     "id": "T29-list-taken-out-whole",
+     "summary": "A list one side took out whole is read as every entry removed, and an entry the other side added stays",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE: the case now merges by the rule with no repair, tested both ways round."
+    },
+    {
+     "id": "T29-both-reworded",
+     "summary": "An entry both sides reworded differently stops and files the repair",
+     "class": "within",
+     "why": "Part (3) covers sides that add or remove whole entries. Two different rewordings of one entry are neither, and no rule can choose between two reasons."
+    },
+    {
+     "id": "T29-onto-main-text",
+     "summary": "The lane's onto_main keeps git's text merge for a main the lane or the correctness tier pushed",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "For those mains staging has already taken main by the new rule and the lane forms no batch until develop holds it, so the conflict is settled before onto_main meets it and no repair arises. As round 1 ruled."
+    },
+    {
+     "id": "T29-onto-main-other-route",
+     "summary": "A main pushed by another route, met by onto_main before the tier's next step, still files its repair",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "New text: round 1 ruled on a block saying the taking of main always settles the conflict first, and this sentence says it does not. Part (3) says the merge of two sides that each add or remove whole entries needs no repair agent, with no exception by route, and the block's own goal says the same. The outcome left is the one the task is filed to end: main not merging onto develop until a repair agent mends that list. The block gives no ground but 'as before': not that the rule cannot apply there, nor that the line implies the exception, nor that applying it would defeat the purpose. 'Found and left? none' also contradicts it. Cleared by that path merging such a list with no repair, or by a stated ground of one of those three kinds."
+    },
+    {
+     "id": "T29-sync-with-main-text",
+     "summary": "scripts/sync-with-main.sh's pulls in the coordinator's tree keep git's text merge",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (3) is for merges that need a repair agent and hold trees. As the block states, this tree takes develop alone, and a stop there files no repair and holds no tree."
+    },
+    {
+     "id": "T29-approach-checklist",
+     "summary": "Checklist part A: order after T24 and before trial 7, one landing, the exits, and done measured by the fold's counts and the replay of the real commits",
+     "class": "within",
+     "why": "Restates the task line's order and test; it narrows nothing beyond the decisions ruled above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T29 (one reason said once in an ident's untested list, and that list merged without a repair)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:495-task-procedures-by-kind-3#T29@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T29's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T29"
    ]
   }
  ]

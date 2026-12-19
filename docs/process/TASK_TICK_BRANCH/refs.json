@@ -116,6 +116,7 @@
   ],
   "named_by": [
     ".scratch/491-t03-bc1.log",
+    ".scratch/495-t29-report.md",
     "Makefile",
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -131,6 +132,7 @@
     "docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/guide/08-ticks-rows.md",
+    "rust/gate/crates/land/guide/10-carry-rows.md",
     "rust/gate/crates/land/src/land.rs",
     "rust/gate/crates/land/src/land/carry/union.rs",
     "rust/gate/crates/land/src/land/cheap.rs",
@@ -144,6 +146,7 @@
     "rust/gate/crates/land/src/land/hand_in/own_tick.rs",
     "rust/gate/crates/land/src/land/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land/src/land/hand_in/section_built.rs",
+    "rust/gate/crates/land/src/land/take_main/tests/untested.rs",
     "rust/gate/crates/land/src/land/tests.rs",
     "rust/gate/crates/land/src/land/tests/mixed.rs",
     "rust/gate/crates/land/src/land/tests/snapshot_box.rs",
@@ -254,7 +257,8 @@
     "specs/494-lane-builder-followups-5/archive/tasks-done/017-T83-T83.md",
     "specs/494-lane-builder-followups-5/plan-review.json",
     "specs/495-task-procedures-by-kind-3/arbiter.jsonl",
-    "specs/495-task-procedures-by-kind-3/tasks.md",
+    "specs/495-task-procedures-by-kind-3/archive/plan-done/010-T29-T29.md",
+    "specs/495-task-procedures-by-kind-3/archive/tasks-done/010-T29-T29.md",
     "specs/495-task-procedures-by-kind-3/tasks/01-t01-to-t15.md"
   ],
   "names": [
@@ -356,15 +360,11 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/land/src/land/cheap/tests"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/land/src/land/cheap/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/land/src/land/cheap/tests/hand_in.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/land/src/land/cheap/tests/push_parity.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

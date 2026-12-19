@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use super::super::unfinished::{git, git_dir, lines};
-use super::{boxes, merged_plan, refs_ident, resolved, spec_file, Form, PAGE, RECORD};
+use super::{boxes, ident_json, merged_plan, refs_ident, resolved, spec_file, Form, PAGE, RECORD};
 
 // The stopped pick's conflicts resolved where each has a rule that resolves it - all of them, or none: each path resolved with its
 // rule's name, or each path with why it stops. `sha` is the commit picked: the side a cleanly merged tasks.md's boxes are restored
@@ -108,11 +108,18 @@ pub(super) fn resolve_parts(
         git(root, &["add", "--", PAGE])?;
         done.push(format!("{PAGE} (regenerated)"));
     }
-    // ...and each ident's refs.json from the tree as the rules above left it (483 T32), its bytes whatever both sides held
-    if !refs.is_empty() {
-        let names: Vec<&str> = refs.iter().map(|(_, name)| *name).collect();
-        l7r_gate_checks::checks::process_idents::regenerate_refs(root, &names)?;
-        for (path, _) in &refs {
+    // ...and each ident's refs.json from the tree as the rules above left it (483 T32), its bytes whatever both sides held; one git
+    // merged with no conflict beside an `ident.json` merged here too, which lists the paths that file names (495 T29)
+    let mut names: Vec<&str> = refs.iter().map(|(_, name)| *name).collect();
+    names.extend(merged.iter().filter_map(|p| ident_json(p)));
+    names.sort_unstable();
+    names.dedup();
+    if !names.is_empty() {
+        let mut written = l7r_gate_checks::checks::process_idents::regenerate_refs(root, &names)?;
+        written.extend(refs.iter().map(|(path, _)| (*path).clone()));
+        written.sort();
+        written.dedup();
+        for path in &written {
             git(root, &["add", "--", path])?;
             done.push(format!("{path} (regenerated)"));
         }

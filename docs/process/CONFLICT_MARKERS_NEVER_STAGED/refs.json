@@ -195,67 +195,11 @@
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
+      "name": "rust/gate/crates/task/src/builder_done/tests"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
       "name": "rust/gate/crates/task/src/builder_done/tests.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/agents.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/at_base.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/branch.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/build_on.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/delta.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/ejected.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/found.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/gone.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/layout.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/marks.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/repair_held.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/repairs.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/subset.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/unread.rs"
-    },
-    {
-      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests/whole.rs"
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",

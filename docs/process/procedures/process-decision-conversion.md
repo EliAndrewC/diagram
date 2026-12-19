@@ -62,6 +62,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
      around each hit and not the whole file, cite the site, add to `why.md` the limit it shows, note it, and only then open the
      next; `make process-refs` after each file.
   3. `make process-history-gaps IDENT=<IDENT>`, which reads the citations step 2 wrote: an entry for each task that changed a rule.
+  4. `make process-untested-fold IDENT=<IDENT>` once `untested_by_design` is written: one entry for a test file or `tests/` directory
+     of one reason (495 T29), never one a test.
   - Pitfall: trial 6's first builder (495 T23) read for 5 minutes, 98 result blocks in batches of up to 30 KB, three source
     files and the 449 plan sections whole, reached 318,876 tokens and lost the one command that would have written the
     directory; a second builder started from its handoff.

@@ -2,8 +2,8 @@
 // 2026-12-16 as 485 tasks.md T131 records it: the process-format bundle's tests section was 62% of a bundle, 107 KB of 173 KB
 // for GUARD_MESSAGE_TERSE, for this one judged rule): each test of the code citing a new-layout ident names a rule of its card,
 // as `<IDENT>.<rule>` - a Rust `#[test]` in its doc comment or a body comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its
-// section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>" or "<file>::<test>",
-// "why": ...}`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
+// section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
+// "why": ...}`, covering every test under it: `untested.rs`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
 //
 // THE BASELINE (`docs/settings/tested-behaviors-baseline.jsonl`): a row `{"ident", "file", "unstated": <n>}` for each file of
 // tests standing unstated when the rule was made checked, or when its reading first reached them (490 T98); it only shrinks - a file past its row is refused, and a row above what
@@ -29,7 +29,7 @@ mod suite;
 // The baseline of the tests standing unstated when the rule was made checked (485 T131).
 pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
 // The ident.json key listing tests untested by design.
-const DESIGN: &str = "untested_by_design";
+pub(super) const DESIGN: &str = "untested_by_design";
 
 // One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read
 // from - a Rust test's doc and body comments, a suite case's section heading and that section's comments.
@@ -118,6 +118,13 @@ fn baseline(root: &Path, ident: &str) -> BTreeMap<String, u64> {
         .collect()
 }
 
+// Whether the test `t` names a rule of the ident `name`, whose card names `card`.
+pub(super) fn stated(name: &str, card: &[(String, usize)], t: &Listed) -> bool {
+    super::rules::in_line(name, &t.text)
+        .iter()
+        .any(|r| card.iter().any(|(c, _)| *r == format!("{name}.{c}")))
+}
+
 // `tested_behaviors_stated` of the new-layout ident `name`, cited by the files `code`, its `ident.json` `v`.
 pub(super) fn check(
     root: &Path,
@@ -127,10 +134,8 @@ pub(super) fn check(
     problems: &mut Vec<String>,
 ) {
     let mut scratch = Vec::new();
-    let rules: Vec<String> = super::rules::card(root, name, &mut scratch)
-        .into_iter()
-        .map(|(r, _)| format!("{name}.{r}"))
-        .collect();
+    let card = super::rules::card(root, name, &mut scratch);
+    let rules: Vec<String> = card.iter().map(|(r, _)| format!("{name}.{r}")).collect();
     let tests = listed(root, code);
     // the entries listed untested by design, each with whether it gives a why and whether it names a test found
     let json = format!("{}ident.json", place(name));
@@ -142,7 +147,7 @@ pub(super) fn check(
         .flatten()
     {
         let Some(tests) = entry.get("tests").and_then(Value::as_str) else {
-            problems.push(format!("{json}: an {DESIGN} entry names no tests - write {{\"tests\": \"<file>\" or \"<file>::<test>\", \"why\": \"<why>\"}} {}", rule("tested_behaviors_stated")));
+            problems.push(format!("{json}: an {DESIGN} entry names no tests - write {{\"tests\": \"<file>\", \"<file>::<test>\" or \"<directory>/\", \"why\": \"<why>\"}} {}", rule("tested_behaviors_stated")));
             continue;
         };
         let why = entry
@@ -157,16 +162,12 @@ pub(super) fn check(
     // the unstated tests, by file
     let mut unstated: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for t in &tests {
-        if super::rules::in_line(name, &t.text)
-            .iter()
-            .any(|r| rules.contains(r))
-        {
+        if stated(name, &card, t) {
             continue;
         }
-        let whole = format!("{}::{}", t.file, t.name);
         let mut covered = false;
         for (entry, why, used) in &mut design {
-            if *entry == t.file || *entry == whole {
+            if super::untested::covers(entry, &t.file, &t.name) {
                 *used = true;
                 covered |= *why;
             }

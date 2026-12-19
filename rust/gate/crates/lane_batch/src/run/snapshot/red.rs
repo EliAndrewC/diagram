@@ -409,6 +409,11 @@ pub(in crate::run) fn onto_main(tree: &Path, tip: &str) -> bool {
         return true;
     }
     clean(tree);
+    // a file git cannot merge settled by the rules main is taken into `staging` by, where a batch meets main first (495 T29)
+    if matches!(merge_onto(tree, &main, tip), Ok(Based::Merged { .. })) {
+        return true;
+    }
+    clean(tree);
     false
 }
 

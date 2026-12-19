@@ -130,10 +130,14 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
     enforces a decision does not answer for its self-assessment.
   - The checker refuses either one missing, a `none` with an empty why, an empty list, an entry without its `what`, or a kind
     outside the three. A fourth kind is added when one is needed (FR-019's named exception).
-- `untested_by_design`, optional (485 T131): `[{"tests": "<file>" | "<file>::<test>", "why": "..."}]`, the tests of the code
+- `untested_by_design`, optional (485 T131): `[{"tests": "<file>" | "<file>::<test>" | "<directory>/", "why": "..."}]`, the tests of the code
   citing the ident that name no card rule on purpose. `check process-idents` holds each such test to name a rule as
   `<IDENT>.<rule>` in its comments (`tested_behaviors_stated`), be listed here, or be counted by
   `docs/settings/tested-behaviors-baseline.jsonl`; it refuses an entry with no why or naming no test it finds.
+  An entry covers every test under the file or directory it names. `make process-untested-fold IDENT=<IDENT>` folds two
+  or more entries of one why into one naming their file, where it is the reason of every test there that cites no rule, or their
+  `tests/` directory, where no test cites one (495 T29). Where two branches
+  both changed the list, the carry and the taking of main merge it by whole entry and write `refs.json` again.
 - `retired`, once the ident is retired: `{date, replaced_by, why}`. `replaced_by` names the new ident, which must have a directory,
   or is `null` where the decision was dropped with no successor. A retired ident's triggers are no longer read.
 

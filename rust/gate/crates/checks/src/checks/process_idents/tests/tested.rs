@@ -354,3 +354,37 @@ fn the_tests_are_found_from_each_citing_file() {
         "{got:#?}"
     );
 }
+
+// 495 T29 (1): an entry naming a directory covers every test under it, at any depth, a file added there later asking no second
+// entry; one beside the directory, whose name opens with the directory's, is not under it.
+#[test]
+fn an_entry_naming_a_directory_covers_every_test_under_it_and_none_beside_it() {
+    let root = repo("pf-tested-directory");
+    tested_ident(&root, "");
+    let at = "rust/gate/crates/y/src/q/tests";
+    for rel in ["one.rs", "deep/two.rs"] {
+        put(&root, &format!("{at}/{rel}"), "#[test]\nfn a_case() {}\n");
+    }
+    for entry in [format!("{at}/"), at.to_owned()] {
+        json_with(
+            &root,
+            "untested_by_design",
+            &format!(r#"[{{"tests": "{entry}", "why": "the module's plumbing"}}]"#),
+        );
+        assert_eq!(tested_problems(&root), Vec::<String>::new(), "{entry}");
+    }
+    put(
+        &root,
+        &format!("{at}/three.rs"),
+        "#[test]\nfn a_later_case() {}\n",
+    );
+    assert_eq!(tested_problems(&root), Vec::<String>::new());
+    put(
+        &root,
+        "rust/gate/crates/y/src/q/tests.rs",
+        "#[test]\nfn beside() {}\n",
+    );
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].contains("q/tests.rs: 1 test"), "{}", got[0]);
+}

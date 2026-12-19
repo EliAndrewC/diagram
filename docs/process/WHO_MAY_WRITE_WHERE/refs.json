@@ -244,71 +244,11 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/gate/crates/task/src/builder_brief/tests"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/alive.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/built.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/departs.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/develop.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/offered.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/owed.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/runner.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/sources.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/traced.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -328,23 +268,11 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/src/guards/coordinator_hooks/tests"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/src/guards/coordinator_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests/archive_merge.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests/doc.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests/plan_dir.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/src/guards/coordinator_hooks/tests/unbriefed.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

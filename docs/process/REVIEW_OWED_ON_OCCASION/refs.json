@@ -272,6 +272,7 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
+    ".scratch/495-t29-report.md",
     "Makefile",
     "docs/guidance/maps/buildings/part-2.md",
     "docs/guidance/maps/buildings/part-9.md",
@@ -318,8 +319,10 @@
     "specs/485-task-procedures-by-kind/archive/tasks-done/116-T103-T175.md",
     "specs/490-task-procedures-by-kind-2/tasks/01-t01-to-t15.md",
     "specs/495-task-procedures-by-kind-3/archive/plan-done/001-T16-T28.md",
+    "specs/495-task-procedures-by-kind-3/archive/plan-done/010-T29-T29.md",
     "specs/495-task-procedures-by-kind-3/archive/tasks-done/001-T11-T28.md",
     "specs/495-task-procedures-by-kind-3/archive/tasks-done/002-T25-T25.md",
+    "specs/495-task-procedures-by-kind-3/archive/tasks-done/010-T29-T29.md",
     "specs/495-task-procedures-by-kind-3/queue.txt",
     "specs/495-task-procedures-by-kind-3/tasks.md",
     "specs/496-retire-spec-kit/inventory/a-verify-and-workflow/development-workflow.md",
@@ -446,35 +449,11 @@
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "rust/gate/crates/arbiter/src/arbiter/tests"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/home.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/landing.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/plan_accept.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/reowed.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/reviewer.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/unowed.rs"
-    },
-    {
-      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
-      "name": "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",

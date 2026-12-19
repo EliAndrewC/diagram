@@ -134,3 +134,58 @@ fn main_merged_back_with_a_copy_of_a_change_built_on_since_files_no_repair() {
         assert!(w.ticked_at(&tip, "T01"), "{branch}:\n{}", w.tasks_at(&tip));
     }
 }
+
+// CASE 4c (495 T29): an ident's `untested_by_design` list changed on both sides, the lane-610 shape of 2026-12-19: a fix-up landed on
+// main with one entry for a new test file while `staging` took its neighbors out. The tier's next step takes main in, the entry kept
+// and the neighbors gone, and files no repair.
+#[test]
+fn main_merged_back_over_an_ident_s_untested_list_both_sides_changed_files_no_repair() {
+    let w = World::new("flow-merge-back-untested");
+    let lane = w.lane();
+    let at = "docs/process/FLOW_RULE";
+    let json = |files: &[&str]| {
+        let list: Vec<String> = files
+            .iter()
+            .map(|f| format!("    {{\"tests\": \"{f}\", \"why\": \"plumbing\"}}"))
+            .collect();
+        format!(
+            "{{\n  \"untested_by_design\": [\n{}\n  ]\n}}\n",
+            list.join(",\n")
+        )
+    };
+    let put = |files: &[&str], msg: &str| {
+        std::fs::create_dir_all(lane.join(at)).unwrap();
+        for (file, text) in [("CLAUDE.md", "the summary\n"), ("why.md", "Why.\n")] {
+            std::fs::write(lane.join(at).join(file), text).unwrap();
+        }
+        std::fs::write(lane.join(at).join("ident.json"), json(files)).unwrap();
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", msg]);
+    };
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    put(&["a.rs", "b.rs", "c.rs"], "900 T02: an ident");
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    assert!(w.promote());
+    git(&lane, &["checkout", "-q", "--detach", DEVELOP]);
+    put(
+        &["a.rs", "b.rs", "seams.rs", "c.rs"],
+        "the fix-up's new test file",
+    );
+    git(&lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+    git(&w.root, &["fetch", "-q", "origin"]);
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    put(&["a.rs"], "900 T02: the neighbors taken out");
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    assert!(w.promote());
+    assert_eq!(
+        l7r_lane::lane_log::write::repairs(&w.common),
+        Vec::<serde_json::Value>::new()
+    );
+    let main = w.tip("origin/main");
+    for branch in [STAGING, DEVELOP] {
+        let tip = w.tip(branch);
+        git(&w.root, &["merge-base", "--is-ancestor", &main, &tip]);
+        let text = git(&w.root, &["show", &format!("{tip}:{at}/ident.json")]);
+        assert_eq!(text, json(&["a.rs", "seams.rs"]).trim_end(), "{branch}");
+    }
+}
