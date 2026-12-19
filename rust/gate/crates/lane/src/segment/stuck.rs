@@ -29,6 +29,7 @@
 // the registry; the tree unnamed since 489 T72, the GM 2026-12-18: "I don't need to see which builder something is running in"), else `r<n> queued` (filed, no builder started). The clash reads `coordinator alerted` and the bisection's
 // end `arbiter asked`, having no repair.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_shared::builder_pool;
@@ -43,6 +44,8 @@ pub(super) struct Repairs<'a> {
     entries: Option<Vec<Value>>,
     pool: Option<Vec<Value>>,
     lane: Option<Vec<Value>>,
+    // The repairs read as running (489 T87): the line's head marks none of their builders.
+    pub(super) running: BTreeSet<String>,
 }
 
 impl<'a> Repairs<'a> {
@@ -52,6 +55,7 @@ impl<'a> Repairs<'a> {
             entries: None,
             pool: None,
             lane: None,
+            running: BTreeSet::new(),
         }
     }
 
@@ -106,12 +110,16 @@ impl<'a> Repairs<'a> {
         match newest {
             Some((_, "done", _)) => format!("{repair} handed in"),
             Some((_, "woke", _)) => format!("{repair} ended, coordinator alerted"),
-            Some((_, _, tree)) if held(common, &tree) => format!("{repair} running"),
+            Some((_, _, tree)) if held(common, &tree) => {
+                self.running.insert(repair.to_owned());
+                format!("{repair} running")
+            }
             _ => format!("{repair} queued"),
         }
     }
 
-    // The cause of owed line `x` with its repair state (the module's doc): none for a line naming nothing this reads.
+    // The cause of owed line `x` with its repair state (the module's doc): none for a line naming nothing this reads. A red filed
+    // twice (468 T141, the line's `duplicate_of`) is its first repair's, the one a builder works (489 T87).
     pub(super) fn cause(&mut self, x: &Value) -> Option<String> {
         if x["why"] == crate::tier::TAKEN {
             return Some("task ID clash: coordinator alerted".to_owned());
@@ -119,7 +127,7 @@ impl<'a> Repairs<'a> {
         if x["stuck"].is_string() || x["sources"].is_array() {
             return Some("can't eject: arbiter asked".to_owned());
         }
-        let repair = x["repair"].as_str()?;
+        let repair = x["duplicate_of"].as_str().or(x["repair"].as_str())?;
         let cause = match self.why(repair)?.as_str() {
             "main" => "main merge red",
             w if w == crate::tier::DEVELOP_RED => "develop red",

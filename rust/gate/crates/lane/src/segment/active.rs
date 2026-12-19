@@ -24,8 +24,10 @@
 // THE LANE'S OWN BUILDERS STAND APART (489 T72; the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is
 // a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started are
 // outside the builder count (468 T219, `repairs::runner_held`), so each active one is counted by its kind ([`mark`]) after the ones
-// the count bounds ([`Active`]). A repair the runner gave back to the session counts as any.
+// the count bounds ([`Active`]). A repair the runner gave back to the session counts as any. One a stage's phrase names as running
+// has no mark (489 T87, `segment.rs`'s EACH THING IS SAID ONCE).
 
+use std::collections::BTreeSet;
 use std::fmt;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -90,8 +92,13 @@ impl fmt::Display for Active {
 }
 
 // The builders' trees held under `logs`' git common directory whose builder is active at `now`, the processes read under `proc`
-// (`/proc`).
-pub(super) fn count(logs: &Reading, proc: &Path, now: SystemTime) -> Active {
+// (`/proc`); a runner's builder of a repair the line's phrases name (`named`) is in neither count.
+pub(super) fn count(
+    logs: &Reading,
+    proc: &Path,
+    now: SystemTime,
+    named: &BTreeSet<String>,
+) -> Active {
     let common = logs.common();
     let mut held: Vec<Tree> = l7r_shared::builder_pool::read(common)
         .into_iter()
@@ -110,7 +117,10 @@ pub(super) fn count(logs: &Reading, proc: &Path, now: SystemTime) -> Active {
     let outside = repairs::runner_held_for(logs, &held);
     out.counted = held.len() - outside.len();
     for (i, m) in MARKS.iter().enumerate() {
-        out.outside[i] = outside.iter().filter(|(_, r)| mark(r) == *m).count();
+        out.outside[i] = outside
+            .iter()
+            .filter(|(_, r)| mark(r) == *m && !named.contains(&r.id))
+            .count();
     }
     out
 }

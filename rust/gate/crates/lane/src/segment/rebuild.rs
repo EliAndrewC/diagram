@@ -9,8 +9,8 @@
 use serde_json::Value;
 
 // The phrase while the stage's runner rebuilds (`check`: the correctness tier's, else the lane runner's), from the lane's log
-// read from its end (`lines`, newest first); none where it does not.
-pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<String> {
+// read from its end (`lines`, newest first), with that runner's pid; none where it does not.
+pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<(String, u64)> {
     // `rebuil` opens both `rebuild` and `rebuilt`
     let marks = [
         "\"event\":\"rebuil",
@@ -21,10 +21,14 @@ pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<String> {
         let Ok(v) = serde_json::from_str::<Value>(l) else {
             continue;
         };
-        if (v["tier"] == crate::tier::TIER) != check || v["pid"].is_null() {
+        let Some(pid) = v["pid"].as_u64() else {
+            continue;
+        };
+        if (v["tier"] == crate::tier::TIER) != check {
             continue;
         }
-        return (v["event"] == "rebuild").then(|| format!("rebuilding tools{}", super::since(&v)));
+        return (v["event"] == "rebuild")
+            .then(|| (format!("rebuilding tools{}", super::since(&v)), pid));
     }
     None
 }

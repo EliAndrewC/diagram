@@ -27,3 +27,8 @@ there is a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 buil
 The count read 26 on the live pool at 13:22 local time, the run list's 36 tasks left less those in a tree and the two a hand-in left
 open to their rests. Reading the hand-ins of the listed features alone took 0.43-0.59 s and miscounted a wait on another feature's task. It can stand above what `make builder-next` offers that minute: an overlap with a held tree ends by itself and is not
 read as a hold. Weighed and not built: asking the whole ranking (`policy::ranked`), which also passes over work for such overlaps.
+
+489 T87 (the GM 2026-12-18, `specs/489-lane-builder-followups-2/request.md`, "the status line says each thing once": "I don't want to see
+the same information represented in two places"): a builder a stage's phrase names as running - a repair read `r624 running`, the
+open batch's `fix-up` - has no mark after Y; the mark stands for one no phrase names (a repair the phrase reads queued, a parked
+batch's fix-up).

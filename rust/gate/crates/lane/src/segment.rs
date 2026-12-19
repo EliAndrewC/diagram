@@ -40,6 +40,13 @@
 //   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
 //   its restart on a new build among them), since the hold's start - `validation: 5 queued (rebuilding tools since 8:22)`.
 //
+// EACH THING IS SAID ONCE (489 T87; the GM 2026-12-18: "I don't want to see the same information represented in two places"): what
+// a stage's phrase says is left out of the rest of the line ([`Said`]) - the mark of a repair the stuck phrase reads `r<n> running`
+// and of the fix-up the open batch's state names, the mark standing for a builder no phrase names; and the correctness tier's
+// runner's rebuild under the lane's tree's lock, which both stages read, said by promotion's phrase alone. NOT THE SAME THING: the
+// two stages' queued counts, a hand-in on `staging` in both - one the changes waiting for `develop`, the other those waiting for
+// `main`, as `make lane` counts them (470 T162).
+//
 // EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
 // `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
 // fix-up check's end from its reply's line in the tier review's own log (`l7r-lane/findings.jsonl`, 470 T131: lane-214 read
@@ -69,6 +76,7 @@
 // is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner). THE STATUS LINE NEVER WAITS FOR IT (470 T162,
 // [`kept`]): its redraw shows the line a refresh beside it made last.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
 
@@ -97,6 +105,15 @@ pub fn cli(cwd: &Path) -> Reply {
     }
 }
 
+// What the stages' phrases say, which no other part of the line says again (489 T87).
+#[derive(Default)]
+struct Said {
+    // The repairs whose builders a phrase names as running, a batch's fix-up among them.
+    running: BTreeSet<String>,
+    // The runner, by its pid, whose rebuild promotion's phrase says.
+    rebuilding: Option<u64>,
+}
+
 // The line under `common`, its refs read from `cwd`.
 #[must_use]
 pub fn line(common: &Path, cwd: &Path) -> String {
@@ -104,24 +121,25 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
     let queued = crate::lane::waiting_now(cwd, common);
+    let mut said = Said::default();
+    let promotion = promotion(&lines, common, cwd, &mut said);
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
     let validation = if l7r_shared::validation::off(common) {
         switched_off(queued)
     } else {
+        let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
+            .filter(|_| said.rebuilding.is_none() || said.rebuilding != tree_hold::pid(common));
         validation(
             &lines,
             &replies,
             queued,
             hold::standing(common).is_some(),
-            tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now()).as_deref(),
+            tree.as_deref(),
+            &mut said,
         )
     };
-    [
-        head(common, cwd),
-        promotion(&lines, common, cwd),
-        validation,
-    ]
-    .join(SEP)
+    // the head last: its marks leave out the builders the phrases name
+    [head(common, cwd, &said), promotion, validation].join(SEP)
 }
 
 // VALIDATION SWITCHED OFF (489 T08, `l7r_shared::validation`): `validation off`, with `, <j> queued` where hand-ins wait.
@@ -176,10 +194,16 @@ fn slots(active: &active::Active, n: usize, queued: usize) -> String {
 }
 
 // The head of the line under `common`, the slots read from `cwd`: the builders working now (477 T417, [`active::count`]) and the run
-// list's tasks queued for one (489 T72, `builder_queue::policy::queued`), that read in the coordinator's tree, as the handout is.
-fn head(common: &Path, cwd: &Path) -> String {
+// list's tasks queued for one (489 T72, `builder_queue::policy::queued`), that read in the coordinator's tree, as the handout is;
+// no mark for a builder the phrases `said` name (489 T87).
+fn head(common: &Path, cwd: &Path, said: &Said) -> String {
     let logs = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
-    let active = active::count(&logs, Path::new("/proc"), std::time::SystemTime::now());
+    let active = active::count(
+        &logs,
+        Path::new("/proc"),
+        std::time::SystemTime::now(),
+        &said.running,
+    );
     let queued = builder_queue::policy::queued::queued(&crate::git::pool_tree(common), &logs);
     slots(&active, builder_queue::builders(Some(cwd)), queued.len())
 }
@@ -240,11 +264,28 @@ fn tier_eject(v: &Value) -> bool {
 // PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
 // taking of main in conflict ([`stuck`]) is said in the parentheses whatever the state: among a stuck snapshot's causes, else in
 // place of its state and of a rebuild (489 T72; the GM 2026-12-18: "I do not need to see that something is both checking and stuck,
-// because it is known that it is not moving forward if it is stuck"), else after the queue's words.
-fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
+// because it is known that it is not moving forward if it is stuck"), else after the queue's words. The repairs it reads as
+// running and the rebuild it says are put in `told` (489 T87).
+fn promotion(lines: &[&str], common: &Path, cwd: &Path, told: &mut Said) -> String {
     let mut repairs = stuck::Repairs::new(common);
+    let phrase = promotion_phrase(lines, cwd, &mut repairs, &mut told.rebuilding);
+    told.running.append(&mut repairs.running);
+    phrase
+}
+
+// [`promotion`]'s phrase over `repairs`, `rebuild` set to the runner whose rebuild it says.
+fn promotion_phrase(
+    lines: &[&str],
+    cwd: &Path,
+    repairs: &mut stuck::Repairs<'_>,
+    rebuild: &mut Option<u64>,
+) -> String {
     let conflict = repairs.conflict(lines, cwd);
-    let rebuilding = rebuild::rebuilding(lines, true);
+    let mut rebuilding = || {
+        let (words, pid) = rebuild::rebuilding(lines, true)?;
+        *rebuild = Some(pid);
+        Some(words)
+    };
     let ours: Vec<Value> = lines
         .iter()
         .filter(|l| promotion_line(l))
@@ -282,7 +323,7 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
                 }
                 (Promoting::Is(_), Some(c)) => format!("stuck - {c}"),
                 (Promoting::Is(s), None) => {
-                    let rebuild = rebuilding.map(|r| format!("; {r}")).unwrap_or_default();
+                    let rebuild = rebuilding().map(|r| format!("; {r}")).unwrap_or_default();
                     format!("{s}{}{rebuild}", run_no(runs))
                 }
             };
@@ -295,7 +336,7 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} queued"),
     };
-    let said = conflict.map(|c| format!("stuck - {c}")).or(rebuilding);
+    let said = conflict.map(|c| format!("stuck - {c}")).or_else(rebuilding);
     parenthesized(queue, said)
 }
 
@@ -361,15 +402,17 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 
 // VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
 // review's log (`replies`, its text) and `queued`, `make lane`'s `<m> waiting` (470 T162); `tree` the lane's tree's hold's start
-// where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it.
+// where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it. The fix-up its state names is
+// put in `told` (489 T87).
 fn validation(
     lines: &[&str],
     replies: &str,
     queued: usize,
     held: bool,
     tree: Option<&str>,
+    told: &mut Said,
 ) -> String {
-    let rebuilding = rebuild::rebuilding(lines, false);
+    let rebuilding = rebuild::rebuilding(lines, false).map(|(words, _)| words);
     let mut seen: Vec<Value> = Vec::new();
     for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
         let Ok(v) = serde_json::from_str::<Value>(l) else {
@@ -388,9 +431,10 @@ fn validation(
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
             .filter(|x| x["batch"] == id)
             .collect();
-        let Some(state) = validating(id, &own, &answers, lines) else {
+        let Some((state, fixup)) = validating(id, &own, &answers, lines) else {
             break;
         };
+        told.running.extend(fixup);
         let changes: Vec<&str> = v["changes"]
             .as_array()
             .map(|a| a.iter().filter_map(Value::as_str).collect())
@@ -435,7 +479,7 @@ struct Running {
 }
 
 // An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first) and the whole lane's
-// log `log` (newest first, read for ejections, [`fates`]); none for one
+// log `log` (newest first, read for ejections, [`fates`]), with the repair of the fix-up it names (489 T87); none for one
 // ended (`landed`, `stop`; a `stop` marked open no end, 477 T248). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
 // `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
 // - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
@@ -456,7 +500,14 @@ struct Running {
 // <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
 // `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
 // stage in it (`review + fix-up`) says no run.
-fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Option<String> {
+fn validating(
+    id: &str,
+    own: &[Value],
+    replies: &[Value],
+    log: &[&str],
+) -> Option<(String, Option<String>)> {
+    // the repair of the batch's newest `fixup` line
+    let mut fixer: Option<String> = None;
     let mut r = Running {
         gate: true,
         ..Running::default()
@@ -482,7 +533,10 @@ fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Optio
                 r.end = None;
             }
             "beside" => (r.gate, r.recheck) = (false, false),
-            "fixup" => (r.fixup, r.end) = (true, None),
+            "fixup" => {
+                (r.fixup, r.end) = (true, None);
+                fixer = x["repair"].as_str().map(str::to_owned);
+            }
             "fixed" => (r.fixup, r.recheck, r.gate) = (false, true, false),
             "run" if x["prefix"].is_string() => r.end = Some("splitting"),
             "run" => {
@@ -539,8 +593,8 @@ fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Optio
         }
     }
     Some(match r.end {
-        Some(end) => format!("{end}{}", run_no(k)),
-        None => parts.join(" + "),
+        Some(end) => (format!("{end}{}", run_no(k)), None),
+        None => (parts.join(" + "), fixer.filter(|_| r.fixup)),
     })
 }
 

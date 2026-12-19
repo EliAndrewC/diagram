@@ -211,3 +211,45 @@ fn a_hold_stands_from_a_whole_poll_after_its_time() {
     assert_eq!(tree_hold::since(&common, &proc, at - secs(60)), None);
     assert!(tree_hold::since(&common, &proc, at + secs(5)).is_some_and(|t| t.starts_with('@')));
 }
+
+// 489 T87 (the GM 2026-12-18: "I don't want to see the same information represented in two places"): the correctness tier's runner
+// builds the lane's tree's tool under the tree's lock, so its one rebuild read in both stages; promotion's phrase says it, and
+// validation's only where promotion's does not.
+#[test]
+fn the_tier_s_runner_s_rebuild_under_the_tree_s_lock_is_said_by_promotion_alone() {
+    let dir = repo("lane-segment-tree-hold-once");
+    let root = dir.path();
+    five_waiting(root);
+    let pid = std::process::id();
+    let log = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
+    let since = local(AT);
+    let reads = |by: u32, more: &str| {
+        let rebuild = json!({"utc": AT, "event": "rebuild", "tier": "check", "pid": by});
+        l7r_gate_core::ci::fixtures::put(
+            root,
+            ".git/l7r-lane/lane.jsonl",
+            &format!("{log}{rebuild}\n{more}"),
+        );
+        segment(root)
+    };
+    let _held = hold(
+        root,
+        "the correctness tier's runner (pid PID), comparing its build with the lane's tree's tool",
+        AT,
+    );
+    assert_eq!(
+        reads(pid, ""),
+        format!("promotion queue empty (rebuilding tools since {since}) · validation: 5 queued\n")
+    );
+    // another process's hold is another rebuild
+    assert_eq!(
+        reads(pid + 1, ""),
+        format!("promotion queue empty (rebuilding tools since {since}) · validation: 5 queued (rebuilding tools since {since})\n")
+    );
+    // a stuck promotion leaves the rebuild out (489 T72): validation's phrase is the one place it is said
+    let conflict = json!({"event": "take-main", "main": "abc", "conflict": ["a.rs"]});
+    assert_eq!(
+        reads(pid, &format!("{conflict}\n")),
+        format!("promotion queue empty (stuck - main conflict) · validation: 5 queued (rebuilding tools since {since})\n")
+    );
+}

@@ -642,6 +642,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T87 (the status line said a running repair, a running fix-up and one rebuild in two places)": {
+   "sha256": "e84fbadeb4619b975493b3cf01d92eebb8de0019742c2884b0a3228c6f0d3cd6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "d1918eb1491688f5926236d5abb89254d7bf83ebae4b48ad852e50404eeae848",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4809,6 +4821,64 @@
      "summary": "The agent runs on Opus at high, a labeled GUESS; the process decision's why, card and history are updated.",
      "class": "within",
      "why": "The GM named no tier; documenting the procedure change follows his words of 2026-12-16 that a procedure change updates its process decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T87 (the status line said a running repair, a running fix-up and one rebuild in two places)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-a",
+     "summary": "What a stage's phrase says is left out of the rest of the line; phrases are made first, the head last from one record of what was said",
+     "class": "within",
+     "why": "The GM 2026-12-18: 'I don't want to see the same information represented in two places.'"
+    },
+    {
+     "id": "T87-b",
+     "summary": "The LR mark is left out, by repair id, where the stuck phrase reads that repair running; it stands for a repair the phrase reads queued and for any other repair",
+     "class": "within",
+     "why": "The later guideline applied to his own two forms. He dictated the phrase '(stuck - main conflict: r624 running)', so the mark is the copy to drop, and '6 + 1LR / 6 builders active' still shows wherever the phrase does not say that repair is running."
+    },
+    {
+     "id": "T87-c",
+     "summary": "The FU mark is left out where the open batch's phrase names the fix-up, and stands where no phrase does (validation off, batch parked)",
+     "class": "within",
+     "why": "His own example: 'if we say that there's a fix-up running, then we shouldn't also say that there's a fix-up running elsewhere in the same status line'. The fix-up is still said once in every state."
+    },
+    {
+     "id": "T87-d",
+     "summary": "The correctness tier's one rebuild is said by promotion's phrase and left out of validation's where the lock's pid is that runner; another process's hold stands, and so does this one where a stuck promotion leaves its own out",
+     "class": "within",
+     "why": "One rebuild said once; a different rebuild is different information, and the fact is never lost from the line."
+    },
+    {
+     "id": "T87-e",
+     "summary": "The stuck phrase follows the line's duplicate_of, so one red filed twice reads r4 running, not r5 queued, and the mark goes by the first rule",
+     "class": "within",
+     "why": "The two entries are one red with one repair; the line said it twice and in disagreement."
+    },
+    {
+     "id": "T87-f",
+     "summary": "Kept: both stages' queued counts, though a hand-in on staging is in both",
+     "class": "within",
+     "why": "Two different quantities, the changes waiting for develop and those waiting for main; neither number can be read from the other, so it is not the same information in two places."
+    },
+    {
+     "id": "T87-g",
+     "summary": "Kept: a repair the session briefed stays counted in the active-builders number while a phrase may name it",
+     "class": "within",
+     "why": "The number says how many builder places are taken and names no repair; leaving it out would make the count he asked for wrong."
+    },
+    {
+     "id": "T87-h",
+     "summary": "The T72 test of each kind's mark now reads the marks with validation off",
+     "class": "within",
+     "why": "Its old fixture had a phrase naming the fix-up, where the mark is now rightly absent; the test still pins every mark."
     }
    ]
   }

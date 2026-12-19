@@ -247,9 +247,9 @@
     "specs/485-task-procedures-by-kind/queue.txt",
     "specs/489-lane-builder-followups-2/archive/plan-done/023-T60-T60.md",
     "specs/489-lane-builder-followups-2/archive/plan-done/040-T72-T72.md",
+    "specs/489-lane-builder-followups-2/archive/plan-done/047-T98-T98.md",
     "specs/489-lane-builder-followups-2/archive/tasks-done/036-T85-T85.md",
     "specs/489-lane-builder-followups-2/plan-review.json",
-    "specs/489-lane-builder-followups-2/plan.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/002-T57-T57.md",
     "specs/490-task-procedures-by-kind-2/archive/plan-done/005-T62-T62.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/007-T59-T59.md",
@@ -1692,7 +1692,7 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
-      "file": "specs/489-lane-builder-followups-2/plan.md",
+      "file": "specs/489-lane-builder-followups-2/archive/plan-done/047-T98-T98.md",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

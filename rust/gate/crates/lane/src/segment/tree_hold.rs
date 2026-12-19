@@ -39,15 +39,19 @@ pub(super) fn since(common: &Path, proc: &Path, now: SystemTime) -> Option<Strin
     if age.is_none_or(|age| age < ORDINARY_HOLD) {
         return None;
     }
-    let who = tree_lock::holder(common);
-    let pid = pid_of(&who)?;
+    let pid = pid(common)?;
     proc.join(pid.to_string())
         .is_dir()
         .then(|| format!("@{}", meta.mtime()))
 }
 
+// The pid the lock file names as the tree's holder; none where it names none.
+pub(super) fn pid(common: &Path) -> Option<u64> {
+    pid_of(&tree_lock::holder(common))
+}
+
 // The `pid <n>` a holder's name carries, as every holder of the lane's tree writes it (`the lane's runner (pid 10431), ...`).
-fn pid_of(who: &str) -> Option<u32> {
+fn pid_of(who: &str) -> Option<u64> {
     let (_, rest) = who.split_once("pid ")?;
     let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
     digits.parse().ok()

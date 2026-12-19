@@ -81,6 +81,15 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
     );
 }
 
+// The switches [`owed`] writes, with validation off.
+fn validation_off(root: &Path) {
+    put(
+        root,
+        "docs/settings/switches.json",
+        &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}, "validation": {"state": "off"}}).to_string(),
+    );
+}
+
 // The line's head, before the count of the system's builders.
 fn head(root: &Path) -> String {
     let line = whole(root);
@@ -135,6 +144,8 @@ fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
         ("r10", "", "integrate", "main", "main-abc"),
     ];
     owed(root, &rows, &["r7", "r8", "r9", "r10"]);
+    // validation off, its batch parked: no phrase names the fix-up, so its mark stands (489 T87)
+    validation_off(root);
     assert_eq!(head(root), "1 + 1LR + 1FU + 2CR");
 }
 
@@ -170,3 +181,5 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
         first()
     );
 }
+
+mod once;
