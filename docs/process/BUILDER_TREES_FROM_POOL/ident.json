@@ -288,6 +288,10 @@
     {
       "tests": "rust/guard/shared/base/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_cap_is_the_variable_s_else_the_recorded_count_else_the_default",
+      "why": "how many trees the pool may hold, which is MEASURED_MAX_BUILDERS's; no rule of this card"
     }
   ]
 }

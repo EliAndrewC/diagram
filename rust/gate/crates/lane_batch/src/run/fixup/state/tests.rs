@@ -1,5 +1,7 @@
 // The fix-up as its batch's lines and its ref's reading have it (491 T06, plan D1, D4): no git, no `make`.
 
+use std::cell::Cell;
+
 use serde_json::json;
 
 use super::*;
@@ -21,9 +23,12 @@ fn at(tip: &str, parent: &str) -> At {
     }
 }
 
-// The ref, read nowhere: a commit a `fixed` line records is never asked of it.
-fn unread(_: &Value) -> Option<At> {
-    panic!("the ref is read")
+// A ref holding the arrived commit `f1`, each reading of it counted in `asked`.
+fn counted(asked: &Cell<usize>) -> impl Fn(&Value) -> Option<At> + '_ {
+    |_| {
+        asked.set(asked.get() + 1);
+        Some(at("f1", "b0"))
+    }
 }
 
 #[test]
@@ -38,30 +43,36 @@ fn a_commit_arrived_only_where_its_parent_is_the_batch_as_carried() {
 
 #[test]
 fn the_fix_up_s_commit_is_the_last_fixed_line_s_before_the_ref_s() {
-    let held = |_: &Value| Some(at("f1", "b0"));
-    assert_eq!(commit(&[], ID, &line(), held), Some("f1".to_owned()));
-    assert_eq!(commit(&[], ID, &line(), |_| None), None);
+    let asked = Cell::new(0);
+    let held = counted(&asked);
+    assert_eq!(commit(&[], ID, &line(), &held), Some("f1".to_owned()));
+    assert_eq!(commit(&[], ID, &line(), &|_| None), None);
     let lines = [
         fixed("f2", 0),
         json!({"event": "fixed", "batch": "lane-2", "commit": "f9"}),
     ];
-    assert_eq!(commit(&lines, ID, &line(), unread), Some("f2".to_owned()));
+    assert_eq!(commit(&lines, ID, &line(), &held), Some("f2".to_owned()));
+    // a commit a `fixed` line records is never asked of the ref
+    assert_eq!(asked.get(), 1);
 }
 
 #[test]
 fn a_batch_s_fix_up_is_spent_once_asked_and_its_commit_gone_once_dropped() {
-    let held = |_: &Value| Some(at("f1", "b0"));
-    let none = fix(&[], ID, held);
+    let reads = Cell::new(0);
+    let held = counted(&reads);
+    let none = fix(&[], ID, &held);
     assert!(!none.spent && !none.waiting && none.commit.is_none());
-    let asked = fix(&[line()], ID, held);
+    let asked = fix(&[line()], ID, &held);
     assert!(asked.spent && !asked.waiting);
     assert_eq!(asked.commit.as_deref(), Some("f1"));
-    let waiting = fix(&[line()], ID, |_| Some(at("b0", "a0")));
+    let waiting = fix(&[line()], ID, &|_| Some(at("b0", "a0")));
     assert!(waiting.spent && waiting.commit.is_none());
     let lines = [line(), fixed("f1", 2)];
     assert!(dropped(&lines, ID) && !dropped(&lines, "lane-2"));
-    let gone = fix(&lines, ID, unread);
+    let gone = fix(&lines, ID, &held);
     assert!(gone.spent && gone.commit.is_none());
+    // nor is the ref asked for a commit a run dropped
+    assert_eq!(reads.get(), 1);
 }
 
 #[test]

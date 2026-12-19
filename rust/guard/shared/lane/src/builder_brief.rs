@@ -438,4 +438,39 @@ mod tests {
             assert_eq!(mechanism(line, &known).as_deref(), what, "{line}");
         }
     }
+
+    // 461 T200: the brief's sizing of its own words, each refusal's reason in one clause.
+    #[test]
+    fn a_brief_is_refused_by_its_jobs_or_a_measurement_by_its_count_of_things() {
+        let said = |kind, jobs, measures| oversize(kind, jobs, measures).map(Oversize::said);
+        let want = |s: &str| Some(s.to_owned());
+        assert_eq!(said("fix", 3, ""), None);
+        assert_eq!(said("measurement", 1, "6"), None);
+        assert_eq!(said("fix", 0, ""), want("JOBS is a count from 1 to 3"));
+        let jobs = "JOBS=4: a brief holds at most 3 jobs";
+        assert_eq!(said("measurement", 4, "1"), want(jobs));
+        let none = "a measurement names MEASURES=<the things measured>";
+        assert_eq!(said("measurement", 1, ""), want(none));
+        let many = "MEASURES=7: a measurement brief measures at most 6 things";
+        assert_eq!(said("measurement", 1, "7"), want(many));
+    }
+
+    // 477 T539: a tick of other tasks by its tag, its opening verb or the words `owed ticks`.
+    #[test]
+    fn a_tick_of_other_tasks_is_read_by_its_tag_its_verb_or_owed_ticks() {
+        for tick in [
+            "- [ ] T13 the owed ticks of hand-ins made before T05",
+            "- [ ] T14 [Tick] close these",
+            "- [ ] T15 [docs] (486) tick T3 and T4",
+        ] {
+            assert!(tick_only(tick), "{tick}");
+        }
+        for none in [
+            "- [ ] T16 `make tick` refuses a stub",
+            "- [ ] T17 [unclosed tick",
+            "- [ ] T18 [docs]",
+        ] {
+            assert!(!tick_only(none), "{none}");
+        }
+    }
 }

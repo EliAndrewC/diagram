@@ -1,4 +1,4 @@
-use super::{lines, CHUNK};
+use super::{lines, said_before, CHUNK};
 
 fn file(tag: &str, body: &[u8]) -> (crate::tempdir::TempDir, std::path::PathBuf) {
     let dir = crate::tempdir::TempDir::new(&format!("backward-{tag}"));
@@ -42,4 +42,25 @@ fn a_visit_that_answers_stops_the_read() {
     let mut stop = |_: &[u8]| true;
     assert_eq!(lines(&path, &mut stop).unwrap(), CHUNK);
     assert!(lines(&path.with_extension("none"), &mut stop).is_err());
+}
+
+// 477 T323: an assistant's record alone stops a backward reader, by its stamp to the second.
+#[test]
+fn an_assistant_s_record_stamped_before_is_said_before_and_no_other_line_is() {
+    let line = |kind: &str, at: &str| format!(r#"{{"type":"{kind}","timestamp":"{at}","x":1}}"#);
+    let since = "2026-12-09T10:00:00Z";
+    assert!(said_before(
+        &line("assistant", "2026-12-09T09:59:59.900Z"),
+        since
+    ));
+    assert!(!said_before(
+        &line("assistant", "2026-12-09T10:00:00.100Z"),
+        since
+    ));
+    assert!(!said_before(
+        &line("user", "2026-12-09T09:00:00.000Z"),
+        since
+    ));
+    assert!(!said_before(r#"{"type":"assistant"}"#, since));
+    assert!(!said_before(&line("assistant", "2026"), "2026-12-09"));
 }

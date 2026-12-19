@@ -209,7 +209,7 @@ fn arrived(common: &Path, line: &Value) -> Option<String> {
 // Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
 pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
     let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
-    line.is_some_and(|x| state::commit(&b.lines, &b.id, x, |x| at(l.common, x)).is_none())
+    line.is_some_and(|x| state::commit(&b.lines, &b.id, x, &|x| at(l.common, x)).is_none())
 }
 
 // An ENDED batch's fix-up (464 T69 (4), `make lane-end`): the commit that arrived, its repair entry, and whether a run of the batch
@@ -224,7 +224,7 @@ pub(crate) struct Ended {
 // Batch `id`'s fix-up among its `lines`, where one was asked and its commit arrived.
 pub(crate) fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
     let line = asked(lines, id)?;
-    let commit = state::commit(lines, id, line, |x| at(common, x))?;
+    let commit = state::commit(lines, id, line, &|x| at(common, x))?;
     Some(Ended {
         commit,
         repair: line["repair"].as_str().unwrap_or("its repair").to_owned(),
@@ -252,7 +252,7 @@ pub(super) fn ended(l: &Lane, id: &str) {
 impl Fix {
     // Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no carry of it stopped.
     pub(super) fn read(l: &Lane, id: &str) -> Self {
-        state::fix(&log::read(l.common), id, |x| at(l.common, x))
+        state::fix(&log::read(l.common), id, &|x| at(l.common, x))
     }
 
     // THE ARRIVAL RECORDED (464 T21) by a snapshot batch's run, whose candidate is the ref itself and so already holds the commit: one
@@ -501,7 +501,7 @@ pub(super) fn early(
         return Ok(());
     };
     let line = early_line(id, (n, units, attempt), todo.len(), &asked);
-    owe_early(l, (id, tree), &asked.repair, line, (attempt, beside))
+    owe_early(l, (id, tree), &asked.repair, &line, (attempt, beside))
 }
 
 // The `owed` line of batch `id`'s fix-up `asked` while attempt `n`'s gate runs, red so far in `units`, its `count` changes carried.
@@ -527,7 +527,7 @@ fn owe_early(
     l: &Lane,
     (id, tree): (&str, &Path),
     r: &str,
-    line: String,
+    line: &str,
     (attempt, beside): (&str, Option<&head::Lint>),
 ) -> Result<(), String> {
     // 468 T206, T207, T227: the head start made now in a tree of its own and the builder started for what it leaves ([`early`]'s

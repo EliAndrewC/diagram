@@ -1,0 +1,86 @@
+// The soft cap's record and the state it is read against, over a scratch state directory.
+
+use std::path::Path;
+
+use serde_json::json;
+
+use super::{cap_dir, cap_in_force, object, of, pct, raised, reading, safe, value, SoftCap};
+use super::{Reading, DEFAULT_CAP};
+use crate::tempdir::TempDir;
+
+fn near(a: f64, b: f64) -> bool {
+    (a - b).abs() < 1e-9
+}
+
+fn paused(usage: f64) -> SoftCap {
+    SoftCap {
+        account: "u1".to_owned(),
+        usage,
+        cap: 60.0,
+    }
+}
+
+#[test]
+fn a_pause_s_record_round_trips_and_one_with_no_account_or_figure_is_none() {
+    let s = paused(61.5);
+    assert_eq!(of(&value(&s)), Some(s));
+    assert_eq!(of(&json!({"usage": 1.0, "cap": 2.0})), None);
+    assert_eq!(of(&json!({"account": "u1", "cap": 2.0})), None);
+    assert_eq!(of(&json!({"account": "u1", "usage": 1.0})), None);
+}
+
+#[test]
+fn the_state_directory_is_the_variable_s_else_under_home() {
+    let named = |k: &str| (k == "USAGE_CAP_DIR").then(|| "/u".to_owned());
+    assert_eq!(cap_dir(&named).as_deref(), Some(Path::new("/u")));
+    // an empty variable is none
+    let home = |k: &str| Some(if k == "HOME" { "/h" } else { "" }.to_owned());
+    let under = cap_dir(&home);
+    assert_eq!(under.as_deref(), Some(Path::new("/h/.claude/usage-cap")));
+    assert_eq!(cap_dir(&|_| None), None);
+}
+
+#[test]
+fn a_session_s_file_name_keeps_letters_digits_underscores_and_hyphens() {
+    assert_eq!(safe("a-B_9/../x y"), "a-B_9____x_y");
+}
+
+#[test]
+fn the_cap_in_force_is_the_account_s_else_the_default_and_a_pause_lifts_above_its_figure() {
+    let d = TempDir::new("soft-cap-force");
+    assert!(object(&d.join("caps.json")).is_empty());
+    assert!(near(cap_in_force(&d, "u1"), DEFAULT_CAP));
+    let caps = json!({"u1": {"cap": 70}, "u2": {}});
+    std::fs::write(d.join("caps.json"), caps.to_string()).unwrap();
+    assert!(near(cap_in_force(&d, "u1"), 70.0));
+    assert!(near(cap_in_force(&d, "u2"), DEFAULT_CAP));
+    assert_eq!(raised(&paused(61.5), &d), Some(70.0));
+    assert_eq!(raised(&paused(70.0), &d), None);
+    std::fs::write(d.join("caps.json"), "[]").unwrap();
+    assert!(object(&d.join("caps.json")).is_empty());
+}
+
+#[test]
+fn a_session_s_reading_is_its_account_and_figure_until_its_week_resets() {
+    let d = TempDir::new("soft-cap-reading");
+    let put = |v: serde_json::Value| std::fs::write(d.join("latest-s_1.json"), v.to_string());
+    assert_eq!(reading(&d, "s/1", 10.0), None);
+    let account = json!({"uuid": "u1", "name": "main"});
+    put(json!({"seven_day": 42.5, "seven_day_resets_at": 20.0, "account": account})).unwrap();
+    let want = Reading {
+        account: "u1".to_owned(),
+        name: "main".to_owned(),
+        usage: 42.5,
+    };
+    assert_eq!(reading(&d, "s/1", 10.0), Some(want));
+    assert_eq!(reading(&d, "s/1", 21.0), None);
+    put(json!({"seven_day": 42.5})).unwrap();
+    assert_eq!(reading(&d, "s/1", 10.0), None);
+    put(json!({"seven_day": 1.0, "account": {"uuid": "u2"}})).unwrap();
+    assert_eq!(reading(&d, "s/1", 10.0).unwrap().name, "");
+}
+
+#[test]
+fn a_percentage_is_said_without_an_empty_decimal() {
+    assert_eq!([pct(60.0), pct(61.5), pct(100.0)], ["60", "61.5", "100"]);
+}

@@ -137,3 +137,6 @@ pub fn pct(v: f64) -> String {
     let s = format!("{v:.1}");
     s.trim_end_matches(".0").to_owned()
 }
+
+#[cfg(test)]
+mod tests;

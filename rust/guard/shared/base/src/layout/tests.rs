@@ -360,3 +360,18 @@ fn a_git_file_that_names_no_directory_keeps_the_root_s_own() {
         t.path().join("g").canonicalize().unwrap()
     );
 }
+
+// A feature's event log: under `L7R_EVENTS_DIR` where it names one, else the clone's common directory; `_unassigned` for no feature.
+#[test]
+fn a_feature_s_event_log_is_under_the_events_directory_or_the_common_one() {
+    let dir = TempDir::new("layout-log-path");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let events = root.join(".git/l7r-events");
+    assert_eq!(log_path(&root, "500-f"), events.join("500-f.jsonl"));
+    crate::env::set("L7R_EVENTS_DIR", "/e");
+    assert_eq!(log_path(&root, "500-f"), Path::new("/e/500-f.jsonl"));
+    let empty = |_: &str| Some(String::new());
+    let unassigned = log_path_in(&root, "", &empty);
+    assert_eq!(unassigned, events.join("_unassigned.jsonl"));
+}

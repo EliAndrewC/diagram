@@ -56,7 +56,7 @@ fn the_paces_are_the_environment_s_main_s_beside_the_review_alone_and_a_halving_
         ..watch(t.path(), t.path())
     };
     let d = described(&l, &beside);
-    assert!(d.main == 7.0 && !d.reads);
+    assert_eq!((d.main, d.reads), (7.0, false));
     l.append(fixup::KIND, &json!({"batch": "lane-9", "repair": "r1"}))
         .unwrap();
     assert!(!described(&l, &w).reads);
@@ -169,4 +169,9 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
         text,
         "\nrust-checks: cover FAILED on lib\nlib/a.txt - lines no test reaches: 3\nx"
     );
+}
+
+#[test]
+fn a_wait_that_failed_says_its_error() {
+    assert_eq!(words(std::io::Error::other("no child")), "no child");
 }

@@ -30,3 +30,19 @@ fn a_row_the_fix_up_s_delta_holds_is_its_red_and_any_other_its_change_s_refusal(
     let routed = read("lane-attempt-row", Vec::new());
     assert!(matches!(routed, Attempt::Refused(_, named) if named.len() == 1 && named[0].0 == 1));
 }
+
+// 468 T18: the fix-up owed while its gate ran answers the attempt, so a refusal that names a change is read as its red and waits.
+#[test]
+fn a_refusal_of_an_attempt_whose_fix_up_is_owed_early_is_its_red() {
+    let t = TempDir::new("lane-attempt-early");
+    let l = lane(t.path());
+    let set = changes(&["a.txt", "b.txt"]);
+    let text = row(CLAIM);
+    let red = reds(&[], &text);
+    let out = redden(&red, &set);
+    let early = serde_json::json!({"batch": "lane-9", "n": 2, "repair": "r1", "early": true, "attempt": out.attempt});
+    l.append(fixup::KIND, &early).unwrap();
+    let refused = attribute::refusal(&red, &set);
+    let read = read_refusal(&l, ("lane-9", t.path()), (2, false), &text, refused, out);
+    assert!(matches!(read, Ok(Attempt::Red(r)) if r.own.is_empty()));
+}

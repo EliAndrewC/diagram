@@ -151,7 +151,7 @@ fn act(l: &Lane, w: &Watch, (child, began): (&mut Child, Instant), a: Do) -> Res
         // main took every change while the gate beside the review ran: its batch's end is the caller's (468 T166)
         Do::Stop => {
             stop(child.id());
-            child.wait().map_err(|e| e.to_string())?;
+            child.wait().map_err(words)?;
             What::Stopped
         }
         Do::Say(held) => What::Said(say(l, w, &held).is_ok()),
@@ -160,10 +160,19 @@ fn act(l: &Lane, w: &Watch, (child, began): (&mut Child, Instant), a: Do) -> Res
     })
 }
 
+// The gate's own wait failing, in words.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "`map_err` hands the error over whole"
+)]
+fn words(e: std::io::Error) -> String {
+    e.to_string()
+}
+
 // The gate `child` waited on until it ends or the clock begun at `began` reads `until`, asked every [`TICK`].
 fn watched(child: &mut Child, began: Instant, until: f64) -> Result<What, String> {
     loop {
-        if child.try_wait().map_err(|e| e.to_string())?.is_some() {
+        if child.try_wait().map_err(words)?.is_some() {
             return Ok(What::Ended);
         }
         std::thread::sleep(TICK);

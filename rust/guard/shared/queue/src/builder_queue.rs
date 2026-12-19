@@ -286,7 +286,7 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
             "crates" => e.crates = waits,
             "files" => e.files = waits,
             "procedure" if l7r_records::procedure::is_name(value) => {
-                value.clone_into(&mut e.procedure)
+                value.clone_into(&mut e.procedure);
             }
             "waits"
                 if waits.iter().all(|t| {

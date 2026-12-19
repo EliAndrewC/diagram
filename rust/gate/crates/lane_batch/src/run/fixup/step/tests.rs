@@ -3,7 +3,9 @@
 
 use l7r_base::tempdir::TempDir;
 
-use super::super::tests::{changes, gap, lane, of, phase, redden, reds, strings};
+use super::super::tests::{
+    changes, dispatching, entry, gap, lane, of, phase, redden, reds, strings,
+};
 use super::*;
 
 const ID: &str = "lane-9";
@@ -17,12 +19,10 @@ fn desc(events: &[Value], text: &str, files: &[&str]) -> Desc {
     )
 }
 
-// The step's end at its first reading.
-fn end(d: &Desc) -> Fin {
-    match next(d, &[]) {
-        Action::End(f) => f,
-        Action::Do(a) => panic!("{a:?}"),
-    }
+// The step ends at its first reading, with `fin`.
+#[track_caller]
+fn ends(d: &Desc, fin: Fin) {
+    assert_eq!(next(d, &[]), Action::End(fin));
 }
 
 fn asks(d: &Desc) -> bool {
@@ -78,7 +78,7 @@ fn a_lint_and_a_format_naming_several_changes_ask_it_too() {
 fn a_red_in_both_kinds_goes_on_placed_on_the_other_kind_s_change_alone() {
     let events = [phase("test", "lib/two")];
     let d = desc(&events, &gap("a.txt"), &["a.txt", "lib/two/x.rs"]);
-    assert_eq!(end(&d), Fin::On(placed(&[(1, &["lib/two test"])])));
+    ends(&d, Fin::On(placed(&[(1, &["lib/two test"])])));
 }
 
 // 461 T165 (a): the other kind's candidates alone, the change red only in its gap riding - and 477 T642's paced test, whose red this
@@ -89,7 +89,7 @@ fn a_mixed_red_on_several_changes_goes_on_over_the_other_kind_s_candidates_alone
     let files = ["a.txt", "lib/two/x.rs", "lib/two/y.rs"];
     let d = desc(&events, &gap("a.txt"), &files);
     assert_eq!(d.verdict, Verdict::Candidates(vec![0, 1, 2]));
-    assert_eq!(end(&d), Fin::On(Verdict::Candidates(vec![1, 2])));
+    ends(&d, Fin::On(Verdict::Candidates(vec![1, 2])));
 }
 
 // (b) and (e): a red of another kind, or a one-pass one, on no change beside a placed gap: unplaced, every change halved.
@@ -100,14 +100,14 @@ fn a_red_on_no_change_beside_a_placed_one_pass_red_is_read_alone_and_unplaced() 
         &gap("a.txt"),
         &["a.txt", "b.txt"],
     );
-    assert_eq!(end(&test), Fin::On(Verdict::Unplaced));
+    ends(&test, Fin::On(Verdict::Unplaced));
     let lint = desc(
         &[phase("lint", "lib/zzz")],
         &gap("a.txt"),
         &["a.txt", "b.txt"],
     );
     assert_eq!(lint.units, ["lib/zzz lint", "a.txt cover-run"]);
-    assert_eq!(end(&lint), Fin::On(Verdict::Unplaced));
+    ends(&lint, Fin::On(Verdict::Unplaced));
 }
 
 // (c): a lint on several changes beside a failing test on one: that one placed directly, no halving.
@@ -116,13 +116,13 @@ fn another_kind_s_red_on_one_change_beside_a_lint_on_several_is_placed_on_that_o
     let events = [phase("test", "lib/one"), phase("lint", "lib/two")];
     let files = ["lib/one/x.rs", "lib/two/x.rs", "lib/two/y.rs"];
     let d = desc(&events, "", &files);
-    assert_eq!(end(&d), Fin::On(placed(&[(0, &["lib/one test"])])));
+    ends(&d, Fin::On(placed(&[(0, &["lib/one test"])])));
 }
 
 #[test]
 fn a_one_pass_red_on_no_change_asks_no_fix_up_unless_a_red_review_rides_it() {
     let mut d = desc(&[], &gap("z.txt"), &["a.txt", "b.txt"]);
-    assert_eq!(end(&d), Fin::On(Verdict::Unplaced));
+    ends(&d, Fin::On(Verdict::Unplaced));
     d.review = true;
     assert!(asks(&d));
 }
@@ -135,11 +135,11 @@ fn a_halving_a_spent_fix_up_and_a_red_one_pass_fixes_nothing_of_go_on_unchanged(
         halving: true,
         ..d.clone()
     };
-    assert_eq!(end(&halving), same());
+    ends(&halving, same());
     let spent = Desc { spent: true, ..d };
-    assert_eq!(end(&spent), same());
+    ends(&spent, same());
     let test = desc(&[phase("test", "lib/two")], "", &["lib/two/x.rs"]);
-    assert_eq!(end(&test), Fin::On(placed(&[(0, &["lib/two test"])])));
+    ends(&test, Fin::On(placed(&[(0, &["lib/two test"])])));
 }
 
 // 464 T142: an owed wording is the fix-up's on no change and on one; with the fix-up spent the one no change carries stops the runner
@@ -157,19 +157,19 @@ fn an_owed_guard_message_asks_the_fix_up_wherever_it_is_placed_and_stops_the_run
         spent: true,
         ..base
     };
-    assert_eq!(end(&spent), Fin::Stop(strings(&[UNIT])));
+    ends(&spent, Fin::Stop(strings(&[UNIT])));
     let halving = Desc {
         halving: true,
         ..spent
     };
-    assert_eq!(end(&halving), Fin::On(Verdict::Unplaced));
+    ends(&halving, Fin::On(Verdict::Unplaced));
     let carried = desc(&[], &message(OWED), &[GUARD, "b.txt"]);
     assert!(asks(&carried));
     let spent = Desc {
         spent: true,
         ..carried
     };
-    assert_eq!(end(&spent), Fin::On(placed(&[(0, &[UNIT])])));
+    ends(&spent, Fin::On(placed(&[(0, &[UNIT])])));
 }
 
 // A wording its review failed is no one pass's: placed on the change that carries its guard's source.
@@ -178,7 +178,7 @@ fn a_guard_message_its_review_failed_is_its_change_s_red() {
     let d = desc(&[], &message("FAILED ITS REVIEW"), &[GUARD, "b.txt"]);
     let unit = "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: FAILED ITS REVIEW";
     assert!(d.one_pass.is_empty());
-    assert_eq!(end(&d), Fin::On(placed(&[(0, &[unit])])));
+    ends(&d, Fin::On(placed(&[(0, &[unit])])));
 }
 
 #[test]
@@ -293,4 +293,50 @@ fn the_step_narrows_the_verdict_asks_nothing_where_no_ref_is_kept_and_stops_on_a
         (&line["stopped"], &line["line"]),
         (&json!(true), &json!(said))
     );
+}
+
+// 468 T87, T93: an early fix-up the runner holds is briefed at its gate's end, its early line written again as ended.
+#[test]
+fn an_early_fix_up_the_runner_holds_starts_its_builder_at_its_gate_s_end() {
+    let d = dispatching("lane-fixup-step-brief", "#!/bin/sh\necho started\n");
+    let env = d.env();
+    let l = d.lane(&env);
+    let r = entry(&d.common, &["a.txt cover-run"]);
+    let mut out = redden(&reds(&[], &gap("a.txt")), &changes(&["a.txt"]));
+    let early = json!({"batch": ID, "n": 1, "repair": r, EARLY: true, "attempt": out.attempt, "ref": "refs/l7r/batch/lane-9", FOLDED: "; folded"});
+    l.append(KIND, &early).unwrap();
+    let mut fix = Fix::default();
+    let asked = owed(&l, ID, &d.common, &[], &mut out, false, &mut fix);
+    assert_eq!(asked, Ok(true));
+    assert!(fix.spent && fix.waiting);
+    assert_eq!(of(&d.common, KIND).pop().unwrap()["ended"], true);
+    let line = of(&d.common, "owed").pop().unwrap();
+    assert_eq!(line["builder"], d.pool.to_string_lossy().as_ref());
+    let brief = brief_of(&l, &r);
+    let said = early_words(ID, &out, (&early, &r, &brief), "");
+    assert_eq!(line["line"], said);
+}
+
+// The head start of a fix-up whose builder may be at work is told on one line, no builder started.
+#[test]
+fn an_early_fix_up_s_head_start_is_said_where_its_builder_was_briefed_before() {
+    let t = TempDir::new("lane-fixup-step-say");
+    let l = lane(t.path());
+    let out = redden(&reds(&[], &gap("a.txt")), &changes(&["a.txt"]));
+    let owing = Owing {
+        l: &l,
+        id: ID,
+        tree: t.path(),
+        todo: &[],
+        out: &out,
+        line: Value::Null,
+    };
+    let said = owing.act(Do::Say(early(false, false), "take it first".to_owned()));
+    assert_eq!(said, Ok(Outcome::Said));
+    let line = of(t.path(), "owed").pop().unwrap();
+    assert_eq!(
+        line["line"],
+        "lane: batch lane-9's fix-up (repair r1), its gate ended: take it first"
+    );
+    assert!(line.get("builder").is_none());
 }

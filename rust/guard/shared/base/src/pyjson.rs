@@ -299,7 +299,9 @@ pub fn py_text(value: &Value) -> String {
 mod tests {
     use serde_json::json;
 
-    use super::{dumps, loads, plain, py_float, py_str, sorted, truthy, value_repr};
+    use super::{
+        dumps, falsy, loads, plain, py_float, py_str, py_text, sorted, truthy, value_repr,
+    };
 
     #[test]
     fn a_value_prints_as_python_str_prints_it() {
@@ -393,5 +395,32 @@ mod tests {
         assert_eq!(dumps(&json!(null), None, true), "null");
         assert_eq!(dumps(&json!("a\u{7f}"), None, true), "\"a\\u007f\"");
         assert_eq!(dumps(&json!("a\u{7f}"), None, false), "\"a\u{7f}\"");
+    }
+
+    #[test]
+    fn a_value_is_falsy_where_python_reads_it_so_and_text_is_itself() {
+        assert!(falsy(None));
+        for v in [
+            json!(null),
+            json!(false),
+            json!(0),
+            json!(0.0),
+            json!(""),
+            json!([]),
+            json!({}),
+        ] {
+            assert!(falsy(Some(&v)), "{v}");
+        }
+        for v in [
+            json!(true),
+            json!(2),
+            json!("a"),
+            json!([0]),
+            json!({"a": 0}),
+        ] {
+            assert!(!falsy(Some(&v)), "{v}");
+        }
+        assert_eq!(py_text(&json!("a \"b\"")), "a \"b\"");
+        assert_eq!(py_text(&json!([1, "a"])), "[1,\"a\"]");
     }
 }

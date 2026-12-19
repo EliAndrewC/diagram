@@ -524,3 +524,18 @@ fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
         assert_eq!(of(&w, "waits")[0]["change"], d.as_str(), "{tag}");
     }
 }
+
+// 494 T52: the newest wait stands until a snapshot since has taken its dependent; an older wait never stands in its place.
+#[test]
+fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
+    use crate::snapshot::waits::{standing, EVENT};
+    let wait = |c: &str| serde_json::json!({"event": EVENT, "change": c});
+    let snapshot = |c: &[&str]| serde_json::json!({"event": "snapshot", "changes": c});
+    let of = |newest: &[Value]| standing(newest.iter()).map(|l| l["change"].clone());
+    let run = serde_json::json!({"event": "run"});
+    assert_eq!(of(&[run.clone(), snapshot(&["a"])]), None);
+    let older = snapshot(&["b"]);
+    let still = [run, snapshot(&["a"]), wait("b"), older, wait("c")];
+    assert_eq!(of(&still), Some(serde_json::json!("b")));
+    assert_eq!(of(&[snapshot(&["a", "b"]), wait("b"), wait("c")]), None);
+}

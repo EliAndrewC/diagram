@@ -39,6 +39,10 @@ pub(in crate::run) enum Do {
 }
 
 // THE DECIDER: the next call after `outs`, or whether the step's turn went to the batch. `fixing`: it awaits its fix-up at all.
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "a decider `drive` calls, which hands every description by reference"
+)]
 pub(in crate::run) fn next(fixing: &bool, outs: &[(Do, bool)]) -> Action<Do, bool> {
     if !fixing {
         return Action::End(false);

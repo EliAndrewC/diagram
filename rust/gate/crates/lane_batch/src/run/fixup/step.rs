@@ -24,6 +24,10 @@ use crate::run::{stopped, HandIn, Lane, Redden};
 // THE DESCRIPTION the reader reads before the step: whether the fix-up was owed while the gate ran, the halving under way, the one
 // fix-up spent, and the red as the attempt left it (`review`: a red tier review rides it).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "four independent facts the reader found, no state among them"
+)]
 pub(in crate::run) struct Desc {
     pub early: bool,
     pub halving: bool,
