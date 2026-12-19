@@ -51,6 +51,10 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 
 His words as the coordinating session filed them on T45's line of tasks.md, the first with its ellipsis:
 
-> I keep seeing this: ... timed out after 1m
+> Mostly unrelated: I keep seeing this:
+> ```
+> UserPromptSubmit hook ["$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook UserPromptSubmit] timed out after 1m
+> Its output was discarded. Raise the hook's "timeout" to allow more time.
+> ```
 
 > Why are we doing a git fetch on a user prompt submit? That seems inefficient
