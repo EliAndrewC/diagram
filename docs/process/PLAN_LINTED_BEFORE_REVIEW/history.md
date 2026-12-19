@@ -115,7 +115,8 @@
 
 - **Weighed**: the `Built here:` line judged first at the tick, against at `make decide`; the bold field form refused, against read;
   and a mention mid-line passed, against refused.
-- **Rejected**: the tick alone: the line would first be judged after its host's review.
+- **Rejected**: the tick alone: the line would first be judged after its host's review, which is to see it and rule on it (451
+  T307's plan section, part 2, D5 and D6; its task line does not record it).
 - **Rejected**: refusing the bold form: it is the template's own field style, and sections archived in it can be edited by no later
   decision.
 - **Rejected**: passing the mid-line mention: 477 T437, named so, found no host, and its tick was refused.
@@ -136,7 +137,8 @@
 - **Rejected**: every open task: tasks are filed with no section past review tier `builder`, and 20 of them refused each builder's
   review once reviews were asked of builders again.
 - **Rejected**: the review tier a task was briefed at as the test: its section says as much, with no second reader of the pool log.
-- **Rejected**: a task whose procedure replaces the plan review: it writes no block, and one with a repair's section was refused.
+- **Rejected**: a task whose procedure replaces the plan review: it writes no block, and one with a repair's section was refused
+  (483 T60's plan section, "Fixed in passing", and commit 2bae6ded9d; its task line does not record it).
 - **Taken**: `block_owed` as it stands.
 - **Reopens**: a section reviewed with no Approach block.
 
