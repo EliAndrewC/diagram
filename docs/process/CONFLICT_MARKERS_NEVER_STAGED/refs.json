@@ -68,6 +68,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
