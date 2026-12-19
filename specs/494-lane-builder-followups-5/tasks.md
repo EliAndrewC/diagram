@@ -44,3 +44,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T77 [bugfix] [kind: local/tooling] the wrap-up band of the context cap allows a builder to dispatch its plan review but refuses make wait-reply FORM=plan-review, the only wait its brief gives it for that review (491 T11, 2026-12-19, passed once by CONTEXT_OK): the allowed list of context_cap_hooks takes make wait-reply. Red-first
       research: rendering
+- [ ] T78 [kind: local/tooling] make builder-brief names the wrong holder of a task briefing lock: since 494 T49 a release of its tree, make pool-hold and make run-stop take that lock too, and briefing_refusal (rust/gate/crates/task/src/builder_brief/run_held.rs) still says it "is being briefed by the runner of the lane (pid N) now"; the lock file holds the pid alone: it holds the command too, and the refusal names it. After T49 lands
+      research: rendering
