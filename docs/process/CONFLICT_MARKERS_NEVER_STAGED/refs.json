@@ -83,6 +83,7 @@
     "scripts/gates/static-run.sh",
     "specs/477-lane-builder-followups/archive/plan-done/409-T578-T578.md",
     "specs/477-lane-builder-followups/plan-review.json",
+    "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/028-T96-T96.md",
     "specs/490-task-procedures-by-kind-2/archive/tasks-done/029-T95-T95.md",
     "specs/490-task-procedures-by-kind-2/queue.txt",
@@ -308,6 +309,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "specs/490-task-procedures-by-kind-2/arbiter.jsonl",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
       "file": "tests/hooks/test-conflict-marker-hooks.sh",
