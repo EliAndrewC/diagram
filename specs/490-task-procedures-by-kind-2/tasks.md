@@ -63,3 +63,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T84 [kind: docs/tooling] BUILDER_TREES_FROM_POOL process-drift fix round of T81: /diagram/.git/l7r-close-out/490-T81-drift1.md, Makefile::.PHONY#BUILDER_TREES_FROM_POOL@2, T83 named in history.md
       research: rendering
+- [ ] T86 [kind: local/tooling] BUILDER_TREES_FROM_POOL: the code disagrees with the decision's text, which stands (process-drift in T81's close-out): Makefile::.PHONY#BUILDER_TREES_FROM_POOL@2 - the targets now match the decision, which names layout-restore STEP=trees as the exception, but builder-tree-drop's help (line 904) still says the ONE way a pool tree and its build cache are removed where CLAUDE.md says the one removal but for the layout migration's rollback; the help should name that exception; fix: code; effect: none (help text only)
+      research: rendering
