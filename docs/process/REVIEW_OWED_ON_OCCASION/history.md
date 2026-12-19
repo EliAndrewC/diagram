@@ -140,3 +140,12 @@
 - **Taken**: the text stands and the code is to follow, filed as 495 T30, 495 T31, 495 T32, 495 T33.
 - **Rejected**: the text brought to the code: it would accept what the faults do. 495 T30: nothing owed changes, but a reviewer dispatched on a detected redraw finds its occasion missing from its contract; 495 T31: nothing refused changes, but a reader expects more glyph-checks than are owed and a turn-end hold that does not exist; 495 T32: a new map or sheet whose elements are all drawn elsewhere in the pool ships with no glyph-check or size-audit owed for them; 495 T33: nothing refused changes, but a reader is pointed to the whole-gate escape for a case that owes nothing.
 - **Reopens**: a fault of 495 T30, 495 T31, 495 T32, 495 T33 that cannot be mended without refusing correct work.
+
+## Which elements of a new map owe their own check (2026-10-01, 294; 2026-12-19, 495 T32)
+
+- **Weighed**: every element of a map or sheet new to the pool, against those alone that are new to the whole pool's legend.
+- **Taken**: those new to the pool's legend, in `change_detected`: 294 spec.md's edge case ("A map new to the pool: the whole-map
+  review, plus the triggered checks for any element new to the legend") and 294 plan.md, D1. The code has held it since 294.
+- **Rejected**: the code brought to the card, as the entry above had it for 495 T32: the card had lost this exception when it was
+  rewritten (495 T23), though the decision's earlier text had it, so the card was the fault.
+- **Reopens**: a defect the GM finds by eye in an element of a new map that owed no check because another map drew it.

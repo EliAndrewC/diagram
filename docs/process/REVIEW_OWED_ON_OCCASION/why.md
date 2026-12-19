@@ -1,8 +1,10 @@
 Most of what a map review finds, geometry or paperwork, a test can hold. What is left is judgment, whose answer changes only
 when the thing judged is new or changed, so that is when it is asked.
 
-- **`change_detected`: the delta is read, not the author's memory.** An element already drawn elsewhere in the pool is still new to
-  its map.
+- **`change_detected`: the delta is read, not the author's memory.** On a map already in the pool, an element drawn elsewhere in the
+  pool is still new to that map.
+  - On a map or sheet new to the pool, an element some standing one already draws owes no check of its own: the whole-map or
+    whole-sheet review is owed there. No source gives a further reason for that limit.
   - A map is new when its folder is not in the base, unless the delta renamed it.
   - Engine code is read item by item, because a path tells only that something changed. Each element the changed item draws owes its
     check on the first map drawing it. Where the code cannot say which, a compound's elements are compared as drawn, and the map's
