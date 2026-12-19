@@ -283,3 +283,66 @@ fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     );
     assert_eq!(ask(&["unpushed"], &coord).code, 2);
 }
+
+// SC-006 of feature 496: code from before the tooling home's move takes numbers by the old path while this build takes them and the
+// state moves under both. No number is given twice, and one ledger holds every row.
+#[test]
+fn a_taker_by_the_old_path_and_one_by_the_new_never_take_one_number() {
+    use std::io::Write as _;
+    for first_made in [false, true] {
+        let (_dir, m, a) = mirror("claim-two-homes");
+        if first_made {
+            std::fs::remove_file(m.join(".specify/feature-numbers.jsonl")).unwrap();
+        }
+        let old = |_: usize| {
+            let home = m.join(".specify");
+            let held = l7r_base::tool::flock_within(&home.join("feature-numbers.lock"), 30.0)
+                .unwrap()
+                .unwrap();
+            let at = home.join("feature-numbers.jsonl");
+            let text = std::fs::read_to_string(&at).unwrap_or_default();
+            let top = text
+                .lines()
+                .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+                .filter_map(|r| r.get("number")?.as_i64())
+                .max();
+            // the fixture's other sources end at 104
+            let n = top.unwrap_or(0).max(104) + 1;
+            let mut f = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&at)
+                .unwrap();
+            writeln!(f, "{{\"number\": {n}, \"slug\": \"old-{n}\"}}").unwrap();
+            drop(held);
+            n
+        };
+        let new = |i: usize| {
+            let got = ask(&["--lock-timeout", "30", "--", &format!("new-{i}")], &a);
+            assert_eq!(got.code, 0, "{}", got.stderr);
+            got.stdout[..3].parse::<i64>().unwrap()
+        };
+        // a first ledger made by this build, then found by the old path's taker
+        let first: Vec<i64> = first_made.then(|| new(6)).into_iter().collect();
+        let mut taken = std::thread::scope(|s| {
+            let one = s.spawn(|| (0..6).map(old).collect::<Vec<_>>());
+            let two = s.spawn(|| (0..6).map(new).collect::<Vec<_>>());
+            // each name moved as soon as it stands, while both take
+            for name in ["feature-numbers.lock", "feature-numbers.jsonl"] {
+                while !m.join(".specify").join(name).exists() {
+                    std::thread::yield_now();
+                }
+                l7r_base::tooling_home::relocate(&m, name).unwrap();
+            }
+            [first, one.join().unwrap(), two.join().unwrap()].concat()
+        });
+        taken.sort_unstable();
+        let end = if first_made { 118 } else { 117 };
+        assert_eq!(taken, (105..end).collect::<Vec<_>>(), "{first_made}");
+        let ledger = std::fs::read_to_string(m.join(".tooling/feature-numbers.jsonl")).unwrap();
+        let rows = ledger.lines().filter(|l| l.contains("\"number\": 1"));
+        // the fixture's own row, 103, or the first one made
+        assert_eq!(rows.count(), 13);
+        assert!(m.join(".specify/feature-numbers.jsonl").is_symlink());
+    }
+}

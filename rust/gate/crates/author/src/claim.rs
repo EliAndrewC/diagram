@@ -14,7 +14,7 @@
 // tool made. Next is one more than the maximum. THE CLAIM IS THE DIRECTORY: `specs/NNN-slug/` is made in the caller's clone before the
 // lock is released, so the next caller's scan sees it.
 //
-// WHERE THE STATE LIVES, AND WHY IT NEEDS NO REGENERATING. The lock and the ledger sit under the mirror's `.specify/` (the host volume,
+// WHERE THE STATE LIVES, AND WHY IT NEEDS NO REGENERATING. The lock and the ledger sit in the mirror's tooling home (`tooling_home::path`; the host volume,
 // gitignored). The ledger is a record and a safety net, never the only source: the other three give the right number in every case but
 // a number claimed and then abandoned before any push, which only the ledger holds; with the ledger gone it is reused, which is
 // harmless (a number that never reached main identifies nothing). Nobody should "fix" that with a counter file, which WOULD need
@@ -41,6 +41,7 @@ use fancy_regex::Regex;
 use l7r_base::layout;
 use l7r_base::py_text::{fmt_g, py_float_text, repr, strip};
 use l7r_base::pyjson::{dumps, py_str};
+use l7r_base::tooling_home;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
 use l7r_gate_core::Reply;
@@ -217,10 +218,7 @@ fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
         ("main", numbered_dirs(&mirror.join("specs"))),
         ("origin/main", origin_main_dirs(mirror)),
         ("trees", trees),
-        (
-            "ledger",
-            ledger(&mirror.join(".specify").join(LEDGER_NAME))?,
-        ),
+        ("ledger", ledger(&tooling_home::path(mirror, LEDGER_NAME))?),
     ])
 }
 
@@ -274,7 +272,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
             m = mirror.display()
         )));
     }
-    let lock_path = mirror.join(".specify").join(LOCK_NAME);
+    let lock_path = tooling_home::path(mirror, LOCK_NAME);
     let Some(held) = flock_within(&lock_path, ask.lock_timeout).map_err(raise)? else {
         let shown = lock_path.display();
         return Err(Stop::Refusal(format!(
@@ -350,7 +348,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(mirror.join(".specify").join(LEDGER_NAME))
+        .open(tooling_home::path(mirror, LEDGER_NAME))
         .and_then(|mut f| f.write_all(format!("{}\n", dumps(&row, None, true)).as_bytes()))
         .map_err(raise)?;
     drop(held);

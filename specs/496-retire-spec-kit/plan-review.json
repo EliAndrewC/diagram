@@ -54,6 +54,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T17 (plan D7: the shared state moves while trees on the old and the new code both run)": {
+   "sha256": "156769b2f035c2c2065a66602fafef606658888cfffbf806ad06f8a5ea5bbb6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "e97d6ef8b9884ad2f00a1db2cb289382719ef06caa66b67d2292a7e2dc7305f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -443,7 +455,146 @@
      "why": "The request does not ask for it of T11; this index is corrected by hand now and the tool's fix is filed inside the feature with a landing order."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T17 (plan D7: the shared state moves while trees on the old and the new code both run)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "One function answers the path: .tooling/<name> where it exists, else .specify/<name>, also where the name exists at neither.",
+     "class": "within",
+     "why": "FR-010 asks for one lock and one ledger while both codes run and leaves how to the plan. Old code creates a missing name at the old path, so answering the new one there would make two. It is temporary: T20 removes the fallback and the links, so .specify/ still goes as the approved proposal has it."
+    },
+    {
+     "id": "T17-2",
+     "summary": "A directory L7R_SOURCES_HOME names holds its own names, outside the .tooling/.specify choice.",
+     "class": "within",
+     "why": "Such a directory is named outright and is not under .specify/, so FR-009's move does not reach it; no state stays in .specify/ by it and no second ledger is made."
+    },
+    {
+     "id": "T17-3",
+     "summary": "The function stands in l7r_base, the lowest crate all its callers reach.",
+     "class": "within",
+     "why": "Placement only. No word of the GM names a crate for it; the task line asks for one function of the shared crate, and one function it is."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The callers: feature numbers, prefixes, download ids, consulted ledger with lock and attempts log, source archive with lock and unpushed count, page cache, model cache and sources shown; found by searching rust/, scripts/ and the Makefile by name and constant.",
+     "class": "within",
+     "why": "Serves FR-009's 'every reader and writer of them follows' and states its search space and date. Tracked templates and feature.json are T18's under D7, not left out."
+    },
+    {
+     "id": "T17-5",
+     "summary": "make tooling-home moves each name git status --ignored lists under the main checkout's .specify/, by a link at the new path and an atomic exchange of the two names.",
+     "class": "within",
+     "why": "Moves the untracked state FR-009 names, with neither name free at any moment, which is FR-010's purpose; the tracked files are T18's."
+    },
+    {
+     "id": "T17-6",
+     "summary": "The command checks every name first and moves none where one would show in git, stands inside a tracked directory, has a real file at both paths, or is a link not its own.",
+     "class": "within",
+     "why": "Each refusal guards FR-010 (no forked or lost state) or keeps the state out of git. A refusal moves nothing and leaves the state working at the old path, to be run again; it exempts no name from the move."
+    },
+    {
+     "id": "T17-7",
+     "summary": "The command runs under a lock, deletes nothing, can be run again; T19 runs it and this task does not.",
+     "class": "within",
+     "why": "Ordering and safety of the same move; the state still moves, in T19, before T20."
+    },
+    {
+     "id": "T17-8",
+     "summary": ".gitignore gains the new paths' lines, and the four old directories' lines lose the closing slash.",
+     "class": "within",
+     "why": "Needed so that the moved state and its links stay untracked; a consequence of FR-009."
+    },
+    {
+     "id": "T17-9",
+     "summary": "SC-006's tests stand in author, downloads and record: an old-path taker and the new one at once across the move, from a standing ledger and from one this build first makes; the function's and command's refusals have their own tests.",
+     "class": "within",
+     "why": "Covers all three number ledgers SC-006 names and the first-created case the task line adds."
+    },
+    {
+     "id": "T17-10",
+     "summary": "Nine comments, messages and document lines that still name a moved name under .specify/ are left to T34, before T20.",
+     "class": "within",
+     "why": "They are no readers or writers of the state, each stays true through the links, and they are to be changed before the links go: a deferral with an end inside the feature, no wrong outcome left standing."
+    }
+   ]
   }
  ],
- "tasks": {}
+ "tasks": {
+  "T17": {
+   "section_sha256": "bf3e1cde67bbb1e718588499d3ef60619ae84a54cc4247d8616ae95ef6f407ff",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T17-1",
+     "summary": "One function answers the path: .tooling/<name> where it exists, else .specify/<name>, also where the name exists at neither.",
+     "class": "within",
+     "why": "FR-010 asks for one lock and one ledger while both codes run and leaves how to the plan. Old code creates a missing name at the old path, so answering the new one there would make two. It is temporary: T20 removes the fallback and the links, so .specify/ still goes as the approved proposal has it."
+    },
+    {
+     "id": "T17-2",
+     "summary": "A directory L7R_SOURCES_HOME names holds its own names, outside the .tooling/.specify choice.",
+     "class": "within",
+     "why": "Such a directory is named outright and is not under .specify/, so FR-009's move does not reach it; no state stays in .specify/ by it and no second ledger is made."
+    },
+    {
+     "id": "T17-3",
+     "summary": "The function stands in l7r_base, the lowest crate all its callers reach.",
+     "class": "within",
+     "why": "Placement only. No word of the GM names a crate for it; the task line asks for one function of the shared crate, and one function it is."
+    },
+    {
+     "id": "T17-4",
+     "summary": "The callers: feature numbers, prefixes, download ids, consulted ledger with lock and attempts log, source archive with lock and unpushed count, page cache, model cache and sources shown; found by searching rust/, scripts/ and the Makefile by name and constant.",
+     "class": "within",
+     "why": "Serves FR-009's 'every reader and writer of them follows' and states its search space and date. Tracked templates and feature.json are T18's under D7, not left out."
+    },
+    {
+     "id": "T17-5",
+     "summary": "make tooling-home moves each name git status --ignored lists under the main checkout's .specify/, by a link at the new path and an atomic exchange of the two names.",
+     "class": "within",
+     "why": "Moves the untracked state FR-009 names, with neither name free at any moment, which is FR-010's purpose; the tracked files are T18's."
+    },
+    {
+     "id": "T17-6",
+     "summary": "The command checks every name first and moves none where one would show in git, stands inside a tracked directory, has a real file at both paths, or is a link not its own.",
+     "class": "within",
+     "why": "Each refusal guards FR-010 (no forked or lost state) or keeps the state out of git. A refusal moves nothing and leaves the state working at the old path, to be run again; it exempts no name from the move."
+    },
+    {
+     "id": "T17-7",
+     "summary": "The command runs under a lock, deletes nothing, can be run again; T19 runs it and this task does not.",
+     "class": "within",
+     "why": "Ordering and safety of the same move; the state still moves, in T19, before T20."
+    },
+    {
+     "id": "T17-8",
+     "summary": ".gitignore gains the new paths' lines, and the four old directories' lines lose the closing slash.",
+     "class": "within",
+     "why": "Needed so that the moved state and its links stay untracked; a consequence of FR-009."
+    },
+    {
+     "id": "T17-9",
+     "summary": "SC-006's tests stand in author, downloads and record: an old-path taker and the new one at once across the move, from a standing ledger and from one this build first makes; the function's and command's refusals have their own tests.",
+     "class": "within",
+     "why": "Covers all three number ledgers SC-006 names and the first-created case the task line adds."
+    },
+    {
+     "id": "T17-10",
+     "summary": "Nine comments, messages and document lines that still name a moved name under .specify/ are left to T34, before T20.",
+     "class": "within",
+     "why": "They are no readers or writers of the state, each stays true through the links, and they are to be changed before the links go: a deferral with an end inside the feature, no wrong outcome left standing."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

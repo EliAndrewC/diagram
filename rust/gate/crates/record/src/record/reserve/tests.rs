@@ -540,3 +540,69 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     assert_eq!(rows.lines().count(), 3, "{rows}");
     assert!(!me.join(".specify/prefixes.jsonl").exists() && !other.join(".specify").exists());
 }
+
+// SC-006 of feature 496: a taker by the old path (code from before the tooling home's move) and this build's, at once, while the
+// ledger and its lock move under both - from a ledger that stands, and from none yet made.
+#[test]
+fn a_taker_by_the_old_path_and_one_by_the_new_never_take_one_prefix() {
+    use std::io::Write as _;
+    for first_made in [false, true] {
+        let (_d, mirror, root) = world("reserve-homes");
+        if !first_made {
+            std::fs::write(mirror.join(".specify/prefixes.jsonl"), "").unwrap();
+        }
+        let old = |i: usize| {
+            let home = mirror.join(".specify");
+            let held = l7r_base::tool::flock_within(&home.join("prefixes.lock"), 30.0)
+                .unwrap()
+                .unwrap();
+            let at = home.join("prefixes.jsonl");
+            let top = std::fs::read_to_string(&at)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|l| {
+                    serde_json::from_str::<serde_json::Value>(l).unwrap()["prefix"].as_u64()
+                })
+                .max();
+            let n = top.unwrap_or(0) + 10;
+            let mut f = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&at)
+                .unwrap();
+            // its clone this tree, so this build counts the row
+            let row = serde_json::json!({"kind": "glossary", "key": format!("old{i}"), "prefix": n, "clone": root.to_string_lossy()});
+            writeln!(f, "{row}").unwrap();
+            drop(held);
+            n
+        };
+        let new = |i: usize| {
+            let none = |_: &str| String::new();
+            let key = format!("new{i}");
+            let mut a = ask("glossary", &key, &root, &none);
+            a.timeout = 30.0;
+            let at = reserve(&a).unwrap();
+            let name = at.file_name().unwrap().to_string_lossy().into_owned();
+            name[..4].parse::<u64>().unwrap()
+        };
+        // a first ledger made by this build, then found by the old path's taker
+        let first: Vec<u64> = first_made.then(|| new(20)).into_iter().collect();
+        let end = 41 + u64::from(first_made);
+        let mut taken = std::thread::scope(|s| {
+            let one = s.spawn(|| (0..20).map(old).collect::<Vec<_>>());
+            let two = s.spawn(|| (0..20).map(new).collect::<Vec<_>>());
+            for name in ["prefixes.lock", "prefixes.jsonl"] {
+                while !mirror.join(".specify").join(name).exists() {
+                    std::thread::yield_now();
+                }
+                l7r_base::tooling_home::relocate(&mirror, name).unwrap();
+            }
+            [first, one.join().unwrap(), two.join().unwrap()].concat()
+        });
+        taken.sort_unstable();
+        let want: Vec<u64> = (1..end).map(|n| n * 10).collect();
+        assert_eq!(taken, want, "{first_made}");
+        assert!(mirror.join(".specify/prefixes.jsonl").is_symlink());
+        assert!(!mirror.join(".tooling/prefixes.jsonl").is_symlink());
+    }
+}
