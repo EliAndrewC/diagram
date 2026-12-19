@@ -95,9 +95,10 @@ choice); a task of 495 that changes one does so under 490's requirements (US3).
 A task in 490's scope that 490 can no longer file is filed in 495, which 490's Successors line names: the GM's "by the time it
 files the 100th task, it does so in a new feature" (the request); that the feature is 495 is the session's choice (Input). Two
 sorts of task come this way. The conversion trials from trial 6 on are tasks of the process-decision conversion kind, run under
-490 US2 and FR-008 and the trials' words: one at a time "with possible fixes in between", ten at most, and "two or three
-successful conversions in a row that don't require major fixes" before a rollout. The findings in 490's scope are the fixes
-between trials and whatever else its work turns up there. 490's own tasks stay where they are until 490 is closed.
+490 US2 and FR-008 and the trials' words: one at a time "with possible fixes in between", ending at "2-3 conversions in a row
+where afterward there were no obvious problems or improvements afterwards" or at the tenth, the rollout then waiting for the GM's
+go-ahead. The findings in 490's scope are the fixes between trials and whatever else its work turns up there. 490's own tasks stay
+where they are until 490 is closed.
 
 When 490 is closed, 495 receives its open tasks by 489's move tool, filled to at most 50 tasks, its own counted (489 FR-011;
 `TASK_FILL`, 489's GUESS); where 490's open tasks pass that fill, a further successor is claimed then, not now. The route - 489
@@ -161,6 +162,7 @@ builds none of the cap.
 
 - 2026-12-18, round 1: CHANGES REQUIRED, 1 item (no move hold on 495), applied.
 - 2026-12-18, round 2: FAITHFUL.
+- 2026-12-19, round 1 (of the amendment): CHANGES REQUIRED, 1 item (US3 quotes GM's later bar), applied.
 
 ## Assumptions
 
