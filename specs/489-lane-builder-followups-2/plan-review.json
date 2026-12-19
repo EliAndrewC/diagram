@@ -654,6 +654,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T99 (why: a green snapshot was thrown away, and a red no change was named for told no one, on 2026-12-18)": {
+   "sha256": "0fa28a0fa6577a007e471bbf00eb3e439d6e17351e9a33bc99217f06293c47da",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "ed955e400f40e8aedfed7b422c1a2dd09a2cbd0e4a79de7d0f503da10729bede",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4879,6 +4891,58 @@
      "summary": "The T72 test of each kind's mark now reads the marks with validation off",
      "class": "within",
      "why": "Its old fixture had a phrase naming the fix-up, where the mark is now rightly absent; the test still pins every mark."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T99 (why: a green snapshot was thrown away, and a red no change was named for told no one, on 2026-12-18)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T99-1",
+     "summary": "Where staging already holds both the green commit and develop's filings, staging's own tree stands instead of the re-merge that refused.",
+     "class": "within",
+     "why": "The task asks to find which step refused and settle it; the plan names under_staging, shows the cause on the 20 stop lines and replays all 20 to a promotion."
+    },
+    {
+     "id": "T99-2",
+     "summary": "A green that truly cannot merge is written down as kept, its conflicting path owed on one line, and its promotion retried on the same run once develop moves.",
+     "class": "within",
+     "why": "The task: where it truly cannot merge, keep the green and say what conflicts. The retry is what keeping the green is for."
+    },
+    {
+     "id": "T99-3",
+     "summary": "A red make hooks-test check that is no guard suite names the file its finding opens with, else each path in it; a file no change holds is dropped; guard-messages findings and guard suites stay with their own units.",
+     "class": "within",
+     "why": "The task: read a file named in a shell check's finding as a Rust check's is. The two kinds left out are, as the plan states, already placed by their own units, and dropping an unheld file is the existing rule for a failing test's message."
+    },
+    {
+     "id": "T99-4",
+     "summary": "A red naming no change is owed on one line before its bisection starts; the bisection still runs.",
+     "class": "within",
+     "why": "The task: wake the session at once where none is named. The plan corrects the task line's idle premise by a dated measurement (the tier was running a prefix unsaid) and still wakes at once."
+    },
+    {
+     "id": "T99-5",
+     "summary": "A red snapshot of one change writes no at-once line.",
+     "class": "within",
+     "why": "It runs no prefix and its ejection is itself owed at once, so the session is told as soon as asked."
+    },
+    {
+     "id": "T99-6",
+     "summary": "A bisection's green prefix that cannot merge is written down but not owed as a wake.",
+     "class": "within",
+     "why": "The green is kept and its conflict recorded; the task asks an immediate wake only for a red no task is named for, and the snapshot's own owed lines follow."
+    },
+    {
+     "id": "T99-7",
+     "summary": "The promoted tree, green commit plus spec-only filings, is not checked together.",
+     "class": "within",
+     "why": "The existing 468 T192 rule, unchanged by this task, and what the task needs for a green to survive spec-only filings."
     }
    ]
   }

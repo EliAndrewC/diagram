@@ -344,3 +344,104 @@ fn a_chain_whose_first_parent_line_lacks_develop_is_said_so_not_as_another_write
         "{e}"
     );
 }
+
+// 489 T99: a red no change is named for wakes the session as its bisection starts, not when it ends - check-3179's first prefix ran
+// 15 minutes with no line said.
+#[test]
+fn a_red_naming_no_change_is_owed_at_once_before_its_bisection_runs() {
+    let w = World::new("check-edge-unnamed");
+    let m = ByFile::new(&["bad.txt"]);
+    w.hand_in("a2.txt");
+    w.hand_in("bad.txt");
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    let all = crate::log::read(&w.common).to_vec();
+    let at = |f: &dyn Fn(&Value) -> bool| all.iter().position(f);
+    let said = at(&|l| l["event"] == "owed" && l["unnamed"] == true);
+    let prefix = at(&|l| l["event"] == "run" && !l["prefix"].is_null());
+    assert!(said.is_some() && said < prefix, "{said:?} {prefix:?}");
+    let line = all[said.unwrap_or_default()]["line"].as_str().unwrap();
+    for part in ["check-1", "rust-test", "names no change", "check-1.log"] {
+        assert!(line.contains(part), "{part}: {line}");
+    }
+}
+
+// 489 T99: a green the filings cannot be merged with is kept - the conflict said once, nothing run again while `develop` stands, and
+// `develop` moved by the kept run once the conflict is gone.
+#[test]
+fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_later() {
+    const NOTE: &str = "specs/451-x/note.md";
+    let w = World::new("check-edge-kept");
+    let m = ByFile::new(&["bad.txt"]);
+    let before = w.tip(DEVELOP);
+    let green = w.hand_in(NOTE);
+    let side = w.root.with_file_name("filing");
+    let at = side.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, &before],
+    );
+    let file = |text: &str| {
+        commit(&side, NOTE, text);
+        let sha = git(&side, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", DEVELOP, &sha]);
+        sha
+    };
+    let once = Cell::new(false);
+    let files = |_: &Path, _: &Path| {
+        if !once.replace(true) {
+            file("filed\n");
+        }
+    };
+    assert_eq!(hooked(&w, &m, &nothing, &files), Ok(true));
+    let said = owed_lines(&w);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].contains(NOTE) && said[0].contains("green is kept"));
+    // nothing is run or said again while develop stands
+    let lines_now = lines(&w.common).len();
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(false));
+    assert_eq!(lines(&w.common).len(), lines_now);
+    // another filing, still in conflict: said again, naming where develop stands
+    let again = file("filed twice\n");
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    let said = owed_lines(&w);
+    assert!(
+        said.len() == 2 && said[1].contains(&again[..10]),
+        "{said:?}"
+    );
+    // the filing brought to the hand-in's words: develop moves on the one run
+    file("x\n");
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    assert_eq!(of(&w, "run").len(), 1);
+    assert_eq!(of(&w, "moved")[0]["snapshot"], green.as_str());
+    git(&w.root, &["merge-base", "--is-ancestor", &green, DEVELOP]);
+}
+
+// 489 T99: a green prefix that does not merge with a filing is written down and the bisection goes on to the red change.
+#[test]
+fn a_green_prefix_that_cannot_merge_with_a_filing_leaves_develop_and_the_bisection_goes_on() {
+    const NOTE: &str = "specs/451-x/note.md";
+    let w = World::new("check-edge-kept-prefix");
+    let m = ByFile::new(&["bad.txt"]);
+    let before = w.tip(DEVELOP);
+    let first = w.hand_in(NOTE);
+    let bad = w.hand_in("bad.txt");
+    let side = w.root.with_file_name("filing");
+    let at = side.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, &before],
+    );
+    commit(&side, NOTE, "filed\n");
+    let filed = git(&side, &["rev-parse", "HEAD"]);
+    let files = |_: &Path, attempt: &Path| {
+        if attempt.to_string_lossy().ends_with("-p1.log") {
+            git(&w.root, &["update-ref", DEVELOP, &filed]);
+        }
+    };
+    assert_eq!(hooked(&w, &m, &nothing, &files), Ok(true));
+    let kept = of(&w, "kept");
+    assert_eq!(kept[0]["prefix"], first.as_str());
+    assert!(kept[0]["why"].as_str().unwrap().contains(NOTE), "{kept:?}");
+    assert_eq!(of(&w, "eject")[0]["change"], bad.as_str());
+    assert_eq!(w.tip(DEVELOP), filed);
+}

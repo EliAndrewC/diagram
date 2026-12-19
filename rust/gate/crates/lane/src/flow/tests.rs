@@ -150,11 +150,17 @@ impl World {
 
     // One step of the correctness tier, its checks passing and its wait none: the promotion of `staging` onto `develop`.
     pub fn promote(&self) -> bool {
+        self.promote_during(&|| {})
+    }
+
+    // [`World::promote`], `during` run while the snapshot's check runs.
+    pub fn promote_during(&self, during: &dyn Fn()) -> bool {
         let checks = vec!["rust-test".to_owned()];
         let tree = |c: &str| snapshot::tree(&self.common, c);
         let make = |_: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();
             std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
+            during();
             0
         };
         let tier = Tier {

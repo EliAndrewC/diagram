@@ -605,7 +605,7 @@ fn one_bad_among(n: usize, bad: usize) {
     // one owed line, the ejection's, naming its repair
     let owed: Vec<Value> = lines(&w.common)
         .into_iter()
-        .filter(|l| l["event"] == "owed")
+        .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())
         .collect();
     assert_eq!(owed.len(), 1);
     assert_eq!(owed[0]["change"], shas[bad].as_str());
@@ -758,7 +758,7 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     assert_eq!(repairs[0]["batch"], format!("main-{merge}").as_str());
     let owed: Vec<Value> = lines(&w.common)
         .into_iter()
-        .filter(|l| l["event"] == "owed")
+        .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())
         .collect();
     assert_eq!(owed.len(), 1);
     assert!(owed[0]["line"]
@@ -790,7 +790,7 @@ fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted
     assert!(step_by(&w, &m, &mut None));
     let owed: Vec<Value> = lines(&w.common)
         .into_iter()
-        .filter(|l| l["event"] == "owed")
+        .filter(|l| l["event"] == "owed" && l["unnamed"].is_null())
         .collect();
     assert_eq!(owed.len(), 1);
     assert_eq!(owed[0]["duplicate_of"], "r1");

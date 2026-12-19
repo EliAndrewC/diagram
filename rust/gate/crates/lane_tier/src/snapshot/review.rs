@@ -177,7 +177,7 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
 }
 
 // A JSON list of strings, read.
-fn strings(v: &Value) -> Vec<String> {
+pub(super) fn strings(v: &Value) -> Vec<String> {
     v.as_array()
         .into_iter()
         .flatten()

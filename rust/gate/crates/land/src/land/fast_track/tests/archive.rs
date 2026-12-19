@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::git;
 
-use super::super::super::branches::DEVELOP;
+use super::super::super::branches::{DEVELOP, STAGING};
 use super::{on, tiers};
 
 const AT: &str = "specs/451-x/archive";
@@ -435,4 +435,44 @@ fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
         merged(&gone, &theirs),
         format!("{AT}/index.json (a side lacks it)")
     );
+}
+
+// 489 T99: check-3178's promotion. The hand-in and a filing each archived a task, `staging` took both and then a third, so the
+// promotion's merge of the two meets `staging` over two merge bases: git's own base of them is a text with conflict markers, which
+// the archive's rule read as `stage 1 is not JSON`, and the green was thrown away. `staging` holds both sides: its tree stands.
+#[test]
+fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_staging_s_tree_kept() {
+    let (_d, root) = tiers("fast-track-archive-held-both");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let one = ("tasks-done/001-T2-T2.md", "T2");
+    let (two, filed) = (
+        ("tasks-done/002-T8-T8.md", "T8"),
+        ("tasks-done/002-T9-T9.md", "T9"),
+    );
+    let base = commit(&root, &start, &archive(&[one], "the note, one part\n"));
+    let green = commit(&root, &base, &archive(&[one, two], "the hand-in's\n"));
+    let now = commit(&root, &base, &archive(&[one, filed], "the filing's\n"));
+    let both = super::super::spec_files::merged(&root, None, &green, &now)
+        .unwrap()
+        .unwrap();
+    let took = super::super::commit(&root, &both, &[&green, &now], "staging takes it").unwrap();
+    let third = ("tasks-done/003-T8-T8.md", "T8");
+    let last = ("tasks-done/004-T10-T10.md", "T10");
+    let staging = commit(
+        &root,
+        &took,
+        &archive(&[one, filed, third, last], "staging's\n"),
+    );
+    git(&root, &["update-ref", DEVELOP, &now]);
+    git(&root, &["update-ref", STAGING, &staging]);
+    let promoted = super::super::promote(&root, &green, &base, &now).unwrap();
+    assert!(promoted.is_ok(), "{promoted:?}");
+    let to = promoted.unwrap_or_default();
+    assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+    for held in [&green, &now] {
+        assert!(super::holds(&root, held, &to));
+    }
+    assert!(super::holds(&root, &to, STAGING), "staging holds develop");
+    let tree = |at: &str| git(&root, &["rev-parse", &format!("{at}^{{tree}}")]);
+    assert_eq!(tree(STAGING), tree(&staging));
 }
