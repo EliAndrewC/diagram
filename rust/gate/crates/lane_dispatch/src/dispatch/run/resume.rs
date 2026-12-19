@@ -9,7 +9,10 @@
 //
 // NOT AGAIN where: its report says a hand-in was REFUSED (a refusal the builder could not answer - an owed claims round - is the
 // session's, `common.md`); its tree is no longer its task's (handed in, or taken since); the run list it was dispatched under no
-// longer stands; or its dispatch line keeps no brief command (one from before 477 T522). Past [`super::RESUMES`] such briefs a
+// longer stands; its dispatch line keeps no brief command (one from before 477 T522); or the session HOLDS the task (`make
+// pool-hold`, 494 T49, [`hold`]: 496 T21, held and its builder killed on 2026-12-19, was briefed again four minutes on), its tree
+// staying held, the end's line saying so. The brief is made under the task's briefing lock, which a release, a hold and a stop of it
+// take too (`run_held::turn`), and both are asked again once it is held. Past [`super::RESUMES`] such briefs a
 // reviewer decides each further one (489 T98, `super::restart`), the end waking no one while it reads. A re-brief that does not
 // start puts the report back and says why in the end's waking line; the session briefs it by hand, as before.
 //
@@ -30,6 +33,8 @@ use crate::dispatch::builder::FIELD;
 pub enum Again {
     // Not its to brief again: its end said as ever.
     No,
+    // The session holds its task (494 T49): the hold's words ([`hold`]).
+    Held(String),
     // Briefed [`RESUMES`] times already: after how many builders its restart is reviewed, and the reviewer's output (489 T98).
     Reviewing(usize, String),
     // Briefed [`RESUMES`] times already and no reviewer started: why, and the override's command.
@@ -46,6 +51,10 @@ impl Again {
     pub fn said(&self) -> (bool, String) {
         match self {
             Self::No => (false, String::new()),
+            Self::Held(why) => (
+                false,
+                format!("; not briefed again - {why}; its tree stays held"),
+            ),
             Self::Reviewing(n, out) => (
                 true,
                 format!("; stopped {n} times, its restart is reviewed (489 T98; the reviewer's output: {out})"),
@@ -91,6 +100,9 @@ pub fn again(
     if d["run"] != run.utc.as_str() || refused || !holds(common, d) {
         return Again::No;
     }
+    if let Some(why) = hold(common, d) {
+        return Again::Held(why);
+    }
     let at = restart::At { common, env, now };
     let n = restart::attempts(lines, d).len();
     if n > RESUMES {
@@ -119,13 +131,27 @@ pub(super) fn brief(
     let name = d["task"].as_str().unwrap_or_default();
     let cmd = d["cmd"].as_str().unwrap_or_default();
     let report = d["report"].as_str().unwrap_or_default();
-    let kept = aside(report, n);
-    let handoffs = handoffs(common, name, d["utc"].as_str().unwrap_or_default());
-    let line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     // 489 T60: a repair's turn held too, its re-brief one path's
     let _turn = super::repair_of(name).map(|r| one_path::turn(common, r, one_path::WAIT_S));
     // 477 T611: the task's briefing lock held to its dispatch line, as `super::next` holds it
-    let _briefing = run_held::briefing(common, name, std::process::id());
+    let briefing = run_held::briefing(common, name, std::process::id());
+    // 494 T49: what a release, a hold or a stop of the task did before this had the lock
+    if briefing.missed() {
+        return Err(
+            "another command holds its briefing lock (its tree's release, a hold or a stop of it)"
+                .to_owned(),
+        );
+    }
+    if !holds(common, d) {
+        let tree = d[FIELD].as_str().unwrap_or_default();
+        return Err(format!("its tree {tree} is no longer its task's"));
+    }
+    if let Some(why) = hold(common, d) {
+        return Err(why);
+    }
+    let kept = aside(report, n);
+    let handoffs = handoffs(common, name, d["utc"].as_str().unwrap_or_default());
+    let line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     match started(common, env, program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();
@@ -139,6 +165,30 @@ pub(super) fn brief(
             Err(why.why)
         }
     }
+}
+
+// The names `make pool-hold` holds the run-list work `name` by: a repair its id alone, else each of its tasks, `<feature> <id>`.
+pub(super) fn hold_names(name: &str) -> Vec<String> {
+    if let Some(r) = super::repair_of(name) {
+        return vec![r.to_owned()];
+    }
+    let (feature, ids) = name.split_once(' ').unwrap_or_default();
+    ids.split(',').map(|i| format!("{feature} {i}")).collect()
+}
+
+// The session's hold of the task of dispatch `d` (494 T49): its words, and how it is lifted; none where none stands.
+fn hold(common: &Path, d: &Value) -> Option<String> {
+    let held = l7r_lane::pool_hold::read(common);
+    let names = hold_names(d["task"].as_str().unwrap_or_default());
+    let h = names
+        .iter()
+        .find_map(|n| l7r_lane::pool_hold::holding(&held, n))?;
+    Some(format!(
+        "{} is held (make pool-hold: {}); to go on, brief it by hand in its tree, which lifts the hold: {}",
+        h.name,
+        h.reason,
+        d["cmd"].as_str().unwrap_or_default()
+    ))
 }
 
 // Whether the pool's tree `d` names is still held by its task (its feature, every id of its name).

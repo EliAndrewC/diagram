@@ -11,5 +11,12 @@ cost: no wait in the ordinary case (the lock is free); at most BRIEFING_WAIT_S o
 last-audited: never
 cadence-days: 30
 covers: BRIEFING_WAIT_S
+covers: TURN_WAIT_S
 ---
 477 T611 (`rust/gate/crates/task/src/builder_brief/run_held.rs`). The runner holds a `flock` on `l7r-lane/agents/briefing/<feature>-<task>.lock` from before its brief to after its dispatch line (`dispatch/run.rs`'s `next`, `run/resume.rs`'s `again`); a hand brief of that task is refused while another process holds it, and the runner's own brief (a child of the holder) passes. A lock dies with its holder, so a killed runner holds nothing. Weighed: an environment variable marking the runner's brief, declined because a hand could set it; reading the lane's log for a "briefing" line, declined because a dead runner's line would need its own expiry.
+
+494 T49 (`run_held::turn`): a release of the task's tree, `make pool-hold` and `make run-stop` take the same lock, because 496 T21's
+tree was freed by hand twelve seconds after the runner had briefed it again there (2026-12-19). `TURN_WAIT_S` = 120 s, a GUESS with
+no measurement of its own, is how long each waits for a brief under way: r621's two took 15 s and 12 s from brief to launch
+(2026-12-18). Past it a release and a stop refuse, nothing done; a hold is written all the same. What would show it wrong: a
+`nothing freed` or `not stopped` refusal naming a brief that then finished.

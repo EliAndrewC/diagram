@@ -464,3 +464,37 @@ fn an_override_under_a_live_runner_asks_no_start() {
     assert!(!r.stdout.contains("no runner lives now"), "{}", r.stdout);
     drop(lock);
 }
+
+// 494 T49: a task held is not reviewed at its stop, and one held while its restart was reviewed is not briefed on the CONTINUE.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_held_task_is_neither_reviewed_nor_restarted_on_its_review() {
+    let hold = |h: &Held| {
+        let name = ["477 T16".to_owned()];
+        let at = "2026-12-14T08:30:00Z";
+        l7r_lane::pool_hold::set(&h.common, &name, "waits for the GM", at).unwrap();
+    };
+    let reply = "VERDICT: CONTINUE\nWHY: near done.\n";
+    let h = spent("t49-unreviewed");
+    hold(&h);
+    let _ = reviewed(&h, reply);
+    assert!(moves_named(&h.common, ASKED).is_empty());
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
+    assert!(woke(&h.common)[0].contains("477 T16 is held (make pool-hold"));
+    let h = spent("t49-reviewed");
+    let _ = reviewed(&h, reply);
+    let asked = moves_named(&h.common, ASKED);
+    let out = PathBuf::from(asked[0]["agent_log"].as_str().unwrap());
+    assert!(within(
+        || std::fs::read_to_string(&out).is_ok_and(|t| t == reply)
+    ));
+    hold(&h);
+    let _ = reviewed_at(&h, reply, "2026-12-14T09:01:00Z");
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), RESUMES + 1);
+    let w = woke(&h.common);
+    assert!(
+        w.iter()
+            .any(|l| l.contains("not briefed again") && l.contains("477 T16 is held")),
+        "{w:?}"
+    );
+}

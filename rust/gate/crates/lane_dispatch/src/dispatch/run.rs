@@ -449,6 +449,12 @@ pub fn ended(
     for d in open(&lines).into_iter().filter(|d| !lives(proc, d)) {
         let name = d["task"].as_str().unwrap_or_default();
         let out = d["agent_log"].as_str().unwrap_or_default();
+        // 494 T49: one the session stopped owes nothing, and is neither briefed again nor reviewed
+        if let Some(s) = stop::of(&lines, d) {
+            let (fields, mv) = stop::end(d, s);
+            made.extend(said(common, now, &fields, &mv));
+            continue;
+        }
         let mut report = d["report"].as_str().unwrap_or_default().to_owned();
         // 477 T543: a report written before this builder started is another's of the same name, never its own
         let stale = super::reap::written(&report).is_some_and(|t| t < started_at(d));
@@ -880,6 +886,8 @@ pub mod launch;
 pub mod one_path;
 // 489 T98: the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;
+// 494 T49: `make run-stop`, the session's stop of a run-list builder
+pub mod stop;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
 pub mod resume;
 

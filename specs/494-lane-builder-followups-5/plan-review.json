@@ -847,6 +847,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T49 (496 T21's builder, held and killed, was briefed again in a tree that was then freed by hand under it)": {
+   "sha256": "74cd30f060a5cde940bcece609a289e82adf6bdbdcaf374606df84e75a35ffa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "36694ebc89b48771f186a01ddc26503a82ceef8b2980257959fe2d85f4c12e85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2287,6 +2299,121 @@
      "summary": "T57 (scripts/take-tip.sh) stays its own open task",
      "class": "within",
      "why": "Filed separately; T56's line does not name it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T49 (496 T21's builder, held and killed, was briefed again in a tree that was then freed by hand under it)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach-1",
+     "summary": "A held task is never resumed; its tree stays held and the waking line gives the hold's reason and the brief that lifts it",
+     "class": "within",
+     "why": "Part (1) of the task line. request.md has no section for T49, so the ask judged against is the task line under FR-001/FR-003, with nothing in the GM's words contradicting it."
+    },
+    {
+     "id": "approach-2",
+     "summary": "run-stop holds the task, logs the session's stop, ends the builder (KILL if deaf to TERM), frees the tree only where git status lists no change; no wake, resume or attempt counted",
+     "class": "within",
+     "why": "Part (2) clause by clause; 'ends' the builder needs the KILL, and a changed tree stays held as asked."
+    },
+    {
+     "id": "choice-1",
+     "summary": "The shared lock is the task's briefing lock, not the pool's turn",
+     "class": "within",
+     "why": "Part (3) asks for one lock and names none; the pool's turn would deadlock the resume on its own brief."
+    },
+    {
+     "id": "choice-2",
+     "summary": "A lock held by the command's own process or one above it passes",
+     "class": "within",
+     "why": "Needed for the release that the runner and run-stop themselves make; another process is still excluded."
+    },
+    {
+     "id": "choice-3a",
+     "summary": "A release or stop waits up to TURN_WAIT_S (120 s, GUESS) and then refuses, nothing done",
+     "class": "within",
+     "why": "A refusal keeps the exclusion part (3) asks for; only the wait is bounded."
+    },
+    {
+     "id": "choice-3b",
+     "summary": "pool-hold waits as long, then writes its hold without the lock",
+     "class": "within",
+     "why": "Part (3) names the release and the resume only, so the hold's taking of the lock is already beyond it. Refusing the hold would leave the task open to a resume, the worse outcome; the plan has the builder's end read the hold."
+    },
+    {
+     "id": "choice-4",
+     "summary": "pool-hold takes the lock too",
+     "class": "within",
+     "why": "Serves part (1): a brief under way would otherwise lift the hold."
+    },
+    {
+     "id": "choice-5",
+     "summary": "No restart review is asked for a held task, and a CONTINUE or override is not carried out",
+     "class": "within",
+     "why": "Both are resumes; 'never resumed' covers them."
+    },
+    {
+     "id": "choice-6",
+     "summary": "The hold and the stop are written before the signal",
+     "class": "within",
+     "why": "Order that makes 'no resume' true between the two steps."
+    },
+    {
+     "id": "choice-7a",
+     "summary": "run-stop refuses during a hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's run-stop has no such case. The work is finished and being handed in, so a stop then would cut it mid-way and defeat the line's own care that a builder's work is not lost; pool-hold still holds the task from a resume."
+    },
+    {
+     "id": "choice-7b",
+     "summary": "run-stop refuses from a session the runner started",
+     "class": "within",
+     "why": "The command is for the session to stop the runner's builders and is logged as the session's stop; a builder is not that caller."
+    },
+    {
+     "id": "choice-7c",
+     "summary": "run-stop refuses for a tree no longer its task's",
+     "class": "within",
+     "why": "The line frees 'its tree'; another task's tree is outside it."
+    },
+    {
+     "id": "choice-7d",
+     "summary": "run-stop refuses where no run-list builder's end is unread; a batch's fix-up builder is none",
+     "class": "within",
+     "why": "The line ends 'the runner's builder of the task'; with none there is nothing to stop, and a batch's fix-up builder is the batch's, not one task's."
+    },
+    {
+     "id": "choice-8",
+     "summary": "run-stop also ends processes standing in the tree under the builder's marker",
+     "class": "within",
+     "why": "Part of ending the builder; a detached check would block the release asked for. Bounded by the marker."
+    },
+    {
+     "id": "red-first",
+     "summary": "The cases of run/tests/resume/stop.rs were not run red",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says red-first on each. Each of the three parts has a red run listed (resume; lane flow run_stop; turn and pool_hold); the excepted cases exercise a command the old code does not have, so there was no old behavior to run them against."
+    },
+    {
+     "id": "found-left",
+     "summary": "builder-brief's refusal names the runner as holder where a release, hold or stop holds the lock; filed as T78, to land before T80",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wrong answer from a tool, so a defect, but the refusal itself is right and only the named holder is wrong. It is outside the line's three parts and is filed with an order, T78 before T80, not left open-ended."
+    },
+    {
+     "id": "t76-rest",
+     "summary": "pool-hold naming the stop, and the idle pre-warm's count, left to T76",
+     "class": "within",
+     "why": "Neither is in T49's line; both are their own open task."
     }
    ]
   }

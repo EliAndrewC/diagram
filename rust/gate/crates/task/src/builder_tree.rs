@@ -777,7 +777,10 @@ fn make_cold(
 // The trees `tasks` of `feature` hold freed ([`freed`]), then the free clean trees past the builder count dropped (494 T61,
 // `shed.rs`).
 pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
-    let (mut r, idle) = freed(p, tasks, feature, env);
+    let (mut r, idle) = match briefing_turn(p, tasks, feature, env) {
+        Ok(_turn) => freed(p, tasks, feature, env),
+        Err(no) => return no,
+    };
     if r.code == 0 {
         r.stdout.push_str(&shed::shed(p, env).0);
     }
@@ -967,6 +970,7 @@ use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start_waiting;
 use start::{cold_at, landed_held, start_of};
 // 477 T556: public, so the lane's runner launches a builder into a pool tree under the registry's turn
+use turn::briefing_turn;
 pub use turn::{lock, Lock};
 
 pub(crate) use env::Env;

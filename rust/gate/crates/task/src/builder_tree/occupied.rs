@@ -146,6 +146,11 @@ fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
 // `env.release_ok` gives a reason; else [`super::release`], each freed tree's `hand-release` line written with its hold's recorded
 // start.
 pub(super) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
+    // 494 T49: held from before the tree's builder is looked for, so one the runner is starting there is found, not freed under
+    let _turn = match super::briefing_turn(p, tasks, feature, env) {
+        Ok(turn) => turn,
+        Err(no) => return no,
+    };
     let held: Vec<Tree> = builder_pool::read(&p.common)
         .into_iter()
         .filter(|t| holds(t, tasks, feature))

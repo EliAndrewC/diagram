@@ -18,13 +18,14 @@ use l7r_lane::task_refs::TASK_BRANCHES;
 use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
 
 use crate::dispatch::run::restart::over;
+use crate::dispatch::run::stop as run_stop;
 use crate::git::{common_dir, git};
 use crate::hold;
 use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
 // `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
@@ -107,11 +108,9 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                 reason.as_deref(),
             )
         }),
-        // 489 T98: the session's word over a restart review's verdict, and the reviews and overrides counted
-        ["restart-override"] => {
-            in_clone(&|c| over::overrule(c, env, &l7r_gate_core::record::repo::utc_now()))
+        [verb @ ("run-stop" | "restart-override" | "restart-reviews")] => {
+            in_clone(&|c| run_list(verb, c, env))
         }
-        ["restart-reviews"] => in_clone(&over::count),
         // 477 T500: the correctness tier carried past a commit on the round arbiter's ruling, `make tier-carry C= REASON=`
         ["tier-carry"] => in_clone(&|c| {
             let (change, reason) = (env("C"), env("REASON"));
@@ -144,6 +143,17 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             None => reply(String::new(), USAGE.to_owned(), 2),
         },
         _ => reply(String::new(), USAGE.to_owned(), 2),
+    }
+}
+
+// The session's verbs over the runner's run-list builders: `run-stop` (494 T49), one ended, its task held and its clean tree freed;
+// `restart-override`, its word over a restart review's verdict, and `restart-reviews`, the reviews and overrides counted (489 T98).
+fn run_list(verb: &str, c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    let now = l7r_gate_core::record::repo::utc_now();
+    match verb {
+        "run-stop" => run_stop::cli(c, env, &now, Path::new("/proc")),
+        "restart-override" => over::overrule(c, env, &now),
+        _ => over::count(c),
     }
 }
 

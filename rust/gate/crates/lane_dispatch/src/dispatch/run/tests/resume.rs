@@ -15,6 +15,10 @@ use super::{moves_named, repo, run_list, within, BY, PROGRAM};
 use crate::dispatch::builder::FIELD;
 use crate::{log, moves};
 
+// 494 T49: a task held, or its tree freed, as its builder ended
+mod held;
+// 494 T49: `make run-stop`
+mod stop;
 // 489 T98: the restarts past the runner's own, a reviewer's to decide
 mod restart;
 

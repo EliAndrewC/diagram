@@ -10,6 +10,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold;
 
+use crate::builder_brief::run_held;
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
 
@@ -117,6 +118,20 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     if !l7r_base::escape::enough(reason.trim()) {
         return refused("pool-hold: a hold states why - make pool-hold TASKS=\"<F> T<n> [T<n> ...] [<F> T<n> ...]\" REASON=\"<why it waits, two words or more>\"\n".to_owned());
     }
+    // 494 T49: after any brief of the task under way, whose handout lifts the task's hold ([`go`]); a brief that outlasts the wait
+    // leaves the hold written all the same, for the builder's end to read
+    let _turns: Vec<_> = names
+        .iter()
+        .map(|n| {
+            let (key, id) = n.split_once(' ').unwrap_or(("repair", n));
+            run_held::turn(
+                &p.common,
+                Path::new("/proc"),
+                (key, &[id.to_owned()]),
+                run_held::TURN_WAIT_S,
+            )
+        })
+        .collect();
     if let Err(e) = pool_hold::set(&p.common, &names, reason.trim(), utc) {
         return reply(String::new(), format!("pool-hold: not written - {e}\n"), 1);
     }

@@ -13,6 +13,7 @@ last-audited: never
 cadence-days: 30
 covers: REAP_S
 covers: KILL_S
+covers: TERM_S
 ---
 `dispatch/reap.rs` (477 T05) ends each agent the runner started that still lives after its work is done - its reply recorded,
 its fix-up commit at the batch's ref, or its batch ended - once its work and its output file have both stood still for
@@ -22,3 +23,7 @@ inside the runner's hour of idling (`LANE_IDLE_S`), so the runner that saw the w
 `KILL_S` = 60 s, a GUESS: a `claude -p` ends at once on TERM, so the KILL is a bound on one that does not. Weighed: no grace (a
 builder's report lost); the agent's own end only (lane-224's 10 h 46 min); a census of the processes under the agent (a hook's
 waiter cannot be told from a builder's own `make` by its command line).
+
+`TERM_S` = 10 s (`LANE_RUN_STOP_TERM_S`, 494 T49), a GUESS with no measurement of its own, is the same bound for a run-list builder
+the session stops (`make run-stop`, `dispatch/run/stop.rs`): shorter than `KILL_S` because the session waits on the command, where
+the reap's next sweep sends its KILL.

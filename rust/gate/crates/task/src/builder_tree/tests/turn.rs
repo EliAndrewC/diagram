@@ -52,6 +52,43 @@ fn a_release_behind_a_long_turn_waits_for_it_and_is_kept() {
     assert_eq!(holders(&common), [Vec::<String>::new()]);
 }
 
+// 494 T49: a release takes the briefing lock the runner's resume of the task holds, so a tree is never freed under a brief: 496
+// T21's tree was freed twelve seconds after the runner had briefed it again there (2026-12-19).
+#[test]
+fn a_release_waits_for_the_task_s_briefing_and_is_refused_where_it_does_not_end() {
+    use crate::builder_brief::run_held::briefing;
+    let (dir, root) = layout_world("pool-release-briefing");
+    let common = common_of(&root);
+    let all = [coordinator_entry(&root), held(&dir.join("b1"), "T01")];
+    builder_pool::write(&common, &all).unwrap();
+    let held_still = || holders(&common) == [vec!["T01".to_owned()]];
+    // the runner's brief outlasting the wait: nothing freed, its holder named, whichever release asks
+    let lock = briefing(&common, "9001 T01", 4343);
+    for args in [["release", "T01", "9001"], ["landed", "9001", "T01"]] {
+        let r = run(&words(&args), &root, &env(&dir));
+        assert!(
+            r.stderr.contains(
+                "9001 T01 is being briefed, held, stopped or freed by another command (pid 4343)"
+            ),
+            "{args:?}: {} {}",
+            r.stdout,
+            r.stderr
+        );
+        assert!(held_still());
+    }
+    // one that ends inside it: freed after it, not before
+    let release = release_beside(&dir, &root, "T01");
+    std::thread::sleep(Duration::from_millis(400));
+    assert!(held_still());
+    drop(lock);
+    assert_eq!(release.join().unwrap(), 0);
+    assert_eq!(holders(&common), [Vec::<String>::new()]);
+    // a release the holder itself runs passes
+    builder_pool::write(&common, &all).unwrap();
+    let _own = briefing(&common, "9001 T01", std::process::id());
+    assert_eq!(release_beside(&dir, &root, "T01").join().unwrap(), 0);
+}
+
 #[test]
 fn two_releases_at_once_are_both_kept() {
     let (dir, root) = layout_world("pool-turn-two");

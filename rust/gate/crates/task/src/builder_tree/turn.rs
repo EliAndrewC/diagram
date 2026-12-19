@@ -3,6 +3,12 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_base::builder_pool;
+use l7r_gate_core::Reply;
+
+use super::{holds, Env, Pool};
+use crate::builder_brief::run_held;
+
 // The registry's turn (477 T195): a new name, so a gate built before it, which deletes `builder-pool.lock` at its turn's end, never
 // deletes the file a newer one holds; a `.lock` still, which the cutover's inventory leaves with the clone by form.
 const LOCK: &str = "builder-pool-turn.lock";
@@ -66,6 +72,32 @@ pub(crate) fn lock_by(
     };
     HELD.with(|h| h.borrow_mut().insert(path.clone()));
     Lock(Some((path, file)))
+}
+
+// THE BRIEFING LOCKS OF A RELEASE (494 T49, `run_held::turn`): those of every task of the trees `tasks` of `feature` hold, so no tree
+// is freed while the runner briefs its task into it, nor briefed while it is freed; none where they hold no tree. Taken before the
+// registry's turn, which the brief it waits for asks in its own run. The wait is `run_held::TURN_WAIT_S` at the live `lock_tries`
+// (100), a test's shorter with it.
+//
+// # Errors
+//
+// The refusal, nothing freed, where another command still holds one.
+pub(super) fn briefing_turn(
+    p: &Pool,
+    tasks: &[String],
+    feature: &str,
+    env: &Env,
+) -> Result<Vec<run_held::Briefing>, Reply> {
+    let wait = run_held::TURN_WAIT_S * f64::from(env.lock_tries) / 100.0;
+    builder_pool::read(&p.common)
+        .iter()
+        .filter(|t| holds(t, tasks, feature))
+        .map(|t| run_held::turn(&p.common, &env.proc, (&t.feature, &t.tasks), wait))
+        .collect::<Result<_, _>>()
+        .map_err(|why| {
+            let said = format!("builder-tree: nothing freed - {why}\n");
+            crate::reply(String::new(), said, 1)
+        })
 }
 
 // Whether the lock file at `path` can be opened as `flock_within` opens it (its directory made): an error from a wait on one that can

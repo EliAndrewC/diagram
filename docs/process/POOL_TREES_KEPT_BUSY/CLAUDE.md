@@ -12,7 +12,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held, a
   close-out's fix round for its own brief, but the session's other tooling or bug filings and `FOLLOW`'s joins.
 - `runner_dispatches`: at `run-dispatch` = `runner` the lane's runner briefs the run list, and restarts a stopped task twice, then
-  only on the `restart-review` agent's CONTINUE or `make restart-override`.
+  only on the `restart-review` agent's CONTINUE or `make restart-override`; never one held or stopped by `make run-stop`.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.
 
 **Escape**: none - no turn is held. Instead: brief the pick, or record a decision of `decision_clears` or `pause_silences`;

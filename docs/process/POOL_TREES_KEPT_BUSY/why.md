@@ -107,7 +107,11 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   where the review fails, gives no verdict in its form or runs past `LANE_RESTART_REVIEW_S` (1,800 s, a GUESS: several times what
   reading a few reports and a diff should take), the tree stays held and the session is woken with the reasons. `make
   restart-override` restarts it all the same, the session's reason recorded, and `make restart-reviews` counts the verdicts and the
-  overrides. A refused hand-in is never reviewed: what refused it is the session's to answer.
+  overrides. A refused hand-in is never reviewed: what refused it is the session's to answer. A task under `make pool-hold` is
+  never briefed again, its tree staying held: the session set it aside. `make run-stop` holds a task, ends its builder and frees
+  its tree where it holds no change; the runner reads that end as the session's, wakes no one and counts no attempt, where a
+  builder killed by hand reads as one that stopped short. A resume, a release of the tree, a hold and a stop of one task take the
+  same lock, so no tree is freed under a builder being started in it.
 - **`wake_elsewhere`: a pick reaches a stopped session by the watchdog, never by a held turn.** The watchdog asks the same walk
   of a session already stopped and idle, and wakes it naming the pick and its brief, so the pick is put to the session once it
   is idle rather than at every turn's end; a pick `decision_clears` sets aside, or any under `pause_silences`, wakes no one.

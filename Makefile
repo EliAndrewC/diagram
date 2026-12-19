@@ -1064,6 +1064,9 @@ lane-eject:     ## [project] EJECT ONE CHANGE OF AN OPEN SNAPSHOT BATCH on the r
 restart-override: ## [project] RESTART A RUN-LIST TASK OVER ITS RESTART REVIEW (feature 489 T98): past the runner's own two restarts a fresh restart-review agent says CONTINUE, SPLIT or STOP, and any but a CONTINUE wakes the session with its tree held; this records the session's reason and the lane's runner briefs the task again in that tree at its next sweep; refused, nothing written, with no review of the task, its review still running, the task restarted since or its tree no longer its own   T=<task, or its repair's r<n>> F=<feature> REASON="<why it should go on>"
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane restart-override
 
+run-stop:       ## [project] STOP THE RUNNER'S BUILDER OF A RUN-LIST TASK (feature 494 T49): its task held for REASON (make pool-hold's hold), its processes ended, the stop logged as the session's (the runner wakes no one for it, never resumes it and counts no attempt to a restart review), and its tree freed where git status lists no change, else left held with the command that frees it; refused, nothing written, where no run-list builder of the task is at work, its hand-in is under way or its tree is no longer its task's   T=<task, or its repair's r<n>> F=<feature> REASON="<why it is stopped>"
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane run-stop
+
 restart-reviews: ## [project] COUNT THE RESTART REVIEWS (feature 489 T98): how many gave each verdict (CONTINUE, SPLIT, STOP, none) and how many the session overrode, then each with its reasons, oldest first
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane restart-reviews
 

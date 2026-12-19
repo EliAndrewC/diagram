@@ -128,7 +128,7 @@ pub fn unlaunched(
     let hand = format!("make builder-tree-release T={tasks} F={feature}");
     let (outcome, released) = match kept {
         Some(why) => (format!("the pool tree {} kept: {why}", tree.display()), None),
-        None => match release(common, env, &hand) {
+        None => match release(common, env, &format!("{hand} RELEASE_OK=\"{GROUND}\"")) {
             Ok(()) => (
                 format!("the pool tree {} released ({hand}), so the task is picked again", tree.display()),
                 Some(tree.to_path_buf()),
@@ -156,7 +156,7 @@ fn holder(common: &Path, block: &str, tree: &Path) -> (String, String) {
         .unwrap_or_default()
 }
 
-// `hand` (`make builder-tree-release T= F=`) run with [`GROUND`] as its `RELEASE_OK` under the shell (`env`'s [`SHELL`], else `sh`)
+// `hand` (`make builder-tree-release T= F=`, a `RELEASE_OK` with it where one is given) run under the shell (`env`'s [`SHELL`], else `sh`)
 // in the coordinator's tree of `common`, as the brief was run (`super::super::builder::brief_as`).
 //
 // # Errors
@@ -170,7 +170,7 @@ pub fn release(
     let shell = env(SHELL).unwrap_or_else(|| "sh".to_owned());
     let mut c = Command::new(shell);
     c.arg("-c")
-        .arg(format!("{hand} RELEASE_OK=\"{GROUND}\""))
+        .arg(hand)
         .current_dir(l7r_base::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
         .env_remove(agent::ENV)

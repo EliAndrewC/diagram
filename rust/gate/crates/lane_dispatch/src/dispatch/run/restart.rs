@@ -83,7 +83,7 @@ fn feature_ids(name: &str) -> (&str, &str) {
 }
 
 // Every builder of `d`'s task up to `d`, oldest first: the dispatches of its name under its run list, and, where the first of them
-// resumed one of an earlier list (an override's), that one's too.
+// resumed one of an earlier list (an override's), that one's too - but one the session stopped (494 T49), which is no stop of its own.
 #[must_use]
 pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
     let under = |run: &Value| -> Vec<&'a Value> {
@@ -101,6 +101,7 @@ pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
     while let Some(b) = all.first().and_then(|f| before(f)) {
         all.splice(0..0, under(&b["run"]));
     }
+    all.retain(|a| super::stop::of(lines, a).is_none());
     all
 }
 
