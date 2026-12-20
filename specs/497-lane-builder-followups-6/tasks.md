@@ -72,6 +72,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T90 [kind: speed/tooling] one build of a tool serves every tree that needs the same one: each tree builds l7r-gate, l7r-guard, l7r-rust and l7r-mode-a for itself, though promotion's snapshot, validation's and a builder's unedited base are commits whose tools the shared copies build too. A finished tool is kept by the content it was built from (the sources of its crate closure, the lock, the profile, the toolchain), and a launcher in any tree asks that store before it builds and waits on a build of the same content under way; first measure how many of a night's builds had the same content as an earlier one, and build this only if that is worth it. A tree whose tool sources are edited builds its own as today
       research: rendering
+- [ ] T91 [bugfix] [kind: local/tooling] the rebuild of develop's tools, which promotion waits for, is starved of compiler tokens: on 2026-12-20 the refresh of cfbf9df60f began at 11:27Z with the critical build place and was still building 12.6 min later, its log saying 'waiting on a compiler token, 240 s so far (477 T707: all 4 held)' while three builders' tool builds and staging's ran beside it at 4 to 8 rustc and load 27 on 22 processors; 9 entries stood queued for promotion. Find which 4 tokens the line means now that 494 T22 lends idle ones out of 8, and why a critical build does not go first for the next free one; red-first on a critical build asking while ordinary builds hold every token
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
