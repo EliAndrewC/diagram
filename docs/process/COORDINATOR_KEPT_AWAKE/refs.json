@@ -297,6 +297,7 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
     "docs/records/review-ledger/2026-12-33.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/decision_quiz/CLAUDE.md",
@@ -1008,6 +1009,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",

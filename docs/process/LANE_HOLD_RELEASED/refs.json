@@ -82,6 +82,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
     "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
     "rust/guard/run_state/src/guards/clone_sync_hooks/tests/hold.rs",
     "rust/guard/session/src/guards/pool_idle_hooks.rs",
