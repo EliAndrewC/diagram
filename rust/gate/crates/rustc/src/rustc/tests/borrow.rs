@@ -13,7 +13,7 @@ use crate::checks::scratch;
 use crate::rustc::slot::pool::{self, Joined, Pool, Wait};
 use crate::rustc::slot::{take, Slots};
 
-fn none(_: &str) -> Option<String> {
+pub(super) fn none(_: &str) -> Option<String> {
     None
 }
 
@@ -22,7 +22,7 @@ fn wide(dir: &Path) -> Pool {
 }
 
 // A build joined to `p` on a first token of it, and cargo's end of its fifo.
-fn joined(p: &Pool) -> (Joined, File) {
+pub(super) fn joined(p: &Pool) -> (Joined, File) {
     let mut env = BTreeMap::new();
     let build = pool::join(p, p.take_free().unwrap(), &mut env).unwrap();
     let end = reader(&fifo_of(&env));
@@ -30,7 +30,7 @@ fn joined(p: &Pool) -> (Joined, File) {
 }
 
 // No byte comes to `r` in half a second, twenty of a broker's looks.
-fn nothing(r: &mut File) -> bool {
+pub(super) fn nothing(r: &mut File) -> bool {
     std::thread::sleep(Duration::from_millis(500));
     let mut b = [0u8; 1];
     !r.read(&mut b).is_ok_and(|n| n == 1)

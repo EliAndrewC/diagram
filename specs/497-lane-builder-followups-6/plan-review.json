@@ -570,6 +570,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T96 (the GM 2026-12-20: \"increasing the max simulataneous compilers but only for quick compiles\")": {
+   "sha256": "f0d54b614ad132d411cfac8cc901a7b17e86037642bf12622daf7fb7d7da3602",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "387c2dea23a410624df05743d97b9624dbc8dd965af86554c3b70c45841d17f9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4026,6 +4038,81 @@
      "summary": "Built and landed in 494 T89's commit, which ticks this task (ALSO=497:T35).",
      "class": "within",
      "why": "It changes where the work lands, not what is done; no task moves between 494 and 497 (FR-002)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T96 (the GM 2026-12-20: \"increasing the max simulataneous compilers but only for quick compiles\")",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1 ninth token",
+     "summary": "One more compiler token beside the eight, which stay as they are; only a short-lane build may take it.",
+     "class": "within",
+     "why": "The GM's words: increase the max simultaneous compilers, only for quick compiles, without converting a general slot."
+    },
+    {
+     "id": "T96-2 first token, taken last",
+     "summary": "Taken only as a short build's first token, and only where every other token it may start on is held; never grown by, never borrowed, no long or critical build starts on it.",
+     "class": "within",
+     "why": "This is what keeps it reserved for quick builds: the added place goes to starting one that would otherwise wait."
+    },
+    {
+     "id": "T96-3 memory room",
+     "summary": "Left untaken unless the memory in use is 2,171 MiB or more under the live limit.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own ground for the extra compiler is that quick builds use less RAM, and he asked whether it was possible on that ground. Past this line one more build can reach memguard's kill, which loses builds and defeats the purpose. It does not gut the request: the live limit read 10 GiB on 2026-12-20, so the line is about 7.88 GiB, above the plan's 90th percentile of 7.28."
+    },
+    {
+     "id": "T96-4 stale figure",
+     "summary": "Left untaken with no memory figure under a minute old.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Without a fresh figure the condition of T96-3 cannot be judged. The figure comes from the sampler that already writes the limit, so this is a fault case and not the ordinary one; the build then waits as it does today."
+    },
+    {
+     "id": "T96-5 lowered limit",
+     "summary": "Left untaken where a lowered memory limit already takes one of the eight away.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The same RAM ground: where memory is too short for the eight, there is no room for an addition to them."
+    },
+    {
+     "id": "T96-6 hand-set count",
+     "summary": "Left untaken where L7R_BUILD_TOKENS sets the count by hand.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An explicit total set for a run is an instruction of its own, and a ninth would make it false. It is an override and not the ordinary running the GM asked about."
+    },
+    {
+     "id": "T96-7 policy word",
+     "summary": "On by default, off by the word eight in the policy file; the older back-out places has no ninth either.",
+     "class": "within",
+     "why": "The default delivers what was asked; a back-out somebody must choose takes nothing from it."
+    },
+    {
+     "id": "T96-8 red exit",
+     "summary": "If T99 finds it red live, eight becomes the default and the lane's own tokens stop being lent.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It applies only where the token has failed the goal in item 1 (quick builds not held behind long ones, long ones no slower, the guard not reached), and the replacement serves that same purpose by the lane's own tokens, not by converting a general slot. T96 carries out none of it: the switch is T99's decision, on its figures, and is judged in T99's own plan."
+    },
+    {
+     "id": "T96-9 judged live",
+     "summary": "Adopted to be judged live by T99, not on a measurement beforehand.",
+     "class": "within",
+     "why": "The GM asked for the change; building it and then measuring it withholds nothing."
+    },
+    {
+     "id": "T96-10 waiters' sweep",
+     "summary": "The sweep finds a holder of token-quick as of any token.",
+     "class": "within",
+     "why": "Keeps the added token usable after a holder dies."
     }
    ]
   }

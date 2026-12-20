@@ -37,6 +37,13 @@
 // crates ready to compile, not for one rustc: cargo starts the next on it (497 T91: 12 crates ready, one token given back after the 12th).
 // The count stands, so the rustc at once are at most what they were.
 //
+// THE NINTH TOKEN (497 T96; the GM 2026-12-20: "increasing the max simulataneous compilers but only for quick compiles"): one more file,
+// `token-quick`, past the count - a small-lane build's FIRST token alone, where every other it may start on is held. It has no number, so
+// no look over the eight reaches it: never lent, never grown by, never a long or a critical build's. It is left untaken while the shared
+// memory in use stands near memguard's kill (`mem_limit::quick`), under a limit that lowers the count, at a count set by hand, and at
+// the policy's word `eight`. WHY: 1,126 quick builds and checks of 2026-12-20T05:25Z to 11:40Z waited 24 minutes an hour, 21.8% of them
+// longer than they ran. A replay gave this 0.8 of those minutes, too coarse to rank it, so it is judged live (the audit's entry).
+//
 // A SHORT BUILD FIRST (494 T22): a long build's first token is not taken while a lane or critical build waits for its own.
 //
 // A CRITICAL BUILD GROWS FIRST (497 T91): past its first token a critical build raced every other broker for each token freed, and
@@ -98,6 +105,9 @@ const MORE: &str = "token-want-more";
 const LANE: usize = 1;
 // PROCESS: NONE
 const CRITICAL: usize = 2;
+// The ninth token's file (497 T96); `build-slot.sh` names the same.
+// PROCESS: NONE
+pub(in crate::rustc) const QUICK: &str = "token-quick";
 // How often a broker looks at its fifo (GUESS: a byte unread this long has no reader blocked on it; a lone build grows to 8
 // tokens in 8 looks).
 // PROCESS: GUESS
@@ -143,6 +153,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) cgroup: Option<PathBuf>,
     // Where idle tokens are lent (`policy.rs`), the first of the lane's own and the first common one; none: nothing is lent.
     pub(in crate::rustc) lent: Option<(usize, usize)>,
+    // Whether the policy gives the lane the ninth token (`QUICK`).
+    pub(in crate::rustc) ninth: bool,
 }
 
 impl Pool {
@@ -165,6 +177,7 @@ impl Pool {
             lane: false,
             cgroup: None,
             lent: super::policy::tokens(env, dir).then_some((reserved, reserved + express)),
+            ninth: super::policy::ninth(env, dir),
         })
     }
 
@@ -246,13 +259,26 @@ impl Pool {
         (self.from - own).min(end)..end
     }
 
-    // A call's first token free at this instant: a common one, else one of the lane's own.
+    // The ninth token, taken where it is free: a lane build's alone, at the full count, with the memory in use under its line.
+    fn ninth_free(&self) -> Option<File> {
+        let cg = self.cgroup.as_ref()?;
+        let open = self.ninth
+            && self.rank() == LANE
+            && self.counted() == self.count
+            && l7r_base::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now());
+        open.then(|| self.open(QUICK).filter(|f| locked(f, LOCK_EX | LOCK_NB)))
+            .flatten()
+    }
+
+    // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth.
     // None for a long build while a short or critical one waits for its own, where tokens are lent (494 T22).
     fn first_free(&self) -> Option<File> {
         if self.lent.is_some() && self.rank() == 0 && self.waited_on(WANTS[LANE]) {
             return None;
         }
-        self.take_free().or_else(|| self.free_in(self.own()))
+        self.take_free()
+            .or_else(|| self.free_in(self.own()))
+            .or_else(|| self.ninth_free())
     }
 
     fn free_in(&self, mut tokens: std::ops::Range<usize>) -> Option<File> {

@@ -47,6 +47,7 @@ mod lint_rewrite;
 mod lint_wide;
 mod map_work;
 mod named;
+mod ninth;
 mod only;
 mod orphan;
 mod overflow;

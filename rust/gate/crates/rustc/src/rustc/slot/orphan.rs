@@ -30,7 +30,7 @@ fn holds(proc: &Path, pid: u32, dir: &Path) -> bool {
                     && to.file_name().is_some_and(|n| {
                         n.to_string_lossy()
                             .strip_prefix("token-")
-                            .is_some_and(|i| i.parse::<usize>().is_ok())
+                            .is_some_and(|i| i == "quick" || i.parse::<usize>().is_ok())
                     })
             });
             token

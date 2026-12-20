@@ -615,7 +615,11 @@ pub fn work(
         let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
         // the limit as the adjuster reads it, for the build slots (489 T76)
         if let Some(limit) = adjuster.limit.now() {
-            l7r_base::mem_limit::write(&env.slots, limit);
+            l7r_base::mem_limit::write(&env.slots, l7r_base::mem_limit::FILE, limit);
+        }
+        // and the shared slice's memory in use, for the ninth compiler token (497 T96); a sample with none leaves the last to go stale
+        if let Some(used) = row["shared"]["used"].as_u64() {
+            l7r_base::mem_limit::write(&env.slots, l7r_base::mem_limit::USED, used);
         }
         append(&env.samples(), &row.to_string());
         // the weekly percentage, where it moved since the usage log's last line (494 T86)

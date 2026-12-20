@@ -12,7 +12,12 @@
 // WHAT FOLLOWS FROM IT, in whole MiB so `scripts/hooks/lib/build-slot.sh` reckons the same: process memory is to stay under the
 // limit less [`HEADROOM_MIB`]. Two wide builds fit while that is at least [`TWO_WIDE_MIB`]; the compiler tokens are those whose fit
 // ([`BASE_MIB`] and [`RUSTC_MIB`] each) stays under it. At 10 GiB both are the defaults; at 8 GiB one wide slot and 4 tokens.
+//
+// THE MEMORY IN USE, BESIDE IT (497 T96): the sampler writes the shared slice's use to [`USED`] the same way, for the ninth compiler
+// token alone (`slot/pool.rs`), which is left untaken near the line memguard kills at ([`quick`]). No fresh figure is no room: the token
+// is an extra, and a sampler that stopped must not leave it open.
 // GUARD_EDIT_OK: feature 489 T76 - adding an operation, the live memory limit the sampler writes and the build slots read
+// GUARD_EDIT_OK: feature 497 T96 - adding an operation, the memory in use the sampler writes and the ninth token is held to
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -44,6 +49,13 @@ pub const BASE_MIB: u64 = 3922;
 pub const RUSTC_MIB: u64 = 241;
 // The file beside the build slots holding the limit the sampler read, bytes.
 pub const FILE: &str = "mem-limit";
+// The file beside it holding the shared slice's memory in use as the sampler read it, bytes (497 T96).
+pub const USED: &str = "mem-used";
+// PROCESS: GUESS
+// The room the ninth token asks under the limit, MiB: 2,171, so it is left untaken past 7.88 GiB in use at 10. Memguard kills at about 9.3
+// of 10 GiB (0.70 under the limit), and a build of one crate alone, the lane's class, is 1.42 GiB at the most (MEASURED, 451 T347;
+// `docs/records/measurements/2026-11-26/small-build-memory/results.md`).
+pub const QUICK_ROOM_MIB: u64 = 2171;
 // PROCESS: GUESS
 // The seconds since [`FILE`] was written within which it is read. GUESS: six samples, as `memuse::FRESH_S`.
 pub const FRESH_S: u64 = 60;
@@ -92,30 +104,46 @@ pub fn of_row(row: &Map<String, Value>) -> Option<u64> {
     kept.or_else(|| own.into_iter().chain(shared).min())
 }
 
-// The limit as a reader takes it at `now`: the lower of `cgroup`'s own and a fresh [`FILE`] under `slots`.
-#[must_use]
-pub fn live(cgroup: &Path, slots: &Path, now: SystemTime) -> Option<u64> {
-    let file = slots.join(FILE);
+// The figure the sampler wrote to `name` under `slots`; none where it is unread or older than [`FRESH_S`] at `now`.
+fn sampled(slots: &Path, name: &str, now: SystemTime) -> Option<u64> {
+    let file = slots.join(name);
     let fresh = file
         .metadata()
         .and_then(|m| m.modified())
         .is_ok_and(|t| now.duration_since(t).map_or(0, |d| d.as_secs()) <= FRESH_S);
-    let sampled = fresh
+    fresh
         .then(|| std::fs::read_to_string(&file).ok()?.trim().parse().ok())
-        .flatten();
-    own(cgroup).into_iter().chain(sampled).min()
+        .flatten()
 }
 
-// `limit` written to [`FILE`] under `slots`, whole by a rename; nothing where the directory is not there.
-pub fn write(slots: &Path, limit: u64) {
-    let tmp = slots.join(format!("{FILE}.{}", std::process::id()));
-    let _ = std::fs::write(&tmp, format!("{limit}\n"))
-        .and_then(|()| std::fs::rename(&tmp, slots.join(FILE)));
+// The limit as a reader takes it at `now`: the lower of `cgroup`'s own and a fresh [`FILE`] under `slots`.
+#[must_use]
+pub fn live(cgroup: &Path, slots: &Path, now: SystemTime) -> Option<u64> {
+    own(cgroup)
+        .into_iter()
+        .chain(sampled(slots, FILE, now))
+        .min()
+}
+
+// Whether the memory in use at `now` leaves room for the ninth token (497 T96): a fresh [`USED`] under `slots` at least
+// [`QUICK_ROOM_MIB`] under the live limit; false where either is not known.
+#[must_use]
+pub fn quick(cgroup: &Path, slots: &Path, now: SystemTime) -> bool {
+    live(cgroup, slots, now)
+        .zip(sampled(slots, USED, now))
+        .is_some_and(|(limit, used)| (used >> 20) + QUICK_ROOM_MIB <= limit >> 20)
+}
+
+// `bytes` written to `name` ([`FILE`] or [`USED`]) under `slots`, whole by a rename; nothing where the directory is not there.
+pub fn write(slots: &Path, name: &str, bytes: u64) {
+    let tmp = slots.join(format!("{name}.{}", std::process::id()));
+    let _ = std::fs::write(&tmp, format!("{bytes}\n"))
+        .and_then(|()| std::fs::rename(&tmp, slots.join(name)));
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{live, margin, of_row, tokens, wide, write, FILE, FRESH_S, FULL};
+    use super::{live, margin, of_row, quick, tokens, wide, write, FILE, FRESH_S, FULL, USED};
     use crate::tempdir::TempDir;
     use std::time::{Duration, SystemTime};
 
@@ -147,7 +175,7 @@ mod tests {
         let now = SystemTime::now();
         assert_eq!(live(&cg, &slots, now), None);
         // no slot directory: nothing written, nothing made
-        write(&slots, GIB);
+        write(&slots, FILE, GIB);
         assert!(!slots.exists());
         std::fs::create_dir_all(&slots).unwrap();
         std::fs::write(cg.join("memory.max"), "max\n").unwrap();
@@ -155,7 +183,7 @@ mod tests {
         std::fs::write(cg.join("memory.max"), format!("{}\n", 10 * GIB)).unwrap();
         assert_eq!(live(&cg, &slots, now), Some(10 * GIB));
         // the shared slice lowered, which only the sampler sees
-        write(&slots, 8 * GIB);
+        write(&slots, FILE, 8 * GIB);
         assert_eq!(live(&cg, &slots, now), Some(8 * GIB));
         // the sampler stopped: its limit is not held to
         let late = SystemTime::now() + Duration::from_secs(FRESH_S + 5);
@@ -169,5 +197,31 @@ mod tests {
         // the slice unread this sample: the limit the sampler kept
         let kept = serde_json::json!({"max": 10, "limit": 8});
         assert_eq!(of_row(kept.as_object().unwrap()), Some(8));
+    }
+
+    // 497 T96. Catches: the ninth token open near the kill line, or on a figure nobody writes any more
+    #[test]
+    fn the_ninth_token_has_room_only_under_its_line_and_on_a_fresh_reading() {
+        let t = TempDir::new("mem-quick");
+        let (cg, slots) = (t.join("cg"), t.join("slots"));
+        std::fs::create_dir_all(&cg).unwrap();
+        std::fs::create_dir_all(&slots).unwrap();
+        let now = SystemTime::now();
+        let used = |mib: u64| {
+            write(&slots, USED, mib << 20);
+            quick(&cg, &slots, now)
+        };
+        assert!(!used(100), "no limit known");
+        std::fs::write(cg.join("memory.max"), format!("{}\n", 10 * GIB)).unwrap();
+        assert_eq!([7455, 8069, 8070].map(used), [true, true, false]);
+        // the limit lowered to 8 GiB takes the line down with it
+        write(&slots, FILE, 8 * GIB);
+        assert_eq!([6021, 6022].map(used), [true, false]);
+        std::fs::remove_file(slots.join(FILE)).unwrap();
+        assert!(used(100));
+        let late = SystemTime::now() + Duration::from_secs(FRESH_S + 5);
+        assert!(!quick(&cg, &slots, late), "the sampler stopped");
+        std::fs::remove_file(slots.join(USED)).unwrap();
+        assert!(!quick(&cg, &slots, now), "never written");
     }
 }

@@ -624,6 +624,29 @@ release; limit 10; hold token-4 token-5 token-6 token-7; : > "$JOBSLOG"; aged
 ( unset L7R_BUILD_TOKENS_EXPRESS; gate x > /dev/null )
 is "express: two tokens are the lane's by default" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
 release
+# THE NINTH TOKEN (497 T96): with every token of the lane's class held a short build starts on `token-quick`, the memory in use well under
+# the limit; near it, on a stale figure, at the word `eight` or by a wide build it is left, and the build waits. Catches a ninth compiler
+# started where memguard is about to kill, and one a long build takes
+used() { echo "$(($1 << 20))" > "$SLOTS/mem-used"; }
+# NINTH: whether one build waited, tokens 2 to 7 held, one of them freed once it is seen waiting (or after 10 s of no wait)
+ninth() {
+  local freer
+  hold token-2 token-3 token-4 token-5 token-6 token-7
+  ( for _ in $(seq 200); do flock -n "$SLOTS/token-want" true 2>/dev/null || break; sleep 0.05; done; kill "$HELD_token_2" ) & freer=$!
+  gate x > /dev/null
+  case $(last "$PHASES") in *slot-wait*) NINTH=waited ;; *) NINTH=none ;; esac
+  kill "$freer" 2>/dev/null; wait "$freer" 2>/dev/null; release
+}
+aged; used 7168; ninth; is "ninth: every other token held: a short build starts at once" none "$NINTH"
+is "ninth: on a token of its own, freed once it ended" free "$([ -e "$SLOTS/token-quick" ] && flock -n "$SLOTS/token-quick" true && echo free)"
+aged; used 8070; ninth; is "ninth: the memory in use near the kill line: left" waited "$NINTH"
+aged; used 7168; touch -d '-5 minutes' "$SLOTS/mem-used"; ninth; is "ninth: a stale figure: left" waited "$NINTH"
+aged; used 7168; echo eight > "$SLOTS/policy"; ninth; is "ninth: policy eight: left" waited "$NINTH"
+rm -f "$SLOTS/policy"; aged; limit 8; used 100; ninth; is "ninth: the limit lowered: left" waited "$NINTH"
+limit 10; aged; L7R_BUILD_TOKENS=8 ninth; is "ninth: a count set by hand: left" waited "$NINTH"
+aged; hold token-quick; ninth; is "ninth: there is one" waited "$NINTH"
+later "$C/rust/guard/lib.rs"; ninth; is "ninth: a wide build never takes it" waited "$NINTH"
+rm -f "$SLOTS/mem-used"
 later "$C/rust/guard/lib.rs"
 gate x > /dev/null
 is "express: a listed source of another crate: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"

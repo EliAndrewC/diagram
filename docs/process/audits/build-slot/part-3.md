@@ -94,6 +94,24 @@ Price: an ordinary build stays at the size it has while a critical one wants mor
 of develop on the critical slot past 5.9 minutes, the second worst before it, with others building beside it; then the critical path's two
 tokens are better not lent at all.
 
+## A ninth token, for short builds alone (497 T96)
+
+Adopted 2026-12-20 (the GM: "increasing the max simulataneous compilers but only for quick compiles"), to be judged live. Over
+2026-12-20T05:25Z to 11:40Z the builders' 1,126 builds and checks that ran under 15 s waited 24 minutes an hour, and 21.8% of them
+waited longer than they ran. A replay gave a ninth token 0.8 of those minutes, but it counts too coarsely to rank the choice.
+
+One more token, `token-quick`, is the first token of a build of the short lane, where every other it may start on is held. It is never
+lent and no build grows by it; the eight stand as they are. It is left untaken:
+
+- unless the memory sampler's reading of the last minute (`mem-used`, beside the slots) is 2,171 MiB or more under the limit, so past
+  7.88 GiB in use at 10. Memguard kills at about 9.3, and a build of one crate alone took 1.42 at the most. Memory in use was 6.49 GiB at the
+  median of those hours, 7.28 at the 90th percentile and 8.15 at most;
+- where the limit is lowered far enough to take a token away, or the count is set by hand.
+
+Price: a ninth rustc, about 0.24 GiB, 1.42 at the most. Back-out: `echo eight > ~/.cache/l7r-build-slots/policy`; every build started after it
+follows. Falsifier: a memguard kill or a sample over 9 GiB with nine rustc live; or, over a working day after it is on develop, the quick
+builds' wait not under 24 minutes an hour, or the long builds' wait up. Where the quick waits stay, the two lane tokens stop being lent instead.
+
 ## The dependents' tests in one run, their builds joined (497 T67)
 
 Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`; it replaces 494 T92's decline above

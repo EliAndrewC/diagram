@@ -46,6 +46,10 @@
 # `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
 # slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit.
 
+# THE NINTH TOKEN (497 T96; `slot/pool.rs` says why): `token-quick`, a first token past the eight for a build of the lane's class alone, where every
+# other it may start on is held; never grown by. Left untaken at the policy's word `eight` or `places`, at a count set by hand or lowered
+# with the memory limit, and unless the sampler's fresh `mem-used` beside the slots is 2,171 MiB or more under the limit.
+
 # WHOSE CARGO (497 T54): build_slot_cargo <cargo> sets BUILD_SLOT_REAL - 1 where <cargo> is the machine's own, the account's
 # ~/.cargo/bin/cargo or the one PATH finds, empty for a test's stand-in - and BUILD_SLOT_HOME, the account's home from its passwd entry
 # (`L7R_TOOLS_HOME` a test's), never HOME, which a suite moves. A launcher asks it before its take: a real cargo takes a slot and books
@@ -249,7 +253,7 @@ _build_slot_orphans() {
   last=" $* "
   while IFS= read -r fd; do
     pid=${fd#/proc/} pid=${pid%%/*}
-    case ${fd##*/}:$(readlink "$fd" 2>/dev/null) in *:"$dir"/token-*[!0-9]*) continue ;; esac
+    case ${fd##*/}:$(readlink "$fd" 2>/dev/null) in *:"$dir"/token-quick) ;; *:"$dir"/token-*[!0-9]*) continue ;; esac
     grep -q 'FLOCK.*WRITE' "/proc/$pid/fdinfo/${fd##*/}" 2>/dev/null || continue
     case $holders in *" $pid "*) ;; *) holders+="$pid " ;; esac
   done < <(find /proc/[0-9]*/fd -maxdepth 1 -lname "$dir/token-*" 2>/dev/null)
@@ -338,10 +342,13 @@ _build_slot_set() {
 # _build_slot_lent <dir>: THE POLICY (494 T22, `slot/policy.rs` says why): true at `tokens`, the default - a build waits for no place, only
 # for its first token, and grows by the lane's and the critical path's idle ones; false where `L7R_BUILD_POLICY`, or without it the file
 # `policy` beside the slots, says `places`: four wide places and nothing lent.
-_build_slot_lent() {
+_build_slot_lent() { _build_slot_word "$1"; [ "$_BUILD_SLOT_WORD" != places ]; }
+
+# _build_slot_word <dir>: the policy's word in _BUILD_SLOT_WORD, empty where none is given (`policy.rs`' `word`)
+_build_slot_word() {
   local word=${L7R_BUILD_POLICY:-}
   [ -n "${word//[[:space:]]/}" ] || { [ -r "$1/policy" ] && read -r word < "$1/policy"; }
-  [ "${word//[[:space:]]/}" != places ]
+  _BUILD_SLOT_WORD=${word//[[:space:]]/}
 }
 
 # _build_slot_join <dir> [critical]: THE BUILD JOINS THE TOKEN POOL (477 T707) as `slot/pool.rs`'s `take_first` and `join` join a
@@ -352,7 +359,7 @@ _build_slot_lent() {
 # broker started. Nothing at `L7R_BUILD_TOKENS=0`; -j 1 on no token where the token files cannot be opened, or on the first token where
 # the fifo cannot be made (`jobs.rs`' `ALONE`).
 _build_slot_join() {
-  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now wfd wfds=() want fifo me=$BASHPID _BUILD_SLOT_ORPHANS=() common lent= wants=(token-want)
+  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now wfd wfds=() want fifo me=$BASHPID _BUILD_SLOT_ORPHANS=() common lent= ninth= full wants=(token-want)
   # the wait's notice, a minute (`L7R_BUILD_SLOT_NOTICE`, in microseconds, is a suite's alone)
   # PROCESS: GUESS - `slot.rs`'s notice, a minute
   local notice=${L7R_BUILD_SLOT_NOTICE:-60000000}; local next=$notice
@@ -364,7 +371,12 @@ _build_slot_join() {
   # PROCESS: GUESS - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`
   case $express in ''|*[!0-9]*) express=2 ;; esac
   [ "$count" -eq 0 ] && return 0
-  [ -n "${L7R_BUILD_TOKENS:-}" ] || { _build_slot_limit "$dir"; count=$(_build_slot_tokens "$count"); }
+  # the ninth token is a lane build's, at the full count and no hand-set one (`pool.rs`' `ninth_free`)
+  full=$count
+  [ -n "${L7R_BUILD_TOKENS:-}" ] || { _build_slot_limit "$dir"; count=$(_build_slot_tokens "$count"); ninth=1; }
+  _build_slot_word "$dir"
+  [ "$count" -eq "$full" ] && [ "${L7R_TOOL_BUILD_SLOT:-}" = small ] && [ -z "$critical" ] || ninth=
+  case $_BUILD_SLOT_WORD in eight|places) ninth= ;; esac
   [ "$reserved" -gt $((count - 1)) ] && reserved=$((count - 1))
   [ "$express" -gt $((count - 1 - reserved)) ] && express=$((count - 1 - reserved))
   from=$((reserved + express)) own=$from common=$((reserved + express))
@@ -375,14 +387,14 @@ _build_slot_join() {
   [ -n "$critical" ] && from=0 own=0
   # a long build's first waits while a short or critical one waits for its own, where tokens are lent (`pool.rs`' `first_free`)
   local after=; [ -n "$lent" ] && [ "${#wants[@]}" -eq 1 ] && after=token-want-lane
-  _build_slot_first "$dir" "$own" "$from" "$count" "$after"; rc=$?
+  _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth"; rc=$?
   if [ "$rc" -eq 1 ]; then
     began=${EPOCHREALTIME/[.,]/}
     for want in "${wants[@]}"; do
       { exec {wfd}<> "$dir/$want"; } 2>/dev/null || continue
       if flock -s "$wfd" 2>/dev/null; then wfds+=("$wfd"); else exec {wfd}>&-; fi
     done
-    while _build_slot_first "$dir" "$own" "$from" "$count" "$after"; rc=$?; [ "$rc" -eq 1 ]; do
+    while _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth"; rc=$?; [ "$rc" -eq 1 ]; do
       now=${EPOCHREALTIME/[.,]/}
       if [ $((now - began)) -ge "$next" ]; then
         echo "l7r-tools: waiting on a compiler token, $(((now - began) / 1000000)) s so far: all $((count - own)) of the $count that it may start on held (477 T707): ${who:-}" >&2
@@ -462,13 +474,32 @@ _build_slot_token() {
   return 1
 }
 
-# _build_slot_first <dir> <own> <from> <count> [<after>]: a build's first token, by _build_slot_token's codes - a common one, else one of
-# the lane's own, <own> to <from>; none while a call is marked waiting on <after>
+# _build_slot_ninth <dir>: the ninth token taken where it is free and the memory in use leaves it room (497 T96), by _build_slot_token's
+# codes; `mem_limit.rs`' `quick`, its QUICK_ROOM_MIB 2171 and FRESH_S 60
+_build_slot_ninth() {
+  local used= at now fd
+  at=$(stat -c %Y "$1/mem-used" 2>/dev/null) || return 1
+  printf -v now '%(%s)T' -1
+  # PROCESS: GUESS - `mem_limit.rs`' `FRESH_S`
+  [ $((now - at)) -le 60 ] && { read -r used < "$1/mem-used"; } 2>/dev/null
+  _build_slot_limit "$1"
+  case $used in ''|*[!0-9]*) return 1 ;; esac
+  # PROCESS: GUESS - `mem_limit.rs`' `QUICK_ROOM_MIB`
+  [ -n "$_BUILD_SLOT_LIMIT" ] && [ $((used / 1048576 + 2171)) -le "$_BUILD_SLOT_LIMIT" ] || return 1
+  { exec {fd}<> "$1/token-quick"; } 2>/dev/null || return 1
+  if flock -n "$fd" 2>/dev/null; then _BUILD_SLOT_TOKEN=$fd; return 0; fi
+  exec {fd}>&-
+  return 1
+}
+
+# _build_slot_first <dir> <own> <from> <count> [<after> [<ninth>]]: a build's first token, by _build_slot_token's codes - a common one, else
+# one of the lane's own, <own> to <from>, else with <ninth> the ninth; none while a call is marked waiting on <after>
 _build_slot_first() {
   local rc
   [ -n "${5:-}" ] && _build_slot_wanted "$1" "$5" && return 1
   _build_slot_token "$1" "$3" "$4"; rc=$?
   [ "$rc" -eq 1 ] && [ "$2" -lt "$3" ] && { _build_slot_token "$1" "$2" "$3"; rc=$?; }
+  [ "$rc" -eq 1 ] && [ -n "${6:-}" ] && { _build_slot_ninth "$1"; rc=$?; }
   return "$rc"
 }
 

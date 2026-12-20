@@ -46,9 +46,32 @@ fn the_sampler_writes_the_live_limit_beside_the_build_slots() {
         std::fs::read_to_string(env.slots.join(l7r_base::mem_limit::FILE)).unwrap(),
         "10737418240\n"
     );
+    // no shared slice read: no memory in use written, so the ninth compiler token stays untaken (497 T96)
+    assert!(!env.slots.join(l7r_base::mem_limit::USED).exists());
     assert_eq!(
         slots_dir(" ", "/h"),
         std::path::Path::new("/h/.cache/l7r-build-slots")
     );
     assert_eq!(slots_dir("/s", "/h"), std::path::Path::new("/s"));
+}
+
+// 497 T96: the shared slice's memory in use, anon and kernel, written beside the limit. Catches: the ninth compiler token never taken,
+// its reading never written
+#[test]
+fn the_sampler_writes_the_shared_memory_in_use_beside_the_build_slots() {
+    let (_dir, mut env) = world("used-file");
+    std::fs::create_dir_all(&env.slots).unwrap();
+    let says = "printf 'scope aaaaaaaaaaaaaaaaaaaa\\nmem 8589934592\\nslice max 9000\\nslice anon 600\\nslice kernel 100\\n'";
+    env.host_diag = ["sh", "-c", says].map(str::to_owned).to_vec();
+    env.max_s = 20;
+    let mut at = 1_795_694_390;
+    let mut clock = || {
+        at += 10;
+        at
+    };
+    work(&env, (77, 4242), &mut clock, &mut |_| ());
+    assert_eq!(
+        std::fs::read_to_string(env.slots.join(l7r_base::mem_limit::USED)).unwrap(),
+        "700\n"
+    );
 }
