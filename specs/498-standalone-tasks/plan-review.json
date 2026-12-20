@@ -6,6 +6,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "88525761f7b961a31bff8ddc58a889bf4c24bed79656967356cc6e8dea5f75fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16,6 +28,78 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "## Decisions",
+    "## Task sections"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-place",
+     "summary": "An open feature task stands in the feature's tasks/ as F498.T06.md, a finished one in tasks/closed/",
+     "class": "within",
+     "why": "His words: their own files within a tasks/ subdirectory, the file name only the ID; tasks/closed/ is FR-001's and FR-012's."
+    },
+    {
+     "id": "D1-first-task",
+     "summary": "A feature's tasks/ comes with its first task, not at the feature's filing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "His words are that each feature should get a tasks/ subdirectory, and a feature with no task has none. Git cannot hold an empty directory, and the sentence's purpose, that a feature's tasks have files of their own there, is met for every feature that has a task."
+    },
+    {
+     "id": "D1-parts",
+     "summary": "Until the move, tasks/ also holds today's parts of tasks.md, told apart by name, each reader taking its own form; the move removes the parts",
+     "class": "within",
+     "why": "A transition only; after the move no open task is a line (SC-005), and text that is no task returns to tasks.md, so nothing is lost."
+    },
+    {
+     "id": "D1-contents",
+     "summary": "One parser for both kinds; line, plan stub, queue entry and the task's own GM words go into the one file, other tags as fields, the queue place out of git; every other tracked file is taken out of a filing",
+     "class": "within",
+     "why": "FR-002, FR-005, FR-013: one file a task, arbitrary key-value pairs, queue order outside git, a filing that changes no other tracked file. His words are kept, quoted in the task's file."
+    },
+    {
+     "id": "D2-ids",
+     "summary": "The existing locks and ledgers give ids, extended to the new files and to standalone tasks; a file already under the id in the tree, on develop or on staging refuses the filing",
+     "class": "within",
+     "why": "FR-001 leaves the how to this decision; it reaches tasks of both kinds and features."
+    },
+    {
+     "id": "D2-limit",
+     "summary": "The never-twice guarantee holds for one clone on one machine",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-001 says no id is given twice, without a limit. The answer he accepted on 2026-12-19 (17:40Z) set builders on several machines aside, to be weighed again if it comes, and he agreed to re-evaluate then; every filing today is from trees of one clone, which the locks cover however many run at once."
+    },
+    {
+     "id": "D3-test",
+     "summary": "A filing whose every path is new, each a new task's file or in a new feature's directory, goes onto develop at once, staging merging it; any other goes through staging as today; 497 T45's stopgap is removed",
+     "class": "within",
+     "why": "FR-014 and his three cases, all entirely about new files; other updates of a feature go through staging, as he said."
+    },
+    {
+     "id": "D3-wait",
+     "summary": "The direct way waits until the tools work a feature's task from its file (T07)",
+     "class": "within",
+     "why": "An order, not an exception: all three of his cases get it. His reason is that each task is a file of its own, which is not so before T07, and 468 T192 with the 497 T45 stopgap serves filings until then, so the priority he gave it is not set aside."
+    },
+    {
+     "id": "D4-order",
+     "summary": "New feature tasks are files from T07, before the move and 495 T43; open lines are converted in the move; both forms are read until T14",
+     "class": "within",
+     "why": "FR-005 (a feature's new tasks as soon as the tools work them) and SC-007 (495 T43 before the move); it brings what he asked sooner."
+    },
+    {
+     "id": "D4-archives",
+     "summary": "Tasks closed before the move stay in their archives, still read, and are not made into files",
+     "class": "within",
+     "why": "His words are of new tasks, the proposal he answered moves open tasks and leaves historical records as written, and SC-005 counts open tasks."
+    }
+   ]
   }
  ]
 }
