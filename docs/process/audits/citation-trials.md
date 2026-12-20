@@ -45,6 +45,9 @@ Trial 10 (495 T68, LANE_HOLD_RELEASED; figures: the same folder) - **adopted**: 
 109 turns and 6.9M tokens, the first built by a light builder. Not a success: a light tree refused the conversion's `measurements.jsonl`
 (T71), and the drift check found the code reading any session as the coordinator's (T74, T75). The count of three starts at trial 11.
 
+Trial 11 (495 T77, SPEC_LINTED_BEFORE_REVIEW; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - 122.0 working min,
+112 turns and 9,985,709 tokens, builder and close-out together; not yet judged by the session.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost
