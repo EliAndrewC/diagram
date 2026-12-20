@@ -196,6 +196,10 @@ fn the_answers() {
         &run("git commit -m 'x' --trailer 'Co-authored-by: A <a@b.c>'"),
         "rule \"coauthor-address\""
     ));
+    // the cut-conflict rule's message is whole, without the wrapper the older rules share
+    let cut = run("git merge x | tail -3");
+    assert!(refused(&cut, "BLOCKED: a `git merge` piped into `tail`"));
+    assert!(!refused(&cut, "rule \""));
     assert!(run("echo fine").is_empty());
     assert!(run("").is_empty());
     assert!(run("echo \"a `b`\"  # SHELL_CHECK_OK: quoting a transcript verbatim").is_empty());

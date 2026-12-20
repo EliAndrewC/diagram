@@ -212,4 +212,25 @@ mod tests {
         let said = out.unwrap_err();
         assert!(said.starts_with("specs/9-x/plan.md: "), "{said}");
     }
+
+    // The base's closed task brought back as a stub in a plan that cannot be written: refused, naming it.
+    #[test]
+    fn a_stub_brought_back_into_an_unwritable_plan_is_said() {
+        use l7r_gate_core::ci::fixtures::{git, put, repo};
+        use std::os::unix::fs::PermissionsExt;
+        let tree = repo("stubs-back-unwritable");
+        put(&tree, "specs/9-x/plan.md", "# P\n");
+        put(&tree, "specs/9-x/tasks.md", "- [x] T7 done\n");
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", "T7 closed"]);
+        let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
+        put(&tree, "specs/9-x/plan.md", &format!("# P\n\n{stub}"));
+        git(&tree, &["add", "-A"]);
+        let file = tree.join("specs/9-x/plan.md");
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+        let out = super::brought_back(&tree);
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let said = out.unwrap_err();
+        assert!(said.starts_with("specs/9-x/plan.md: "), "{said}");
+    }
 }

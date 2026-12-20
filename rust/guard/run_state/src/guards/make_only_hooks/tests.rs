@@ -897,3 +897,11 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
     let wrong: Vec<_> = got.iter().filter(|(v, want, _)| v != want).collect();
     assert_eq!(wrong, Vec::<&(String, &str, String)>::new());
 }
+
+// A heredoc, its delimiters and its body, is blanked at its own length; the command around it stands.
+#[test]
+fn the_mask_blanks_a_heredoc_at_its_length() {
+    let doc = "<<'EOF'\npython3 -m x\nEOF";
+    let masked = super::masked(&format!("cat {doc}\nls"));
+    assert_eq!(masked, format!("cat {}\nls", " ".repeat(doc.len())));
+}

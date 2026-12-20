@@ -224,3 +224,27 @@ fn a_shell_write_to_a_file_holding_a_block_is_named() {
         assert_eq!(super::shell(cmd, dir), None, "{cmd}");
     }
 }
+
+// The Bash call's answers: a write to a file holding a block refused, its escape passed with a reason and refused without one, a
+// command that writes none let through.
+#[test]
+fn a_shell_write_is_refused_and_its_escape_needs_a_reason() {
+    let path = file("shell-decide", &format!("{BLOCK}\n"));
+    let dir = path.trim_end_matches("/doc.md");
+    let bash = |cmd: &str| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Bash", "cwd": dir, "tool_input": {"command": cmd}}),
+        };
+        decide(&e, &Session::from_input(&e.input))
+    };
+    let write = "sed -i s/sky/sea/ doc.md";
+    let said = bash(write);
+    assert!(refused(&said, "a shell write to doc.md, which holds"));
+    assert!(refused(&said, "SOURCE_EDIT_OK=\"<the GM's instruction>\""));
+    let escaped = format!("SOURCE_EDIT_OK=\"the GM asked for sea\" {write}");
+    assert!(bash(&escaped).is_empty());
+    let bare = format!("{write}  # SOURCE_EDIT_OK");
+    assert!(refused(&bash(&bare), "SOURCE_EDIT_OK with no reason"));
+    assert!(bash("cat doc.md").is_empty());
+}
