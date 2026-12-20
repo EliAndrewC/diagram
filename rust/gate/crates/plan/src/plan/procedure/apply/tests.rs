@@ -110,6 +110,9 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
     ident(&root, "NO_POLLING");
     let files = [
         "scripts/gates/review-gate.sh",
+        "scripts/git-hooks/pre-commit",
+        "scripts/gates/last-run/make",
+        "docs/LICENSE",
         "rust/a/src/one.rs",
         "rust/a/src/one/tests.rs",
         "rust/a/src/two/twin.rs",
@@ -121,7 +124,15 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
     for f in files {
         let path = root.join(f);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, "x\n").unwrap();
+        std::fs::write(
+            path,
+            if f.ends_with("pre-commit") || f.ends_with("/make") {
+                "#!/usr/bin/env bash\n"
+            } else {
+                "x\n"
+            },
+        )
+        .unwrap();
     }
     git(&root, &["add", "-A"]);
     let said_of = |fix: &str| {
@@ -142,6 +153,11 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
     let out = said_of("cite it at `rust/a/src/one.rs`.\nREAD: rust/a/src/one.rs:12, scripts/gates/review-gate.sh:40");
     let both = format!("{may}rust/a/src/one.rs, scripts/gates/review-gate.sh)");
     assert!(out.contains(&both), "{out}");
+    // 495 T66: a script with no extension, known by its `#!` line, is named by its path: its bare name is a plain word (`make`)
+    let out =
+        said_of("cite it in git-hooks/pre-commit by make procedure-apply, not in docs/LICENSE.");
+    let hook = format!("{may}scripts/git-hooks/pre-commit)");
+    assert!(out.contains(&hook), "{out}");
     // none: no citation asked; a name two files share; a test, a spec, another ident's text, a file with no comment form
     for fix in [
         "say in why.md what review-gate.sh skips",

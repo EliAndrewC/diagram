@@ -71,8 +71,9 @@ fn fixes(text: &str) -> Vec<String> {
 
 // The code files `fix` asks a rule's citation in (495 T34): none where it speaks of no citation; else each of the `tracked` files it
 // names by its path, or by a name's end no other has, where a conversion's site can stand (`docs/process/conversion-sites.md`) - a
-// file with a comment form ([`opener`]), no test, no spec and nothing under `docs/process/`.
-fn citable(tracked: &[&str], fix: &str) -> Vec<String> {
+// file with a comment form ([`opener`]), no test, no spec and nothing under `docs/process/`. A script with no extension is named by
+// its path alone (495 T66): its bare name is a plain word (`make`, of `scripts/gates/last-run/make`).
+fn citable(root: &Path, tracked: &[&str], fix: &str) -> Vec<String> {
     if !["cite", "citation", "PROCESS:"]
         .iter()
         .any(|w| fix.contains(w))
@@ -82,14 +83,18 @@ fn citable(tracked: &[&str], fix: &str) -> Vec<String> {
     let part = |c: char| c.is_ascii_alphanumeric() || "_-./".contains(c);
     let mut out: Vec<String> = Vec::new();
     for name in fix.split(|c| !part(c)).map(|w| w.trim_end_matches('.')) {
-        if opener(name).is_none() {
-            continue;
-        }
         let end = format!("/{name}");
         let mut named = tracked.iter().filter(|p| **p == name || p.ends_with(&end));
         let (Some(file), None) = (named.next(), named.next()) else {
             continue;
         };
+        let text_of = || {
+            let by_path = name.contains('/');
+            by_path.then(|| std::fs::read_to_string(root.join(file)).ok())?
+        };
+        if opener(file, &text_of).is_none() {
+            continue;
+        }
         let test =
             file.ends_with("/tests.rs") || file.contains("/tests/") || file.starts_with("tests/");
         let text = file.starts_with("docs/process/") || file.starts_with("specs/");
@@ -160,7 +165,7 @@ pub(crate) fn run(root: &Path, words: &[String]) -> (i32, String) {
         if words.is_none() {
             notes.push("no WORDS quoted".to_owned());
         }
-        let cited = citable(&tracked, fix);
+        let cited = citable(root, &tracked, fix);
         if !cited.is_empty() {
             notes.push(format!(
                 "may add one `PROCESS: {id}.<rule>` comment line in {}",

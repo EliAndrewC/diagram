@@ -28,8 +28,8 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
     `process_drift` findings, which this step applies (490 T91).
 - `docs/process/<IDENT>/` is in the new layout (`CLAUDE.md` and `why.md`, no `decision.md`): its files, as the command prints
   them, are the step's scope, and beside them one line in the code file a finding's FIX asks a citation in, which the command
-  prints with the finding (495 T34): one tracked file the FIX or its `READ:` names by its path, or by a name no other file has,
-  with a comment form, and no test, spec or file under `docs/process/`.
+  prints with the finding (495 T34): one tracked file the FIX or its `READ:` names by its path, or by a name no other file has (a
+  script with no extension by its path alone, 495 T66), with a comment form, and no test, spec or file under `docs/process/`.
 
 ## Working checklist
 

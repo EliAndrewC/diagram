@@ -16,8 +16,8 @@
 //
 // ANY OTHER FILE is refused unless it cites `PROCESS: <IDENT>` at the commit or its parent (a citation taken out is the conversion's
 // too), is a test file of one that does, states a rule of it in an `Asserts` line (495 T60), or is in the queue entry's declared `files=` - built from the two commits as the opening
-// check builds it at the tree's base (`l7r_gate_core::ident_scope`, 490 T72), the entry naming the ident's directory alone - AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
-// `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
+// check builds it at the tree's base (`l7r_gate_core::ident_scope`, 490 T72), the entry naming the ident's directory alone - AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file (a
+// script with no extension known by its `#!` line, 495 T66), `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
 // binary change, or a file of any other kind, is no comment-only change.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
@@ -206,8 +206,24 @@ fn unlogged(f: &Touched) -> Option<String> {
         .cloned()
 }
 
-// The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads.
-pub(in super::super) fn opener(path: &str) -> Option<&'static str> {
+// Whether `text` opens with the `#!` line of a shell or Python, run by its path or through `env` (495 T66).
+fn hash_script(text: &str) -> bool {
+    let line = text.lines().next().and_then(|l| l.strip_prefix("#!"));
+    let mut words = line.unwrap_or_default().split_whitespace();
+    let program = words
+        .find(|w| !w.starts_with('-') && !w.ends_with("/env"))
+        .and_then(|w| w.rsplit('/').next())
+        .unwrap_or_default();
+    ["sh", "bash", "dash", "ksh", "zsh"].contains(&program) || program.starts_with("python")
+}
+
+// The comment opener of `path`'s kind of file (D6), none where it has no comment form the check reads. A name with no extension is
+// known by its first line, `text` giving the file's text (495 T66). WHY: 495 T62's hand-in was refused for comment lines alone in
+// `scripts/git-hooks/pre-commit`, a bash script.
+pub(in super::super) fn opener(
+    path: &str,
+    text: &dyn Fn() -> Option<String>,
+) -> Option<&'static str> {
     let name = path.rsplit('/').next().unwrap_or(path);
     let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
     match ext {
@@ -215,6 +231,7 @@ pub(in super::super) fn opener(path: &str) -> Option<&'static str> {
         "sh" | "py" | "mk" | "toml" | "yml" | "yaml" => Some("#"),
         "md" => Some("<!--"),
         _ if name == "Makefile" => Some("#"),
+        _ if !name.contains('.') && text().is_some_and(|t| hash_script(&t)) => Some("#"),
         _ => None,
     }
 }
@@ -308,10 +325,12 @@ fn out_of_scope_at(
             why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does, states no rule of it in an `Asserts` line and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
-        let comment = opener(&f.path).filter(|_| !f.binary).is_some_and(|o| {
+        // a `#!` line names what runs the file, so it is no comment (495 T66)
+        let form = opener(&f.path, &|| text_of(&f.path));
+        let comment = form.filter(|_| !f.binary).is_some_and(|o| {
             f.added.iter().chain(&f.removed).all(|l| {
                 let t = l.trim();
-                t.is_empty() || t.starts_with(o)
+                t.is_empty() || (t.starts_with(o) && !t.starts_with("#!"))
             })
         });
         if !comment {

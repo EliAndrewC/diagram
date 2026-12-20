@@ -14,8 +14,8 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   counts first (`git grep -c`), then the lines of the files chosen (495 T61) - and write the list into the
   source notes, each site with its path and line, the rule it carries and whether it was cited before. A site that lacks one
   gets its citation in a comment, the bare `PROCESS: <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python,
-  TOML or YAML file, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
-  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54,
+  TOML or YAML file, a shell or Python script with no extension known by its `#!` line, `<!--` in `.md`),
+  its comment lines alone changed; the file then cites the ident, so the close-out's scope holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54,
   the GM 2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses a citation carrying its
   ident's summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"` prints what a bare
   citation names.

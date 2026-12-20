@@ -434,6 +434,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T66 (a conversion's scope check reads the comment form of a script with no extension)": {
+   "sha256": "17a71852dec9416df1d259f908f41ab73bde7b01904850185146cf0c8517c98f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "fd9e5e31bec6563b34efe7eb4a1833a890e7c892f4ecb0f71e45c5959ac506aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1623,6 +1635,53 @@
      "summary": "The decision's card, why.md, history.md and refs.json are updated",
      "class": "within",
      "why": "The task line asks for staged_formatted changed and a history entry; the rest keeps the record true."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T66 (a conversion's scope check reads the comment form of a script with no extension)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66-a",
+     "summary": "opener takes the file's text; a name with no extension whose first line is a #! of a shell or Python has the # form, read at the commit or, at the hand-in, from the work; a code line is still refused",
+     "class": "within",
+     "why": "The task line asks for exactly this; reading the work's text at the hand-in applies the same rule to what is handed in."
+    },
+    {
+     "id": "T66-b",
+     "summary": "a changed #! line is not a comment, in a .sh file as in one with no extension",
+     "class": "within",
+     "why": "485 D6 lets comment lines alone pass, and calls its reading of a citing comment a guess. A #! line names the program that runs the file and cites nothing, so refusing a change to it keeps D6's rule that no code change passes."
+    },
+    {
+     "id": "T66-c",
+     "summary": "citable takes a script with no extension only where the FIX names it by a path; a bare name is left as a plain word",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says apply.rs asks the same table, with no limit. Taken literally, the command word make in a FIX would offer scripts/gates/last-run/make for a citation, a file the FIX does not name, which defeats the offer's purpose of citing the files a FIX names. The limit touches the offer only: the scope check still accepts a comment in any such script, so the refusal the task answers is fixed in full."
+    },
+    {
+     "id": "T66-d",
+     "summary": "a #! of any other program (node) has no comment form here",
+     "class": "within",
+     "why": "The line names a shell or Python alone."
+    },
+    {
+     "id": "T66-e",
+     "summary": "a file with another extension is not read by its #! line",
+     "class": "within",
+     "why": "The task is about scripts with no extension."
+    },
+    {
+     "id": "T66-f",
+     "summary": "red first for the two extensionless cases; the .sh case of the #! line was added after the code and not run red",
+     "class": "within",
+     "why": "The line asks red first for the comment-only change of an extensionless script, which was run red; the .sh case is an added test, and the plan says plainly it was not."
     }
    ]
   }

@@ -158,14 +158,14 @@ fn citations_and_openers() {
     assert!(cites("x\n// PROCESS: `A_B`, `X_Y` - r\n", "X_Y"));
     assert!(!cites("// PROCESS: `X_Y_TOO`\n", "X_Y"));
     assert!(!cites("X_Y\n", "X_Y"));
-    assert_eq!(opener("a/b.rs"), Some("//"));
-    assert_eq!(opener("Makefile"), Some("#"));
-    assert_eq!(opener("a/README"), None);
+    assert_eq!(opener("a/b.rs", &|| None), Some("//"));
+    assert_eq!(opener("Makefile", &|| None), Some("#"));
+    assert_eq!(opener("a/README", &|| None), None);
     // 485 T23: a site in a TOML or YAML file takes its citation in a `#` comment; JSON has no comment form
     for p in ["rust/Cargo.toml", ".github/x.yml", "a/b.yaml"] {
-        assert_eq!(opener(p), Some("#"), "{p}");
+        assert_eq!(opener(p, &|| None), Some("#"), "{p}");
     }
-    assert_eq!(opener("a/b.json"), None);
+    assert_eq!(opener("a/b.json", &|| None), None);
 }
 
 // End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.
@@ -845,4 +845,44 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
         && got[0].contains("(`a binary change`)")
         && got[1].starts_with("x is outside");
     assert!(ok, "{got:?}");
+}
+
+// RED FIRST (495 T66): a script with no extension is read by its `#!` line. WHY: 495 T62's hand-in was refused for comment lines
+// alone in `scripts/git-hooks/pre-commit`.
+#[test]
+fn a_script_with_no_extension_takes_comment_lines_by_its_first_line() {
+    let files = [
+        (
+            "git-hooks/pre-commit",
+            "#!/usr/bin/env bash\n# PROCESS: `X_Y`\n",
+        ),
+        ("hooks/l7r-hook", "#!/bin/sh -e\n"),
+        ("hooks/dashed", "#! /usr/bin/env -S python3 -u\n"),
+        ("hooks/versioned", "#!/usr/bin/python3.12\n"),
+        ("hooks/node", "#!/usr/bin/env node\n"),
+        ("hooks/bare", "#!\n"),
+        ("LICENSE", "# a text\n"),
+        ("tools/x.sh", "#!/bin/sh\n"),
+        ("conf/a.json", "#!/bin/sh\n"),
+    ];
+    let declared: Vec<String> = files.iter().map(|(p, _)| (*p).to_owned()).collect();
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "495-f",
+        declared: &declared,
+    };
+    let text = |p: &str| {
+        let found = files.iter().find(|(f, _)| *f == p);
+        found.map(|(_, t)| (*t).to_owned())
+    };
+    let refused = |added: &[&str]| -> Vec<&str> {
+        let wrong =
+            |p: &&str| !out_of_scope(&section(p, added, &["# old"]), &scope, &text).is_empty();
+        files.iter().map(|(p, _)| *p).filter(wrong).collect()
+    };
+    let no_form = ["hooks/node", "hooks/bare", "LICENSE", "conf/a.json"];
+    assert_eq!(refused(&["# PROCESS: `X_Y`", ""]), no_form);
+    // a code line among them, and the `#!` line itself, which names what runs the file
+    assert_eq!(refused(&["# said", "exit 0"]), declared);
+    assert_eq!(refused(&["#!/bin/sh"]), declared);
 }
