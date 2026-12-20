@@ -708,6 +708,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T26 (the crate-split scripts copied from task to task: 494 T16, T40 and T41, 461 T211's rule that a measurement's script becomes a tool)": {
+   "sha256": "3f48374f6d8a8ad27a0f7fff39de04ef17b9c1f827dfcb07bdf26d6d944655ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "0fe2742e60bcaf063e4b3830d6a6670708f519a7b60a37c74bc8416933597331",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4974,6 +4986,64 @@
      "summary": "Constraints keep alive.rs's record, ceiling and kill; one landing; done measured by the SLOW line on a real loaded run and the hunt; exits by make arbiter-ask.",
      "class": "within",
      "why": "Restates the task's goal and exit; decides nothing that narrows it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T26 (the crate-split scripts copied from task to task: 494 T16, T40 and T41, 461 T211's rule that a measurement's script becomes a tool)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26-D1",
+     "summary": "One subcommand, l7r-gate measure crate-split in measure_lane, with three make targets (build, report, replay) replacing wrap.sh, run.sh, drive.sh and replay.py",
+     "class": "within",
+     "why": "The task line asks for one Rust subcommand of l7r-gate measure with a make target in the scripts' place; three targets for one subcommand's three parts (build, re-print the table, replay) carry exactly the scripts' jobs and add no new measurement."
+    },
+    {
+     "id": "T26-D2",
+     "summary": "build: tree at REV checked out through its own index (not tar of git archive), passes warm -j3, clean1/clean2 -j1, two passes per EDITS file, GNU time as RUSTC_WORKSPACE_WRAPPER, resumable via WORK/done",
+     "class": "within",
+     "why": "Reproduces run.sh/wrap.sh/drive.sh's passes and drive.sh's resume; the checkout in place of git archive fixes a measured refusal (symlink modes, observed 2026-12-20) and changes no figure the task asks for."
+    },
+    {
+     "id": "T26-D3",
+     "summary": "The perl edit's miss on a file's first line fixed (edit matches at any line start)",
+     "class": "within",
+     "why": "A script fault (a wrong outcome: an edit not made) fixed in the tool that replaces it, as the fix-as-we-go rule asks; narrows nothing."
+    },
+    {
+     "id": "T26-D4",
+     "summary": "replay generalized: a touched file's crate is the one holding the deepest part of its module path at LAYOUT, dependents through manifests' [dependencies], lines by git grep at LAYOUT never a working tree",
+     "class": "within",
+     "why": "Needed for one tool to serve beyond the guard families' guards/ directories; re-run on 494 T41's commit it gives the same 300 commits, per-crate counts, 2.33 mean, 50% and the leaf's 17 paths, which is what the task line asks."
+    },
+    {
+     "id": "T26-D5",
+     "summary": "Line totals 84,544/42,665 accepted against replay.txt's 84,211/42,399, explained by replay.py having read T41's pre-commit working tree; replay.py on a checkout of a581587520 prints 84,544/42,665 too",
+     "class": "within",
+     "why": "Not a narrowing of 'giving the figures again': the original script on the same commit gives the tool's figures, so the tool reproduces the method; the difference comes from the old record's input, and the share (50%) holds. No exactness standard applies (GM 2026-11-18)."
+    },
+    {
+     "id": "T26-D6",
+     "summary": "Build figures accepted as reproduced: every peak within 0.04 GiB of T41's; walls differ and are attributed to load",
+     "class": "within",
+     "why": "Peaks match T41's within noise; wall seconds are load-bound on a shared host (T41's own Limits), measured with load recorded. Per the GM's no-exactness ruling, everything works and the figures hold."
+    },
+    {
+     "id": "T26-D7",
+     "summary": "Tested on scratch repositories (two-crate cargo workspace end to end, six-commit history for replay); 100% line coverage; builder-checks green",
+     "class": "within",
+     "why": "The task line asks for a test on a scratch workspace; the extra cases are enforcement of the requested tool working, not unrequested scope."
+    },
+    {
+     "id": "T26-D8",
+     "summary": "Exits, order, budget, and classification as performance work under 451 FR-013",
+     "class": "within",
+     "why": "FR-013 counts measurement of where time goes as performance work; red exit routes a cannot-do claim through the arbiter; nothing waits on the task."
     }
    ]
   }

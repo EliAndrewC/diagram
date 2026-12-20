@@ -29,5 +29,5 @@ One row a record, not a part: `index.json` lists every part (477 T214).
 
 | record | parts | bytes | first | last |
 |---|---|---|---|---|
-| plan-done.md | 61 | 292358 | `plan-done/001-T02-T11.md` | `plan-done/068-T53-T53.md` |
-| tasks-done.md | 59 | 68161 | `tasks-done/001-T02-T11.md` | `tasks-done/065-T53-T53.md` |
+| plan-done.md | 62 | 299389 | `plan-done/001-T02-T11.md` | `plan-done/069-T26-T26.md` |
+| tasks-done.md | 60 | 68994 | `tasks-done/001-T02-T11.md` | `tasks-done/066-T26-T26.md` |
