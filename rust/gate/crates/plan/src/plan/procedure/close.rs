@@ -564,6 +564,7 @@ fn line_of(dir: &Path, task: &str) -> String {
 // its hand-in is applied onto and the tree it is about to commit), each refusal as the close-out says it ([`scope::at_hand_in`], 495
 // T60). A file a round arbiter's accept of the task names ([`waiver`]) is passed over: a repair handing the ruled work in again has no
 // `RULED=` of `make procedure-close` to give here.
+#[must_use]
 pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str) -> Vec<String> {
     let Some(ident) = ident_of(&line_of(dir, task)) else {
         return vec![format!(

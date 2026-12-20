@@ -223,12 +223,15 @@ fn fix_up(key: &(String, String), known: Known, sum: &Sum) -> bool {
     key.1.split(',').all(|t| t.contains(':')) && (known != Known::Whole || by())
 }
 
+// A row that stands: the tasks it names, the row, and the tasks only a line left out named beside it.
+type Stand = (Vec<(String, String)>, Task, Vec<String>);
+
 // `lines` (each its feature and the tasks it names as it spells them, for so its transcripts were found, and its row) with the work
 // that two of them hold in one row alone.
 fn once(mut lines: Vec<(Vec<(String, String)>, Task)>) -> Vec<Task> {
     let rank = |(ids, t): &(Vec<_>, Task)| (t.known, t.sum.tokens, ids.len());
     lines.sort_by_key(|l| std::cmp::Reverse(rank(l)));
-    let mut stand: Vec<(Vec<(String, String)>, Task, Vec<String>)> = Vec::new();
+    let mut stand: Vec<Stand> = Vec::new();
     let mut out = Vec::new();
     for (ids, task) in lines {
         if stand.iter().any(|s| ids.iter().any(|i| s.0.contains(i))) {
@@ -546,11 +549,11 @@ impl Week {
 
 // The percentage of each account read from `at` to `end`, else of the one last read before; `readings` in the order of time.
 fn used(readings: &[Reading], at: &str, end: &str) -> String {
-    let before = readings.iter().filter(|r| r.utc < end);
+    let mut before = readings.iter().filter(|r| r.utc < end);
     let within = before.clone().filter(|r| r.utc >= at);
     let mut said: BTreeMap<&str, &Reading> = within.map(|r| (r.account, r)).collect();
     if said.is_empty() {
-        said.extend(before.last().map(|r| (r.account, r)));
+        said.extend(before.next_back().map(|r| (r.account, r)));
     }
     let said = said.values();
     let said: Vec<String> = said

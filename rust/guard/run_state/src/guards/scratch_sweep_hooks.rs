@@ -470,7 +470,7 @@ fn report(items: &[sweep::Item], verb: &str) -> String {
         .iter()
         .map(|i| format!("{verb} {} ({}, {})", i.path.display(), size(i.bytes), i.why))
         .collect();
-    let total = total(&items);
+    let total = total(items);
     lines.push(format!(
         "scratch-sweep: {} entries, {} - {verb}",
         items.len(),

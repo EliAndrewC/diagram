@@ -10,7 +10,7 @@ use l7r_base::signal::{send, Target, SIGKILL};
 use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::super::report::{stops, CHECKING_S, OVERDUE};
+use super::super::report::{checking, stops, Checking, CHECKING_S, OVERDUE};
 use super::super::{ended, outlived, DISPATCHED, REPORTED};
 use super::{repo, within, Lingering};
 use crate::dispatch::builder::FIELD;
@@ -190,6 +190,29 @@ fn a_draft_whose_check_runs_past_its_bound_is_ended_and_its_end_says_so() {
         "{line}"
     );
     drop(check);
+}
+
+// A `make` whose start can no longer be read, as one that ends while it is asked of, holds nothing.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_make_that_ended_as_it_was_read_is_no_live_check() {
+    let t = TempDir::new("t22-vanished");
+    let (proc, tree) = (t.path().join("proc"), t.path().join("b7"));
+    let own = proc.join("41");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::create_dir_all(&tree).unwrap();
+    std::os::unix::fs::symlink(&tree, own.join("cwd")).unwrap();
+    let marker = format!("{}={MARK}\0", l7r_lane::lane_wake::agent::ENV);
+    std::fs::write(own.join("environ"), marker).unwrap();
+    std::fs::write(own.join("cmdline"), "make\0").unwrap();
+    let stat = |rest: &str| std::fs::write(own.join("stat"), format!("41 (make) S{rest}")).unwrap();
+    std::fs::write(proc.join("stat"), "btime 1000\n").unwrap();
+    let d = json!({FIELD: tree.to_string_lossy(), "marker": MARK});
+    // started 5 s after the boot
+    stat(&format!("{} 500", " 0".repeat(18)));
+    assert_eq!(checking(&proc, &d, 1006.0), Checking::Waits);
+    stat(" 0");
+    assert_eq!(checking(&proc, &d, 1006.0), Checking::No);
 }
 
 // The reports of the 22 reaps to 2026-12-19, cut to what is read: six were drafts, each in words of its own.

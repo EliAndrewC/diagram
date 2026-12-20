@@ -316,6 +316,7 @@ fn an_incremental_directory_a_live_unit_owns_too_or_may_own_is_kept() {
     put(&p.join(".fingerprint/plain/x.json"), "{}");
     put(&p.join("deps/plain"), "x");
     std::fs::create_dir_all(p.join("incremental/l7r_a-short")).unwrap();
+    std::fs::create_dir_all(p.join("incremental/plain")).unwrap();
     let _ = run(&mut c, "dead");
     let mut want = vec![false; 11];
     want[9] = true;

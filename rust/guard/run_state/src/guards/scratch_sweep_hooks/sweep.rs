@@ -38,7 +38,7 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
     let mut out = aged(c, &root, now);
     let cutoff = now.checked_sub(c.age).unwrap_or(UNIX_EPOCH);
     out.extend(if building(&c.proc).is_none() {
-        share(c, &live, budgeted(c, cutoff, now, (0, listed)))
+        share(c, &live, &budgeted(c, cutoff, now, (0, listed)))
     } else {
         beside(c, &live, cutoff)
     });
@@ -47,7 +47,7 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
 
 // The cache's whole share, planned while no build runs: what nothing can use and the idle profiles, then live variants for what those
 // leave short (497 T29, `variants.rs`).
-fn share(c: &Config, live: &[PathBuf], asked: Asked) -> Vec<(PathBuf, &'static str)> {
+fn share(c: &Config, live: &[PathBuf], asked: &Asked) -> Vec<(PathBuf, &'static str)> {
     let dead = cargo::plan(c, asked.shells, live, asked.budget);
     let mut out = merge(dead, beside(c, live, asked.cutoff));
     out.extend(variants::plan(c, asked.budget.need, live, &out));
@@ -252,7 +252,7 @@ pub(crate) fn cache_plan(
     };
     let build = building(&c.proc);
     let found = if build.is_none() {
-        share(c, &live, budgeted(c, cutoff, now, asked))
+        share(c, &live, &budgeted(c, cutoff, now, asked))
     } else {
         beside(c, &live, cutoff)
     };

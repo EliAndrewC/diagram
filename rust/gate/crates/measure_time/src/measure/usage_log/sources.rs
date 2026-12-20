@@ -94,7 +94,10 @@ pub fn write(
     }
     for hour in &owed {
         let mut sources = BTreeMap::<&str, BTreeMap<&str, Counts>>::new();
-        for m in spent.iter().filter(|m| hour_of(m.at) == *hour) {
+        for m in spent
+            .iter()
+            .filter(|m| hour_of(m.at).total_cmp(hour).is_eq())
+        {
             let sum = sources.entry(m.source).or_default();
             let sum = sum.entry(&m.model).or_default();
             for (s, n) in sum.iter_mut().zip(m.counts) {

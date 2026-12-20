@@ -1,6 +1,12 @@
 // Which tasks a light builder takes (497 T07): by the line's tags alone, and never one turned back.
 
-use super::{line, Lights};
+use std::path::{Path, PathBuf};
+
+use serde_json::json;
+
+use super::{held, line, Lights};
+use crate::handout::idle::{DISPATCHED, ENDED, TREE};
+use l7r_base::builder_pool::Tree;
 use l7r_base::tempdir::TempDir;
 
 fn ids(tasks: &[&str]) -> Vec<String> {
@@ -57,4 +63,58 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     .unwrap();
     assert!(read().takes("497", &ids(&["T1"])));
     assert!(!read().takes("497", &ids(&["T2"])));
+}
+
+// A task filed onto `staging` alone, its feature's directory in no tree yet, is read there.
+#[test]
+fn a_task_staging_alone_holds_is_read_there() {
+    let dir = TempDir::new("queue-light-staged");
+    let spec = dir.join("specs/497-x");
+    std::fs::create_dir_all(&spec).unwrap();
+    std::fs::write(spec.join("tasks.md"), "- [ ] T1 [kind: docs/tooling] a\n").unwrap();
+    let git = |args: &[&str]| {
+        let ran = l7r_base::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(dir.path())
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{args:?}");
+    };
+    git(&["init", "-q"]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "filed onto staging"]);
+    git(&["update-ref", super::STAGING, "HEAD"]);
+    std::fs::remove_dir_all(&spec).unwrap();
+    let lights = Lights::at(dir.path(), &dir.join(".git"), 1);
+    assert!(lights.takes("497", &ids(&["T1"])));
+    assert!(!lights.takes("497", &ids(&["T2"])));
+}
+
+// A light tree whose builder ended with its work kept there (477 T698) is no light builder at work.
+#[test]
+fn a_held_idle_light_tree_is_no_place_of_the_light_count() {
+    let dir = TempDir::new("queue-light-idle");
+    let common = dir.join(".git");
+    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
+    let tree = |name: &str, task: &str| Tree {
+        tree: PathBuf::from(format!("/p/{name}")),
+        feature: "497".to_owned(),
+        tasks: ids(&[task]),
+        since: "2026-12-19T11:00:00Z".to_owned(),
+    };
+    let trees = [tree("light1", "T1"), tree("light2", "T2"), tree("b1", "T3")];
+    let at_work = || -> Vec<PathBuf> {
+        let held = held(&common, Path::new("/nonexistent"), &trees);
+        held.iter().map(|t| t.tree.clone()).collect()
+    };
+    let both = ["/p/light1", "/p/light2"].map(PathBuf::from);
+    assert_eq!(at_work(), both);
+    let began = json!({"utc": "2026-12-19T11:01:00Z", "event": "move", "move": DISPATCHED, "task": "497 T1", "agent_log": "/l/a.log", TREE: "/p/light1"});
+    let ended = json!({"utc": "2026-12-19T12:00:00Z", "event": "move", "move": ENDED, "agent_log": "/l/a.log"});
+    std::fs::write(&lane, format!("{began}\n{ended}\n")).unwrap();
+    assert_eq!(at_work(), both[1..]);
 }

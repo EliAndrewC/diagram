@@ -43,7 +43,10 @@ fn state_but(world: &World, but: &str) -> String {
 
 // `rewrite`, a rewrite of the tree by the checks themselves, done and said (the module's header); outside a stand-in's run, only done.
 pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
-    vouched(world, |_| true, rewrite)
+    let stood = stood(world);
+    let done = rewrite();
+    say(world, stood);
+    done
 }
 
 // [`own`] for a pass over the crate in `dir` that takes time: said only where nothing but that crate's sources moved while it ran, and,
@@ -52,26 +55,30 @@ pub(super) fn own_in(world: &World, dir: &str, pass: impl FnOnce() -> Ran) -> Ra
     let sources = SOURCES.map(|s| format!("{dir}/{s}")).join("\n");
     let read = || (state_but(world, &sources), state(world));
     let began = world.root.opt(STATE).map(|_| read());
-    let stands = |ran: &Ran| {
-        let (rest, all) = read();
-        began.is_some_and(|b| b.0 == rest && (ran.code == 0 || b.1 == all))
-    };
-    vouched(world, stands, pass)
+    let stood = stood(world);
+    let ran = pass();
+    let vouched = stood
+        && began.is_some_and(|b| {
+            let (rest, all) = read();
+            b.0 == rest && (ran.code == 0 || b.1 == all)
+        });
+    say(world, vouched);
+    ran
 }
 
-// `rewrite` done and, where the code was the file's before it and what it did `stands`, said.
-fn vouched<T>(world: &World, stands: impl FnOnce(&T) -> bool, rewrite: impl FnOnce() -> T) -> T {
+// Whether the code, before a rewrite, is what the file says of it; false outside a stand-in's run.
+fn stood(world: &World) -> bool {
+    world.root.opt(STATE).is_some_and(|file| {
+        let before = std::fs::read_to_string(file).unwrap_or_default();
+        !before.trim().is_empty() && state(world) == before.trim()
+    })
+}
+
+// The code as a rewrite left it said to the file where that is `vouched` for, nothing where not; outside a stand-in's run, no file.
+fn say(world: &World, vouched: bool) {
     let Some(file) = world.root.opt(STATE) else {
-        return rewrite();
+        return;
     };
-    let before = std::fs::read_to_string(&file).unwrap_or_default();
-    let stood = !before.trim().is_empty() && state(world) == before.trim();
-    let done = rewrite();
-    let now = if stood && stands(&done) {
-        state(world)
-    } else {
-        String::new()
-    };
-    let _ = std::fs::write(&file, now);
-    done
+    let now = if vouched { state(world) } else { String::new() };
+    let _ = std::fs::write(file, now);
 }

@@ -512,8 +512,7 @@ fn a_file_declares_itself_in_its_own_comment_form() {
         ("<!-- say CONFLICT_MARKERS_OK: shows one -->", None),
     ]
     .into_iter()
-    .filter(|(line, reason)| exemption_reason(line).as_deref() != *reason)
-    .map(|(line, _)| line)
+    .filter_map(|(line, why)| (exemption_reason(line).as_deref() != why).then_some(line))
     .collect();
     assert_eq!(wrong, [""; 0]);
 }

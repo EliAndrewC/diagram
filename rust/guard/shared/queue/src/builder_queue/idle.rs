@@ -151,17 +151,7 @@ fn walk_as<R>(
     // 497 T07: only the work of a set with a place, so a full Rust set never holds a light task back, nor a full light set a Rust one; a
     // light task's repair is asked past the light count too, as a Rust one is past its own
     let lights = light::Lights::at(clone, &common, lights);
-    let work: Vec<&policy::Ranked> = work
-        .into_iter()
-        .filter(|w| {
-            let pick = as_pick(&w.work);
-            if lights.pick(&pick) {
-                light.is_some() || pick.repair
-            } else {
-                free.is_some()
-            }
-        })
-        .collect();
+    let work = placed(work, &lights, (free.is_some(), light.is_some()));
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
@@ -183,9 +173,7 @@ fn walk_as<R>(
     };
     let (_, named) = asked(&s.above, s.pick);
     let tree = if lights.pick(&named) {
-        light.unwrap_or_else(|| {
-            light::fresh(&l7r_base::layout::Layout::from_common(&common), &trees)
-        })
+        light_tree(light, &common, &trees)
     } else {
         free.unwrap_or(Path::new("")).to_path_buf()
     };
@@ -208,6 +196,33 @@ fn quiet<R>() -> Walk<R> {
         refused: None,
         run_done: None,
     }
+}
+
+// GUARD_EDIT_OK: 494 fix-up r657 - the two sets' places out of the generic walk, whose closures the coverage run read as unreached
+// The ranked `work` of a set with a place, a Rust tree `free` or a `light` one; a light task's repair whatever the light count.
+fn placed<'a>(
+    work: Vec<&'a policy::Ranked>,
+    lights: &light::Lights,
+    (free, light): (bool, bool),
+) -> Vec<&'a policy::Ranked> {
+    let has_place = |w: &&policy::Ranked| {
+        let pick = as_pick(&w.work);
+        if lights.pick(&pick) {
+            light || pick.repair
+        } else {
+            free
+        }
+    };
+    work.into_iter().filter(has_place).collect()
+}
+
+// The tree a light pick is named at: the `light` set's own place, else, for a repair past the light count, the next to be made.
+fn light_tree(
+    light: Option<PathBuf>,
+    common: &Path,
+    trees: &[l7r_base::builder_pool::Tree],
+) -> PathBuf {
+    light.unwrap_or_else(|| light::fresh(&l7r_base::layout::Layout::from_common(common), trees))
 }
 
 // GUARD_EDIT_OK: 477 fix-up r453 - the pass-over filter out of the generic walk, whose closures the coverage run read as unreached

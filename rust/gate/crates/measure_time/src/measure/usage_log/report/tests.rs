@@ -165,6 +165,9 @@ fn work_under_two_lines_is_counted_once() {
     );
     assert_eq!(got.mends[0].mends, ["494:T1", "489:T80", "494:T7"]);
     assert_eq!((got.done, got.missing.len()), (5, 0));
+    let said = render(&got, &log, (secs(NOW), secs(NOW) + HOUR), secs(NOW));
+    let row = "| 494 (for 494:T1, 489:T80, 494:T7) | fix-up |";
+    assert!(said.contains(row), "{said}");
 }
 
 #[test]
@@ -237,6 +240,7 @@ fn the_10th_percentile_the_median_and_the_90th_are_the_nearest_rank() {
 }
 
 #[test]
+#[expect(clippy::float_cmp, reason = "whole numbers, rounded")]
 fn a_token_weighs_its_list_price_against_a_fresh_one_of_opus() {
     let each = |model: &str| {
         let one = |i: usize| {
