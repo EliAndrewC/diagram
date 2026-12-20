@@ -154,12 +154,12 @@ fn lane_busy(common: &Path) -> Option<String> {
     // the shared probe, which lets the lock it took go by `flock -u`: a probe that only closed its file left the lock held behind a
     // copy of the descriptor in a child another thread had forked, and the next probe read a runner (462 T567)
     if l7r_lane::lane_wake::runner_lives(common) {
-        return Some("the lane's runner lives - make lane-stop".to_owned());
+        return Some("the lane's runner lives - make lane-stop TIER=lane".to_owned());
     }
     // 486 T23: a supervisor holding its lock restarts the runner within its grace, and the restarted runner brings this tree
     if l7r_lane::lane_wake::runner_restarting(common) {
         return Some(
-            "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop".to_owned(),
+            "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=lane".to_owned(),
         );
     }
     let mut batches: Vec<(String, bool)> = Vec::new();

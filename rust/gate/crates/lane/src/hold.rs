@@ -134,9 +134,9 @@ pub fn hold_as(
         let _ = if locks::within(wait_s, || !locks::held(common)) {
             writeln!(out, "lane: the runner{pid} ended, no batch in flight")
         } else if winding.is_some() {
-            writeln!(out, "lane: the runner{pid} parks at its next safe point (make lane shows it; make lane-stop NOW=1 ends it at once)")
+            writeln!(out, "lane: the runner{pid} parks at its next safe point (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)")
         } else {
-            writeln!(out, "lane: the runner{pid} ends after its batch in flight (make lane shows it; make lane-stop NOW=1 ends it at once)")
+            writeln!(out, "lane: the runner{pid} ends after its batch in flight (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)")
         };
     } else {
         out.push_str("lane: no runner runs\n");

@@ -33,10 +33,10 @@ pub(super) fn busy(common: &Path) -> Option<String> {
         let _ = l7r_base::tool::flock(&f, "-u");
         // 486 T23: its supervisor holding its lock restarts it within the grace, so the tree is still the runner's
         return l7r_lane::lane_wake::check_restarting(common).then(|| {
-            "the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop".to_owned()
+            "the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=check".to_owned()
         });
     }
-    Some("the correctness tier's runner lives - make lane-stop".to_owned())
+    Some("the correctness tier's runner lives - make lane-stop TIER=check".to_owned())
 }
 
 // `builder-tree check [<commit>]` (the module's doc).

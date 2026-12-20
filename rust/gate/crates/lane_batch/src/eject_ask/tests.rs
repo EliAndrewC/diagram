@@ -219,7 +219,11 @@ fn a_live_runner_refuses_the_ask() {
     let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
         .unwrap()
         .unwrap();
-    s.refused(("lane-292", &s.b, REASON), 1, "make lane-stop NOW=1");
+    s.refused(
+        ("lane-292", &s.b, REASON),
+        1,
+        "make lane-stop NOW=1 TIER=lane",
+    );
     let _ = l7r_base::tool::flock(&lock, "-u");
 }
 

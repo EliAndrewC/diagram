@@ -34,7 +34,7 @@ fn a_wind_down_hold_is_recorded_and_says_the_runner_parks_its_batch_in_flight() 
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("lane: winding down (the lane is wound down by make lane-hold WIND_DOWN=1 (by the coordinator: the GM's filesystem cutover)): the runner parks its batch in flight before its next gate attempt or builder launch - no new gate, fix-up or run-list builder; make lane-release starts it again on the batch where it stopped\n"), "{}", said.stdout);
     assert!(said.stdout.ends_with(&format!(
-        "lane: the runner (pid {pid}) parks at its next safe point (make lane shows it; make lane-stop NOW=1 ends it at once)\n"
+        "lane: the runner (pid {pid}) parks at its next safe point (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)\n"
     )));
     assert!(lane_hold::read(&common).unwrap().wind_down);
     let line = log::read(&common).last().cloned().unwrap();

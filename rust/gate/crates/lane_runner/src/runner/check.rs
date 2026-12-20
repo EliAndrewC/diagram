@@ -245,7 +245,7 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
             "lane: the correctness tier's runner (pid {pid}) stopped after its snapshot in flight"
         );
     } else {
-        let _ = writeln!(out, "lane: the correctness tier's runner (pid {pid}) is asked to stop; it ends after the snapshot in flight (make lane-stop NOW=1 ends it at once)");
+        let _ = writeln!(out, "lane: the correctness tier's runner (pid {pid}) is asked to stop; it ends after the snapshot in flight (make lane-stop NOW=1 TIER=check ends it at once)");
     }
     reply(out, String::new(), 0)
 }

@@ -23,9 +23,10 @@ use crate::git::{common_dir, git};
 use crate::hold;
 use crate::log::{self, HandInState, World};
 use crate::runner;
+use crate::supervised::Which;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|watchdog [stop|report]|hold|release|end|eject|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|report]|hold|release|end|eject|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON=, make watchdog-report, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
 // `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
@@ -46,21 +47,21 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["segment", "--refresh"] => crate::segment::kept::refresh(cwd),
         // both tiers' runners (461 T135, plan D20): the lane's first, whose start builds the program the correctness tier's runs
         // under a standing hold the correctness tier's runner alone, which the hold does not hold (461 T184)
-        ["start"] => in_clone(&|c| {
-            let exe = runner::runner_exe(c, exe);
-            let check = || runner::check::start(c, &exe, "setsid", crate::locks::START_WAIT_S);
-            if let Some(h) = hold::standing(c) {
-                return both(
-                    reply(hold::alone(&h, hold::now()), String::new(), 0),
-                    &check(),
-                );
-            }
-            let lane = runner::start(c, &exe, "setsid", crate::locks::START_WAIT_S);
-            both(lane, &check())
-        }),
-        // both runners, the lane's first, then one closing line naming what became of each, printed last (464 T58, `stop.rs`)
-        ["stop"] => in_clone(&|c| stop::both(c, false, crate::locks::STOP_WAIT_S)),
-        ["stop", "--now"] => in_clone(&|c| stop::both(c, true, crate::locks::STOP_WAIT_S)),
+        // or the one `--tier` names (497 T86)
+        ["start", rest @ ..] => match tier_named(rest) {
+            Ok(one) => in_clone(&|c| start(c, exe, one)),
+            Err(refused) => refused,
+        },
+        // both runners, the lane's first, then one closing line naming what became of each, printed last (464 T58, `stop.rs`); or
+        // the one `--tier` names, the other left running - and `--now` with none named refused over what each would lose (497 T86)
+        ["stop", "--now", rest @ ..] => match tier_named(rest) {
+            Ok(one) => in_clone(&|c| stop::now(c, one, crate::locks::STOP_WAIT_S, hold::now())),
+            Err(refused) => refused,
+        },
+        ["stop", rest @ ..] => match tier_named(rest) {
+            Ok(one) => in_clone(&|c| stop::stop(c, false, one, crate::locks::STOP_WAIT_S)),
+            Err(refused) => refused,
+        },
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
         // 477 T398: the coordinator watchdog, its stop with the session's reason, and the share of its wakes acted on
         ["watchdog"] => in_clone(&|c| crate::watchdog::cli(c, env)),
@@ -144,6 +145,37 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         },
         _ => reply(String::new(), USAGE.to_owned(), 2),
     }
+}
+
+// The runner `--tier lane|check` names in what follows `start` or `stop` (`TIER=`, 497 T86), none where nothing follows; anything
+// else the usage's refusal.
+fn tier_named(rest: &[&str]) -> Result<Option<Which>, Reply> {
+    let one = match rest {
+        [] => return Ok(None),
+        ["--tier", name] => Which::parse(name),
+        _ => None,
+    };
+    one.map(Some)
+        .ok_or_else(|| reply(String::new(), USAGE.to_owned(), 2))
+}
+
+// `make lane-start [TIER=]`: the runner `one` names started, else both, the lane's first (461 T135). A standing hold keeps the lane's
+// from starting, never the correctness tier's (461 T184): said and passed over where both are asked, the runner's own refusal
+// where the lane's alone is.
+fn start(c: &Path, exe: &Path, one: Option<Which>) -> Reply {
+    let exe = runner::runner_exe(c, exe);
+    let check = || runner::check::start(c, &exe, "setsid", crate::locks::START_WAIT_S);
+    if one == Some(Which::Check) {
+        return check();
+    }
+    let lane = match hold::standing(c).filter(|_| one.is_none()) {
+        Some(h) => reply(hold::alone(&h, hold::now()), String::new(), 0),
+        None => runner::start(c, &exe, "setsid", crate::locks::START_WAIT_S),
+    };
+    if one.is_some() {
+        return lane;
+    }
+    both(lane, &check())
 }
 
 // The session's verbs over the runner's run-list builders: `run-stop` (494 T49), one ended, its task held and its clean tree freed;

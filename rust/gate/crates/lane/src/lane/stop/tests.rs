@@ -11,7 +11,7 @@ use crate::lane::tests::ask;
 use crate::{log, runner};
 
 // A stand-in runner of either tier on `common`, detached in a session of its own: its lock taken, its pid written, then asleep.
-fn fake(common: &Path, lock: &str) {
+pub(crate) fn fake(common: &Path, lock: &str) {
     let script = common.join(format!("fake-{lock}"));
     l7r_gate_core::write_executable(
         &script,
@@ -54,12 +54,14 @@ fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_sto
         &json!({"pid": 4_113_012, "why": why}),
     )
     .unwrap();
-    let said = ask(&["stop", "--now"], dir.path());
+    let said = ask(&["stop", "--now", "--tier", "lane"], dir.path());
     assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(crate::check_lock::holder(&common), Some(tier));
+    let _ = runner::check::stop(&common, true, 5.0);
     let cut: String = why.chars().take(80).collect();
     assert_eq!(
         last_line(&said.stdout),
-        format!("lane-stop: the lane's runner was not running (its last stop 2026-11-30T04:33:48Z: {cut}...); the correctness tier's runner stopped (pid {tier})")
+        format!("lane-stop: the lane's runner was not running (its last stop 2026-11-30T04:33:48Z: {cut}...); the correctness tier's runner left running (pid {tier})")
     );
     assert!(
         said.stdout.starts_with("lane: no runner\n"),
@@ -78,7 +80,7 @@ fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
         crate::locks::holder(&common).unwrap(),
         crate::check_lock::holder(&common).unwrap(),
     );
-    let said = ask(&["stop", "--now"], dir.path());
+    let said = super::stop(&common, true, None, 5.0);
     assert!(!crate::locks::held(&common));
     assert_eq!(
         last_line(&said.stdout),
@@ -87,7 +89,7 @@ fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     // the stand-ins read no stop request: asked without NOW=1, each is named as asked and left running, then ended here
     fake(&common, crate::locks::LOCK);
     let lane = crate::locks::holder(&common).unwrap();
-    let asked = super::both(&common, false, 0.0);
+    let asked = super::stop(&common, false, None, 0.0);
     let _ = runner::stop(&common, true, 5.0);
     assert_eq!(
         last_line(&asked.stdout),
@@ -150,4 +152,72 @@ fn the_last_stop_is_each_tier_s_own_and_short_whys_are_quoted_whole() {
         last_stop(&common, false),
         " (its last stop 2026-11-30T04:00:00Z: )"
     );
+}
+
+// 497 T86, the case of 2026-12-20: promotion's check-3369 was thrown away after 23 minutes to end validation's batch. The one
+// runner `TIER=` names ends, the other's process, its check in flight and its lines of the log untouched.
+#[test]
+fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
+    let dir = repo("lane-stop-one");
+    let common = dir.path().join(".git");
+    fake(&common, crate::locks::LOCK);
+    fake(&common, crate::check_lock::LOCK);
+    let (lane, tier) = (
+        crate::locks::holder(&common).unwrap(),
+        crate::check_lock::holder(&common).unwrap(),
+    );
+    let said = ask(&["stop", "--now", "--tier", "lane"], dir.path());
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(
+        last_line(&said.stdout),
+        format!("lane-stop: the lane's runner stopped (pid {lane}); the correctness tier's runner left running (pid {tier})")
+    );
+    assert!(!crate::locks::held(&common));
+    assert_eq!(crate::check_lock::holder(&common), Some(tier));
+    assert!(!log::read(&common).iter().any(|l| l["tier"] == "check"));
+    // the other way: validation's runner stays
+    fake(&common, crate::locks::LOCK);
+    let lane = crate::locks::holder(&common).unwrap();
+    let said = ask(&["stop", "--now", "--tier", "check"], dir.path());
+    assert_eq!(
+        last_line(&said.stdout),
+        format!("lane-stop: the lane's runner left running (pid {lane}); the correctness tier's runner stopped (pid {tier})")
+    );
+    assert_eq!(crate::locks::holder(&common), Some(lane));
+    // the gentle stop names one too: the lane's alone is asked
+    let one = Some(crate::supervised::Which::Lane);
+    let said = super::stop(&common, false, one, 0.0);
+    assert!(said.stdout.ends_with("ends after its batch in flight\n"));
+    assert!(!crate::check_lock::stop_path(&common).exists());
+    let _ = runner::stop(&common, true, 5.0);
+}
+
+#[test]
+fn now_with_no_runner_named_stops_neither_and_says_what_each_would_lose() {
+    let dir = repo("lane-stop-ask");
+    let common = dir.path().join(".git");
+    fake(&common, crate::check_lock::LOCK);
+    log::append(
+        &common,
+        "2026-12-20T09:37:00Z",
+        "snapshot",
+        &json!({"tier": "check", "id": "check-3369", "snapshot": "a", "changes": ["c"]}),
+    )
+    .unwrap();
+    let at = l7r_base::iso::epoch("2026-12-20T10:00:30Z");
+    let asked = super::now(&common, None, 5.0, at);
+    assert_eq!((asked.code, asked.stdout.as_str()), (2, ""));
+    assert_eq!(
+        asked.stderr,
+        "lane-stop: nothing stopped - NOW=1 ends one runner, and TIER= names it. What each would lose:\n  TIER=lane, validation: not running, nothing to lose\n  TIER=check, promotion: check-3369 (checking), 23 min in: thrown away, a new check cut at the next make lane-start\nRun: make lane-stop NOW=1 TIER=lane, or make lane-stop NOW=1 TIER=check\n"
+    );
+    assert!(crate::check_lock::holder(&common).is_some());
+    // with validation's runner alive too, its line says its own
+    fake(&common, crate::locks::LOCK);
+    let asked = ask(&["stop", "--now"], dir.path());
+    assert!(asked
+        .stderr
+        .contains("TIER=lane, validation: no batch open, nothing to lose\n"));
+    assert!(crate::locks::holder(&common).is_some());
+    let _ = super::stop(&common, true, None, 5.0);
 }

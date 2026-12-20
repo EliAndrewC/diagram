@@ -72,7 +72,7 @@ pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>)
     // gap and resume the batch under the line (464 T44's tier review, f-on-062b8e8d5f)
     let Ok(Some(lock)) = flock_within(&locks::lock_path(common), 0.0) else {
         return refuse(
-            format!("lane: the lane's runner is alive, and would resume batch {id} - make lane-stop NOW=1 first, then make lane-end again\n"),
+            format!("lane: the lane's runner is alive, and would resume batch {id} - make lane-stop NOW=1 TIER=lane first, then make lane-end again\n"),
             1,
         );
     };

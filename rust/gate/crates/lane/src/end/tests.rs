@@ -263,7 +263,7 @@ fn a_live_runner_refuses_the_end_naming_make_lane_stop() {
     assert_eq!(said.code, 1);
     assert_eq!(
         said.stderr,
-        "lane: the lane's runner is alive, and would resume batch lane-13 - make lane-stop NOW=1 first, then make lane-end again\n"
+        "lane: the lane's runner is alive, and would resume batch lane-13 - make lane-stop NOW=1 TIER=lane first, then make lane-end again\n"
     );
     assert_eq!(s.lane().len(), 6);
 }

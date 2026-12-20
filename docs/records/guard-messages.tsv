@@ -67,7 +67,7 @@ key	verdict	chars	guard	kind	by	over	head
 216b351a82af90c6	PASS	1199	pair-hooks	refuse	ae5329252c169f895		BLOCKED: this glyph-check would spend its round on work that has not
 2181a1d8e5435265	PASS	560	make-only-hooks	refuse	aa84b985fb8707332		BLOCKED: a GUARD FILE written from a shell command. Layer N only
 21bfd051af88e144	BASELINE	911	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this command names a path inside the mirror and writes to
-226dbffffa5e7243	PASS	322	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
+2320ba6831315fd8	PASS	342	builder-pool-hooks	refuse	aff0889436a2e0a28		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
 23bbe03847e0a013	PASS	92	escalation-hooks	refuse	message-check a86aec18df8c571c0		OWED_OK WITH NO REASON: say why in two words or more, on
 240204dc51de98ff	PASS	614	coordinator-hooks	refuse	a4377e85a414c0d84		BLOCKED: <path> - a whole-file Write, so not the session's small doc
 2693b204986c4f22	PASS	823	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error:

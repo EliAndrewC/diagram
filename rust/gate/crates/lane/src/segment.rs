@@ -429,38 +429,22 @@ fn validation(
     told: &mut Said,
 ) -> String {
     let rebuilding = rebuild::rebuilding(lines, false).map(|(words, _)| words);
-    let mut seen: Vec<Value> = Vec::new();
-    for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
-        let Ok(v) = serde_json::from_str::<Value>(l) else {
-            continue;
-        };
-        if v["event"] != "batch" || !v["tier"].is_null() {
-            seen.push(v);
-            continue;
-        }
-        let id = v["batch"].as_str().unwrap_or_default();
-        let mut own: Vec<Value> = seen.into_iter().filter(|x| x["batch"] == id).collect();
-        own.reverse();
-        let answers: Vec<Value> = replies
-            .lines()
-            .filter(|l| l.contains(id))
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .filter(|x| x["batch"] == id)
-            .collect();
-        let Some((state, fixup)) = validating(id, &own, &answers, lines) else {
-            break;
-        };
-        told.running.extend(fixup);
-        let changes: Vec<&str> = v["changes"]
+    if let Some(b) = last_batch(lines, replies) {
+        told.running.extend(b.fixup);
+        let changes: Vec<&str> = b.line["changes"]
             .as_array()
             .map(|a| a.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
         let stuck = told.holds_validation.take();
-        let said: Vec<String> = [state].into_iter().chain(stuck).chain(rebuilding).collect();
+        let said: Vec<String> = [b.state]
+            .into_iter()
+            .chain(stuck)
+            .chain(rebuilding)
+            .collect();
         return format!(
             "{} validating{} ({}){}",
             changes.len(),
-            since(&v),
+            since(&b.line),
             said.join("; "),
             waiting(queued)
         );
@@ -477,6 +461,39 @@ fn validation(
         tree.map(|t| format!("rebuilding tools{}", since(&serde_json::json!({"utc": t}))))
     });
     parenthesized(queue, told.holds_validation.take().or(rebuilding))
+}
+
+// The last batch formed, while it is open: its `batch` line, its state and the repair of the fix-up that names ([`validating`]).
+struct LastBatch {
+    line: Value,
+    state: String,
+    fixup: Option<String>,
+}
+
+// The last batch of `lines` (the lane's log, newest first) with the tier review's log `replies`; none where it ended or none was formed.
+fn last_batch(lines: &[&str], replies: &str) -> Option<LastBatch> {
+    let mut seen: Vec<Value> = Vec::new();
+    for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
+        let Ok(line) = serde_json::from_str::<Value>(l) else {
+            continue;
+        };
+        if line["event"] != "batch" || !line["tier"].is_null() {
+            seen.push(line);
+            continue;
+        }
+        let id = line["batch"].as_str().unwrap_or_default();
+        let mut own: Vec<Value> = seen.into_iter().filter(|x| x["batch"] == id).collect();
+        own.reverse();
+        let answers: Vec<Value> = replies
+            .lines()
+            .filter(|l| l.contains(id))
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter(|x| x["batch"] == id)
+            .collect();
+        let (state, fixup) = validating(id, &own, &answers, lines)?;
+        return Some(LastBatch { line, state, fixup });
+    }
+    None
 }
 
 // What of an open batch runs at once, read from its lines in order.
@@ -664,6 +681,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
 }
 
 mod active;
+pub(crate) mod in_flight;
 pub(crate) mod kept;
 mod rebuild;
 mod stuck;

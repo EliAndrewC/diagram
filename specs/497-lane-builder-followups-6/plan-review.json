@@ -534,6 +534,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T86 (one command stops and starts both runners, so ending validation's batch threw away promotion's check, 2026-12-20)": {
+   "sha256": "0dfb878c0d5c908ed5437f4f9db8d6aff5bff49ad1bc2bdcb17e78e53be01b83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "cdb46bf12f304319cad5ec5c7b209f0cc25a543e72f09f6b10aaf0911ac72758",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3783,6 +3795,114 @@
      "why": "The task line asks for three tests (stub printed, design part passed, filled section refused) and the plan carries all three; it asks for no red run."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T86 (one command stops and starts both runners, so ending validation's batch threw away promotion's check, 2026-12-20)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "TIER=lane or TIER=check acts on the one runner; the other's process, supervisor, stop request and log are untouched",
+     "class": "within",
+     "why": "This is what the GM's question complains of (one command acting on both stages) and what the task line asks."
+    },
+    {
+     "id": "D2",
+     "summary": "NOW=1 with no TIER= stops neither while either runner lives, says what each would lose and asks for the one, even where one alone runs",
+     "class": "within",
+     "why": "The task line: with none named, NOW=1 says first what each would lose and asks for the one. It makes no exception for one runner alone, so neither does the plan."
+    },
+    {
+     "id": "D3",
+     "summary": "A batch's loss is its attempt in flight; a check's is everything since its snapshot, bisection included",
+     "class": "within",
+     "why": "It says how the loss the task line names (its check or attempt in flight and its minutes) is counted, and leaves none of it out."
+    },
+    {
+     "id": "D4",
+     "summary": "The stop without NOW=1 and the start still take both runners where none is named",
+     "class": "within",
+     "why": "The task line asks for one runner 'where told' and for the question under NOW=1 alone. Naming a runner is open on both commands, so no case is denied the separation, and by the plan neither bare form throws away work in flight."
+    },
+    {
+     "id": "D5",
+     "summary": "make lane-start TIER=lane under a standing hold is refused; TIER=check is not held",
+     "class": "within",
+     "why": "A hold keeps its existing meaning and stays on validation's runner alone; it no longer bears on starting promotion's."
+    },
+    {
+     "id": "D6",
+     "summary": "Every message that named the command names the runner it means, the kill guard's message and its decision included; the log's why string is unchanged",
+     "class": "within",
+     "why": "The task line asks it of make lane-end; the other messages would otherwise send a session to a command that now asks a question. Text only: the guard refuses nothing new."
+    },
+    {
+     "id": "no-red-first",
+     "summary": "Approach: 'No red-first run: the fault stands in the log'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line ends 'Red-first on that case', and FR-001 has each task worked as its own line says. The run is not impossible: the D1 tests can be run once with the fix off (both runners acted on). The log shows that the fault happened, not that the new test catches it, which is what a red-first run is for. Run the D1 test on the old behavior, see it fail, and record that in place of this sentence."
+    }
+   ],
+   "tasks": [
+    "T86"
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T86 (one command stops and starts both runners, so ending validation's batch threw away promotion's check, 2026-12-20)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "red-first",
+     "summary": "Approach: red-first measured 2026-12-20 with the stop acting on both runners as before; 3 of 7 tests failed, D1's two among them",
+     "class": "within",
+     "why": "The task line asks for 'Red-first on that case', a stop of one stage ending the other's work; the run is now recorded with its date and method and failed on exactly that. This answers round 1's blocking item."
+    },
+    {
+     "id": "D1",
+     "summary": "TIER=lane or TIER=check acts on the one runner and leaves the other untouched",
+     "class": "within",
+     "why": "The task line's central ask, and the answer to the GM's question of 2026-12-20."
+    },
+    {
+     "id": "D2",
+     "summary": "NOW=1 with no TIER= stops neither while either runner lives, says what each would lose and asks, even where one alone runs",
+     "class": "within",
+     "why": "The task line: with none named, NOW=1 says first what each would lose and asks for the one. It makes no carve-out for one runner alone, so asking there is the literal reading."
+    },
+    {
+     "id": "D3",
+     "summary": "Loss is the batch's attempt in flight, and for a check everything since its snapshot, bisection included",
+     "class": "within",
+     "why": "The task line names 'its check or attempt in flight and its minutes'; counting the bisection covers its check-3375 case."
+    },
+    {
+     "id": "D4",
+     "summary": "The stop without NOW=1 and the start still take both where no runner is named",
+     "class": "within",
+     "why": "The task line has the commands act on one runner 'where told' and puts the question under NOW=1 alone. Neither form throws work away, which is the harm the task is for."
+    },
+    {
+     "id": "D5",
+     "summary": "lane-start TIER=lane under a standing hold is refused; TIER=check is not held",
+     "class": "within",
+     "why": "Keeps what a hold already means, and one stage's hold does not stop the other's start."
+    },
+    {
+     "id": "D6",
+     "summary": "Every message that named the command names the runner meant; the kill guard names both choices; the log's why is unchanged",
+     "class": "within",
+     "why": "The task line asks it of make lane-end; the other messages would otherwise send a reader to a command that now asks. The guard's reach is unchanged, only its wording."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4538,6 +4658,56 @@
      "summary": "Tests: the fix handed in during each of the six checks, the three cases that end no search, and the flow case.",
      "class": "within",
      "why": "Enforces the requested behavior; the task line asks for red-first on that case."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T86": {
+   "section_sha256": "3fa8aa7d050ce879a87eea670420a7140769e6fabc39baac7b54a57197b0577b",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "red-first",
+     "summary": "Approach: red-first measured 2026-12-20 with the stop acting on both runners as before; 3 of 7 tests failed, D1's two among them",
+     "class": "within",
+     "why": "The task line asks for 'Red-first on that case', a stop of one stage ending the other's work; the run is now recorded with its date and method and failed on exactly that. This answers round 1's blocking item."
+    },
+    {
+     "id": "D1",
+     "summary": "TIER=lane or TIER=check acts on the one runner and leaves the other untouched",
+     "class": "within",
+     "why": "The task line's central ask, and the answer to the GM's question of 2026-12-20."
+    },
+    {
+     "id": "D2",
+     "summary": "NOW=1 with no TIER= stops neither while either runner lives, says what each would lose and asks, even where one alone runs",
+     "class": "within",
+     "why": "The task line: with none named, NOW=1 says first what each would lose and asks for the one. It makes no carve-out for one runner alone, so asking there is the literal reading."
+    },
+    {
+     "id": "D3",
+     "summary": "Loss is the batch's attempt in flight, and for a check everything since its snapshot, bisection included",
+     "class": "within",
+     "why": "The task line names 'its check or attempt in flight and its minutes'; counting the bisection covers its check-3375 case."
+    },
+    {
+     "id": "D4",
+     "summary": "The stop without NOW=1 and the start still take both where no runner is named",
+     "class": "within",
+     "why": "The task line has the commands act on one runner 'where told' and puts the question under NOW=1 alone. Neither form throws work away, which is the harm the task is for."
+    },
+    {
+     "id": "D5",
+     "summary": "lane-start TIER=lane under a standing hold is refused; TIER=check is not held",
+     "class": "within",
+     "why": "Keeps what a hold already means, and one stage's hold does not stop the other's start."
+    },
+    {
+     "id": "D6",
+     "summary": "Every message that named the command names the runner meant; the kill guard names both choices; the log's why is unchanged",
+     "class": "within",
+     "why": "The task line asks it of make lane-end; the other messages would otherwise send a reader to a command that now asks. The guard's reach is unchanged, only its wording."
     }
    ],
    "verdict": "CLEAR"

@@ -303,7 +303,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     let live = asked(&e);
     assert!(
         live.code == 2
-            && live.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and the lane's runner lives - make lane-stop first"))
+            && live.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and the lane's runner lives - make lane-stop TIER=lane first"))
     );
     // a copy of the runner's descriptor outlives it, as one in a child another thread forked does until its `exec`
     let copy = held.try_clone().unwrap();
@@ -316,7 +316,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     let restarting = asked(&e);
     assert!(
         restarting.code == 2
-            && restarting.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and the lane's runner is restarting under its supervisor - wait for it, then make lane-stop first")),
+            && restarting.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and the lane's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=lane first")),
         "{}",
         restarting.stderr
     );

@@ -180,7 +180,7 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     let said = hold(&common, dir.path(), Some("a landing by hand"), None, 0.1);
     assert_eq!(said.code, 0);
     assert!(said.stdout.ends_with(&format!(
-        "lane: the runner (pid {pid}) ends after its batch in flight (make lane shows it; make lane-stop NOW=1 ends it at once)\n"
+        "lane: the runner (pid {pid}) ends after its batch in flight (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)\n"
     )));
     // make lane says both, first
     let status = status_line(&common, now());

@@ -258,7 +258,7 @@ pub fn stalled_line(common: &Path, b: &Batch, quiet: f64) -> String {
     let file = newest.map_or("none yet".to_owned(), |(_, p)| p.display().to_string());
     format!(
         "lane: batch {} has written no line for {:.0} minutes ({}) with the runner alive - its attempt file: {file}; read its tail \
-         for the step that hangs, and make lane-stop NOW=1 ends the batch (resumed at the next make lane-start)",
+         for the step that hangs, and make lane-stop NOW=1 TIER=lane ends the batch (resumed at the next make lane-start)",
         b.id,
         quiet / 60.0,
         b.state

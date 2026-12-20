@@ -311,7 +311,7 @@ fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     out.push(if tier_running(&lane) {
         Ground::not(
             "the correctness tier's runner holds its lock: a run may be in flight".to_owned(),
-            "make lane-stop (it ends after the snapshot in flight)".to_owned(),
+            "make lane-stop TIER=check (it ends after the snapshot in flight)".to_owned(),
         )
     } else {
         Ground::ok("the correctness tier has no run in flight".to_owned())

@@ -1,5 +1,11 @@
-// `make lane-stop [NOW=1]` (feature 461 T12, T135; 464 T58): both runners' stops - the lane's first, then the correctness tier's -
-// and ONE closing line naming what became of each, printed LAST.
+// `make lane-stop [NOW=1] [TIER=lane|check]` (feature 461 T12, T135; 464 T58; 497 T86): both runners' stops - the lane's first, then
+// the correctness tier's - or the one `TIER=` names, and ONE closing line naming what became of each, printed LAST.
+//
+// ONE RUNNER WHERE TOLD (497 T86; the GM 2026-12-20: "why does the same command that starts validation stop promotion and vice
+// versa?!"): each runner is a process of its own with its own supervisor, tree and open work, so `TIER=` stops one and leaves the
+// other, its check or batch in flight untouched. `NOW=1` with none named stops nothing while either lives: it says what each would
+// lose ([`in_flight`]) and asks for the one. Asked without `NOW=1`, both end after what they have in flight and lose nothing, so none
+// need be named. WHY: on 2026-12-20 promotion's check-3369 was thrown away after 23 minutes to end validation's batch.
 //
 // Why the closing line (464 T58): every "lane-stop left the lane's runner running" report (2026-11-29 10:37Z and 19:53Z,
 // 2026-11-30 04:38Z) was read through `make lane-stop 2>&1 | tail -1`, and the last line was the correctness tier's alone. The
@@ -15,40 +21,78 @@ use serde_json::Value;
 
 use crate::log;
 use crate::runner;
+use crate::segment::in_flight;
+use crate::supervised::Which;
 
 // The longest part of a `stop` line's `why` the closing line quotes (an error's why runs to hundreds of characters).
 const WHY_CHARS: usize = 80;
 
-// Both runners stopped (`now`: their groups ended at once; otherwise each asked to end after its batch or snapshot in flight,
-// waited for `wait_s`), each one's lines as before, then the closing line.
-pub(super) fn both(common: &Path, now: bool, wait_s: f64) -> Reply {
-    let lane_was = crate::locks::holder(common);
-    let lane = runner::stop(common, now, wait_s);
-    let lane_said = outcome(
-        lane_was,
-        crate::locks::held(common),
-        now,
-        "batch",
-        &last_stop(common, false),
-    );
-    let check_lock = crate::check_lock::lock_path(common);
-    let check_was = crate::check_lock::holder(common);
-    let check = runner::check::stop(common, now, wait_s);
-    let check_said = outcome(
-        check_was,
-        crate::locks::held_at(&check_lock),
-        now,
-        "snapshot",
-        &last_stop(common, true),
-    );
-    Reply {
-        stdout: format!(
-            "{}{}lane-stop: the lane's runner {lane_said}; the correctness tier's runner {check_said}\n",
-            lane.stdout, check.stdout
-        ),
-        stderr: lane.stderr + &check.stderr,
-        code: lane.code.max(check.code),
+const BOTH: [Which; 2] = [Which::Lane, Which::Check];
+
+// `NOW=1`: the runner `one` names ended at once; with none named, refused over what each would lose at `at` (seconds since the
+// epoch) while either runner's lock is held, nothing signalled. With neither running there is nothing to choose: said as before.
+pub(super) fn now(common: &Path, one: Option<Which>, wait_s: f64, at: f64) -> Reply {
+    if one.is_some()
+        || !BOTH
+            .iter()
+            .any(|w| crate::locks::held_at(&w.runner_lock(common)))
+    {
+        return stop(common, true, one, wait_s);
     }
+    let loss = |w: Which| {
+        let lock = w.runner_lock(common);
+        match (w, crate::locks::held_at(&lock)) {
+            (_, false) => "not running, nothing to lose".to_owned(),
+            (Which::Lane, true) => in_flight::validation(common, at),
+            (Which::Check, true) => in_flight::promotion(common, at),
+        }
+    };
+    Reply {
+        stdout: String::new(),
+        stderr: format!(
+            "lane-stop: nothing stopped - NOW=1 ends one runner, and TIER= names it. What each would lose:\n  TIER=lane, validation: {}\n  TIER=check, promotion: {}\nRun: make lane-stop NOW=1 TIER=lane, or make lane-stop NOW=1 TIER=check\n",
+            loss(Which::Lane),
+            loss(Which::Check)
+        ),
+        code: 2,
+    }
+}
+
+// Both runners, or the one `one` names, stopped (`now`: its group ended at once; otherwise asked to end after its batch or snapshot
+// in flight, waited for `wait_s`), each one's lines as before, then the closing line.
+pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) -> Reply {
+    let mut all = Reply {
+        stdout: String::new(),
+        stderr: String::new(),
+        code: 0,
+    };
+    let mut said: Vec<String> = Vec::new();
+    for w in BOTH {
+        let lock = w.runner_lock(common);
+        let was = crate::locks::holder_at(&lock);
+        if one.is_some_and(|o| o != w) {
+            if let Some(pid) = was {
+                said.push(format!("{} left running (pid {pid})", w.said()));
+            }
+            continue;
+        }
+        let (done, in_flight) = match w {
+            Which::Lane => (runner::stop(common, now, wait_s), "batch"),
+            Which::Check => (runner::check::stop(common, now, wait_s), "snapshot"),
+        };
+        all.stdout += &done.stdout;
+        all.stderr += &done.stderr;
+        all.code = all.code.max(done.code);
+        let held = crate::locks::held_at(&lock);
+        let last = last_stop(common, w == Which::Check);
+        said.push(format!(
+            "{} {}",
+            w.said(),
+            outcome(was, held, now, in_flight, &last)
+        ));
+    }
+    all.stdout += &format!("lane-stop: {}\n", said.join("; "));
+    all
 }
 
 // What became of one runner: `was` its pid before the stop, `held` its lock after it, `in_flight` what it finishes first
@@ -90,4 +134,4 @@ fn text(v: &Value) -> &str {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

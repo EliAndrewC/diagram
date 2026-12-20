@@ -4,6 +4,8 @@
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 use serde_json::json;
 
+pub(crate) use super::stop::tests::fake;
+
 use super::cli;
 use crate::log;
 
@@ -33,6 +35,9 @@ fn a_verb_the_lane_lacks_is_refused_with_its_usage() {
         words(&["wait", "--now"]),
         words(&["start", "x"]),
         words(&["stop", "--later"]),
+        words(&["stop", "--tier", "both"]),
+        words(&["stop", "--now", "--tier"]),
+        words(&["start", "--tier", "both"]),
         words(&["--work"]),
     ] {
         let said = cli(
@@ -44,7 +49,7 @@ fn a_verb_the_lane_lacks_is_refused_with_its_usage() {
         assert_eq!(said.code, 2);
         assert!(said
             .stderr
-            .starts_with("usage: l7r-gate lane status|start|stop"));
+            .starts_with("usage: l7r-gate lane status|start [--tier lane|check]|stop [--now]"));
     }
 }
 
@@ -482,6 +487,24 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
         wind_down: false,
     };
     l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    // 497 T86: the lane's alone asked, the hold refuses it and the correctness tier's is not started for it; that one alone starts
+    let one = |tier: &str| {
+        cli(
+            &words(&["start", "--tier", tier]),
+            dir.path(),
+            &exe,
+            &no_env,
+        )
+    };
+    let refused = one("lane");
+    assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
+    assert!(refused.stderr.contains("the hand landing of T101"));
+    assert!(crate::check_lock::holder(&common).is_none());
+    let alone = one("check");
+    let pid = crate::check_lock::holder(&common).unwrap();
+    let _ = crate::runner::check::stop(&common, true, 5.0);
+    let started = format!("lane: the correctness tier's runner started (pid {pid})\n");
+    assert_eq!((alone.code, alone.stdout), (0, started));
     let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
     let tier = crate::check_lock::holder(&common);
     let _ = crate::runner::check::stop(&common, true, 5.0);

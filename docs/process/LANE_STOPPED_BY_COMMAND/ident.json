@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs cites it: a kill reaching a live lane runner is refused, naming make lane-stop NOW=1"
+      "what": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs cites it: a kill reaching a live lane runner is refused, naming make lane-stop NOW=1 with the runner's TIER="
     }
   ],
   "self_assessment": {

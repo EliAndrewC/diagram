@@ -481,7 +481,7 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
     } else {
         let _ = writeln!(
             out,
-            "lane: the runner (pid {pid}) is asked to stop; it ends after the batch in flight (make lane shows it; make lane-stop NOW=1 ends it at once)"
+            "lane: the runner (pid {pid}) is asked to stop; it ends after the batch in flight (make lane shows it; make lane-stop NOW=1 TIER=lane ends it at once)"
         );
     }
     reply(out, String::new(), 0)

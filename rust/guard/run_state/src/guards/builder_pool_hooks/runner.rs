@@ -4,9 +4,9 @@
 // runner, and its `make land` gate ran on in the lane's tree, which the next runner reset under. A TERM to the runner now ends its
 // group (the lane crate's `lane_runner/src/runner/term.rs`), but a `kill -9` is caught by nothing, a `pkill` names no pid to check, and no hand
 // kill writes the runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process -
-// the lane's runner or the correctness tier's (`--work --tier check`) - is refused naming `make lane-stop NOW=1`, which ends each
-// runner's whole process group, the lane's then the correctness tier's (`lane.rs`'s `stop --now` arm), and writes their `stop`
-// lines. A `kill` operand is a pid (or `-<pgid>`) read against `/proc`; a `pkill`'s or `killall`'s pattern is matched as each
+// the lane's runner or the correctness tier's (`--work --tier check`) - is refused naming `make lane-stop NOW=1` with the
+// runner's `TIER=` (497 T86), which ends that runner's whole process group (`lane.rs`'s `stop --now` arm) and writes its `stop`
+// line. A `kill` operand is a pid (or `-<pgid>`) read against `/proc`; a `pkill`'s or `killall`'s pattern is matched as each
 // would match it - `-f` against the whole command line, else the process's name - over the live processes. A pid the walk cannot
 // read (`$pid`, `$(...)`) is not guessed at. `LANE_KILL_OK` with a reason of two words or more is the escape, checked first.
 
@@ -22,7 +22,7 @@ use l7r_records::tree::{commands, shown};
 
 pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree.
 
-Run: make lane-stop NOW=1 (ends the lane's and correctness tier's runners; without NOW=1 it stops after the batch in flight).
+Run: make lane-stop NOW=1 TIER=lane (validation's runner) or TIER=check (promotion's); without NOW=1 it stops after its batch or check in flight.
 Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
 
 // A live runner: its pid, its command line (spaces for NULs) and its name (`comm`).

@@ -65,7 +65,7 @@ pub fn eject(
     }
     let Ok(Some(lock)) = flock_within(&crate::locks::lock_path(common), 0.0) else {
         return refuse(
-            format!("lane: the lane's runner is alive, and runs batch {id} under the ask - make lane-stop NOW=1 first, then make lane-eject again\n"),
+            format!("lane: the lane's runner is alive, and runs batch {id} under the ask - make lane-stop NOW=1 TIER=lane first, then make lane-eject again\n"),
             1,
         );
     };

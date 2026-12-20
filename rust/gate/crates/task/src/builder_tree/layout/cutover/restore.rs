@@ -189,7 +189,7 @@ fn grounds(w: &World, b: &Back, refs: &[(String, String, Option<String>)]) -> Ve
     }
     if tier_running(&lane) {
         held.push(
-            "the correctness tier's runner holds its lock: a run may be in flight - make lane-stop"
+            "the correctness tier's runner holds its lock: a run may be in flight - make lane-stop TIER=check"
                 .to_owned(),
         );
     }
