@@ -43,3 +43,9 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > honestly, I think that we should extend the one-at-a-time trials from 10 to 15 as a maximum number, just because it seems like it might take us that long to do three in a row that don't have a problem. But, uh just keep plugging along with that otherwise
 
 (the GM, 2026-12-19, at about 20:20Z) The rest stands: one at a time, the fixes in between, and his go-ahead before any rollout.
+
+## 2026-12-20: up to twenty trials
+
+> Okay, so we should probably extend the trial by another 5 conversions, since we **still** haven't had a trial conversion without needing changes, so we almost certainly won't have 3 in a row with no process changes needed unless we extend the number from 15 to 20.
+
+(the GM, 2026-12-20, at about 12:05Z) The rest stands: one at a time, the fixes in between, and the GM's go-ahead before any rollout.

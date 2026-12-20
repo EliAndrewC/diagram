@@ -47,6 +47,6 @@ Trial 10 (495 T68, LANE_HOLD_RELEASED; figures: the same folder) - **adopted**: 
 
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
-session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the fifteenth trial (ten until the GM raised it on 2026-12-19). Cost
+session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost
 is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
 beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-6 counts toward the three.
