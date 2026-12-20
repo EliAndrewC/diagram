@@ -2,6 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::super::super::where_time::columns::SLOT_WAIT;
 use super::{review_cat, Cell, Ix, Key, Ledger, What, World, PAGES, PREWARM};
 
 // The window's seconds by how many actors worked at once: a main session in its own turn or run (never a wait, the GM's or idle),
@@ -86,6 +87,21 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
                 ..Cell::default()
             },
         );
+    }
+    // a slot wait's seconds no run held, its tree's task's at its time (494 T89): minutes, never blocking - no call was waiting on it
+    let mut placed: HashMap<&Key, Vec<(f64, f64)>> = HashMap::new();
+    for (key, (a, b)) in &w.runs.placed {
+        placed.entry(key).or_default().push((a.max(lo), b.min(hi)));
+    }
+    for (key, spans) in placed {
+        let secs = super::lane::union(spans);
+        if secs > 0.0 {
+            let c = Cell {
+                min: secs,
+                ..Cell::default()
+            };
+            l.add(key, SLOT_WAIT, "", c);
+        }
     }
     for p in w.runs.prewarm.iter().filter(|p| p.t1 > lo && p.t0 < hi) {
         l.add(

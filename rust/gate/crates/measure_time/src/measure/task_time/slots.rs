@@ -1,6 +1,7 @@
 // THE BUILD SLOT WAITS, RECONCILED (feature 472 T35): `make task-time` booked 805.0 of the 1,923.2 minutes of `slot-wait` lines over
 // 2026-12-02T06:00Z-12-03T06:00Z (472 T15's record), and nothing said where the rest went. The footnote now names every line's
-// fate: booked as `waiting on a build slot` (a session's run, the correctness tier, the lane), tied to no run, or the rest - waits
+// fate: booked as `waiting on a build slot` (a session's run, the correctness tier, the lane, or - a wait no one run holds - its
+// tree's task at its time, 494 T89), tied to no run and no task, or the rest - waits
 // that ran side by side in one call or runner, whose spans are unioned so a second is counted once, and a measurement's scratch
 // holds (booked to no category, 451 T426).
 
@@ -28,7 +29,8 @@ pub fn note(runs: &Runs, booked: f64, window: (f64, f64)) -> String {
     let min = |s: f64| fixed(s / 60.0, 1);
     format!(
         "Build slot waits (472 T35): {n} `slot-wait` lines, {} min summed - {} min booked as `{SLOT_WAIT}` (both sides: a session's \
-         runs, the correctness tier's and the lane's), {} min of {k} line{} tied to no run (among the phases above), the other {} min \
+         runs, the correctness tier's and the lane's, and what no run held of a wait, under its tree's task), {} min of {k} line{} tied \
+         to no run and no task (among the phases above), the other {} min \
          waits side by side in one call or runner, their spans unioned so a second counts once, and a measurement's scratch holds.\n",
         min(all),
         min(booked),

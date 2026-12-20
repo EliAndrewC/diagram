@@ -1,5 +1,5 @@
 // THE LANE'S BATCH RUNS, BOOKED (feature 461 T100): the landing lane's runner is detached (`make lane-start`), so the gate it runs
-// in the lane's tree (`<clone>-land`) - a snapshot batch's first attempt `make done`, its re-runs `make land` - meets no session's
+// in the lane's tree (`.worktrees/land`, `<clone>-land` before the layout) - a snapshot batch's first attempt `make done`, its re-runs `make land` - meets no session's
 // tool call, and its `Phase` lines were tied to no run: over 2026-11-29T08:46Z to 16:36Z (the lane's batches lane-13 to lane-21,
 // 16 runs, 118.6 minutes by the lane log) the landings' side booked none of them, each batch's row 0.0 minutes but one (a session's
 // own run), and the lines sat in the Unbooked line's "phases tied to no run".
@@ -37,7 +37,7 @@ const SLACK: f64 = 6.0;
 // One `run` line of a lane log.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LaneRun {
-    // The lane's tree, its directory's name (`<clone>-land`).
+    // The lane's tree, its directory's name (`land`).
     pub tree: String,
     // The lane's batch (`lane-13`).
     pub batch: String,
@@ -92,10 +92,10 @@ pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
         let Ok(text) = std::fs::read_to_string(git.join("l7r-lane/lane.jsonl")) else {
             continue;
         };
-        let clone = git
-            .parent()
-            .map_or_else(String::new, |p| dir_name(&p.display().to_string()));
-        out.extend(read(&text, &format!("{clone}-land")));
+        // the tree by the layout's own word (494 T89): spelled `<clone>-land` here, no line of `.worktrees/land` was a lane run's from
+        // the move of 2026-12-02 on - 195 min of slot waits over 2026-12-19T01:35Z-13:35Z tied to no run, and the gate booked nowhere
+        let tree = l7r_base::layout::Layout::from_common(&git).role_tree("land");
+        out.extend(read(&text, &dir_name(&tree.display().to_string())));
     }
     out
 }

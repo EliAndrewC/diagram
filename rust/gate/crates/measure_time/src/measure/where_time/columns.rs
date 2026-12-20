@@ -542,8 +542,11 @@ pub struct Runs {
     pub prewarm: Vec<Ran>,
     // Every `slot-wait` line's span, whoever wrote it (472 T35): the total `make task-time`'s footnote reconciles its booked waits to.
     pub waits: Vec<(f64, f64)>,
-    // The `slot-wait` lines' spans tied to no run, among [`Runs::loose`] (472 T35).
+    // The `slot-wait` lines' spans tied to no run and to no task, among [`Runs::loose`] (472 T35).
     pub loose_waits: Vec<(f64, f64)>,
+    // What no run holds of a `slot-wait` line tied to no one run, under its tree's task at its time (494 T89, [`ran::spread`]):
+    // ((feature, task), its span). Its other seconds are its runs' own.
+    pub placed: Vec<((String, String), (f64, f64))>,
 }
 
 // What the runs are cut and ended by.
@@ -793,6 +796,13 @@ pub fn by_task(runs: &Runs) -> Vec<(String, Tally<String>)> {
             rows.len() - 1
         });
         rows[i].1.add(&(*col).to_owned(), *secs);
+    }
+    for ((_, task), (a, b)) in &runs.placed {
+        let i = rows.iter().position(|(k, _)| k == task).unwrap_or_else(|| {
+            rows.push((task.clone(), Tally::default()));
+            rows.len() - 1
+        });
+        rows[i].1.add(&SLOT_WAIT.to_owned(), b - a);
     }
     rows
 }

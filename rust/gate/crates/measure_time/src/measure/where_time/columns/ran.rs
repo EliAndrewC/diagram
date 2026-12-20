@@ -37,7 +37,7 @@ use serde_json::Value;
 
 use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised};
 use super::super::task_at;
-use super::{category, scratch_wait, Parts, Run, Runs, Split, SCRATCH};
+use super::{category, minus, scratch_wait, Parts, Run, Runs, Split, SCRATCH, SLOT_WAIT};
 
 // A compile line's span under which it is counted a no-op check: a GUESS knob, the module's doc (feature 451 T522).
 // PROCESS: `GATE_TIME_ATTRIBUTED`
@@ -212,10 +212,49 @@ thread_local! {
     pub(super) static WEIGHED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+// The runs of session `sid` filed under the spells from `from` to `to`, each once, in the runs' order.
+fn mine_of(
+    by_sid: &HashMap<(&str, i64), Vec<usize>>,
+    sid: &str,
+    (from, to): (f64, f64),
+) -> Vec<usize> {
+    let mut mine: Vec<usize> = (spell(from)..=spell(to))
+        .filter_map(|k| by_sid.get(&(sid, k)))
+        .flatten()
+        .copied()
+        .collect();
+    mine.sort_unstable();
+    mine.dedup();
+    mine
+}
+
 // One run weighed by [`tie`], counted in a test build ([`WEIGHED`]); nothing otherwise.
 fn weighed_one() {
     #[cfg(test)]
     WEIGHED.set(WEIGHED.get() + 1);
+}
+
+// A SLOT WAIT NO ONE RUN HOLDS, PLACED BY ITS TREE AND TIME (494 T89). Since 489 T68 a check runs on past the call that asked it
+// (`timeout 170 make builder-checks`, asked again while it goes on), so its `slot-wait` line can start in one call and end in a
+// later one, and [`tie`], which wants one run around the whole line, left it loose: over 2026-12-19T01:35Z-13:35Z, 492.6 min of 465
+// lines. `span` is cut here over the runs `of` (those its session made of its own make target, of its tree's holder where it has
+// one), earliest first, each second to one run; the pieces go to `held` and what no run covers is returned, the caller's to book
+// under the tree's task. A line naming no target says nothing of which call waited, so it is given none.
+fn spread(
+    span: (f64, f64),
+    of: impl Iterator<Item = (usize, (f64, f64))>,
+    held: &mut [Parts],
+) -> Vec<(f64, f64)> {
+    let mut left = vec![span];
+    for (i, run) in of {
+        let rest = minus(&left, &[run]);
+        let mine = minus(&left, &rest);
+        if !mine.is_empty() {
+            held[i].push((SLOT_WAIT, mine));
+        }
+        left = rest;
+    }
+    left
 }
 
 // Each phase of `aside` with a [`category`] or a [`kind`] tied to its run (the module's doc of `columns.rs`), the loose counted; a
@@ -308,14 +347,7 @@ pub(super) fn tie(
         // a run that holds the line holds its `t0` (or, a line whose `t1` is before its `t0`, meets its span): those spells' runs,
         // in the runs' order, so the latest of equals is the one chosen as before
         let sid = or_s(p, "sid");
-        let mut mine: Vec<usize> = (spell(a.min(b))..=spell(a))
-            .filter_map(|k| by_sid.get(&(sid.as_str(), k)))
-            .flatten()
-            .copied()
-            .collect();
-        mine.sort_unstable();
-        mine.dedup();
-        let best = mine
+        let best = mine_of(&by_sid, &sid, (a.min(b), a))
             .iter()
             .inspect(|_| weighed_one())
             .map(|&i| (i, &out.runs[i]))
@@ -336,6 +368,19 @@ pub(super) fn tie(
             // a nested line (461 T219, a tool build under a holder's slot mark) tied to no run: its holder's line, loose too, holds its
             // seconds, so counting it as well would count them twice
             (None, Some(_)) if !scratch && !matches!(get(p, "nested"), Value::Bool(true)) => {
+                if is(p, "step", "slot-wait") && !task.is_empty() && b > a {
+                    let mine = mine_of(&by_sid, &sid, (a, b));
+                    let runs = mine
+                        .iter()
+                        .map(|&i| (i, &out.runs[i]))
+                        .filter(|(_, r)| !make.is_empty() && same_make(r) && holder(r))
+                        .map(|(i, r)| (i, (r.t0, r.t1)));
+                    let key = (or_s(p, "feature"), task.clone());
+                    let left = spread((a, b.min(end)), runs, &mut held);
+                    out.placed
+                        .extend(left.into_iter().map(|s| (key.clone(), s)));
+                    continue;
+                }
                 out.loose.0 += 1;
                 out.loose.1 += b - a;
                 if is(p, "step", "slot-wait") {

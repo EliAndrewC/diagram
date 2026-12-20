@@ -15,7 +15,8 @@ fn every_slot_wait_line_is_said_where_booked_loose_or_counted_once() {
     assert!(got.contains("3 `slot-wait` lines, 3.0 min summed"), "{got}");
     let booked = "1.5 min booked as `waiting on a build slot`";
     assert!(got.contains(booked), "{got}");
-    assert!(got.contains("1.0 min of 1 line tied to no run"), "{got}");
+    let loose = "1.0 min of 1 line tied to no run and no task";
+    assert!(got.contains(loose), "{got}");
     assert!(got.contains("the other 0.5 min"), "{got}");
     // no waits in the window: no note
     assert_eq!(note(&runs, 0.0, (2000.0, 3000.0)), "");

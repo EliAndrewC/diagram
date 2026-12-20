@@ -172,10 +172,9 @@ fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     assert!((r.loose.1 - 80.0).abs() < 1e-6, "{}", r.loose.1);
 }
 
-// 472 T35: every `slot-wait` line is in the footnote's total, and one tied to no run is among the loose waits too; one its run
-// holds, and a scratch hold, are not.
+// 472 T35: every `slot-wait` line is in the footnote's total; one its run holds, and a scratch hold, are neither loose nor placed.
 #[test]
-fn a_slot_wait_tied_to_no_run_is_a_loose_wait() {
+fn a_slot_wait_tied_to_no_run_is_its_task_s() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
     let scratch = {
         let mut p = phase("slot-wait", ("03:06:00", "03:06:10"), "rust-test", "T1");
@@ -198,8 +197,73 @@ fn a_slot_wait_tied_to_no_run_is_a_loose_wait() {
     let r = runs(&stream, &aside, &[], &w).unwrap();
     let s = |hms: &str| ts(&at(hms)).unwrap();
     assert_eq!(r.waits.len(), 3);
-    assert_eq!(r.loose_waits, [(s("03:05:00"), s("03:05:30"))]);
-    assert_eq!(r.loose.0, 1);
+    // after the run: its task's, so neither loose nor lost (494 T89)
+    let placed: Vec<(f64, f64)> = r.placed.iter().map(|p| p.1).collect();
+    assert_eq!(placed, [(s("03:05:00"), s("03:05:30"))]);
+    assert_eq!((r.loose.0, r.loose_waits.len()), (0, 0));
+}
+
+// 494 T89: a check runs on past the call that asked it, so its slot wait spans two calls and the gap between them. Each call of the
+// check's own target holds its own seconds, another target's call none, and the gap is the tree's task's; a wait with no target named
+// is its task's whole, a wait of no task, or one ending before it starts, stays loose.
+#[test]
+fn a_slot_wait_across_calls_is_its_calls_and_its_task_s() {
+    let stream: Vec<Event> = [
+        call("c1", "b1", "T1", "builder-checks", ("03:00:00", "03:02:50")),
+        call("x", "b1", "T1", "guard-log", ("03:02:55", "03:03:05")),
+        call("c2", "b1", "T1", "builder-checks", ("03:03:10", "03:06:00")),
+        // another holder's call of the same target, beside them
+        call("o", "b2", "T9", "builder-checks", ("03:00:00", "03:06:00")),
+    ]
+    .concat();
+    let wait = |span, make: &str, task: &str, held: &[&str]| {
+        let mut p = phase("slot-wait", span, make, task);
+        p.insert("feature".into(), json!("494-x"));
+        if !held.is_empty() {
+            p.insert("held_for".into(), json!(held));
+        }
+        p
+    };
+    let aside = [
+        wait(("03:02:00", "03:04:00"), "builder-checks", "T1", &["T1"]),
+        // side by side with it: the calls' seconds are unioned
+        wait(("03:02:30", "03:03:30"), "builder-checks", "T1", &["T1"]),
+        wait(("03:05:00", "03:06:30"), "", "T2", &[]),
+        wait(("03:05:50", "03:06:20"), "land", "", &[]),
+        wait(("03:07:00", "03:06:50"), "land", "T1", &[]),
+    ];
+    let (none, no_stops) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        stopped: &no_stops,
+        queued: &HashMap::new(),
+        end: ts(&at("04:00:00")).unwrap(),
+        enqueued: &none,
+        goal: "done",
+    };
+    let r = runs(&stream, &aside, &[], &w).unwrap();
+    let s = |hms: &str| ts(&at(hms)).unwrap();
+    let waited = |id: &str| {
+        let run = r.runs.iter().find(|x| x.id == id).unwrap();
+        run.split.spans(SLOT_WAIT).to_vec()
+    };
+    assert_eq!(waited("c1"), [(s("03:02:00"), s("03:02:50"))]);
+    assert_eq!(waited("c2"), [(s("03:03:10"), s("03:04:00"))]);
+    assert_eq!((waited("x"), waited("o")), (vec![], vec![]));
+    let key = |t: &str| ("494-x".to_owned(), t.to_owned());
+    let gap = (key("T1"), (s("03:02:50"), s("03:03:10")));
+    let whole = (key("T2"), (s("03:05:00"), s("03:06:30")));
+    assert_eq!(r.placed, [gap.clone(), gap, whole]);
+    assert_eq!((r.loose.0, r.loose_waits.len()), (2, 2));
+    // `make where-time`'s rows hold it too
+    let rows = super::super::by_task(&r);
+    let two = &rows.iter().find(|(t, _)| t == "T2").unwrap().1;
+    let secs: f64 = two
+        .items()
+        .iter()
+        .filter(|(c, _)| *c == SLOT_WAIT)
+        .map(|(_, v)| *v)
+        .sum();
+    assert!((secs - 90.0).abs() < 1e-6, "{secs}");
 }
 
 // 477 T297: a line weighs only the runs of its session near its own time. One session held 22,937 of a 72-hour read's 28,058 runs

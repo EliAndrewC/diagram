@@ -44,6 +44,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T97 [kind: docs/tooling] read develop's refreshes again two days after T91 is live: whether a critical build still waits for tokens others borrowed, which a cargo keeps while it has crates ready (docs/process/audits/build-slot/part-3.md, 'A critical build grows first'; rust/gate/crates/rustc/src/rustc/slot/pool.rs). One past 5.9 min beside other builds: stop lending the critical path's two tokens
       research: rendering
+- [ ] T95 [kind: local/tooling] make task-time leaves out a compile or test that outlives the call that asked it: since 489 T68 a check runs on past its call, so its build, tool-build, cover-build and test lines lie in no one run and are tied to none (rust/gate/crates/measure_time/src/measure/where_time/columns/ran.rs, tie) - over 2026-12-19 01:35Z-13:35Z about 530 lines, 1,290 min, outside the minutes, in pool trees 613.3 min of build and 418.8 of tool-build, 282 of those inside calls of the line's own target. Place them by their tree and time as 494 T89 placed the slot waits (spread, Runs placed), the compile counts with them
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

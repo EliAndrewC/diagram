@@ -433,3 +433,33 @@ fn a_landing_the_first_tier_and_the_pool_are_named() {
         assert_eq!(got, (want.0.to_owned(), want.1.to_owned()));
     }
 }
+
+// 494 T89: what no run held of a slot wait is minutes of its tree's task, its side by side spans counted once and cut to the window,
+// and never blocking.
+#[test]
+fn a_placed_slot_wait_is_its_task_s_minutes_and_blocks_nothing() {
+    let key = ("451-x".to_owned(), "T9".to_owned());
+    let runs = Runs {
+        placed: vec![
+            (key.clone(), (-5.0, 4.0)),
+            (key.clone(), (2.0, 6.0)),
+            (("451-x".to_owned(), "T8".to_owned()), (20.0, 30.0)),
+        ],
+        ..Runs::default()
+    };
+    let world = World {
+        stream: &[],
+        runs: &runs,
+        commands: &HashMap::new(),
+        agents: &[],
+        pages: &[],
+        window: (0.0, 10.0),
+        batches: &[],
+        carried: &HashMap::new(),
+        lanes: &[],
+    };
+    let l = book(&world).unwrap();
+    assert_eq!(l.cells.len(), 1);
+    let c = l.cells[&(key, columns::SLOT_WAIT.to_owned(), String::new())];
+    assert!((c.min - 6.0).abs() < 1e-9 && c.block.abs() < 1e-9, "{c:?}");
+}

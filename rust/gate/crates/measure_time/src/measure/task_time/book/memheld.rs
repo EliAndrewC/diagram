@@ -1,10 +1,13 @@
 // A HANDOUT HELD PAST THE MEMORY LINE, BOOKED (472 T30): each `memory-refused` line of the pool's log (470 T32, `make builder-tree`'s
 // refusal past the containers' memory line, or an ordinary handout yielding to a lane repair) holds its task from the refusal to
-// that task's next handout - a `take`, `make` or `adopt` row ([`super::super::held::opens`]) of the same feature naming one of its
-// tasks. That span is BLOCKING of the refused task (its first task, a bundle's as a clue reads it, `<number>:T<n>` of its own
-// number read plain), a category of its own ([`MEM_HELD`]), no minutes: no machine works while a handout is held. A task refused
-// again before its handout (a retry) is held once - its spans are unioned - and one with no handout after the refusal is held to the
-// window's end (a GUESS: a task built by hand or withdrawn after a refusal writes no line that ends its hold).
+// that task's next handout - a `take`, `make`, `adopt` or `rehold` row naming one of its tasks, or its `done`: work handed in waits on
+// no handout - whichever feature's bundle names it ([`named`]). That span is BLOCKING of the refused task (its first task, a bundle's
+// as a clue reads it, `<number>:T<n>` of its own number read plain), a category of its own ([`MEM_HELD`]), no minutes: no machine works while a handout is held. A task refused
+// again before its handout (a retry) is held once - its spans are unioned. ONE WITH NO ENDING IS HELD TO ITS LAST REFUSAL (494 T89):
+// a retry shows it still waited then, and no line shows it waited a minute longer (a GUESS that errs low: a task built by hand or
+// withdrawn writes no line that ends its hold, and one still waiting now is booked at its handout). Held to the window's end until
+// then, 8 tasks refused 2026-12-02 to 12-16 and never handed out read 8 x 720 = 5,760 blocking minutes over 2026-12-19T01:35Z-13:35Z,
+// the report's top row, in a window with no refusal at all: 477 T631 retired the line on 2026-12-16.
 //
 // WHY: on 2026-12-02 the clone's pool log held 49 such lines over 30 holders (`grep -c memory-refused <git common dir>/builder-pool.log`)
 // and the breakdown booked none of their wait to the task held, so a held handout's cost showed nowhere.
@@ -14,13 +17,13 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use super::super::super::events::ts;
-use super::super::held::{holder, opens, plain};
+use super::super::held::{holder, plain};
 use super::{Cell, Key, Ledger};
 
 // The category a held handout's blocking books to.
 pub const MEM_HELD: &str = "builder pool: a handout held past the memory line";
 
-// One refusal's hold: the holder's feature number and tasks, and its span (the end infinite where no handout followed).
+// One refusal's hold: the holder's feature number and tasks, and its span.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Held {
     // The holder's feature number (`472`).
@@ -29,8 +32,24 @@ pub struct Held {
     pub tasks: Vec<String>,
     // The refusal.
     pub from: f64,
-    // The next handout of one of its tasks, infinite where none followed.
+    // The next handout or hand-in of one of its tasks, else the last refusal of one.
     pub until: f64,
+}
+
+// The events that show a task waits for no tree: a handout of one, or its hand-in.
+const ENDS: [&str; 5] = ["take", "make", "adopt", "rehold", "done"];
+
+// Whether a row of `b`'s feature and tasks names one of `a`'s: `486 T17` is `477 477:T546,486:T17`'s second task.
+fn named(a: (&str, &[String]), b: (&str, &[String])) -> bool {
+    let whole = |feature: &str, task: &str| {
+        if task.contains(':') {
+            task.to_owned()
+        } else {
+            format!("{feature}:{task}")
+        }
+    };
+    b.1.iter()
+        .any(|x| a.1.iter().any(|y| whole(a.0, y) == whole(b.0, x)))
 }
 
 // Every refusal's hold in the pool logs `texts` (`held::logs`), each log read on its own.
@@ -52,12 +71,12 @@ pub fn holds_in(texts: &[String]) -> Vec<Held> {
             if event != "memory-refused" || tasks.is_empty() {
                 continue;
             }
-            let until = rows[i + 1..]
+            let mut later = rows[i + 1..]
                 .iter()
-                .find(|(e, f, ts, t)| {
-                    opens(e, ts) && f == feature && t >= at && ts.iter().any(|x| tasks.contains(x))
-                })
-                .map_or(f64::INFINITY, |r| r.3);
+                .filter(|(_, f, ts, t)| t >= at && named((feature, tasks), (f, ts)));
+            let end = later.clone().find(|r| ENDS.contains(&r.0.as_str()));
+            let last = later.rfind(|r| r.0 == "memory-refused");
+            let until = end.or(last).map_or(*at, |r| r.3);
             out.push(Held {
                 feature: feature.clone(),
                 tasks: tasks.clone(),
