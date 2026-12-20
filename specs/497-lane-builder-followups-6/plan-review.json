@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T28 (a stale l7r-gate's process-idents red, printed as the builder's own)": {
+   "sha256": "af13fa10489e9bf51934888e482212f25a081f90e4496534ddce13c3897798b4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "46fec509308809f00f16c7a0764c3d2e5ceb58d5aed15c0996e4aeff6216ee6d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -647,6 +659,52 @@
      "summary": "Lands before 494 T84's closing half is briefed again",
      "class": "within",
      "why": "The line's own order, 'Then brief 494 T84 KIND=closing-half again'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T28 (a stale l7r-gate's process-idents red, printed as the builder's own)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-approach",
+     "summary": "Ask the binary that is there first; only a red (exit 1) from a binary older than its sources is asked once more through the launcher without L7R_GATE_STALE_OK (a matching kept build, else the tree's own build), and that answer is printed in place of the first; a green stands.",
+     "class": "within",
+     "why": "This is the line's own wanted behavior: a red asked once more of a fresh binary before it is printed, a green standing as it is."
+    },
+    {
+     "id": "T28-stale-test",
+     "summary": "Staleness is read by the launcher's own print-fresh test over every l7r-gate source, not a second rule limited to the checks crate.",
+     "class": "within",
+     "why": "Wider than the line's 'the checks crate or what it builds from', so every case the line names is still covered; the extra cases cost a second look only."
+    },
+    {
+     "id": "T28-fresh-no-answer",
+     "summary": "Where the fresh binary cannot be built, the first red is printed with a line saying an older binary read it, the build error under it, and the step stays red.",
+     "class": "within",
+     "why": "The red was asked again as the line wants; with no second answer to be had, it is labeled and never turned into a pass."
+    },
+    {
+     "id": "T28-usage-exit",
+     "summary": "A usage exit (2) of the stale binary is said and skipped as before (477 T292).",
+     "class": "within",
+     "why": "The line is about a red of this step; a usage exit prints no problems as the builder's own, and its existing handling is unchanged and still said."
+    },
+    {
+     "id": "T28-held-lines",
+     "summary": "The step's lines are held until it ends; red to stderr and green to stdout as before.",
+     "class": "within",
+     "why": "Needed for the line's 'before it is printed'."
+    },
+    {
+     "id": "T28-other-steps",
+     "summary": "The file-scale, spec-lint and comment-form steps, which also run the stale binary, are left as they are.",
+     "class": "within",
+     "why": "The line names the process-idents step alone, and the GM's request asks nothing of the others; the plan states openly that they are left and that no false red of theirs is known."
     }
    ]
   }

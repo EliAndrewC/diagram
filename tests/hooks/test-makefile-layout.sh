@@ -6,6 +6,7 @@
 #   builder-done: the switch record's home and the coordinator's tree from `layout switch-home` and `layout coordinator`; with no
 #   answer it is refused naming the fix, where it once fell back to the common directory's parent (the old shape's switch home).
 # And make tiers (495 T35): a read of the knobs is asked unbuilt of the tools' kept build, a set of one as before.
+# And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
 #
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /diagram does while its live entries wait for
@@ -91,6 +92,45 @@ echo "case 7: make help reads the gate's cost unbuilt (495 T36: 14 builds, 1,216
 answer 0; run "$C" help
 ok "the tools' kept build, else the tree's own as it stands" \
    '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 measure gatecost done" ]'
+
+echo "case 8: make builder-checks asks a stale l7r-gate's process-idents red again of a fresh build (497 T28: 123 false problems)"
+# the real launcher over a fake cargo, whose build knows the rule the binary before it predates; each answer is logged to $T/asked
+B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"
+cp "$SRC/Makefile" "$B/"; cp "$SRC/scripts/gates/l7r-gate.sh" "$B/scripts/gates/"
+cp "$SRC/scripts/hooks/lib/tool-source.sh" "$SRC/scripts/hooks/lib/lld-path.sh" "$SRC/scripts/hooks/lib/build-slot.sh" "$B/scripts/hooks/lib/"
+: > "$B/rust/Cargo.toml"; : > "$B/rust/Cargo.lock"; echo a > "$B/rust/gate/lib.rs"; echo a > "$B/rust/guard/lib.rs"
+g init -q "$B" && g -C "$B" add -A && g -C "$B" commit -qm base
+binary() { # <whose> <its process-idents exit>: an l7r-gate answering every other ask 0
+  printf '#!/usr/bin/env bash\n[ "$1 ${2:-}" = "check process-idents" ] || exit 0\necho %s >> "%s/asked"\necho "check-process-idents: the %s answer" >&2\nexit %s\n' "$1" "$T" "$1" "$2"
+}
+cat > "$T/cargo" <<EOF
+#!/usr/bin/env bash
+case "\$*" in *"-p l7r_gate") ;; *) exit 0 ;; esac
+echo built >> "$T/asked"; [ -e "$T/fresh-l7r-gate" ] || exit 101
+cp "$T/fresh-l7r-gate" "$D/l7r-gate"
+EOF
+printf '#!/usr/bin/env bash\nexit 0\n' > "$D/l7r-rust"; chmod +x "$T/cargo" "$D/l7r-rust"; touch -d '+1 hour' "$D/l7r-rust"
+checks() { # <the old binary's exit> <its age> <the fresh one's exit, or none: it does not compile>
+  rm -f "$T/asked" "$T/fresh-l7r-gate"; binary old "$1" > "$D/l7r-gate"
+  [ "$3" = none ] || { binary fresh "$3" > "$T/fresh-l7r-gate"; chmod +x "$T/fresh-l7r-gate"; }
+  chmod +x "$D/l7r-gate"; touch -d "$2" "$D/l7r-gate"
+  L7R_GATE_TARGET="$T/target" L7R_GATE_CARGO="$T/cargo" run "$B" builder-checks CRATE=rust/gate
+  ASKED=$(paste -sd' ' "$T/asked" 2>/dev/null)
+}
+says() { case $OUT in *"the $1 answer"*) true ;; *) false ;; esac; }
+checks 1 '-1 day' 0
+ok "a stale binary's red, the fresh one clean: green, the false red unprinted" '[ "$RC" = 0 ] && [ "$ASKED" = "old built fresh" ] && ! says old && says fresh'
+checks 1 '-1 day' 1
+ok "the fresh one red too: red, its own lines printed" '[ "$RC" != 0 ] && [ "$ASKED" = "old built fresh" ] && ! says old && says fresh'
+checks 1 '-1 day' none
+ok "the fresh one does not build: red, the old answer printed and said to be a stale binary's" \
+   '[ "$RC" != 0 ] && [ "$ASKED" = "old built" ] && says old && case $OUT in *"an l7r-gate older than its sources"*) true ;; *) false ;; esac'
+checks 1 '+1 hour' 0
+ok "a current binary's red stands, nothing asked again" '[ "$RC" != 0 ] && [ "$ASKED" = old ] && says old'
+checks 0 '-1 day' 1
+ok "a stale binary's green stands, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old'
+checks 2 '-1 day' 1
+ok "a usage exit is skipped as before" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && case $OUT in *"process-idents --delta skipped"*) true ;; *) false ;; esac'
 
 echo
 echo "$PASS passed, $FAIL failed"

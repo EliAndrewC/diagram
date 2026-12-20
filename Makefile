@@ -1849,6 +1849,10 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # check process-idents --delta judges the whole tree (about 4 s measured, 2026-12-09) and refuses only the problems naming a file of
 # the tree's delta against develop's merge base, or an ident whose directory holds one; the rest are counted, the landing's. Run
 # STALE_OK, a binary built before the flag answers with a usage exit (2): that is said and skipped, never a builder's red.
+# A STALE BINARY'S RED IS ASKED AGAIN OF A FRESH ONE (497 T28): on 2026-12-19 b3, its l7r-gate built before 494 T41 split the guard
+# crate, was given 123 problems by the old rule, none from its own change. A green stands and builds nothing; a red from a binary older
+# than its sources (the launcher's own test, print-fresh under STALE_OK, which builds none) gives way to a fresh binary's answer - a
+# kept build holding the check's own crates where one matches, else the tree's own, built here.
 # A COMMENT-ONLY CHANGE COMPILES NOTHING HERE (485 T58; the GM 2026-12-15: "if we're only updating comments then we should probably
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
@@ -1873,7 +1877,11 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	$(if $(filter 1,$(BUILDER_AUDIT_REGISTER)),"$$g" check audit-register --delta "$$top" || rc=1;,printf 'builder-checks: audit-register runs at the landing tier (the push table of make land, the develop-to-main promotion), not here (462 T592, the GM 2026-11-29; BUILDER_AUDIT_REGISTER=1 runs it here)\n';) \
 	$(if $(filter 0,$(BUILDER_FILE_SCALE)),,L7R_GATE_STALE_OK=1 "$$g" check file-scale --delta "$$top" || rc=1;) \
 	$(if $(filter 0,$(BUILDER_SPEC_LINT)),,b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check spec-lint --touched "$$top" || { rc=1; printf 'builder-checks: spec-lint (above) - the lane'"'"'s push-checks refuse these in a spec file this tree touches; label each figure as its line says and run this again (462 T629)\n'; };) \
-	b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check process-idents --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: process-idents --delta skipped - this tree'"'"'s l7r-gate predates it (a usage exit, run STALE_OK); the landing runs the whole check (477 T292)\n' || rc=1; }; \
+	b="$$(git rev-parse -q --verify refs/heads/develop >/dev/null && git merge-base HEAD develop)"; said=$$(L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check process-idents --delta "$$top" 2>&1); c=$$?; \
+	if [ $$c -eq 1 ] && ! L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 L7R_GATE_PRINT_FRESH=1 "$$g" >/dev/null 2>&1; then \
+	  fresh=$$(L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK= "$$g" check process-idents --delta "$$top" 2>&1); c=$$?; \
+	  case $$fresh in *check-process-idents:*) said=$$fresh ;; *) c=1; said="$$said$$(printf '\nbuilder-checks: process-idents (above) was read by an l7r-gate older than its sources, and a fresh one gave no answer, so a problem your change did not make may be false (497 T28):\n%s' "$$fresh")" ;; esac; fi; \
+	case $$c in 0) printf '%s\n' "$$said" ;; 2) printf '%s\n' "$$said" >&2; printf 'builder-checks: process-idents --delta skipped - this tree'"'"'s l7r-gate predates it (a usage exit, run STALE_OK); the landing runs the whole check (477 T292)\n' ;; *) printf '%s\n' "$$said" >&2; rc=1 ;; esac; \
 	L7R_DELTA_BASE="$$b" L7R_GATE_STALE_OK=1 "$$g" check comment-form --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: comment-form --delta skipped - this tree'"'"'s l7r-gate predates it (477 T576)\n' || rc=1; }; \
 	exit $$rc
 
