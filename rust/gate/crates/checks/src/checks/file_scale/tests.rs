@@ -121,9 +121,7 @@ fn scanning_nothing_fails_loudly_and_a_refusal_prints_the_procedure() {
         refused.stderr.contains("1 file(s) past the 1,000-line bar")
             && refused.stderr.contains("(+2)")
             && refused.stderr.contains("big.rs")
-            && refused
-                .stderr
-                .contains("docs/process/FILE_LINE_CAP/decision.md")
+            && refused.stderr.contains("docs/process/FILE_LINE_CAP/")
     );
 }
 

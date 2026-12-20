@@ -24,7 +24,7 @@ fn world(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
     put(&d, LEDGER, LEDGER_TEXT);
     put(
         &d,
-        "docs/process/MEASURED_MAX_BUILDERS/decision.md",
+        "docs/process/MEASURED_MAX_BUILDERS/why.md",
         "The builder count is measured.\n",
     );
     put(

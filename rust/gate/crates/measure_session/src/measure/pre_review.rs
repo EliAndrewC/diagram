@@ -1,5 +1,5 @@
 // `l7r-gate measure pre-review` (`make pre-review-figures`, 477 T296): the builder pre-review trial's five figures (ident
-// `BUILDER_PRE_REVIEW`, `docs/process/BUILDER_PRE_REVIEW/decision.md`) - (1) follow-up tasks filed a landed change, (2) tier-review
+// `BUILDER_PRE_REVIEW`, `docs/process/BUILDER_PRE_REVIEW/`) - (1) follow-up tasks filed a landed change, (2) tier-review
 // findings a landed change, (3) changes reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task - over
 // the `--hours` before `--until` and the last `--last` changes landed before it.
 //

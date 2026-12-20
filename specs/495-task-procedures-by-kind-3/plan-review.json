@@ -842,6 +842,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T91 (495 T87's dry run: 11 refusals over 4 old-layout decisions whose code and comments name their decision.md, which a conversion deletes, measured 2026-12-20 (495 T87's dry run, results.md))": {
+   "sha256": "c08415b2f8869fc2f02b1c38b890c485a970107394f74487f2b873f14a8ee025",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "2efbee47485ee7e36d11341ea6c8b36eb9ebea99c30faaeaccf5ba50eee0e535",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2889,6 +2901,58 @@
      "summary": "After T88 (56d35cbd3b, in the base), before the next promotion of staging; budget one landing.",
      "class": "within",
      "why": "Ordering and budget of a repair task; the task line's withdrawal clause (if promotion ejects T88 first) is not contradicted."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T91 (495 T87's dry run: 11 refusals over 4 old-layout decisions whose code and comments name their decision.md, which a conversion deletes, measured 2026-12-20 (495 T87's dry run, results.md))",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-rename",
+     "summary": "Every site naming docs/process/<IDENT>/decision.md for FILE_LINE_CAP, HISTORY_NEVER_REWRITTEN, MEASURED_MAX_BUILDERS, PUSH_NEEDS_GREEN_GATE and the already converted BUILDER_PRE_REVIEW names the directory docs/process/<IDENT>/ instead (12 sites by git grep), in one change before the four convert.",
+     "class": "within",
+     "why": "Exactly the remedy the task line states ('The code and comments name the directory docs/process/<IDENT>/, which stands in both layouts, in one change before those four convert'); BUILDER_PRE_REVIEW's dead path in pre_review.rs line 2 is named by the task line itself. Serves the GM's 2026-12-20 concern that every trial needs a conversion-process fix."
+    },
+    {
+     "id": "T91-scope-excludes-specs-records",
+     "summary": "The sweep covers sites outside specs/ and docs/records/.",
+     "class": "within",
+     "why": "The task line asks for the code and comments to change; specs/ and docs/records/ are historical records, not code or comments, and the conversion's scope refusals the dry run measured were in code sites. Nothing the GM or the task asked is left out."
+    },
+    {
+     "id": "T91-fixture-why-md",
+     "summary": "Two tests holding the path as fixture data in a temporary tree (carry/tests/overlap.rs, coverage/tests.rs) use why.md, the new layout's file, the test's meaning (any file of an ident directory) unchanged.",
+     "class": "within",
+     "why": "A fixture needs a concrete file, so the directory alone cannot stand there; naming a file the new layout has keeps the tests' meaning and leaves no dead decision.md path. Implementation detail inside the task."
+    },
+    {
+     "id": "T91-made-up-idents-left",
+     "summary": "Fixtures naming invented idents (SLOW_RULE, OLD_RULE ...) are not changed.",
+     "class": "within",
+     "why": "They name no real file and no conversion deletes anything they point at, so they are outside the defect (refusals over real decisions' deleted decision.md). Leaving a non-defect is within."
+    },
+    {
+     "id": "T91-message-words-kept",
+     "summary": "Messages keep their words except the path; the scope check's reading is untouched.",
+     "class": "within",
+     "why": "The task asks for the path to change, not the scope check; keeping everything else is the plain reading."
+    },
+    {
+     "id": "T91-no-new-test",
+     "summary": "No new test; the existing wording tests (file_scale/tests.rs, attempt/tests.rs) run with the rename, and the done measure is the same grep finding 0 sites.",
+     "class": "within",
+     "why": "The task's remedy is a rename; the existing tests that quote the wording verify it. Nothing requested goes unverified."
+    },
+    {
+     "id": "T91-dead-path-check-filed-T96",
+     "summary": "A check that no path names a nonexistent file under docs/process/<IDENT>/ is not built here; filed as T96, to land before the next old-layout decision's conversion.",
+     "class": "within",
+     "why": "The task line describes the absence of such a check as context but asks only for the rename; the 11 known refusals (the defect) are fixed here. A new guard is extra work the GM did not ask for in this task, filed separately rather than dropped, and ordered before the next conversion that could hit it, so no known defect is carried into the next conversion."
     }
    ]
   }

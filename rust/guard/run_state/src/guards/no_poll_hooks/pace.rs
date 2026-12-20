@@ -1,7 +1,7 @@
 // The pace of a main-session wait (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and the
 // file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, or whose length cannot be read, from a payload with no
 // `agent_id`, is refused naming the same loop at the knob; `SLOW_POLL_OK` escapes. Split from `no_poll_hooks.rs` at the 1,000-line
-// bar (`docs/process/FILE_LINE_CAP/decision.md`).
+// bar (`docs/process/FILE_LINE_CAP/`).
 
 use std::sync::LazyLock;
 

@@ -556,7 +556,7 @@ guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY
 audit:          ## [project] how the gate has actually been used - every run and every bypass
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit runs
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit guards
-	@printf '\033[1mFiles past the ~1,000-line bar\033[0m (docs/process/FILE_LINE_CAP/decision.md - GATED since feature 173)\n'
+	@printf '\033[1mFiles past the ~1,000-line bar\033[0m (docs/process/FILE_LINE_CAP/ - GATED since feature 173)\n'
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale --list .
 	@printf '  A file over the bar FAILS `make lint`, and so `make done` and the push. The one way out\n'
 	@printf '  is the ordered-data carve-out, stated IN the file as `FILE_SIZE_OK: <reason>` and\n'

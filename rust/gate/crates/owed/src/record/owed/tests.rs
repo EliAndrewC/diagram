@@ -113,7 +113,7 @@ fn the_listing_between_two_revisions_and_its_refusals() {
     assert_eq!(cli(&["--root".to_owned(), "/proc".to_owned()]).code, 1);
 }
 
-// the answer modes, split by feature 449 T164 into tests of their own, which pushed this file past the 1,000-line bar (`docs/process/FILE_LINE_CAP/decision.md`)
+// the answer modes, split by feature 449 T164 into tests of their own, which pushed this file past the 1,000-line bar (`docs/process/FILE_LINE_CAP/`)
 mod answer_modes;
 // the listing's closing line (451 T241), beside it for the same bar
 mod listing_tail;
