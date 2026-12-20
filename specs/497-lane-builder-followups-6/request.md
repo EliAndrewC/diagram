@@ -99,3 +99,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > Also, you implied fixing it was a short edit.  When we have a function which is too long, shouldn't we split it up, rather than make a small edit to put it just barely under the limit?  Can we make that the new procedure?
 
 (the GM, 2026-12-19, at about 21:45 EST)
+
+## 2026-12-19: RN-219 looked at sooner (T42)
+
+> For the merge conflict note you filed as RN-219 can you file something to look at that sooner, since it seems like a pretty big deal.
+
+(the GM, 2026-12-19, at about 22:05 EST)
