@@ -324,6 +324,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T55 (three cut hand-ins refused as asked in other words, 2026-12-20)": {
+   "sha256": "fd4d52c89a443da4597dc739d1b1ac9978b5aad6f2d3726518bbd57a18eb6d51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "b5fa99e2a07f226f3fd005350d862e013fb74e0901c4234e0233837cf32158fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2326,6 +2338,46 @@
      "summary": "Built after 497 T38's repair on staging's tip, one landing; done when every new test and every older last_run_hooks test passes.",
      "class": "within",
      "why": "Both cases and the unread state are pinned by named tests; done now counts every new test, not only the first three."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T55 (three cut hand-ins refused as asked in other words, 2026-12-20)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-D1",
+     "summary": "A hand-in is known by its directory, make words and exported names; the checks' knobs are dropped, so one asked with another knob is followed, not refused",
+     "class": "within",
+     "why": "The task line's first way, 'compare a live hand-in by its make words alone (T, F, MSG, GUARD)'. Dropping the knobs ends refusals and adds none."
+    },
+    {
+     "id": "T55-D2",
+     "summary": "The next ask reads each run's recorded `hand` file, drops knobs an older version wrote there, and takes the newest with the same words, in place of a hash",
+     "class": "within",
+     "why": "The means of the first way; it reaches the cause the line names, a script's key changing under a hand-in, since no version's hash is compared any longer."
+    },
+    {
+     "id": "T55-D3",
+     "summary": "Other words are refused as before, and the second way (pid and output file in the refusal) is not built",
+     "class": "within",
+     "why": "The task line offers two ways joined by 'or'; one is built. The refusal of really different words was never the complaint."
+    },
+    {
+     "id": "T55-not-covered",
+     "summary": "A later version that writes `hand` in another form is not covered; the script's comment says the form must stay",
+     "class": "within",
+     "why": "The line asks that a changed key no longer refuse the same words, and that is met. Comparing recorded words needs some stable record; the limit is stated and no case met is left out."
+    },
+    {
+     "id": "T55-no-red-run",
+     "summary": "No red run on the old code, the failure having been seen three times on real hand-ins; tests written with the fix",
+     "class": "within",
+     "why": "The request, the spec and the task line ask for no red run, and the three sightings are in the task line. Whether the project's test process owes one is outside this bundle and was not checked."
     }
    ]
   }

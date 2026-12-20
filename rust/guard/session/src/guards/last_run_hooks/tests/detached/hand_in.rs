@@ -90,6 +90,41 @@ fn a_hand_in_in_other_words_starts_none_beside_the_one_under_way() {
     assert_eq!((text.as_str(), runs), ("one\na\n\nDecisions: none", 1));
 }
 
+// 497 T55: the hand-in's apply onto staging laid a script whose key left out names the one that began it had put in, and the same words
+// were refused as other words (three times on 2026-12-20). The files are put as that older script left them: a name of its own for the
+// run, and a knob among the words.
+#[test]
+fn a_hand_in_another_version_of_the_script_began_is_followed_by_the_same_words() {
+    let w = handing("last-run-hand-version", "exit 0");
+    let as_older = || {
+        let live = l7r_queue::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run/live");
+        for at in std::fs::read_dir(&live).unwrap().flatten() {
+            let (path, hand) = (at.path(), at.path().join("hand"));
+            if hand.is_file() {
+                let words = std::fs::read_to_string(&hand).unwrap();
+                put(&hand, &format!("{words}L7R_GATE_STARTED=1\n"));
+            } else if path.file_name().unwrap() != "lock" {
+                std::fs::remove_file(path).unwrap();
+            }
+        }
+    };
+    let mut call = start_of(&w, HAND, "30");
+    assert_eq!(first(&mut call), "one\n");
+    cut(call, SIGKILL);
+    as_older();
+    // a knob of a check in the environment is none of the hand-in's words either
+    let mut next = start_of(&w, &format!("export BUILDER_LINT=1; {HAND}"), "30");
+    assert_eq!(first(&mut next), "one\n");
+    cut(next, SIGKILL);
+    put(&w.base.join("gate"), "");
+    assert!(within(|| finished(&w) == 1));
+    as_older();
+    assert_eq!(shell(&w, HAND), ("one\na subject".to_owned(), 1));
+    // told once, and the newest of two ends is the one that answers
+    assert_eq!(shell(&w, HAND).1, 2);
+    assert_eq!(shell(&w, HAND).1, 3);
+}
+
 #[test]
 fn a_hand_in_beside_another_goal_is_refused_naming_it() {
     let w = handing("last-run-hand-beside", "exit 0");

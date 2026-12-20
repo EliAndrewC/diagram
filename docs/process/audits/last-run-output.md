@@ -42,6 +42,11 @@ about 20 minutes, and ended at its third run (2026-12-19). It moves the tree its
 kept; an end no call read is told to the next ask, once, the tree released or not. Its falsifier: a hand-in started again after a
 cut call while the first still ran, or a builder told of a hand-in that was not its own.
 
+497 T55: the hand-in's own apply can lay another version of the script in the tree. On 2026-12-20 three cut hand-ins (497 T09's about
+04:53Z, T31's 05:21Z, T41's 05:28Z) asked again in the same words were refused as asked in other words, because 497 T38 had taken names
+out of the key they were looked up by. A hand-in is now found by the words its run wrote down, the checks' knobs dropped from both
+sides, whichever version began it. Its falsifier: the same words refused as other words, or other words taken for the same.
+
 497 T38: the same check in other words ran whole - 494 T63's second builder was green over five crates and its third ran them again in
 another order, 17:32Z to 19:42Z on 2026-12-19. The key now sorts the crates `CRATE=` names and leaves out what the launcher exports of
 its own binary, and a builder the runner briefs again in its held tree is told the last check the tree keeps, with "hand in next" where

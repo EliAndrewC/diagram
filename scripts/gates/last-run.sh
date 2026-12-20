@@ -33,6 +33,9 @@
 # beside another goal, which would hold it to its call. It moves the tree itself and frees it, so no edit stops it or starts it over, and its output is kept for no later ask: an end no
 # call read is told to the next ask of the same words, once. In other words (a message exported is one of them) it is refused while one
 # is under way, since two would apply the work twice over one tree.
+# ITS WORDS ARE ITS OWN ALONE (497 T55): its apply onto staging may lay another version of this script in the tree, whose key is built
+# otherwise (497 T38 left names out of it), and three cut hand-ins on 2026-12-20 asked again in the same words were refused as in other
+# words. So the next ask finds it by what its file `hand` says, the knobs dropped from both ([hand_words]), never by a key.
 # THE SAME CHECK IN OTHER WORDS (497 T38; 494 T63's third builder ran the second's green whole again, 130 min, its crates in another
 # order): a check's answer does not hang on the order CRATE= names its crates in, or on one named twice, so the key sorts them, each
 # once; a hand-in keeps its words. Nor does it on what the launcher exports of its own binary, which each `l7r-gate.sh` call sets anew.
@@ -202,6 +205,9 @@ command_asked() {
   printf '%s\n' "${said//$'\t'/ }"
 }
 
+# A hand-in's own words, of those on stdin: its directory, what it was asked with and the names exported for it, no knob of a check.
+# Another version of this script wrote some of what is read here, its knobs among them: what is kept must stay as it is said.
+hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|L7R_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
 # The words, the directory and the knobs, with the code and the files beside it they ran on: the key's parts.
 asked=$(
   printf '%q\n' "$PWD"
@@ -209,6 +215,7 @@ asked=$(
   for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
   [ -z "$hand" ] || env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|ONTO_STAGING|SPECIFY_FEATURE)=' | sort -z | tr '\0' '\n'
 )
+[ -z "$hand" ] || asked=$(hand_words <<< "$asked")
 key() { printf '%s\n%s\n%s' "$asked" "$1" "$2" | sha256sum | cut -c1-32; }
 
 # The run in directory $1. Its locks go with the processes holding them, so a killed one's are free: `run` the worker's, `callers`
@@ -286,6 +293,12 @@ done
 name=$(printf '%s' "$asked" | sha256sum | cut -c1-32)
 d=$store/live/$(cat "$store/live/$name" 2>/dev/null || echo none)
 if [ -n "$hand" ]; then
+  d=$store/live/none  # the newest hand-in of the same words, whichever version of this script began it
+  for other in "$store"/live/*/; do
+    other=${other%/}
+    [ -f "$other/hand" ] && [ "$(hand_words < "$other/hand")" = "$asked" ] || continue
+    [ "$other/hand" -nt "$d/hand" ] && d=$other
+  done
   for other in "$store"/live/*/; do
     other=${other%/}
     [ "$other" != "$d" ] && [ -f "$other/hand" ] && lives "$other" || continue
