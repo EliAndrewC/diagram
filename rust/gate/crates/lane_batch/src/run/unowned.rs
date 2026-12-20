@@ -33,7 +33,8 @@
 // whatever files the rows do name, and each other row of the refusal that names a change of the batch, with that change ([`beside`],
 // 477 T153: lane-292's stop line named its record row alone, and the push-checks row placed on 454 T17 was read as placed nowhere).
 // But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip ([`past`], 477 T511), a
-// re-formed one again and at a restart (477 T579).
+// re-formed one again and at a restart (477 T579) - and so is a bisection's part where its whole set was red on content no change of
+// the batch wrote, as that red itself is before any bisection ([`foreign`], 497 T84).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -331,8 +332,9 @@ fn refused(
     let owners = by_owner(&files, &of_batch(&lines, id), reads.written);
     let checks: Vec<String> = whole.iter().flat_map(|t| attribute::checks(t)).collect();
     let held = shared(&reds, reads.each, rows);
-    let snapshot = frozen(&lines, id).filter(|_| !halving);
-    let d = snapshot.clone().filter(|_| !files.is_empty());
+    // a part of a halving is read as its whole set's red was: one on content no change wrote ends the batch too (497 T84, [`foreign`])
+    let snapshot = frozen(&lines, id).filter(|_| !halving || foreign::halved(&lines, id));
+    let d = snapshot.clone().filter(|_| !halving && !files.is_empty());
     let Some(d) = d else {
         let named = if owners.is_empty() {
             String::new()
@@ -346,11 +348,12 @@ fn refused(
             // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151,
             // [`develop`]) - but one whose develop is past its snapshot already re-forms there at once (497 T62), where it was not
             // itself re-formed so
-            if beside.is_empty() && (tip.is_none() || develop::rebuilt(&lines, id)) {
+            if !halving && beside.is_empty() && (tip.is_none() || develop::rebuilt(&lines, id)) {
                 return develop::waits(l, (id, d, n), rows, at, &lines);
             }
             // A STOP ON A STALE SNAPSHOT (477 T511, [`past`]): develop past the snapshot, the batch ended to re-form on its tip
-            if let Some(line) = past::ended(l, (id, d, n), (rows, at), &lines, tip)? {
+            if let Some(line) = past::ended(l, (id, d, n), &past::Stop::row(rows, at), &lines, tip)?
+            {
                 return Ok(Attempt::Unowned(Some(line)));
             }
         }
@@ -465,6 +468,7 @@ pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
 
 pub(super) mod answered;
 pub(super) mod develop;
+pub(super) mod foreign;
 pub(super) mod past;
 
 #[cfg(test)]

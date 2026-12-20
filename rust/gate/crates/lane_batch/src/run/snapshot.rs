@@ -73,7 +73,7 @@ mod alone;
 mod asked;
 mod filings;
 mod out;
-pub(crate) use out::held_all;
+pub(crate) use out::{held_all, HELD_OUT};
 pub use out::{hold_out, HeldOut};
 mod pending;
 mod recheck;

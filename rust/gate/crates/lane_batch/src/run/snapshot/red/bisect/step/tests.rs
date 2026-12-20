@@ -222,3 +222,16 @@ fn a_gate_is_green_refused_or_red() {
         Judged::Floor(&floor)
     );
 }
+
+// 497 T84: a part over with its batch ends the search there, the green prefix before it landed and nothing ejected.
+#[test]
+fn a_part_that_ends_the_batch_ends_the_bisection_with_what_landed() {
+    let over = Prefix::Over("re-formed".to_owned());
+    let (calls, end) = walk(&desc(&["a", "b", "c", "d"]), landing("c", &over));
+    let want = [Do::Bring(2), land(&["a", "b"]), Do::Bring(3), land(&["c"])];
+    assert_eq!(calls, want);
+    let end = end.unwrap();
+    assert_eq!(end.end.as_deref(), Some("re-formed"));
+    assert_eq!(end.landed, ["a", "b"]);
+    assert!(end.gone.is_empty());
+}

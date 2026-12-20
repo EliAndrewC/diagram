@@ -243,3 +243,58 @@ fn a_first_pass_refusal_ejects_the_change_it_names_and_the_rest_lands() {
     assert_eq!(last_landed(&w)["landed"], json!([one]));
     assert_eq!(w.origin_holds("a.txt"), "a");
 }
+
+// Lane-625's whole set red at md-size (2026-12-20), as `make done`'s preflight printed it.
+const DEAD_ROWS: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
+md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/tasks-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
+make[3]: *** [Makefile:1671: _quick] Error 1
+preflight: `make quick` failed - the gate stops here (feature 375 FR-004)
+GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
+";
+
+// 497 T84, `ask:dead-size-rows-batch` (lane-625: 6 runs, 61.3 minutes, nothing landed): the whole set red on the snapshot's own rows. With
+// `develop` at the snapshot it is bisected, a part refused on a row of another file stopping the runner - and the restart, `develop`
+// past the snapshot, ends the batch with no attempt more, where it ran the whole set again. The next one, `develop` past its snapshot as
+// its whole set turns red, ends before any bisection. T01 rewrites another row of the baseline, so it wrote neither.
+#[test]
+fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_past_it() {
+    let w = world("lane-seam-foreign");
+    w.staged();
+    let one = w.on_develop("T01", "docs/settings/md-size-baseline.jsonl", "b.md\n");
+    w.filing(PART, DEAD_ROWS);
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let taken = crate::run::fixup::tests::row("push-checks: specs/461-x/tasks.md: found wrong");
+    let refuses = w.common.join("refuse-T01");
+    std::fs::write(&refuses, taken).unwrap();
+    let l = lane_of(&w);
+    let stop = step(&l).unwrap_err();
+    assert!(
+        stop.contains("a row naming no change of the batch"),
+        "{stop}"
+    );
+    let runs = lines_of(&w, "run").len();
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    let set = [one.clone(), two.clone()];
+    assert_eq!(resume(&l, &open(&w), &set), Ok(()));
+    assert_eq!(lines_of(&w, "run").len(), runs, "{:?}", w.lane());
+    assert_eq!(lines_of(&w, REFORMED)[0]["develop"], json!(three));
+    // the next batch, frozen at T03, its whole set's red read with `develop` past it
+    std::fs::remove_file(refuses).unwrap();
+    let all = [one, two, three.clone()];
+    let fields =
+        json!({"batch": "lane-2", "mode": crate::lines::MODE, "snapshot": three, "changes": all});
+    log::append(&w.common, "2026-12-20T00:00:00Z", "batch", &fields).unwrap();
+    w.removed_on_develop(PART);
+    assert_eq!(resume(&l, &open(&w), &all), Ok(()));
+    assert_eq!(lines_of(&w, "run").len(), runs + 1, "{:?}", w.lane());
+    let last = lines_of(&w, REFORMED).pop().unwrap();
+    assert_eq!((&last["red"], &last["again"]), (&json!(true), &json!(true)));
+    let said = w.owed().pop().unwrap();
+    assert!(
+        said.contains("on content no change of the batch wrote (preflight md-size"),
+        "{said}"
+    );
+    assert!(lines_of(&w, "eject").is_empty());
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(last_landed(&w)["landed"], json!(all));
+}

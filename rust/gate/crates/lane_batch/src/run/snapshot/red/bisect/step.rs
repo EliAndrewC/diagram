@@ -4,7 +4,7 @@
 // 1. `crate::bisect::first_red` over the chain, each prefix brought onto main with the fix-up riding it and landed, or gated alone where
 //    it lies inside a span or holds no change left to land ([`red::lands`]); a prefix that cannot be brought is red; what a landing says
 //    is [`red::prefix`]'s: pushed or green, red in its units (green where the fix-up fixed them all), refused by the gate lock (gated
-//    again in the same tree) or by its first pass (brought again and gated alone);
+//    again in the same tree) or by its first pass (brought again and gated alone, or the batch over there, 497 T84);
 // 2. the red asked once more of `staging`'s tip (489 T77): mended there, its line ends the batch;
 // 3. the first change's prefix red: `origin/main` gated alone, the fix-up not riding it (477 T30); red there, the red is the base's;
 // 4. the first red prefix's last commit: a merge files main's repair, a change still to land is ejected, any other ends the batch.
@@ -115,6 +115,11 @@ impl<'a> Replay<'a> {
             Outcome::Landed(Prefix::Alone) => {
                 Ok(self.brought(k)? && self.gated(k, Vec::new(), false)?)
             }
+            // the batch over at this part (497 T84): no prefix after it is asked
+            Outcome::Landed(Prefix::Over(line)) => {
+                self.out.end = Some(line.clone());
+                Ok(false)
+            }
             // a green gate whose push failed, or refused only on the ledger row before the push
             _ => Ok(true),
         }
@@ -166,13 +171,18 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Out,
     };
     let mut owed = None;
     let found = crate::bisect::first_red(d.chain.len(), &mut |k| {
-        r.green(k).map_err(|ask| {
+        let green = r.green(k).map_err(|ask| {
             owed = Some(ask);
             String::new()
-        })
+        })?;
+        match &r.out.end {
+            Some(_) => Err(String::new()),
+            None => Ok(green),
+        }
     });
     match (owed, found) {
         (Some(ask), _) => Action::Do(ask),
+        (None, Err(_)) if r.out.end.is_some() => Action::End(Ok(r.out)),
         (None, Err(e)) => Action::End(Err(e)),
         (None, Ok(found)) => match r.ends(found) {
             Err(ask) => Action::Do(ask),

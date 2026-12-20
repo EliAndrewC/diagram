@@ -1,6 +1,6 @@
 // 477 T606: a preflight red no unit names is said by its failing check and first refusal line (`attribute::preflight`).
 
-use crate::attribute::preflight::red_in;
+use crate::attribute::preflight::{red_in, refusals};
 
 const FAILED: &str = "make[3]: *** [Makefile:1599: _quick] Error 1\npreflight: `make quick` failed - the gate stops here (feature 375 FR-004)\n\n\u{1b}[1mGATE FAILED: preflight\u{1b}[0m (fix it and re-run; nothing expensive has run)\n";
 
@@ -33,4 +33,16 @@ fn no_preflight_or_no_quick_failure_or_nothing_above_it_says_nothing() {
     assert_eq!(red_in(&[], "check-a: x\nGATE FAILED: hooks-test\n"), "");
     assert_eq!(red_in(&[], "check-a: x\nGATE FAILED: preflight\n"), "");
     assert_eq!(red_in(&[], FAILED), "");
+}
+
+// 497 T84: every refusal of the failing check, whole and in order, an earlier notice of its left out.
+#[test]
+fn the_failing_check_s_refusals_are_its_own_run_of_lines() {
+    let long = "y".repeat(300);
+    let output =
+        format!("check-b: an earlier notice\nother\ncheck-b: x.md\ncheck-b: {long}\n{FAILED}");
+    let want = ["check-b: x.md".to_owned(), format!("check-b: {long}")];
+    assert_eq!(refusals(&output), want);
+    assert_eq!(refusals(&format!("no check\n{FAILED}")), ["no check"]);
+    assert!(refusals(FAILED).is_empty() && refusals("check-a: x\n").is_empty());
 }

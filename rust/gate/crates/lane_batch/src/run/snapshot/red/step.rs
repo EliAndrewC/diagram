@@ -11,12 +11,14 @@
 // 5. a red the fix-up fixed (`fixup::fixed::unblamed`, 468 T119): its line ends the batch, no change blamed;
 // 6. a red staging's tip no longer has, asked again (489 T77: a run only where `staging` moved since step 3's, `recheck`'s own rule);
 //    else the red placed on changes ejected (`red::placed`); else a red review's changes first (464 T32, `review::first_out`); else
-//    the bisection ([`super::bisect`]), which asks it once more at its end.
+//    a red on content no change of the batch wrote ends it where `develop` is past its snapshot (497 T84, `unowned::foreign`); else
+//    the bisection ([`super::bisect`]), which asks `staging`'s tip once more at its end.
 //
 // The bisection's own readings are decided here too: what a prefix's landing says of it ([`prefix`]) and what the first red prefix
 // comes to ([`found`]).
 
 use super::super::super::fixup::{self, Fix};
+use super::super::super::unowned::foreign;
 use super::super::super::{flaky, Attempt, HandIn, Lane, Redden};
 use super::super::{recheck, review};
 use super::{bisect, placed, reform, Out, Snap};
@@ -52,6 +54,8 @@ pub(in crate::run) enum Do {
     Fixup,
     Unblamed,
     Eject(On),
+    // a red on content no change of the batch wrote, `develop` past its snapshot (497 T84)
+    Foreign,
     Bisect,
 }
 
@@ -69,6 +73,8 @@ pub(in crate::run) enum Outcome {
     Fixup { owed: bool, at: Placement },
     // the line of a red the fix-up fixed
     Unblamed(Option<String>),
+    // the line of a red no bisection can place, its batch to re-form
+    Foreign(Option<String>),
     Out(Out),
 }
 
@@ -96,9 +102,10 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Own(Some(commit)) => Action::Do(Do::Reform(commit.clone())),
         Outcome::Own(None) if desc.early => Action::Do(Do::Fixup),
         Outcome::Own(None) | Outcome::Unblamed(None) => Action::Do(Do::Recheck),
-        Outcome::Recheck(Some(line)) | Outcome::Unblamed(Some(line)) => {
-            Action::End(Fin::Said(line.clone()))
-        }
+        Outcome::Recheck(Some(line))
+        | Outcome::Unblamed(Some(line))
+        | Outcome::Foreign(Some(line)) => Action::End(Fin::Said(line.clone())),
+        Outcome::Foreign(None) => Action::Do(Do::Bisect),
         // step 6's re-check, asked after the fix-up's reading
         Outcome::Recheck(None) if outs.contains(&Outcome::Unblamed(None)) => {
             Action::Do(ejection(placement(outs)))
@@ -121,12 +128,12 @@ fn placement(outs: &[Outcome]) -> Placement {
         .unwrap_or_default()
 }
 
-// Step 6: the placed changes ejected; else a red review's first; else the bisection.
+// Step 6: the placed changes ejected; else a red review's first; else the red on no change's content asked, ahead of the bisection.
 fn ejection(at: Placement) -> Do {
     match at.placed {
         Some(on) => Do::Eject(on),
         None if !at.review.is_empty() => Do::Eject(at.review),
-        None => Do::Bisect,
+        None => Do::Foreign,
     }
 }
 
@@ -195,6 +202,7 @@ pub(super) fn act(
             Outcome::Unblamed(fixup::fixed::unblamed(l, s.id, s.d, &r.units, &r.attempt))
         }
         Do::Eject(on) => Outcome::Out(placed(l, s, set, r, &on, "red")?),
+        Do::Foreign => Outcome::Foreign(foreign::ended(l, (s.id, s.d), s.tree, r)?),
         Do::Bisect => Outcome::Out(bisect(l, s, set, r, fix.commit.as_deref(), runs)?),
     })
 }
@@ -212,6 +220,9 @@ pub(in crate::run) enum Prefix {
     Gate,
     // a first-pass hold or refusal, which says nothing of the red sought: the prefix brought again and gated alone, never pushed
     Alone,
+    // refused on rows naming no change, the whole set's red on content none wrote and `develop` past the snapshot (497 T84): the
+    // batch's end line
+    Over(String),
 }
 
 // The reading of a prefix's landing `a`.
@@ -221,7 +232,8 @@ pub(in crate::run) fn prefix(a: &Attempt) -> Prefix {
         Attempt::PushFailed { .. } | Attempt::Again => Prefix::Green,
         Attempt::Red(r) => Prefix::Red(r.units.clone()),
         Attempt::Waited => Prefix::Gate,
-        Attempt::Held { .. } | Attempt::Refused(..) | Attempt::Unowned(_) => Prefix::Alone,
+        Attempt::Unowned(Some(line)) => Prefix::Over(line.clone()),
+        Attempt::Held { .. } | Attempt::Refused(..) | Attempt::Unowned(None) => Prefix::Alone,
     }
 }
 

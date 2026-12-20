@@ -624,6 +624,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "74378e681f8bd13bf26dda27c068b429426d02b896d53e52375dc2f9e29b29c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4466,6 +4472,59 @@
      "why": "Consistent with D3 only while the other steps' develop base produces no wrong outcome; see D3's caveat on process-idents after 495 T88."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T84 (the round arbiter's tooling fix, ask:dead-size-rows-batch: lane-625 re-ran a snapshot no run could pass)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T84-foreign-before-bisect",
+     "summary": "A new Do::Foreign step in the red step, after the last re-check and before Do::Bisect, ends a batch with nothing ejected (to re-form on develop's tip by 477 T511/T579's stale-snapshot end) when develop is past the snapshot and the whole set's red is on content no change of the batch wrote.",
+     "class": "within",
+     "why": "This is what the ruling's tooling_fix asks: 'before halving ... end the batch to re-form where develop has moved past its snapshot and the whole set's red is on content no change of the batch wrote'. It reuses 477 T511/T579's end, as the ruling names."
+    },
+    {
+     "id": "T84-attribution-by-refusal-paths",
+     "summary": "'Content no change wrote' is read from the failing check's refusals (attribute::preflight::refusals). An md-size '<holder> names <file>, no file' row belongs to a change only if the change's delta holds <file> or adds a line naming it to the holder. Any other line naming a file belongs to a change whose delta holds a path the line names. A line naming no file, or a red with a unit, is bisected as before.",
+     "class": "within",
+     "why": "The ruling's trigger is a fact (the red is on content no change wrote), so the plan has to find some way to establish it. The ruling says nothing about how. Where a refusal names no file, or the red is a unit test, the trigger is not established, so the ruling's end does not reach it and bisecting there excludes no case the ruling covers. Lane-625's case (two dangling md-size rows naming specs/476.../{plan,tasks}-done.md, which none of the 33 changes wrote) is covered."
+    },
+    {
+     "id": "T84-reformed-batch-file-named-red-bisected",
+     "summary": "Item 12's label: on a batch already re-formed, a red on a refusal that names a file is bisected. Only a dangling-row red, which only that row's or that file's writer can cause, ends it again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the ending to a smaller class than 'red on content no change wrote' on a second pass. The ruling's own words imply the limit. Its trigger is that no change of the batch wrote the content, and the plan's own label says a red that merely names a file does not establish that: a change can turn a file red without writing it. A batch already re-formed on develop's tip that goes red on the same kind of row again is evidence against the snapshot-defect reading. Ending it again on that unproven attribution would re-form a batch that holds a culpable change, with nothing ejected, and that defeats the ruling's purpose of not re-running batches that cannot land. The case the ruling and its red-first test name, dangling md-size rows, still ends on every pass."
+    },
+    {
+     "id": "T84-halving-keeps-snapshot",
+     "summary": "unowned.rs's refused keeps the frozen snapshot for a halving part of a bisection whose stale-stop line is marked red (foreign::halved, the mark with no held-out after it). It sends that part's row-naming-no-change refusal to past::ended at once if develop is past, or otherwise as a stale-stop that a restart ends (past::at_resume), instead of dropping the snapshot and stopping the runner.",
+     "class": "within",
+     "why": "The tooling_fix names this exact defect: refused drops the frozen snapshot when halving is set. It asks that 'at a halving's refusal on a row naming no change' the batch ends where develop has moved past the snapshot AND the whole set's red is on content no change wrote. The red mark limits this to bisections that began on such a whole-set red, which is the ruling's own conjunction. Ending through a restart when develop is not yet past is 477's existing stale-stop route."
+    },
+    {
+     "id": "T84-prefix-over-keeps-landed",
+     "summary": "A bisection part ended this way returns Prefix::Over. The search ends and any green prefixes already landed stay landed, and past.rs's end line and a new landed line (read from the batch's push lines) name them.",
+     "class": "within",
+     "why": "Landed prefixes cannot be un-landed. The ruling's 'nothing landed, nothing ejected' describes lane-625's own state and is not a rule to undo pushes. Naming what landed on the end line only reports the end the ruling asks for."
+    },
+    {
+     "id": "T84-red-first-seam-test",
+     "summary": "A seam test on git reproduces lane-625: the whole set red on the snapshot's dead rows, a part refused on a row naming another file, develop moved. The batch ends at the restart with no further attempt, and the next batch, with develop past it, ends before any bisection.",
+     "class": "within",
+     "why": "The ruling requires 'a red-first test on lane-625's case (whole set red at md-size on the snapshot's own rows, a part refused on a foreign row, develop past the snapshot)'. This test enforces what was asked."
+    },
+    {
+     "id": "T84-scope-limits",
+     "summary": "A whole-set process-idents refusal on a new batch and the 476 rollover's dead rows (497 T71 item 4) are not addressed. The budget is one landing.",
+     "class": "within",
+     "why": "The ruling itself puts both outside this fix ('this ruling does not cover it'; 'is not part of this fix')."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5378,6 +5437,57 @@
      "summary": "The lane's lint head start still asks one crate a call, so it joins nothing.",
      "class": "within",
      "why": "The line's complaint and remedy are the fix-up builder's own lint --fix over many crates in turn. The head start is the lane's separate caller, as the section describes it, and passes one crate, so there is no family in its call to join; lint --fix itself joins whenever given several."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T84": {
+   "section_sha256": "a2d06940613ae726af19bfedd7c415976b927df9880851b06fb286b7c4dc021d",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T84-foreign-before-bisect",
+     "summary": "A new Do::Foreign step in the red step, after the last re-check and before Do::Bisect, ends a batch with nothing ejected (to re-form on develop's tip by 477 T511/T579's stale-snapshot end) when develop is past the snapshot and the whole set's red is on content no change of the batch wrote.",
+     "class": "within",
+     "why": "This is what the ruling's tooling_fix asks: 'before halving ... end the batch to re-form where develop has moved past its snapshot and the whole set's red is on content no change of the batch wrote'. It reuses 477 T511/T579's end, as the ruling names."
+    },
+    {
+     "id": "T84-attribution-by-refusal-paths",
+     "summary": "'Content no change wrote' is read from the failing check's refusals (attribute::preflight::refusals). An md-size '<holder> names <file>, no file' row belongs to a change only if the change's delta holds <file> or adds a line naming it to the holder. Any other line naming a file belongs to a change whose delta holds a path the line names. A line naming no file, or a red with a unit, is bisected as before.",
+     "class": "within",
+     "why": "The ruling's trigger is a fact (the red is on content no change wrote), so the plan has to find some way to establish it. The ruling says nothing about how. Where a refusal names no file, or the red is a unit test, the trigger is not established, so the ruling's end does not reach it and bisecting there excludes no case the ruling covers. Lane-625's case (two dangling md-size rows naming specs/476.../{plan,tasks}-done.md, which none of the 33 changes wrote) is covered."
+    },
+    {
+     "id": "T84-reformed-batch-file-named-red-bisected",
+     "summary": "Item 12's label: on a batch already re-formed, a red on a refusal that names a file is bisected. Only a dangling-row red, which only that row's or that file's writer can cause, ends it again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the ending to a smaller class than 'red on content no change wrote' on a second pass. The ruling's own words imply the limit. Its trigger is that no change of the batch wrote the content, and the plan's own label says a red that merely names a file does not establish that: a change can turn a file red without writing it. A batch already re-formed on develop's tip that goes red on the same kind of row again is evidence against the snapshot-defect reading. Ending it again on that unproven attribution would re-form a batch that holds a culpable change, with nothing ejected, and that defeats the ruling's purpose of not re-running batches that cannot land. The case the ruling and its red-first test name, dangling md-size rows, still ends on every pass."
+    },
+    {
+     "id": "T84-halving-keeps-snapshot",
+     "summary": "unowned.rs's refused keeps the frozen snapshot for a halving part of a bisection whose stale-stop line is marked red (foreign::halved, the mark with no held-out after it). It sends that part's row-naming-no-change refusal to past::ended at once if develop is past, or otherwise as a stale-stop that a restart ends (past::at_resume), instead of dropping the snapshot and stopping the runner.",
+     "class": "within",
+     "why": "The tooling_fix names this exact defect: refused drops the frozen snapshot when halving is set. It asks that 'at a halving's refusal on a row naming no change' the batch ends where develop has moved past the snapshot AND the whole set's red is on content no change wrote. The red mark limits this to bisections that began on such a whole-set red, which is the ruling's own conjunction. Ending through a restart when develop is not yet past is 477's existing stale-stop route."
+    },
+    {
+     "id": "T84-prefix-over-keeps-landed",
+     "summary": "A bisection part ended this way returns Prefix::Over. The search ends and any green prefixes already landed stay landed, and past.rs's end line and a new landed line (read from the batch's push lines) name them.",
+     "class": "within",
+     "why": "Landed prefixes cannot be un-landed. The ruling's 'nothing landed, nothing ejected' describes lane-625's own state and is not a rule to undo pushes. Naming what landed on the end line only reports the end the ruling asks for."
+    },
+    {
+     "id": "T84-red-first-seam-test",
+     "summary": "A seam test on git reproduces lane-625: the whole set red on the snapshot's dead rows, a part refused on a row naming another file, develop moved. The batch ends at the restart with no further attempt, and the next batch, with develop past it, ends before any bisection.",
+     "class": "within",
+     "why": "The ruling requires 'a red-first test on lane-625's case (whole set red at md-size on the snapshot's own rows, a part refused on a foreign row, develop past the snapshot)'. This test enforces what was asked."
+    },
+    {
+     "id": "T84-scope-limits",
+     "summary": "A whole-set process-idents refusal on a new batch and the 476 rollover's dead rows (497 T71 item 4) are not addressed. The budget is one landing.",
+     "class": "within",
+     "why": "The ruling itself puts both outside this fix ('this ruling does not cover it'; 'is not part of this fix')."
     }
    ],
    "verdict": "CLEAR"

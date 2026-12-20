@@ -23,24 +23,49 @@ pub fn red_in(units: &[String], output: &str) -> String {
     said(&plain(output)).unwrap_or_default()
 }
 
-// The preflight's failing check and its first refusal line (the module's doc); none where the gate did not stop at its preflight.
-fn said(text: &str) -> Option<String> {
+// Every line the preflight's failing check refused on in `output`, whole, the check's name ahead of each (497 T84: what a red no unit
+// names is red on, `lane_batch`'s `run/unowned/foreign.rs`); the one line above the failure where it names no check, none where the
+// gate did not stop at its preflight.
+#[must_use]
+pub fn refusals(output: &str) -> Vec<String> {
+    let text = plain(output);
+    let before = above(&text);
+    let Some(last) = before.last() else {
+        return Vec::new();
+    };
+    let Some(check) = check_of(last) else {
+        return vec![(*last).to_owned()];
+    };
+    let head = format!("{check}: ");
+    let run = before.iter().rev().take_while(|l| l.starts_with(&head));
+    let mut out: Vec<String> = run.map(|l| (*l).to_owned()).collect();
+    out.reverse();
+    out
+}
+
+// The lines above the preflight's failing one, trimmed, the blank ones left out; none where the gate did not stop at its preflight.
+fn above(text: &str) -> Vec<&str> {
     if !text.contains(PREFLIGHT) {
-        return None;
+        return Vec::new();
     }
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
-    let failed = lines.iter().position(|l| l.contains(QUICK_FAILED))?;
-    let before: Vec<&str> = lines[..failed]
-        .iter()
-        .copied()
-        .filter(|l| !l.is_empty())
-        .collect();
-    let last = *before.last()?;
-    let check = last
-        .split_once(": ")
+    let failed = lines.iter().position(|l| l.contains(QUICK_FAILED));
+    let before = lines[..failed.unwrap_or_default()].iter().copied();
+    before.filter(|l| !l.is_empty()).collect()
+}
+
+// The check a refusal line opens with (`<check>: ...`), where it names one.
+fn check_of(line: &str) -> Option<&str> {
+    line.split_once(": ")
         .map(|(c, _)| c)
-        .filter(|c| !c.is_empty() && !c.contains(char::is_whitespace));
-    let Some(check) = check else {
+        .filter(|c| !c.is_empty() && !c.contains(char::is_whitespace))
+}
+
+// The preflight's failing check and its first refusal line (the module's doc); none where the gate did not stop at its preflight.
+fn said(text: &str) -> Option<String> {
+    let before = above(text);
+    let last = *before.last()?;
+    let Some(check) = check_of(last) else {
         return Some(format!("preflight ({})", cut(last)));
     };
     let head = format!("{check}: ");

@@ -165,13 +165,19 @@ fn a_red_placed_on_no_change_ejects_a_red_review_s_changes_first() {
 }
 
 #[test]
-fn a_red_placed_on_no_change_and_no_review_is_bisected() {
+fn a_red_placed_on_no_change_and_no_review_is_bisected_unless_its_content_is_no_change_s() {
     let outs = [
         not_owed(Placement::default()),
         Outcome::Unblamed(None),
         Outcome::Recheck(None),
     ];
-    assert_eq!(next(&Desc::default(), &outs), Action::Do(Do::Bisect));
+    assert_eq!(next(&Desc::default(), &outs), Action::Do(Do::Foreign));
+    let end = |o: Outcome| next(&Desc::default(), &[o]);
+    assert_eq!(end(Outcome::Foreign(None)), Action::Do(Do::Bisect));
+    // 497 T84: a red on content no change wrote, `develop` past the snapshot: no bisection
+    let said = || "re-formed".to_owned();
+    let ends = Action::End(Fin::Said(said()));
+    assert_eq!(end(Outcome::Foreign(Some(said()))), ends);
 }
 
 // 489 T77: `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
@@ -226,6 +232,7 @@ fn the_ejection_s_or_the_bisection_s_reading_ends_the_step() {
             not_owed(Placement::default()),
             Outcome::Unblamed(None),
             Outcome::Recheck(None),
+            Outcome::Foreign(None),
             Outcome::Out(out.clone()),
         ],
     );
@@ -238,6 +245,7 @@ fn the_ejection_s_or_the_bisection_s_reading_ends_the_step() {
             Do::Fixup,
             Do::Unblamed,
             Do::Recheck,
+            Do::Foreign,
             Do::Bisect
         ]
     );
@@ -299,6 +307,8 @@ fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
         Prefix::Alone
     );
     assert_eq!(prefix(&Attempt::Unowned(None)), Prefix::Alone);
+    let over = Attempt::Unowned(Some("over".to_owned()));
+    assert_eq!(prefix(&over), Prefix::Over("over".to_owned()));
 }
 
 #[test]

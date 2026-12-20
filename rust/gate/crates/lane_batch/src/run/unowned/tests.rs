@@ -140,10 +140,29 @@ fn ended(
     ended_at(l, id, text, stops, files, None)
 }
 
+// A part of batch `id`'s bisection refused on `text`, every row stopping, `develop` at `tip` where past the snapshot.
+fn part(l: &Lane, id: &str, text: &str, tip: Option<&str>) -> Result<Option<String>, String> {
+    let n = (2, true);
+    refused_at(l, id, n, text, &|_| true, &["a.txt"], tip)
+}
+
 // [`ended`], `develop` at `tip` where past the snapshot.
 fn ended_at(
     l: &Lane,
     id: &str,
+    text: &str,
+    stops: &dyn Fn(&str) -> bool,
+    files: &[&str],
+    tip: Option<&str>,
+) -> Result<Option<String>, String> {
+    refused_at(l, id, (1, false), text, stops, files, tip)
+}
+
+// [`ended_at`] at attempt `n`, a bisection under way or not.
+fn refused_at(
+    l: &Lane,
+    id: &str,
+    n: (usize, bool),
     text: &str,
     stops: &dyn Fn(&str) -> bool,
     files: &[&str],
@@ -172,7 +191,7 @@ fn ended_at(
         subject: &|_| "461 T01: one".to_owned(),
         past: &|_| Ok(tip.map(str::to_owned)),
     };
-    let out = refused(l, (id, l.common), (1, false), &units, (text, "at"), &reads)?;
+    let out = refused(l, (id, l.common), n, &units, (text, "at"), &reads)?;
     let mut said = Err("the refusal is not read as its rows'".to_owned());
     if let Attempt::Unowned(line) = out {
         said = Ok(line);
@@ -332,4 +351,29 @@ fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
         .unwrap();
     assert!(line.contains("(docs/shared.md md-size)"), "{line}");
     assert!(line.contains("docs/shared.md is held by 2 of the batch's changes"));
+}
+
+// 497 T84 (lane-625's attempts 2 and 5): a part refused on a row naming no change, its whole set's red on content none wrote, ends the
+// batch where `develop` is past the snapshot - though the row names a file - and leaves a stop a restart reads where it is not.
+#[test]
+fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_was_no_change_s() {
+    let dir = bare("lane-unowned-part");
+    let l = lane(dir.path());
+    let text = row(TAKEN);
+    let mark = |id: &str| {
+        let red = json!({"batch": id, "n": 1, "frozen": "d1", "red": true});
+        l.append(past::STALE, &red).unwrap();
+    };
+    mark("lane-1");
+    let line = part(&l, "lane-1", &text, Some("d2")).unwrap().unwrap();
+    assert!(line.contains("refused at attempt 2 on a row naming no change"));
+    assert!(line.contains("develop has moved past its snapshot to d2"));
+    mark("lane-2");
+    assert!(part(&l, "lane-2", &text, None).is_err());
+    let stale = of(dir.path(), past::STALE).pop().unwrap();
+    assert_eq!((&stale["n"], &stale["red"]), (&json!(2), &json!(false)));
+    // a bisection of any other red stops the runner as before, whatever `develop` holds
+    assert!(part(&l, "lane-3", &text, Some("d2")).is_err());
+    assert_eq!(of(dir.path(), past::STALE).len(), 3);
+    assert_eq!(of(dir.path(), develop::REFORMED).len(), 1);
 }

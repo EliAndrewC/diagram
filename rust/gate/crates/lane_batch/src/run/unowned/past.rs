@@ -15,6 +15,9 @@
 // ([`AGAIN`]) wakes the session, its rows refusing tip after tip. And a stop so made writes a [`STALE`] line, read by a resume
 // ([`at_resume`]): a restart whose `develop` has moved past the snapshot since ends the batch there, its frozen snapshot never run
 // again.
+//
+// A WHOLE SET'S RED SO ENDED (497 T84, [`super::foreign`]): its [`Stop`] is a red's, its [`STALE`] line carries `red`, and the batch's
+// end names what its green parts landed.
 
 use l7r_gate_land::land::branches::{self, short, DEVELOP};
 use serde_json::{json, Value};
@@ -32,7 +35,42 @@ pub const AGAIN: &str = "it was re-formed on develop's tip already, so it re-for
 // The lane log's event of a stop on a stale snapshot whose `develop` was not yet past it (the module's doc): a resume reads it.
 pub const STALE: &str = "stale-stop";
 
-// THE END (the module's doc) of snapshot batch `id`, frozen at `d`, refused at attempt `n` on `rows` (attempt file `at`, the lane's
+// What stopped a batch at an attempt: the `rows` naming no change that refused its first pass, or the `red` on content no change of
+// it wrote, with its attempt file.
+pub(super) struct Stop<'a> {
+    rows: &'a [String],
+    at: &'a str,
+    red: bool,
+}
+
+impl<'a> Stop<'a> {
+    pub(super) fn row(rows: &'a [String], at: &'a str) -> Self {
+        let red = false;
+        Self { rows, at, red }
+    }
+
+    pub(super) fn red(rows: &'a [String], at: &'a str) -> Self {
+        let red = true;
+        Self { rows, at, red }
+    }
+}
+
+// The changes of batch `id` its green parts landed, as its `push` lines name them (497 T84); none of a batch run whole.
+fn landed(lines: &[Value], id: &str) -> Vec<String> {
+    let pushed = |x: &&Value| x["event"] == "push" && x["batch"] == id && x["failed"] != true;
+    let sets: Vec<&str> = lines
+        .iter()
+        .filter(pushed)
+        .filter_map(|x| x["set"].as_array())
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let mut changes = super::of_batch_changes(lines, id);
+    changes.retain(|c| sets.iter().any(|s| c.starts_with(s)));
+    changes
+}
+
+// THE END (the module's doc) of snapshot batch `id`, frozen at `d`, stopped at attempt `n` by `stop` (the lane's
 // `lines`): its end line where `develop`'s tip is past `d`; none otherwise, the [`STALE`] line written for a resume to read.
 //
 // `tip` is `develop`'s where it is past `d`, as [`past`] read it (491 T05).
@@ -43,18 +81,18 @@ pub const STALE: &str = "stale-stop";
 pub(super) fn ended(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
-    (rows, at): (&[String], &str),
+    stop: &Stop,
     lines: &[Value],
     tip: Option<String>,
 ) -> Result<Option<String>, String> {
     let Some(tip) = tip else {
         l.append(
             STALE,
-            &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "attempt": at}),
+            &json!({"batch": id, "n": n, "frozen": d, "rows": stop.rows, "attempt": stop.at, "red": stop.red}),
         )?;
         return Ok(None);
     };
-    end(l, (id, d, n), (rows, at), lines, &tip).map(Some)
+    end(l, (id, d, n), stop, lines, &tip).map(Some)
 }
 
 // The end itself of batch `id` (the module's doc), `develop`'s tip `tip` past its snapshot `d`: its [`REFORMED`] line written and
@@ -62,18 +100,32 @@ pub(super) fn ended(
 fn end(
     l: &Lane,
     (id, d, n): (&str, &str, usize),
-    (rows, at): (&[String], &str),
+    &Stop { rows, at, red }: &Stop,
     lines: &[Value],
     tip: &str,
 ) -> Result<String, String> {
     let again = rebuilt(lines, id);
     l.append(
         REFORMED,
-        &json!({"batch": id, "frozen": d, "develop": tip, "rows": rows, "attempt": at, "past": true, "again": again}),
+        &json!({"batch": id, "frozen": d, "develop": tip, "rows": rows, "attempt": at, "past": true, "again": again, "red": red}),
     )?;
     let then = if again { AGAIN } else { PAST };
+    let what = if red {
+        "make done red at attempt"
+    } else {
+        "make land's first pass refused at attempt"
+    };
+    let on = if red {
+        "content no change of the batch wrote"
+    } else {
+        "a row naming no change of the batch"
+    };
+    let green = match landed(lines, id).len() {
+        0 => "nothing landed".to_owned(),
+        k => format!("{k} change(s) landed in its green parts"),
+    };
     Ok(format!(
-        "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}), and develop has moved past its snapshot to {} - {then}: {at}",
+        "lane: batch {id} (develop's snapshot {}) ended - {green}, nothing ejected: {what} {n} on {on} ({}), and develop has moved past its snapshot to {} - {then}: {at}",
         short(d),
         rows.join("; "),
         short(tip)
@@ -134,10 +186,14 @@ fn resumed(l: &Lane, b: &Batch, stop: &Value, tip: &str) -> Result<bool, String>
         .unwrap_or_default();
     let attempt = stop["attempt"].as_str().unwrap_or_default();
     let lines = crate::log::read(l.common);
-    let line = end(l, (&b.id, d, n), (&rows, attempt), &lines, tip)?;
+    let red = stop["red"] == true;
+    let at = attempt;
+    let rows = rows.as_slice();
+    let line = end(l, (&b.id, d, n), &Stop { rows, at, red }, &lines, tip)?;
     fixup::ended(l, &b.id);
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
-    ended_batch(l, &b.id, &[], &[], Some(line), runs, None)?;
+    let landed = landed(&lines, &b.id);
+    ended_batch(l, &b.id, &[], &landed, Some(line), runs, None)?;
     Ok(true)
 }
 

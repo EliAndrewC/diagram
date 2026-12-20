@@ -22,7 +22,7 @@ fn stop(l: &Lane, id: &str, tip: Option<&str>) -> Option<String> {
     ended(
         l,
         (id, "d1", 1),
-        (&rows, "at"),
+        &Stop::row(&rows, "at"),
         &lines,
         tip.map(str::to_owned),
     )
@@ -118,4 +118,25 @@ fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
     let owed = of(dir.path(), "owed").pop().unwrap();
     assert!(owed.get("info").is_none(), "{owed}");
     assert!(owed["line"].as_str().unwrap().contains(AGAIN), "{owed}");
+}
+
+// 497 T84: a stop of a bisection some of whose parts landed, ended at a resume, says and records what they landed.
+#[test]
+fn a_bisection_s_stop_ended_at_a_resume_names_what_its_green_parts_landed() {
+    let dir = TempDir::new("lane-stale-parts");
+    let l = lane(dir.path());
+    formed(&l, "lane-1");
+    for fields in [
+        json!({"batch": "lane-1", "set": ["c1"], "code": 0}),
+        json!({"batch": "lane-1", "set": ["c2"], "failed": true}),
+        json!({"batch": "lane-0", "set": ["c2"], "code": 0}),
+    ] {
+        l.append("push", &fields).unwrap();
+    }
+    assert_eq!(stop(&l, "lane-1", None), None);
+    let b = last(&l);
+    assert_eq!(resumed(&l, &b, stop_of(&b).unwrap(), "d2"), Ok(true));
+    assert_eq!(of(dir.path(), "landed")[0]["landed"], json!(["c1"]));
+    let owed = of(dir.path(), "owed")[0]["line"].to_string();
+    assert!(owed.contains("1 change(s) landed in its green parts, nothing ejected"));
 }
