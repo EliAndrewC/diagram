@@ -194,8 +194,7 @@ fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<P
         let _ = write!(out, "\n## Attempt {}\n\n{said}", i + 1);
     }
     out.push_str("\n## The handoffs since the first attempt\n\n");
-    let since = tries.first().map(|d| text(d, "utc")).unwrap_or_default();
-    let handoffs = resume::handoffs(at.common, &name, &since);
+    let handoffs = resume::handoffs(at, tries);
     for h in &handoffs {
         let held = std::fs::read_to_string(h).unwrap_or_default();
         let _ = write!(out, "### {}\n\n{}\n\n", h.display(), held.trim());

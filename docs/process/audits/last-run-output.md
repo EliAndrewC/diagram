@@ -53,6 +53,11 @@ its own binary, and a builder the runner briefs again in its held tree is told t
 it is green and the code stands (`dispatch/run/resume/last_check.rs`). Its falsifier: a resumed builder that runs a check whole where
 the tree keeps its green for the same code, or one told to hand in over code the green did not read.
 
+497 T66: the second half of that falsifier had a neighbor. On 2026-12-20 494 T74's second builder was told "hand in next" over code the
+green had read, while the first's final message said its stop point was not met and named a handoff with a call site, a flow case and the
+plan section owed. The line now says to finish that work first wherever the final message or the report says so, or a handoff is all
+that was left. Its falsifier: a builder told "hand in next" whose predecessor had said its stop point was not met.
+
 497 T15 (2026-12-20) took two more false moves out of it: a git call that failed, which read as code that moved, and the merge base
 with develop, which moves when develop takes in the commit a tree stands on. Two checks had been ended so on 2026-12-19, one about an
 hour in and one about 15 minutes in, their files unchanged. A run is now ended only on a key read and different, and a moved base is

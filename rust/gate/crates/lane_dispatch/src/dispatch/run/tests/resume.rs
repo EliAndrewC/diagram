@@ -21,6 +21,8 @@ mod held;
 mod stop;
 // 497 T38: the last check its tree keeps, named to the builder after it
 mod last_check;
+// 497 T66: the handoff its last words name, and the work they leave open
+mod last_words;
 // 489 T98: the restarts past the runner's own, a reviewer's to decide
 mod restart;
 
@@ -85,12 +87,17 @@ fn dispatch(h: &Held, out: &str, at: &str) {
     log::append(&h.common, at, moves::MOVE, &mv).unwrap();
 }
 
-// The sweep at a late hour, a stand-in program writing its prompt to its output, a fake `/proc`.
+// The sweep at a late hour, a stand-in program writing its prompt to its output, a fake `/proc`, its scratch dir for a home.
 fn swept(h: &Held) -> Vec<Value> {
     let stub = h.t.path().join("stub");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
     let program = stub.to_string_lossy().into_owned();
-    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let home = h.t.path().to_string_lossy().into_owned();
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        "HOME" => Some(home.clone()),
+        _ => None,
+    };
     sweep(
         &h.common,
         &env,

@@ -1,5 +1,6 @@
 // 497 T38: a builder's green check, asked again with its crates in another order, runs nothing; and the builder the runner briefs after
 // it in the same held tree is told of that green and to hand in. 494 T63's third builder ran it whole again, 130 minutes, 2026-12-19.
+// 497 T66: not to hand in where that builder left a handoff and said its stop point was not met; 494 T74's second was, 2026-12-20.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -13,9 +14,35 @@ use crate::{log, moves};
 
 const RUN: &str = "2026-12-18T08:00:00Z";
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_green_check_outlives_its_builder_and_the_next_one_is_told_to_hand_in() {
     let w = World::new("flow-last-check");
+    let told = briefed_after(&w, "/l/1.log");
+    assert!(told.contains("hand in next"), "{told}");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_builder_s_handoff_is_read_by_the_next_one_before_any_hand_in() {
+    let w = World::new("flow-last-words");
+    let handoff = w.common.join("l7r-handoffs/877e6b34-2338.md");
+    std::fs::create_dir_all(handoff.parent().unwrap()).unwrap();
+    std::fs::write(&handoff, "# Owed, in order\n").unwrap();
+    let out = w.root.join("1.log");
+    let said = format!(
+        "STATE: 900 T01; STOP POINT NOT met: one call site is owed\nREPORT: {}\n",
+        handoff.display()
+    );
+    std::fs::write(&out, said).unwrap();
+    let told = briefed_after(&w, &out.to_string_lossy());
+    let want = format!("read its handoff {} first", handoff.display());
+    assert!(told.contains(&want), "{told}");
+    assert!(!told.contains("hand in next"), "{told}");
+}
+
+// What the builder briefed again in `w`'s tree is told, the one before it green there and its final message at `last`.
+fn briefed_after(w: &World, last: &str) -> String {
     let by = By {
         why: "the flow of 497 T38",
         who: "test",
@@ -57,7 +84,7 @@ fn a_green_check_outlives_its_builder_and_the_next_one_is_told_to_hand_in() {
     // it ends with nothing handed in, and the sweep briefs the next in the tree
     let tree = w.tree.to_string_lossy();
     let cmd = format!("printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}\\nREPORT to <git common dir>/l7r-reports/900-T01.md\\n'");
-    let sent = json!({"move": DISPATCHED, "task": "900 T01", "run": RUN, "pid": 4242, "agent_log": "/l/1.log", "builder": tree, "marker": "run-900-T01", "report": "", "cmd": cmd});
+    let sent = json!({"move": DISPATCHED, "task": "900 T01", "run": RUN, "pid": 4242, "agent_log": last, "builder": tree, "marker": "run-900-T01", "report": "", "cmd": cmd});
     log::append(&w.common, RUN, moves::MOVE, &sent).unwrap();
     let stub = w.root.join("claude-stand-in");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
@@ -77,9 +104,10 @@ fn a_green_check_outlives_its_builder_and_the_next_one_is_told_to_hand_in() {
     assert!(
         (0..750).any(|_| {
             std::thread::sleep(std::time::Duration::from_millis(20));
-            told().contains(want) && told().contains("hand in next")
+            told().contains(want)
         }),
         "{}",
         told()
     );
+    told()
 }

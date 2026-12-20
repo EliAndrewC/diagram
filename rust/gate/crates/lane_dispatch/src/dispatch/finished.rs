@@ -131,7 +131,7 @@ pub fn last_word(common: &Path, home: &Path, tree: &str, since: f64) -> Option<f
         return None;
     }
     let at = l7r_base::iso::parse(last["timestamp"].as_str()?)?;
-    (at >= since && (states(&last) || handed_off(common, &file))).then_some(at)
+    (at >= since && (states(&last) || handoff_of(common, &file).is_some())).then_some(at)
 }
 
 // Whether the assistant's line `l` says `STATE:` at a line's start, emphasis or not.
@@ -146,19 +146,17 @@ fn states(l: &Value) -> bool {
         })
 }
 
-// Whether the session of transcript `file` (its id the file's stem) left a handoff under `common`.
-fn handed_off(common: &Path, file: &Path) -> bool {
+// The handoff the session of transcript `file` (its id the file's stem) left under `common`.
+pub(super) fn handoff_of(common: &Path, file: &Path) -> Option<PathBuf> {
     let id = file.file_stem().unwrap_or_default().to_string_lossy();
     let dir = std::fs::read_dir(common.join("l7r-handoffs"));
-    dir.into_iter().flatten().flatten().any(|e| {
-        e.file_name()
-            .to_string_lossy()
-            .ends_with(&format!("{id}.md"))
-    })
+    let mut left = dir.into_iter().flatten().flatten().map(|e| e.path());
+    let own = format!("{id}.md");
+    left.find(|p| p.to_string_lossy().ends_with(&own))
 }
 
 // The transcript of the session last written in `tree` under `home` (its sub-agents' files stand a directory down).
-fn session(home: &Path, tree: &str) -> Option<PathBuf> {
+pub(super) fn session(home: &Path, tree: &str) -> Option<PathBuf> {
     let dir = home
         .join(".claude/projects")
         .join(tree.replace(['/', '.'], "-"));

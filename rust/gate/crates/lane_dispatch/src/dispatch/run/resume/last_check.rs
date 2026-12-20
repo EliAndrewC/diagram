@@ -1,5 +1,6 @@
 // THE LAST CHECK A HELD TREE KEEPS (497 T38), told to the builder briefed again in it: its exact command, exit, end and output, and, for
-// a green of the first tier whose code stands, that the hand-in is next. WHY: 494 T63's second builder was green over five crates at
+// a green of the first tier whose code stands, that the hand-in is next - or, where its builder left work open (497 T66,
+// `super::last_words`), that the work is. WHY: 494 T63's second builder was green over five crates at
 // 17:29Z on 2026-12-19 and its third, told nothing of it, ran the same code whole again for 130 minutes.
 //
 // The tree's own `scripts/gates/last-run.sh --last` reads it, since it alone knows what a kept output answers for. Asked from when the
@@ -8,8 +9,9 @@
 use std::path::Path;
 use std::process::Command;
 
-// The `LAST CHECK:` line of `tree`, held since `since`; empty where it keeps no check, or cannot say.
-pub(super) fn line(tree: &Path, since: &str) -> String {
+// The `LAST CHECK:` line of `tree`, held since `since`, its builder having left work `open` or not; empty where it keeps no check, or
+// cannot say.
+pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {
     let since = l7r_base::iso::parse(since).unwrap_or(0.0);
     let script = tree.join("scripts/gates/last-run.sh");
     let mut ask = Command::new("bash");
@@ -19,11 +21,11 @@ pub(super) fn line(tree: &Path, since: &str) -> String {
     ask.env_remove("GIT_DIR").env_remove("GIT_WORK_TREE");
     let out = ask.output().ok().filter(|o| o.status.success());
     let said = out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
-    worded(said.unwrap_or_default().trim_end())
+    worded(said.unwrap_or_default().trim_end(), open)
 }
 
 // [`line`] from what the script said: goals, exit, end, whether the code stands, output and command, a tab between each.
-fn worded(said: &str) -> String {
+fn worded(said: &str, open: bool) -> String {
     let fields: Vec<&str> = said.split('\t').collect();
     let [goals, exit, at, code, log, cmd] = fields[..] else {
         return String::new();
@@ -43,7 +45,12 @@ fn worded(said: &str) -> String {
             } else {
                 ""
             };
-            format!("the code has not moved since{beside}, so run no check again: hand in next, its plan review CLEAR where one is asked")
+            let next = if open {
+                "run it again only once you have edited code: the builder before you left work open, so finish that first"
+            } else {
+                "run no check again: hand in next, its plan review CLEAR where one is asked"
+            };
+            format!("the code has not moved since{beside}, so {next}")
         }
     };
     format!("LAST CHECK: `{cmd}` ended {color} (exit {exit}) at {at} - {next}.\n")

@@ -19,7 +19,8 @@
 //
 // LABELS: the bound is a GUESS knob ([`super::RESUMES`]); the handoffs named are a DECISION (unmeasured): every `.md` of
 // `l7r-handoffs/` named for one of the task's ids (`T16-<agent id>.md`, the context cap's exit; `477-T16-build.md`, a build
-// half's) written since its last dispatch.
+// half's) written since its last dispatch, and the one its builder left under its session's id alone, found by its last words or that id
+// (497 T66, `last_words`).
 
 use std::path::{Path, PathBuf};
 
@@ -28,9 +29,12 @@ use serde_json::Value;
 
 use super::{dispatched, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
+use crate::dispatch::finished;
 
 // 497 T38: the last check its tree keeps
 mod last_check;
+// 497 T66: the handoff its last words name, and whether they leave work open
+mod last_words;
 
 // What the runner did with an ended run-list builder's task.
 #[derive(Debug, PartialEq, Eq)]
@@ -126,12 +130,13 @@ pub fn again(
 //
 // Why no builder started, the report put back.
 pub(super) fn brief(
-    restart::At { common, env, now }: restart::At<'_>,
+    at: restart::At<'_>,
     program: &str,
     d: &Value,
     (run, n): (&str, usize),
     on: &str,
 ) -> Result<String, String> {
+    let restart::At { common, env, now } = at;
     let name = d["task"].as_str().unwrap_or_default();
     let cmd = d["cmd"].as_str().unwrap_or_default();
     let report = d["report"].as_str().unwrap_or_default();
@@ -151,12 +156,14 @@ pub(super) fn brief(
         return Err(why);
     }
     let kept = aside(report, n);
-    let handoffs = handoffs(common, name, d["utc"].as_str().unwrap_or_default());
+    let handoffs = handoffs(at, &[d]);
+    let wrote = kept.as_deref().map(read).unwrap_or_default();
+    let open = last_words::open([&final_message(d), &wrote], !handoffs.is_empty());
     let mut line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
     let pool = l7r_base::builder_pool::read(common);
     let taken = pool.iter().find(|t| t.tree == tree);
-    line.push_str(&taken.map_or_else(String::new, |t| last_check::line(tree, &t.since)));
+    line.push_str(&taken.map_or_else(String::new, |t| last_check::line(tree, &t.since, open)));
     match started(common, env, program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();
@@ -253,15 +260,35 @@ fn aside(report: &str, n: usize) -> Option<String> {
     Some(to.to_string_lossy().into_owned())
 }
 
-// The handoffs of the task named `name` under `common` written since `since` (its dispatch): each `.md` of `l7r-handoffs/` named
-// `<id>-...` or `<feature>-<id>-...` for one of its ids, sorted.
-pub(super) fn handoffs(common: &Path, name: &str, since: &str) -> Vec<PathBuf> {
+// The text of `file`, empty where it cannot be read.
+fn read(file: &str) -> String {
+    std::fs::read_to_string(file).unwrap_or_default()
+}
+
+// The final message of dispatch `d`'s builder, its output file's text; empty where it wrote none.
+fn final_message(d: &Value) -> String {
+    read(d["agent_log"].as_str().unwrap_or_default())
+}
+
+// The handoffs the builders of `tries`, one task's dispatches oldest first, left, sorted: each `.md` of `l7r-handoffs/` written since the
+// first was sent and named `<id>-...` or `<feature>-<id>-...` for one of the task's ids, or for the session that last worked in
+// its tree; and the one each builder's final message names last (497 T66).
+pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
+    let common = at.common;
+    let of = |d: Option<&&Value>, k: &str| {
+        let v = d.and_then(|d| d[k].as_str());
+        v.unwrap_or_default().to_owned()
+    };
+    let (name, since) = (of(tries.first(), "task"), of(tries.first(), "utc"));
+    let home = PathBuf::from((at.env)("HOME").unwrap_or_default());
+    let session = finished::session(&home, &of(tries.last(), FIELD));
+    let left = session.and_then(|s| finished::handoff_of(common, &s));
     let mut words = name.split_whitespace();
     let (feature, ids) = (
         words.next().unwrap_or_default(),
         words.next().unwrap_or_default(),
     );
-    let since = l7r_base::iso::parse(since).unwrap_or(0.0);
+    let since = l7r_base::iso::parse(&since).unwrap_or(0.0);
     let ours = |f: &str| {
         ids.split(',')
             .any(|i| f.starts_with(&format!("{i}-")) || f.starts_with(&format!("{feature}-{i}-")))
@@ -273,10 +300,15 @@ pub(super) fn handoffs(common: &Path, name: &str, since: &str) -> Vec<PathBuf> {
         .flatten()
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|e| e == "md"))
-        .filter(|p| p.file_name().is_some_and(|f| ours(&f.to_string_lossy())))
+        .filter(|p| {
+            left.as_ref() == Some(p) || p.file_name().is_some_and(|f| ours(&f.to_string_lossy()))
+        })
         .filter(|p| super::super::reap::written(&p.to_string_lossy()).is_some_and(|t| t >= since))
         .collect();
+    let named = |d: &&Value| last_words::named(common, &final_message(d));
+    found.extend(tries.iter().filter_map(named));
     found.sort();
+    found.dedup();
     found
 }
 

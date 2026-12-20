@@ -5,11 +5,11 @@ use std::path::PathBuf;
 
 use super::{held, moves_named, pool, swept, within, Held, DISPATCHED, RUN};
 
-const GREEN: &str = "builder-checks\\t0\\t2026-12-19T17:29:36Z\\t";
-const WHERE: &str = "\\t/k/1.log\\tmake builder-checks '\\''CRATE=b a'\\''\\n";
+pub(super) const GREEN: &str = "builder-checks\\t0\\t2026-12-19T17:29:36Z\\t";
+pub(super) const WHERE: &str = "\\t/k/1.log\\tmake builder-checks '\\''CRATE=b a'\\''\\n";
 
 // `h`'s tree given a `last-run.sh` that prints `said` (a printf format) where it is asked of the time the tree was taken.
-fn keeps(h: &Held, said: &str) {
+pub(super) fn keeps(h: &Held, said: &str) {
     let since = l7r_base::iso::parse(RUN).unwrap();
     let sh = h.tree.join("scripts/gates/last-run.sh");
     std::fs::create_dir_all(sh.parent().unwrap()).unwrap();
@@ -34,7 +34,7 @@ fn told(h: &Held) -> String {
 #[test]
 fn a_green_whose_code_stands_is_handed_in_next() {
     for (code, also) in [("stands", false), ("beside", true)] {
-        let h = held("t38-green", "477 T16; NOT met: the hand-in");
+        let h = held("t38-green", "477 T16; STOP POINT met; not handed in");
         keeps(&h, &format!("{GREEN}{code}{WHERE}"));
         let line = told(&h);
         let command =

@@ -408,6 +408,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T66 (a resumed builder told \"no handoff\" and \"hand in next\" over work left open: 494 T74's second, 2026-12-20)": {
+   "sha256": "305a599ec3d4081cb4392240eb677adbeb2bb4db437acdc7c3a5c80a77f6979c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T66 Approach (checklist part A)": {
+   "sha256": "c46226c994cd45dca7fbc103d8e6b656b4de44f12e4a2e852234820f45be0a4c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2860,6 +2872,52 @@
      "summary": "On red, what failed is recorded and the task set down; a claim that it cannot be done is ruled through make arbiter-ask",
      "class": "within",
      "why": "Leaves nothing dropped on the session's own word."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T66 (a resumed builder told \"no handoff\" and \"hand in next\" over work left open: 494 T74's second, 2026-12-20)",
+    "### T66 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T66 D1",
+     "summary": "A handoff is also found by the last l7r-handoffs path in the stopped builder's final message that is on file, and by its session's id, the latter only if written since the dispatch",
+     "class": "within",
+     "why": "The task line asks for exactly these two routes; the since-the-dispatch bound is the one the task-id route already has and keeps an earlier run's handoff from being named, while a handoff the final message names is taken whatever its age."
+    },
+    {
+     "id": "T66 D2",
+     "summary": "'hand in next' is withheld where the first of final message and report to state the stop point says not met, or, where neither states it, where a handoff is on file; the green is still told",
+     "class": "within",
+     "why": "Carries the task line's 'never say to hand in next where the last words say the stop point is not met', and reaches further by treating a handoff with no stated stop point as open work; 497 T38's no-check-twice is kept."
+    },
+    {
+     "id": "T66 D3",
+     "summary": "A stop point said to be met is believed beside a handoff",
+     "class": "within",
+     "why": "The task line withholds the hand-in on words that say not met; a builder that says met is outside it, and the handoff is still named in the brief by D1."
+    },
+    {
+     "id": "T66 D4",
+     "summary": "A builder that left no word and no handoff is still told 'hand in next' on a standing green",
+     "class": "within",
+     "why": "The task line conditions the change on what the last words or a handoff say; with neither there is nothing it asks to change, and 497 T38's behavior stands."
+    },
+    {
+     "id": "T66 D5",
+     "summary": "The restart review's bundle takes the same reading over every attempt's final message",
+     "class": "within",
+     "why": "The same function and the same missed files; it applies the asked finding of handoffs to that function's other reader and adds no new behavior of another kind."
+    },
+    {
+     "id": "T66 audit record",
+     "summary": "docs/process/audits/last-run-output.md gains the event and a falsifier",
+     "class": "within",
+     "why": "A record of the fault and a way to see it return: it enforces what was asked."
     }
    ]
   }
