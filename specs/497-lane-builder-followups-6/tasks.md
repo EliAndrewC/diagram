@@ -40,6 +40,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T40 [bugfix] [kind: local/tooling] a repair the run list's runner started counts as one of the six builders: on 2026-12-20 from 02:41Z the status line read 7 / 6 builders active and make builder-brief refused 497 T34 and the repair r656 a tree ('7 builders trees are held'), with b9 held by 497 T29 for repair r655. The runner wrote a run-dispatch move for it (marker run-497-r655) and no moved owed line, and runner_owned_in (rust/guard/shared/queue/src/builder_queue/repairs/runner.rs) knows a runner's repair from a moved owed line, a brief under way or a fix-up alone, so once the brief ended the tree counted. 497 T08 covered the brief only. A repair whose last run-dispatch move names it is the runner's until its hand-in, for every reader of runner_held: the status line reads 6 + 1CR / 6, and the handout, builder-next and the pool-idle Stop leave it out of the count. Test: that world, read by each
       research: rendering
+- [ ] T41 [bugfix] [kind: local/tooling] a task's kind label is read as a path by the overlap rule: on 2026-12-20 pool-run passed over 497 T34, first on the run list, as overlapping 496 T12's tree 'at docs/tooling, a path its line names' - both lines carry the label kind: docs/tooling and neither names such a path, so no two docs/tooling tasks can ever be built at once. The reader of a line's paths leaves its bracketed labels out. Test: two docs/tooling lines that share no path do not overlap
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
