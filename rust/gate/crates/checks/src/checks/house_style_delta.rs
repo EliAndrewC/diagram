@@ -1,3 +1,4 @@
+// PROCESS: HOUSE_STYLE_CORRECTED
 // American spellings in what this change wrote (feature 236; feature 449 T065, from `check-house-style-delta.py`): the delta's added lines and untracked files, where a moved line, a quotation, a code span, a line the base already
 // held and the middle of a proper name are all someone else's. The word table is the guard's own. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
@@ -26,6 +27,7 @@ fn pattern(text: &str) -> Regex {
     l7r_base::regex::build(text).unwrap()
 }
 
+// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn british() -> Vec<&'static str> {
     WORDS
         .lines()
@@ -36,6 +38,7 @@ fn british() -> Vec<&'static str> {
 
 // `mimetypes.tsv` (feature 449 T146): CPython's media-type table copied verbatim for the archive crate, registered names such as
 // `application/vnd.piaccess.application-licence` a quotation that keeps its own spelling
+// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 fn exempt_path(path: &str) -> bool {
     let names = pattern(
         r"(^|/)(CLAUDE\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
@@ -56,6 +59,7 @@ fn exempt_path(path: &str) -> bool {
 }
 
 // The byte ranges of the whole file a house-style rule does not reach.
+// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
 fn exempt_spans(text: &str, path: &str) -> Vec<(usize, usize)> {
     let mut body = "```.*?```|`[^`]*`|「[^」]*」|『[^』]*』|“[^”]*”|<q(?:[^\\w>][^>]*)?>.*?</q>|<blockquote(?:[^\\w>][^>]*)?>.*?</blockquote>|<!--\\s*SOURCE: GM NOTES.*?<!--\\s*END SOURCE\\s*-->".to_owned();
     if super::has_ext(path, "md") || super::has_ext(path, "html") || super::has_ext(path, "txt") {
@@ -117,6 +121,7 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
 }
 
 // Does this exact line already stand in the tree the change began from? A copy leaves the original in place, so the moved exemption misses it (feature 258).
+// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     let stripped = line.trim();
     stripped.chars().count() >= 12
@@ -129,6 +134,7 @@ fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
 }
 
 // A capitalized word with a capitalized word on each side: the middle of a proper name (feature 267).
+// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn inside_a_name(text: &str, start: usize, end: usize) -> bool {
     if !text[start..end]
         .chars()
@@ -159,6 +165,7 @@ fn words() -> Regex {
 }
 
 // Every British spelling this change wrote, as `path:line: word`.
+// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn findings(root: &Path) -> Vec<String> {
     let words = words();
     let base_text = git_text(root, &["merge-base", "HEAD", "origin/main"]);

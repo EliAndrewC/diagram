@@ -41,6 +41,8 @@ fn updated(r: &Report, key: &str) -> Option<String> {
 
 #[test]
 fn a_command_is_corrected_where_it_writes_and_left_where_it_names() {
+    // Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
     assert_eq!(
         run(&format!("cat > a.md <<'EOF'\nthe {WORD} of it\nEOF")).0,
         format!("cat > a.md <<'EOF'\nthe {WORD_FIXED} of it\nEOF")
@@ -74,6 +76,7 @@ fn a_command_is_corrected_where_it_writes_and_left_where_it_names() {
 
 #[test]
 fn the_fix_shape_is_warned_on_and_left_as_typed() {
+    // Asserts HOUSE_STYLE_CORRECTED.fix_warned.
     let sed = format!("sed -i 's/{WORD}/beta/' a.md");
     assert_eq!(run(&sed), (sed.clone(), vec![], vec![WORD.to_owned()]));
     assert_eq!(
@@ -92,6 +95,7 @@ fn the_fix_shape_is_warned_on_and_left_as_typed() {
 
 #[test]
 fn a_heredoc_landing_outside_the_project_is_held_whole() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
     let c = format!("make x && cat > /tmp/r.txt <<'EOF'\nthe {WORD}\nEOF\necho the {WORD}");
     assert_eq!(
         run(&c).0,
@@ -105,6 +109,8 @@ fn a_heredoc_landing_outside_the_project_is_held_whole() {
 
 #[test]
 fn an_edit_is_corrected_with_its_spans_held_out() {
+    // Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let got = report(&edit("/r/a.py", &format!("the {WORD} and `{WORD}`")));
     assert_eq!(
         updated(&got, "new_string"),
@@ -136,6 +142,7 @@ fn an_edit_is_corrected_with_its_spans_held_out() {
 
 #[test]
 fn the_gms_own_words_are_only_reported() {
+    // Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
     let path = "specs/100-x/request.md";
     // the word it names in a code span (451 T174): the record keeps the text, and the push's house-style delta check refused it bare
     let named = format!("`{WORD}` [the GM own words");
@@ -154,6 +161,8 @@ fn the_gms_own_words_are_only_reported() {
 
 #[test]
 fn a_command_written_outside_is_silent_and_one_with_both_is_a_warning() {
+    // Asserts HOUSE_STYLE_CORRECTED.outside_left.
+    // Asserts HOUSE_STYLE_CORRECTED.fix_warned.
     assert_eq!(
         report(&bash(&format!("echo {WORD} > /tmp/x.txt"))),
         Report::Silent
@@ -179,6 +188,7 @@ fn a_command_written_outside_is_silent_and_one_with_both_is_a_warning() {
 // project and left them silent: the verdict turned on the temporary directory's random letters, not on the command.
 #[test]
 fn a_directory_whose_name_runs_past_an_extension_names_no_file() {
+    // Asserts HOUSE_STYLE_CORRECTED.outside_left.
     let write = |dir: &str| {
         report(&bash(&format!(
             "cd /tmp/t45/{dir}/diagram/.clones/c && python3 - <<'PY'\np = 'docs/a.html'\nopen(p, 'w').write('the {WORD}')\nPY"
@@ -194,6 +204,7 @@ fn a_directory_whose_name_runs_past_an_extension_names_no_file() {
 // boundary in place of them turned each into a correction of text under /tmp).
 #[test]
 fn a_file_named_past_its_extension_is_still_named() {
+    // Asserts HOUSE_STYLE_CORRECTED.outside_left.
     for path in [
         "/tmp/a.py",
         "/tmp/x.jsonl",
@@ -207,6 +218,8 @@ fn a_file_named_past_its_extension_is_still_named() {
 
 #[test]
 fn a_sed_beside_a_write_is_named_in_the_note_and_an_en_dash_is_corrected() {
+    // Asserts HOUSE_STYLE_CORRECTED.fix_warned.
+    // Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
     let got = report(&bash(&format!(
         "sed -i s/{WORD}/x/ a.md; echo the {WORD} >> b.md"
     )));
@@ -219,6 +232,9 @@ fn a_sed_beside_a_write_is_named_in_the_note_and_an_en_dash_is_corrected() {
 
 #[test]
 fn the_answers() {
+    // Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+    // Asserts HOUSE_STYLE_CORRECTED.fix_warned.
+    // Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
     assert!(matches!(
         &answers(&bash(&format!("echo {WORD} >> a.md")))[..],
         [Answer::Rewrite(_), Answer::Notice(_)]
@@ -240,6 +256,8 @@ fn the_answers() {
 
 #[test]
 fn case_is_kept() {
+    // Asserts HOUSE_STYLE_CORRECTED.american_spellings.
+    // Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
     assert_eq!(updated(&Report::Silent, "x"), None);
     assert_eq!(cased("COLOR", "color"), "COLOR");
     assert_eq!(cased("Color", "color"), "Color");
@@ -250,12 +268,14 @@ fn case_is_kept() {
 
 #[test]
 fn a_dash_takes_the_whitespace_python_counts_around_it() {
+    // Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
     assert_eq!(super::americanize("a\u{1c}\u{2014}\u{1f}b"), "a - b");
     assert_eq!(super::americanize("a\u{a0}\u{2013}\u{a0}b"), "a - b");
 }
 
 #[test]
 fn a_tool_s_text_is_americanized_its_quotations_held_out() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let (brit, us) = (format!("gr{}", "ey"), "gray");
     assert_eq!(
         super::americanize(&format!("a {brit} band, <q>a {brit} quoted</q>")),
@@ -267,6 +287,7 @@ fn a_tool_s_text_is_americanized_its_quotations_held_out() {
 // (its words kept though the range holds no quote mark), one after it - so a word outside the range stays as written.
 #[test]
 fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let (brit, us) = (format!("gr{}", "ey"), "gray");
     let text = format!("{brit} \"q {brit}\" \"a {brit}\" b {brit} c \u{2014} \"{brit}\" {brit}");
     let (at, end) = (text.find("a ").unwrap(), text.rfind(" \"").unwrap() + 1);
@@ -280,6 +301,7 @@ fn a_range_is_americanized_in_place_the_text_s_quotations_held_out() {
 // everywhere are kept.
 #[test]
 fn a_record_s_text_is_americanized_straight_quotes_too() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     let brit = format!("behavio{}", "ur");
     assert_eq!(
         super::americanize_record(&format!(
@@ -344,6 +366,7 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
 // limit by the limit firing on it (451 T81), so a shorter text cannot leave this passing over a scan the limit would cut short.
 #[test]
 fn a_spelling_past_a_million_steps_is_corrected() {
+    // Asserts HOUSE_STYLE_CORRECTED.american_spellings.
     let text = format!(
         "{}the {WORD}",
         "plain words of a long text ".repeat(LONG_TEXT)
@@ -420,6 +443,7 @@ fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
 // these pieces - two calls, one with a blank before its argument, a prefix, the quotes, a backslash, a letter, a newline and `é`.
 #[test]
 fn a_pattern_argument_is_held_where_the_shape_held_it() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
     let shape = l7r_base::regex::build(r#"(?s)re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1"#).unwrap();
     let pieces = [
         "re.compile(",
@@ -449,6 +473,7 @@ fn a_pattern_argument_is_held_where_the_shape_held_it() {
 // 451 T453: a git search is held as a mention however git is spelled, as the bare `git grep` is.
 #[test]
 fn a_git_search_is_held_however_git_is_spelled() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
     for s in ["git", "\\git", "/usr/bin/git", "\"git\"", "command git"] {
         for named in [
             format!("echo \"$({s} grep -l {WORD})\" >> a.md"),
@@ -463,6 +488,7 @@ fn a_git_search_is_held_however_git_is_spelled() {
 
 #[test]
 fn british_outside_quotes_holds_a_quotation_and_the_gm_s_notes() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
     // 477 T512: the spec agents' commits are read so
     let upper = WORD.to_uppercase();
     let text = format!(

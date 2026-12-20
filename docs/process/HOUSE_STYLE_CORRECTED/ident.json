@@ -1,19 +1,49 @@
 {
+  "summary": "A dash or a British spelling is corrected where written; `make quick` fails on a British word in the delta.",
   "label": "CONVENTION",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "a firing of the hook or the delta check judged wrong: a correction of text that was right, or a refusal of correct work, as make guard-log GUARD=house-style shows"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs corrects a dash or a British spelling in a write"
+    },
+    {
+      "kind": "tool",
+      "what": "l7r-gate check house-style-delta, run by make quick, fails on a British spelling in the delta"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=house-style: the hook's firings by verdict (rewrote, warned, blocked), each blocked or warned one read for a misfire"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs::a_json_value_is_americanized_its_keys_as_written",
+      "why": "plumbing: a JSON value's strings walked to any depth for the record writers' helper, a behavior no card rule names yet"
+    },
+    {
+      "tests": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs::a_quote_nothing_closes_is_masked_in_time",
+      "why": "a bound on the hook's work, not a rule: an unclosed quote is read within the CPU bound"
+    },
+    {
+      "tests": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs::a_pattern_argument_nothing_closes_is_held_in_time",
+      "why": "a bound on the hook's work, not a rule: an unclosed pattern argument is read within the CPU bound"
+    },
+    {
+      "tests": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs::the_mask_blanks_the_quoted_strings_the_pattern_found",
+      "why": "a parser's corner: the separators' mask held to the pattern it replaced"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/house_style_delta/tests.rs::a_line_past_the_regex_engine_s_backtrack_limit_is_scanned_to_its_end",
+      "why": "a bound on the check's work, not a rule: a long line is scanned to its end"
+    }
+  ]
 }

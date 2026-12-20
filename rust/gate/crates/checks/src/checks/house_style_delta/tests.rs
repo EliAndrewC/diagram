@@ -13,6 +13,7 @@ fn base(tag: &str) -> l7r_base::tempdir::TempDir {
 
 #[test]
 fn a_word_this_change_wrote_is_named_with_its_line_and_an_untracked_file_is_scanned() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = base("wrote");
     put(
         &dir,
@@ -35,6 +36,8 @@ fn a_word_this_change_wrote_is_named_with_its_line_and_an_untracked_file_is_scan
 
 #[test]
 fn a_quotation_a_code_span_and_a_straight_quote_in_prose_are_someone_else_s() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = base("quoted");
     put(&dir, "a.md", "<blockquote>\nthe colour there\n</blockquote>\nnames `colour` here\nsaid \"colour\" once\n");
     assert_eq!(findings(&dir), Vec::<String>::new());
@@ -44,6 +47,7 @@ fn a_quotation_a_code_span_and_a_straight_quote_in_prose_are_someone_else_s() {
 
 #[test]
 fn a_moved_line_is_not_flagged_but_a_changed_one_owes_the_fix() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = repo("moved");
     put(
         &dir,
@@ -61,6 +65,7 @@ fn a_moved_line_is_not_flagged_but_a_changed_one_owes_the_fix() {
 
 #[test]
 fn a_whole_file_only_moved_is_nothing_this_change_wrote() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = repo("whole");
     put(&dir, "a.md", "one line of colour text here\n");
     commit(&dir);
@@ -71,6 +76,7 @@ fn a_whole_file_only_moved_is_nothing_this_change_wrote() {
 
 #[test]
 fn a_line_the_base_already_held_and_a_short_one_copied_are_told_apart() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = base("copied");
     put(&dir, "copy.md", "the pre-existing colour stays here\n");
     put(&dir, "short.md", "a colour\n");
@@ -81,6 +87,7 @@ fn a_line_the_base_already_held_and_a_short_one_copied_are_told_apart() {
 
 #[test]
 fn a_british_word_inside_a_proper_name_is_not_reported() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let line = "by Mary Neighbour Parent and";
     let at = line.find("Neighbour").unwrap();
     assert!(inside_a_name(line, at, at + 9));
@@ -95,6 +102,7 @@ fn a_british_word_inside_a_proper_name_is_not_reported() {
 
 #[test]
 fn what_is_exempt_by_its_path() {
+    // Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
     for path in [
         "CLAUDE.md",
         "specs/236-x/request.md",
@@ -129,6 +137,7 @@ fn what_is_exempt_by_its_path() {
 
 #[test]
 fn the_word_table_is_the_guard_s_own_and_the_self_test_passes() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     assert!(british().contains(&"colour") && british().contains(&"centre"));
     assert!(cli(&["--selftest".to_owned()])
         .stdout
@@ -137,6 +146,7 @@ fn the_word_table_is_the_guard_s_own_and_the_self_test_passes() {
 
 #[test]
 fn a_staged_move_is_nothing_this_change_wrote_and_no_base_reads_the_worktree() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     let dir = repo("staged");
     put(&dir, "a.md", "one line of colour text here\n");
     commit(&dir);

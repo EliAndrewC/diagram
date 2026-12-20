@@ -1,0 +1,2 @@
+make guard-log GUARD=house-style
+# run 2026-12-20 in /diagram/.worktrees/light2 by 495 T97; the guard log held firings from 2026-12-20T03:19Z only

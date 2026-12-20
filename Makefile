@@ -1193,6 +1193,7 @@ diff-run:       ## [project] run a differential's cases on both sides, rerunning
 section-sha:    ## [project] {internal} the digest of one task's plan section, which a decision preflight records   F=375 T=T13
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan section-sha "$(F)" "$(T)"
 
+# PROCESS: HOUSE_STYLE_CORRECTED.exemption_replayed
 hookbench:      ## [project] replay the frozen command window through a guard decision, in process   GUARD=house-style [AGAINST=<ref>] | REFRESH=1
 ##  GUARD=<name>         any guard of the l7r-guard binary, with or without its -hooks
 ##  AGAINST=<ref>        also print the verdict diff against the guard as it stood at <ref> - what an exemption change owes
@@ -1662,6 +1663,7 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # THE CHEAP CHECKS FIRST (477 T409): the text, size and ident checks, then the tree-wide ones, then
 # the derived files; `mode-a building-programs --check` last, as it builds `l7r-mode-a` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
+# PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 _quick:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .

@@ -7,6 +7,16 @@
 # which is the habit these guards exist to break.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
+# Asserts HOUSE_STYLE_CORRECTED.american_spellings.
+# Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+# Asserts HOUSE_STYLE_CORRECTED.quotations_held.
+# Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
+# Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
+# Asserts HOUSE_STYLE_CORRECTED.outside_left.
+# Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
+# Asserts HOUSE_STYLE_CORRECTED.names_left.
+# Asserts HOUSE_STYLE_CORRECTED.fix_warned.
 "$HERE/guard-cases.sh" house_style_cases_hold
 TABLE=$?
 
@@ -18,6 +28,7 @@ TABLE=$?
 # it drives the hook with the helper present.
 echo
 echo "the import stub: a broken _hm_house degrades, and the guard still acts"
+# Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 # GUARD_EDIT_OK: feature 449 T036 decision (e) - the Rust guard imports nothing, so the module broken in a copy cannot reach it; the verdict stands

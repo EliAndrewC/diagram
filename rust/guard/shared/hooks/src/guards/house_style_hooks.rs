@@ -1,4 +1,4 @@
-// PROCESS: `HOUSE_STYLE_CORRECTED`
+// PROCESS: HOUSE_STYLE_CORRECTED
 // `house-style-hooks` (ported from the shell of the same name and the decision of `lib/hm_house.py`, feature 449 T036): THE TWO HOUSE-STYLE RULES A REGEX CAN DECIDE. Hyphens only,
 // and American spellings, corrected rather than refused where the correction is exact (the GM 2026-08-30). The GM's own writing, the files that must quote the rule, and a quotation of
 // someone else's text are exempt. A Bash command carries text it WRITES and text it only NAMES, so it is read in ranges: corrected by default, left alone where a word is named, warned
@@ -19,6 +19,7 @@ use l7r_base::state::field;
 use l7r_records::tree::walk;
 
 // The guard.
+// PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
 pub const GUARD: Guard = Guard {
     name: "house-style-hooks",
     events: &["PreToolUse"],
@@ -40,6 +41,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
 }
 
 // (the spelling corrected, the house form), in the table's order.
+// PROCESS: HOUSE_STYLE_CORRECTED.american_spellings
 static PAIRS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
     include_str!("house_style_words.tsv")
         .lines()
@@ -62,6 +64,7 @@ pub static WORDS: LazyLock<Regex> = LazyLock::new(|| {
 });
 // git by its name however spelled, with a closing quote (451 T453: `\git grep` and `$(/usr/bin/git grep ...)` were no search, and
 // their patterns were corrected).
+// PROCESS: HOUSE_STYLE_CORRECTED.names_left
 static GIT: LazyLock<String> =
     LazyLock::new(|| format!(r#"{}git\b["']?"#, l7r_base::spelled::before("git")));
 static LEAD: LazyLock<Regex> = LazyLock::new(|| {
@@ -70,6 +73,7 @@ static LEAD: LazyLock<Regex> = LazyLock::new(|| {
         *GIT
     ))
 });
+// PROCESS: HOUSE_STYLE_CORRECTED.names_left
 static HELD_SHAPES: LazyLock<Vec<Regex>> = LazyLock::new(|| {
     vec![
         re(&format!(
@@ -108,19 +112,24 @@ static HEREDOC_TO: LazyLock<Regex> = LazyLock::new(|| {
 // A name is a FILE, never a directory on the way to one (451 T45): `/tmp/t42/run.py8Q/diagram/...` named `/tmp/t42/run.py`, and a
 // replay whose temporary directory's random letters began `py`, `sh` or `md` judged 11 project writes outside the project. The
 // extension keeps the word characters after it (`.jsonl`, `.pyc`: a word boundary instead turned a /tmp `.jsonl` write into a correction).
+// PROCESS: HOUSE_STYLE_CORRECTED.outside_left
 static NAMED_PATH: LazyLock<Regex> =
     LazyLock::new(|| re(r"[\w./-]+\.(?:md|py|sh|toml|json)\w*(?![\w/])"));
+// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 static EXEMPT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(^|/)(CLAUDE\.md|l7r-style\.md|house_style_hooks\.rs|house_style_words\.tsv|house_style_cases\.rs|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|mimetypes\.tsv)$",
     )
 });
+// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
 static SOURCE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?si)<!--\s*SOURCE: GM NOTES.*?<!--\s*END SOURCE\s*-->"));
 static PROSE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:md|html|txt)(\s|$)"));
 // a split request's parts too (477 T294, `make request-split`): the GM's words as request.md is
+// PROCESS: HOUSE_STYLE_CORRECTED.gm_words_reported
 static GM_REQUEST: LazyLock<Regex> =
     LazyLock::new(|| re(r"specs/[^/\s]+/request(?:/[^/\s]+)?\.md"));
+// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
 const CODE_AND_QUOTE: &str = "(?s)```.*?```|`[^`]*`|\u{300c}[^\u{300d}]*\u{300d}|\u{300e}[^\u{300f}]*\u{300f}|\u{201c}[^\u{201d}]*\u{201d}|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>";
 static SPAN: LazyLock<Regex> = LazyLock::new(|| re(CODE_AND_QUOTE));
 static PROSE_SPAN: LazyLock<Regex> =
@@ -151,6 +160,8 @@ fn cased(src: &str, dst: &str) -> String {
 }
 
 // The mechanical corrections on text with no span held out: a dash to a hyphen, the table, case kept.
+// PROCESS: HOUSE_STYLE_CORRECTED.hyphens_only
+// PROCESS: HOUSE_STYLE_CORRECTED.american_spellings
 fn correct_plain(text: &str) -> (String, Vec<String>) {
     let (mut text, mut notes) = (text.to_owned(), Vec::new());
     for (dash, name) in [(EM, "em-dash"), (EN, "en-dash")] {
@@ -199,6 +210,7 @@ static HELD: LazyLock<Regex> = LazyLock::new(|| {
 // Text a tool writes from an agent's reply, in the house style (feature 385 T78): spans and quotations are held out as this hook holds
 // them in a prose file.
 #[must_use]
+// PROCESS: HOUSE_STYLE_CORRECTED
 pub fn americanize(text: &str) -> String {
     correct(text, &HELD).0
 }
@@ -207,6 +219,7 @@ pub fn americanize(text: &str) -> String {
 // tool's new words written into a file keep a source's spelling where the file quotes them, though the words carry no quote mark of
 // their own - `make apply-edits` wrote `centre` back as `center` inside Ng 1980's quoted sentence. `at` and `end` are char bounds.
 #[must_use]
+// PROCESS: HOUSE_STYLE_CORRECTED
 pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
     let mut out = text[..at].to_owned();
     let mut from = at;
@@ -231,6 +244,7 @@ pub fn americanize_within(text: &str, at: usize, end: usize) -> String {
 // straight-quoted span on one line - the spans the push's delta check (`checks/house_style_delta.rs`) holds (477 T512: the spec
 // agents' commits are read so, `spec_commit_hooks::style`).
 #[must_use]
+// PROCESS: HOUSE_STYLE_CORRECTED
 pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, String)> {
     let held: Vec<(usize, usize)> = (if prose { &PROSE_SPAN } else { &SPAN })
         .find_iter(text)
@@ -257,12 +271,14 @@ pub fn british_outside_quotes(text: &str, prose: bool) -> Vec<(usize, String, St
 // reviewer's straight-quoted British word in `plan-review.json` would otherwise turn `make quick` red. A quotation keeps its words in
 // the spans that check holds everywhere: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>`.
 #[must_use]
+// PROCESS: HOUSE_STYLE_CORRECTED
 pub fn americanize_record(text: &str) -> String {
     correct(text, &SPAN).0
 }
 
 // Every string of a JSON value through [`americanize_record`], at any depth; keys as written (they name, not say).
 #[must_use]
+// PROCESS: HOUSE_STYLE_CORRECTED
 pub fn americanize_json(value: &Value) -> Value {
     match value {
         Value::String(s) => Value::String(americanize_record(s)),
@@ -327,11 +343,13 @@ enum Kind {
 
 type Held = (usize, usize, Kind);
 
+// PROCESS: HOUSE_STYLE_CORRECTED.outside_left
 fn outside(path: &str) -> bool {
     path.starts_with("/tmp/") || path.contains("/.claude/projects/")
 }
 
 // The body of each heredoc whose file lands outside the project, held whole: a reply is a quotation (feature 405 T109).
+// PROCESS: HOUSE_STYLE_CORRECTED.names_left
 fn outside_heredocs(cmd: &str) -> Vec<Held> {
     let mut out = Vec::new();
     for m in HEREDOC_TO.captures_iter(cmd).map_while(Result::ok) {
@@ -350,6 +368,8 @@ fn outside_heredocs(cmd: &str) -> Vec<Held> {
     out
 }
 
+// PROCESS: HOUSE_STYLE_CORRECTED.names_left
+// PROCESS: HOUSE_STYLE_CORRECTED.fix_warned
 fn held_ranges(cmd: &str) -> Vec<Held> {
     let mut held = outside_heredocs(cmd);
     for (a, b) in split_segments(cmd) {
@@ -415,6 +435,7 @@ fn unique(items: Vec<String>) -> Vec<String> {
 }
 
 // (the command to run, the corrections made, the words warned on and left as typed).
+// PROCESS: HOUSE_STYLE_CORRECTED.fix_warned
 fn plan(cmd: &str, spans: &Regex) -> (String, Vec<String>, Vec<String>) {
     if !found(&WORDS, cmd) {
         return (cmd.to_owned(), Vec::new(), Vec::new());
@@ -503,6 +524,7 @@ fn lands_outside(cmd: &str, is_bash: bool, start: Option<&str>, path: &str) -> b
     !judged.is_empty() && judged.iter().all(|p| p.as_deref().is_some_and(outside))
 }
 
+// PROCESS: HOUSE_STYLE_CORRECTED.bash_corrected
 fn bash_report(input: &Value, cmd: &str, hits: &[String], gm: bool) -> Report {
     let (new_cmd, notes, warned) = if gm {
         (None, Vec::new(), hits.to_vec())
@@ -556,6 +578,8 @@ fn can_hit(text: &str) -> bool {
         || PAIRS.iter().any(|(british, _)| text.contains(british))
 }
 
+// PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
+// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 pub(crate) fn report(event: &Event) -> Report {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);

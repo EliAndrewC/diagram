@@ -1,0 +1,25 @@
+A dash or a British spelling is corrected where written; `make quick` fails on a British word in the delta.
+
+- `hyphens_only`: an em-dash or en-dash in the text of an Edit, Write or NotebookEdit, or in a Bash command, becomes a hyphen.
+- `american_spellings`: a British spelling of `house_style_words.tsv` becomes its American form, its case kept.
+- `corrected_not_refused`: the corrected call runs and a notice names what changed. An edit still holding a hit after the
+  correction is refused. No escape: write the house form, or quote the words (`quotations_held`).
+- `quotations_held`: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a `SOURCE: GM NOTES` block keep their
+  words, and in a `.md`, `.html` or `.txt` file a straight-quoted span on one line.
+- `gm_words_reported`: `specs/<feature>/request.md` and its `request/` parts are never corrected: an edit with a hit there is
+  refused, a Bash write warned and run as typed.
+- `rule_files_exempt`: the files that state or quote the rule (the hook's `EXEMPT` list), `tests/hooks/fixtures/`,
+  `/host-l7r-repo`, `l7r.md` and `gm-request.md` are not read.
+- `outside_left`: a write whose every resolved target is under `/tmp/` or `~/.claude/projects/` is not read; a command with no
+  resolved target is judged by the paths it names.
+- `bash_corrected`: a Bash command is corrected where it writes.
+- `names_left`: what a command only names is left as typed: a search segment (`git grep` however spelled), a regex
+  alternation, a dash in a character class, a one-word string, a path token, a Python `re` pattern, a heredoc landing outside.
+- `fix_warned`: a command that is the sed shape (`sed`, `xargs sed`, `find -exec sed`) or carries both spellings of a word runs
+  as typed, a notice naming the words.
+- `delta_fails_quick`: `make quick` runs `l7r-gate check house-style-delta`, red with `path:line: word` for a British spelling
+  on a line the change adds or in an untracked file. It passes a moved line, a line the base held, a word inside a proper name,
+  the spans of `quotations_held` read over the whole file and the exempt paths; it reads the hook's table and checks no dash.
+  No escape: fix or quote the word.
+- `exemption_replayed`: a change to what the hook exempts owes the verdict diff of `make hookbench GUARD=house-style
+  AGAINST=<ref>` over the frozen command window.
