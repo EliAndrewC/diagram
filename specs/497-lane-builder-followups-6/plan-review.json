@@ -618,6 +618,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "0f75c7455ca15a7d66a7ef0435501be4a321fcda60b3abde6f3b590b4688c16c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4412,6 +4418,52 @@
      "summary": "The WHO_MAY_WRITE_WHERE records and the builders' common.md are updated, with tests for the brief, guard and sweep",
      "class": "within",
      "why": "The tests are the three the line names; the records state the changed rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T85 (a light tree's check went red on staging's own code after a stopped hand-in, 2026-12-20)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One shared function, core's comment_form::only::work_base, answers the base a held tree's work is read against; rust comments, the hand-in and rust fn-length all ask it.",
+     "class": "within",
+     "why": "Serves the task line's purpose (a light tree's builder-checks no longer counts staging's code as its own work) and the GM's 2026-12-19 17:45Z light-builder request. Bringing in fn-length, which the task line does not name, is the same fault fixed in a sibling step of the same command, not new behavior."
+    },
+    {
+     "id": "D1",
+     "summary": "The base is HEAD while a stopped hand-in's ref stands, else the registry's recorded start, in place of the task line's parenthetical 'merge base of the tree's start with its HEAD'.",
+     "class": "within",
+     "why": "The task line's operative words are 'the one the hand-in's own rule takes'. Its parenthetical gives only half of that rule, and the half it gives, the merge base, resolves to the old start, which is the fault itself. Taking the hand-in's whole rule carries out the line and reaches its purpose. The line is the session's build, not the GM's words. The plan's reading of the old code is ruled on as stated; it was not re-read from the repository."
+    },
+    {
+     "id": "D2",
+     "summary": "The light hand-in drops its own copy and asks the shared function, which looks for the ref of any task the registry holds the tree for rather than the first task's alone.",
+     "class": "within",
+     "why": "A de-duplication that keeps the hand-in's answer, on the plan's stated premise that a hand-in writes a ref for each of its tasks. It is pinned by the existing land test. No request is narrowed."
+    },
+    {
+     "id": "D3",
+     "summary": "file-scale, spec-lint and process-idents, the other steps of make builder-checks, keep develop's merge base.",
+     "class": "within",
+     "why": "Each step judged on its own. The bundle shows none of them refusing good work after a stop, and under the defect rule a difference with no wrong outcome is left as it stands, which is within. The premise is unmeasured, though. rust comments is the target's first ask, so in 495 T77's case the later steps may never have run, and 'no red of theirs was reported' proves little. 'They compile nothing' may also not hold for process-idents: the branch's own recent commit 56d35cbd3b (495 T88) makes builder-checks build a fresh l7r-gate where the tree's own work edits l7r-gate's sources. On develop's merge base after a stop, staging's l7r-gate edits would read as the tree's own. If that triggers a compile or a refusal in a light tree, it is the same defect, and D3 would then leave a known defect. Not established from the bundle; the builder should check it."
+    },
+    {
+     "id": "no-red-first",
+     "summary": "No red run on the old code first; the fault was seen in the world, and the test holds the old answer beside the new one.",
+     "class": "within",
+     "why": "The task line's 'red-first' is the session's method, not the GM's words. The failure is documented from 495 T77's report, and the test still pins the faulty old answer ('code' with no ref) against the fixed one. Nothing asked for is narrowed."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "Found and left: none.",
+     "class": "within",
+     "why": "Consistent with D3 only while the other steps' develop base produces no wrong outcome; see D3's caveat on process-idents after 495 T88."
     }
    ]
   }

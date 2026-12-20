@@ -1,6 +1,8 @@
 // The one comment form's readers and its rewrite (477 T576).
 
+use super::only::{work_base, HAND_IN_REFS};
 use super::{doc_marks, item_doc, module_header, plain, text};
+use crate::ci::fixtures::{commit, git, repo};
 
 #[test]
 fn a_comment_line_says_its_words_past_its_two_slashes() {
@@ -89,4 +91,39 @@ fn plain_rewrites_the_marks_it_is_let_through_and_nothing_else() {
         plain(source, &|line| line == 2),
         "//! head\n// doc é\nconst A: &str = \"/// kept\";\n    //! inner\n"
     );
+}
+
+// Would catch a held tree whose hand-in stopped read from its recorded start, `staging`'s later commits then taken as its own work
+// (497 T85), and another task's or another tree's stop read as this one's.
+#[test]
+fn a_held_tree_s_work_is_read_from_its_start_or_from_head_while_its_hand_in_stands_stopped() {
+    let dir = repo("497-t85-work-base");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    commit(&root, "a.rs", "fn a() {}\n");
+    let start = git(&root, &["rev-parse", "HEAD"]);
+    commit(&root, "b.rs", "fn b() {}\n");
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let common = root.join(".git");
+    let stop = |name: &str| {
+        git(
+            &root,
+            &["update-ref", &format!("{HAND_IN_REFS}{name}"), "HEAD"],
+        )
+    };
+    stop("9001-T3");
+    // no entry: neither is known
+    assert_eq!(work_base(&common, &root), None);
+    let held = |tree: &std::path::Path| {
+        let entry = serde_json::json!({"tree": tree, "feature": "9001", "tasks": ["T1", "489:T2"], "start": "develop", "base": start});
+        let pool = serde_json::json!({ "trees": [entry] });
+        std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    };
+    held(&root);
+    assert_eq!(work_base(&common, &root), Some(start.clone()));
+    // a task of another feature is named by its own
+    stop("489-T2");
+    assert_eq!(work_base(&common, &root), Some(head));
+    // the stop is the holder's, no other tree's
+    held(&root.join("other"));
+    assert_eq!(work_base(&common, &root), None);
 }

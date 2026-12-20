@@ -30,7 +30,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::comment_form::only::more_than;
+use l7r_gate_core::comment_form::only::{more_than, work_base};
 
 // The verb.
 pub(super) const STEP: &str = "comments";
@@ -63,9 +63,10 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
 // records no start for (the coordinator's, a tree outside the pool). 485 T69: a tree started on `staging`'s tip ahead of `develop`
 // read against develop's merge base counted the staged work of other tasks as its own (b1 on 2026-12-15, 15 commits past develop:
 // a one-line comment edit read `code`, 22 of 56 files), so its own start is read first and `--base` stands only where none is.
+// While a hand-in of it stands stopped, its HEAD, the base that hand-in put it on (`only::work_base`, shared with the hand-in; 497 T85).
 pub(super) fn own_start(root: &Path) -> Option<String> {
     let common = l7r_gate_core::codeid::common_git_dir(root)?;
-    l7r_base::builder_pool::started(&common, root).map(|at| at.base)
+    work_base(&common, root)
 }
 
 // `rust comments --base <rev>`: the verdict on stdout, why on stderr; a usage error exits 2.

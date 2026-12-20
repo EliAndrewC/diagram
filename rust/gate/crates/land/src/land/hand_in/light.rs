@@ -8,10 +8,10 @@
 // splits such work), so its refusal says to take the code out, file it and hand in the conversion, the tree still held.
 //
 // While a path stands unmerged - a hand-in stopped on a conflict - nothing is judged: the resume answers that first, and its next run
-// is judged against the base the work then stands on.
+// is judged against the base the work then stands on (`only::work_base`, which `make builder-checks` reads too, 497 T85).
 
 use l7r_base::builder_pool;
-use l7r_gate_core::comment_form::only::more_than;
+use l7r_gate_core::comment_form::only::{more_than, work_base};
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
 use l7r_queue::builder_queue::light::Lights;
@@ -29,13 +29,8 @@ pub(super) fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {
     {
         return Ok(None);
     }
-    let scratch = scratch_ref(f.feature(), &f.tasks()[0]);
-    let stopped = git(tree, &["rev-parse", "-q", "--verify", &scratch])?.0 == 0;
-    let start = builder_pool::started(f.common(), tree).filter(|_| !stopped);
-    let since = match start {
-        Some(at) => must(tree, &["merge-base", &at.base, "HEAD"])?,
-        None => must(tree, &["rev-parse", "HEAD"])?,
-    };
+    let from = work_base(f.common(), tree).unwrap_or_else(|| "HEAD".to_owned());
+    let since = must(tree, &["merge-base", &from, "HEAD"])?;
     let named = |args: &[&str]| {
         let all = [&["-c", "core.quotePath=false"], args].concat();
         must(tree, &all).map(|out| lines(&out))

@@ -100,7 +100,7 @@ use super::unfinished::{git, git_dir, lines};
 use super::{Land, Pass};
 
 // Where a hand-in's scratch commit is kept while it stands (data-model.md, "Refs").
-pub(super) const REFS: &str = "refs/l7r/hand-in/";
+pub(super) use l7r_gate_core::comment_form::only::HAND_IN_REFS as REFS;
 
 // The scratch ref of one `task` of `feature`'s hand-in, under the task's own feature ([`ref_name`]).
 fn scratch_ref(feature: &str, task: &str) -> String {

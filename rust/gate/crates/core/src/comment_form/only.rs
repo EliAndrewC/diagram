@@ -5,10 +5,37 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_base::builder_pool;
+use l7r_base::names::own;
 use l7r_records::features::lookup;
 use l7r_records::procedure::is_conversion_record;
 
 use super::strip;
+use crate::plan::git_line;
+
+// Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it (the land crate's `hand_in.rs` writes it).
+pub const HAND_IN_REFS: &str = "refs/l7r/hand-in/";
+
+// The commit the work of the held pool tree at `tree` is read against, each caller taking its merge base with HEAD: HEAD itself while a
+// hand-in of one of its tasks stands stopped, else the start the registry records; none where it records neither. WHY (497 T85): a
+// stopped hand-in leaves the work uncommitted on `staging`'s tip with the recorded start as it was, so read from that start every commit
+// `staging` gained since counted as the tree's own - 495 T77's light tree, comments alone, was refused a compile on 2026-12-20.
+#[must_use]
+pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
+    let stands = |feature: &str, task: &str| {
+        let (f, t) = own(feature, task);
+        let name = format!("{HAND_IN_REFS}{f}-{t}");
+        !git_line(tree, &["rev-parse", "-q", "--verify", &name]).is_empty()
+    };
+    let stopped = builder_pool::read(common)
+        .iter()
+        .filter(|held| held.tree == tree)
+        .any(|held| held.tasks.iter().any(|t| stands(&held.feature, t)));
+    if stopped {
+        return Some(git_line(tree, &["rev-parse", "HEAD"]));
+    }
+    builder_pool::started(common, tree).map(|at| at.base)
+}
 
 // Is `path` a shell file or a Makefile, read by its name or its first line?
 fn shell(path: &str, text: &str) -> bool {

@@ -319,14 +319,28 @@ fn a_held_tree_s_delta_is_read_from_its_own_start() {
     let args = ["--base".to_owned(), "develop".to_owned()];
     // no start recorded: develop's merge base, the other task's file read as code
     assert_eq!(run(&root, &args).stdout, "code\n");
-    let pool = serde_json::json!({"trees": [{"tree": root, "tasks": ["T69"], "start": "staging", "base": head.trim()}]});
+    let pool = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": ["T69", "489:T71"], "start": "staging", "base": head.trim()}]});
     let file = root.join(".git").join(l7r_base::builder_pool::FILE);
     std::fs::write(file, pool.to_string()).unwrap();
-    let reply = run(&root, &args);
-    assert_eq!(reply.stdout, "comments\n", "{}", reply.stderr);
-    assert!(
-        reply.stderr.contains("the 1 changed file(s)"),
-        "{}",
-        reply.stderr
-    );
+    let one = |said: &str| {
+        let reply = run(&root, &args);
+        assert_eq!(reply.stdout, said, "{}", reply.stderr);
+        assert!(reply.stderr.contains("1 changed file(s)"));
+    };
+    one("comments\n");
+    // 497 T85: staging gained more code and a stopped hand-in moved the tree onto it, the recorded start as it was (495 T77)
+    git(&root, &["stash", "-q"]);
+    std::fs::write(root.join("later.rs"), "fn h() {}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "staged later"]);
+    git(&root, &["stash", "pop", "-q"]);
+    assert_eq!(run(&root, &args).stdout, "code\n");
+    // another task's stop is not this tree's; its own is, whichever of its tasks the ref names
+    git(&root, &["update-ref", "refs/l7r/hand-in/9001-T70", "HEAD"]);
+    assert_eq!(run(&root, &args).stdout, "code\n");
+    git(&root, &["update-ref", "refs/l7r/hand-in/489-T71", "HEAD"]);
+    one("comments\n");
+    // its own code is still code there
+    std::fs::write(root.join("lib.rs"), "fn k() {}\n").unwrap();
+    one("code\n");
 }
