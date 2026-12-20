@@ -86,6 +86,52 @@ fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_stag
     assert_eq!([held(&develop), held(STAGING)], [[1, 0], [1, 1]]);
 }
 
+// CASE: A TASK FILED WITH ITS QUEUE LINE WHILE THE SNAPSHOT RAN (497 T45; the GM, 2026-12-19: "new tasks straight onto develop"):
+// `staging` holds a queue `develop` lacks, so the filing conflicts there (497 T42's queue line, 2026-12-19). The task and its line are
+// on `develop` at once, and the promotion of the hand-in takes them, each thing once.
+#[test]
+fn a_task_filed_with_its_queue_line_is_on_develop_at_once_and_the_promotion_takes_both() {
+    let w = World::new("flow-promotion-additions");
+    let by = l7r_lane::tiers::By {
+        why: "the flow test files onto develop at once",
+        who: "t",
+        utc: "2026-12-20T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
+    handed(&w.hand_in());
+    let path = format!("{SPEC}/queue.txt");
+    let queued = |lines: &str| {
+        git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+        l7r_gate_core::ci::fixtures::put(&w.tree, &path, lines);
+        git(&w.tree, &["add", &path]);
+        git(&w.tree, &["commit", "-qm", "900: a queue line"]);
+        let to = git(&w.tree, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &to]);
+    };
+    queued("# the queue\nT02 fix\n");
+    let queue = || git(&w.root, &["show", &format!("{DEVELOP}:{path}")]);
+    assert!(w.promote_during(&|| {
+        let tip = w.tip(STAGING);
+        w.file_tasks(&|text| format!("{text}- [ ] T03 filed\n      research: rendering\n"));
+        queued("# the queue\nT02 fix\nT03 fix\n");
+        let to = w.tip(STAGING);
+        let track = l7r_gate_land::land::fast_track::filed(&w.root, &tip, &to).unwrap();
+        assert!(
+            track.said().contains("put onto develop at once"),
+            "{track:?}"
+        );
+        // on develop while the hand-in is still under check
+        assert_eq!(queue(), "# the queue\nT03 fix");
+        assert!(!w.ticked_at(DEVELOP, "T01"));
+        assert!(w.tasks_at(DEVELOP).contains("T03 filed"));
+    }));
+    assert_eq!(queue(), "# the queue\nT02 fix\nT03 fix");
+    let tasks = w.tasks_at(DEVELOP);
+    assert_eq!(tasks.matches("T03 filed").count(), 1, "{tasks}");
+    assert!(w.ticked_at(DEVELOP, "T01"), "{tasks}");
+}
+
 // CASE: DOCUMENTS BUILT ON AN EJECTED CHANGE (494 T52; from 02:07Z 2026-12-19): T01 is ejected and its repair not yet in; a hand-in of
 // documents alone, its tree's base holding T01 and not the revert, is promoted at the next step and holds nothing after it.
 #[test]

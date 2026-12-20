@@ -300,6 +300,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T45 (a new task waited for the promotion where its files conflicted on develop)": {
+   "sha256": "f5c3a771c327f6466df5ec904a3943e66b8a0b4e90c03da2764e0850c72d4f15",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "d95a2343d20afe932ef3b4ea44265b33ea21df9a1eb3332c5c188d04a64247dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2091,6 +2103,78 @@
      "why": "The line asks only that a label stop counting as a path, and its test is on lines that share no path. The second pinned test holds both halves."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T45 (a new task waited for the promotion where its files conflicted on develop)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "only a filing whose lay conflicts goes the additions way; one that lays is laid as before",
+     "class": "within",
+     "why": "both routes put the new task on develop at once, which is what the GM asked; only the conflicting case lacked a route"
+    },
+    {
+     "id": "D2",
+     "summary": "tasks and plan compared whole, parts and archive as one, so a roll-over move is no change",
+     "class": "within",
+     "why": "it widens what reaches develop at once: five real filings were held by exactly such a move"
+    },
+    {
+     "id": "D3",
+     "summary": "a filing that also changes what stands waits whole, its additions too",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "already in the GM's own words: the third direct case is a new task 'which doesn't update the rest of the feature', and 'updating an existing feature in some way other than adding a new task probably does need to go through staging'. The ruling rests on those words, not on the plan's 'a state nobody wrote'"
+    },
+    {
+     "id": "D4a",
+     "summary": "a queue.txt develop lacks is made of its comment lines and the new lines",
+     "class": "within",
+     "why": "it lets the addition land where it stopped before (T42)"
+    },
+    {
+     "id": "D4b",
+     "summary": "words for a request.md develop lacks wait for the promotion",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the GM's case is a new task on an EXISTING feature; with no request.md on develop the feature is not there, so there is no copy to add to, and a new feature's own filing goes whole. Rests on the plan's stated premise that the feature is absent from develop, which the bundle does not let me confirm"
+    },
+    {
+     "id": "D5",
+     "summary": "a change to any other file of a standing feature (spec, review record) beside a conflict waits; a new feature's files go as they are",
+     "class": "within",
+     "why": "the GM's own line: updating a feature other than by adding a task goes through staging, a new feature goes to develop"
+    },
+    {
+     "id": "D6",
+     "summary": "the promotion's merge puts one side's pure additions into the other's text, tasks.md before its union",
+     "class": "within",
+     "why": "serves the later promotion needing no repair; two real changes are still said"
+    },
+    {
+     "id": "D7",
+     "summary": "a task and its sections go after the last of a lower number, under the filing checks that already stood",
+     "class": "within",
+     "why": "number order and no number given twice, as the task line has it"
+    },
+    {
+     "id": "D8",
+     "summary": "a stopgap, taken out by 498 T16",
+     "class": "within",
+     "why": "the behavior is delivered now and replaced, not dropped, by the file-a-task move"
+    },
+    {
+     "id": "D9",
+     "summary": "the five filings and the promotion over them replayed once from the real commits; the pinned tests are made cases",
+     "class": "within",
+     "why": "the test the task line asks for was run; how it is pinned is not a fidelity matter"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2387,6 +2471,76 @@
      "summary": "builder-next names a light tree held by a runner's repair once, among the light ones",
      "class": "within",
      "why": "Serves the GM's complaint of a wrong builder count and T09's line, which names this mend."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "10a31b17bdbe37cc18b8b0777aa0fd5b937c90bb4a8822fbca84deee1c4d1594",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "only a filing whose lay conflicts goes the additions way; one that lays is laid as before",
+     "class": "within",
+     "why": "both routes put the new task on develop at once, which is what the GM asked; only the conflicting case lacked a route"
+    },
+    {
+     "id": "D2",
+     "summary": "tasks and plan compared whole, parts and archive as one, so a roll-over move is no change",
+     "class": "within",
+     "why": "it widens what reaches develop at once: five real filings were held by exactly such a move"
+    },
+    {
+     "id": "D3",
+     "summary": "a filing that also changes what stands waits whole, its additions too",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "already in the GM's own words: the third direct case is a new task 'which doesn't update the rest of the feature', and 'updating an existing feature in some way other than adding a new task probably does need to go through staging'. The ruling rests on those words, not on the plan's 'a state nobody wrote'"
+    },
+    {
+     "id": "D4a",
+     "summary": "a queue.txt develop lacks is made of its comment lines and the new lines",
+     "class": "within",
+     "why": "it lets the addition land where it stopped before (T42)"
+    },
+    {
+     "id": "D4b",
+     "summary": "words for a request.md develop lacks wait for the promotion",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the GM's case is a new task on an EXISTING feature; with no request.md on develop the feature is not there, so there is no copy to add to, and a new feature's own filing goes whole. Rests on the plan's stated premise that the feature is absent from develop, which the bundle does not let me confirm"
+    },
+    {
+     "id": "D5",
+     "summary": "a change to any other file of a standing feature (spec, review record) beside a conflict waits; a new feature's files go as they are",
+     "class": "within",
+     "why": "the GM's own line: updating a feature other than by adding a task goes through staging, a new feature goes to develop"
+    },
+    {
+     "id": "D6",
+     "summary": "the promotion's merge puts one side's pure additions into the other's text, tasks.md before its union",
+     "class": "within",
+     "why": "serves the later promotion needing no repair; two real changes are still said"
+    },
+    {
+     "id": "D7",
+     "summary": "a task and its sections go after the last of a lower number, under the filing checks that already stood",
+     "class": "within",
+     "why": "number order and no number given twice, as the task line has it"
+    },
+    {
+     "id": "D8",
+     "summary": "a stopgap, taken out by 498 T16",
+     "class": "within",
+     "why": "the behavior is delivered now and replaced, not dropped, by the file-a-task move"
+    },
+    {
+     "id": "D9",
+     "summary": "the five filings and the promotion over them replayed once from the real commits; the pinned tests are made cases",
+     "class": "within",
+     "why": "the test the task line asks for was run; how it is pinned is not a fidelity matter"
     }
    ],
    "verdict": "CLEAR"

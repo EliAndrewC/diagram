@@ -11,7 +11,8 @@
 // change to the file), `staging` takes that commit by a merge first - so `staging` always holds `develop` - and `develop` is moved
 // onto it by the swap. A filing carrying anything else, a change that does not lay onto `develop`, a second task line it would put
 // there, a tick whose task's record or plan section waits on `staging` (`record.rs`), or a swap lost to another writer leaves
-// `develop` as it stood: the filing waits for the promotion, said in one line. A line written by a hand-in comes with code and still waits (468 T186).
+// `develop` as it stood: the filing waits for the promotion, said in one line. One that conflicts and only adds - tasks, their plan
+// sections, queue lines, words at the end of request.md - is put into `develop`'s own copies (`additions.rs`, 497 T45). A line written by a hand-in comes with code and still waits (468 T186).
 //
 // THE REFS A FILING'S OWN DOOR REGENERATES (490 T72): `make file-staged` commits each ident's `refs.json` its change moved beside it
 // (`process_refs.rs`, 483 T32), so a line naming an ident was never spec-only: 490 T71, a close-out's fix round, stayed on `staging`
@@ -195,12 +196,16 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     };
     let of = match spec_files::merged(tree, Some(tip), &d, &laid)? {
         Ok(of) => of,
-        Err(why) => {
-            return Ok(Track::Waits(format!(
-                "its change does not lay onto develop {} cleanly: {why}",
-                short(&d)
-            )))
-        }
+        // a filing that only adds is put into develop's own copies (497 T45, until 498 T16)
+        Err(why) => match additions::laid(tree, tip, &d, &laid) {
+            Ok(of) => of,
+            Err(more) => {
+                return Ok(Track::Waits(format!(
+                    "its change does not lay onto develop {} cleanly: {why}; not laid as an addition: {more}",
+                    short(&d)
+                )))
+            }
+        },
     };
     if of == must(tree, &["rev-parse", &format!("{d}^{{tree}}")])? {
         return Ok(Track::Silent);
@@ -327,6 +332,7 @@ pub fn promote(
     Ok(Err(Unmoved::Moved(now)))
 }
 
+mod additions;
 mod record;
 mod spec_files;
 

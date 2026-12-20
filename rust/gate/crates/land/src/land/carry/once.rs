@@ -24,7 +24,7 @@ fn counts(text: &str) -> BTreeMap<String, usize> {
 }
 
 // `merged`'s lines as units: each task line with the indented lines under it, every other line alone.
-fn units(merged: &str) -> Vec<String> {
+pub(in crate::land) fn units(merged: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut open = false;
     for line in merged.split_inclusive('\n') {

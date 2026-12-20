@@ -32,6 +32,7 @@ use std::process::Command;
 
 use super::super::carry::{once, plan_file, sections, tasks_md, tasks_union};
 use super::super::unfinished::{git, lines};
+use super::additions;
 
 // `git -C tree args` against the scratch index `index`: its stdout, or why not.
 fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
@@ -61,7 +62,16 @@ fn ruled(
     path: &str,
     blobs: [Option<&str>; 3],
     sides_at: (&str, &str),
+    lay: bool,
 ) -> Result<(String, Vec<sections::Carried>), String> {
+    // what one side only added put into the other's; a filing's lay asks `additions.rs` itself (497 T45, 498 T16 takes it out)
+    if let ([base, Some(ours), Some(theirs)], false) = (blobs, lay) {
+        let text = |blob: &str| git(tree, &["cat-file", "blob", blob]).map(|(_, text)| text);
+        let was = base.map_or(Ok(String::new()), text)?;
+        if let Some(text) = additions::both(path, [&was, &text(ours)?, &text(theirs)?]) {
+            return Ok((text, Vec::new()));
+        }
+    }
     // tasks.md or a rolled-over part of it (477 T330)
     let tasks = tasks_md(path);
     // plan.md or a rolled-over part of it (477 T329)
@@ -126,8 +136,10 @@ pub(super) fn merged(
         let at = paths.len() - 1;
         paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
     }
-    Ok(settled(tree, &written, &paths, (ours, theirs))
-        .and_then(|of| laid_once(tree, [ours, theirs], &of)))
+    Ok(
+        settled(tree, &written, &paths, (ours, theirs), base.is_some())
+            .and_then(|of| laid_once(tree, [ours, theirs], &of)),
+    )
 }
 
 // The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
@@ -145,7 +157,7 @@ fn both_changed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Vec<String>, 
 }
 
 // `path`'s mode and text in `at`, or why not (a side lacking a path git merged is a modify/delete conflict, met before this).
-fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
+pub(super) fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), String> {
     let (_, entry) = git(tree, &["ls-tree", at, "--", path])?;
     let (info, _) = entry
         .split_once('\t')
@@ -174,7 +186,7 @@ fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> 
 }
 
 // The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out, written by a scratch index.
-fn written(
+pub(super) fn written(
     tree: &Path,
     of: &str,
     files: &[(String, String, String)],
@@ -229,12 +241,14 @@ struct Conflicted {
 
 // The merge-tree's `written` tree with each of `paths` merged by its rule, written by a scratch index - or the path left and why.
 // A feature's archive index or note goes by the archive's rule after the others (`archive_index.rs`, 477 T362).
-// `sides_at` is `staging`'s tip and the commit taken in, asked which side archived a plan section (477 T501).
+// `sides_at` is `staging`'s tip and the commit taken in, asked which side archived a plan section (477 T501); `lay` whether this is a
+// filing's lay, its base given.
 fn settled(
     tree: &Path,
     of: &str,
     paths: &[Conflicted],
     sides_at: (&str, &str),
+    lay: bool,
 ) -> Result<String, String> {
     let mut files = Vec::new();
     let mut features: Vec<&str> = Vec::new();
@@ -248,7 +262,7 @@ fn settled(
         }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
         let (text, carried) =
-            ruled(tree, path, blobs, sides_at).map_err(|why| format!("{path} ({why})"))?;
+            ruled(tree, path, blobs, sides_at, lay).map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
         archived.push((path, carried));
     }
