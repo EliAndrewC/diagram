@@ -52,7 +52,7 @@ fn compiles(tree: &Path, fix: &str) -> bool {
         &["diff-tree", "--no-commit-id", "--name-only", "-r", fix],
     )
     .1;
-    rust_compiles(tree, &crates_of(tree, &files))
+    rust_compiles(tree, &crates_of(tree, &files), tree)
 }
 
 // The crates of the `.rs` paths among `files` (one a line), each the nearest directory above the file whose `Cargo.toml` in `tree` is
@@ -62,8 +62,9 @@ pub(crate) fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     l7r_gate_land::land::hand_in_crates_of(tree, files.lines().filter(rust))
 }
 
-// `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.
-pub(crate) fn rust_compiles(tree: &Path, crates: &[String]) -> bool {
+// `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start. Its
+// start mark and Phase line are booked to `booked`, the lane's tree, where `tree` is a scratch repository (497 T54).
+pub(crate) fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
     if crates.is_empty() {
         return true;
     }
@@ -71,7 +72,7 @@ pub(crate) fn rust_compiles(tree: &Path, crates: &[String]) -> bool {
     in_tree(
         tree,
         &["--no-print-directory", "rust-compiles", &words],
-        &[],
+        &[("L7R_COMPILES_ROOT", &booked.to_string_lossy())],
     )
     .stdout(std::process::Stdio::null())
     .status()

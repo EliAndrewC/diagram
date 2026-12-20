@@ -267,10 +267,26 @@ fn a_rust_baseline_is_built_at_the_ref_and_a_ref_with_no_guard_says_why() {
     let ask = |words: &[&str], cargo: &str| {
         answer(&dir, &strings(words), &all, &dir.join("projects"), cargo)
     };
+    // the build's cargo takes the machine's build slot and tokens by the live tree's library, its line written (497 T54)
+    let lib = dir.join("scripts/hooks/lib");
+    std::fs::create_dir_all(&lib).unwrap();
+    std::fs::write(
+        lib.join("build-slot.sh"),
+        "said=${BASH_SOURCE[0]%/*}/said; BUILD_SLOT_HOME=/h; _build_slot_s() { :; }\n\
+         build_slot_cargo() { echo \"cargo ${1##*/}\" >> \"$said\"; BUILD_SLOT_REAL=1; }\n\
+         build_slot_take() { echo \"take $HOME $4 $5\" >> \"$said\"; }; build_slot_drop() { echo drop >> \"$said\"; }\n\
+         build_slot_phase() { echo \"phase $4 $5\" >> \"$said\"; }\n",
+    )
+    .unwrap();
     let rust = ask(&["x", "--against", "rust"], &cargo).stdout;
     assert!(
         rust.contains("its Rust guard built from that ref") && rust.contains("blocked -> silent")
     );
+    assert_eq!(
+        std::fs::read_to_string(lib.join("said")).unwrap(),
+        "cargo fake-cargo\ntake /h l7r-guard tool-build\ndrop\nphase 0 l7r-guard\n"
+    );
+    std::fs::remove_dir_all(&lib).unwrap();
     for shared in ["y-hooks", "v-hooks", "w-hooks"] {
         let out = ask(&[shared, "--against", "rust"], &cargo).stdout;
         let built = out.contains("its Rust guard built from that ref");

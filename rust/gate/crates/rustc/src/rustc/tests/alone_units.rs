@@ -145,10 +145,9 @@ fn a_dependent_s_check_takes_the_lane_once_another_s_compiled_what_moved() {
 
 #[test]
 fn a_lane_build_starts_on_a_token_no_long_build_takes() {
-    let dir = scratch("units-express");
-    let at = dir.display().to_string();
-    let env = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| at.clone());
-    let (wide, small) = (Slots::of(&env, &dir), Slots::small(&env, &dir));
+    let home = scratch("units-express");
+    let dir = home.join(".cache/l7r-build-slots");
+    let (wide, small) = (Slots::of(&|_| None, &home), Slots::small(&|_| None, &home));
     let (wide, small) = (wide.pool.unwrap(), small.pool.unwrap());
     // the long builds take every token they may: four, the critical path's two and the lane's two kept back
     let long: Vec<_> = std::iter::from_fn(|| wide.take_free()).collect();

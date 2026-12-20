@@ -36,6 +36,20 @@ under it, at two notices running, a minute apart (`rustc/slot/orphan.rs`; `build
 Falsifier: one `a compiler token taken back` line naming a build somebody still waited for, or a token held past two notices by a
 process with no compiler and no directory.
 
+## Every real cargo in the one pool (497 T54)
+
+Adopted 2026-12-20. Of 20,000 memory samples since 2026-12-17T20:00Z, 249 held over the pool's eight rustc, 23 at the most. Read in
+the code, four kinds of call took no token of the machine's: a launcher given a target directory (`guard-shim.sh`, `land-tooling.sh`,
+`test-pair-hooks.sh`), which was read as a test's fake build; any build under a scratch `L7R_BUILD_SLOT_DIR`, which had eight tokens of
+its own; `make rust-compiles`; and `make hookbench AGAINST=`. Which of them made which burst is matched by time alone, not proved.
+
+Now the cargo tells a test's build from a real one (`build-slot.sh`'s `build_slot_cargo`): the account's own, or the one PATH finds, takes
+a slot and the machine's tokens and writes its line, whatever target or slot directory it was given. `slot.rs` keeps the tokens in the
+home's directory alike. `rust-compiles` runs under one slot for all its crates (`scripts/gates/rust-compiles.sh`), booked to the lane's tree.
+
+Price: a suite's own guard build waits its turn, and one that outlasts its call's limit leaves that call on the last good guard.
+Falsifier: a sample over eight rustc, read again a day after this lands; a live look then at each rustc's cargo and the fifo it was named.
+
 ## No places, and the idle tokens lent (494 T22)
 
 Adopted 2026-12-20 as a live trial (the GM, 2026-12-19: "just using the compiler limits, with the ability to designate priority (short)

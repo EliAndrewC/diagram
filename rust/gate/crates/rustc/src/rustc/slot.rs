@@ -293,7 +293,8 @@ impl Slots {
     }
 
     // The run's slots, from its environment: none under a holder's mark, else `L7R_BUILD_SLOTS` of them (the default where it is
-    // unset or no number) under `L7R_BUILD_SLOT_DIR`, or the home's cache.
+    // unset or no number) under `L7R_BUILD_SLOT_DIR`, or the home's cache. THE TOKENS ARE ALWAYS THE HOME'S (497 T54): under a
+    // scratch directory they were a second pool of eight beside the machine's, as `build-slot.sh`'s `build_slot_cargo` says.
     pub(super) fn of(env: &dyn Fn(&str) -> Option<String>, home: &Path) -> Self {
         let set = |k: &str| env(k).filter(|v| !v.trim().is_empty());
         if set(MARK).is_some() {
@@ -311,7 +312,7 @@ impl Slots {
         Self {
             ceiling: Duration::from_secs(ceiling),
             scratch,
-            pool: pool::Pool::of(env, &dir, critical::marked(env)),
+            pool: pool::Pool::of(env, &default, critical::marked(env)),
             ..Self::at(dir, count)
         }
     }

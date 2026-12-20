@@ -52,6 +52,7 @@ rsync -rl --checksum --delete "$stage"/ "$src"/ || die "syncing $short into $src
 rm -rf "$stage"
 
 . "$root/scripts/hooks/lib/build-slot.sh"
+build_slot_cargo "$cargo"
 HOME=$real build_slot_take "callgrind $short (pid $$): cargo build --profile tool -p l7r_gate" "" "$root" l7r-gate
 echo "make callgrind: building l7r-gate at $short into $target" >&2
 t0=$(date +%s)

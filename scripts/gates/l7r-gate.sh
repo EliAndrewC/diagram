@@ -420,12 +420,12 @@ elif stale; then
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
   build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err"; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
-  # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test seam (a fake cargo or target) takes the machine's slots
+  # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test's stand-in cargo (`build_slot_cargo`) takes the machine's slots
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
   . "$HERE/../hooks/lib/build-slot.sh"
-  seam=${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}
+  build_slot_cargo "$cargo"
   # the coordinator's own build waits AHEAD of every other taker (477 T358, `build_slot_ahead_of`): the GM's message waits on its call
-  if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
+  if [ -n "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then
     build_slot_ahead_of "$TREE"
     # a repair promotion waits for builds on the critical slot (494 T58)
     build_slot_critical_of "$TREE" "${1:-}"
@@ -435,7 +435,7 @@ elif stale; then
       l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own= ;;
     esac
     HOME=$real build_slot_tell "$BIN.began" "$TREE" "$own" "$BIN"
-    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
+    L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$BIN.began"
@@ -474,7 +474,7 @@ elif stale; then
   build_slot_ended "$BIN.began" "$rc"
   build_slot_drop
   phase_gate=${L7R_TOOL_PHASE_GATE:-}
-  if [ -z "$phase_gate" ] && [ -z "$seam" ]; then
+  if [ -z "$phase_gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
   fi
   build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"

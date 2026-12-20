@@ -178,8 +178,30 @@ pub fn diff<'a>(
         .collect()
 }
 
+// The build-slot library, read from the live tree: an older ref's may hold none.
+const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
+
+// The baseline's build: the library, the cargo, the target, the manifest and the live tree. `--release`, not the tools' `--profile
+// tool` (T95): this builds the guard as it stood at an older ref, whose manifest may define no `tool` profile, into that worktree's
+// own target, so nothing is shared to gain from it. The machine's cargo takes a build slot and its tokens and writes its Phase line
+// (497 T54), as every tool build does; a test's stand-in, or a tree with no library, runs as it is.
+const BUILD: &str = r#"
+[ -r "$1" ] && . "$1" && build_slot_cargo "$2"
+if [ -n "$BUILD_SLOT_REAL" ]; then
+  HOME=$BUILD_SLOT_HOME build_slot_take "hookbench (pid $$): cargo build --release -p l7r_guard" "" "$5" l7r-guard tool-build
+  t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+fi
+CARGO_TARGET_DIR=$3 "$2" build --release --quiet --manifest-path "$4" -p l7r_guard; rc=$?
+if [ -n "$BUILD_SLOT_REAL" ]; then
+  build_slot_drop
+  build_slot_phase "${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate" "$5" "$t0" "$rc" l7r-guard
+fi
+exit "$rc"
+"#;
+
 // Where to run the guard as it stood at a ref: the arguments after the program, the program.
 fn baseline(
+    root: &Path,
     tree: &Path,
     guard: &Guard,
     cargo: &str,
@@ -193,10 +215,14 @@ fn baseline(
     {
         let manifest = tree.join("rust/Cargo.toml").to_string_lossy().into_owned();
         let target = tree.join("target");
-        // `--release`, not the tools' `--profile tool` (T95): this builds the guard as it stood at an older ref, whose manifest may
-        // define no `tool` profile, into that worktree's own target, so nothing is shared to gain from it
-        let script = format!("CARGO_TARGET_DIR='{}' '{cargo}' build --release --quiet --manifest-path '{manifest}' -p l7r_guard", target.display());
-        let built = ask(tree, "bash", &["-c", &script], "");
+        let (lib, to) = (root.join(SLOT_LIB), target.to_string_lossy().into_owned());
+        let (lib, at) = (lib.to_string_lossy(), root.to_string_lossy());
+        let built = ask(
+            tree,
+            "bash",
+            &["-c", BUILD, "hookbench", &lib, cargo, &to, &manifest, &at],
+            "",
+        );
         if built.code != 0 {
             return Err(format!(
                 "hookbench: the guard at that ref would not build: {}",
@@ -275,7 +301,7 @@ fn verdicts_at(
             ));
         }
         let _ = ask(&tree, "tar", &["-xf", &tar], "");
-        let (program, args, how) = baseline(&tree, guard, cargo)?;
+        let (program, args, how) = baseline(root, &tree, guard, cargo)?;
         let began = Instant::now();
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
         let verdict = |c: &String| {

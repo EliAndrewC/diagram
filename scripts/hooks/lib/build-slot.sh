@@ -46,6 +46,24 @@
 # `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
 # slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit.
 
+# WHOSE CARGO (497 T54): build_slot_cargo <cargo> sets BUILD_SLOT_REAL - 1 where <cargo> is the machine's own, the account's
+# ~/.cargo/bin/cargo or the one PATH finds, empty for a test's stand-in - and BUILD_SLOT_HOME, the account's home from its passwd entry
+# (`L7R_TOOLS_HOME` a test's), never HOME, which a suite moves. A launcher asks it before its take: a real cargo takes a slot and books
+# its line whatever its target directory, and its tokens are always the machine's, a scratch `L7R_BUILD_SLOT_DIR` holding slots
+# alone. WHY: the launchers read a named target as a test's fake, and a scratch slot directory brought 8 tokens of its own, so real
+# builds could run outside the pool: 249 of 20,000 samples since 2026-12-17T20:00Z held over 8 rustc, 23 at the most.
+build_slot_cargo() {
+  local at=$1 on uid home _
+  BUILD_SLOT_REAL= BUILD_SLOT_HOME=${L7R_TOOLS_HOME:-}
+  if [ -z "$BUILD_SLOT_HOME" ]; then
+    while IFS=: read -r _ _ uid _ _ home _; do [ "$uid" = "$UID" ] && { BUILD_SLOT_HOME=$home; break; }; done < /etc/passwd
+    [ -n "$BUILD_SLOT_HOME" ] || BUILD_SLOT_HOME=$(getent passwd "$UID" | cut -d: -f6)
+  fi
+  on=$(type -P cargo); case $at in */*) ;; *) at=$(type -P "$at") ;; esac
+  { [ "$at" -ef "$BUILD_SLOT_HOME/.cargo/bin/cargo" ] || [ "$at" -ef "$on" ]; } && BUILD_SLOT_REAL=1
+  return 0
+}
+
 # build_slot_tell <stamp> <tree> <own crate's sources, or none> <binary>...: BUILD_SLOT_TOLD - `none` where the binaries' build has
 # nothing to compile, `small` where only <own> moved, empty where neither can be told: no last green build's start (<stamp>,
 # `build_slot_began`), no list, a listed source gone, or a manifest, the lockfile, cargo's configuration or the toolchain newer.
@@ -102,7 +120,7 @@ build_slot_take() {
   # PROCESS: GUESS - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
   local room=${L7R_BUILD_SLOTS_ROOM:-} place
-  local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind
+  local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind tokens
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
@@ -114,11 +132,13 @@ build_slot_take() {
   [ "$wide" -eq 0 ] && return 0
   # told it has nothing to compile (489 T47): no slot, no token; -j 1 bounds a wrong telling
   [ "${L7R_TOOL_BUILD_SLOT:-}" = none ] && { _build_slot_set CARGO_BUILD_JOBS 1; return 0; }
+  # a real cargo's tokens are the machine's, wherever its slots are (`build_slot_cargo`)
+  tokens=$dir; [ -n "${BUILD_SLOT_REAL:-}" ] && tokens=$BUILD_SLOT_HOME/.cache/l7r-build-slots && mkdir -p "$tokens" 2>/dev/null
   local mark=${L7R_BUILD_CRITICAL:-}
   [ -n "${mark//[[:space:]]/}" ] && critical=1
   if ! mkdir -p "$dir" 2>/dev/null; then
     echo "l7r-tools: no build slot to take (cannot make $dir) - this tool build runs without one (feature 461 T207)" >&2
-    _build_slot_join "$dir" "$critical"; return 0
+    _build_slot_join "$tokens" "$critical"; return 0
   fi
   local files=() crit=0 wfd= open
   # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
@@ -152,7 +172,7 @@ build_slot_take() {
         [ -n "$afd" ] && exec {afd}>&-
         [ -n "$wfd" ] && exec {wfd}>&-
         echo "l7r-tools: no build slot to take (cannot open $dir/$f) - this tool build runs without one (feature 461 T207)" >&2
-        _build_slot_join "$dir" "$critical"; return 0
+        _build_slot_join "$tokens" "$critical"; return 0
       fi
       if flock -n "$fd" 2>/dev/null; then
         [ -n "$afd" ] && exec {afd}>&-
@@ -166,7 +186,7 @@ build_slot_take() {
         if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
         _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-        _build_slot_join "$dir" "$critical"
+        _build_slot_join "$tokens" "$critical"
         return 0
       fi
       exec {fd}>&-
@@ -184,7 +204,7 @@ build_slot_take() {
       [ -n "$wfd" ] && exec {wfd}>&-
       BUILD_SLOT_T1=$(_build_slot_s "$now")
       echo "l7r-tools: waited $(((now - began) / 1000000)) s on a build slot, the ceiling - this tool build runs without one; held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
-      _build_slot_join "$dir" "$critical"
+      _build_slot_join "$tokens" "$critical"
       return 0
     fi
     if [ $((now - began)) -ge "$next" ]; then

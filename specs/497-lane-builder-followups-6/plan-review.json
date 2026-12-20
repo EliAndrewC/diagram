@@ -420,6 +420,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T54 (a cargo that names its target or its slot directory ran outside the compiler token pool)": {
+   "sha256": "f94db0dea8537dc12f4df91246cbb4092af4ebf121640b8e6e3c2a7bf79b2d7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "454f0d0bb4dcc69e87e84abbb74898623f7f7e10d5a71a10990189d30eb93e1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2920,6 +2932,58 @@
      "why": "A record of the fault and a way to see it return: it enforces what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T54 (a cargo that names its target or its slot directory ran outside the compiler token pool)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A real cargo is told by the cargo alone (the account's own, or PATH's), no longer by its target directory being named; the five launchers ask the one function.",
+     "class": "within",
+     "why": "This is the cause T54's line asks to find, and the join it asks for: a real cargo that names its target now takes a slot and tokens."
+    },
+    {
+     "id": "D2",
+     "summary": "A test's stand-in cargo still never queues on the machine's slots.",
+     "class": "within",
+     "why": "A stand-in runs no rustc, so leaving it out keeps the eight-compiler limit whole. The block states no real cargo that is knowingly left outside the pool."
+    },
+    {
+     "id": "D3",
+     "summary": "A real cargo's tokens are the machine's even under a scratch L7R_BUILD_SLOT_DIR.",
+     "class": "within",
+     "why": "It closes the second way out of the pool; it widens the pool's reach over real compiles, which is the task."
+    },
+    {
+     "id": "D4",
+     "summary": "make rust-compiles and make hookbench AGAINST= take a slot and write their line.",
+     "class": "within",
+     "why": "They are cargo calls found outside the pool. The GM asked on 2026-12-19 for slots to be evaluated against the compiler limit, not for either to be dropped, so joining these contradicts nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "The cargo calls to join were found by reading the launchers and the Makefile for every cargo call.",
+     "class": "within",
+     "why": "The search space is stated and covers what the task line names; no part of it is set aside."
+    },
+    {
+     "id": "D6",
+     "summary": "Which caller made each span is matched by time alone and said to be unproved; done is the red tests passing, and T69 reads the samples over 8 rustc again.",
+     "class": "within",
+     "why": "The task asks to find the calls outside the pool and join them. The limit of the evidence is disclosed and the field reading has an owner."
+    },
+    {
+     "id": "D7",
+     "summary": "The memory l7r-gate measure tool-yield holds is not fixed here; filed as T68, to land before T69.",
+     "class": "within",
+     "why": "It is no cargo call, so it is outside T54's line; it is filed with an order, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3378,6 +3442,56 @@
      "summary": "The batch's line no longer says 'landed with ... held out' when nothing landed",
      "class": "within",
      "why": "A false report in the same hold-out path, seen on the same lane-621, fixed as found."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T54": {
+   "section_sha256": "55a43fe5991f6ba37220e2024df6412e8cdc9c19a554a90d76dfe5e5d609cd87",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A real cargo is told by the cargo alone (the account's own, or PATH's), no longer by its target directory being named; the five launchers ask the one function.",
+     "class": "within",
+     "why": "This is the cause T54's line asks to find, and the join it asks for: a real cargo that names its target now takes a slot and tokens."
+    },
+    {
+     "id": "D2",
+     "summary": "A test's stand-in cargo still never queues on the machine's slots.",
+     "class": "within",
+     "why": "A stand-in runs no rustc, so leaving it out keeps the eight-compiler limit whole. The block states no real cargo that is knowingly left outside the pool."
+    },
+    {
+     "id": "D3",
+     "summary": "A real cargo's tokens are the machine's even under a scratch L7R_BUILD_SLOT_DIR.",
+     "class": "within",
+     "why": "It closes the second way out of the pool; it widens the pool's reach over real compiles, which is the task."
+    },
+    {
+     "id": "D4",
+     "summary": "make rust-compiles and make hookbench AGAINST= take a slot and write their line.",
+     "class": "within",
+     "why": "They are cargo calls found outside the pool. The GM asked on 2026-12-19 for slots to be evaluated against the compiler limit, not for either to be dropped, so joining these contradicts nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "The cargo calls to join were found by reading the launchers and the Makefile for every cargo call.",
+     "class": "within",
+     "why": "The search space is stated and covers what the task line names; no part of it is set aside."
+    },
+    {
+     "id": "D6",
+     "summary": "Which caller made each span is matched by time alone and said to be unproved; done is the red tests passing, and T69 reads the samples over 8 rustc again.",
+     "class": "within",
+     "why": "The task asks to find the calls outside the pool and join them. The limit of the evidence is disclosed and the field reading has an owner."
+    },
+    {
+     "id": "D7",
+     "summary": "The memory l7r-gate measure tool-yield holds is not fixed here; filed as T68, to land before T69.",
+     "class": "within",
+     "why": "It is no cargo call, so it is outside T54's line; it is filed with an order, not dropped."
     }
    ],
    "verdict": "CLEAR"

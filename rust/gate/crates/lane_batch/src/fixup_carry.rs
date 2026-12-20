@@ -571,8 +571,15 @@ fn resolve(
         .ok_or_else(all)
 }
 
-// The paths of a carried tree a compile check reads: the Makefile's `rust-compiles`, the crates, and the pins `rust/embed` compiles in.
-const CHECKED: [&str; 3] = ["Makefile", "rust", "scripts/container"];
+// The paths of a carried tree a compile check reads: the Makefile's `rust-compiles`, the script it runs and the build slot that script
+// takes (497 T54), the crates, and the pins `rust/embed` compiles in.
+const CHECKED: [&str; 5] = [
+    "Makefile",
+    "rust",
+    "scripts/container",
+    "scripts/gates/rust-compiles.sh",
+    "scripts/hooks/lib/build-slot.sh",
+];
 
 // A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T126, as the lane's cut carry since 468 T124): `tree`'s [`CHECKED`] paths checked out
 // in a scratch repository named `<clone>-carry` (so its `rust-compiles` keeps one cargo target of its own, its dependencies warm from
@@ -606,7 +613,7 @@ fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
     )
     .1;
     let crates = crates_of(&root, &files);
-    if ready && rust_compiles(&root, &crates) {
+    if ready && rust_compiles(&root, &crates, clone) {
         return Ok(());
     }
     Err(format!(

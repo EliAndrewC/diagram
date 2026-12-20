@@ -90,4 +90,4 @@ This file is split by its own headings into 3 parts, each within the 20,000-byte
 
 - [part-1.md](build-slot/part-1.md): The small lane (451 T347); Every lint pass in the lane (461 T258); The slot's -j (477 T628)
 - [part-2.md](build-slot/part-2.md): The hold's start mark (470 T49); The token pool (477 T700); The lane two wide (489 T57); The fourth wide place, on trial (489 T74); A repair promotion waits for, and main's conflict while validation stands for it (494 T58, 497 T31)
-- [part-3.md](build-slot/part-3.md): A check's builds joined in one cargo call: declined (494 T92); The coordinator's tree waits for no tool build (497 T30); A token nobody builds on is taken back (497 T12); No places, and the idle tokens lent (494 T22)
+- [part-3.md](build-slot/part-3.md): A check's builds joined in one cargo call: declined (494 T92); The coordinator's tree waits for no tool build (497 T30); A token nobody builds on is taken back (497 T12); Every real cargo in the one pool (497 T54); No places, and the idle tokens lent (494 T22)

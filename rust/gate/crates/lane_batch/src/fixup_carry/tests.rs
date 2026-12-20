@@ -205,6 +205,8 @@ fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_base::tempdir::Tem
     let p: &Path = dir.path();
     l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
     l7r_gate_core::ci::fixtures::put(p, "Makefile", &format!("rust-compiles:\n\t{rule}\n"));
+    l7r_gate_core::ci::fixtures::put(p, "scripts/gates/rust-compiles.sh", "g\n");
+    l7r_gate_core::ci::fixtures::put(p, "scripts/hooks/lib/build-slot.sh", "s\n");
     commit(p, "rust/c/src/lib.rs", &ten(&[]));
     let base = git(p, &["rev-parse", "HEAD"]);
     if conflict {
@@ -244,12 +246,19 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     assert_eq!(git(p, &["rev-parse", STAGING]), tip);
     let checked = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-checked");
     let out = checked.path().join("checked");
-    let rule = format!("@printf '%s\\n' '$(CRATE)' >> '{}'", out.display());
+    // what the check runs under one build slot (497 T54) stands in the scratch repository, and its line is booked to the lane's tree
+    let rule = format!(
+        "@cat scripts/gates/rust-compiles.sh scripts/hooks/lib/build-slot.sh >> '{0}'; printf '%s\\n' '$(CRATE)' \"$$L7R_COMPILES_ROOT\" >> '{0}'",
+        out.display()
+    );
     let (dir, fix) = crate_carry("lane-end-carry-green", &rule, true);
     let p: &Path = dir.path();
     let to = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
     assert_eq!(git(p, &["rev-parse", STAGING]), to);
-    assert_eq!(std::fs::read_to_string(&out).unwrap(), "rust/c\n");
+    assert_eq!(
+        std::fs::read_to_string(&out).unwrap(),
+        format!("g\ns\nrust/c\n{}\n", p.display())
+    );
     // no stop: the fix-up whole, never checked
     let (dir, fix) = crate_carry("lane-end-carry-whole", "@exit 1", false);
     let p: &Path = dir.path();

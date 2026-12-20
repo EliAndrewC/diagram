@@ -227,18 +227,19 @@ detached_build() {
   . "$HERE/lib/lld-path.sh"
   if lld_missing "$TREE"; then touch -r "$started" "$FAILED"; return 0; fi
   # the tool profile (T95): incremental release, shared with l7r-gate, so a guard edit rebuilds in about 1.5 s, not 15 s
-  local t0=${EPOCHREALTIME/,/.} left rc seam=${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-}
+  local t0=${EPOCHREALTIME/,/.} left rc gate=${L7R_TOOL_PHASE_GATE:-}
   left() { awk -v s="$secs" -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { l = s - (b - a); print (l > 0.05) ? l : 0 }'; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `lib/build-slot.sh`): a wide slot, waited for inside this
-  # build's own ceiling (the call that started it waits only its limit, detached as ever) - a test seam takes the machine's slots
-  # only where it names its own directory
+  # build's own ceiling (the call that started it waits only its limit, detached as ever) - a test's stand-in cargo
+  # (`build_slot_cargo`) takes one only where it names its own directory; a real one always does, though its target is named (497 T54)
   . "$HERE/lib/build-slot.sh"
+  build_slot_cargo "$cargo"
   # GUARD_EDIT_OK: 477 T358 - the coordinator's own build waits AHEAD of every other taker (`build_slot_ahead_of`); no guard weakened
-  if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
+  if [ -n "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then
     build_slot_ahead_of "$TREE"
     build_slot_critical_of "$TREE"  # GUARD_EDIT_OK: 494 T58 - a repair promotion waits for builds on the critical slot
     BUILD_SLOT_WHY="the guard's build is never told"  # its Phase line's `wide` (497 T46)
-    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
+    L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   left=$(left); rc=124
   if [ "$left" != 0 ]; then
@@ -276,8 +277,8 @@ detached_build() {
     fi
   fi
   build_slot_drop
-  if [ -z "$gate" ] && [ -z "$seam" ]; then
-    gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-gate
+  if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
+    gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
   fi
   build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
   if [ "$rc" -eq 124 ]; then

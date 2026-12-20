@@ -96,16 +96,20 @@ pub(super) fn one_byte(r: &mut File) -> Option<u8> {
 #[test]
 fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
     let (root, _) = fixture();
-    let dir = scratch("pool-lone");
-    let at = dir.display().to_string();
+    let home = scratch("pool-lone");
+    let dir = home.join(".cache/l7r-build-slots");
+    // a scratch slot directory holds the slot alone (497 T54): the token is the machine's, or a second pool runs beside it
+    let away = home.join("away");
+    let at = away.display().to_string();
     let env_of = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| at.clone());
     let world = world_with(&root, "exit 0").map(|w| World {
-        slots: Slots::of(&env_of, &dir),
+        slots: Slots::of(&env_of, &home),
         ..w
     });
     let mut env = BTreeMap::new();
     let hold = around(&world, &args(), &mut env);
     assert!(hold.is_some());
+    assert!(away.join("slot-0").exists() && !away.join("token-4").exists());
     assert!(!env.contains_key("CARGO_BUILD_JOBS"), "{env:?}");
     let flags = env.get("CARGO_MAKEFLAGS").cloned().unwrap_or_default();
     assert!(flags.contains("--jobserver-auth=fifo:"), "{env:?}");
