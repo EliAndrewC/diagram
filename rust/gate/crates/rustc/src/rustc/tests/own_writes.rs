@@ -2,7 +2,8 @@
 
 use std::time::Duration;
 
-use super::super::own_writes::{own, STATE};
+use super::super::own_writes::{own, own_in, STATE};
+use super::super::run::Ran;
 use super::super::slot::{take, Slots};
 use super::slot::{quiet, telling};
 use super::{dispatch, fmtfile::fake_rustfmt, scratch, two_crates, world_with};
@@ -21,10 +22,10 @@ fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
     assert!(!file.exists());
     world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
     let said = || std::fs::read_to_string(&file).unwrap_or_default();
-    // no script to ask: nothing is vouched for
+    // no script to ask: the code cannot be read
     std::fs::write(&file, "x").unwrap();
     own(&world, || ());
-    assert_eq!(said(), "");
+    assert_eq!(said(), "unread");
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(root.join("scripts/gates/last-run.sh"), STUB).unwrap();
     let now = || super::super::own_writes::state(&world);
@@ -37,6 +38,47 @@ fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
     own(&world, || write("fn three() {}\n"));
     own(&world, || ());
     assert_eq!(said(), "");
+}
+
+// 497 T15: code no git call could read is not code that moved, and the file says which of the two it was.
+#[test]
+fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
+    let (root, ..) = two_crates();
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    let stub = format!("[ ! -e broken ] || exit 1\n{STUB}");
+    std::fs::write(root.join("scripts/gates/last-run.sh"), stub).unwrap();
+    let (file, broken) = (root.join("state"), root.join("broken"));
+    let mut world = world_with(&root, "exit 0");
+    world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    let breaks = || std::fs::write(&broken, "").unwrap();
+    let pass = |code| {
+        breaks();
+        Ran {
+            code,
+            stdout: String::new(),
+            stderr: String::new(),
+        }
+    };
+    let began = super::super::own_writes::state(&world);
+    // the read that fails: before the rewrite, after it, and after a pass over one crate, green and red
+    let cases: [&dyn Fn(); 4] = [
+        &|| {
+            breaks();
+            own(&world, || std::fs::remove_file(&broken).unwrap());
+        },
+        &|| own(&world, breaks),
+        &|| assert_eq!(own_in(&world, "rust/a", || pass(0)).code, 0),
+        &|| assert_eq!(own_in(&world, "rust/a", || pass(101)).code, 101),
+    ];
+    for (n, case) in cases.iter().enumerate() {
+        std::fs::write(&file, &began).unwrap();
+        case();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "unread", "{n}");
+        let _ = std::fs::remove_file(&broken);
+        // a later rewrite whose code is read vouches for none of it
+        own(&world, || ());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "unread", "{n}");
+    }
 }
 
 #[test]

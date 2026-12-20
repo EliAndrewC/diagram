@@ -22,6 +22,14 @@ fn gated(tag: &str) -> World {
     w
 }
 
+impl World {
+    // The PATH of the world's calls, its own `bin` first: a stand-in for a tool is put there, and none is most tests' case.
+    fn path(&self) -> String {
+        let path = std::env::var("PATH").unwrap();
+        format!("{}/bin:{path}", self.base.display())
+    }
+}
+
 // The check asked as the guard leaves it, in a group of its own, its run's looks `watch` seconds apart.
 fn start(w: &World, watch: &str) -> Child {
     start_of(w, CHECK, watch)
@@ -35,6 +43,7 @@ fn start_of(w: &World, cmd: &str, watch: &str) -> Child {
     call.args(["-c", &left(w, cmd)])
         .current_dir(&w.tree)
         .env("L7R_LAST_RUN_WATCH_S", watch)
+        .env("PATH", w.path())
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
         .env_remove("MAKEFLAGS")
@@ -291,3 +300,4 @@ fn a_crate_the_check_does_not_read_stops_no_run() {
 }
 
 mod hand_in;
+mod unread;

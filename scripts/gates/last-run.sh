@@ -5,8 +5,8 @@
 # output from the previous time"). Run as `make` by a pool builder's Bash call alone (`last_run_hooks.rs`), never by the lane or a tier.
 #
 # GOALS run to their end keep their whole output and exit code in the tree's own git directory, `last-run/<key>.log` and `.rc`. The
-# key is make's words, the directory, the knobs in the environment and the code ([state]): HEAD, its merge base with develop, the diff
-# and each untracked file. The same key again prints the kept output and exits with its code, so `| grep` for another thing reads it all.
+# key is make's words, the directory, the knobs in the environment, the code ([state]): HEAD, the diff and each untracked file, and what
+# stands beside it ([beside]), the merge base with develop too. The same key again prints the kept output and exits with its code, so `| grep` for another thing reads it all.
 # A CHECK THAT REWRITES THE CODE ITSELF (its format, clippy's fixes) is kept for the code it left: the Rust checks say each rewrite of
 # their own in the file L7R_LAST_RUN_STATE names (`rust/gate/crates/rustc/src/rustc/own_writes.rs`), by `last-run.sh --state`.
 # THE CHECK OUTLIVES ITS CALL (489 T68): the harness moves a builder's long call to the background and stops it 10 minutes later, so a
@@ -21,6 +21,12 @@
 # process-idents, the line bars, a test that reads the tree), so no answer stands over it unsaid: a followed GREEN is asked once more,
 # where make's own kept greens answer all that did not read it, and a followed RED is given as it ended, with a line saying so.
 # So is a run that ended before the next ask, where no call had read it.
+# THE BASE A CHECK READS ITS CHANGE FROM STANDS BESIDE THE CODE TOO (497 T15; 494 T41's check, 15 min in, was started over when develop
+# took in the commit its tree stood on, no file changed): the merge base with develop, and with the revision RUST_OWN= names.
+# A KEY THAT CANNOT BE READ IS NO MOVED CODE (497 T15): a git call failing on a busy machine prints nothing, which read as code that
+# moved, so a run no call followed was ended. A run is ended on a key read and different alone ([stands]). Where the checks' own rewrite
+# could not read the code, its file says `unread`: what the run checks is not known, so nothing ends it and no ask takes its answer -
+# one that follows it asks once more at its end, where make's kept greens spare what still holds.
 # NEVER KEPT: a run killed, or one whose tree anything else moved. An untracked `.log` outside rust/ is no part of the key: builders
 # write this very output to one.
 # A HAND-IN IS FOLLOWED TOO (497 T14; 495 T29's, building its tree's tools cold, was cut twice by its call's limit): `builder-done`, refused
@@ -56,7 +62,6 @@ hashed() (
   top=$(git rev-parse --show-toplevel) && cd "$top" || exit 1
   {
     git rev-parse HEAD || exit 1
-    git merge-base HEAD refs/heads/develop 2>/dev/null || true
     git diff HEAD --binary --no-ext-diff --no-textconv -- "$@" || exit 1
     git -c core.quotePath=false ls-files --others --exclude-standard -- "$@" | { grep -vE '^([^r]|r[^u]|ru[^s]|rus[^t]|rust[^/]).*\.log$' || true; } | while IFS= read -r f; do
       h=$(git hash-object -- "$f") || exit 1
@@ -69,9 +74,21 @@ state() {
   local all settings
   all=$(hashed "${CODE[@]}") && settings=$(hashed docs/settings) && printf '%s\n' "$all$settings" | sha256sum | cut -c1-32
 }
-beside() { hashed "${BESIDE[@]}"; }
+# The commit the checks read the tree's change from, HEAD's merge base with develop and with the revision $1 where one is named, a line
+# each; nothing for a revision the repository has not, red where git cannot say.
+bases() {
+  local ref
+  for ref in refs/heads/develop ${1:+"$1"}; do
+    git rev-parse -q --verify "$ref^{commit}" > /dev/null || { [ $? -eq 1 ] || return 1; continue; }
+    git merge-base HEAD "$ref" || [ $? -eq 1 ] || return 1
+  done
+}
+beside() {
+  local files from
+  files=$(hashed "${BESIDE[@]}") && from=$(bases "${1:-}") && printf '%s\n' "$files" "$from" | sha256sum | cut -c1-32
+}
 # The last kept check since $1, its words on one line, tabs between: the goals, the exit, when it ended, whether what it read `stands`,
-# text `beside` the code alone moved or the code `moved` - a crate the check did not read too, since nothing checked that edit -, its
+# what stands `beside` the code alone moved or the code `moved` - a crate the check did not read too, since nothing checked that edit -, its
 # output, its command. One of the whole first tier before a later green `rust-test`, a part of it, but a later red one before either;
 # nothing where none is kept.
 last() {
@@ -90,7 +107,8 @@ last() {
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$goals" "$rc" "$(date -u -r "$found" +%FT%TZ)" "$now" "${found%.rc}.log" "$cmd"
 }
 [ "${1:-}" != --last ] || { last "${2:-0}"; exit; }
-[ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state; exit; }
+# A rewrite of the checks' own is said once, so a read that fails is made again, three in all: PROCESS: GUESS - a second apart.
+[ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state || { sleep 1; state; } || { sleep 1; state; }; exit; }
 
 # Every tree's stand-in off the PATH, not this one's alone: another's `make` would follow the very run it is in (494 T95).
 PATH=$(printf '%s' "$PATH" | tr : '\n' | grep -v '/scripts/gates/last-run/*$' | paste -sd:); export PATH
@@ -157,7 +175,7 @@ apart() {
 set_apart=$(apart)
 aside "$set_apart"
 code() { (cd "$at" && state); }
-side() { (cd "$at" && beside); }
+side() { (cd "$at" && beside "$own"); }
 # a hand-in reads as one code whatever moves
 [ -z "$hand" ] || { code() { echo hand-in; }; side() { echo hand-in; }; }
 
@@ -189,7 +207,6 @@ asked=$(
   printf '%q\n' "$PWD"
   for w in "$@"; do case $w in CRATE=*) w="CRATE=$(in_order "${w#*=}")" ;; esac; printf '%q\n' "$w"; done
   for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
-  [ -z "$own" ] || git -C "$at" merge-base HEAD "$own" 2>/dev/null
   [ -z "$hand" ] || env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|ONTO_STAGING|SPECIFY_FEATURE)=' | sort -z | tr '\0' '\n'
 )
 key() { printf '%s\n%s\n%s' "$asked" "$1" "$2" | sha256sum | cut -c1-32; }
@@ -198,8 +215,18 @@ key() { printf '%s\n%s\n%s' "$asked" "$1" "$2" | sha256sum | cut -c1-32; }
 # each call's that follows it.
 lives() { [ -f "$1/run" ] && ! flock -n -s "$1/run" true; }
 followed() { ! flock -n -x "$1/callers" true; }
-# Its code is still what it checks: a second look where it is not, since a rewrite of the checks' own may be under way.
-stands() { [ "$(code)" = "$(cat "$1/state")" ] || { sleep 2; [ "$(code)" = "$(cat "$1/state")" ]; }; }
+unread() { [ "$(cat "$1/state")" = unread ]; }
+# Its code is still what it checks: a second look where it is not, since a rewrite of the checks' own may be under way. A look that
+# cannot read the code goes by $2, what the ask read of it; with none, the run's own watch, it says nothing and the run stands.
+stands() {
+  local now
+  ! unread "$1" || return 0
+  now=$(code) || now=${2:-}
+  [ -n "$now" ] && [ "$now" != "$(cat "$1/state")" ] || return 0
+  sleep 2
+  now=$(code) || now=${2:-}
+  [ -z "$now" ] || [ "$now" = "$(cat "$1/state")" ]
+}
 # Its process group ended, by the pid the worker wrote - never 0 or 1, and only while its lock says it lives.
 stopped() {
   local pid
@@ -227,7 +254,7 @@ if [ -n "$worker" ]; then
   kill "$watch" 2>/dev/null
   wait "$watch" 2>/dev/null
   # the code the run left, where the checks alone moved it, the files beside it as they were
-  whole=$(BESIDE=("${TEXTS[@]}") CODE=("${ALL[@]}"); code && side)  # no crate set apart: what --last compares
+  whole=$(BESIDE=("${TEXTS[@]}") CODE=("${ALL[@]}") own=''; code && side)  # no crate set apart, no revision named: what --last compares
   left=$(cat "$worker/state" 2>/dev/null) wrote=$(cat "$worker/beside" 2>/dev/null)
   if [ -z "$hand" ] && [ "$rc" -lt 128 ] && [ -n "$left" ] && [ "$(code)" = "$left" ] && [ -n "$wrote" ] && [ "$(side)" = "$wrote" ] && ! grep -qE '^make.*(Terminated|Killed|Interrupt|Hangup|No child processes)' "$part"; then
     k=$(key "$left" "$wrote")
@@ -268,9 +295,9 @@ if [ -n "$hand" ]; then
 fi
 joined='' over=''
 # a run that ended with no call to read it answers the next ask as a live one does, once: its red may be mended by what moved since
-[ -z "$again" ] && [ -f "$d/rc" ] && [ ! -e "$d/given" ] && over=1
+[ -z "$again" ] && [ -f "$d/rc" ] && [ ! -e "$d/given" ] && ! unread "$d" && over=1
 if [ -n "$over" ] || lives "$d"; then
-  if stands "$d"; then
+  if stands "$d" "$began"; then
     joined=1
   elif followed "$d"; then
     kept
@@ -318,13 +345,18 @@ wait
 rc=$(cat "$d/rc" 2>/dev/null) || { echo "last-run: ${what/its/the} was stopped before its end" >&2; exit 143; }
 touch "$d/given"
 [ -n "$joined" ] || exit "$rc"
+once_more() {
+  echo "last-run: $1" >&2
+  shift
+  exec 7>&-
+  L7R_LAST_RUN=$id L7R_LAST_RUN_WATCH_S=$WATCH exec bash "${BASH_SOURCE[0]}" "$@"
+}
+! unread "$d" || once_more "the code could not be read while this ran, so its answer may be another code's - asked once more, the rest from its kept greens" "$@"
 if [ "$(side)" != "$(cat "$d/beside")" ]; then
   if [ "$rc" -eq 0 ]; then
-    echo "last-run: green, but specs/, docs/, a crate's notes or a crate it does not build moved since it began - asked once more for what reads them, the rest from its kept greens" >&2
-    exec 7>&-
-    L7R_LAST_RUN=$id L7R_LAST_RUN_WATCH_S=$WATCH exec bash "${BASH_SOURCE[0]}" "$@"
+    once_more "green, but specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - asked once more for what reads them, the rest from its kept greens" "$@"
   fi
-  echo "last-run: specs/, docs/, a crate's notes or a crate it does not build moved since it began - a red above that names one of them may be mended already" >&2
+  echo "last-run: specs/, docs/, a crate's notes, a crate it does not build or the base with develop moved since it began - a red above that names one of them may be mended already" >&2
 fi
 said "$rc" "$d/part"
 exit "$rc"

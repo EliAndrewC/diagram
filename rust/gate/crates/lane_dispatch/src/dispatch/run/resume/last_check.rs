@@ -29,7 +29,7 @@ fn worded(said: &str) -> String {
         return String::new();
     };
     let (green, moved) = (exit == "0", code == "moved");
-    let colour = if green { "GREEN" } else { "RED" };
+    let color = if green { "GREEN" } else { "RED" };
     let next = match (green, moved) {
         (false, true) => format!("read its output first: {log}; the code has moved since"),
         (false, false) => format!("read its output first: {log}; the code has not moved since, so the same command prints it again"),
@@ -39,12 +39,12 @@ fn worded(said: &str) -> String {
         }
         (true, false) => {
             let beside = if code == "beside" {
-                " (only specs/, docs/ or a crate's notes moved: the hand-in reads them)"
+                " (only specs/, docs/, a crate's notes or the base with develop moved: the hand-in reads them)"
             } else {
                 ""
             };
             format!("the code has not moved since{beside}, so run no check again: hand in next, its plan review CLEAR where one is asked")
         }
     };
-    format!("LAST CHECK: `{cmd}` ended {colour} (exit {exit}) at {at} - {next}.\n")
+    format!("LAST CHECK: `{cmd}` ended {color} (exit {exit}) at {at} - {next}.\n")
 }

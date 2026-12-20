@@ -34,6 +34,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T59 [bugfix] [kind: local/tooling] a hand-in that owes a claims check tells the session only in its report, and validation then refuses the whole batch for it: 496 T12 (3663bb8b34) was handed in owing impl-drift on 2 claims, the session put the round off to the landing, and lane-621's first attempt ended after 14.3 minutes at claims-gate.sh with 11 changes in it, one held out (2026-12-20T05:54Z). make builder-done writes the claims owed as a line due at once (the lane's owed line, as a repair's is), and a batch passes over a change whose claims are still owed before its gate runs rather than at it
       research: rendering
+- [ ] T58 [kind: local/tooling] an ask of a kept check whose first read of the code fails runs make inside its own call, so it is lost at the call's time limit and works beside a run of the same check already under way - scripts/gates/last-run.sh, the line began=$(code) ... || exec make; read in the code by 497 T15, not seen to happen; read it again as --state does, then follow the live run or start a detached one
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

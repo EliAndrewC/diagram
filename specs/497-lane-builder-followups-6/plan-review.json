@@ -312,6 +312,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T15 (494 T63's and T41's checks ended with their code unmoved, 2026-12-19)": {
+   "sha256": "a01155efd5f99f7054e79524df06153b4370c27513e38177656159688d993f7e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "202d7699db1d3460a0b87fdd490a0d78add0d3a711920c48ac9b08a913a503d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2173,6 +2185,147 @@
      "summary": "the five filings and the promotion over them replayed once from the real commits; the pinned tests are made cases",
      "class": "within",
      "why": "the test the task line asks for was run; how it is pinned is not a fidelity matter"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T15 (494 T63's and T41's checks ended with their code unmoved, 2026-12-19)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The run's own watch ends it only on a key read and different, read so twice; an unread key says nothing and the watch looks again at its next turn.",
+     "class": "within",
+     "why": "The task line's own rule (a key that could not be read is no moved key; ended only on a key read and different), red first as it asks."
+    },
+    {
+     "id": "D2",
+     "summary": "Where a later look of the next ask fails, the reading it took before it looked for a run decides; a run over other code is still stopped.",
+     "class": "within",
+     "why": "Applies the same rule to the next ask and gives no old answer for changed code."
+    },
+    {
+     "id": "D3",
+     "summary": "The merge base with develop leaves the code's key and stands beside it, with specs/ and docs/.",
+     "class": "within",
+     "why": "The second case of the task line: a base that moves with the tree's code the same keeps the run, pinned by a test."
+    },
+    {
+     "id": "D3-green",
+     "summary": "A followed green whose base moved meanwhile is asked once more; make's kept greens answer what did not read the base.",
+     "class": "within",
+     "why": "The run is kept to its end, which is what was asked; only what read the old base is asked again, so no old answer stands for a changed input."
+    },
+    {
+     "id": "D3-red",
+     "summary": "A followed red whose base moved is given, with a line saying the base may have moved.",
+     "class": "within",
+     "why": "The run is kept and its answer given; the line only says what may differ."
+    },
+    {
+     "id": "D4",
+     "summary": "The base of a revision named by RUST_OWN= goes the same way, out of the words that name the run.",
+     "class": "within",
+     "why": "The same second case, a moved base with the code the same, in the other place the base is held."
+    },
+    {
+     "id": "D5",
+     "summary": "--state is read up to three times, a second apart; a state still unread after the third leaves the run with no code of its own, which its watch and the next ask take for moved code.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line's rule is general: a key that could not be read is no moved key, and an unfollowed run is ended only on a key read and different. D5 lowers the odds of an unread state and, by its own second sentence, leaves an unread one read as moved code; nothing in D1 or D2 rescues it, since both compare with the run's own code. The old failure was two reads 2 s apart under load, and three reads a second apart span the same 2 s. It is not impossible to apply the rule here, nothing asked implies the exception, and what is left is the task's own defect, a check ended with its code unmoved. Fix: keep the retries, and say and build that a state still unread after them is unread, not moved: the watch does not end the run on it, and the next ask does not stop the run as moved on it (how it avoids giving an old answer is the plan's to choose, for example by keeping the state the wrapper read before the run), pinned by a test where all three reads fail."
+    },
+    {
+     "id": "D6",
+     "summary": "The LAST CHECK: line of a resumed builder names the base among what may have moved.",
+     "class": "within",
+     "why": "The line follows D3 so it does not call a moved base moved code."
+    },
+    {
+     "id": "not-proved",
+     "summary": "The plan says a failing git call is not proved to be what ended 494 T63's run.",
+     "class": "within",
+     "why": "The task line says the same (Cause NOT proved) and asks for the test and fix regardless."
+    },
+    {
+     "id": "checklist",
+     "summary": "Goal, constraints, order after 497 T38's repair, exits and budget of one landing.",
+     "class": "within",
+     "why": "They restate the task line and narrow nothing; 'Found and left? none' holds once D5 is fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T15 (494 T63's and T41's checks ended with their code unmoved, 2026-12-19)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "An unreadable key says nothing and the run stands; its watch ends it only on a key read and different, read so twice.",
+     "class": "within",
+     "why": "The task line's own rule: a key that could not be read is no moved key, and an unfollowed run is ended only on a key read and different."
+    },
+    {
+     "id": "D2",
+     "summary": "Where a later look fails, the next ask decides by the code it read before looking for a run.",
+     "class": "within",
+     "why": "A failed later look is not taken for moved code, and a run over other code is still stopped, so no old answer is given."
+    },
+    {
+     "id": "D3",
+     "summary": "The merge base stands beside the code with specs/ and docs/: a followed green is asked once more, a followed red is given with a line that the base may have moved.",
+     "class": "within",
+     "why": "The task line asks that a moved base with the same code keep the run; it does. The re-ask keeps the base's effect on the answer, and the red says so openly."
+    },
+    {
+     "id": "D4",
+     "summary": "The base of a revision named by RUST_OWN= leaves the words that name the run.",
+     "class": "within",
+     "why": "The same second case through another door: a moved base no longer starts a second run beside the first."
+    },
+    {
+     "id": "D5",
+     "summary": "The checks' own rewrite reads the state up to three times, a second apart (GUESS); still unread, it writes `unread`, never moved, and no later rewrite of that run makes it known again.",
+     "class": "within",
+     "why": "Closes round 1's finding: a read that fails every time no longer passes for moved code, which is the task line's rule carried to the rewrite. The retry only makes the case rare."
+    },
+    {
+     "id": "D5a",
+     "summary": "Nothing ends an unread run; the next ask follows it to its end and then asks once more, red or green, saying why; one already ended is not shown and the ask starts anew over the kept greens.",
+     "class": "within",
+     "why": "An unread run has no key that could be read and different, so leaving it is the task line's rule, and the constraint that a run over moved code still ends applies where a move was read. No old answer is given for changed code, and the re-ask is the cost of that constraint, not a check ended."
+    },
+    {
+     "id": "D6",
+     "summary": "The LAST CHECK: line of a resumed builder names the base among what may have moved.",
+     "class": "within",
+     "why": "The same distinction told truthfully to the resumed builder; it follows from D3."
+    },
+    {
+     "id": "not-proved",
+     "summary": "The plan states that a failing git call is not proved to be what ended 494 T63's run.",
+     "class": "within",
+     "why": "The task line itself says the cause is not proved and asks for a test showing the failure would end a run; the plan has that test and claims no more."
+    },
+    {
+     "id": "A2",
+     "summary": "Constraints: no old answer for changed code, a run nobody follows over moved code still ends, 489 T68 and 494 T95 hold.",
+     "class": "within",
+     "why": "They keep what the script is for and narrow none of the task's two cases."
+    },
+    {
+     "id": "A5-A9",
+     "summary": "Built after 497 T38's repair on staging's tip, one landing; done when every new test and every older last_run_hooks test passes.",
+     "class": "within",
+     "why": "Both cases and the unread state are pinned by named tests; done now counts every new test, not only the first three."
     }
    ]
   }

@@ -47,3 +47,8 @@ another order, 17:32Z to 19:42Z on 2026-12-19. The key now sorts the crates `CRA
 its own binary, and a builder the runner briefs again in its held tree is told the last check the tree keeps, with "hand in next" where
 it is green and the code stands (`dispatch/run/resume/last_check.rs`). Its falsifier: a resumed builder that runs a check whole where
 the tree keeps its green for the same code, or one told to hand in over code the green did not read.
+
+497 T15 (2026-12-20) took two more false moves out of it: a git call that failed, which read as code that moved, and the merge base
+with develop, which moves when develop takes in the commit a tree stands on. Two checks had been ended so on 2026-12-19, one about an
+hour in and one about 15 minutes in, their files unchanged. A run is now ended only on a key read and different, and a moved base is
+treated as a moved plan section is. The falsifier above stands for both.
