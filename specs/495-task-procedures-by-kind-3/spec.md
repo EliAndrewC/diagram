@@ -16,8 +16,10 @@
 **Input**: `request.md`, "2026-12-16: close out a long-lived feature, a 100-task cap until the process reviewer looks" (cited here
 as "the request"), whole; this feature's request.md is a copy of 490's, written by the move (489 plan D9). Its quotation speaks of
 "this feature" (477). For the conversion trials, 490's request.md, "2026-12-19: ten trials, not five, and two or three good ones in
-a row before a rollout" (cited here as "the trials' words"); this feature's request.md holds none of them. For the question lists
-(US4), this feature's request.md, "2026-12-19: a question list for every type of work" (cited here as "the opening words") and
+a row before a rollout" (cited here as "the trials' words"), and this feature's request.md, "2026-12-19: up to fifteen trials" and
+"2026-12-20: up to twenty trials" (cited here as "the fifteen words" and "the twenty words"), which raise the most trials to
+twenty, the trials' words otherwise standing (the GM's "just keep plugging along with that otherwise", the fifteen words). For the
+question lists (US4), this feature's request.md, "2026-12-19: a question list for every type of work" (cited here as "the opening words") and
 "2026-12-19: the first three steps now, nothing in force before his review" (cited here as "the review words"); what in US4 is the
 session's design is marked there. Four more things here are not the GM's words and are written as choices: 495 as a further
 successor of 485, claimed by 489's move when 485's open tasks outran 490's fill (489 FR-011, plan D9; the fill of 50 is 489's
@@ -45,8 +47,9 @@ T105, T107 to T110 and T112, now 495 T01 to T15 (observed 2026-12-18, method: th
 490 now holds 99 task ids as the cap counts them (observed 2026-12-19, method: 95 with a box, in 490's tasks.md, the four parts it
 lists and its archive's `index.json`, and 4 more, T63, T64, T97 and T98, reserved in `.git/task-ids.txt` alone), so its next task
 is refused (489 FR-001) while its work goes on: the GM has extended the one-at-a-time conversions, "instead of the five that we
-had set aside for this one, it will basically be extended to 10" (the trials' words), and 490 holds trials 1 to 5 of the ten, the
-fifth as 490 T92. What 490 can no longer file is filed here (US3). On 2026-12-19 the GM ruled that a feature at its cap is not
+had set aside for this one, it will basically be extended to 10" (the trials' words), then to fifteen and to twenty, "extend the
+number from 15 to 20" (the twenty words), and 490 holds trials 1 to 5, the fifth as 490 T92. What 490 can no longer file is
+filed here (US3). On 2026-12-19 the GM ruled that a feature at its cap is not
 closed: "I thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow features
 there" (the cap ruling); 490 is left open, its own tasks staying in it (US3).
 
@@ -72,107 +75,7 @@ as individual files (477 T589's, moved by 489); the general question of feature 
 
 ## User Scenarios & Testing
 
-### User Story 1 - The moved tasks, not handed out until this spec is settled (Priority: P1)
-
-495 holds the 15 tasks of 485 that 489's move carried past 490's fill, each with its line, plan section, plan-review record, queue
-entry and holds (489 FR-004). No task of 495 is handed out before this spec's review is FAITHFUL (489 plan D9, D11 (e)): the queue
-puts forward a feature with no queue lines only when its spec's last verdict is FAITHFUL (`builder_queue/unqueued.rs` `ready`), and
-`make builder-next` offered none of 495's tasks (observed 2026-12-18, uncut `make builder-next`). The move placed no hold on 495's
-tasks: T01 to T14 carry holds from 485's pool runs, which the move carried over (489 FR-004), and T15 none (observed 2026-12-18,
-`pool-hold.json`). Those holds are not this feature's to lift; once the spec is FAITHFUL, T15 can be handed out and T01 to T14 stay
-held until their own holds are lifted.
-
-**Acceptance Scenarios**:
-
-1. **Given** the move done, **When** a moved task is started, ticked or pushed by its old reference (`485 T<n>`), **Then** it acts
-   on the task in 495 (489 FR-005).
-2. **Given** this spec not yet FAITHFUL, **When** the session hands out work, **Then** no task of 495 is handed out (489 plan D11
-   (e)).
-3. A moved task's plan review stands; the move asked none again (489 FR-006).
-
-### User Story 2 - Each task under its kind's procedure (Priority: P1)
-
-Each task of 495 runs the procedure its kind names, as 490 sets the kinds; a task of no named kind, or of a kind with no procedure
-yet, runs the default, today's procedure unchanged (490 FR-002). This spec adds no kind and changes no procedure (this spec's
-choice); a task of 495 that changes one does so under 490's requirements (US3).
-
-**Acceptance Scenarios**:
-
-1. A task of 495 is worked as its own line and plan section say; this spec adds no condition to it but US4's (FR-005 to FR-007)
-   (the moved tasks' lines and plan sections carry their own detail, 489 FR-004).
-2. A task whose fix reaches a process decision's directory runs the process-decision conversion kind only where 490's opening check
-   for that kind admits it (490 FR-006); otherwise the default.
-
-### User Story 3 - 490's work past its cap, and 495 under its own (Priority: P2)
-
-A task in 490's scope that 490 can no longer file is filed in 495, which 490's Successors line names: the GM's "by the time it
-files the 100th task, it does so in a new feature" (the request); that the feature is 495 is the session's choice (Input). Two
-sorts of task come this way. The conversion trials from trial 6 on are tasks of the process-decision conversion kind, run under
-490 US2 and FR-008 and the trials' words: one at a time "with possible fixes in between", ending at "2-3 conversions in a row
-where afterward there were no obvious problems or improvements afterwards" or at the tenth, the rollout then waiting for the GM's
-go-ahead. The findings in 490's scope are the fixes between trials and whatever else its work turns up there.
-
-490 at its cap is left open, not closed: it takes no more tasks, 495 takes the new ones, and 490's own tasks stay in 490 and are
-worked there. The GM, 2026-12-19: "When we reach a 100 task limit, I didn't think that we had to close the previous task. I
-thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow features there. But it
-sounds like we actually close out the existing task. That seems unnecessarily complicated." (the cap ruling). That 490 closes when
-its own tasks are done, and that none of them moves to 495, is the session's reading of those words (Input). The close-and-move
-route, which 489 FR-013 ranked first until its amendment of 2026-12-20 on the GM's "I think that we should close out the feature
-entirely as a preference" (the request), is set aside: the close-out of "one very large feature that had over 700 tasks in it" was
-"meant to be a one-time thing, not the general process going forward" (the GM, 2026-12-19, the cap ruling); `make task-move`
-stays for a feature the GM asks to close (494 T99). No task moves by this spec.
-
-495 held 15 tasks at 485's move and files on until its 99th, those filed in 490's place counted; its 100th is refused as any
-feature's is (489 FR-001) and is filed in 495's successor, 495 then left open as 490 is, taking no more tasks and closing when its
-own are done (the cap ruling). This feature builds none of the cap.
-
-**Acceptance Scenarios**:
-
-1. **Given** 495 at 99 tasks, **When** a 100th is filed, **Then** `make task-add` refuses it, naming 495's successor or the claim
-   of one (489 FR-001; 494 T99).
-2. **Given** 490 at 99 tasks, as the cap counts them, and its Successors line naming 495, **When** a task is filed in 490,
-   **Then** `make task-add` refuses it and names 495 (489 FR-002), and the task is filed here.
-3. **Given** a sixth or later conversion trial, **When** it is filed, **Then** it is a task of 495 carrying the conversion kind, and
-   its place in the ten, and in any run of successful conversions, is counted on from 490's trials, not begun again.
-4. **Given** 490 at its cap with tasks of its own open, **When** they are worked, **Then** each is ticked in 490, none moves to
-   495, and 490 closes when the last is done (the cap ruling).
-
-### User Story 4 - A question list for each type of work, drafted for the GM's review (Priority: P2)
-
-The GM asks for a checklist for each type of work, "totally separate from" a task's own itemized list: "when we're doing a type of
-work, then there are a set of questions that we need to make sure have been considered" (the opening words). Of the steps the
-session then proposed he takes the first three now and keeps the rest behind his review: the work types settled "sooner rather than
-later"; the sets of questions collected, where "we don't actually put things in place"; the lists for hooks and measurements
-written, "but then before we actually put those lists into effect, then that would be a thing where you would be waiting for my
-review"; and "only after I give my sign-off there would we proceed with steps four through six" (the review words).
-
-The session's design, not his words: the name "question list", and its being kept apart from a procedure. A procedure is the steps
-of work already known, in 485's three parts, one kind a task (490 FR-001); a question list is what must be considered, and a task
-may be of several types, so several lists may apply to it. How the types stand to the kinds is T37's to settle; US4 adds no kind
-and changes no procedure. The session's too: the six steps, the sources the questions are collected from, the folder
-`specs/495-task-procedures-by-kind-3/question-lists/` (cited here as "the drafts' folder"), one page for the whole review, and
-request.md as the record of each round and of his sign-off.
-
-The tasks, each task's detail on its own line: T37 the types; T38 and T39 the questions; T40 the hooks' list; T41 the measurements'
-list; T42 the review page; T43 his review, held for him; T44 the filing of what follows his sign-off, held for it. T37 to T42 are
-not held, and run while the conversion trials go on (the review words).
-
-**Acceptance Scenarios**:
-
-1. **Given** the types and the collected questions, **When** the hooks' and the measurements' lists are drafted, **Then** the hooks'
-   list asks what the GM named - whether a hook "is still serving its purpose", "how long it takes", whether "there's a better way
-   to do it" - and the measurements' list asks "what we are measuring" (the opening words).
-2. **Given** the review page ready, **When** T42 lands, **Then** the session tells the GM so (his "let me know when that is ready")
-   and the page shows him the drafts and, for his "review our other checklists as well", every checklist in use ("every" is the
-   session's reading), so that he can judge that "the general framework is good" (the review words).
-3. **Given** his comments, **When** a round of review ends without his sign-off, **Then** the drafts are revised and put to him
-   again, for "however many revisions they need" (the review words).
-4. **Given** no sign-off yet, **When** any task is filed, briefed, built or reviewed, **Then** no draft is attached to it, asked of
-   it or read for it, but for T37 to T43, whose work the drafts are, and this spec's own reviews.
-
-### Edge Cases
-
-- A moved task citing another of 485's tasks by number in prose (495 T04 cites 485 T66): 489's to resolve (489's Edge Cases).
+In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split under the md-size bar, 2026-12-20).
 
 ## Requirements
 
@@ -215,8 +118,9 @@ not held, and run while the conversion trials go on (the review words).
   trials' words, that it carries on. What FR-005 to FR-007 add is measured by SC-005 to SC-007.
 - **SC-004** (FR-004): 489's SC-001 test, a feature of 99 tasks refused its 100th, passes; the cap is one setting for every
   feature (489 FR-003), so it holds for 495 unchanged, and 495 builds no test of its own. 490's spec names 495 on its Successors
-  line, the line that test's refusal reads; and every conversion trial past the fifth is a task of 495, its line giving its number
-  of the ten. `specs/task-map.tsv` holds no `490 T<n>` to `495 T<n>` row: no task of 490 moves to 495 (this spec's
+  line, the line that test's refusal reads; and every conversion trial past the fifth is a task of 495, its line giving its trial
+  number, none past the twentieth. `specs/task-map.tsv` holds no `490 T<n>` to `495 T<n>` row: no task of 490 moves to 495
+  (this spec's
   measure).
 - **SC-005** (FR-005): every type in the drafts' folder names done tasks that are of it, every question names its source, and every
   question of the two lists traces to a collected one or to the GM's words.
