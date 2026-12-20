@@ -1,0 +1,15 @@
+22.0 h; observed wait: wide 3405, lane 108, crit 476 min
+a build uses at most 2 rustc at once
+  2 places wait wide 621741 lane    0 crit    0 min | arrival to done, wide 624814 min (p50 5485 p90 11738 s) lane  132 (p90   57) crit  818 | rustc mean 4.6, at 7+  8.5% of the time
+  3 places wait wide  2573 lane    0 crit    0 min | arrival to done, wide  5824 min (p50   24 p90  162 s) lane  133 (p90   57) crit  830 | rustc mean 5.3, at 7+ 30.8% of the time
+  4 places wait wide   927 lane    1 crit    1 min | arrival to done, wide  4552 min (p50   15 p90  124 s) lane  133 (p90   57) crit  842 | rustc mean 5.3, at 7+ 31.4% of the time
+22.0 h; observed wait: wide 3405, lane 108, crit 476 min
+a build uses at most 4 rustc at once
+  2 places wait wide 15514 lane    0 crit    0 min | arrival to done, wide 18022 min (p50  134 p90  382 s) lane  132 (p90   57) crit  554 | rustc mean 5.5, at 7+ 28.2% of the time
+  3 places wait wide  2879 lane    0 crit    0 min | arrival to done, wide  6021 min (p50   23 p90  167 s) lane  133 (p90   57) crit  571 | rustc mean 5.5, at 7+ 29.6% of the time
+  4 places wait wide  1127 lane    0 crit    0 min | arrival to done, wide  4630 min (p50   15 p90  129 s) lane  133 (p90   57) crit  595 | rustc mean 5.5, at 7+ 29.5% of the time
+22.0 h; observed wait: wide 3405, lane 108, crit 476 min
+a build uses at most 6 rustc at once
+  2 places wait wide  9152 lane    0 crit    0 min | arrival to done, wide 11549 min (p50   74 p90  279 s) lane  132 (p90   57) crit  462 | rustc mean 5.5, at 7+ 25.5% of the time
+  3 places wait wide  2347 lane    0 crit    0 min | arrival to done, wide  5349 min (p50   20 p90  150 s) lane  132 (p90   57) crit  505 | rustc mean 5.5, at 7+ 27.2% of the time
+  4 places wait wide  1031 lane    0 crit    0 min | arrival to done, wide  4409 min (p50   14 p90  124 s) lane  133 (p90   57) crit  544 | rustc mean 5.5, at 7+ 28.8% of the time

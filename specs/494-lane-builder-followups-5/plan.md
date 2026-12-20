@@ -21,8 +21,6 @@
 - `plan/21-t62-to-t64.md`
 - `plan/22-t65-to-t66.md`
 - `plan/23-t67-to-t70.md`
-- `plan/26-t75-to-t76.md`
-- `plan/27-t77-to-t80.md`
 - `plan/28-t81.md`
 - `plan/29-t82-to-t85.md`
 - `plan/30-t87-to-t90.md`

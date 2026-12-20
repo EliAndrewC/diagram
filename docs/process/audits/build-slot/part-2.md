@@ -137,6 +137,10 @@ change sign with the cut-off, and an hour, not a build, the waits rose 11 to 22%
 falsifier from here on: an OOM kill, or anonymous memory over 8 GiB with four wide builds running, at a 10 GiB limit; or two like
 windows with the setting alternated showing the waits a build no lower at two than at one.
 
+JUDGED AGAIN (494 T80, measured 2026-12-20, `docs/records/measurements/2026-12-20/494-t80-fourth-place/results.md`): KEPT, for the policy
+`places` alone (part 3, 494 T22): 48% less a build over 12 paired hours, 50% over 6 without that hour. Not alternated: that
+would end T22's live trial.
+
 ## Fewer under a lowered memory limit (489 T76)
 
 Adopted 2026-12-18 on the GM's words (`specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
