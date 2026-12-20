@@ -117,7 +117,8 @@ worked there. The GM, 2026-12-19: "When we reach a 100 task limit, I didn't thin
 thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow features there. But it
 sounds like we actually close out the existing task. That seems unnecessarily complicated." (the cap ruling). That 490 closes when
 its own tasks are done, and that none of them moves to 495, is the session's reading of those words (Input). The close-and-move
-route that 489 FR-013 prefers is not taken for 490: the close-out of "one very large feature that had over 700 tasks in it" was
+route, which 489 FR-013 ranked first until its amendment of 2026-12-20 on the GM's "I think that we should close out the feature
+entirely as a preference" (the request), is set aside: the close-out of "one very large feature that had over 700 tasks in it" was
 "meant to be a one-time thing, not the general process going forward" (the GM, 2026-12-19, the cap ruling); `make task-move`
 stays for a feature the GM asks to close (494 T99). No task moves by this spec.
 
@@ -233,6 +234,7 @@ not held, and run while the conversion trials go on (the review words).
 - 2026-12-19, round 1 (of the question lists' amendment): CHANGES REQUIRED, 3 items (T37 names 490 FR-007; T40 covers standing
   hooks; US2 scenario 1 excepts US4), applied.
 - 2026-12-19, round 2 (of the question lists' amendment): FAITHFUL.
+- 2026-12-20, round 1 (of the cap amendment): CHANGES REQUIRED, 1 item (FR-013 ranked close-move first until), applied.
 
 ## Assumptions
 
