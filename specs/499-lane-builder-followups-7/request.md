@@ -41,3 +41,9 @@ are done; nothing is moved.
 > Please measure how much that would save
 
 (the GM, 2026-12-20, as 499 T31's task line quotes it)
+
+## 2026-12-20: the l7r-gate split approved, high priority (499#0)
+
+> Yes that's enough data for me to approve the whole thing, so please do it and schedule it as a high priority.
+
+(the GM, 2026-12-20, at about 21:50Z, answering 499#0 on 499 T31's measurement: the split by area with the lane calls cut out, 2,060-3,726 s saved over 9 h of l7r-gate builds)
