@@ -390,6 +390,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T44 (485 T57 left two PLAN_REVIEWED_BEFORE_TICK rules uncited in spec-fidelity.md: the file at its md-size baseline)": {
+   "sha256": "15331cd7c0b8660d19e0c1163b91417ad2effac0e6c953e7535d5212e843f24d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "381e0289eda3d453a1a3220ae67c5779ec325768c69e4c5f6036492de7c150be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2192,6 +2204,40 @@
      "why": "The task line records that the decision's text stands and the fix is in code; keeping the message and proving the fix with a test that failed first enforces the requested behavior and changes no scope."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T44 (485 T57 left two PLAN_REVIEWED_BEFORE_TICK rules uncited in spec-fidelity.md: the file at its md-size baseline)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 trim-not-split",
+     "summary": "Make room for the two citation lines by trimming MODE 4's prose (114 bytes) rather than splitting the agent file",
+     "class": "within",
+     "why": "The task line offers 'trim or split the agent file, then cite both rules'; choosing trim is one of the options it names. The plan lists what the trim keeps (the incident, step 1's digest, step 2's unlabeled narrowing, the AS= declaration, the empty-list CLEAR) and says no rule is dropped, so the reviewer's instructions are not narrowed."
+    },
+    {
+     "id": "D2 citation placement",
+     "summary": "reviewer_records cited above step 5 (make plan-verdict ... AS=spec-fidelity); blocks_judged above 'On a bundle, by blocks'",
+     "class": "within",
+     "why": "Each comment sits at the passage carrying its rule, which is what the task line asks (cite both rules at the instructing site). No requirement is changed."
+    },
+    {
+     "id": "D3 refs and checks",
+     "summary": "make process-refs IDENT=PLAN_REVIEWED_BEFORE_TICK rewrites refs.json; done is check md-size and check process-idents green with both citations in, the file at 24,092 bytes against the 24,094 baseline",
+     "class": "within",
+     "why": "Mechanical consequences of citing the rules within the baseline. The figures carry a date and method (wc -c, 2026-12-20) and add up: 24,087 + 119 - 114 = 24,092."
+    },
+    {
+     "id": "D4 red exit",
+     "summary": "On failure, record it and set the task down; a claim it cannot be done goes to make arbiter-ask",
+     "class": "within",
+     "why": "Standard exit. It does not let the task ship with a rule uncited or the file over its baseline."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2573,6 +2619,38 @@
      "summary": "The refusal's text and the BUILDER_TREE_OK escape are kept",
      "class": "within",
      "why": "The task line asks for neither to change."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T44": {
+   "section_sha256": "3dde1ee298a331d7074ad70dd013a835e8c9dbc7f3113476008f4a2347f92fd3",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 trim-not-split",
+     "summary": "Make room for the two citation lines by trimming MODE 4's prose (114 bytes) rather than splitting the agent file",
+     "class": "within",
+     "why": "The task line offers 'trim or split the agent file, then cite both rules'; choosing trim is one of the options it names. The plan lists what the trim keeps (the incident, step 1's digest, step 2's unlabeled narrowing, the AS= declaration, the empty-list CLEAR) and says no rule is dropped, so the reviewer's instructions are not narrowed."
+    },
+    {
+     "id": "D2 citation placement",
+     "summary": "reviewer_records cited above step 5 (make plan-verdict ... AS=spec-fidelity); blocks_judged above 'On a bundle, by blocks'",
+     "class": "within",
+     "why": "Each comment sits at the passage carrying its rule, which is what the task line asks (cite both rules at the instructing site). No requirement is changed."
+    },
+    {
+     "id": "D3 refs and checks",
+     "summary": "make process-refs IDENT=PLAN_REVIEWED_BEFORE_TICK rewrites refs.json; done is check md-size and check process-idents green with both citations in, the file at 24,092 bytes against the 24,094 baseline",
+     "class": "within",
+     "why": "Mechanical consequences of citing the rules within the baseline. The figures carry a date and method (wc -c, 2026-12-20) and add up: 24,087 + 119 - 114 = 24,092."
+    },
+    {
+     "id": "D4 red exit",
+     "summary": "On failure, record it and set the task down; a claim it cannot be done goes to make arbiter-ask",
+     "class": "within",
+     "why": "Standard exit. It does not let the task ship with a rule uncited or the file over its baseline."
     }
    ],
    "verdict": "CLEAR"
