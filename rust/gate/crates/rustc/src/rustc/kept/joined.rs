@@ -88,7 +88,7 @@ fn built(world: &World, cmd: &str, group: &[(&Path, String, Told)]) {
 }
 
 // The build `go` runs, every one of `tolds`' keys kept where it passed (`Told::keeping`, one inside the next).
-fn keeping(tolds: &[&Told], go: &mut dyn FnMut() -> Ran) -> Ran {
+pub(in crate::rustc) fn keeping(tolds: &[&Told], go: &mut dyn FnMut() -> Ran) -> Ran {
     let Some((told, rest)) = tolds.split_first() else {
         return go();
     };

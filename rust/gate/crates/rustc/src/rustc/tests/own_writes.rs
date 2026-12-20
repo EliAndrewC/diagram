@@ -67,8 +67,13 @@ fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
             own(&world, || std::fs::remove_file(&broken).unwrap());
         },
         &|| own(&world, breaks),
-        &|| assert_eq!(own_in(&world, "rust/a", || pass(0)).code, 0),
-        &|| assert_eq!(own_in(&world, "rust/a", || pass(101)).code, 101),
+        &|| assert_eq!(own_in(&world, &["rust/a".to_owned()], || pass(0)).code, 0),
+        &|| {
+            assert_eq!(
+                own_in(&world, &["rust/a".to_owned()], || pass(101)).code,
+                101
+            )
+        },
     ];
     for (n, case) in cases.iter().enumerate() {
         std::fs::write(&file, &began).unwrap();

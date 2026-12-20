@@ -54,10 +54,11 @@ pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
     done
 }
 
-// [`own`] for a pass over the crate in `dir` that takes time: said only where nothing but that crate's sources moved while it ran, and,
+// [`own`] for a pass over the crates in `dirs` that takes time: said only where nothing but their sources moved while it ran, and,
 // where the pass ended red, nothing at all - no later step reads the code again, so that red is the code's it began on.
-pub(super) fn own_in(world: &World, dir: &str, pass: impl FnOnce() -> Ran) -> Ran {
-    let sources = SOURCES.map(|s| format!("{dir}/{s}")).join("\n");
+pub(super) fn own_in(world: &World, dirs: &[String], pass: impl FnOnce() -> Ran) -> Ran {
+    let of = |dir: &String| SOURCES.map(|s| format!("{dir}/{s}")).join("\n");
+    let sources = dirs.iter().map(of).collect::<Vec<_>>().join("\n");
     let read = || (state_but(world, &sources), state(world));
     let began = world.root.opt(STATE).map(|_| read());
     let stood = stood(world);

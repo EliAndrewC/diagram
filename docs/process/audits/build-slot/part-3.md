@@ -160,3 +160,18 @@ in trees standing at a commit, 115 made content already built, and 18 of the sha
 Price: about 1.3 GB of disk, a fifth of a second to hash the sources before a build, and a panic's message naming the tree that built.
 Falsifier: a `built` line in `~/.cache/l7r-tools/store/asks.log` whose key an earlier line of the day has, or a tool that behaves
 otherwise than its own tree's build.
+
+## A fix-up on the critical slot, its lint fix joined (497 T98)
+
+Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t98-joined-lint/results.md`. Lane-626 held 43 changes while r662's builder
+fixed the lint of 14 crates one after another, 46 minutes for reds in 5, its builds waiting 945 s for slots in the hour.
+
+- The critical slot: a batch's fix-up now counts beside the repairs of part 2's "A repair promotion waits for" (`promotion.rs`'s `asks`),
+  from its batch's `fixup` line until the batch takes it or ends, with validation switched on.
+- The lint: the crates the repair's gate found red go first, then the others, and in each group a family's fixes, format and strict lint
+  are one cargo call a pass under one hold of a slot (`rustc/lint/joined.rs`). Each crate's own strict lint still judges it, and where the
+  joined one passed it compiles nothing and takes no slot. One pair over six crates took 552 s joined against 935.
+
+Price: the landing gate, still running when a fix-up is asked early, shares the one critical slot with it; and where a joined fix breaks
+one crate's build the family is put back and fixed crate by crate, the call's time lost. Falsifier: the lane's own slot wait rising while
+a fix-up builds, or the next five fix-ups of five or more crates taking as long a crate in `lint --fix`, waits counted, as r662's.

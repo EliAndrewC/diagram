@@ -394,7 +394,7 @@ impl Told {
     }
 
     // Was the build told anything to compile?
-    pub(super) fn compiles(&self) -> bool {
+    pub(in crate::rustc) fn compiles(&self) -> bool {
         self.work != Work::Nothing
     }
 
@@ -409,7 +409,7 @@ impl Told {
     pub(in crate::rustc) fn cargo(&self, world: &World, args: &[&str], manifest: &Path) -> Ran {
         self.keeping("new", || {
             let ran = match self.work {
-                Work::Nothing => cargo_current(world, args, manifest),
+                Work::Nothing => cargo_current(world, args, manifest, &[]),
                 Work::Alone => cargo_small(world, args, manifest, &[]),
                 Work::More => cargo(world, args, manifest, &[]),
             };
@@ -418,7 +418,8 @@ impl Told {
         })
     }
 
-    // `cargo` for a lint pass (461 T258), with the words `after` handed on to clippy: the small lane whatever it was told. A lint pass is serial whatever it compiles - 1.2 threads mean, 3 at most, 0.30 GiB anonymous for a pass told wide
+    // `cargo` for a lint pass (461 T258), with the words `after` handed on to clippy: no slot where it was told nothing is left to compile (497 T98: each crate's
+    // own pass after a joined one), else the small lane. A lint pass is serial whatever it compiles - 1.2 threads mean, 3 at most, 0.30 GiB anonymous for a pass told wide
     // after a `core` edit (461 T249, `docs/records/measurements/2026-11-30/build-slots/runs.txt`) - so a wide slot held for it idled 21 of
     // its 22 cores: 125.7 of 789.0 wide-held minutes in 7 h (461 T259, 979c462f30).
     pub(in crate::rustc) fn lane_with(
@@ -429,7 +430,11 @@ impl Told {
         after: &[&str],
     ) -> Ran {
         self.keeping("new", || {
-            let ran = cargo_small(world, args, manifest, after);
+            let ran = if self.compiles() {
+                cargo_small(world, args, manifest, after)
+            } else {
+                cargo_current(world, args, manifest, after)
+            };
             let passed = ran.code == 0;
             (ran, passed)
         })

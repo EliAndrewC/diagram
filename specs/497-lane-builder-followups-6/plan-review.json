@@ -594,6 +594,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T98 (a fix-up validation waits for built as an ordinary builder, and linted its crates one by one, 2026-12-20)": {
+   "sha256": "dd4ceff7188ec54fba5212d41122243f6f1dfbcf6c42fe2de69b4430e5aef040",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T98 Approach (checklist part A)": {
+   "sha256": "3844adef278b4c2632da0003392501d980117c61a51eb22ca3b43878315a085a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4274,6 +4286,64 @@
      "why": "Tests that enforce the requested skip and the key's truth."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T98 (a fix-up validation waits for built as an ordinary builder, and linted its crates one by one, 2026-12-20)",
+    "### T98 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach-awaited",
+     "summary": "A batch's fix-up counts as awaited from the fixup line naming it until that batch's taken, landed or stop line, with validation switched on.",
+     "class": "within",
+     "why": "The task line: a batch's fix-up takes the critical place 'while its batch awaits it'. With validation off no batch awaits one."
+    },
+    {
+     "id": "approach-red-first",
+     "summary": "Crates the held repair's gate found red in lint go first, then the others; families are joined inside each group.",
+     "class": "within",
+     "why": "The task line asks for the red crates first and for a family joined in one call. Every touched crate is still linted."
+    },
+    {
+     "id": "1",
+     "summary": "The mark stands while the batch's gate still runs, so the gate shares the one critical slot with the fix-up; the price is named.",
+     "class": "within",
+     "why": "The batch awaits the fix-up from when it is asked, so this is the line's rule applied in full, with its cost disclosed."
+    },
+    {
+     "id": "2",
+     "summary": "One slot hold covers every call of a family.",
+     "class": "within",
+     "why": "How the joined call is carried out; it serves the line's aim of less waiting and leaves out no case."
+    },
+    {
+     "id": "3",
+     "summary": "Each crate's own strict lint still judges it; one the joined lint passed has nothing to compile and takes no slot, the plain lint included.",
+     "class": "within",
+     "why": "Keeps the per-crate check whole. No slot is taken only where nothing is compiled."
+    },
+    {
+     "id": "4",
+     "summary": "A failed joined fix or format puts the family back and fixes each crate alone; a red joined strict lint keeps going and leaves the naming to each crate's own lint.",
+     "class": "within",
+     "why": "The line joins crates 'where clippy's --fix allows it'; this is the case where it does not, and the red crate is still named."
+    },
+    {
+     "id": "5",
+     "summary": "Joined work is logged as its own lint-joined line; measure fixup-builders reads only the per-crate lines, so seconds a crate read lower there.",
+     "class": "within",
+     "why": "A logging choice the line does not speak to; the change in what the measure reads is disclosed."
+    },
+    {
+     "id": "6",
+     "summary": "The lane's lint head start still asks one crate a call, so it joins nothing.",
+     "class": "within",
+     "why": "The line's complaint and remedy are the fix-up builder's own lint --fix over many crates in turn. The head start is the lane's separate caller, as the section describes it, and passes one crate, so there is no family in its call to join; lint --fix itself joins whenever given several."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5130,6 +5200,62 @@
      "summary": "Built and landed in 494 T89's commit, which ticks this task (ALSO=497:T35).",
      "class": "within",
      "why": "It changes where the work lands, not what is done; no task moves between 494 and 497 (FR-002)."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T98": {
+   "section_sha256": "d1a545ba3b8ab44ee5be756e0aa36fa93292093fee4da488700e11759f602e89",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "approach-awaited",
+     "summary": "A batch's fix-up counts as awaited from the fixup line naming it until that batch's taken, landed or stop line, with validation switched on.",
+     "class": "within",
+     "why": "The task line: a batch's fix-up takes the critical place 'while its batch awaits it'. With validation off no batch awaits one."
+    },
+    {
+     "id": "approach-red-first",
+     "summary": "Crates the held repair's gate found red in lint go first, then the others; families are joined inside each group.",
+     "class": "within",
+     "why": "The task line asks for the red crates first and for a family joined in one call. Every touched crate is still linted."
+    },
+    {
+     "id": "1",
+     "summary": "The mark stands while the batch's gate still runs, so the gate shares the one critical slot with the fix-up; the price is named.",
+     "class": "within",
+     "why": "The batch awaits the fix-up from when it is asked, so this is the line's rule applied in full, with its cost disclosed."
+    },
+    {
+     "id": "2",
+     "summary": "One slot hold covers every call of a family.",
+     "class": "within",
+     "why": "How the joined call is carried out; it serves the line's aim of less waiting and leaves out no case."
+    },
+    {
+     "id": "3",
+     "summary": "Each crate's own strict lint still judges it; one the joined lint passed has nothing to compile and takes no slot, the plain lint included.",
+     "class": "within",
+     "why": "Keeps the per-crate check whole. No slot is taken only where nothing is compiled."
+    },
+    {
+     "id": "4",
+     "summary": "A failed joined fix or format puts the family back and fixes each crate alone; a red joined strict lint keeps going and leaves the naming to each crate's own lint.",
+     "class": "within",
+     "why": "The line joins crates 'where clippy's --fix allows it'; this is the case where it does not, and the red crate is still named."
+    },
+    {
+     "id": "5",
+     "summary": "Joined work is logged as its own lint-joined line; measure fixup-builders reads only the per-crate lines, so seconds a crate read lower there.",
+     "class": "within",
+     "why": "A logging choice the line does not speak to; the change in what the measure reads is disclosed."
+    },
+    {
+     "id": "6",
+     "summary": "The lane's lint head start still asks one crate a call, so it joins nothing.",
+     "class": "within",
+     "why": "The line's complaint and remedy are the fix-up builder's own lint --fix over many crates in turn. The head start is the lane's separate caller, as the section describes it, and passes one crate, so there is no family in its call to join; lint --fix itself joins whenever given several."
     }
    ],
    "verdict": "CLEAR"

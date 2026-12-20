@@ -238,15 +238,15 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
 pub(super) fn cargo_fix(world: &World, args: &[&str], manifest: &Path, after: &[&str]) -> Ran {
     let (all, mut env) = cargo_call(world, args, manifest, after, None);
     let _slot = slot::around_small(world, manifest, &all, &mut env);
-    own_writes::own_in(world, &shown(world, manifest), || {
+    own_writes::own_in(world, &[shown(world, manifest)], || {
         run_in(Some(&world.root), &world.cargo, &all, &env)
     })
 }
 
 // `cargo`, for a build told it has nothing to compile (489 T47, `kept/alone.rs`): no slot and no token of the pool, so it never
 // waits behind a compile; at -j 1, so a wrong telling starts one rustc past the pool's count and no more.
-pub(super) fn cargo_current(world: &World, args: &[&str], manifest: &Path) -> Ran {
-    let (all, mut env) = cargo_call(world, args, manifest, &[], None);
+pub(super) fn cargo_current(world: &World, args: &[&str], manifest: &Path, after: &[&str]) -> Ran {
+    let (all, mut env) = cargo_call(world, args, manifest, after, None);
     slot::jobs::set(&mut env, slot::jobs::ALONE);
     run_in(Some(&world.root), &world.cargo, &all, &env)
 }

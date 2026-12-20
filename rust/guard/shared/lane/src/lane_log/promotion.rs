@@ -11,12 +11,16 @@
 // - an `integrate` repair of main's CONFLICT while VALIDATION stands for it ([`declined_for`], 497 T31): the lane's newest decline names
 //   the main commit the repair takes, and no batch has formed since. WHY: on 2026-12-20 r653's builder waited 600 s and more for a
 //   counted slot while the lane formed no batch over main 5ae3ba2036, ten changes waiting.
+// - a batch's FIX-UP from the batch's asking to its taking it or its end ([`asks`], 497 T98), its gate still running or not. WHY:
+//   lane-626 held 43 changes from 2026-12-20T11:12Z for r662, whose builder linted as an ordinary one, 945 s of its first hour of
+//   checks spent waiting for slots.
 //
 // Told apart by the lane's log, not by the entry's `why`: an `integrate` repair of main's CONFLICT carries a red merge's `why`
 // `main`, but its owed line is the taking's and not a red snapshot's - it keeps main's change off `staging`, and promotion goes on
 // without it (r635, 2026-12-19), so only the lane's decline counts it. A landing batch's repair has no such line either (r631), and holds main, not `develop`.
 // GUARD_EDIT_OK: feature 494 T58 - a new operation, the repair a tree holds that promotion waits for; no guard reads it
 // GUARD_EDIT_OK: feature 497 T31 - adding an operation, the repair of main's conflict while validation waits for it; no guard reads it
+// GUARD_EDIT_OK: feature 497 T98 - adding an operation, a batch's fix-up while its batch asks it, and its red lints; no guard reads them
 
 use std::borrow::Borrow;
 use std::path::Path;
@@ -25,17 +29,16 @@ use l7r_base::{builder_pool, names, tool};
 use serde_json::Value;
 
 use super::{lines_with, mooted, write};
-use crate::repair_type::{INTEGRATE, WHY_DEVELOP};
+use crate::repair_type::{FIXUP, INTEGRATE, WHY_DEVELOP};
 
 // The tier's line of a hand-in held short of the snapshot (470 T36, the lane's `snapshot/waits.rs`, which writes it).
 pub const WAITS: &str = "waits";
 // The `why` of the tier's `owed` line on a red snapshot (the lane's `snapshot.rs`, whose `RED` this is).
 pub const RED: &str = "check-red";
 
-// The repair that `tree`'s builder holds and promotion or validation waits for; none for any other tree. The repair is the one the newest brief of
-// the tree's present hold names, so it is none once the tree is released or handed out again.
-#[must_use]
-pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
+// The entry of the repair that `tree`'s builder holds, none once answered moot. The repair is the one the newest brief of the tree's
+// present hold names, so it is none once the tree is released or handed out again.
+fn held(common: &Path, tree: &Path) -> Option<Value> {
     let hold = builder_pool::read(common)
         .into_iter()
         .find(|t| !t.free() && t.tree == tree)?;
@@ -49,10 +52,28 @@ pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
     }
     let repair = brief["repair"].as_str()?;
     let entries = write::repairs(common);
-    let entry = entries.iter().rev().find(|e| e["repair"] == repair)?;
-    if mooted(&pool, repair).is_some() {
-        return None;
-    }
+    let entry = entries.into_iter().rev().find(|e| e["repair"] == repair)?;
+    mooted(&pool, repair).is_none().then_some(entry)
+}
+
+// The crates, by directory, whose lint the gate found red in the repair `tree`'s builder holds (497 T98): its entry's `<crates> lint`
+// units. `lint --fix` takes them first; none for a tree that holds no repair.
+#[must_use]
+pub fn red_lints(common: &Path, tree: &Path) -> Vec<String> {
+    let entry = held(common, tree).unwrap_or_default();
+    let units = entry["units"].as_array().into_iter().flatten();
+    units
+        .filter_map(|u| u.as_str()?.strip_suffix(" lint"))
+        .flat_map(str::split_whitespace)
+        .map(str::to_owned)
+        .collect()
+}
+
+// The repair that `tree`'s builder holds and promotion or validation waits for; none for any other tree.
+#[must_use]
+pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
+    let entry = &held(common, tree)?;
+    let repair = entry["repair"].as_str()?;
     let waits = entry["why"] == WHY_DEVELOP || {
         let tokens = [
             "\"event\":\"waits\"",
@@ -62,15 +83,29 @@ pub fn awaited(common: &Path, tree: &Path) -> Option<String> {
             "\"event\":\"declines\"",
             "\"event\":\"batch\"",
             "\"event\":\"take-main\"",
+            "\"event\":\"fixup\"",
+            "\"event\":\"taken\"",
+            "\"event\":\"landed\"",
+            "\"event\":\"stop\"",
         ];
         let lane = lines_with(&write::path(common), &tokens);
         (entry["kind"] == INTEGRATE
             && (red_holds(lane.iter().rev(), repair)
                 || taken(entry, &lane)
                     .is_some_and(|main| declined_for(common, lane.iter().rev(), main))))
+            || (entry["kind"] == FIXUP && asks(entry, &lane) && !crate::validation::off(common))
             || held_short(lane.iter().rev(), common).is_some_and(|w| w["repair"] == repair)
     };
     waits.then(|| repair.to_owned())
+}
+
+// WHETHER ITS BATCH ASKS THE FIX-UP `entry` (497 T98), from the lane's lines in order: a `fixup` line of the batch naming it, with no
+// line of the batch since that takes a fix-up (`taken`) or ends it (`landed`, `stop`).
+fn asks(entry: &Value, lane: &[Value]) -> bool {
+    let of_batch = lane.iter().rev().filter(|l| l["batch"] == entry["batch"]);
+    of_batch
+        .take_while(|l| !matches!(l["event"].as_str(), Some("taken" | "landed" | "stop")))
+        .any(|l| l["event"] == "fixup" && l["repair"] == entry["repair"])
 }
 
 // The commit of main that the conflict's repair `entry` takes: the one the entry names (the lane's own, of `develop` and main), else the

@@ -284,3 +284,69 @@ fn the_lane_s_own_entry_for_main_s_conflict_is_awaited_by_the_main_it_names() {
     write(&repairs_path(&w.common), &[entry("fix")]);
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
+
+// r662 (2026-12-20): lane-626 held 43 changes while its fix-up's builder linted 14 crates as an ordinary builder, 945 s of it waiting.
+#[test]
+fn a_batch_s_fix_up_is_awaited_until_the_batch_takes_it_or_ends() {
+    let w = world("awaited-fixup", Some("r662"));
+    let entry = json!({"utc": SINCE, "repair": "r662", "kind": "fixup", "why": "fixup", "batch": "lane-626"});
+    write(&repairs_path(&w.common), &[entry]);
+    let ev = |event: &str, batch: &str| json!({"utc": SINCE, "event": event, "batch": batch, "repair": "r662"});
+    let lane = |lines: &[Value]| write(&path(&w.common), lines);
+    let is = || awaited(&w.common, &w.tree).is_some();
+    lane(&[ev("batch", "lane-626")]);
+    assert!(!is(), "no fix-up asked");
+    let asked = [ev("batch", "lane-626"), ev("fixup", "lane-626")];
+    lane(&asked);
+    assert_eq!(awaited(&w.common, &w.tree).as_deref(), Some("r662"));
+    for (event, batch, want) in [
+        ("owed", "lane-626", true),
+        // another batch's end is not this one's
+        ("landed", "lane-625", true),
+        ("taken", "lane-626", false),
+        ("landed", "lane-626", false),
+        ("stop", "lane-626", false),
+    ] {
+        lane(&[&asked[..], &[ev(event, batch)]].concat());
+        assert_eq!(is(), want, "{event} {batch}");
+    }
+    // asked again once its first commit was taken
+    lane(
+        &[
+            &asked[..],
+            &[ev("taken", "lane-626"), ev("fixup", "lane-626")],
+        ]
+        .concat(),
+    );
+    assert!(is());
+    // the fix-up the batch asks is another repair's
+    let mut other = ev("fixup", "lane-626");
+    other["repair"] = json!("r663");
+    lane(&[other]);
+    assert!(!is());
+    // validation switched off: the batch takes nothing
+    lane(&asked);
+    let record = w
+        .common
+        .parent()
+        .unwrap()
+        .join("docs/settings/switches.json");
+    write(&record, &[json!({"validation": {"state": "off"}})]);
+    assert!(!is());
+}
+
+#[test]
+fn the_red_lints_of_a_held_repair_are_its_units_crates_and_an_ordinary_tree_has_none() {
+    let w = world("red-lints", Some("r662"));
+    let units = [
+        "rust/a lint",
+        "rust/b/src/x.rs cover-run",
+        "rust/c rust/d lint",
+        "rust/e format",
+    ];
+    let entry = json!({"utc": SINCE, "repair": "r662", "kind": "fixup", "batch": "lane-626", "units": units});
+    write(&repairs_path(&w.common), &[entry]);
+    let of = |tree: &Path| super::red_lints(&w.common, tree);
+    assert_eq!(of(&w.tree), ["rust/a", "rust/c", "rust/d"]);
+    assert!(of(&w.common.join("b1")).is_empty());
+}

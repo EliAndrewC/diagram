@@ -43,6 +43,7 @@ mod left;
 mod light;
 mod lint;
 mod lint_fix;
+mod lint_joined;
 mod lint_rewrite;
 mod lint_wide;
 mod map_work;

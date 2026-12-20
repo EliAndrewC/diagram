@@ -50,21 +50,25 @@ fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() 
         "l7r-lane/lane.jsonl",
         "{\"event\": \"batch\", \"batch\": \"lane-1\", \"changes\": [\"a\"]}",
     );
-    add("l7r-lane/lane.jsonl", &format!("{{\"event\": \"fixup\", \"batch\": \"lane-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"a\"]}}"));
+    add("l7r-lane/lane.jsonl", &format!("{{\"event\":\"fixup\", \"batch\": \"lane-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"a\"]}}"));
     let filed = repairs(&w.common).len();
     // its builder's tree, at the batch
     let mut trees = builder_pool::read_all(&w.common);
     let mine = trees.iter_mut().find(|t| t.tree == w.tree).unwrap();
     mine.feature = FEATURE.to_owned();
     mine.tasks = vec!["T01".to_owned()];
+    let since = mine.since.clone();
     builder_pool::write(&w.common, &trees).unwrap();
     let tree = w.tree.display();
     add(
         "builder-pool.log",
         &format!("{{\"event\": \"take\", \"tree\": \"{tree}\", \"detail\": \"{FEATURE} T01\"}}"),
     );
-    add("builder-pool.log", &format!("{{\"event\": \"brief\", \"tree\": \"{tree}\", \"detail\": \"{FEATURE} T01\", \"kind\": \"fixup\", \"repair\": \"r1\"}}"));
+    add("builder-pool.log", &format!("{{\"utc\": \"{since}\", \"event\": \"brief\", \"tree\": \"{tree}\", \"detail\": \"{FEATURE} T01\", \"kind\": \"fixup\", \"repair\": \"r1\"}}"));
     git(&w.tree, &["checkout", "-q", "-f", "--detach", &base]);
+    // the batch waits for it, so its builder's builds are on the critical path (497 T98)
+    let awaited = l7r_lane::lane_log::promotion::awaited(&w.common, &w.tree);
+    assert_eq!(awaited.as_deref(), Some("r1"));
     // another hand-in changes the line the fix-up changes
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     put(&lane, WORK, "staging's line\n");

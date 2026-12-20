@@ -29,6 +29,10 @@
 // so the next call and the next plain lint stand on it. WHY: lane-224's fix-up r273 (2026-12-06, 81.6 min) spent 14.4 min of its
 // 5 `make lint-fix` runs and its crate-checks' lint re-linting crates unchanged since their last clean lint
 // (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`). A fresh run (`FRESH=1`) stands on nothing, as the lint's.
+//
+// THE RED CRATES FIRST, A FAMILY A CALL (497 T98): in the tree of a repair's builder the crates whose lint its gate found red are fixed
+// before the others named (`l7r_lane`'s `red_lints`), each of the two groups' machine fixes, format and strict passes first made in
+// one cargo call a family and a pass (`joined.rs`), then each crate judged in its turn as before.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -40,12 +44,12 @@ use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use crate::Reply;
 
 // What clippy is told beside each pass to fix: its file edits taken over a tree an earlier pass or crate already changed.
-const FIX: [&str; 3] = ["--fix", "--allow-dirty", "--allow-staged"];
+pub(super) const FIX: [&str; 3] = ["--fix", "--allow-dirty", "--allow-staged"];
 
 // THE LINTS HELD BACK (a GUESS knob, 468 T73): clippy lints whose machine fix the lane does not apply, each passed as `-A clippy::<lint>`
 // so its suggestion is left to the builder. Empty: every machine-applicable suggestion clippy offers is taken, since a wrong one
 // is caught by the batch's next gate like any other edit. What would fill it: a lint whose machine fix a later gate shows wrong.
-const HELD_BACK: [&str; 0] = [];
+pub(super) const HELD_BACK: [&str; 0] = [];
 
 // The words after `--` for a fix pass: each lint of `held` allowed.
 pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
@@ -81,7 +85,7 @@ pub(in crate::rustc) fn said(
 }
 
 // The Rust sources under `dir` (no `target`, no dot directory) with their bytes, as a crate's fix found them (468 T238).
-fn sources(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+pub(super) fn sources(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     let mut out = Vec::new();
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let (path, name) = (e.path(), e.file_name());
@@ -127,7 +131,7 @@ fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (
 // The crate's format, as `make format` writes it: its exit and words where it failed. A crate whose lint stands is formatted all the
 // same (468 T262): the lane's head start asks `lint --fix` of a crate red in `format` alone, which a lint key reading code, not
 // whitespace, does not see.
-fn formatted(world: &World, manifest: &Path) -> (i32, String) {
+pub(super) fn formatted(world: &World, manifest: &Path) -> (i32, String) {
     let ran = assertline::format_crate(world, manifest);
     let why = format!("format exit {})\n{}{}", ran.code, ran.stdout, ran.stderr);
     (ran.code, if ran.code == 0 { String::new() } else { why })
@@ -155,7 +159,7 @@ fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i3
 }
 
 // Each file of `pre` put back as it held it (a rewrite undone).
-fn restored(pre: &[(PathBuf, Vec<u8>)]) {
+pub(super) fn restored(pre: &[(PathBuf, Vec<u8>)]) {
     for (path, bytes) in pre {
         if std::fs::read(path).ok().as_ref() != Some(bytes) {
             let _ = std::fs::write(path, bytes);
@@ -210,14 +214,22 @@ fn machine(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32
 
 // One crate's fix: its passes with `--fix`, then its format, then its strict lint, its own rewrites and the strict lint again where
 // that names any ([`rewrites`]); the exit and the words of the first that failed, 0 where none did, and the count rewritten - a
-// failure that broke the crate's build leaving its files as the call found them ([`failed`]).
-fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, usize) {
-    let (code, why) = machine(world, manifest, found);
-    if code != 0 {
-        return (code, why, 0);
+// failure that broke the crate's build leaving its files as the call found them ([`failed`]). `joined`, its family's call made the
+// fixes and the format already: the strict lint alone is left, told by the run's inputs what that call compiled.
+fn fixed(
+    world: &World,
+    manifest: &Path,
+    found: &[(PathBuf, Vec<u8>)],
+    joined: Option<&Kept>,
+) -> (i32, String, usize) {
+    if joined.is_none() {
+        let (code, why) = machine(world, manifest, found);
+        if code != 0 {
+            return (code, why, 0);
+        }
     }
     // the strict lint (468 T93, the module's doc): what the fix passes' exit cannot say
-    let (ran, _) = super::linted(world, manifest, None);
+    let (ran, _) = super::linted(world, manifest, joined);
     let (ran, count) = if ran.code == 0 {
         (ran, 0)
     } else {
@@ -243,56 +255,90 @@ fn done(stands: bool, count: usize) -> String {
     }
 }
 
-// `lint --fix` over the crates `named`, one after another, a crate whose lint stands green passed over and a crate left clean
-// keeping its green (the module's doc). The tree's content ids are read again after a crate whose files the call moved, so a later
-// crate built on it is asked by what it now reads.
+// `found` in the order the call takes it: the crates whose lint the held repair's gate found red, then the others, each in the order
+// named.
+fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
+    let red = l7r_base::layout::common_dir(&world.root)
+        .map(|common| l7r_lane::lane_log::promotion::red_lints(&common, &world.root))
+        .unwrap_or_default();
+    let named = |m: &PathBuf| red.contains(&shown(world, m));
+    let (first, rest) = found.iter().cloned().partition(named);
+    [first, rest]
+}
+
+// What a call says and how many crates it left red.
+#[derive(Default)]
+struct Out {
+    stdout: String,
+    stderr: String,
+    bad: usize,
+}
+
+// `lint --fix` over the crates `named`, the red ones first (the module's doc), each in its turn once its family's joined call is made.
 pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     let found = crates(&world.root, named);
     let mut inputs = Kept::read(world, "lint", Reads::Source, &found);
-    let (mut stdout, mut stderr, mut bad) = (String::new(), String::new(), 0);
-    for manifest in &found {
-        let dir = shown(world, manifest);
-        let began = SystemTime::now();
-        let at = manifest.parent().unwrap_or(&world.root);
-        let before = sources(at);
-        let stands = Verdict::ask(world, "lint", manifest, Some(&inputs)).1;
-        // a skip reads `kept` only where its format passed and moved nothing: a red format is a red crate (468 T262 over T269),
-        // a moved one linted strictly again (468 T274)
-        let (code, why, kept, count) = if stands {
-            let (code, why, kept) = standing(world, manifest, &before);
-            (code, why, kept, 0)
-        } else {
-            let (code, why, count) = fixed(world, manifest, &before);
-            (code, why, false, count)
-        };
-        said(world, manifest, began, code, kept);
-        if sources(at) != before {
-            inputs = Kept::read(world, "lint", Reads::Source, &found);
-        }
-        let done = done(stands, count);
-        if kept {
-            let _ = writeln!(
-                stdout,
-                "rust-checks: lint --fix on {dir}: lint unchanged - its last green result stands, nothing to fix; formatted"
-            );
-        } else if code == 0 {
-            Verdict::ask(world, "lint", manifest, Some(&inputs))
-                .0
-                .keep();
-            let _ = writeln!(stdout, "rust-checks: lint --fix on {dir}: {done}");
-        } else {
-            bad += 1;
-            let _ = writeln!(stderr, "rust-checks: lint --fix FAILED on {dir} ({why}");
+    let mut out = Out::default();
+    for group in red_first(world, &found) {
+        let joined = super::joined::fixed(world, &group, &found, &mut inputs);
+        for manifest in &group {
+            let pre = joined.get(manifest).map(Vec::as_slice);
+            turn(world, manifest, (&found, pre), &mut inputs, &mut out);
         }
     }
     let _ = writeln!(
-        stdout,
-        "rust-checks: lint --fix ran on {} crate(s), {bad} failed - what clippy cannot fix by machine is left for the builder",
-        found.len()
+        out.stdout,
+        "rust-checks: lint --fix ran on {} crate(s), {} failed - what clippy cannot fix by machine is left for the builder",
+        found.len(),
+        out.bad
     );
     Reply {
-        stdout,
-        stderr,
-        code: i32::from(bad > 0),
+        stdout: out.stdout,
+        stderr: out.stderr,
+        code: i32::from(out.bad > 0),
+    }
+}
+
+// One crate's turn: passed over where its lint stands green, else fixed and judged, its green kept where it is left clean. `pre` is its
+// files as the call found them where its family's joined call fixed it, none where not. The tree's content ids (`inputs`, of every
+// crate `found`) are read again where the turn moved its files, so a later crate built on it is asked by what it now reads.
+fn turn(
+    world: &World,
+    manifest: &Path,
+    (found, pre): (&[PathBuf], Option<&[(PathBuf, Vec<u8>)]>),
+    inputs: &mut Kept,
+    out: &mut Out,
+) {
+    let dir = shown(world, manifest);
+    let began = SystemTime::now();
+    let at = manifest.parent().unwrap_or(&world.root);
+    let before = sources(at);
+    let stands = pre.is_none() && Verdict::ask(world, "lint", manifest, Some(inputs)).1;
+    // a skip reads `kept` only where its format passed and moved nothing: a red format is a red crate (468 T262 over T269),
+    // a moved one linted strictly again (468 T274)
+    let (code, why, kept, count) = if stands {
+        let (code, why, kept) = standing(world, manifest, &before);
+        (code, why, kept, 0)
+    } else {
+        let joined = pre.map(|_| &*inputs);
+        let (code, why, count) = fixed(world, manifest, pre.unwrap_or(&before), joined);
+        (code, why, false, count)
+    };
+    said(world, manifest, began, code, kept);
+    if sources(at) != before {
+        *inputs = Kept::read(world, "lint", Reads::Source, found);
+    }
+    let done = done(stands, count);
+    if kept {
+        let _ = writeln!(
+            out.stdout,
+            "rust-checks: lint --fix on {dir}: lint unchanged - its last green result stands, nothing to fix; formatted"
+        );
+    } else if code == 0 {
+        Verdict::ask(world, "lint", manifest, Some(inputs)).0.keep();
+        let _ = writeln!(out.stdout, "rust-checks: lint --fix on {dir}: {done}");
+    } else {
+        out.bad += 1;
+        let _ = writeln!(out.stderr, "rust-checks: lint --fix FAILED on {dir} ({why}");
     }
 }

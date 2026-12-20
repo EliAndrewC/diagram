@@ -1,0 +1,5 @@
+joined crates 6  first  643.9 s  own after  84.3 s  joined units 33  own units 0  rc 1  load 37.14
+joined crates 6  first  617.6 s  own after  61.4 s  joined units 33  own units 0  rc 1  load 57.65
+(warm-up above)
+each   crates 6  first  935.0 s  own after   0.0 s  joined units -  own units 33  rc 1  load 34.06
+joined crates 6  first  504.2 s  own after  47.5 s  joined units 33  own units 0  rc 1  load 31.16

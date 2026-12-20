@@ -31,6 +31,9 @@
 // tree's pre-warm fills first) was 0.38-0.58 GiB anonymous at the most, also under it (461 T261, 979c462f30,
 // `docs/records/measurements/2026-11-30/lint-cold/results.md`) - what would move it out of the lane is a pass measured over 1.42 GiB.
 //
+// BUT ONE TOLD NOTHING IS LEFT TO COMPILE takes no slot and no token (497 T98), as a test build so told (489 T47): its key stands, as
+// after a fix's joined passes (`lint/joined.rs`).
+//
 // Outside a repository no content id is read, so a key would hold no file and stand whatever moved: nothing is told there.
 // A fresh run's lint (`FRESH=1`) is told like any other: cargo's fingerprints know nothing of it.
 // Each telling writes a `slot-tell` line and each pass in the lane a `slot-small` line, as a test build's do; a lint's are told
@@ -51,6 +54,7 @@ use std::path::Path;
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
 pub(super) mod fix;
+mod joined;
 pub(super) mod rewrite;
 pub(super) mod wide;
 
