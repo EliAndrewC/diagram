@@ -83,7 +83,6 @@ fn a_process_decision_s_own_files_are_read_as_its_md_is() {
         assert!(comments_only(&path, "", "{}") && comments_only(&path, "{}", ""));
     }
     for path in [
-        "docs/process/claims-index.json",
         "docs/process/ident.json",
         "docs/process/NO_POLLING/calibration.json",
         "docs/process/NO_POLLING/assessments/2026-12-15/run.json",
@@ -96,6 +95,40 @@ fn a_process_decision_s_own_files_are_read_as_its_md_is() {
         "docs/process/NO_POLLING/other.jsonl",
         "docs/settings/X/measurements.jsonl",
         "ident.json",
+    ] {
+        assert!(!comments_only(path, "{}", "{\"a\": 1}"), "{path}");
+    }
+}
+
+#[test]
+fn the_stop_point_s_own_records_are_read_as_its_md_is() {
+    // 497 T73: 495 T55's light tree was turned back on the first three and its feature's plan-review.json
+    for path in [
+        "docs/generated/claims-index.json",
+        "docs/generated/claims-pages.json",
+        "docs/records/claims-section-words.jsonl",
+        "docs/records/claims-triage-skips.jsonl",
+        "docs/process/claims-index.json",
+        "docs/process/claims-blocks.json",
+        "specs/495-x/plan-review.json",
+        "specs/495-x/arbiter.jsonl",
+        "specs/495-x/archive/index.json",
+        "specs/495-x/archive/plan-review/001-T2.json",
+    ] {
+        assert!(comments_only(path, "{}", "{\"a\": 1}"), "{path}");
+        assert!(comments_only(path, "", "{}"), "{path}");
+    }
+    // another record, the same name elsewhere, and code in a records directory
+    for path in [
+        "docs/generated/other.json",
+        "docs/records/deferred-reviews.jsonl",
+        "docs/settings/claims-deferred.json",
+        "a/docs/generated/claims-index.json",
+        "specs/plan-review.json",
+        "specs/495-x/found.jsonl",
+        "specs/495-x/sub/plan-review.json",
+        "plan-review.json",
+        "specs/495-x/archive/a.py",
     ] {
         assert!(!comments_only(path, "{}", "{\"a\": 1}"), "{path}");
     }
@@ -216,7 +249,20 @@ fn the_verdict_reads_the_tree_s_delta() {
     assert_eq!(line, "code");
     assert!(why.contains("1 of 11 changed file(s)"), "{why}");
     std::fs::remove_file(saved.join("count.rs")).unwrap();
-    std::fs::write(root.join("docs/process/claims-index.json"), "{}\n").unwrap();
+    // the stop point's records beside them (497 T73), another .json code
+    for name in [
+        "docs/generated/claims-index.json",
+        "specs/9001-x/plan-review.json",
+    ] {
+        std::fs::create_dir_all(root.join(name).parent().unwrap()).unwrap();
+        std::fs::write(root.join(name), "{}\n").unwrap();
+    }
+    let (line, why) = verdict(root, "base");
+    assert_eq!(line, "comments", "{why}");
+    assert!(why.contains("the 12 changed file(s)"), "{why}");
+    std::fs::remove_dir_all(root.join("specs")).unwrap();
+    std::fs::remove_dir_all(root.join("docs/generated")).unwrap();
+    std::fs::write(root.join("docs/process/other.json"), "{}\n").unwrap();
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "code");
     assert!(why.contains("1 of 11 changed file(s)"), "{why}");

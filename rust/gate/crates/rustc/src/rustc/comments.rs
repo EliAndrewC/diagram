@@ -14,7 +14,9 @@
 //   `.json`, `.log` under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`) any line too (490 T90: 490 T81's
 //   conversion saved its run's two such files and compiled and tested, 21.1 of its 31.2 minutes), its scripts (`.py`, `.sh`) there
 //   too, and a change of the citation baseline that only takes rows out, `check process-idents --prune`'s (490 T95: 490 T92's
-//   conversion saved two scripts and pruned one row, and 5 crates' checks ran past 10 minutes). No build, test or lint runs; the
+//   conversion saved two scripts and pruned one row, and 5 crates' checks ran past 10 minutes), and the records the stop point's own steps write - the claims
+//   triage's, a feature's `plan-review.json` and the like (497 T73: `make claims-triage` made 495 T55's documents read as code). No
+//   build, test or lint runs; the
 //   correctness tier's promotion runs them as always, so a doc line clippy refuses (lane-486's r530, `doc_lazy_continuation` on a
 //   `//!` line) is red there, not here (the plan review of 2026-12-15: the GM's words part no comment from another).
 // - `code`: anything else, so every check runs as before. A file it cannot read or a base it cannot find is `code` too: the answer
@@ -43,7 +45,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     let code = more_than(root, &from, files.iter().map(String::as_str));
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json, refs.json and measurements.jsonl, a saved measurement's data or scripts or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json, refs.json and measurements.jsonl, a saved measurement's data or scripts, the claims triage's and the plan review's records or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
     }
     let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
     let more = if code.len() > 3 { " ..." } else { "" };

@@ -516,6 +516,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T73 (a light tree's hand-in was turned back by the records its own stop point writes)": {
+   "sha256": "4d65b41c22ddb10cf566251b76447a17fc5ad3029fe48cac380eb8fbf3d5b19c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "0ee18bde16b2fe23cfe4ca9aff1da42268867e6d86f0cb2c12cd38388999f8ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3677,6 +3689,52 @@
      "summary": "Tests: the fix handed in during each of the six checks, the three cases that end no search, and the flow case.",
      "class": "within",
      "why": "Enforces the requested behavior; the task line asks for red-first on that case."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T73 (a light tree's hand-in was turned back by the records its own stop point writes)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T73-records-are-documents",
+     "summary": "The shared rule reads the research triage's four records, and the records is_conversion_record already lists, as documents.",
+     "class": "within",
+     "why": "The GM asked for builders that cannot compile to take the work that needs no compile (2026-12-19); these files are written by the steps such a builder's brief asks for, and all four files of the 495 T55 refusal are covered."
+    },
+    {
+     "id": "T73-reach-beyond-the-four-files",
+     "summary": "The list also takes the skipped triages, the process triage's two, arbiter.jsonl and archive parts, beyond the four files that were refused.",
+     "class": "within",
+     "why": "The task line asks for the files the process tools write, not only the four seen; these are such records and an existing list is read rather than copied. It widens what passes and takes nothing from the request."
+    },
+    {
+     "id": "T73-one-rule-both-readers",
+     "summary": "The change is made in comment_form only, which both the hand-in and make builder-checks ask; a claims-crate test holds it to the triage's path constants.",
+     "class": "within",
+     "why": "This is the task line's one list both read; the test only enforces it."
+    },
+    {
+     "id": "T73-rust-builder-trees-too",
+     "summary": "A Rust builder's tree of documents and these records also runs only the format and the checks that compile nothing; the promotion still runs the tests.",
+     "class": "within",
+     "why": "A stated consequence of the one shared rule. It serves the GM's aim of not compiling for non-compiling work, and nothing in the request or spec asks for a compile there."
+    },
+    {
+     "id": "T73-other-json-stays-code",
+     "summary": "Any other .json, the same name elsewhere and a script in an archive directory stay code and are still refused from a light tree.",
+     "class": "within",
+     "why": "The GM's light builders are for work that cannot need a compile; the limit keeps to that and leaves none of the named records out."
+    },
+    {
+     "id": "T73-no-red-run",
+     "summary": "The tests pin the refused case but were not run on the old code first, the fault having been seen in the world (494 T94), where the task line says red-first.",
+     "class": "within",
+     "why": "Neither the GM's request nor the spec asks for a red run; the words are the session's own task line. The requested outcome and its tests are whole, and the recorded refusal of 495 T55 shows the old behavior. 494 T94 itself is not in the bundle and was not checked."
     }
    ]
   }

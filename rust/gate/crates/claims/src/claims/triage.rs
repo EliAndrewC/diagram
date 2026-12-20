@@ -34,7 +34,7 @@ static QUESTION_PATH: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions
 // This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 3] = [&TOUCHES, &HUNK, &QUESTION_PATH];
 
-mod kept;
+pub(super) mod kept;
 pub use kept::{
     keep_sections, keep_texts, kept_text, removed_words, section_texts, section_words,
     SECTION_TEXTS,

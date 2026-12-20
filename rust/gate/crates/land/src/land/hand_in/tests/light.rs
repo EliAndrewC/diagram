@@ -64,6 +64,23 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
     assert!(holds(&root, DONE));
 }
 
+// 497 T73: the records `make claims-triage` and the plan review write, the four 495 T55's hand-in was turned back on.
+#[test]
+fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
+    let (_dir, root, tree) = light("light-records", "[kind: docs/tooling] a guide");
+    put(&tree, "docs/guide.md", "a guide\n");
+    for record in [
+        "docs/generated/claims-index.json",
+        "docs/generated/claims-pages.json",
+        "docs/records/claims-section-words.jsonl",
+        "specs/9001-x/plan-review.json",
+    ] {
+        put(&tree, record, "{}\n");
+    }
+    landed(&handed(&tree, "clone", &clear));
+    assert!(holds(&root, DONE));
+}
+
 #[test]
 fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
     let (_dir, root, tree) = light("light-back", "[kind: docs/tooling] a guide");

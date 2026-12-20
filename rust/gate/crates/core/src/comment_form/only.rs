@@ -5,6 +5,9 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_records::features::lookup;
+use l7r_records::procedure::is_conversion_record;
+
 use super::strip;
 
 // Is `path` a shell file or a Makefile, read by its name or its first line?
@@ -42,6 +45,23 @@ fn decision(path: &str) -> bool {
         })
 }
 
+// The records the research claims' triage writes, which every builder's stop point asks for (497 T73): its index, the pages and the
+// procedure sections' words it judged at, and the triages it skipped. `claims`' own tests hold them to the files it writes.
+const CLAIMS_RECORDS: [&str; 4] = [
+    "docs/generated/claims-index.json",
+    "docs/generated/claims-pages.json",
+    "docs/records/claims-section-words.jsonl",
+    "docs/records/claims-triage-skips.jsonl",
+];
+
+// Is `path` a record a builder's own stop point writes (497 T73): a claims triage's ([`CLAIMS_RECORDS`], the process claims' two), or
+// a feature's, the plan review's `plan-review.json` first, by the list a conversion's scope reads? WHY: 495 T55's light tree, documents
+// and comments alone, was turned back on 2026-12-20 for four of them.
+fn recorded(path: &str) -> bool {
+    let feature = lookup::read(path).map_or("", |r| r.unit.name());
+    CLAIMS_RECORDS.contains(&path) || is_conversion_record(feature, path)
+}
+
 // Is `path` a saved measurement's data (490 T90) or a script it ran (490 T95), by its extension, under a process decision's own
 // `measurements/` or `docs/records/measurements/`? No crate builds on a script there and no test runs one; a Rust source or a
 // manifest there is read as it is anywhere.
@@ -75,7 +95,7 @@ pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
         Some("md") => true,
         _ if measured(path) => true,
         _ if path == BASELINE => pruned(old, new),
-        Some("json" | "jsonl") => decision(path),
+        Some("json" | "jsonl") => decision(path) || recorded(path),
         Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
         _ => (shell(path, old) || shell(path, new)) && uncommented(old) == uncommented(new),
     }

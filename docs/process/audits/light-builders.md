@@ -31,7 +31,8 @@ Weighed and not built: raising the one count, since a seventh place could go to 
 sampler step the light count too, since every reading that steps the Rust count is caused by builds, and a light builder runs none.
 
 What a light tree cannot do (497 T09). Its hand-in takes documents and files whose every changed line is a comment, by the rule
-`make builder-checks` has for such a change. Anything else is refused: the work is kept at `refs/l7r/keep/<feature>-<tasks>-light`, a
+`make builder-checks` has for such a change, and the records its own stop point writes: the claims triage's and a feature's plan review's
+(497 T73; 495 T55 was turned back on four of them). Anything else is refused: the work is kept at `refs/l7r/keep/<feature>-<tasks>-light`, a
 `light-back` line goes to the pool's log, the tree is freed, and the task's next handout is a Rust tree that starts with that work. A
 process-decision conversion is never turned back: its refusal says to take the code out, file it and hand in the conversion. Nothing
 compiles there, in three layers: the guard refuses cargo, rustc and the make targets that build
