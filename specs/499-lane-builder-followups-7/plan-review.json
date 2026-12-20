@@ -90,6 +90,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T37 (499 T31's measurement: a task or land program cut from l7r-gate holds the lane crates while the binary's `task_verb` and `land_or_hand_in` call the lane crates in place)": {
+   "sha256": "769b15f5b3a55ed5b17a502e61dbc0547b345af25b5e639d51f5bf8f3cc7e41e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "54ccf859487f4d262643e7847078e0e2242272d89ca8f24d0371fa522580ad9e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -596,6 +608,64 @@
      "summary": "No ordering against T28 or T34. Done is the named step/chains/unowned tests and builder-checks on the crate, with one landing as the budget.",
      "class": "within",
      "why": "Execution details that decide no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T37 (499 T31's measurement: a task or land program cut from l7r-gate holds the lane crates while the binary's `task_verb` and `land_or_hand_in` call the lane crates in place)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T37-door-trait",
+     "summary": "Each of the task and land crates defines a LaneSteps trait (its door) and the lane dispatch of task_verb / land_or_hand_in moves into that door (task/src/lane_door.rs, land/src/lane_door.rs)",
+     "class": "within",
+     "why": "This is the 'lane calls cut out' half of the split the GM approved on 499#0 ('please do it'): a boundary the task and land programs can be built without."
+    },
+    {
+     "id": "T37-no-new-deps",
+     "summary": "Neither the task nor the land crate's Cargo.toml gains a dependency; neither names a lane crate",
+     "class": "within",
+     "why": "The point of the step: the task and land closures stay free of the lane crates so T38 can cut them out of l7r-gate."
+    },
+    {
+     "id": "T37-in-process-answer",
+     "summary": "The binary answers both traits in process (src/lane_steps.rs InProcess), each step the lane function it called before; task_verb and land_or_hand_in become one-liners",
+     "class": "within",
+     "why": "Keeps behavior unchanged in this step while the cut (T38) answers the trait by calling the lane's program; step 1 of the approved whole, nothing of it dropped."
+    },
+    {
+     "id": "T37-held",
+     "summary": "lane::land_held (which called l7r_gate_land::cli_held itself) becomes lane::held, taking the landing from the land crate's door; its one test calls held with cli_held",
+     "class": "within",
+     "why": "A reshaping of an internal call so the landing is invoked from the land side through the door; same calls, same order. Adjusting the one test to the renamed signature is not a change to anything the GM asked for (the 'tests as they are' constraint is the session's task line, and the binary's tests stay as they were)."
+    },
+    {
+     "id": "T37-drop-land-hand-in-dep",
+     "summary": "The binary's unused direct dependency on land_hand_in is dropped (the land crate reaches it)",
+     "class": "within",
+     "why": "Removes an unused edge the dispatch move leaves behind; behavior-neutral and part of separating the binary's closures for the approved split."
+    },
+    {
+     "id": "T37-tests",
+     "summary": "Each door gets tests with a recording lane (order of steps, replies threaded) and lane_steps.rs a test that each step is the lane crate's own",
+     "class": "within",
+     "why": "Enforcement that the moved dispatch does what it did - verification of the requested change, not unrequested scope."
+    },
+    {
+     "id": "T37-done-and-exits",
+     "summary": "Done measured by a grep showing no l7r_gate_lane / l7r_lane under the task and land crates, manifests unchanged, binary tests passing; green exit make builder-checks over binary/task/land/lane; red exit recorded and ruled via arbiter-ask",
+     "class": "within",
+     "why": "Checks the step's stated goal; no narrowing of the approved split."
+    },
+    {
+     "id": "T37-not-a-defect-perf",
+     "summary": "Classed as a refactor, not a defect; its perf saving is measured by T38 after the split, not here",
+     "class": "within",
+     "why": "The GM approved the split on T31's measured saving; measuring it once the cut exists (T38) defers nothing he asked for, and the whole split stays scheduled (T37 then T38)."
     }
    ]
   }

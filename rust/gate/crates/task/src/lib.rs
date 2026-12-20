@@ -12,6 +12,8 @@
 // ([`closing_split`], 451 T311) splits the clone's uncommitted files between `make closing-checks T=`'s task and another's; `l7r-gate own-split`
 // ([`own_split`], 461 T36) names a bundle's own, for `make verify`'s review commit.
 
+pub mod lane_door;
+
 use std::path::Path;
 
 use l7r_gate_core::Reply;

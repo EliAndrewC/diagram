@@ -2,6 +2,7 @@
 // `land_hand_in`): `l7r-gate land` and its verbs, and the lane's flow test's doors. A reader of one piece names its crate, never this one.
 
 mod doors;
+pub mod lane_door;
 mod verbs;
 
 pub use doors::{hand_in_with, land_with};

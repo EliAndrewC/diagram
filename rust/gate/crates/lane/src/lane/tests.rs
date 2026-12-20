@@ -412,7 +412,13 @@ fn a_landing_asked_through_the_lane_is_the_land_crate_s_and_its_runner_start_is_
     let exe = std::path::Path::new("/no/such/l7r-gate");
     // the land crate's own usage refusal, nothing held
     assert_eq!(
-        super::land_held(&words(&["only-one"]), dir.path(), exe).code,
+        super::held(
+            &words(&["only-one"]),
+            dir.path(),
+            exe,
+            &l7r_gate_land::cli_held
+        )
+        .code,
         2
     );
     assert!(!dir.path().join(".git/l7r-lane/hold.json").exists());

@@ -21,6 +21,7 @@ pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_tree::{delta, exempt, lock, stamp, state, top};
 
 pub mod find;
+mod lane_steps;
 pub mod layout;
 pub mod moved_args;
 
@@ -129,20 +130,12 @@ fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
-// The task crate's verb `verb` from `cwd`; `make builder-next` first has the lane close each owed repair whose change origin/main
-// already holds (477 T115, `l7r_gate_lane_dispatch::moves::before_next`), so it never names one.
+// The task crate's verb `verb` from `cwd`, its lane steps asked in process through the task crate's door (499 T37,
+// `l7r_gate_task::lane_door`): `make builder-next` has the lane close each owed repair whose change origin/main already holds
+// first (477 T115), `make task-add` is the lane's filing (477 T542), and a run list set at `run-dispatch=runner` starts the lane's
+// runner (477 T420).
 fn task_verb(verb: &str, args: &[String], cwd: &Path) -> Reply {
-    if verb == "builder-next" {
-        l7r_gate_lane_dispatch::moves::before_next(cwd);
-    }
-    // 477 T542: a filing in the coordinator's tree at `staged` committed alone and filed onto `staging` at once, by the lane crate
-    let reply = if verb == "task-add" {
-        l7r_gate_lane_dispatch::review::at_once::task_add(args, cwd)
-    } else {
-        l7r_gate_task::cli(verb, args, cwd)
-    };
-    // 477 T420: a run list set at `run-dispatch=runner` starts the lane's runner where none lives, as a hand-in does
-    l7r_gate_lane::pool_run::after_verb(verb, reply, cwd, &exe())
+    l7r_gate_task::lane_door::verb(verb, args, cwd, &lane_steps::InProcess { exe: exe() })
 }
 
 // This binary, which the lane's start runs again as its runner (feature 461 T12).
@@ -151,27 +144,9 @@ fn exe() -> PathBuf {
 }
 
 // `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner where the lane serves hand-ins (feature 461 T12, plan
-// D2; T130, plan D17).
+// D2; T130, plan D17), its lane steps asked in process through the land crate's door (499 T37, `l7r_gate_land::lane_door`).
 fn land_or_hand_in(args: &[String]) -> Reply {
-    // the land crate's reading of the base the hand-in goes to (461 T22; the clone's switch record since T130; a tree started at
-    // `develop` onto `staging` whatever the knob says, 464 T40), read before the hand-in releases the tree, so the hand-in and its
-    // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
-    let base = l7r_gate_land_hand_in::followed_base(args, &here());
-    // a hand landing places and lifts the lane's hold itself (461 T160)
-    let done = l7r_gate_lane::lane::land_held(args, &here(), &exe());
-    // 494 T56: a tree only brought onto `staging` handed nothing in, so no runner starts
-    let var = |k: &str| std::env::var(k).unwrap_or_default();
-    let handed = !l7r_gate_land_hand_in::onto_staging_asked(args, &var);
-    let serves = handed && l7r_lane::lane_wake::serves_hand_ins(&base);
-    let staged = handed && matches!(base, Ok(l7r_base::builder_pool::Base::Staged));
-    // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
-    let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
-    let reply = l7r_gate_lane_runner::runner::on_hand_in(args, done, serves, &here(), &exe());
-    // 461 T133, plan D17 step 5: at `staged` the correctness tier's runner too (461 T135)
-    let reply =
-        l7r_gate_lane_runner::runner::on_hand_in_check_tier(args, reply, staged, &here(), &exe());
-    l7r_gate_land_hand_in::lane_started(args, &here(), began, started);
-    reply
+    l7r_gate_land::lane_door::land_or_hand_in(args, &here(), &lane_steps::InProcess { exe: exe() })
 }
 
 // `L7R_CACHE_OFF` set to anything but empty or `0` turns the content cache off.

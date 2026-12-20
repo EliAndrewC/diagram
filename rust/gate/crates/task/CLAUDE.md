@@ -10,3 +10,4 @@ so two tasks noting different entries edit different lines; add an entry as its 
 | crate | look here when | builds on |
 |---|---|---|
 | `task` | the task gate's command line alone (497 T92): `lib.rs`'s `cli`, one arm a verb; what stood here is the five `task_*` crates | core, task_add, task_base, task_brief, task_tick, task_tree |
+|  | `lane_door.rs` (499 T37): `verb`, the binary's task verb with what it asks of the lane (`before_next`, the lane's `task_add`, `after_verb`) named as the trait `LaneSteps`, so a task program can be built without the lane crates (499 T38); the binary answers it in process (`rust/gate/src/lane_steps.rs`) |  |

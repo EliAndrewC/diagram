@@ -205,17 +205,18 @@ fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> R
     }
 }
 
-// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::cli_held` from `cwd`,
-// the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
+// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): the landing `land` (the land crate's
+// `cli_held`, handed in by its door `l7r_gate_land::lane_door`, 499 T37) from `cwd`, the hold's lines on stderr as they come, its
+// release starting the runner (`exe`'s) as `make lane-release` does.
 #[must_use]
-pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
-    held_by(args, cwd, exe, common_dir(cwd), &l7r_gate_land::cli_held)
+pub fn held(args: &[String], cwd: &Path, exe: &Path, land: &HeldLanding<'_>) -> Reply {
+    held_by(args, cwd, exe, common_dir(cwd), land)
 }
 
 // A landing run under a hand hold: `l7r_gate_land::cli_held`'s shape.
 type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land_run::HandHold) -> Reply + 'a;
 
-// [`land_held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's
+// [`held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's
 // in the binary, a stand-in in a test (a whole landing is no unit test's). A git that never answered starts no landing: run unheld,
 // it would land beside a batch (462 T643).
 fn held_by(
