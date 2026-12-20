@@ -142,3 +142,27 @@ The session proposed: features kept for work with a real goal and an end; genera
 > Please make sure you evaluate those questions around whether we need "build slots" at all, vs just using the compiler limits, with the ability to designate priority (short) compiles, etc.  That sounds like the key to unlock a major performance improvement, and if we run another 5 hour task overnight that should only be 50 minutes then that will be quite disappoiting.
 
 (the GM, 2026-12-19, at about 23:06 EST)
+
+## 2026-12-20, the morning: stop and start of each runner, tool builds, crates, quick builds (the GM)
+
+> w.r.t. this: `I cost promotion about 23 minutes by restarting validation without checking that the same command also stops promotion.` - why does the same command that starts validation stop promotion and vice versa?!
+
+(about 11:09Z; T86)
+
+> Ok, so we need to make it so that tool builds can be skipped when a binary matching that code already exists.
+
+> Okay, but it sounds like it will eliminate most tool rebuilds though, right? Because most of the time we're just rebuilding because our own workspace hasn't built the latest tooling yet.
+
+(T90)
+
+> We should prioritize the remaining crate splitting and the tool reuse, since those sound like really big levers.
+
+(T92, T93, T90)
+
+> And are we sure that our quick builds are no longer queued behind slow builds?
+
+(T94)
+
+> If 19% still waited longer than they ran, then do you think we need a 3rd compile reserved for quick builds?  And since quick builds use less RAM, is it possible we could add this without having to convert a general slot?  Basically increasing the max simulataneous compilers but only for quick compiles?
+
+(T96)
