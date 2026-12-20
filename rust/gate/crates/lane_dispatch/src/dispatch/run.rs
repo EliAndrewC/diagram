@@ -854,6 +854,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
     }
     let mut made = landed(common, now);
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
+    // 499 T10: at the weekly soft cap the runner pauses the pool itself, once
+    made.extend(soft_cap::at_cap(common, env, now));
     // 477 T751: a wind-down briefs no listed task, its ends and landings still read
     if l7r_lane::lane_hold::winding(common).is_some() {
         return made;
@@ -984,6 +986,8 @@ pub mod restart;
 pub mod stop;
 // 477 T522: a run-list task briefed again in the tree its stopped builder left it
 pub mod resume;
+// 499 T10: the pool paused by the runner at the weekly soft cap
+pub mod soft_cap;
 
 #[cfg(test)]
 mod tests;

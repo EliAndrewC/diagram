@@ -283,18 +283,8 @@ fn soft_cap(
             l7r_base::soft_cap::pct(r.usage)
         ));
     }
-    let who = if r.name.is_empty() {
-        "this account".to_owned()
-    } else {
-        format!("{}'s account", r.name)
-    };
     let told = if reason.trim().is_empty() {
-        format!(
-            "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
-            l7r_base::soft_cap::pct(cap),
-            l7r_base::soft_cap::pct(r.usage),
-            l7r_base::soft_cap::pct(r.usage)
-        )
+        soft_cap_reason(&r, cap)
     } else {
         reason.trim().to_owned()
     };
@@ -306,6 +296,23 @@ fn soft_cap(
             cap,
         }),
     ))
+}
+
+// The reason a soft cap's pause states where none is given (477 T401): the cap, the reading's figure and account, and how it lifts -
+// `make pool-pause SOFT_CAP=1`'s and the lane runner's own pause at the cap alike (499 T10).
+#[must_use]
+pub fn soft_cap_reason(r: &l7r_base::soft_cap::Reading, cap: f64) -> String {
+    let who = if r.name.is_empty() {
+        "this account".to_owned()
+    } else {
+        format!("{}'s account", r.name)
+    };
+    format!(
+        "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
+        l7r_base::soft_cap::pct(cap),
+        l7r_base::soft_cap::pct(r.usage),
+        l7r_base::soft_cap::pct(r.usage)
+    )
 }
 
 // `l7r-gate pool-resume` from `cwd` (468 T140): the pause lifted; the tasks filed under it stay held, listed with the command that

@@ -48,3 +48,39 @@
 3. **What it must run before.** 6 -> 5 three times on 2026-12-20, line 0.5 of pids.max
 4. **What is left and where filed.** The constant's change, filed as T11.
 
+<!-- plan-archive: archived 2026-12-20 -->
+### T10 (the GM 2026-12-20: "I want existing promotions and validations and builders to complete, but no new tasks to start" - at the weekly soft cap the runner briefed the run list on)
+
+- **Approach**: the lane's runner pauses the pool itself at the weekly soft cap and, under that pause, briefs no run-list task while what runs finishes. A new module `rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs`: `newest` reads the newest live reading under the soft cap's directory (`~/.claude/usage-cap`'s `latest-*.json` by modified time, the first naming an account whose week has not reset, each read by `l7r_base::soft_cap::reading`), and `at_cap`, asked by the handouts sweep (`dispatch/run.rs`'s `handouts`) every poll before the wind-down check, writes the soft cap's pause (`pool_hold::pause_as` with the `soft_cap` record `make pool-pause SOFT_CAP=1` writes, its reason that command's own text, now `l7r_gate_task::pool_hold::soft_cap_reason`) where a run list stands, no pause does and the reading is at its account's cap in force; one `soft-cap-pause` move and one INFO `owed` line say so, once a run list, account and cap. The pause lifts itself as 477 T401's does, once the cap is raised above the figure. `offer.rs`'s `free_walk`: under a pause carrying the soft cap's record, the RUNNER's walk goes on with every pick but a lane repair passed over (held back); the GM's own pause, and the session's offers under either pause, stop as before. Resumes (`run/resume.rs`) and the batch fix-ups (`dispatch/builder.rs`) never read the pause, and promotion and validation go on (a pause winds the lane down only beside a lane hold, `lane_hold::winding`).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the pause at the cap, the repairs-only walk | n/a (lane tooling, no map) | n/a | none | n/a |
+
+### T10 Approach (checklist part A)
+
+1. **The goal, in the world.** At the weekly soft cap no new run-list task starts; builders at work, their resumes, the lane's repairs and fix-ups, promotion and validation run to their end; raising the cap lifts the pause.
+2. **The constraints.** The task line; 477 T401's soft cap pause and its lift (`l7r_base::soft_cap`, `l7r_lane::pool_hold`); 477 T416's runner; POOL_TREES_KEPT_BUSY.runner_dispatches.
+3. **Where each comes from.** G: the GM 2026-12-20 (request.md, the task line's quotation). O: the code read - `offer.rs`'s `free_walk` returned no pick at all under any pause, the lane's repairs included.
+4. **Do they describe the world here?** Read in the tree: no lane crate read the usage figure; only `make pool-pause SOFT_CAP=1` wrote a soft cap's pause; a pause emptied the runner's whole walk.
+5. **The order.** None: independent of the feature's other open tasks.
+6. **The exits.** Green: `dispatch/run/soft_cap/tests.rs` (the newest live reading; at the cap the pause written once with its record and INFO line, not again after a resume at that cap, again at a new cap, lifted once the cap is raised, nothing with no run list, under the cap or with no cap directory), `dispatch/run/tests/resume.rs`'s `a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree`, and the flow case `lane/src/flow/tests/soft_cap.rs` (a listed task not offered under the soft cap's pause, a repair still the runner's pick, the GM's pause holding both, the repair offered once lifted). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The tests above green under `make builder-checks` of `lane_dispatch`, `task` and `lane`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The defect: at the soft cap the runner went on briefing run-list tasks, each headless builder spending the account's week past the cap the GM set; after the fix none starts there, and the repairs a red promotion owes still do.
+
+Decisions (the task line did not dictate them):
+- The pause is said by an INFO `owed` line, waking no one: it owes the session nothing, the coordinator's next wake sums it up, and a wake costs the capped account a session's turn.
+- Once is keyed by run list, account and cap: a session's `make pool-resume` ends the run list too, so the runner pauses only where a list stands; a new list set at the cap (which lifts a pause) is paused again once, and a raised cap reached again pauses again.
+- The runner's walk under the soft cap's pause holds back every non-repair pick (as a back-off does), so the ranking's repairs still reach a free tree; the GM's own pause (no soft cap record) stops the walk whole as before.
+- The reading is any session's newest: the container is logged in to one account (a decision, unmeasured).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

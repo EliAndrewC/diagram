@@ -268,3 +268,26 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
     assert_eq!(d[1]["resumes"], "/a/1.log");
     assert!(super::super::one_path::turn(&h.common, "r9", 0.0).is_some());
 }
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// 499 T10: under the weekly soft cap's pause, which briefs no new run-list task, a stopped builder's task is still briefed again
+// in its held tree - the work at hand runs to its end.
+#[test]
+fn a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree() {
+    let h = held("499-t10-resume", "477 T16; NOT met: its context cap");
+    let z = l7r_lane::pool_hold::Pause {
+        reason: "the weekly soft cap (100%) is reached".to_owned(),
+        utc: RUN.to_owned(),
+        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+            account: "499-t10-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+        }),
+    };
+    l7r_lane::pool_hold::pause_as(&h.common, &z).unwrap();
+    assert!(l7r_lane::pool_hold::paused_in(&h.common, None).is_some());
+    let _ = swept(&h);
+    let d = moves_named(&h.common, DISPATCHED);
+    assert_eq!(d.len(), 2, "{d:?}");
+    assert_eq!(d[1]["resumes"], "/a/1.log");
+}

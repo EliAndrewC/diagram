@@ -125,7 +125,7 @@ pub fn free_pick(common: &Path) -> Vec<String> {
 // [`free_pick`]'s verdict whole, its brief's command with it (477 T416: the lane's runner briefs the run list's pick from it),
 // walked as the RUNNER walks it (477 T419, `builder_queue::runner_walk_in`): the run list's picks it takes, which [`free_pick`]
 // and [`pick`] - the session's offers - pass over while it lives, are kept. None where the walk names none for its tree, its
-// pause or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
+// pause (under the weekly soft cap's, 499 T10, a lane repair alone) or a refusal. Each pick `back` holds back (477 T453: a run-list task the runner's brief was refused for, in its back-off,
 // `crate::dispatch::run::held_back`) is passed over as a refused one is, so the walk names the next.
 #[must_use]
 pub fn free_verdict(
@@ -175,13 +175,18 @@ fn free_walk(
         .any(|t| t.free() && !t.light() && t.tree.is_dir());
     // 497 T07: a light builder's place is room too, its tree made where none stands
     let room = free || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some();
-    if !room || l7r_lane::pool_hold::paused(common).is_some() {
+    // 499 T10: under the weekly soft cap's pause the runner's walk goes on for the lane's repairs alone, every task passed over
+    let pause = l7r_lane::pool_hold::paused(common);
+    let repairs_only = runner.is_some() && pause.as_ref().is_some_and(|z| z.soft_cap.is_some());
+    if !room || (pause.is_some() && !repairs_only) {
         return None;
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let count = |read: &l7r_lane::lane_wake::Reading, builders: usize| {
         l7r_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
+    let back = |p: &handout::Pick| runner.is_some_and(|r| r(p)) || (repairs_only && !p.repair);
+    let runner = runner.map(|_| &back as &dyn Fn(&handout::Pick) -> bool);
     let walk = walked(common, &held, &count, runner, lights);
     Some(walk).filter(|w| w.refused.is_none())
 }

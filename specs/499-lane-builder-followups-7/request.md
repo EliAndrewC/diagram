@@ -17,3 +17,9 @@ On the session's plan to close 490 at its cap of 100 tasks and move its open tas
 
 Read by the session as in 497: a full feature takes no more tasks, its successor takes the new ones, and it closes when its own tasks
 are done; nothing is moved.
+
+## 2026-12-20: at the weekly soft cap, running work finishes and no new task starts (499 T10)
+
+> I want existing promotions and validations and builders to complete, but no new tasks to start
+
+(the GM, 2026-12-20, as 499 T10's task line quotes it)

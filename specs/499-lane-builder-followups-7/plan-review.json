@@ -6,6 +6,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T10 (the GM 2026-12-20: \"I want existing promotions and validations and builders to complete, but no new tasks to start\" - at the weekly soft cap the runner briefed the run list on)": {
+   "sha256": "c41786acf8e9ae82655a801b5ea96e67d73666b069f8ede69de7a77bcb57cd95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "7fbc89d99bee4e6d2f5427494fc45c51468377492a9884f9d5080316d9bf709c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -16,6 +28,71 @@
    ],
    "verdict": "CLEAR",
    "decisions": []
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T10 (the GM 2026-12-20: \"I want existing promotions and validations and builders to complete, but no new tasks to start\" - at the weekly soft cap the runner briefed the run list on)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "runner-writes-pause",
+     "summary": "The runner reads the newest live usage reading each poll and at the weekly soft cap writes the SOFT_CAP pause itself (pool_hold::pause_as with make pool-pause SOFT_CAP=1's record and reason), before the wind-down check and so before any briefing that poll.",
+     "class": "within",
+     "why": "The mechanism by which 'no new tasks to start' happens without a session typing the pause; it serves the GM's sentence directly and narrows nothing."
+    },
+    {
+     "id": "info-line-wakes-no-one",
+     "summary": "The pause is announced by one soft-cap-pause move and one INFO owed line that wakes no session.",
+     "class": "within",
+     "why": "The GM said nothing about notification; how the pause is reported does not change what starts or finishes."
+    },
+    {
+     "id": "once-per-run-list-account-cap",
+     "summary": "The pause is written only where a run list stands and no pause does, once per run list, account and cap; a new list set at the cap is paused again, a raised cap reached again pauses again.",
+     "class": "within",
+     "why": "The runner's new tasks come from the run list (the task line: 'the runner keeps briefing the run list past the cap'); with no list it briefs no new task, and the stated premises (pool-resume ends the list, a new list re-keys, the check precedes briefing each poll) leave no state where a list stands at the cap, unpaused, and is briefed. Dedup is reporting hygiene, not scope."
+    },
+    {
+     "id": "repairs-under-soft-cap-pause",
+     "summary": "Under the soft cap's pause the runner's walk passes over every pick but a lane repair, so repairs a red promotion owes still reach a free tree and start a builder.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the one carve-out from 'no new tasks to start': a repair starts a builder in a free tree. It is implied by the GM's own words in the same sentence, 'I want existing promotions and validations ... to complete': a red promotion cannot complete without the repair it owes. The block confines it to lane repairs, and checklist item 12 states them as 'the repairs a red promotion owes'; every other pick (run-list tasks) is held back. Ruled separately from resumes (below), which are existing builders, not new starts."
+    },
+    {
+     "id": "resumes-and-fixups-ignore-pause",
+     "summary": "Resumes (run/resume.rs) and batch fix-ups (dispatch/builder.rs) never read the pause.",
+     "class": "within",
+     "why": "A resume is an existing builder continuing, and a fix-up is the work its own existing promotion/validation owes; 'existing ... builders to complete' asks exactly this."
+    },
+    {
+     "id": "promotion-validation-go-on",
+     "summary": "Promotion and validation keep running; a pause winds the lane down only beside a lane hold (lane_hold::winding), existing behavior.",
+     "class": "within",
+     "why": "Matches 'existing promotions and validations ... to complete'. Unstated premise noted: where a lane hold already stands, the runner's own pause now triggers the existing wind-down; the bundle does not say what winding does to in-flight promotions. On the plain reading (running work finishes) this is within, and it only arises beside a hold someone else placed."
+    },
+    {
+     "id": "gm-pause-unchanged",
+     "summary": "The GM's own pause (no soft cap record) still stops the runner's walk whole, and the session's offers stop under either pause, as before.",
+     "class": "within",
+     "why": "Leaves existing behavior the request did not touch; stopping offers under the soft cap pause serves 'no new tasks to start'."
+    },
+    {
+     "id": "newest-reading-any-session",
+     "summary": "The reading is the newest live latest-*.json of any session, by modified time, the first naming an account whose week has not reset, on the premise (unmeasured) that the container is logged in to one account.",
+     "class": "within",
+     "why": "The task line names the container's logged-in account's reading; the plan's choice of the newest live reading narrows nothing in the GM's words. The one-account premise is flagged unmeasured by the plan itself and is recorded here rather than passed silently; it bears on correctness of the reading, not on what was asked."
+    },
+    {
+     "id": "lift-on-raised-cap",
+     "summary": "The pause lifts itself as 477 T401's does, once the cap is raised above the figure; soft_cap_reason moved to l7r_gate_task::pool_hold so both writers share it.",
+     "class": "within",
+     "why": "Reuses the existing lift and reason; the request does not address lifting and this narrows nothing."
+    }
+   ]
   }
  ]
 }
