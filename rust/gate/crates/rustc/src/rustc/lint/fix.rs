@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use super::super::own_writes::own;
-use super::super::run::{cargo_small, Ran};
+use super::super::run::{cargo_fix, Ran};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use crate::Reply;
 
@@ -194,24 +194,25 @@ fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
 }
 
 // The fix passes, then the format, the writes a crate's fix opens with: the exit and words of the first that failed, 0 where none did.
+// Each write is said on its own, never the waits between them (494 T72, `own_writes.rs`).
 fn machine(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for words in super::passes(manifest) {
         let all = [words, &FIX].concat();
-        let ran = cargo_small(world, &all, manifest, &after);
+        let ran = cargo_fix(world, &all, manifest, &after);
         if ran.code != 0 {
-            return failed(&ran, "", true, found);
+            return own(world, || failed(&ran, "", true, found));
         }
     }
-    formatted(world, manifest)
+    own(world, || formatted(world, manifest))
 }
 
 // One crate's fix: its passes with `--fix`, then its format, then its strict lint, its own rewrites and the strict lint again where
 // that names any ([`rewrites`]); the exit and the words of the first that failed, 0 where none did, and the count rewritten - a
 // failure that broke the crate's build leaving its files as the call found them ([`failed`]).
 fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, usize) {
-    let (code, why) = own(world, || machine(world, manifest, found));
+    let (code, why) = machine(world, manifest, found);
     if code != 0 {
         return (code, why, 0);
     }

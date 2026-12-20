@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 use l7r_base::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
-use super::{alive, drain, left, own, slot, test_args, World};
+use super::{alive, drain, left, own, own_writes, shown, slot, test_args, World};
 
 pub(super) struct Ran {
     pub(super) code: i32,
@@ -231,6 +231,16 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
     let (all, mut env) = cargo_call(world, args, manifest, after, None);
     let _slot = slot::around_small(world, manifest, &all, &mut env);
     run_in(Some(&world.root), &world.cargo, &all, &env)
+}
+
+// [`cargo_small`] for a pass that rewrites its crate (clippy's `--fix`): the slot taken first, so the code the rewrite is vouched for
+// is read after the wait for it, not before (494 T72, `own_writes.rs`).
+pub(super) fn cargo_fix(world: &World, args: &[&str], manifest: &Path, after: &[&str]) -> Ran {
+    let (all, mut env) = cargo_call(world, args, manifest, after, None);
+    let _slot = slot::around_small(world, manifest, &all, &mut env);
+    own_writes::own_in(world, &shown(world, manifest), || {
+        run_in(Some(&world.root), &world.cargo, &all, &env)
+    })
 }
 
 // `cargo`, for a build told it has nothing to compile (489 T47, `kept/alone.rs`): no slot and no token of the pool, so it never

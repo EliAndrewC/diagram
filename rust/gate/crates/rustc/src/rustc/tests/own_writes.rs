@@ -1,7 +1,11 @@
 // The checks' own rewrites said to the kept output (489 T86): a stub `last-run.sh` whose `--state` is the files' own text.
 
+use std::time::Duration;
+
 use super::super::own_writes::{own, STATE};
-use super::{dispatch, fmtfile::fake_rustfmt, two_crates, world_with};
+use super::super::slot::{take, Slots};
+use super::slot::{quiet, telling};
+use super::{dispatch, fmtfile::fake_rustfmt, scratch, two_crates, world_with};
 use l7r_gate_core::ci::fixtures::git;
 
 const STUB: &str = "[ \"$1\" = --state ] && cat rust/a/src/lib.rs rust/b/src/lib.rs | cksum\n";
@@ -66,4 +70,63 @@ fn the_builder_s_format_and_the_lint_s_fix_are_followed() {
         assert_ne!(said, began);
         assert_eq!(said, super::super::own_writes::state(&world));
     }
+}
+
+// 494 T72, on the real `last-run.sh --state`: r638's builder edited one crate while another's fix pass stood in the queue, and the pass
+// said the edited code was what it had left, so the old red was kept for the new code.
+#[test]
+fn a_fix_pass_vouches_for_its_own_crate_s_rewrite_and_for_no_edit_made_in_its_wait_or_beside_it() {
+    let script = include_str!("../../../../../../../scripts/gates/last-run.sh");
+    // the file written while the fake clippy fixes `rust/a`, whether the lane is held first, the pass's exit, and whether the code is
+    // said; a red pass is the old code's answer, so a file written beside it is an edit, and one that wrote nothing is said as it stood
+    let cases = [
+        ("rust/a/src/lib.rs", false, 0, true),
+        ("rust/b/src/lib.rs", false, 0, false),
+        ("rust/a/src/lib.rs", true, 0, false),
+        ("rust/a/src/new.rs", false, 101, false),
+        ("/dev/null", false, 101, true),
+    ];
+    let vouched = cases.map(|(written, queued, exit, _)| {
+        let (root, ..) = two_crates();
+        std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+        std::fs::write(root.join("scripts/gates/last-run.sh"), script).unwrap();
+        git(&root, &["init", "-q"]);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-q", "-m", "base"]);
+        let body = format!(
+            "case \"$*\" in *--fix*/rust/a/*) echo '// fixed' > '{}'; exit {exit};; esac\nexit 0",
+            root.join(written).display()
+        );
+        let mut world = world_with(&root, &body);
+        // outside the tree, as the stand-in's own file is
+        let file = world.path_dir.join("state");
+        world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+        let began = super::super::own_writes::state(&world);
+        assert!(!began.is_empty());
+        std::fs::write(&file, &began).unwrap();
+        let args = ["lint", "--fix", "--crate", "rust/a"].map(str::to_owned);
+        let dir = scratch("own-writes-lane");
+        let (lane, waiting) = telling(&dir, 1);
+        let holder = Slots::at(dir.to_path_buf(), 1);
+        if queued {
+            let held = take(&holder, "held\n", &mut quiet).hold;
+            assert!(held.is_some());
+            world.small = lane;
+            std::thread::scope(|s| {
+                let run = s.spawn(|| dispatch(&world, &args));
+                waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+                std::fs::write(root.join("rust/b/src/lib.rs"), "// edited\n").unwrap();
+                drop(held);
+                assert_eq!(run.join().unwrap().code, 0, "{written}");
+            });
+        } else {
+            assert_eq!(dispatch(&world, &args).code, i32::from(exit > 0));
+        }
+        let now = super::super::own_writes::state(&world);
+        assert_eq!(now == began, written == "/dev/null");
+        let said = std::fs::read_to_string(&file).unwrap();
+        assert!(said.is_empty() || said == now);
+        (written, queued, exit, !said.is_empty())
+    });
+    assert_eq!(vouched, cases);
 }

@@ -36,6 +36,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T38 [bugfix] [kind: local/tooling] a passed check is run whole again where the crates are named in another order: scripts/gates/last-run.sh's key takes make's words as typed, so on 2026-12-19 494 T63's second builder had make builder-checks green at 17:29:36Z (CRATE="base records guard plan arbiter", key e33611fc) and its third ran the same code whole again from 17:32Z to 19:42Z under CRATE="arbiter plan base records guard" (key e45c2776), 130 min. The key sorts the crates CRATE= names, each once, as the command's own answer does not hang on their order (a goal where it does keeps its words); and a resumed builder's brief names the last kept check of the tree, its exact command, exit and time, with 'hand in' as the next step where it is green and the code has not moved
       research: rendering
+- [ ] T33 [bugfix] [kind: local/tooling] make crate-checks' lint --fix loses an edit a builder makes in a crate while that crate's fix pass waits or compiles, where the pass then breaks the build: the rollback (failed, rust/gate/crates/rustc/src/rustc/lint/fix.rs) puts back each .rs file as the call found it, read before the first pass waits for its slot (run, the same file), so the edit goes with clippy's fixes. Read in the code 2026-12-19 by 494 T72's builder, not seen in a run. Red-first on that shape: a file edited at the held slot, the pass then red, the edit standing after; then take the files to put back once the slot is held, or put back only what the pass wrote
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

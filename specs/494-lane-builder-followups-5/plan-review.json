@@ -1199,6 +1199,51 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T72": {
+   "section_sha256": "3abcfc9a360741c512b57c400ac4c5421c76fd6b5e6a200d28aeb1f0dc24e8d1",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The fault is put right in own_writes.rs, where a fix pass vouches for rewrites, and not by re-keying the record in last-run.sh",
+     "class": "within",
+     "why": "The task line marked its place for the fault as inferred and asked for it to be confirmed first with a run held at its slot; the plan did that, red first, and reaches the line's stated result: no record where the code moved."
+    },
+    {
+     "id": "D1",
+     "summary": "A fix pass takes its slot first and the code is read after the wait, so an edit made in the queue drops the record",
+     "class": "within",
+     "why": "This is the reported shape itself: an edit made while a run waited for a slot no longer gets the old red back."
+    },
+    {
+     "id": "D2",
+     "summary": "A pass vouches for its own crate's sources alone; anything else that moved while it ran drops the record, the paths --state leaves out excepted",
+     "class": "within",
+     "why": "It widens where the record is dropped, as the task line's 'drop the record where the two keys differ' asks. The paths left out are the recorder's existing list, of files that are not code."
+    },
+    {
+     "id": "D3",
+     "summary": "An edit to the crate's own sources during a fix pass that ends green is still taken as the pass's, and the record kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line would drop the record wherever the tree differs. Here the builder's edit and clippy's own rewrite cannot be told apart from outside, and dropping on every rewrite would start a cut crate-checks over, the rerun the GM called super inefficient (2026-12-19, 494 T95). The purpose holds: after a green pass the format, strict lint and tests read the file as it then stands, so a red they give is the new code's."
+    },
+    {
+     "id": "D3-red",
+     "summary": "A fix pass that ends red drops the record if any file moved while it ran, its own rewrites included",
+     "class": "within",
+     "why": "New since the CLEAR verdict. No later step reads the code after a red pass, so this closes the one case where D3 could have replayed an old red. It is the task line's own second route; its cost is one rerun after a red pass that rewrote something."
+    },
+    {
+     "id": "Found and left",
+     "summary": "The rollback that loses a builder's edit when a fix pass breaks the build is filed as 497 T33, to land before 497 T19",
+     "class": "within",
+     "why": "A real defect, but a lost edit and not a replayed answer, so outside this task's line; it is filed with its place in the order and not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1694,6 +1739,18 @@
   },
   "### T84 Approach (checklist part A)": {
    "sha256": "d5c7dfe226f631ce7427c141c73a344f69c0c96344e28e239c3a421447b4f9d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (494 T40's repair r638, 2026-12-19: an old red given back for code mended while the run waited)": {
+   "sha256": "b231610cc7d46d257860225901616d90d1b136d79c69bda6ff51280ddaa1143f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "40c536a9cac5ceb9948ed1652c08e628212197d3ede2d53c450d59b99b8c88b1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -5129,6 +5186,94 @@
      "summary": "The last table names every hour as missing until this lands; past hours are written by make usage-fill",
      "class": "within",
      "why": "A consequence of D1, with the fill back to the first message found; not a part left undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T72 (494 T40's repair r638, 2026-12-19: an old red given back for code mended while the run waited)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The fix is made in own_writes.rs, what a pass vouches for, not by re-keying the record in last-run.sh",
+     "class": "within",
+     "why": "Measured against the task line, the session's build: it called its own cause inferred and asked first for a confirmation with a run held at its slot, which the section reports done. Where code moved in the wait the record is dropped, one of the two outcomes the line names."
+    },
+    {
+     "id": "D1",
+     "summary": "A fix pass takes its slot first and the code is read after the wait, so an edit made in the queue drops the record",
+     "class": "within",
+     "why": "It is the r638 shape T72 names, answered as T72 asks: the output is not kept and the next ask runs the check."
+    },
+    {
+     "id": "D2",
+     "summary": "A pass vouches for its own crate's sources alone; any other move drops the record, the paths --state already leaves out excepted",
+     "class": "within",
+     "why": "It keeps fewer records than before, toward T72's aim. The left-out paths are the existing rule of 494 T95 for files beside the code, not a new exception."
+    },
+    {
+     "id": "D3",
+     "summary": "An edit to the crate's own sources while its pass compiles is still taken as the pass's, and the record kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line would drop the record wherever the keys differ, and this keeps it in one case. Relied on: a literal drop would also fall on every rewrite clippy itself makes and start a cut crate-checks over, the rerun the GM called super inefficient (2026-12-19, T95), while the steps after the pass read the file as it then stands, so their answer is the new code's and T72's purpose holds. Not relied on: that the two cannot be told apart from outside, taken on the section's word. The section does not say what is kept when the pass itself is the step that fails; the ruling rests on no old red being kept there."
+    },
+    {
+     "id": "Found and left",
+     "summary": "A fix pass's rollback that loses a builder's edit is not fixed here; filed as 497 T33, before 497 T19",
+     "class": "within",
+     "why": "It is a true defect but a lost edit, not an old result replayed as the new code's, which is all T72 asks. It is filed with its own red test and an order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T72 (494 T40's repair r638, 2026-12-19: an old red given back for code mended while the run waited)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "The fault is put right in own_writes.rs, where a fix pass vouches for rewrites, and not by re-keying the record in last-run.sh",
+     "class": "within",
+     "why": "The task line marked its place for the fault as inferred and asked for it to be confirmed first with a run held at its slot; the plan did that, red first, and reaches the line's stated result: no record where the code moved."
+    },
+    {
+     "id": "D1",
+     "summary": "A fix pass takes its slot first and the code is read after the wait, so an edit made in the queue drops the record",
+     "class": "within",
+     "why": "This is the reported shape itself: an edit made while a run waited for a slot no longer gets the old red back."
+    },
+    {
+     "id": "D2",
+     "summary": "A pass vouches for its own crate's sources alone; anything else that moved while it ran drops the record, the paths --state leaves out excepted",
+     "class": "within",
+     "why": "It widens where the record is dropped, as the task line's 'drop the record where the two keys differ' asks. The paths left out are the recorder's existing list, of files that are not code."
+    },
+    {
+     "id": "D3",
+     "summary": "An edit to the crate's own sources during a fix pass that ends green is still taken as the pass's, and the record kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line would drop the record wherever the tree differs. Here the builder's edit and clippy's own rewrite cannot be told apart from outside, and dropping on every rewrite would start a cut crate-checks over, the rerun the GM called super inefficient (2026-12-19, 494 T95). The purpose holds: after a green pass the format, strict lint and tests read the file as it then stands, so a red they give is the new code's."
+    },
+    {
+     "id": "D3-red",
+     "summary": "A fix pass that ends red drops the record if any file moved while it ran, its own rewrites included",
+     "class": "within",
+     "why": "New since the CLEAR verdict. No later step reads the code after a red pass, so this closes the one case where D3 could have replayed an old red. It is the task line's own second route; its cost is one rerun after a red pass that rewrote something."
+    },
+    {
+     "id": "Found and left",
+     "summary": "The rollback that loses a builder's edit when a fix pass breaks the build is filed as 497 T33, to land before 497 T19",
+     "class": "within",
+     "why": "A real defect, but a lost edit and not a replayed answer, so outside this task's line; it is filed with its place in the order and not dropped."
     }
    ]
   }
