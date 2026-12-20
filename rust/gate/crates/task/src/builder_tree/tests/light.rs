@@ -9,7 +9,7 @@ use crate::builder_tree::{pool, run};
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 [kind: local/tooling] code\n- [ ] T02 [kind: docs/tooling] a guide\n- [ ] T03 [kind: docs/tooling] another\n- [ ] T04 [kind: local/tooling] more code\n";
 
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does() {
     let (dir, root) = layout_world("pool-light");

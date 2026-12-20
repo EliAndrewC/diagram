@@ -60,20 +60,21 @@ fn a_test_naming_no_rule_of_the_card_is_refused_at_its_file_and_one_citing_a_rul
     let root = repo("pf-tested-refused");
     tested_ident(
         &root,
-        &format!("#[test]\nfn unstated() {{}}\n\n// it bites, {ID}.bites\n#[test]\nfn stated_in_its_doc() {{}}\n\n#[test]\nfn stated_in_its_body() {{\n    // {ID}.bites\n}}\n"),
+        &format!("#[test]\nfn unstated() {{}}\n\n// it bites\n// Asserts {ID}.bites.\n#[test]\nfn stated_in_its_doc() {{}}\n\n#[test]\nfn stated_in_its_body() {{\n    // Asserts {ID}.bites.\n}}\n"),
     );
     let got = tested_problems(&root);
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(got[0].starts_with("rust/gate/crates/y/src/q/tests.rs: 1 test of the code citing NEW_RULE names no rule of its card: unstated - "), "{}", got[0]);
     assert!(
-        got[0].contains("NEW_RULE.bites") && got[0].contains("untested_by_design"),
+        got[0].contains("`// Asserts NEW_RULE.bites.` (one of NEW_RULE.bites)")
+            && got[0].contains("untested_by_design"),
         "{}",
         got[0]
     );
     // the one unstated test cites the rule: the run passes
     tested_ident(
         &root,
-        &format!("// {ID}.bites\n#[test]\nfn unstated() {{}}\n"),
+        &format!("// Asserts {ID}.bites.\n#[test]\nfn unstated() {{}}\n"),
     );
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
@@ -91,7 +92,7 @@ fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section
     put(
         &root,
         "tests/hooks/test-x-hooks.sh",
-        &format!("#!/usr/bin/env bash\n# proves x bites\necho \"1. WHAT IS REFUSED\"\n# {ID}.bites\ncheck \"a write\" blocked \"$(e)\"\necho \"2. WHAT PASSES\"\nA=1 check \"a read\" ok \"$(e)\"\n"),
+        &format!("#!/usr/bin/env bash\n# proves x bites\necho \"1. WHAT IS REFUSED\"\n# Asserts {ID}.bites.\ncheck \"a write\" blocked \"$(e)\"\necho \"2. WHAT PASSES\"\nA=1 check \"a read\" ok \"$(e)\"\n"),
     );
     refs(&root);
     let got = tested_problems(&root);
@@ -153,7 +154,7 @@ expect_both() {
   expect_block "$1" x
 }
 # --- what is refused
-# NEW_RULE.bites
+# Asserts NEW_RULE.bites.
 [ "$RC" -eq 2 ] && ok "an ok" || bad "not blocked"
 [ "$A" = b ]   && ok "a split line" || bad "split"
 check "a test to run" '[ -s x ]'
@@ -182,9 +183,9 @@ torn() {
     let code = ["rust/guard/src/guards/x_hooks.rs".to_owned()];
     let got: Vec<String> = listed(&root, &code)
         .iter()
-        .map(|t| format!("{} [{}]", t.name, t.text))
+        .map(|t| format!("{} [{}]", t.name, t.text.replace('\n', " ")))
         .collect();
-    let refused = "[what is refused NEW_RULE.bites --- no heading]";
+    let refused = "[what is refused Asserts NEW_RULE.bites. --- no heading]";
     let passes = r#"[2. WHAT PASSES [ 1 ] && ok "a comment"]"#;
     assert_eq!(
         got,
@@ -278,7 +279,10 @@ fn the_baseline_counts_a_file_s_unstated_tests_and_only_shrinks() {
     let got = tested_problems(&root);
     assert!(got[0].contains("docs/settings/tested-behaviors-baseline.jsonl: NEW_RULE's row for rust/gate/crates/y/src/q/tests.rs admits 3 unstated tests, 2 are - lower it to 2"), "{got:?}");
     // a row for a file whose tests are all stated: take it out
-    tested_ident(&root, &format!("// {ID}.bites\n#[test]\nfn one() {{}}\n"));
+    tested_ident(
+        &root,
+        &format!("// Asserts {ID}.bites.\n#[test]\nfn one() {{}}\n"),
+    );
     let got = tested_problems(&root);
     assert!(
         got[0].contains("admits 3 unstated tests, 0 are - take the row out"),
@@ -340,7 +344,14 @@ fn the_tests_are_found_from_each_citing_file() {
     .map(str::to_owned);
     let got: Vec<String> = listed(&root, &code)
         .iter()
-        .map(|t| format!("{} {} [{}]", t.file, t.name, t.text.trim()))
+        .map(|t| {
+            format!(
+                "{} {} [{}]",
+                t.file,
+                t.name,
+                t.text.replace('\n', " ").trim()
+            )
+        })
         .collect();
     assert_eq!(
         got,
@@ -387,4 +398,48 @@ fn an_entry_naming_a_directory_covers_every_test_under_it_and_none_beside_it() {
     let got = tested_problems(&root);
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(got[0].contains("q/tests.rs: 1 test"), "{}", got[0]);
+}
+
+// 495 T80: a rule named on no line opening `Asserts` is refused here, the line to write given for each test in its file's own
+// comment form, whatever `untested_by_design` entry covers the test - the hand-in reads that form alone (495 T77's conversion was
+// refused there). The lines written as told pass.
+#[test]
+fn a_rule_named_bare_is_refused_with_the_line_to_write_even_under_an_entry() {
+    let root = repo("pf-tested-bare");
+    let rs = "rust/gate/crates/y/src/q/tests.rs";
+    let sh = "tests/hooks/test-x-hooks.sh";
+    tested_ident(
+        &root,
+        &format!("// it bites, {ID}.bites\n#[test]\nfn one() {{}}\n\n// So it Asserts {ID}.bites.\n#[test]\nfn two() {{}}\n"),
+    );
+    let guard = "rust/guard/src/guards/x_hooks.rs";
+    put(&root, guard, &format!("fn f() {{}}\n{}", cite("//", ID)));
+    let suite = |said: &str| {
+        format!("#!/usr/bin/env bash\necho \"1. WHAT IS REFUSED\"\n# {said}\ncheck \"a write\" blocked \"$(e)\"\n")
+    };
+    put(&root, sh, &suite(&format!("{ID}.bites: it bites")));
+    refs(&root);
+    let entry = format!(r#"[{{"tests": "{rs}", "why": "the module's plumbing"}}]"#);
+    json_with(&root, "untested_by_design", &entry);
+    let got = tested_problems(&root);
+    let line = |m: &str| format!("(`{m} Asserts {ID}.bites.`)");
+    assert_eq!(got.len(), 3, "{got:?}");
+    let told = "a rule of NEW_RULE named on no comment line opening `Asserts`, the one form a test states a rule in - write each test's line:";
+    let (one, two) = (format!("one {}", line("//")), format!("two {}", line("//")));
+    let mention = "; a test that only mentions the rule names NEW_RULE without it ";
+    let want = format!("{rs}: {told} {one}, {two}{mention}");
+    assert!(got.iter().any(|g| g.starts_with(&want)), "{got:?}");
+    let want = format!("{sh}: {told} a write {}{mention}", line("#"));
+    assert!(got.iter().any(|g| g.starts_with(&want)), "{got:?}");
+    // the entry covers no unstated test: both name the rule, if bare
+    assert!(got.iter().any(|g| g.contains("names no test")), "{got:?}");
+    json_with(&root, "untested_by_design", "[]");
+    put(
+        &root,
+        rs,
+        &format!("// Asserts {ID}.bites.\n#[test]\nfn one() {{}}\n"),
+    );
+    put(&root, sh, &suite(&format!("Asserts {ID}.bites: it bites")));
+    refs(&root);
+    assert_eq!(tested_problems(&root), Vec::<String>::new());
 }

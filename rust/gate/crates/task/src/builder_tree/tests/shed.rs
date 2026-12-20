@@ -57,7 +57,7 @@ fn dropped(root: &Path) -> Vec<(String, String)> {
         .collect()
 }
 
-// States `BUILDER_TREES_FROM_POOL.shed_past_count`.
+// Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
 #[test]
 fn a_release_drops_the_free_clean_trees_past_the_count_the_longest_idle_first() {
     let (dir, root, mut e) = pool("pool-shed", 5, 5);
@@ -88,7 +88,7 @@ fn a_release_drops_the_free_clean_trees_past_the_count_the_longest_idle_first() 
     assert!(e.cache.join("b1/debug").is_dir() && e.cache.join("b2/debug").is_dir());
 }
 
-// States `BUILDER_TREES_FROM_POOL.shed_past_count`.
+// Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
 #[test]
 fn a_tree_held_changed_off_the_branches_or_in_use_is_kept() {
     let (dir, root, e) = pool("pool-shed-kept", 6, 1);
@@ -114,7 +114,7 @@ fn a_tree_held_changed_off_the_branches_or_in_use_is_kept() {
 }
 
 // A tree git will not remove (locked, or a change written since it was read) stays in the pool with its cache.
-// States `BUILDER_TREES_FROM_POOL.shed_past_count`.
+// Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
 #[test]
 fn a_tree_git_will_not_remove_stays_with_its_cache() {
     let (dir, root, e) = pool("pool-shed-locked", 2, 1);
@@ -128,7 +128,7 @@ fn a_tree_git_will_not_remove_stays_with_its_cache() {
 
 // The floor's ask, as a runner makes it: the cache's root from the runner's own environment, and nothing where it names none - a
 // test's or a stray process's, whose trees' names could be a real pool's.
-// States `BUILDER_TREES_FROM_POOL.shed_past_count`.
+// Asserts BUILDER_TREES_FROM_POOL.shed_past_count.
 #[test]
 fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_named() {
     let (dir, root, e) = pool("pool-shed-floor", 5, 5);
@@ -151,7 +151,7 @@ fn the_floor_s_ask_drops_what_is_past_the_count_and_nothing_without_a_cache_name
 }
 
 // `make builder-tree-drop TREE=b9` was refused as "not a pool tree" where `TREE=<path>` passed.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_drop_takes_a_tree_s_bare_name() {
     let (dir, root, mut e) = pool("pool-drop-name", 2, 2);
@@ -168,7 +168,7 @@ fn the_drop_takes_a_tree_s_bare_name() {
 }
 
 // 497 T07: a light tree holds no build cache and no place of the count's: past the count it stays, and it pushes no Rust tree past it.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
     let (_dir, root, e) = pool("pool-shed-light", 2, 1);

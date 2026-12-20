@@ -186,7 +186,8 @@ fn each_refusal_leaves_the_tree_held_and_nothing_committed() {
     );
     // nothing to commit
     refused(&root, &done(&root, &e, "T01", "m", ""), "nothing to commit");
-    // a conflict's markers in a changed file: states `CONFLICT_MARKERS_NEVER_STAGED.tool_commits`
+    // a conflict's markers in a changed file
+    // Asserts CONFLICT_MARKERS_NEVER_STAGED.tool_commits.
     put(
         &b1,
         "scripts/a.py",

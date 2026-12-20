@@ -443,7 +443,7 @@ fn owed_units_sent_together_are_logged_parallel_and_apart_serialized() {
     }
 }
 
-// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
 fn a_turn_may_not_end_with_a_dropped_dispatch() {
     let mut f = Fixture::new("stop", "", &json!({}));

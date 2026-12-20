@@ -95,7 +95,7 @@ fn the_guard_takes_the_writing_tools_before_a_call() {
     assert_eq!(GUARD.matcher, "Bash|Edit|Write|NotebookEdit|Read|Grep");
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_write_in_the_session_s_clone_is_refused_naming_the_same_path_in_its_tree() {
     let w = world("clone", &["T06"], "");
@@ -113,7 +113,7 @@ fn a_write_in_the_session_s_clone_is_refused_naming_the_same_path_in_its_tree() 
     assert!(refusal(&w.ask("a1", "NotebookEdit", &n, &w.tree)).is_some());
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_write_elsewhere_or_in_the_git_directory_s_other_state_is_refused() {
     let w = world("elsewhere", &["T06"], "");
@@ -121,7 +121,7 @@ fn a_write_elsewhere_or_in_the_git_directory_s_other_state_is_refused() {
     assert!(refusal(&w.write(&w.clone.join(".git/builder-pool.json"))).is_some());
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
     let w = world("pass", &["T06"], "");
@@ -136,7 +136,7 @@ fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
     }
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_shell_write_is_judged_where_it_lands() {
     let w = world("shell", &["T06"], "");
@@ -165,7 +165,7 @@ fn a_shell_write_is_judged_where_it_lands() {
         .is_empty());
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn the_escapes_pass_with_a_reason_and_the_bare_token_is_refused() {
     let w = world("escape", &["T06"], "");
@@ -184,7 +184,7 @@ fn the_escapes_pass_with_a_reason_and_the_bare_token_is_refused() {
 }
 
 // 490 T73: a directory a file tool names is written, where the command puts it and where a failed `cd` would have.
-// States `WHO_MAY_WRITE_WHERE.builder_confined` and `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined and WHO_MAY_WRITE_WHERE.git_writes_placed.
 #[test]
 fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not() {
     let w = world("dir", &["T06"], "");
@@ -214,7 +214,7 @@ fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not(
     }
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_tree_the_registry_no_longer_holds_for_the_task_is_not_its_own() {
     // released at the hand-in and handed to another task: the marker's tree is that task's now
@@ -231,7 +231,7 @@ fn a_tree_the_registry_no_longer_holds_for_the_task_is_not_its_own() {
     assert!(b.write(&b.tree.join("rust/x.rs")).is_empty());
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn who_is_not_a_builder_passes() {
     let w = world("who", &["T06"], "");
@@ -260,7 +260,7 @@ fn who_is_not_a_builder_passes() {
 // The closing half's replay (2026-12-01's 260 builders, 4,753 writes): two of the six refusals were a fixture in a fresh
 // `$(mktemp -d)` - a place no tree holds - and one a log in the clone's git directory, whose refusal named `<tree>/.git/...`, a
 // file in a linked tree's `.git` FILE.
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_fresh_mktemp_place_in_no_git_tree_passes_and_one_in_a_tree_is_refused() {
     let w = world("mktemp", &["T06"], "");
@@ -275,7 +275,7 @@ fn a_fresh_mktemp_place_in_no_git_tree_passes_and_one_in_a_tree_is_refused() {
     assert!(refusal(&w.bash(&inside)).is_some());
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_file_in_the_clone_s_git_directory_is_pointed_at_the_scratchpad_not_the_tree_s_git_file() {
     let w = world("gitdir", &["T06"], "");
@@ -392,7 +392,7 @@ fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit()
 }
 
 // A plan read `make plan-section` does not serve leaves the same command's writes judged: the read is no pass for them.
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_plan_read_beside_a_write_outside_its_tree_is_still_confined() {
     let w = world("plan-write", &["T06"], "");
@@ -425,7 +425,7 @@ fn a_plan_file_in_conflict_is_read_freely() {
 // 468 T92: the lane runner's headless builder - no `agent_id`, `L7R_LANE_AGENT` on its process, its marker in its session
 // transcript's first prompt after rows that carry no message - is confined as a dispatched one; without the lane's marker the same
 // call is the main session's and passes.
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn the_lane_runner_s_headless_builder_is_confined() {
     let w = world("headless", &["T06"], "");
@@ -530,7 +530,7 @@ fn a_background_call_the_rule_does_not_name_passes() {
     assert!(background(&w, "a9", &cmd).is_empty());
 }
 
-// States `WHO_MAY_WRITE_WHERE.builder_confined`.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_write_outside_its_tree_is_refused_before_the_background_rule() {
     let w = world("bg-write", &["T06"], "");
@@ -541,7 +541,7 @@ fn a_write_outside_its_tree_is_refused_before_the_background_rule() {
 // 477 T232 (477 T226's builder, 2026-12-08 20:58:52Z): its `cd <scratch>/477-t226-exp && ... git init r && cd r` failed (no such
 // directory), so the next lines' `> t.md`, `git add -A` and `git commit` ran in its reset shell, the session's clone, and made three
 // commits there. A git write is judged where it runs, and a line after a `cd` that may fail where the shell stood before it too.
-// States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+// Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
 #[test]
 fn a_git_write_after_a_cd_that_may_fail_is_judged_in_the_clone_too() {
     let w = world("cd-fails", &["T06"], "");
@@ -559,7 +559,7 @@ fn a_git_write_after_a_cd_that_may_fail_is_judged_in_the_clone_too() {
     assert!(refusal(&w.bash(&format!("git -C {} reset --hard", w.clone.display()))).is_some());
 }
 
-// States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+// Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
 #[test]
 fn a_git_write_in_its_tree_or_scratch_and_a_cd_that_cannot_go_on_failed_pass() {
     let w = world("cd-sure", &["T06"], "");

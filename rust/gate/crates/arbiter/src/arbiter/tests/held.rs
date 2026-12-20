@@ -110,6 +110,7 @@ fn a_plan_round_is_bundled_from_the_builder_s_tree_that_holds_its_task() {
 }
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
 #[test]
 fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
     let (_held, m, coord, b1) = t78("t63-ruled");

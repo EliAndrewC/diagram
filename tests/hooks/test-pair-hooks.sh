@@ -610,7 +610,7 @@ rm -rf "$CLONE/specs/998-hour" "$CLONE/.specify" "$G/l7r-events"
 
 # --- T22. a refused dispatch is sent again or recorded dropped before the turn ends (feature 385 T22, plan D44) ------------
 # GUARD_EDIT_OK: feature 385 T22 - the incident's shape: a decide-first refusal of an impl-drift, never re-sent
-# States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+# Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 TR="$TMP/proj/sid-t22.jsonl"; BUN=/tmp/l7r-check/claims-owed/MANIFEST.md
 human() { printf '{"type":"user","timestamp":"%s","origin":{"kind":"human"},"message":{"role":"user","content":"go"}}\n' "$1"; }
 call() { printf '{"type":"assistant","timestamp":"%s","message":{"role":"assistant","content":[{"type":"tool_use","id":"%s","name":"Agent","input":{"subagent_type":"impl-drift","description":"d","prompt":"Judge %s"}}]}}\n' "$1" "$2" "$BUN"; }

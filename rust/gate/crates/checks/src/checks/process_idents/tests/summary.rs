@@ -48,7 +48,7 @@ fn a_summary_is_one_short_line_of_words_without_an_html_close() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-// 485 T54 (the GM 2026-12-15: "Do we really need the whole thing? As opposed to just <!-- PROCESS: NO_POLLING.busy_waits -->?"):
+// 485 T54 (the GM 2026-12-15: "Do we really need the whole thing?"):
 // a citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
 // several idents and words that are not the summary (a reason) pass.
 #[test]

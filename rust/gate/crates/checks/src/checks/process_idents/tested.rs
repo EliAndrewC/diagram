@@ -1,13 +1,18 @@
 // The checked rule `tested_behaviors_stated` (feature 483 T44's test-derived check; made a checked rule by 485 T131, the GM
 // 2026-12-16 as 485 tasks.md T131 records it: the process-format bundle's tests section was 62% of a bundle, 107 KB of 173 KB
 // for GUARD_MESSAGE_TERSE, for this one judged rule): each test of the code citing a new-layout ident names a rule of its card,
-// as `<IDENT>.<rule>` - a Rust `#[test]` in its doc comment or a body comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its
-// section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
+// on a comment line opening `Asserts` (`// Asserts <IDENT>.<rule>.`) - a Rust `#[test]` in its doc comment or a body comment, a guard
+// suite's case (`tested/suite.rs`) in a `#` comment of its section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
 // "why": ...}`, covering every test under it: `untested.rs`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
 //
 // THE BASELINE (`docs/settings/tested-behaviors-baseline.jsonl`): a row `{"ident", "file", "unstated": <n>}` for each file of
 // tests standing unstated when the rule was made checked, or when its reading first reached them (490 T98); it only shrinks - a file past its row is refused, and a row above what
 // is found is refused until lowered or taken out.
+//
+// THE BARE NAME IS REFUSED (495 T80), whatever entry or row covers its test: a test naming a card rule on no `Asserts` line passed here,
+// and the hand-in refused its file as out of the conversion's scope, which holds a test's file by that form where nothing cites the decision (`l7r_gate_core::ident_scope`'s
+// `asserted`, read here too); 495 T77's conversion met it there. A test that only mentions a rule, as a
+// quotation does, names the decision without it.
 //
 // The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its
 // rules' files under `rust/` or `scripts/`), never from the stored `refs.json`, which a builder's tree holds as its base had it
@@ -18,7 +23,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::{comment_form, test_files};
+use l7r_gate_core::{comment_form, ident_scope, test_files};
 use serde_json::Value;
 
 use super::format::rule;
@@ -32,7 +37,7 @@ pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl
 pub(super) const DESIGN: &str = "untested_by_design";
 
 // One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read
-// from - a Rust test's doc and body comments, a suite case's section heading and that section's comments.
+// from - a Rust test's doc and body comments, a suite case's section heading and that section's comments, a line each.
 pub(super) struct Listed {
     pub file: String,
     pub name: String,
@@ -85,7 +90,7 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
         out.push(Listed {
             file: rel.to_owned(),
             name: name.to_owned(),
-            text: said.join(" "),
+            text: said.join("\n"),
         });
     }
 }
@@ -118,11 +123,43 @@ fn baseline(root: &Path, ident: &str) -> BTreeMap<String, u64> {
         .collect()
 }
 
-// Whether the test `t` names a rule of the ident `name`, whose card names `card`.
+// The first rule of the ident `name`, whose card names `card`, that `text` names.
+fn named(name: &str, card: &[(String, usize)], text: &str) -> Option<String> {
+    super::rules::in_line(name, text)
+        .into_iter()
+        .find(|r| card.iter().any(|(c, _)| *r == format!("{name}.{c}")))
+}
+
+// Whether the test `t` states a rule of the ident `name`, whose card names `card`: names it on an `Asserts` line.
 pub(super) fn stated(name: &str, card: &[(String, usize)], t: &Listed) -> bool {
-    super::rules::in_line(name, &t.text)
-        .iter()
-        .any(|r| card.iter().any(|(c, _)| *r == format!("{name}.{c}")))
+    t.text
+        .lines()
+        .filter_map(ident_scope::asserted)
+        .any(|said| named(name, card, said).is_some())
+}
+
+// The line stating `rule` in the test file `file`, a comment of its kind.
+fn form(file: &str, rule: &str) -> String {
+    let marker = if file.ends_with(".rs") { "//" } else { "#" };
+    format!("`{marker} Asserts {rule}.`")
+}
+
+// The refusal of each file of `tests` whose tests name a rule of the card on no `Asserts` line, each test with the line to write.
+fn bare(name: &str, card: &[(String, usize)], tests: &[Listed], problems: &mut Vec<String>) {
+    let mut found: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for t in tests.iter().filter(|t| !stated(name, card, t)) {
+        if let Some(r) = named(name, card, &t.text) {
+            let fix = format!("{} ({})", t.name, form(&t.file, &r));
+            found.entry(&t.file).or_default().push(fix);
+        }
+    }
+    for (file, fixes) in found {
+        problems.push(format!(
+            "{file}: a rule of {name} named on no comment line opening `Asserts`, the one form a test states a rule in - write each test's line: {}; a test that only mentions the rule names {name} without it {}",
+            fixes.join(", "),
+            rule("tested_behaviors_stated")
+        ));
+    }
 }
 
 // `tested_behaviors_stated` of the new-layout ident `name`, cited by the files `code`, its `ident.json` `v`.
@@ -137,6 +174,7 @@ pub(super) fn check(
     let card = super::rules::card(root, name, &mut scratch);
     let rules: Vec<String> = card.iter().map(|(r, _)| format!("{name}.{r}")).collect();
     let tests = listed(root, code);
+    bare(name, &card, &tests, problems);
     // the entries listed untested by design, each with whether it gives a why and whether it names a test found
     let json = format!("{}ident.json", place(name));
     let mut design: Vec<(String, bool, bool)> = Vec::new();
@@ -162,7 +200,8 @@ pub(super) fn check(
     // the unstated tests, by file
     let mut unstated: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for t in &tests {
-        if stated(name, &card, t) {
+        // a bare name is refused above, in its own words
+        if named(name, &card, &t.text).is_some() {
             continue;
         }
         let mut covered = false;
@@ -185,13 +224,22 @@ pub(super) fn check(
         }
     }
     let admitted = baseline(root, name);
-    let cite = if rules.is_empty() {
-        format!(
-            "its card names no rule - name the rule each states on {}CLAUDE.md",
-            place(name)
+    let cite = |file: &str| {
+        rules.first().map_or_else(
+            || {
+                format!(
+                    "its card names no rule - name the rule each states on {}CLAUDE.md",
+                    place(name)
+                )
+            },
+            |first| {
+                format!(
+                    "state the rule each asserts on a comment line of its own, {} (one of {}), in a Rust test's doc or body, a suite case's section",
+                    form(file, first),
+                    rules.join(", ")
+                )
+            },
         )
-    } else {
-        format!("cite the rule each asserts ({}) in its doc or body comment, a suite case in its section's `#` comment", rules.join(", "))
     };
     for (file, names) in &unstated {
         let count = names.len();
@@ -208,7 +256,8 @@ pub(super) fn check(
             let _ = write!(said, "the baseline ({BASELINE}) admits {allowed}; ");
         }
         problems.push(format!(
-            "{said}{cite}, or list it in {json}'s {DESIGN} with why {}",
+            "{said}{}, or list it in {json}'s {DESIGN} with why {}",
+            cite(file),
             rule("tested_behaviors_stated")
         ));
     }

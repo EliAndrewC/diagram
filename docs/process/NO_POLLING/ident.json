@@ -23,7 +23,6 @@
     {"tests": "rust/guard/shared/lane/src/wait_for/tests.rs", "why": "the wait-for conditions' own reader (task lines, refs, the ceiling knobs); waiter_backgrounded, the rule naming make wait-for, is the guard's, tested in no_poll_hooks/waiter/tests.rs"},
     {"tests": "rust/gate/crates/tree/src/lock/tests.rs", "why": "the gate lock's own plumbing (one gate a tree, its owner read); only own-make's scoping is a NO_POLLING rule"},
     {"tests": "rust/guard/shared/base/src/wait/tests.rs", "why": "the shared reader's ceiling and proof-of-life shapes, WAIT_BOUNDED_BY_PRODUCER's rules, cited there"},
-    {"tests": "rust/gate/crates/checks/src/checks/process_idents/tests/summary.rs", "why": "the process-idents check's own tests, which read NO_POLLING as a fixture ident; they assert the check, no rule of the card"},
     {"tests": "rust/guard/run_state/src/guards/no_poll_hooks/tests.rs::decide_reads_the_command_and_skips_an_empty_one", "why": "a seam: the hook's entry with an empty command"}
   ]
 }

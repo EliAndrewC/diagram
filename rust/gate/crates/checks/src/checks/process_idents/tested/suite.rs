@@ -173,7 +173,7 @@ pub(super) fn cases(rel: &str, text: &str, out: &mut Vec<Listed>) {
             section = Some(heading);
         } else if let Some(said) = line.trim_start().strip_prefix('#') {
             if let Some(s) = section.as_mut() {
-                s.push(' ');
+                s.push('\n');
                 s.push_str(said.trim());
             }
         } else if !functions

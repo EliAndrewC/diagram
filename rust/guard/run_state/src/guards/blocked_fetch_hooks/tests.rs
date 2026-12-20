@@ -415,6 +415,7 @@ fn a_row_that_holds_no_copy_is_not_called_archived() {
 
 // 485 T125 (GUARD_MESSAGE_TERSE.list_capped, "whole where the cap saves nothing"): several URLs' attempts whose kept file's `cat`
 // line is no shorter than the rest of them are said whole - a cap that does not shorten only hides a URL's attempts.
+// Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn several_urls_whose_cap_saves_nothing_are_said_whole() {
     let row = |u: &str| {

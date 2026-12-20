@@ -44,7 +44,7 @@ fn transcript(dir: &Path, rows: &[Value]) -> Value {
 
 const BUN: &str = "read /tmp/l7r-check/b/MANIFEST.md";
 
-// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
 fn a_refused_dispatch_blocks_until_sent_again() {
     let dir = clone("resent");
@@ -63,7 +63,7 @@ fn a_refused_dispatch_blocks_until_sent_again() {
     assert_eq!(refusal_for(&dir, &transcript(&dir, &sent)), None);
 }
 
-// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
 fn an_earlier_turns_refusal_and_a_twin_count_once_or_not_at_all() {
     let dir = clone("window");
@@ -84,7 +84,7 @@ fn an_earlier_turns_refusal_and_a_twin_count_once_or_not_at_all() {
         .contains("x on d"));
 }
 
-// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
 fn a_recorded_drop_answers_it_and_needs_a_reason() {
     let dir = clone("drop");
@@ -119,7 +119,7 @@ fn a_recorded_drop_answers_it_and_needs_a_reason() {
 
 // RED FIRST (477 T288): the window is read from the transcript's end back to its last turn end, never the turns before it - the
 // coordinator's 765 MB transcript read whole took this Stop 1.6 to 6.6 s (2026-12-09); a refusal inside the window still blocks.
-// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
 fn only_the_last_turn_is_read() {
     let dir = clone("tail");
@@ -192,7 +192,7 @@ fn a_directory_that_is_no_repository_still_answers() {
 
 // 451 T170: the refusal grows a pair of lines a dispatch left; past the first few of each it names the file holding them all.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
-// States `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
 fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
     let dir = clone("many");

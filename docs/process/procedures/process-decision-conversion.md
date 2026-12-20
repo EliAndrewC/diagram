@@ -98,7 +98,8 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
 - List every SITE of the decision's rules in the source notes, each with its path and line, the rule it carries and whether it
-  was cited before, and cite each in a comment, the bare `PROCESS: <IDENT>[.<rule>]`, as step 2 above reaches it (485 T23). READ
+  was cited before, and cite each in a comment, the bare `PROCESS: <IDENT>[.<rule>]`, as step 2 above reaches it (485 T23). A TEST names its rule
+  as `// Asserts <IDENT>.<rule>.` (`#` in a guard suite), a comment line of its own: no other form passes (495 T80). READ
   `docs/process/conversion-sites.md` before the first citation: what a site is, how to search for one, the citation's form, a
   guard file's marker, and what a duplicate, a pointer rule, a behavior no rule names and the root `CLAUDE.md` take.
   - Pitfall: a search by the ident alone misses the sites; search by each rule's own words and the commands and paths it names.

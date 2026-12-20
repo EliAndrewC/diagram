@@ -52,7 +52,7 @@ fn ask(cmd: &str, main: &Path) -> Option<&'static str> {
     )
 }
 
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_worktree_made_by_hand_under_the_worktrees_directory_is_refused() {
     let (_d, main) = world("add");
@@ -79,7 +79,7 @@ fn a_worktree_made_by_hand_under_the_worktrees_directory_is_refused() {
     }
 }
 
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_pool_tree_and_its_build_cache_are_not_removed_by_hand() {
     let (_d, main) = world("remove");
@@ -110,8 +110,8 @@ fn a_pool_tree_and_its_build_cache_are_not_removed_by_hand() {
     assert_eq!((verb("ls x"), verb("git status")), (None, None));
 }
 
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
     l7r_base::log::quiet();
@@ -163,7 +163,7 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
 
 // 461 T45: the lane's tree, held by `lane` (461 T13), is the registry's too: a hand removal or move of it, or an `rm` of its warm
 // cache, is refused as a builder's tree is - `pools` leaves it out of the builders' counting, the guard reads the registry whole.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
     let (_d, main) = world("lane");
@@ -194,8 +194,8 @@ fn a_head_is_read_by_its_verb() {
 // 451 T295: git and rm are read by name however the command spells them - `/usr/bin/git worktree add` passed (the walk read git
 // by its bare name alone), `command git` too (the head keeps its wrapper, read as the program) - and a program whose name only
 // ends in git is another program.
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
     let (_d, main) = world("spelled");
@@ -234,7 +234,7 @@ fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
 // 490 T82: a hand command that leaves the next builder as cold as a removal does - a plain `mv` of a pool tree, its cache or a
 // directory holding either, and an `rm` or `mv` of what the cache holds: a directory in it, or a glob taking one or every file of
 // one. A single file of it, a glob of some files, and an `mv` whose destination alone is the pool's lose nothing warm.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_hand_move_and_an_emptied_cache_are_refused_as_a_removal_is() {
     let (dir, main) = world("chill");

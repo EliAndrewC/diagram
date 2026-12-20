@@ -30,6 +30,7 @@ check() { # label expected payload [words the refusal holds]
 }
 
 echo "1. COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes THE MAIN SESSION'S WRITE OF A SPEC OR A PLAN"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes.
 check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "TREE='
 check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/461-lane/plan.md")" 'BLOCKED: specs/461-lane/plan.md'
 check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/463-new/spec.md" Write)" 'FEATURE=463'
@@ -43,6 +44,7 @@ check "a conflict's repair is named as the escape's case" blocked "$(bash_ev $'p
 
 echo
 echo "2. COORDINATOR_ONLY_ORCHESTRATES.code_writes THE MAIN SESSION'S WRITE OF CODE"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.code_writes.
 check "Edit under rust/"                 blocked "$(edit_ev "$C/rust/guard/src/lib.rs")" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "Write under scripts/"             blocked "$(edit_ev "$C/scripts/new.sh" Write)" "the coordinating session's own code changes go to a builder"
 check "a redirect under rust/, after a cd" blocked "$(bash_ev 'cd rust/guard && echo x > src/lib.rs')" 'BLOCKED: rust/guard/src/lib.rs'
@@ -51,6 +53,7 @@ check "a python edit of a rust file"     blocked "$(bash_ev $'python3 - <<\'PY\'
 
 echo
 echo "3. COORDINATOR_ONLY_ORCHESTRATES.carries make carry IN THE CLONE"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.
 check "make carry"                       blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" 'CARRY_HERE_OK="<why, two words or more>" make carry'
 check "make -C <clone> carry from a tree" blocked "$(bash_ev "make -C $C carry FROM=/x" "$T")" 'BLOCKED: make carry'
 check "make carry in a pool tree"        ok "$(bash_ev "cd $T && make carry FROM=/x")"
@@ -194,6 +197,7 @@ if logged escaped coordinator-permit "specs/461-lane/spec.md: a conflict to repa
 
 echo
 echo "9. COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits A SUBAGENT DISPATCHED WITH NO BUILDER-BRIEF LINE (470 T13): its Edit or Write of the coordinator's tree"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits.
 : > "$PERMIT"
 AID=a5dd43c87068bca07
 brief() { mkdir -p "$W/sess/subagents"; jq -nc --arg t "$1" '{type: "user", message: {role: "user", content: $t}}' > "$W/sess/subagents/agent-$AID.jsonl"; }
@@ -216,6 +220,7 @@ check "a subagent whose brief cannot be read" ok "$(sub_ev "$C/rust/guard/src/li
 
 echo
 echo "10. COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads THE MAIN SESSION'S READ OF A SCRATCHPAD FILE (470 T102): re-attached whole after every compaction"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.
 PAD=/tmp/claude-1000/-diagram/c6fd72d1/scratchpad
 read_ev() { jq -nc --arg f "$1" --arg c "$C" --arg a "${2:-}" '{tool_name: "Read", cwd: $c, tool_input: {file_path: $f}} + (if $a == "" then {} else {agent_id: $a} end)'; }
 SPERMIT="$C/.git/l7r-scratch-read-permit.json"; rm -f "$SPERMIT"
@@ -242,6 +247,7 @@ done
 
 echo
 echo "11. COORDINATOR_ONLY_ORCHESTRATES.archive_merge AN ARCHIVE WRITTEN WHILE A MERGE IS IN PROGRESS (477 T451): no escape passes it"
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
 A="specs/461-lane/archive/plan-01.md"; mkdir -p "$C/specs/461-lane/archive"; echo x > "$C/$A"
 echo abc > "$C/.git/MERGE_HEAD"
 check "an escaped write of an archive part in a merge" blocked "$(bash_ev "COORDINATOR_EDIT_OK=\"merging the archive\" sed -i 's/a/b/' $A")" 'git merge --abort, then make archive-split F=461'

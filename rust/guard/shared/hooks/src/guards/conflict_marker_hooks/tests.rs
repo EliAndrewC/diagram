@@ -66,7 +66,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn only_the_triple_in_order_at_column_zero_is_a_conflict() {
     let t = triple();
@@ -84,7 +84,7 @@ fn only_the_triple_in_order_at_column_zero_is_a_conflict() {
     assert!(!has_conflict(&indented) && !has_conflict(&format!("{close} x\n{mid}\n{open} y\n")));
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.file_declares`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.file_declares.
 #[test]
 fn a_file_exempts_itself_only_with_a_real_declaration_near_its_top() {
     let t = triple();
@@ -108,7 +108,7 @@ fn a_file_exempts_itself_only_with_a_real_declaration_near_its_top() {
     assert!(!declares_exemption("nothing here"));
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_commands_assignments_expand_into_its_paths() {
     let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
@@ -118,8 +118,8 @@ fn a_commands_assignments_expand_into_its_paths() {
     assert!(runs.iter().all(|cmd| assigns(&words(cmd)).is_none()));
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn git_is_asked_what_would_be_staged() {
     let at = repo("add");
@@ -143,8 +143,8 @@ fn git_is_asked_what_would_be_staged() {
     assert!(refused(&got, "a.md") && refused(&got, "b.md"));
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_commit_is_judged_by_what_it_carries() {
     let at = repo("commit");
@@ -158,7 +158,7 @@ fn a_commit_is_judged_by_what_it_carries() {
     assert!(run("git commit -m wip -- sub/ok.md", &at).is_empty());
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn only_a_real_add_or_commit_is_read() {
     let at = repo("shapes");
@@ -186,7 +186,7 @@ fn only_a_real_add_or_commit_is_read() {
     .is_empty());
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
     let at = repo("esc");
@@ -211,7 +211,7 @@ fn the_escape_needs_a_reason_and_the_entry_reads_the_cwd() {
 
 // 451 T446: what an add or a commit stages is read on a private index - with another's `index.lock` standing, the dry run no longer
 // dies and leaves a conflicted file unseen, and with a stale entry the tree's index is left as it was.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
     let r = repo("locked");
@@ -230,7 +230,7 @@ fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
 
 // 477 T578: a hand resolution that deleted the closer but left its opener and the middle (1ca33c1dc9's plan.md, two `HEAD` openers
 // and one middle) is still a conflict, as is an opener and a closer with the middle gone; a lone marker stays prose.
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn a_half_removed_conflict_is_still_one() {
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
@@ -245,7 +245,7 @@ fn a_half_removed_conflict_is_still_one() {
 
 // 477 T578: a commit is judged by what its index holds - a conflict staged and then mended in the work tree alone still refuses,
 // and a merge's `git commit --no-edit` over a half-resolved file staged by hand is refused.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_commit_reads_the_index() {
     let r = repo("index");
@@ -265,8 +265,8 @@ fn a_commit_reads_the_index() {
     assert!(refused(&run("git commit -am x", at), "a.md"));
 }
 
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_merges_commit_over_a_half_resolved_file_is_refused() {
     let r = repo("merge");
@@ -302,7 +302,7 @@ fn a_merges_commit_over_a_half_resolved_file_is_refused() {
 
 // 477 T578 r549: a short flag cluster ending in `m` or `F` takes the next word as its message or file, not a path - `-am x` named
 // `x` as a pathspec, so the commit's index went unread.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_clusters_message_is_not_a_path() {
     let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
@@ -315,7 +315,7 @@ fn a_clusters_message_is_not_a_path() {
 
 // 490 T94: the spellings that staged a conflict unseen - a later line, `git stage`, an option before the verb, a subshell, a string
 // a shell runs - and an add from a subdirectory, whose paths git names from the repository's top.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn every_spelling_of_an_add_is_read() {
     let r = repo("spelled");
@@ -367,7 +367,7 @@ fn every_spelling_of_an_add_is_read() {
 
 // 490 T94: what stages nothing of the conflict still passes - a heredoc's text no shell runs, a quoted command, a clean path by
 // each new spelling, a `cd` kept after a line's end - and strings nested past the reader's depth end it.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_command_that_stages_no_conflict_passes_by_every_spelling() {
     let r = repo("clean-spelled");
@@ -398,7 +398,7 @@ fn a_command_that_stages_no_conflict_passes_by_every_spelling() {
 
 // 490 T93: the files are read before the command runs, so a command that resolves a file and then adds it was refused with the
 // resolution not run (188 of 193 refusals). Its add passes where nothing in the command commits: the commit reads the staged copy.
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn an_add_of_a_file_the_command_resolves_passes() {
     let r = repo("resolves");
@@ -422,7 +422,7 @@ fn an_add_of_a_file_the_command_resolves_passes() {
 
 // 490 T93: what is still refused - a commit in the same command, by any verb that makes one, a write of another file, a read,
 // and an append, which leaves the markers standing.
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn an_add_the_command_does_not_resolve_or_also_commits_is_refused() {
     let r = repo("unresolved");
@@ -444,7 +444,7 @@ fn an_add_the_command_does_not_resolve_or_also_commits_is_refused() {
 }
 
 // 490 T93: an add passed on a resolution that failed is caught at the commit, a `--continue` among them, which commits the index.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_continue_reads_the_index_as_a_commit_does() {
     let r = repo("continue");
@@ -465,7 +465,7 @@ fn a_continue_reads_the_index_as_a_commit_does() {
 
 // 490 T93: an option's value read as a path a commit names (`-C HEAD`) left the commit's staged copies unread, which an add passed on
 // a failed resolution is caught by.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_commits_option_value_is_not_a_path() {
     let r = repo("valued");
@@ -498,7 +498,7 @@ fn misjudged<'a>(cmds: &[&'a str], at: &str, refuse: bool) -> Vec<&'a str> {
 }
 
 // 495 T19: a Markdown, HTML, C or SQL file declares itself in its own comment form, the comment's closer no word of the reason.
-// States `CONFLICT_MARKERS_NEVER_STAGED.file_declares`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.file_declares.
 #[test]
 fn a_file_declares_itself_in_its_own_comment_form() {
     let wrong: Vec<&str> = [
@@ -519,7 +519,7 @@ fn a_file_declares_itself_in_its_own_comment_form() {
 
 // 495 T19 (a): an `a` in an attached message, or past a `--`, is no `-a`, so the staged copies are read; a path spelled as the message
 // is a path all the same.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn only_a_commits_own_a_flag_restages_the_tree() {
     let r = repo("all-flag");
@@ -550,7 +550,7 @@ fn only_a_commits_own_a_flag_restages_the_tree() {
 
 // 495 T19 (b): each assignment is in force from where it stands to the next of its name, a subshell's ending with it, and a name is
 // read whole.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn assignments_are_followed_as_a_shell_follows_them() {
     let r = repo("assigned");
@@ -578,7 +578,7 @@ fn assignments_are_followed_as_a_shell_follows_them() {
 }
 
 // 495 T19 (c): a change made after the add resolves nothing the add staged; one between two adds of the file does.
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn a_change_after_the_add_is_no_resolution() {
     let r = repo("after-add");
@@ -603,7 +603,7 @@ fn a_change_after_the_add_is_no_resolution() {
 
 // 495 T19 (d): a file an earlier add of the same command stages again is judged by the copy on disk that add takes, not its old staged
 // one; an add of another file, or after the commit, mends nothing.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn a_file_added_again_before_the_commit_is_judged_by_its_new_copy() {
     let r = repo("readded");
@@ -629,7 +629,7 @@ fn a_file_added_again_before_the_commit_is_judged_by_its_new_copy() {
 }
 
 // 495 T19 (e): a commit naming paths takes those alone, `-i` the other staged files too, and a dry run stages and commits nothing.
-// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
 #[test]
 fn only_what_the_command_takes_is_read() {
     let r = repo("taken");
@@ -657,7 +657,7 @@ fn only_what_the_command_takes_is_read() {
 }
 
 // 495 T19 (f): the refusal gives each reason its own floor, the command's being the escape rule's.
-// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
 #[test]
 fn the_refusal_states_each_reasons_floor() {
     let r = repo("floor");

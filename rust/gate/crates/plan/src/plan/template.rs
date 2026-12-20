@@ -202,6 +202,7 @@ mod tests {
         assert!(plain.contains("**Decided by a measurement?**") && !before.contains("Decided by"));
         assert!(perf.contains("7. **What was decided") && !before_perf.contains("7. **What"));
         assert_eq!(before.replace(super::FASTER, super::FASTER_WAS), was_plain);
+        // Asserts PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf.
         // the prompt names FR-013's measurement clause (451 T410; PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf), and a stub written before it did is a stub still
         let prompt = "(a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task";
         assert!(plain.contains(prompt), "{plain}");

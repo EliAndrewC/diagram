@@ -17,8 +17,8 @@ pub(crate) use world::{
     GATE_WRAPPER,
 };
 
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     let (dir, root) = layout_world("pool-take");
@@ -101,7 +101,7 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     assert!(log.lines().all(|l| l.contains("\"builders\":3")), "{log}");
 }
 
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
     let (dir, root) = layout_world("pool-held");
@@ -175,7 +175,7 @@ fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
     assert_eq!(pool_of(&root).iter().filter(|t| t.free()).count(), 2);
 }
 
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
     let (dir, root) = layout_world("pool-drop");
@@ -221,7 +221,7 @@ fn a_tree_goes_only_by_the_drop_with_its_cache_and_its_reason() {
     );
 }
 
-// States `BUILDER_TREES_FROM_POOL.made_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_tree_made_before_the_pool_is_adopted_under_its_own_name() {
     let (dir, root) = layout_world("pool-adopt");

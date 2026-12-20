@@ -233,7 +233,7 @@ mod tests {
         (path.to_owned(), others)
     }
 
-    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn a_line_after_a_cd_that_may_fail_lands_where_the_shell_stood_too() {
         // 477 T226's builder's shape: the next line runs in /s had the cd failed; the same list's write does not
@@ -252,7 +252,7 @@ mod tests {
         assert_eq!(lands("cd /a; cd /a; touch g"), [at("/a/g", &["/s/g"])]);
     }
 
-    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn an_exit_on_the_failure_path_or_a_subshell_s_end_settles_the_place() {
         assert_eq!(lands("cd /a || exit 1\ntouch g"), [at("/a/g", &[])]);
@@ -268,7 +268,7 @@ mod tests {
         assert_eq!(lands("cd /a && exit 1; touch g"), [at("/a/g", &["/s/g"])]);
     }
 
-    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn a_group_s_separators_are_its_own_and_its_exit_ends_the_failure_path() {
         for after in ["; touch g", "\ntouch g", " > /l/log\ntouch g"] {
@@ -288,7 +288,7 @@ mod tests {
         );
     }
 
-    // States `WHO_MAY_WRITE_WHERE.git_writes_placed`.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn a_failure_path_that_goes_on_or_may_not_exit_keeps_the_doubt() {
         for cmd in [

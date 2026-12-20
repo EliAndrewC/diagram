@@ -33,7 +33,8 @@ mod tests {
     use super::{acts, Act};
     use l7r_base::tempdir::TempDir;
 
-    // 495 T19: the changes and the adds in the command's order, an append left out. States CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
+    // 495 T19: the changes and the adds in the command's order, an append left out.
+    // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.
     #[test]
     fn changes_and_adds_come_in_the_commands_order() {
         let dir = TempDir::new("written-acts");

@@ -19,7 +19,7 @@ pub(super) fn rounds_on(d: &Path, subjects: &[&str]) {
     .unwrap();
 }
 
-// ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: a put-back on a page with rounds owes the arbiter, stamped with its author.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: a put-back on a page with rounds owes the arbiter, stamped with its author.
 #[test]
 fn an_edit_that_puts_back_replaced_text_owes_the_arbiter() {
     let d = clone("reversal");
@@ -51,7 +51,7 @@ fn an_edit_that_puts_back_replaced_text_owes_the_arbiter() {
 
 // 477 T278: a builder's own reversal rows are swept when its `make builder-done` returns - the rows hold only its dispatches, which
 // end there, so nothing else rules or sweeps them (43 such rows in arbiter-owed.json, 2026-12-09). Another builder's row stays.
-// ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: the row holds only its builder, and goes with its hand-in.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: the row holds only its builder, and goes with its hand-in.
 #[test]
 fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
     let d = clone("reversal-swept");
@@ -117,7 +117,7 @@ fn a_builder_s_own_reversals_are_swept_at_its_hand_in() {
 // 477 T726 (ask:b4-facts-reversal): a reversal owes the arbiter only on a file some check has dispatched rounds on - the rounds
 // `make arbiter-bundle` puts to the ruling. A file with none (a builder's own code, a page no check has read) owes nothing: its
 // bundle is refused as empty, and the owed row held the coordinator 17 minutes on 2026-12-17.
-// ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: no rounds, no trip.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped: no rounds, no trip.
 #[test]
 fn a_reversal_owes_the_arbiter_only_where_a_check_has_rounds() {
     let d = clone("reversal-rounds");

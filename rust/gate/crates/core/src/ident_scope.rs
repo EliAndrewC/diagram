@@ -22,6 +22,15 @@ pub fn cites(text: &str, ident: &str) -> bool {
         .any(|rest| names(rest, ident))
 }
 
+// What follows `Asserts` on a comment's line opening with it (`// Asserts X_Y.one.`, its marker there or already cut); none for any other
+// line. The one reading of the form, the conversion's scope's ([`asserts`]) and `check process-idents`' `tested_behaviors_stated`'s
+// (495 T80: the check took a bare `X_Y.one`, and the hand-in then refused the test's file as out of scope).
+#[must_use]
+pub fn asserted(line: &str) -> Option<&str> {
+    line.trim_start_matches(['/', '#', ' '])
+        .strip_prefix("Asserts ")
+}
+
 // Whether `text` has a comment line opening `Asserts` that names a rule of `ident` (`// Asserts X_Y.one and Z.two.`), the form a
 // conversion cites a test's rule in. WHY (495 T60, ask:495-T52-close-scope): trial 8 added its rule to such a line of a test no
 // citing file owns, and its close-out refused the file after every review had passed.
@@ -30,10 +39,7 @@ pub fn asserts(text: &str, ident: &str) -> bool {
     text.lines()
         .map(str::trim_start)
         .filter(|l| l.starts_with("//") || l.starts_with('#'))
-        .filter_map(|l| {
-            l.trim_start_matches(['/', '#', ' '])
-                .strip_prefix("Asserts ")
-        })
+        .filter_map(asserted)
         .any(|rest| names(rest, ident))
 }
 

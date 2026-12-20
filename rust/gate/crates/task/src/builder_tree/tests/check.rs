@@ -103,7 +103,7 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
     );
 }
 
-// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_no_runner_lives() {
     let (dir, root) = layout_world("pool-check-gone");

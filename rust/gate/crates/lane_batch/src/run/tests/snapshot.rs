@@ -216,6 +216,7 @@ fn develop_is_frozen_as_one_batch_its_candidate_landed_main_taken_into_staging_a
     assert!(w
         .origin_holds("specs/461-x/tasks.md")
         .starts_with("- [ ] T01 one\n- [ ] T02 two\n- [ ] T03"));
+    // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
     // staging holds main: the landing ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing), so main gains no commit of its own
     // past the candidate and there is nothing to take; the done refs and the candidate's ref gone
     assert!(w.holds_main("refs/heads/staging"));

@@ -305,6 +305,69 @@
     "format": "/diagram/.git/l7r-close-out/495-T77-format-close.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T80": {
+   "section_sha256": "87b16cf8450da447976ef3ab9602da5d3bfa59754b15ae8fd7921a7a2a34b995",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "One shared reading of the Asserts line (ident_scope::asserted) serves the hand-in, the close-out and check process-idents",
+     "class": "within",
+     "why": "The line's fault is that the check accepts what the hand-in refuses; one reading is the means of ending that."
+    },
+    {
+     "id": "A2",
+     "summary": "A test naming a rule of the card on no Asserts line is refused at its file, with the line to write in the file's comment form (// or #); the no-rule refusal gives the form too",
+     "class": "within",
+     "why": "The line asks that the refusal give the form and that the bare name be refused in a test file; # is the same form in a shell guard suite."
+    },
+    {
+     "id": "A3",
+     "summary": "The form is given in the working checklist and also in conversion-sites.md and process-format.md",
+     "class": "within",
+     "why": "The checklist is named by the line; the other two state the same form where a builder meets it, and add no rule."
+    },
+    {
+     "id": "A4",
+     "summary": "The standing tests in the bare form are rewritten to the Asserts form, comment lines alone",
+     "class": "within",
+     "why": "The refusal the line asks for would otherwise fail the standing tree; no test behavior changes."
+    },
+    {
+     "id": "D1",
+     "summary": "Every test is held, not a conversion's alone, and no baseline is added",
+     "class": "within",
+     "why": "The line says check process-idents refuses the bare one in a test file, without limiting it to a conversion's tests."
+    },
+    {
+     "id": "D2",
+     "summary": "A bare name is refused whatever untested_by_design entry covers the test; a prose mention names the decision without the rule; it is not counted as an unstated test",
+     "class": "within",
+     "why": "It applies the line's refusal with no carve-out, matching what the hand-in reads; leaving the unstated baseline unmoved loosens nothing, since the test is refused outright."
+    },
+    {
+     "id": "D3",
+     "summary": "A test that states one rule on an Asserts line may name others in prose without refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the line refuses a bare name in a test file. Its stated purpose is that the refusal be met before the hand-in, and the hand-in's scope is per file: by the plan a file with the card's Asserts line is in scope, so no hand-in refusal is left unmet. A2 holds the exemption to a rule of the card on no Asserts line, so an Asserts line for another decision does not excuse a bare name of this one."
+    },
+    {
+     "id": "D4",
+     "summary": "The hand-in's scope is not widened to accept a bare name",
+     "class": "within",
+     "why": "The line asks for the form to be told and the bare one refused, not for the hand-in to accept it."
+    },
+    {
+     "id": "D5",
+     "summary": "No red run first: the fault was seen in 495 T77's conversion",
+     "class": "within",
+     "why": "The line itself records the observed failure; nothing asked for is left out."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -610,6 +673,12 @@
   },
   "### T85 Approach (checklist part A)": {
    "sha256": "94c5ea5007d6f791dd2f45c320a490fb09b72b671dc2925815b847fb11bfc932",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "7e511a03adb2a9b63ba3f5e4c9f2c2b5fad29527ebe6f4748c4c85d48b9786e5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -2287,6 +2356,71 @@
      "summary": "Done is the suite at 0 failures, in one landing before the next promotion, with no second red run",
      "class": "within",
      "why": "It is the outcome the task line asks for, and the line itself says no second red run is owed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T80 (a conversion is refused at its hand-in over the form a test names its rule in, which nothing had told its builder)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "One shared reading of the Asserts line (ident_scope::asserted) serves the hand-in, the close-out and check process-idents",
+     "class": "within",
+     "why": "The line's fault is that the check accepts what the hand-in refuses; one reading is the means of ending that."
+    },
+    {
+     "id": "A2",
+     "summary": "A test naming a rule of the card on no Asserts line is refused at its file, with the line to write in the file's comment form (// or #); the no-rule refusal gives the form too",
+     "class": "within",
+     "why": "The line asks that the refusal give the form and that the bare name be refused in a test file; # is the same form in a shell guard suite."
+    },
+    {
+     "id": "A3",
+     "summary": "The form is given in the working checklist and also in conversion-sites.md and process-format.md",
+     "class": "within",
+     "why": "The checklist is named by the line; the other two state the same form where a builder meets it, and add no rule."
+    },
+    {
+     "id": "A4",
+     "summary": "The standing tests in the bare form are rewritten to the Asserts form, comment lines alone",
+     "class": "within",
+     "why": "The refusal the line asks for would otherwise fail the standing tree; no test behavior changes."
+    },
+    {
+     "id": "D1",
+     "summary": "Every test is held, not a conversion's alone, and no baseline is added",
+     "class": "within",
+     "why": "The line says check process-idents refuses the bare one in a test file, without limiting it to a conversion's tests."
+    },
+    {
+     "id": "D2",
+     "summary": "A bare name is refused whatever untested_by_design entry covers the test; a prose mention names the decision without the rule; it is not counted as an unstated test",
+     "class": "within",
+     "why": "It applies the line's refusal with no carve-out, matching what the hand-in reads; leaving the unstated baseline unmoved loosens nothing, since the test is refused outright."
+    },
+    {
+     "id": "D3",
+     "summary": "A test that states one rule on an Asserts line may name others in prose without refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally the line refuses a bare name in a test file. Its stated purpose is that the refusal be met before the hand-in, and the hand-in's scope is per file: by the plan a file with the card's Asserts line is in scope, so no hand-in refusal is left unmet. A2 holds the exemption to a rule of the card on no Asserts line, so an Asserts line for another decision does not excuse a bare name of this one."
+    },
+    {
+     "id": "D4",
+     "summary": "The hand-in's scope is not widened to accept a bare name",
+     "class": "within",
+     "why": "The line asks for the form to be told and the bare one refused, not for the hand-in to accept it."
+    },
+    {
+     "id": "D5",
+     "summary": "No red run first: the fault was seen in 495 T77's conversion",
+     "class": "within",
+     "why": "The line itself records the observed failure; nothing asked for is left out."
     }
    ]
   }

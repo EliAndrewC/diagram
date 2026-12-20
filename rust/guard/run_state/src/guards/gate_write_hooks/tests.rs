@@ -496,7 +496,8 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
 }
 
 // 489 T01 (its plan review): a gate not built answers a hook's tree check `tool::UNBUILT`, and the check is skipped - the write
-// goes through while a gate runs, where any other non-zero exit holds it. Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
+// goes through while a gate runs, where any other non-zero exit holds it.
+// Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
 #[test]
 fn a_gate_not_built_skips_the_tree_check() {
     let w = world("unbuilt");

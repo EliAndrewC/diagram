@@ -62,7 +62,7 @@ fn fixed(r: &Path, ids: &str) -> Reply {
 // RED FIRST (451 T199): a NEEDS-WORK whose one open finding is a nitpick, fixed on the sheet. Before T199 the edit moved the content
 // key and the verdict no longer answered: a full round owed. Now a clean change-scoped round of the edit alone carries it, and the
 // push's review gate's `reviews prereq answered` and `make verify`'s `standing` accept it.
-// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
+// Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
     let r = repo("scoped");
@@ -122,7 +122,7 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
 
 // An error or questionable fix owes the full round; so does a scoped round that is not clean, a stale declaration, and a verdict
 // whose reviewed sheet was not kept.
-// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
+// Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn an_error_fix_or_an_unclean_scoped_round_owes_the_full_round() {
     let r = repo("scoped-refused");
@@ -206,7 +206,7 @@ const NOTES: &str = "legacy-hand-authored-pool/compounds/s/s.notes.md";
 // sheet it read; the delta landed, and a later delta fixed the review's nitpick in the notes alone. `reviews owed` (so `make verify`
 // and `reviews snapshot`) and the push's review gate owe nothing - a notes edit is no occasion - but `make review-fixed` refused,
 // naming a full round owed. Now it says what they say: nothing is owed, under the sheet's name as under its unit's.
-// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
+// Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
     let r = repo("scoped-unowed");
@@ -270,7 +270,7 @@ fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
 // is found again in git history - each tracked version of its drawing and notes, and the drawing as it reads now (a generated
 // compound's drawing is never tracked), hashed as the verdict's content key hashes them - so the change-scoped round is written; where
 // no version hashes so, the full round is owed, saying why.
-// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
+// Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_verdict_written_before_its_sheet_was_kept_is_paired_from_git_history() {
     let r = repo("scoped-history");

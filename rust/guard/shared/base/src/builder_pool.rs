@@ -460,7 +460,7 @@ mod tests {
         assert_eq!(lights(), LIGHT);
     }
 
-    // States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+    // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
     #[test]
     fn the_registry_round_trips_and_the_checkout_s_pool_is_found() {
         // the checkout holds the common directory, its trees under `.worktrees/`
@@ -643,7 +643,7 @@ mod tests {
     }
 
     // GUARD_EDIT_OK: feature 463 T004 - the pools' walk resolves each tree's common directory by the layout resolver
-    // States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+    // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
     #[test]
     fn the_pools_are_read_once_from_the_checkout_s_registry() {
         let held = |tree: PathBuf| Tree {

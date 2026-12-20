@@ -34,7 +34,7 @@ run() {  # run <command> -> stderr+stdout, rc in RC
 }
 
 echo "1. it fires on what would be staged, and names the files"
-# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused, and what would be staged is git's own answer, CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused, and what would be staged is git's own answer, CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 printf 'base\n%s HEAD\nmine\n%s\ntheirs\n%s other\n' "$O" "$M" "$X" > "$FIX/tracked.md"
 printf '%s HEAD\na\n%s\nb\n%s other\n' "$O" "$M" "$X" > "$FIX/untracked.md"
 printf 'changed\n' >> "$FIX/clean.md"
@@ -47,7 +47,7 @@ run "git add clean.md"
 [ "$RC" -eq 0 ] && ok "...but naming only a CLEAN path passes - it judges what would be staged" || no "a clean path was blocked" "(rc=$RC)"
 
 echo "2. THE CASE A STATE-BASED RULE WOULD GET WRONG: the resolved merge's own add -A"
-# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused: the content is judged, never the merge state
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused: the content is judged, never the merge state
 printf 'resolved\n' > "$FIX/tracked.md"
 printf 'resolved\n' > "$FIX/untracked.md"
 : > "$FIX/.git/MERGE_HEAD"   # a merge IS in progress, and everything is resolved
@@ -56,7 +56,7 @@ run "git add -A"
 rm -f "$FIX/.git/MERGE_HEAD"
 
 echo "3. prose about a marker is not a marker - by COLUMN 0, not by a fence"
-# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused at column 0 alone, and the declaration is CONFLICT_MARKERS_NEVER_STAGED.file_declares
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused at column 0 alone, and the declaration is CONFLICT_MARKERS_NEVER_STAGED.file_declares
 printf 'A doc about merges. Inline: `%s` then `%s` then `%s`.\n' "$O" "$M" "$X" > "$FIX/about.md"
 printf 'Indented, as prose shows it:\n\n    %s HEAD\n    %s\n    %s other\n' "$O" "$M" "$X" >> "$FIX/about.md"
 run "git add -A"
@@ -83,7 +83,7 @@ run "git add -A"
 rm -f "$FIX/fenced.md"
 
 echo "3b. THE COMMAND SHAPES, asked of git rather than enumerated"
-# CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 printf 'base\n%s HEAD\na\n%s\nb\n%s o\n' "$O" "$M" "$X" > "$FIX/tracked.md"
 mkdir -p "$FIX/sub"; printf 'clean\n' > "$FIX/sub/ok.md"
 OUT=$(jq -nc '{"session_id":"t","tool_name":"Bash","tool_input":{"command":$ARGS.positional[0]}}' --args -- "CL=$FIX; git -C \$CL add -A" | ( cd /tmp && "$HOOK" pretool 2>&1 )); RC=$?
@@ -102,7 +102,7 @@ run 'git commit -m "a message mentioning tracked.md is not a pathspec"'
 [ "$RC" -eq 0 ] && ok "a -m message naming a file is not a pathspec" || no "a commit message was read as a path" "(rc=$RC)"
 
 echo "3c. EVERY SPELLING OF AN ADD (490 T94): each of these staged the conflict unseen"
-# CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 for c in $'git status\ngit add -A' "git stage -A" "git --no-pager add -A" "(git add -A)" "bash -c 'git add -A'" "cd sub && git add -A"; do
   run "$c"
   [ "$RC" -eq 2 ] && ok "blocked: ${c//$'\n'/ [newline] }" || no "walked through: $c" "(rc=$RC)"
@@ -111,7 +111,7 @@ run $'cd sub\ngit add .'
 [ "$RC" -eq 0 ] && ok "...and a clean add on a later line passes" || no "a clean add on a later line was blocked" "(rc=$RC)"
 
 echo "3d. A COMMAND THAT RESOLVES THE FILE, THEN ADDS IT (490 T93)"
-# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused: the add passes where the command writes the file and commits nothing
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused: the add passes where the command writes the file and commits nothing
 run "sed -i '/^[<=>]\\{7\\}/d' tracked.md && git add tracked.md"
 [ "$RC" -eq 0 ] && ok "resolve, then add, in one command passes" || no "a command that resolves the file was refused" "(rc=$RC)"
 run "sed -i '/^[<=>]\\{7\\}/d' tracked.md && git add tracked.md && git commit -m x"
@@ -125,7 +125,7 @@ run "git add tracked.md && sed -i '/^[<=>]\\{7\\}/d' tracked.md"
 [ "$RC" -eq 2 ] && ok "...and a change made after the add is no resolution of what it staged (495 T19)" || no "a change after the add passed" "(rc=$RC)"
 
 echo "3e. WHAT THE COMMAND TAKES, NO MORE AND NO LESS (495 T19)"
-# CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
 run "D=sub; DIR=.; git -C \$DIR add -A"
 [ "$RC" -eq 2 ] && ok "blocked: a variable's name is read whole, \$DIR no \$D" || no "\$DIR was read as \$D" "(rc=$RC)"
 run "git add --dry-run -A"
@@ -141,7 +141,7 @@ run "git add tracked.md && git commit -m x"
 git -C "$FIX" reset -q
 
 echo "4. the escape"
-# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused opens to the escape with its reason alone
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused opens to the escape with its reason alone
 printf 'base\n%s HEAD\nmine\n%s\ntheirs\n%s other\n' "$O" "$M" "$X" > "$FIX/tracked.md"
 run 'git add -A CONFLICT_MARKERS_OK="a fixture carries the markers on purpose"'
 [ "$RC" -eq 0 ] && ok "the escape with a reason permits" || no "the escape did not permit" "(rc=$RC)"
@@ -152,7 +152,7 @@ run 'grep -rn CONFLICT_MARKERS_OK scripts/'
 [ "$RC" -eq 0 ] && ok "a MENTION in a grep is not an invocation (it stages nothing, so nothing to block)" || no "a grep was blocked" "(rc=$RC)"
 
 echo "5. it keeps out of everything else"
-# CONFLICT_MARKERS_NEVER_STAGED.conflict_refused is of git add and git commit alone
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused is of git add and git commit alone
 run "ls -la"
 [ "$RC" -eq 0 ] && ok "a non-git command is ignored" || no "a non-git command was judged" "(rc=$RC)"
 run "git status --porcelain"
@@ -161,7 +161,7 @@ run "git log --oneline -1"
 [ "$RC" -eq 0 ] && ok "git log is ignored" || no "git log was judged" "(rc=$RC)"
 
 echo "6. the BACKSTOP over tracked files"
-# CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
+# Asserts CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
 git -C "$FIX" add -A >/dev/null 2>&1   # stage it the way the incident did
 git -C "$FIX" commit -qm "the incident: a conflict committed" >/dev/null 2>&1
 "$DETECT" check conflict --tracked "$FIX" >/dev/null 2>&1

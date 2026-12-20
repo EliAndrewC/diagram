@@ -276,7 +276,7 @@ fn a_batch_fix_lands_on_one_row() {
     assert!(p[0].1.get("tooling_fix_on").is_none() && p[0].1.get("tooling_fix").is_none());
 }
 
-// States `REVIEW_OWED_ON_OCCASION.ships_on_verdict`.
+// Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn verdicts_read_the_spec_and_its_rulings() {
     let root = clone_at("verdict");

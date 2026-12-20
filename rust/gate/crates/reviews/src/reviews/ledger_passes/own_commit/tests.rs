@@ -7,7 +7,7 @@ fn rows(rs: &[&str]) -> Vec<String> {
     rs.iter().map(|r| (*r).to_owned()).collect()
 }
 
-// States `WHO_MAY_WRITE_WHERE.ledger_by_tool`.
+// Asserts WHO_MAY_WRITE_WHERE.ledger_by_tool.
 #[test]
 fn the_tree_keeps_the_other_rows_after_the_committed_text() {
     let head = "h\n";
@@ -97,7 +97,7 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
 
 // 484 T04: each month file's rows committed alone, a month file HEAD lacks committed with its opening, and the tree's other rows
 // left after it.
-// States `WHO_MAY_WRITE_WHERE.ledger_by_tool`.
+// Asserts WHO_MAY_WRITE_WHERE.ledger_by_tool.
 #[test]
 fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
     let d = dir("own-commit-folder");

@@ -179,7 +179,6 @@
     "rust/gate/crates/checks/src/checks/process_idents/expand.rs",
     "rust/gate/crates/checks/src/checks/process_idents/history_gaps.rs",
     "rust/gate/crates/checks/src/checks/process_idents/rewrite.rs",
-    "rust/gate/crates/checks/src/checks/process_idents/tests/summary.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
     "rust/gate/crates/land/src/land/hand_in/generated.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/regenerated.rs",
@@ -241,10 +240,6 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "rust/gate/crates/checks/src/checks/process_idents/tests/rewrite.rs"
-    },
-    {
-      "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/process_idents/tests/summary.rs"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
@@ -454,10 +449,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/process_idents/rewrite.rs",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/process_idents/tests/summary.rs",
       "rule": "NO_POLLING.busy_waits"
     },
     {

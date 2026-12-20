@@ -65,7 +65,7 @@ const TWO: &str = "#[test]\nfn one() {}\n#[test]\nfn two() {}\n";
 #[test]
 fn the_fold_names_a_file_and_a_test_directory_once() {
     let root = repo("pf-fold");
-    let cites = format!("{TWO}// {ID}.bites\n#[test]\nfn three() {{}}\n");
+    let cites = format!("{TWO}// Asserts {ID}.bites.\n#[test]\nfn three() {{}}\n");
     let files = [
         ("tests.rs", cites.as_str()),
         ("tests/a.rs", TWO),
@@ -129,7 +129,7 @@ fn the_fold_keeps_apart_what_one_why_does_not_cover_whole() {
         ("tests/m/g.rs", "plumbing"),
         ("tests/m/h.rs::one", "plumbing"),
     ];
-    let cites = format!("{ONE}// {ID}.bites\n#[test]\nfn two() {{}}\n");
+    let cites = format!("{ONE}// Asserts {ID}.bites.\n#[test]\nfn two() {{}}\n");
     let files = [
         ("tests/a.rs", TWO),
         ("tests/b.rs", TWO),

@@ -56,7 +56,7 @@ fn a_slug_is_file_safe_and_a_glyph_unit_names_its_map() {
     );
 }
 
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn the_base_is_the_merge_base_else_head_else_nothing() {
     let empty = super::super::tests::dir("unborn");
@@ -103,8 +103,8 @@ fn ink_classes_and_sheet_kinds_read_their_census() {
     assert!(sheet_kinds(None).is_empty());
 }
 
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
-// States `REVIEW_OWED_ON_OCCASION.hand_drawn_exempt`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
+// Asserts REVIEW_OWED_ON_OCCASION.hand_drawn_exempt.
 #[test]
 fn new_maps_and_sheets_are_occasions_and_their_elements_too() {
     let r = repo("new");
@@ -145,7 +145,7 @@ fn new_maps_and_sheets_are_occasions_and_their_elements_too() {
     );
 }
 
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn an_element_new_to_a_standing_map_is_owed_and_a_moved_folder_is_not_new() {
     let r = repo("element");
@@ -175,7 +175,7 @@ fn an_element_new_to_a_standing_map_is_owed_and_a_moved_folder_is_not_new() {
 // RED FIRST (449 T233): a folder not at the base read as MOVED when any one of its files was a blob the base held, so a new hamlet whose
 // spec or notes matched another's text owed no settlement-review, even at integrated (measured 2026-11-19 in a scratch fixture). A map
 // is new to the pool unless git's rename detection over the delta says its spec moved with it from a folder the delta removed.
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn a_map_not_at_the_base_is_new_to_the_pool_whatever_its_files_hold() {
     let r = repo("newmatch");
@@ -222,7 +222,7 @@ fn each_kind_names_its_spec() {
 
 // RED FIRST (449 T230): a live hamlet's legend was its tracked `<name>.json`, the deleted Python's ink census, never rewritten - so an
 // element the Rust driver draws that the Python never did was new to no map, and owed no glyph-check.
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn an_element_the_driver_draws_new_to_a_hamlet_is_owed() {
     let r = repo("driver");
@@ -237,7 +237,7 @@ fn an_element_the_driver_draws_new_to_a_hamlet_is_owed() {
 }
 
 // A hamlet whose drawing the cache does not serve as current, or whose record keeps no census, owes nothing from it and says why.
-// States `REVIEW_OWED_ON_OCCASION.drawn_first`.
+// Asserts REVIEW_OWED_ON_OCCASION.drawn_first.
 #[test]
 fn a_hamlet_drawing_not_current_or_with_no_census_is_a_problem() {
     let r = repo("driver-stale");
@@ -267,7 +267,7 @@ fn a_hamlet_drawing_not_current_or_with_no_census_is_a_problem() {
 // RED FIRST (449 T231): a generated compound's legend is its drawn `.svg`, which was read as last drawn whatever its program said - so an
 // edit to the program not redrawn owed none of the reviews its new elements owe, and every caller (`make verify`, the pair guard, the
 // checkpoint) read the stale legend with no problem line. Its legend is read only where the cache serves the drawing as current now.
-// States `REVIEW_OWED_ON_OCCASION.drawn_first`.
+// Asserts REVIEW_OWED_ON_OCCASION.drawn_first.
 #[test]
 fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
     let r = repo("compound-stale");
@@ -304,7 +304,7 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
 // The base's census of a hamlet: main's mirror copy of its `.driver.json`, else (none there keeps a census) its tracked `<name>.json`
 // at the base, else the mirror's copy of that. THE DEVELOP BRANCH LAYOUT (476 T47): the tree is the coordinator's worktree under
 // `<checkout>/.worktrees/`, main's mirror the resolver's main checkout (the session clone's `<mirror>/.clones/<name>` world removed).
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     let top = super::super::tests::dir("driver-mirror");
@@ -387,7 +387,7 @@ fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checko
 
 const OCCASIONS: &str = "- [ ] T1\n\n## Occasions\n\n- glyph-redrawn: well - redrawn\n- placement-changed: well on m - moved\n- placement-changed: well on nowhere\n- glyph-redrawn: ghost\n- new-form: m\n- new-program: granary s - the stores\n- gm-fix: m\n- none: nothing\n- bogus: x\n\n## Notes\n";
 
-// States `REVIEW_OWED_ON_OCCASION.occasion_declared`.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
 #[test]
 fn a_feature_declares_its_occasions() {
     let r = repo("declared");
@@ -453,7 +453,7 @@ fn a_feature_declares_its_occasions() {
     assert_eq!(owed_slugs(&r), ["fix-check--m"]);
 }
 
-// States `REVIEW_OWED_ON_OCCASION.occasion_declared`.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
 #[test]
 fn a_detected_unit_gathers_the_declared_waves_words() {
     let r = repo("merge");
@@ -466,7 +466,7 @@ fn a_detected_unit_gathers_the_declared_waves_words() {
     assert_eq!(units[0].occasion, "'kiln' is new to m: wave one");
 }
 
-// States `REVIEW_OWED_ON_OCCASION.occasion_declared`.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
 #[test]
 fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
     let r = repo("active");
@@ -504,7 +504,7 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
     assert_eq!(owed_slugs(&r).len(), 2);
 }
 
-// States `REVIEW_OWED_ON_OCCASION.occasion_declared`.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
 #[test]
 fn a_tweak_declares_in_its_commit_message() {
     let r = repo("tweak");
@@ -536,7 +536,7 @@ fn a_section_and_its_lines_read_as_python_split_them() {
     assert_eq!(occasions_section("## Occasions\n"), Some(Vec::new()));
 }
 
-// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]
 fn undeclared_drawing_code_is_refused() {
     let r = repo("code");
@@ -553,7 +553,7 @@ fn undeclared_drawing_code_is_refused() {
 
 // Committed drawing code is refused until the feature declares its occasion (split from the test above, feature 449 T167: its three
 // repositories took 131 ms against FR-008's tenth of a second).
-// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]
 fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
     let r2 = repo("code2");
@@ -573,8 +573,8 @@ fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
 
 // 461 T194: at a hand-in the work stands uncommitted on its base, so the delta's commit messages are none; the `Occasion:` line of
 // the message its commit will carry (a batch's fix-up's `MSG`, which has no task section to declare in) answers drawing code moved.
-// States `REVIEW_OWED_ON_OCCASION.occasion_declared`.
-// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]
 fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved() {
     let r = repo("pending");
@@ -594,7 +594,7 @@ fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved()
 }
 
 // Code the delta only moved is no change (split as above).
-// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]
 fn drawing_code_only_moved_is_no_change() {
     let r3 = repo("code3");
@@ -631,7 +631,7 @@ fn the_command_line_reads_as_argparse_did() {
 
 // `--check-declared` through the command line (split from the test above, feature 449 T167: its seventeen answers, each reading what
 // is owed through eight git calls, took 144 ms against FR-008's tenth of a second).
-// States `REVIEW_OWED_ON_OCCASION.undeclared_refused`.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]
 fn the_command_line_refuses_undeclared_code_until_an_occasion_is_declared() {
     let r = repo("cli-declared");
@@ -659,7 +659,7 @@ fn the_command_line_refuses_undeclared_code_until_an_occasion_is_declared() {
 // RED FIRST (449 T231): `--undrawn` names each live map whose drawing the generation cache does not serve as current - a hamlet, whose
 // elements are then unknown, and a generated compound, whose `.svg` would be read as last drawn - so the review gate can redraw it
 // before it asks what is owed; a hand sheet (its `.svg` is its spec) and a legacy folder never.
-// States `REVIEW_OWED_ON_OCCASION.drawn_first`.
+// Asserts REVIEW_OWED_ON_OCCASION.drawn_first.
 #[test]
 fn the_command_line_names_the_maps_whose_drawing_is_not_current() {
     let r = repo("cli-undrawn");
@@ -740,7 +740,7 @@ fn a_folder_of_one_name_in_both_trees_keeps_its_first_place() {
     let _ = json!(null);
 }
 
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn a_map_in_a_repository_with_no_commits_is_new_to_the_pool() {
     let root = super::super::tests::dir("unborn-map");
@@ -773,7 +773,7 @@ mod declared;
 
 // 461 T42: at a hand-in the units owed are read against the base it names, the work uncommitted on it - not another task's staged
 // batch below the base, whose new map the merge base with origin/main owed too.
-// States `REVIEW_OWED_ON_OCCASION.change_detected`.
+// Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn at_a_hand_in_the_units_owed_are_the_work_s() {
     let r = repo("hand-in");

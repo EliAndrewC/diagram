@@ -424,7 +424,7 @@ mod tests {
     use l7r_base::tempdir::TempDir;
 
     // 496 T27: an append and a git discard change no standing text; a truncation beside an append does. Asserts
-    // COORDINATOR_ONLY_ORCHESTRATES.git_discards: the committed text put back is a discard, an older commit's is not.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_discards: the committed text put back is a discard, an older commit's is not.
     #[test]
     fn an_append_or_a_discard_alone_changes_no_standing_text() {
         // a real directory: where git runs is itself named as a file where it is none on disk

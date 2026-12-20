@@ -8,6 +8,7 @@ use crate::builder_tree::hooks_path::{KEY, VALUE};
 use crate::builder_tree::run;
 
 // PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree
+// Asserts RUST_FORMATTED_ON_COMMIT.set_in_every_tree.
 #[test]
 fn a_handout_sets_the_clone_s_hooks_path_and_every_pool_tree_reads_it() {
     // RED FIRST (477 T665): no handout set it, so a builder's commit ran no hook

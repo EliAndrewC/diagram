@@ -33,6 +33,9 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   FILE=<the file> WHY="<the same reason>"` first (the root `Makefile` takes only this). The hand-in then carries
   `GUARD="<the same reason>"` on `make builder-done`, which refuses a changed guard file without it. 485 T33's writes to
   `rust/guard/` and the `Makefile` were refused twice before it took the marker (485 T37).
+- Pitfall: a TEST is no site: it names the rule it asserts on a comment line of its own, `// Asserts <IDENT>.<rule>.` (`#` in a guard
+  suite, under its section's heading). `check process-idents` refuses a bare `<IDENT>.<rule>` there, since the hand-in reads that
+  form alone and refused such a file as out of scope (495 T77, T80). A test that only mentions a rule names the decision without it.
 - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
   both, the owner's first, a line each where either has a summary (`summary.rs` refuses `PROCESS: <OWNER>, <IDENT>` then;
   the two names on one line only where neither has one): the close-out's scope holds a file that cites this ident. Where the

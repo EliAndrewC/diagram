@@ -544,6 +544,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
 // 461 T148: rule `COORDINATOR_ONLY_ORCHESTRATES.carries` reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry they are - the night's 37
 // unescaped merges - asking `CARRY_HERE_OK` as of `make carry`; a merge's or pick's own `--abort`, `--continue` or `--quit`, one in a
 // pool tree and `merge-base` carry nothing.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.
 #[test]
 fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     let (dir, clone) = world("git-carry");
