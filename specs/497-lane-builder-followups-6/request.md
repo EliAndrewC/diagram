@@ -124,3 +124,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > Yeah, figuring out why the short builds went to the regular line does seem good and like a super high-priority task.  And adding another build slot does seem good too, since these short builds also use less RAM so it should be okay to have an overall higher number of build slots, so please do that ASAP.
 
 (the GM, 2026-12-19, at about 22:20 EST)
+
+## 2026-12-19: why build slots at all (494 T22)
+
+> Why fewer build slots than simultaneous compiler runs? Is that because a single build can invoke many simultaneous compiler calls?  And if that is what keeps us safe then why do build slots at all?!
+
+(the GM, 2026-12-19, at about 22:27 EST)
