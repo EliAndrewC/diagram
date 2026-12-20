@@ -76,6 +76,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -120,6 +121,14 @@
     {
       "file": "docs/process/LANE_HOLD_RELEASED/history.md",
       "name": "495 T68"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/history.md",
+      "name": "495 T74"
+    },
+    {
+      "file": "docs/process/LANE_HOLD_RELEASED/history.md",
+      "name": "495 T75"
     },
     {
       "file": "docs/process/LANE_HOLD_RELEASED/ident.json",
@@ -191,6 +200,22 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_HOLD_RELEASED.named_at_prompt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_HOLD_RELEASED.reminded_once"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_HOLD_RELEASED.stale_bound"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "LANE_HOLD_RELEASED.standing_bound"
+    },
     {
       "file": "rust/guard/run_state/src/guards/clone_sync_hooks.rs",
       "rule": "LANE_HOLD_RELEASED.named_at_prompt"
