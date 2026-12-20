@@ -500,6 +500,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T30 (the glyph-check's contract left out the redraw the tools detect)": {
+   "sha256": "72119a88d9b88339966565ccc44bc3676d100800c59092347db852fd0f13f3f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "254d9f739ec739699ee22b952eee8c573d9336b090375b303272df6c3f01e6e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1938,6 +1950,40 @@
      "summary": "Done before conversion trial 11, in one landing, nothing found and left",
      "class": "within",
      "why": "The GM's words keep the fixes between the trials; this lands before the next one."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T30 (the glyph-check's contract left out the redraw the tools detect)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T30-1",
+     "summary": "Only .claude/agents/glyph-check.md changes, in 'When you are dispatched'; the decision's text and the detecting code stay as they are",
+     "class": "within",
+     "why": "The task line says the decision's text stands and names this contract passage as what disagrees with it; the fix it asks for is to add the detection to this list. Nothing owed is dropped."
+    },
+    {
+     "id": "T30-2",
+     "summary": "The contract lists both detected cases: each element a drawing-code change redraws, and a map's whole legend where its marks cannot be compared",
+     "class": "within",
+     "why": "The task asks for the redrawn-by-engine-code detection to be added; the whole-legend case is that same detection's fallback as the plan describes the code, so listing it completes the list and adds no new behavior."
+    },
+    {
+     "id": "T30-3",
+     "summary": "The contract says a redraw the delta shows needs no declared glyph-redrawn: line",
+     "class": "within",
+     "why": "It corrects the passage that left a redrawn glyph to the declaration alone. It removes no review: the detected redraw is still owed its check, and the plan does not remove the declared line as an occasion."
+    },
+    {
+     "id": "T30-4",
+     "summary": "Done is measured by the contract's list naming the redraw owed/redrawn.rs detects; one landing, with the hand-in's checks",
+     "class": "within",
+     "why": "It measures the outcome the task names, a reviewer finding its occasion in its contract, and sets no smaller goal. A claim that it cannot be done goes to the arbiter, so it is not dropped silently."
     }
    ]
   }
