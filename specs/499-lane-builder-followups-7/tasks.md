@@ -65,6 +65,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T41 [kind: local/tooling] a prioritized task with no queue line still waits on its (waits: ...) (found 2026-12-20): make builder-next offered 499 T37 first though its line says (waits: T32 lands) and T32 was running, because 'no line names its files' - the wait was unchecked; builder-next and builder-brief refuse a task whose (waits: <task> lands) has not landed, queue line or none, naming the wait; a test red first
       research: rendering
+- [ ] T44 [kind: local/tooling] the status line drops the word 'active' (the GM, 2026-12-20: 'I'd also like the word active removed from builders active please'): rust/gate/crates/lane/src/segment.rs's head reads '<n> + <k>doc / <max> builders · ...', not '... builders active · ...'; its comments, tests and the docs quoting the old form follow
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
