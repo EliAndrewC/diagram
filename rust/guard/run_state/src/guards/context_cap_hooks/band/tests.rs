@@ -96,6 +96,9 @@ fn each_stop_point_step_is_let_through() {
         "make builder-checks CRATE=\"rust/guard\" 2>&1 | grep -E 'FAILED|result' | head -20",
         "make task-add F=451 TITLE=\"the band; found by T1, see `make decide`\"",
         "make decide F=451 T=T1 # then the review",
+        // 494 T77: the wait for that review's reply, bare and as the brief's foreground rule spells a wait
+        "make wait-reply FORM=plan-review OUTPUT=/tmp/claude-1/tasks/a.output REPLY=/tmp/claude-1/t1-review.md",
+        "cd /t; timeout 170 make -s wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md 2>&1 | tail -3",
         // 461 T43: a fix or closing half hands in itself, the stop point's last step
         "cd /t && make builder-done T=T1 F=451 MSG=\"451 T1: the band\" GUARD=\"451 T1 the band edit\"",
         "T=T1",

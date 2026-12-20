@@ -189,7 +189,8 @@ for tokens in 300001 340000; do
   brief "$BRIEFED" "$tokens"
   for cmd in "cd $C && export SPECIFY_FEATURE=451-x && make decide F=451 T=T05" 'make plan-delta F=451' 'make claims-triage' \
       'make claims-owed' 'make task-add F=451 TITLE="found: a gap; see T05"' 'make task-withdraw F=451 T=T9 WHY="a duplicate"' \
-      'make plan-verdict F=451 FILE=/tmp/v.json' 'make builder-checks CRATE="rust/guard" 2>&1 | tail -20' 'git -C /t status --short' 'git diff'; do
+      'make plan-verdict F=451 FILE=/tmp/v.json' 'make builder-checks CRATE="rust/guard" 2>&1 | tail -20' 'git -C /t status --short' 'git diff' \
+      'timeout 170 make wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md'; do
     run builder Bash "$(bash_in "$cmd")"
     [ "$RC" -eq 0 ] && ok "at $tokens: $cmd passes" || no "at $tokens: $cmd refused" "(rc=$RC: $OUT)"
   done

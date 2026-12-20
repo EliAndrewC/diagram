@@ -1459,6 +1459,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T77": {
+   "section_sha256": "74977bcbd608e84caad6c600637c8bdce12a21b4a774977e821b7e7e37f299a1",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "wait-reply joins the wrap-up band's allowed make targets, and so the refusal's Still allowed list; the cap and the ceiling do not move and past the ceiling only the handoff passes",
+     "class": "within",
+     "why": "The GM questioned a cutoff that prevents a builder from finishing its handoff (451 T417); the band already allows the plan review, and this allows the wait for its reply. It widens what a builder may finish and takes nothing away."
+    },
+    {
+     "id": "any-form",
+     "summary": "wait-reply is let through in any FORM, not plan-review alone",
+     "class": "within",
+     "why": "Wider than the task line's one form, not narrower. The band judges its other make targets by name, and the target waits for a reply rather than writing code, so the stop point's purpose holds."
+    },
+    {
+     "id": "reply-path",
+     "summary": "The REPLY= path is not judged by the band",
+     "class": "within",
+     "why": "The file is the target's own output holding an agent's reply; nothing the GM asked for is left out. It is stated openly, and no request text asks for that path to be judged."
+    },
+    {
+     "id": "no-old-code-run",
+     "summary": "The new cases are not run on the old code; the guard log's recorded refusals show the fault (494 T94)",
+     "class": "within",
+     "why": "Red-first is the session's task line, not the GM's words. The GM (2026-12-19) proposed writing the tests and skipping the initial failing run where it earns nothing, and here the fault is read from the guard log."
+    },
+    {
+     "id": "tests-and-doc",
+     "summary": "The band's unit test, the refusal's test and case 10 of the guard's suite at both edges hold the change; the band's process-decision entry gains one dated line",
+     "class": "within",
+     "why": "Tests that enforce the requested behavior, and the GM's 2026-12-16 rule that a procedure change updates its process decision."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2086,6 +2124,18 @@
   },
   "### T76 Approach (checklist part A)": {
    "sha256": "37d1d26d51e04d94b189fdcd453b2125440a71563f0a6a19c9bee6cc1b1e80fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T77 (the wrap-up band let a builder dispatch its plan review and refused the wait for the reply: 491 T11, 2026-12-19)": {
+   "sha256": "edc43f72d06b4ec301da37f37e07ec84a70722a727652bf1a478e5a7d4de54e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "13fc3369c962eb1b20d79f3dfc34b8cf8fafd94c5620c7af8b34ce329b929f9e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -6286,6 +6336,46 @@
      "summary": "T76 follows 494 T49 and leaves T78, the briefing refusal's wording, open.",
      "class": "within",
      "why": "T78 is its own task; none of T76's three parts is put off to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T77 (the wrap-up band let a builder dispatch its plan review and refused the wait for the reply: 491 T11, 2026-12-19)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "wait-reply joins the wrap-up band's allowed make targets, and so the refusal's Still allowed list; the cap and the ceiling do not move and past the ceiling only the handoff passes",
+     "class": "within",
+     "why": "The GM questioned a cutoff that prevents a builder from finishing its handoff (451 T417); the band already allows the plan review, and this allows the wait for its reply. It widens what a builder may finish and takes nothing away."
+    },
+    {
+     "id": "any-form",
+     "summary": "wait-reply is let through in any FORM, not plan-review alone",
+     "class": "within",
+     "why": "Wider than the task line's one form, not narrower. The band judges its other make targets by name, and the target waits for a reply rather than writing code, so the stop point's purpose holds."
+    },
+    {
+     "id": "reply-path",
+     "summary": "The REPLY= path is not judged by the band",
+     "class": "within",
+     "why": "The file is the target's own output holding an agent's reply; nothing the GM asked for is left out. It is stated openly, and no request text asks for that path to be judged."
+    },
+    {
+     "id": "no-old-code-run",
+     "summary": "The new cases are not run on the old code; the guard log's recorded refusals show the fault (494 T94)",
+     "class": "within",
+     "why": "Red-first is the session's task line, not the GM's words. The GM (2026-12-19) proposed writing the tests and skipping the initial failing run where it earns nothing, and here the fault is read from the guard log."
+    },
+    {
+     "id": "tests-and-doc",
+     "summary": "The band's unit test, the refusal's test and case 10 of the guard's suite at both edges hold the change; the band's process-decision entry gains one dated line",
+     "class": "within",
+     "why": "Tests that enforce the requested behavior, and the GM's 2026-12-16 rule that a procedure change updates its process decision."
     }
    ]
   }

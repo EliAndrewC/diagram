@@ -88,3 +88,4 @@ is as before. The handoff's exit also takes the file the builder's brief names (
 it refused before (T352). Still the cap at 300k: the band is for finishing, never for new work. **What would reopen it:** a builder
 in the band spending more than a few turns there (the guard log's `wrap-up` passes, counted by agent), or a fresh builder
 measured cheaper than the band for the same remaining steps; either is `docs/process/audits/builders-context-cap.md`'s second falsifier.
+**Amended 2026-12-20** (494 T77): the band also takes `make wait-reply`, the one wait for the plan review it lets a builder dispatch.

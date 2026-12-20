@@ -35,10 +35,12 @@ use l7r_records::tree::{command_head, commands, shown, walk};
 pub const CEILING_TOKENS: u64 = 340_000;
 
 // The make targets of a stop point: the decision and its review, the claims triage and its list, filing and withdrawing a task found,
-// the first tier's checks, and (461 T43) the hand-in, `make builder-done`, which a fix or a closing half runs last.
-pub(super) const MAKE: [&str; 9] = [
+// the first tier's checks, (461 T43) the hand-in, `make builder-done`, which a fix or a closing half runs last, and (494 T77) `make
+// wait-reply`, the one wait for the plan review the band lets it dispatch: refused, 491 T11's builder waited by `CONTEXT_OK`.
+pub(super) const MAKE: [&str; 10] = [
     "decide",
     "plan-delta",
+    "wait-reply",
     "plan-verdict",
     "claims-triage",
     "claims-owed",
