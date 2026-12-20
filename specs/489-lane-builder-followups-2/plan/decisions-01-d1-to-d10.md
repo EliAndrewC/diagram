@@ -19,8 +19,9 @@ reversing 470 T153's "said, not refused" (FR-010).
 numbers in order. A spec line is written by a spec amendment, never by a tool or the session (`coordinator_hooks.rs`): one
 amendment each for 477 (489) and 485 (490) before step 1 lands; the closing amendments (D11) add the further successors the move
 claimed. `make task-add`'s refusal names that line's features (US1 scenario 1); with none, that a successor is
-claimed first, by `make claim`, and recorded on that line (US1 scenario 2); at the cap the refusal says the feature stays open,
-takes no more tasks and closes when its own are done, and names no close-out route; a feature is closed and moved (US2) only where
+claimed first, by `make claim`, and recorded on that line (US1 scenario 2); at the cap the refusal for a feature whose Status is
+not Closed says it stays open, takes no more tasks and closes when its own are done, and names no close-out route - a Closed
+feature's refusal is FR-010's and does not say it stays open; a feature is closed and moved (US2) only where
 the GM asks for it (FR-013).
 
 **D4 - a moved task is renumbered (the spec leaves it to the plan).** It takes the successor's next id from `next_id`, reserved

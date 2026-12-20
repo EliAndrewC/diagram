@@ -9,13 +9,15 @@ the second section.
 ## Summary
 
 Three steps, in this order (D1): (1) the cap in `make task-add` - a feature's 100th task refused, a Closed feature's every task
-refused, the refusal naming the feature's successors or, with none, that one is claimed and recorded first, and saying the
-feature stays open (US1, FR-001 to FR-003, FR-010, FR-013); (2) the
+refused, the refusal naming the feature's successors or, with none, that one is claimed and recorded first, and, for a
+feature whose Status is not Closed, saying it stays open - a Closed feature's refusal is FR-010's and does not say so (US1, FR-001
+to FR-003, FR-010, FR-013); (2) the
 move tool, `make task-move`, with the task map it writes, `specs/task-map.tsv`, and one resolver every reader of a task reference
 calls (US2, FR-004 to FR-006, FR-011, FR-012); (3) the session's procedure for the two moves (D11), 477 into 489 and 485 into 490 and the
 further successors the move claims, and both features closed (US3, FR-007, FR-008); five of its steps are the session's answer to the GM's 2026-12-16 delegation of the how
 (D11), which the request's note records him accepting, the rest is the plan's own, and closing 485 with 477 is the session's
-choice the spec's Input names. The dispatch's fourth item, request.md
+choice the spec's Input names; it rests on FR-007 and the one-time move the GM accepted on 2026-12-16 (D11), not on D3's general
+rule, under which a feature is closed and moved only where the GM asks. The dispatch's fourth item, request.md
 sliced for review and arbiter bundles, is not planned (D13). Task sections come with `make task-add`, after this plan.
 
 ## Technical Context
