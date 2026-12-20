@@ -1,7 +1,7 @@
 // What a moved file's copy may differ by (494 T54): its paths, and nothing else. The kept deletions end to end are
 // `carry/tests/held.rs`'s.
 
-use super::{moved_from, repathed};
+use super::{kept, moved_from, repathed};
 use crate::land::unfinished::tests::repo;
 use l7r_gate_core::ci::fixtures::git;
 
@@ -57,4 +57,12 @@ fn a_commit_with_no_parent_moved_nothing() {
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let from = moved_from(&root, &format!("{sha}^"), &sha, "rust/lib.rs");
     assert_eq!(from, Ok(None));
+}
+
+// A file the base still holds was deleted by no base: its absence from the tree is the resolution's own.
+#[test]
+fn a_file_the_base_still_holds_is_no_kept_deletion() {
+    let (_dir, root) = repo("carry-deleted-standing");
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(kept(&root, &sha, &sha, "rust/lib.rs"), Ok(false));
 }

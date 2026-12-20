@@ -2,6 +2,7 @@
 // among others - by another route, its union driver merging the pick to HEAD's own text, so the carry moves nothing there and HEAD's
 // blob is not the commit's. Met carrying 461 T21 (230b5c0c9d, 2026-11-27) and at the lane's batch 462-1 (1136054db4, 2026-11-28).
 
+use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use l7r_base::tempdir::TempDir;
@@ -189,9 +190,10 @@ const NEW: &str = "rust/shared/queue/src/policy/bundle.rs";
 // 494 T40's shape: the module's text, its crate and its directory the base's or the work's; most of it the same in both, as the real
 // two were (95% and 93%), so git reads the move as one.
 fn module(krate: &str, dir: &str) -> String {
-    let rest: String = (0..20)
-        .map(|n| format!("// What stands, line {n}.\n"))
-        .collect();
+    let rest: String = (0..20).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "// What stands, line {n}.");
+        folded
+    });
     format!("{rest}// The bundle is at most [`{krate}::brief::JOBS_MAX`] tasks.\nuse std::path::Path;\n\npub fn touches(line: &str) -> bool {{\n    {krate}::brief::mechanism(line)\n}}\n\npub fn file() -> &'static Path {{\n    Path::new(\"{dir}/src/policy.rs\")\n}}\n")
 }
 
@@ -217,10 +219,10 @@ fn moved_away(tag: &str, text: &str, retired: bool) -> (TempDir, PathBuf, String
 }
 
 // What the no-commit form's end says where the work's copy at [`NEW`] is dropped and not held.
-fn dropped() -> Result<Result<usize, Vec<String>>, String> {
-    Ok(Err(vec![format!(
+fn dropped() -> Result<usize, Vec<String>> {
+    Err(vec![format!(
         "the working tree does not hold the applied commit's {NEW}"
-    )]))
+    )])
 }
 
 // A FILE THE WORK MOVED AND THE BASE DELETED (494 T54): 494 T40 moved `policy/bundle.rs` into a new crate, re-pathed alone, while
@@ -238,7 +240,7 @@ fn a_file_the_work_moved_and_the_base_deleted_is_held() {
 fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
     let text = module("l7r_lane", "rust/shared/queue").replace("(line)\n", "(line) || true\n");
     let (_dir, root, sha) = moved_away("held-moved-changed", &text, true);
-    assert_eq!(verified(&root, &sha, &[]), dropped());
+    assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));
 }
 
 // ...as is a moved file the base still holds at its old path: no deletion to keep.
@@ -246,5 +248,5 @@ fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
 fn a_moved_file_the_base_still_holds_dropped_from_the_tree_is_not_held() {
     let text = module("l7r_lane", "rust/shared/queue");
     let (_dir, root, sha) = moved_away("held-moved-standing", &text, false);
-    assert_eq!(verified(&root, &sha, &[]), dropped());
+    assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));
 }

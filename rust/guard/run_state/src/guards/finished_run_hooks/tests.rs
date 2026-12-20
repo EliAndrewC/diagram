@@ -976,3 +976,18 @@ fn a_log_last_written_before_the_run_began_is_not_read() {
 }
 
 mod runner;
+
+// The idle check's table is the machine's own: a process this test starts is found in it by its command line.
+#[test]
+fn the_idle_check_s_table_is_the_real_one() {
+    use l7r_queue::guards::set_down_hooks::Procs as _;
+    let length = format!("60.{}", std::process::id());
+    let mut child = std::process::Command::new("sleep")
+        .arg(&length)
+        .spawn()
+        .unwrap();
+    let found = super::idle_procs().running(&length);
+    child.kill().unwrap();
+    child.wait().unwrap();
+    assert!(found.contains(&child.id()), "{found:?}");
+}

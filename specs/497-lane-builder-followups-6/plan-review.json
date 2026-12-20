@@ -86,9 +86,9 @@
    "declared": "spec-fidelity"
   },
   "### T24 Approach (checklist part A)": {
-   "sha256": "ce2eadbe5174c09a3f5ad90f6bf012689e68652fdc8774d8abc056a5a3fcfe82",
+   "sha256": "002b211162a1a123e87795245ecc6c0d3e446f72f1c6052c3aaf3e72224f38a9",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-19",
+   "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
   },
   "### T28 (a stale l7r-gate's process-idents red, printed as the builder's own)": {
@@ -159,6 +159,12 @@
   },
   "### T29 Approach (repair r655, checklist part A)": {
    "sha256": "9adffcc538cee5202ddafe8b85a70f7116564f7e8214a5400882a72d5df69eb2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T24 repair r653 (origin/main's rewrite of the carry's end condition and T24's new term met on the same lines)": {
+   "sha256": "7f7a812c78c77c9fb58d74a68527a121f559c710d2c839004e411f1e9af74477",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -1186,6 +1192,46 @@
      "why": "Sets how the repair is shown to work and gives the session no exit of its own."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T24 Approach (checklist part A)",
+    "### T24 repair r653 (origin/main's rewrite of the carry's end condition and T24's new term met on the same lines)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r653-keep-both",
+     "summary": "The merge keeps both sides: origin/main's named `stands` with T24's `|| generated::kept(...)` added to it",
+     "class": "within",
+     "why": "Neither side's work is dropped; the repair restores a stopped merge and gives up nothing asked for (FR-001)."
+    },
+    {
+     "id": "r653-form-and-order",
+     "summary": "The form is origin/main's later rewrite, with the same terms in the same order and generated::kept last",
+     "class": "within",
+     "why": "A choice of code form with the stated meaning unchanged; the last place is what T24 already decided."
+    },
+    {
+     "id": "r653-no-other-hand-edit",
+     "summary": "Nothing else in the merge is edited by hand",
+     "class": "within",
+     "why": "carry.rs is stated to be the one unmerged path, so this limits the repair to its defect and leaves nothing out."
+    },
+    {
+     "id": "r653-no-red-first",
+     "summary": "No red-first run; T24's cases and origin/main's cases hold the two sides' terms",
+     "class": "within",
+     "why": "The defect is a merge that stops, not a wrong behavior; the existing cases of both sides are run in this repair's checks."
+    },
+    {
+     "id": "r653-checks-and-exits",
+     "summary": "Done is builder-checks green over land, lane, run_state, base and tree_rules, then one hand-in; a red is recorded and an impossibility claim goes to the arbiter",
+     "class": "within",
+     "why": "The checks cover the crates the merge is said to bring in, and no requirement or request clause is reduced."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1293,6 +1339,44 @@
      "summary": "Seven days of waits measured, and the red-first test on a tree two commits past its kept build.",
      "class": "within",
      "why": "Both are what the task line asks for, briefs and filings counted apart."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T24": {
+   "section_sha256": "db8874d93237bc6ae3c9b9b5e33cc788a32de360d5867b156c44d6c49e1b73d6",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "r653-keep-both",
+     "summary": "The merge keeps both sides: origin/main's named `stands` with T24's `|| generated::kept(...)` added to it",
+     "class": "within",
+     "why": "Neither side's work is dropped; the repair restores a stopped merge and gives up nothing asked for (FR-001)."
+    },
+    {
+     "id": "r653-form-and-order",
+     "summary": "The form is origin/main's later rewrite, with the same terms in the same order and generated::kept last",
+     "class": "within",
+     "why": "A choice of code form with the stated meaning unchanged; the last place is what T24 already decided."
+    },
+    {
+     "id": "r653-no-other-hand-edit",
+     "summary": "Nothing else in the merge is edited by hand",
+     "class": "within",
+     "why": "carry.rs is stated to be the one unmerged path, so this limits the repair to its defect and leaves nothing out."
+    },
+    {
+     "id": "r653-no-red-first",
+     "summary": "No red-first run; T24's cases and origin/main's cases hold the two sides' terms",
+     "class": "within",
+     "why": "The defect is a merge that stops, not a wrong behavior; the existing cases of both sides are run in this repair's checks."
+    },
+    {
+     "id": "r653-checks-and-exits",
+     "summary": "Done is builder-checks green over land, lane, run_state, base and tree_rules, then one hand-in; a red is recorded and an impossibility claim goes to the arbiter",
+     "class": "within",
+     "why": "The checks cover the crates the merge is said to bring in, and no requirement or request clause is reduced."
     }
    ],
    "verdict": "CLEAR"

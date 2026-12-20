@@ -641,13 +641,13 @@ pub(super) fn missing(
             Form::NoCommit => (1, String::new()),
         };
         let ruled = kept.iter().any(|k| k.starts_with(&format!("{path} (")));
-        if !ruled
-            && !moved.contains(path)
-            && held != blob(sha)?
-            && !change_held(root, sha, path, form)?
-            && !(held.0 != 0 && deleted::kept(root, before, sha, path)?)
-            && !generated::kept(root, before, sha, path, &standing(root, path, form)?)?
-        {
+        let stands = ruled
+            || moved.contains(path)
+            || held == blob(sha)?
+            || change_held(root, sha, path, form)?
+            || (held.0 != 0 && deleted::kept(root, before, sha, path)?)
+            || generated::kept(root, before, sha, path, &standing(root, path, form)?)?;
+        if !stands {
             lacks.push(path.clone());
         }
     }

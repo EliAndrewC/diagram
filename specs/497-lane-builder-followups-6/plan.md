@@ -217,3 +217,29 @@
 3. **What it must run before.** 8 of the last 30 takings of main met a conflict
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
+### T24 repair r653 (origin/main's rewrite of the carry's end condition and T24's new term met on the same lines)
+
+- **Approach**: the correctness tier could not merge origin/main 5ae3ba2036 into staging e7fe8a002e, stopped in `rust/gate/crates/land/src/land/carry.rs`, the one unmerged path. In `missing`, origin/main (r651) had turned the condition `if !ruled && !moved...` into a named `stands`, its terms joined by `||`, and T24 (92e4947e92) had added a last term to the old form, `!generated::kept(...)`. The resolution keeps both: origin/main's `stands` with `|| generated::kept(...)` as its last term.
+- **Decided here**: the form is origin/main's, because it is the later rewrite and the meaning is the same: the same terms, asked in the same order, each asked only where those before it did not hold the file. `generated::kept` stays last, as T24 decided. Nothing else in the merge is edited by hand.
+- **Red-first**: none run: the defect is a merge that stops, and no behavior changes. T24's cases in `land::carry::tests::generated` hold its term and origin/main's in `carry/tests/held.rs` and `carry/deleted/tests.rs` come with the merge; both sets run in this repair's checks.
+
+### T24 Approach (checklist part A)
+
+1. **The goal, in the world.** Staging takes origin/main again, with both sides' work in it.
+2. **The constraints.** The end still refuses a change the resolution dropped (461 T05); a generated list the pick did not lose is held (T24).
+3. **Where each comes from.** O: the correctness tier's stopped merge, filed as r653.
+4. **Do they describe the world here?** Yes: `git status` in the tree named the one unmerged path (2026-12-19), and the two sides' diffs from their merge base 5fd8b328c8 were read.
+5. **The order.** Before staging's next promotion to develop, which stands until this is handed in.
+6. **The exits.** Green: `make builder-checks` over `land`, `lane`, `run_state`, `base` and `tree_rules`, the crates the merge brings into this tree, passes. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The checks above green and the merge handed in.
+10. **Before moving a constant.** n/a: none moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it answers: staging and develop stand still while the merge cannot be made.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

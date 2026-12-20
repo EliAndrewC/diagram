@@ -5,6 +5,7 @@
 // already ticked (plan D11).
 
 use l7r_gate_core::ci::fixtures::{git, put};
+use std::fmt::Write as _;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 
@@ -527,7 +528,10 @@ fn a_hand_in_waits_out_a_lock_another_process_holds_on_staging() {
 fn a_hand_in_that_moved_a_file_staging_deleted_is_handed_in_without_it() {
     let w = World::new("flow-hand-in-moved-deleted");
     let (old, new) = ("rust/a/src/q/kept.rs", "rust/b/src/q/kept.rs");
-    let rest: String = (0..20).map(|n| format!("// Line {n}.\n")).collect();
+    let rest: String = (0..20).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "// Line {n}.");
+        folded
+    });
     let text = |krate: &str| {
         format!("{rest}// The module the split moves.\npub fn kept(line: &str) -> bool {{\n    {krate}::brief::mechanism(line)\n}}\n")
     };

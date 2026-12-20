@@ -1,0 +1,51 @@
+// The setup the guard crates' tests share, held by the crate that owns it.
+
+use std::os::unix::fs::PermissionsExt;
+
+use super::{dir, linked_worktree, passes_in_time, texts_of, write_executable};
+
+#[test]
+fn a_written_executable_runs_and_leaves_no_draft() {
+    let d = dir("testkit-exec");
+    let path = d.join("tool.sh");
+    write_executable(&path, "#!/bin/sh\necho ran\n");
+    let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o755);
+    let out = std::process::Command::new(&path).output().unwrap();
+    assert_eq!(out.stdout, b"ran\n");
+    assert_eq!(std::fs::read_dir(&*d).unwrap().count(), 1);
+}
+
+#[test]
+fn a_linked_worktree_s_git_is_a_file_naming_the_clone() {
+    let d = dir("testkit-worktree");
+    let (clone, tree) = linked_worktree(&d);
+    assert!(clone.join(".git").is_dir());
+    let link = std::fs::read_to_string(tree.join(".git")).unwrap();
+    let want = format!("gitdir: {}", clone.join(".git/worktrees/").display());
+    assert!(link.starts_with(&want), "{link}");
+}
+
+// The test run again as its own child: one that answers passes with what it printed, one still running at the deadline is killed and fails.
+#[test]
+fn a_child_passes_with_its_answer_or_is_killed_at_the_deadline() {
+    const ANSWERS: &str = "L7R_TESTKIT_ANSWERS";
+    const NAME: &str =
+        "testkit::tests::a_child_passes_with_its_answer_or_is_killed_at_the_deadline";
+    if std::env::var_os(ANSWERS).is_some() {
+        // long enough that a deadline already past finds it running
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        println!("the child's answer");
+        return;
+    }
+    let (passed, said) = passes_in_time(NAME, ANSWERS, 60);
+    assert!(passed && said.contains("the child's answer"), "{said}");
+    assert!(!passes_in_time(NAME, ANSWERS, 0).0);
+}
+
+#[test]
+fn every_text_of_the_pieces_is_made_shortest_first() {
+    let texts = texts_of(&["a", "b"], 2);
+    assert_eq!(texts, ["", "a", "b", "aa", "ab", "ba", "bb"]);
+    assert_eq!(texts_of(&["a"], 0), [""]);
+}

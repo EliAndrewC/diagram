@@ -137,6 +137,7 @@ pub fn write_executable(path: &std::path::Path, text: &str) {
 // # Panics
 //
 // Where a file or a child process fails: a test's setup.
+#[must_use]
 pub fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path::PathBuf) {
     let (clone, tree) = (base.join("clone"), base.join("tree"));
     std::fs::create_dir_all(&clone).unwrap();
@@ -186,6 +187,7 @@ pub fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path
 // # Panics
 //
 // Where a file or a child process fails: a test's setup.
+#[must_use]
 pub fn passes_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
     use std::time::{Duration, Instant};
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())
@@ -214,6 +216,7 @@ pub fn passes_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
 // # Panics
 //
 // Where a file or a child process fails: a test's setup.
+#[must_use]
 pub fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
     let mut texts = vec![String::new()];
     let mut longest = vec![String::new()];
@@ -226,3 +229,6 @@ pub fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
     }
     texts
 }
+
+#[cfg(test)]
+mod tests;

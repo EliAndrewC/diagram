@@ -492,3 +492,33 @@ fn a_loop_after_many_untils_is_seen_in_linear_time() {
         Some(true)
     );
 }
+
+// The shell of a background call is the writer none of whose ancestors writes the file: not the harness above it, nor the `make`
+// under it, nor a zombie; none once the writers have ended.
+#[test]
+fn a_task_s_output_is_written_by_its_shell_and_no_one_once_it_ends() {
+    let w = world("output-writer");
+    let out = w.root.join("task.output");
+    w.add(10, "claude", 1, &w.clone, &["claude"], None);
+    w.add(11, "bash", 10, &w.clone, &["bash", "-c", "x"], Some(&out));
+    w.add(12, "make", 11, &w.clone, &["make", "done"], Some(&out));
+    w.add(5, "bash", 10, &w.clone, &["bash"], Some(&out));
+    std::fs::write(w.proc.join("5/stat"), "5 (bash) Z 10 0 0").unwrap();
+    assert_eq!(w.procs().output_writer(&out), Some(11));
+    assert_eq!(w.procs().output_writer(&w.root.join("other")), None);
+    for pid in ["11", "12"] {
+        std::fs::remove_dir_all(w.proc.join(pid)).unwrap();
+    }
+    assert_eq!(w.procs().output_writer(&out), None);
+}
+
+// A run's whole tree, children before parents, a zombie and another run's processes left out.
+#[test]
+fn a_process_tree_is_listed_children_first() {
+    let w = world("process-tree");
+    for (pid, up) in [(20, 1), (21, 20), (22, 21), (23, 20), (30, 1), (31, 30)] {
+        w.add(pid, "bash", up, &w.clone, &["bash"], None);
+    }
+    std::fs::write(w.proc.join("23/stat"), "23 (bash) Z 20 0 0").unwrap();
+    assert_eq!(w.procs().tree(20), vec![22, 21, 20]);
+}

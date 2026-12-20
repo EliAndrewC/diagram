@@ -785,7 +785,6 @@ fn makefile_for(cwd: &str, tree: &Path) -> String {
 }
 
 // The make target an engine entry point becomes, or why not.
-#[must_use]
 pub fn wrapped(cmd: &str, makefile: &str) -> Result<String, String> {
     let view = masked(cmd);
     let Ok(Some(found)) = ENTRY_RUN.captures(&view) else {
