@@ -20,3 +20,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T99 [kind: local/tooling] a feature at its 100-task cap is left open and only stops taking tasks (the GM, 2026-12-19, 494 request.md, "a feature at its task cap is left open, not closed"): the cap refusal of make task-add names the successor, or the claim of one, as the route, and no longer ranks closing the feature and moving its open tasks first; what still says close first is brought in line - 489 FR-013, 490 US6, 495 US3 (by spec-cycle), docs/process/audits/feature-task-cap.md and any guidance or owed line that asks for it. make task-move stays for a feature the GM asks to close. A test on the refusal text at the cap, with and without a successor recorded
       research: rendering
+- [ ] GM review (make gm-reviewed F=494) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
