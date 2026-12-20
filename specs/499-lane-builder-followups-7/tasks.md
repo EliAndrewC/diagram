@@ -59,6 +59,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T38 [kind: local/tooling] l7r-gate split into one program per area (the GM, 2026-12-20, approving 499#0), step 2: the seven areas of 499 T31's 'cut' (lane, land, task, checks, measure, reviews, the rest) each its own binary, with scripts/gates/l7r-gate.sh dispatching a verb to its program and the tool store (scripts/hooks/lib/tool-store.sh) keying and serving each program apart; every make target and hook keeps working, a test that a change in one area rebuilds only that area's program, red first; measured after as T31 was (docs/records/measurements/2026-12-20/499-t31-gate-split/) (waits: T37 lands)
       research: rendering
+- [ ] T39 [kind: local/tooling] builders are dispatched whatever validation's batch is doing (the GM, 2026-12-20: 'Are we able to structurally fix the scheduler to be able to run in this mode?'): dispatch rides the lane runner's loop, so when lane-628's first pass refused (attempts 4-17) the runner stopped and no builder was started for hours; the session ran a stand-in (tmp key-dispatch.sh: make builder-next's picks, briefed and started every 120 s up to the builder count). Builder dispatch runs apart from the batch: a stopped or refused batch stops landings, never dispatch; a test that a stopped batch still dispatches, red first
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
