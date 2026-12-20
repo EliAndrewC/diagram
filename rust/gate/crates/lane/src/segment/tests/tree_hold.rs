@@ -246,10 +246,10 @@ fn the_tier_s_runner_s_rebuild_under_the_tree_s_lock_is_said_by_promotion_alone(
         reads(pid + 1, ""),
         format!("promotion queue empty (rebuilding tools since {since}) · validation: 5 queued (rebuilding tools since {since})\n")
     );
-    // a stuck promotion leaves the rebuild out (489 T72): validation's phrase is the one place it is said
+    // a taking of main in conflict holds no promotion (494 T60): promotion's phrase says the rebuild, and no other
     let conflict = json!({"event": "take-main", "main": "abc", "conflict": ["a.rs"]});
     assert_eq!(
         reads(pid, &format!("{conflict}\n")),
-        format!("promotion queue empty (stuck - main conflict) · validation: 5 queued (rebuilding tools since {since})\n")
+        format!("promotion queue empty (rebuilding tools since {since}) · main change waiting on its conflict's repair · validation: 5 queued\n")
     );
 }

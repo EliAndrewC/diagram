@@ -786,7 +786,7 @@ fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_log
 }
 
 #[test]
-fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_that_main_or_main_is_taken(
+fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_main_or_main_is_taken(
 ) {
     let dir = repo("lane-segment-conflict");
     let root = dir.path();
@@ -802,13 +802,14 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
     lines(root, std::slice::from_ref(&conflict));
     assert_eq!(
         segment(root),
-        "promotion queue empty (stuck - main conflict: r4 queued) · validation queue empty\n"
+        "promotion queue empty · main change waiting on r4 (queued) · validation queue empty\n"
     );
-    // a conflict line naming no repair: the cause alone
+    // a conflict line naming no repair
     let unnamed = json!({"event": "take-main", "main": main, "conflict": ["a.rs"]});
     lines(root, &[unnamed]);
-    assert!(segment(root).starts_with("promotion queue empty (stuck - main conflict) · "));
-    // beside a snapshot under way: the conflict alone, never the state it was in (489 T72)
+    assert!(segment(root)
+        .starts_with("promotion queue empty · main change waiting on its conflict's repair · "));
+    // beside a snapshot under way: promotion goes on, its own state said (494 T60)
     lines(
         root,
         &[
@@ -817,10 +818,10 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
         ],
     );
     assert!(segment(root).starts_with(&format!(
-        "1 promoting since {} (stuck - main conflict: r4 queued) · ",
+        "1 promoting since {} (checking) · main change waiting on r4 (queued) · ",
         local(AT)
     )));
-    // beside a stuck snapshot: one more cause
+    // beside a stuck snapshot: no cause of its
     repairs(root, &[("r2", "develop")]);
     let mut both = vec![conflict.clone()];
     both.extend(red5(&[tier5(
@@ -829,7 +830,7 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
     )]));
     lines(root, &both);
     assert!(segment(root).starts_with(&format!(
-        "2 promoting since {} (stuck - develop red: r2 queued; main conflict: r4 queued) · ",
+        "2 promoting since {} (stuck - develop red: r2 queued) · main change waiting on r4 (queued) · ",
         local(AT)
     )));
     // a later tip of main taken clean: the conflict no longer stands

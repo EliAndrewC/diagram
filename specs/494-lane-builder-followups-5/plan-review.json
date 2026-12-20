@@ -1332,6 +1332,83 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T60": {
+   "section_sha256": "f24f2ce2ff26e56061626b0726bba3370f086d48ea87c30b12d47c2736f1d78b",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The list form (waits: T90, T91 land) is not built here: 497 T02 already landed it for every reader",
+     "class": "within",
+     "why": "The line asks that the tools read the list; they do, so what is left is the clause that still reads as none. A filed list is pinned by this task's own task-add test."
+    },
+    {
+     "id": "D2",
+     "summary": "The clause's one reading moves to the shared records crate, with `unread` beside it, so the guards and the gate use the same one",
+     "class": "within",
+     "why": "Placement of code only; it makes the refusal and the readers agree on what can be read."
+    },
+    {
+     "id": "D3",
+     "summary": "make task-add refuses a title whose waits clause no tool can read, writing nothing and printing the forms",
+     "class": "within",
+     "why": "The line's own words. A parse at filing adds no builder time, so the GM's 2026-12-19 words on earlier checks are not crossed."
+    },
+    {
+     "id": "D4",
+     "summary": "spec-lint check 10 names an unread clause on an open task line and prints the forms",
+     "class": "within",
+     "why": "This is the tasks-line check the line asks to refuse such a clause."
+    },
+    {
+     "id": "D5",
+     "summary": "Only a clause opening after the id's bracketed tags is judged: one quoted in a line's prose is left alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says 'a (waits: clause they still cannot read' with no position. Its own text quotes such clauses in prose as examples, so refusing every occurrence would refuse this very line and any report of the fault: the limit is implied by the request's own words. A quoted clause states no wait, so the purpose (no task started past a misspelled wait) is kept."
+    },
+    {
+     "id": "D6",
+     "summary": "A ticked line's unread clause is left alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request's purpose is that no builder starts while its wait is open; a ticked task is never started, so the rule has nothing to protect there. Judged apart from D5, whose reason is different."
+    },
+    {
+     "id": "D7",
+     "summary": "A clause that does not parse is still read as no wait by the readers; it is refused at filing and named by the check",
+     "class": "within",
+     "why": "The line's remedy is to read lists and to refuse the rest, not to hold a task on an unreadable clause."
+    },
+    {
+     "id": "D8",
+     "summary": "The three standing unread clauses are mended: 489 T07 in a read form, 497 T05's dropped as its task is ticked, 476 T101's (R0, no task) said in words",
+     "class": "within",
+     "why": "The new check would name them, and no wait any tool held is lost: none of the three was read before, one is kept, one is met, and one names nothing a task wait can name."
+    },
+    {
+     "id": "D9",
+     "summary": "A main conflict is its own part of the status line between the stages, 'main change waiting on r635 (running)', and promotion says its own state",
+     "class": "within",
+     "why": "The line's own words, never as promotion stuck; the repair's state in brackets is kept from the line as it stood and changes nothing asked."
+    },
+    {
+     "id": "D10",
+     "summary": "Where the lane declines to form a batch for that main, the conflict is said as validation's cause and not as the separate part",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for its own words for the conflict, without this case. Its stated ground is that the conflict keeps only main's change off staging while the rest goes on; where validation is really held by it, that ground is absent, and words saying only that a main change waits would hide a real block. Promotion is still never called stuck by it, and a test pins that."
+    },
+    {
+     "id": "D11",
+     "summary": "Red-first run on the old code over the changed test modules of both halves",
+     "class": "within",
+     "why": "Asked for by the line: lane 5 failed, task 1 failed, checks 1 failed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1911,6 +1988,18 @@
   },
   "### T22 repair r660 (check-3358 red in hooks-changed: test-l7r-gate.4.sh counted on four places)": {
    "sha256": "04f53dc74f9ba44380c5587ad56b3dd37cd8b5a708aeac3668c4d21ae5a0021c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (filed 2026-12-19: 490 T92's builder started with a task its line waits on open, and the status line called promotion stuck while it went on)": {
+   "sha256": "73eab46736092533dacd745a5c8993e1d7bc88281210500044dc665d68b69ab3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "52ce138dcd25403c41987c7cc88b348414f0b3b042b773caea2b29c503c5b418",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -5830,6 +5919,85 @@
      "summary": "The test helper drops the caller's L7R_BUILD_POLICY, and no code outside the test changes",
      "class": "within",
      "why": "Makes the cases read the same in every shell; no behavior changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T60 (filed 2026-12-19: 490 T92's builder started with a task its line waits on open, and the status line called promotion stuck while it went on)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The list form (waits: T90, T91 land) is not built here: 497 T02 already landed it for every reader",
+     "class": "within",
+     "why": "The line asks that the tools read the list; they do, so what is left is the clause that still reads as none. A filed list is pinned by this task's own task-add test."
+    },
+    {
+     "id": "D2",
+     "summary": "The clause's one reading moves to the shared records crate, with `unread` beside it, so the guards and the gate use the same one",
+     "class": "within",
+     "why": "Placement of code only; it makes the refusal and the readers agree on what can be read."
+    },
+    {
+     "id": "D3",
+     "summary": "make task-add refuses a title whose waits clause no tool can read, writing nothing and printing the forms",
+     "class": "within",
+     "why": "The line's own words. A parse at filing adds no builder time, so the GM's 2026-12-19 words on earlier checks are not crossed."
+    },
+    {
+     "id": "D4",
+     "summary": "spec-lint check 10 names an unread clause on an open task line and prints the forms",
+     "class": "within",
+     "why": "This is the tasks-line check the line asks to refuse such a clause."
+    },
+    {
+     "id": "D5",
+     "summary": "Only a clause opening after the id's bracketed tags is judged: one quoted in a line's prose is left alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says 'a (waits: clause they still cannot read' with no position. Its own text quotes such clauses in prose as examples, so refusing every occurrence would refuse this very line and any report of the fault: the limit is implied by the request's own words. A quoted clause states no wait, so the purpose (no task started past a misspelled wait) is kept."
+    },
+    {
+     "id": "D6",
+     "summary": "A ticked line's unread clause is left alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request's purpose is that no builder starts while its wait is open; a ticked task is never started, so the rule has nothing to protect there. Judged apart from D5, whose reason is different."
+    },
+    {
+     "id": "D7",
+     "summary": "A clause that does not parse is still read as no wait by the readers; it is refused at filing and named by the check",
+     "class": "within",
+     "why": "The line's remedy is to read lists and to refuse the rest, not to hold a task on an unreadable clause."
+    },
+    {
+     "id": "D8",
+     "summary": "The three standing unread clauses are mended: 489 T07 in a read form, 497 T05's dropped as its task is ticked, 476 T101's (R0, no task) said in words",
+     "class": "within",
+     "why": "The new check would name them, and no wait any tool held is lost: none of the three was read before, one is kept, one is met, and one names nothing a task wait can name."
+    },
+    {
+     "id": "D9",
+     "summary": "A main conflict is its own part of the status line between the stages, 'main change waiting on r635 (running)', and promotion says its own state",
+     "class": "within",
+     "why": "The line's own words, never as promotion stuck; the repair's state in brackets is kept from the line as it stood and changes nothing asked."
+    },
+    {
+     "id": "D10",
+     "summary": "Where the lane declines to form a batch for that main, the conflict is said as validation's cause and not as the separate part",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for its own words for the conflict, without this case. Its stated ground is that the conflict keeps only main's change off staging while the rest goes on; where validation is really held by it, that ground is absent, and words saying only that a main change waits would hide a real block. Promotion is still never called stuck by it, and a test pins that."
+    },
+    {
+     "id": "D11",
+     "summary": "Red-first run on the old code over the changed test modules of both halves",
+     "class": "within",
+     "why": "Asked for by the line: lane 5 failed, task 1 failed, checks 1 failed."
     }
    ]
   }

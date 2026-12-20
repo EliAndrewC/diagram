@@ -287,29 +287,8 @@ static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(\d{3})\b"));
 static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\bT(\d+)([a-z]?)(?:-T(\d+)([a-z]?))?\b"));
 // A task its line says it comes after (`after T86`).
 static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (T\d+[a-z]?)\b"));
-// A WAIT THE HOOK READS (451 T102): a task line's `(waits: <when>)`, right after its id's bracketed tags as FR-013's `[perf]` is, so a
-// line that only quotes the clause in its prose (T102's own) waits on nothing. `<when>` is a landing, `T88 lands` or `T38, T39 land`
-// (no task it names still open), or a day after one, `a full day after T02-T21 land` (24 hours past the latest landing of the tasks it names, a
-// CONVENTION: the plain reading of T22's "first full day of work after T02-T21 land"). Anything else in the parentheses is no wait:
-// it fails toward a start the session sees named, never a task hidden for good. A bare date is deliberately not a form (T102's plan
-// review, D7e): the clock against a typed date, with no landing behind it, would take a performance task out of FR-013's refusal
-// with no reason recorded.
-static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*\(waits: ([^)\n]+)\)"));
-// GUARD_EDIT_OK: feature 497 T02 - a clause naming several tasks was read as no wait, its task offered with them open
-// A `<when>` that is a landing: one task (`T88`), a range of them (`T02-T21`, every task numbered in it) or a list of either, by
-// commas, `and` or both (`T38, T39`, `T01-T04 and T07`, 497 T02), a day after it or not. WHY THE LIST: on 2026-12-19 `make
-// builder-next` offered 495 T40, its line `(waits: T38, T39 land)`, with both open: the clause was read as no wait.
-static LANDS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"^(a full day after )?(T\d{1,9}[a-z]?(?:-T\d{1,9})?(?:(?:, and |, | and )T\d{1,9}[a-z]?(?:-T\d{1,9})?)*) lands?$",
-    )
-});
-// One task or range of a landing's list ([`LANDS`]): its number, its letter, the range's last number.
-static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"T(\d{1,9})([a-z]?)(?:-T(\d{1,9}))?"));
 // An open task's line saying it lands before another (`lands before T22`): that other waits on its landing.
 static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before (T\d+[a-z]?)\b"));
-// A task's number and letter (`T11a`).
-static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^T(\d{1,9})([a-z]?)$"));
 // A full day in microseconds.
 const DAY_MICROS: i64 = 86_400 * 1_000_000;
 
@@ -367,8 +346,8 @@ fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> 
 }
 
 // GUARD_EDIT_OK: feature 489 T31 - the reading says what is waited on; what waits is unchanged
-// Can a task not start yet (451 T102)? Its `(waits: ...)` clause is unmet ([`WAITS`]), it comes `after T<n>` an open task (451 T88's
-// rule), or an open task's line says it `lands before` it. The one reading the nothing-running refusal and the scheduling policy's
+// Can a task not start yet (451 T102)? Its `(waits: ...)` clause is unmet (`l7r_records::features::waits`), it comes
+// `after T<n>` an open task (451 T88's rule), or an open task's line says it `lands before` it. The one reading the nothing-running refusal and the scheduling policy's
 // class pick ([`policy_pick`], 461 T104) share - FR-013's "a performance task waiting on another task's
 // landing", read rather than escaped. What it waits on is said, for the passed-over reason (489 T31); none
 // where it can start. `boxes` are the feature's open boxes; the log is read only for a day after a landing.
@@ -972,8 +951,9 @@ mod builders;
 // GUARD_EDIT_OK: feature 477 T526 - a landing clause's reading and its day form, shared with the builders' queue
 mod day;
 pub use day::day_after_waits;
-pub(crate) use day::landing;
+// GUARD_EDIT_OK: feature 494 T60 - the clause's reading moved to l7r_records whole, no wait read otherwise
 use day::within_day;
+pub(crate) use l7r_records::features::waits::landing;
 pub mod holds;
 mod idle;
 mod last_words;

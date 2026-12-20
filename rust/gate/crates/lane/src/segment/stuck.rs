@@ -7,8 +7,10 @@
 //   entry `why` `main`);
 // - `main conflict` - main's merge into `staging` conflicts (`land`'s `take_main`: its `take-main` line names a `conflict`, its
 //   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
-//   that tip of main, or a later tip merges clean (a `take-main` line with `to`), said in place of the promotion's state (489 T72) -
-//   but by VALIDATION's phrase alone while the lane declines to form a batch for that main ([`Conflict`], 497 T31), the stage it holds;
+//   that tip of main, or a later tip merges clean (a `take-main` line with `to`). NEVER SAID AS PROMOTION STUCK (494 T60): it is a part
+//   of the line by itself, `main change waiting on r635 (running)`, but VALIDATION's cause while the lane declines to form a batch for
+//   that main ([`Conflict`], 497 T31), the stage it holds. WHY: on 2026-12-19 `stuck - main conflict: r635 running` told the GM for 80
+//   minutes that promotion was blocked by it, while promotion went on;
 // - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
 // - `revert too wide, fix on top` - its stacked revert would reach past its change's own files (477 T587, `eject_revert`'s `on_top`:
 //   its entry `why` `on-top`), so nothing is reverted and the red is fixed on top of `staging`;
@@ -43,10 +45,10 @@ use serde_json::Value;
 // The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
 pub(super) const NO_REVERT: &str = "revert";
 
-// A taking of main in conflict, as its words and whether validation stands for it (497 T31).
-pub(super) struct Conflict {
-    pub(super) words: String,
-    pub(super) validation: bool,
+// A taking of main in conflict, by whether it holds validation (497 T31), as its words: validation's cause, or the line's own part.
+pub(super) enum Conflict {
+    HoldsValidation(String),
+    MainWaits(String),
 }
 
 // What a stuck cause's repair state is read from, each file read once and only where a cause needs it.
@@ -173,9 +175,9 @@ impl<'a> Repairs<'a> {
         }
     }
 
-    // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict: <repair state>`, from `lines` (the lane's log,
-    // newest first) and `staging` read from `cwd`; none where the newest `take-main` line names no conflict or `staging` holds
-    // that tip of main.
+    // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict: <repair state>` where it holds validation, else
+    // `main change waiting on <repair> (<its state>)`, from `lines` (the lane's log, newest first) and `staging` read from `cwd`;
+    // none where the newest `take-main` line names no conflict or `staging` holds that tip of main.
     pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<Conflict> {
         let v = lines
             .iter()
@@ -185,10 +187,6 @@ impl<'a> Repairs<'a> {
         if crate::git::git(cwd, &["merge-base", "--is-ancestor", main, "staging"]).is_some() {
             return None;
         }
-        let words = match v["repair"].as_str() {
-            Some(r) => format!("main conflict: {}", self.state(r)),
-            None => "main conflict".to_owned(),
-        };
         let lane = lines
             .iter()
             .filter(|l| {
@@ -198,8 +196,19 @@ impl<'a> Repairs<'a> {
                     .any(|e| l.contains(e))
             })
             .filter_map(|l| serde_json::from_str::<Value>(l).ok());
-        let validation = promotion::declined_for(self.common, lane, main);
-        Some(Conflict { words, validation })
+        let holds = promotion::declined_for(self.common, lane, main);
+        let state = v["repair"].as_str().map(|r| self.state(r));
+        Some(match (holds, state) {
+            (true, Some(s)) => Conflict::HoldsValidation(format!("main conflict: {s}")),
+            (true, None) => Conflict::HoldsValidation("main conflict".to_owned()),
+            (false, Some(s)) => {
+                let (repair, at) = s.split_once(' ').unwrap_or((&s, ""));
+                Conflict::MainWaits(format!("main change waiting on {repair} ({at})"))
+            }
+            (false, None) => {
+                Conflict::MainWaits("main change waiting on its conflict's repair".to_owned())
+            }
+        })
     }
 }
 

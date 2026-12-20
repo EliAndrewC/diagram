@@ -94,21 +94,7 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T67 to T67 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
-
-### T22 repair r660 (check-3358 red in hooks-changed: test-l7r-gate.4.sh counted on four places)
-
-- **Approach**: the correctness tier's snapshot check-3358 went red on one case of `tests/hooks/test-l7r-gate.4.sh`, section 12 (497 T11).
-  It holds `slot-0` to `slot-3` as every place there is and expects staging's kept build to wait. T22 raised the room slots' default from 2 to
-  14, so the build took the fifth place, `room-2`, with no wait. The code does what T22's D1 says; the case was stale. The fault was
-  seen in the gate's log, so no red run is owed.
-- **The held cases name the policy they are about.** `slot-0` to `slot-3` are every place there is only at `places`, the word that brings them back (D6),
-  so the cases that hold them all run under `L7R_BUILD_POLICY=places`. What 497 T11 guards is still asked: develop's refresh starts at once in
-  `critical-0`, and staging's build waits and never takes it.
-- **Cases added for the default.** The same places held, staging's build takes a room slot past them with no wait and leaves `critical-0`
-  alone. Every token past the reserve held, develop's refresh builds on the reserved `token-0`. That a tool build waits there is shard 5's case already.
-- The helper drops any `L7R_BUILD_POLICY` of the caller's shell, so the cases read the same everywhere. No code outside the test changes.
-
+<!-- plan-archive: T67 to T22 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
 ### T94 (the GM, 2026-12-19: no run of the new tests before the code)
 
 - **Approach**: a builder writes its tests with the code and runs both together. The rule is said once, in `scripts/container/builder/common.md` (its Code item), and each other site states it in its own few words or points there. One search over the live rules, agents, templates, process and guidance documents and the Rust for each wording of the old rule, every edit, one check run.

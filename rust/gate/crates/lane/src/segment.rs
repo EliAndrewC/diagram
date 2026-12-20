@@ -21,10 +21,11 @@
 //   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
 //   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
 //   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
-//   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them, that phrase alone whatever the state (489 T72);
+//   <repair state>` (470 T130, [`stuck`]), that phrase alone whatever the state (489 T72);
 //   and a promotion held for an ejected change's repair says so the same way after its queue (494 T52, [`waits`]). Each stage names
 //   the repair that holds it: a conflict the lane declines to form a batch for is validation's to say, `validation: 10 queued (stuck -
-//   main conflict: r653 running)`, and not promotion's, which goes on (497 T31);
+//   main conflict: r653 running)` (497 T31); one that holds neither stage, main's change alone kept off `staging`, is a part of its own
+//   between them, `main change waiting on r635 (running)` (494 T60);
 // - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
 //   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
 //   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
@@ -116,6 +117,8 @@ struct Said {
     rebuilding: Option<u64>,
     // The taking of main in conflict that validation stands for, which its phrase says and promotion's does not (497 T31).
     holds_validation: Option<String>,
+    // One that holds neither stage, the line's own part (494 T60).
+    main_waits: Option<String>,
 }
 
 // The line under `common`, its refs read from `cwd`.
@@ -143,7 +146,10 @@ pub fn line(common: &Path, cwd: &Path) -> String {
         )
     };
     // the head last: its marks leave out the builders the phrases name
-    [head(common, cwd, &said), promotion, validation].join(SEP)
+    let mut parts = vec![head(common, cwd, &said), promotion];
+    parts.extend(said.main_waits.take());
+    parts.push(validation);
+    parts.join(SEP)
 }
 
 // VALIDATION SWITCHED OFF (489 T08, `l7r_lane::validation`): `validation off`, with `, <j> queued` where hand-ins wait.
@@ -266,30 +272,27 @@ fn tier_eject(v: &Value) -> bool {
 }
 
 // PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
-// taking of main in conflict ([`stuck`]) is said in the parentheses whatever the state: among a stuck snapshot's causes, else in
-// place of its state and of a rebuild (489 T72; the GM 2026-12-18: "I do not need to see that something is both checking and stuck,
-// because it is known that it is not moving forward if it is stuck"), else after the queue's words. The repairs it reads as
-// running and the rebuild it says are put in `told` (489 T87).
+// taking of main in conflict ([`stuck`]) holds no promotion and is put in `told` for the part that says it (494 T60), as are the
+// repairs read as running and the rebuild it says (489 T87).
 fn promotion(lines: &[&str], common: &Path, cwd: &Path, told: &mut Said) -> String {
     let mut repairs = stuck::Repairs::new(common);
-    let conflict = match repairs.conflict(lines, cwd) {
-        Some(c) if c.validation => {
-            told.holds_validation = Some(format!("stuck - {}", c.words));
-            None
+    match repairs.conflict(lines, cwd) {
+        Some(stuck::Conflict::HoldsValidation(c)) => {
+            told.holds_validation = Some(format!("stuck - {c}"));
         }
-        c => c.map(|c| c.words),
-    };
-    let phrase = promotion_phrase(lines, cwd, &mut repairs, conflict, &mut told.rebuilding);
+        Some(stuck::Conflict::MainWaits(c)) => told.main_waits = Some(c),
+        None => {}
+    }
+    let phrase = promotion_phrase(lines, cwd, &mut repairs, &mut told.rebuilding);
     told.running.append(&mut repairs.running);
     phrase
 }
 
-// [`promotion`]'s phrase over `repairs` and the main `conflict` it says, `rebuild` set to the runner whose rebuild it says.
+// [`promotion`]'s phrase over `repairs`, `rebuild` set to the runner whose rebuild it says.
 fn promotion_phrase(
     lines: &[&str],
     cwd: &Path,
     repairs: &mut stuck::Repairs<'_>,
-    conflict: Option<String>,
     rebuild: &mut Option<u64>,
 ) -> String {
     let mut rebuilding = || {
@@ -319,11 +322,11 @@ fn promotion_phrase(
                 runs += 1;
             }
             // a stuck promotion says what it is stuck on alone, never the state it was in (489 T72): the state's word and its run,
-            // then the causes - `stuck run #2 - develop red: r2 queued`, `stuck - main conflict: r4 queued`
-            let said = match (p, conflict) {
-                (Promoting::Stuck(owed), c) => {
+            // then the causes - `stuck run #2 - develop red: r2 queued`
+            let said = match p {
+                Promoting::Stuck(owed) => {
                     let mut causes: Vec<String> = Vec::new();
-                    for x in owed.iter().filter_map(|x| repairs.cause(x)).chain(c) {
+                    for x in owed.iter().filter_map(|x| repairs.cause(x)) {
                         if !causes.contains(&x) {
                             causes.push(x);
                         }
@@ -335,8 +338,7 @@ fn promotion_phrase(
                         format!("{word} - {}", causes.join("; "))
                     }
                 }
-                (Promoting::Is(_), Some(c)) => format!("stuck - {c}"),
-                (Promoting::Is(s), None) => {
+                Promoting::Is(s) => {
                     let rebuild = rebuilding().map(|r| format!("; {r}")).unwrap_or_default();
                     format!("{s}{}{rebuild}", run_no(runs))
                 }
@@ -350,12 +352,7 @@ fn promotion_phrase(
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} queued"),
     };
-    let causes: Vec<String> = wait.into_iter().chain(conflict).collect();
-    let said = if causes.is_empty() {
-        rebuilding()
-    } else {
-        Some(format!("stuck - {}", causes.join("; ")))
-    };
+    let said = wait.map(|c| format!("stuck - {c}")).or_else(rebuilding);
     parenthesized(queue, said)
 }
 

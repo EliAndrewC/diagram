@@ -439,6 +439,7 @@ fn cli_into(
     let root = repo_root(cwd);
     let (estimated, wrapped) = match regresses(title, env)
         .and_then(|m| kind::written(&m, env, need_kind))
+        .and_then(waits::read)
         .and_then(|m| procedure::written(&m, &root, env))
         .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
     {
@@ -940,6 +941,7 @@ mod quick;
 mod released;
 pub mod task_move;
 pub mod trivial;
+mod waits;
 pub mod wrote;
 
 #[cfg(test)]

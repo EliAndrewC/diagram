@@ -345,6 +345,10 @@
       "why": "a closed feature's filing, the filing's"
     },
     {
+      "tests": "rust/gate/crates/task/src/task_add/tests/concurrent.rs",
+      "why": "filings beside other writers - the lock, the withdrawal, the reserved ids -, the filing's"
+    },
+    {
       "tests": "rust/gate/crates/task/src/task_add/tests/detection.rs",
       "why": "a [detection] box tagged and held by no filing hold, the filing's; its rank is policy/tests/detection.rs's (rank_order)"
     },
@@ -383,6 +387,10 @@
     {
       "tests": "rust/gate/crates/task/src/task_add/tests/released.rs",
       "why": "a released or held tree's filing onto staging, the filing's"
+    },
+    {
+      "tests": "rust/gate/crates/task/src/task_add/tests/waits.rs",
+      "why": "a wait clause no tool reads refused, the filing's"
     },
     {
       "tests": "rust/gate/crates/task/src/task_add/tests/wrote.rs",

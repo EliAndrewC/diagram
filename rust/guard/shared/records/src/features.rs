@@ -46,6 +46,7 @@ pub mod marks;
 pub mod moved; // GUARD_EDIT_OK: feature 489 T04 - the task map's reader (plan D5)
 pub mod tasks;
 pub mod touch;
+pub mod waits; // GUARD_EDIT_OK: feature 494 T60 - a task line's wait clause, its one reading shared with the gate
 
 // What a `**Status**:` value begins with when a feature is closed without every task ticked (plan D1, D3).
 pub const CLOSING: [&str; 3] = ["done", "superseded by", "withdrawn"];

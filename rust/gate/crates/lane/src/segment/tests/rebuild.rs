@@ -154,22 +154,25 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     )));
 }
 
-// 489 T72 (the GM 2026-12-18: "I do not need to see that something is both checking and stuck"): a stuck lane says the stuck phrase
-// alone - no rebuild beside it, a snapshot under way or none.
+// 494 T60: a taking of main in conflict is no stuck promotion, so the rebuild beside it is said, a snapshot under way or none.
 #[test]
-fn a_conflict_beside_a_rebuild_reads_the_stuck_phrase_alone() {
-    let dir = repo("lane-segment-rebuild-stuck");
+fn a_conflict_beside_a_rebuild_leaves_promotion_its_own_words() {
+    let dir = repo("lane-segment-rebuild-conflict");
     let root = dir.path();
     let conflict = json!({"event": "take-main", "main": "m", "conflict": ["a.rs"], "repair": "r4"});
     let snapshot = json!({"utc": MOVED, "event": "snapshot", "tier": "check", "id": "check-1250", "changes": ["p"]});
     let rebuild = runner("rebuild", true, &json!({}));
+    let waiting = "main change waiting on r4 (queued) · ";
     lines(root, &[conflict.clone(), rebuild.clone()]);
-    assert!(
-        segment(root).starts_with("promotion queue empty (stuck - main conflict: r4 queued) · ")
-    );
+    let said = segment(root);
+    assert!(said.starts_with("promotion queue empty (rebuilding tools since "));
+    assert!(said.contains(&format!(") · {waiting}")), "{said}");
     lines(root, &[conflict, snapshot, rebuild]);
-    assert!(segment(root).starts_with(&format!(
-        "1 promoting since {} (stuck - main conflict: r4 queued) · ",
-        local(MOVED)
+    let said = segment(root);
+    let at = local(MOVED);
+    assert!(said.starts_with(&format!(
+        "1 promoting since {at} (checking; rebuilding tools since "
     )));
+    assert!(said.contains(&format!(") · {waiting}")), "{said}");
+    assert!(!said.contains("stuck"), "{said}");
 }

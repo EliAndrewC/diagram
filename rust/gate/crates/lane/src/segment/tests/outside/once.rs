@@ -37,11 +37,11 @@ fn a_repair_the_stuck_phrase_names_as_running_has_no_mark_and_another_keeps_its_
         json!({"event": "take-main", "main": "abc", "conflict": ["a.rs"], "repair": "r624"});
     then(root, &[conflict]);
     // the phrase says the repair waits: its builder at work is said by the mark alone
-    assert!(whole(root).contains("(stuck - main conflict: r624 queued)"));
+    assert!(whole(root).contains(" · main change waiting on r624 (queued) · "));
     assert_eq!(head(root), "1 + 2LR");
     // the GM's case: the phrase says it runs, so its mark goes and r625's, which no phrase names, stands
     pool_log(root, &[brief(root, 1, "r624")]);
-    assert!(whole(root).contains("(stuck - main conflict: r624 running)"));
+    assert!(whole(root).contains(" · main change waiting on r624 (running) · "));
     assert_eq!(head(root), "1 + 1LR");
 }
 
@@ -109,26 +109,34 @@ fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promo
     let conflict =
         json!({"event": "take-main", "main": main, "conflict": ["carry.rs"], "repair": "r653"});
     let phrase = "(stuck - main conflict: r653 running)";
+    let own = "main change waiting on r653 (running)";
     let says = |words: &str| {
         let line = whole(root);
         assert!(line.contains(words), "{line}");
     };
-    // the lane declines nothing for it: said under promotion, as before
-    then(root, &[conflict]);
-    says(&format!("{phrase} · validation queue empty"));
+    // the lane declines nothing for it: it holds neither stage, and is said in its own words (494 T60)
+    then(root, std::slice::from_ref(&conflict));
+    says(&format!(" · {own} · validation queue empty"));
+    assert!(!whole(root).contains("stuck"));
     let why =
         "a taking of origin/main 5ae3ba2036 is in flight: develop e7fe8a002e does not hold it";
     let declines = json!({"event": "declines", "why": why, "at": 1.0});
     then(root, std::slice::from_ref(&declines));
     says(&format!(" · validation queue empty {phrase}"));
-    assert_eq!(whole(root).matches("main conflict").count(), 1);
+    assert_eq!(whole(root).matches("r653").count(), 1);
     assert_eq!(head(root), "1");
+    // the conflict's line naming no repair: the cause alone
+    let unnamed = json!({"event": "take-main", "main": main, "conflict": ["carry.rs"]});
+    then(root, &[unnamed, declines.clone()]);
+    says(" · validation queue empty (stuck - main conflict)");
+    then(root, std::slice::from_ref(&conflict));
+    then(root, std::slice::from_ref(&declines));
     // a batch formed since: the lane no longer stands for it
     let batch = json!({"utc": "2026-12-20T02:00:00Z", "event": "batch", "batch": "lane-9", "changes": ["a"]});
     then(root, &[batch]);
-    says(&format!("{phrase} · 1 validating"));
+    says(&format!(" · {own} · 1 validating"));
     // validation off stands for no repair
     then(root, &[declines]);
     validation_off(root);
-    says(&format!("{phrase} · validation off"));
+    says(&format!(" · {own} · validation off"));
 }

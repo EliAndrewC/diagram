@@ -9,9 +9,9 @@
 // requirement; check 4 a stale task list; check 5 a measured figure not derived from its record (`spec_figures`); check 6 a feature
 // numbered 377 or above with no approval line, in the commit guard's own form; check 7 a task id on two task lines; check 8 an
 // archive index entry with no file (477 T381); check 9 a task's plan section standing twice across the plan's
-// files (477 T479).
+// files (477 T479); check 10 an open task line whose `(waits:` clause no tool reads (494 T60).
 //
-// Checks 1, 3, 4 and 7 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
+// Checks 1, 3, 4, 7 and 10 need a `tasks.md`: a freshly claimed spec has none, and the protocol requires pushing that shape.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -426,6 +426,24 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     bad
 }
 
+// Check 10 (494 T60): an open task line whose `(waits: ...)` clause no tool reads (`l7r_records::features::waits`), which holds nothing.
+fn check_waits(tasks: &Path, text: &str) -> Vec<String> {
+    py_lines(text)
+        .enumerate()
+        .filter_map(|(n, line)| {
+            let id = l7r_records::features::tasks::line_id(line)?;
+            let title = line.strip_prefix("- [ ] ")?.strip_prefix(id)?.trim_start();
+            let clause = l7r_records::features::waits::unread(title)?;
+            Some(format!(
+                "{}:{}: {id}'s `{clause}` is read by no tool, so it waits on nothing - give {}",
+                tasks.display(),
+                n + 1,
+                l7r_records::features::waits::FORMS
+            ))
+        })
+        .collect()
+}
+
 // Check 8's fix for an archive index entry with no file (477 T381).
 const NO_PART: &str = "- a merge kept a part one side had renamed or removed (477 T381) - remove the name from the index's `parts` and from every task's list (a task left with none goes too), and its row's count in archive/INDEX.md";
 
@@ -547,6 +565,7 @@ fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
         let have = defined(&spec_text);
         for (f, body) in &texts {
             bad.extend(check_stale_tasks(&spec, &have, f, body));
+            bad.extend(check_waits(f, body));
         }
         bad.extend(check_duplicate_tasks(&texts));
     }
