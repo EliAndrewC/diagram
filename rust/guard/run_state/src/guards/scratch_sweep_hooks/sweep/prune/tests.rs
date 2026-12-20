@@ -6,7 +6,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use super::{crate_of, kind_of, plan, still_stale, WHY};
+use super::{crate_of, kind_of, plan, still_stale, unit_of, WHY};
 use crate::guards::scratch_sweep_hooks::Config;
 use l7r_base::tempdir::TempDir;
 
@@ -119,7 +119,12 @@ fn an_unreadable_entry_is_kept_and_an_empty_profile_takes_nothing() {
 }
 
 #[test]
-fn names_read_as_crates_and_kinds() {
+fn names_read_as_units_crates_and_kinds() {
+    assert_eq!(unit_of("libserde-ab12.rlib"), "serde-ab12");
+    assert_eq!(unit_of("libl7r_phases-9.so"), "l7r_phases-9");
+    assert_eq!(unit_of("l7r_gate-0f.d"), "l7r_gate-0f");
+    assert_eq!(unit_of("l7r_gate-0f"), "l7r_gate-0f");
+    assert_eq!(unit_of("libc-1.d"), "libc-1");
     assert_eq!(crate_of("l7r_mode_a-07byo"), "l7r_mode_a");
     assert_eq!(crate_of("plain"), "plain");
     let (base, _c) = world();

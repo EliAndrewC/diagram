@@ -64,9 +64,9 @@ pub(crate) struct Config {
     pub off: bool,
     // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`, 451 T158).
     pub floor: u64,
-    // Idle longer than this and `make cache-clean` takes a loose file, a shell or, past the budget, a profile (`L7R_CACHE_IDLE_HOURS`, 451 T158).
+    // Idle longer than this and `make cache-clean` takes a build directory or a variant (`L7R_CACHE_IDLE_HOURS`, 451 T158).
     pub cache_age: Duration,
-    // Unwritten this long before its profile's last build and a crate's incremental directory in a live profile is stale (`L7R_CACHE_STALE_HOURS`,
+    // Unread this long before its profile's last use and a crate's build inside a live profile is stale (`L7R_CACHE_STALE_HOURS`,
     // 451 T515, `sweep/prune.rs`).
     pub stale: Duration,
     // Past this many bytes in all, the cache's share takes what is not in use whatever its age (`L7R_CACHE_BUDGET_GB`, 451 T158).
@@ -326,10 +326,8 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
     }
     match args.first().map(String::as_str) {
         Some("dry") => {
-            let mut gone = dead_builds(c, true, "sweep");
-            let plan = sweep::plan(c, now, total(&gone));
-            gone.extend(plan);
-            say(report(&gone, "would remove"), 0)
+            let plan = sweep::plan(c, now);
+            say(report(&plan, "would remove"), 0)
         }
         Some(mode @ ("run" | "now")) => match locked(c, now, mode == "run") {
             Some(text) => say(text, 0),
@@ -420,7 +418,7 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
         );
     }
     let mut gone = dead_builds(c, false, "sweep");
-    let plan = sweep::plan(c, now, 0);
+    let plan = sweep::plan(c, now);
     let removed: Vec<sweep::Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
     for item in &removed {
         record(
@@ -431,7 +429,7 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
         );
     }
     gone.extend(removed);
-    let total = total(&gone);
+    let total: u64 = gone.iter().map(|i| i.bytes).sum();
     record(
         &input,
         "swept",
@@ -439,11 +437,6 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
         json!({ "count": gone.len(), "bytes": total }),
     );
     Some(report(&gone, "removed"))
-}
-
-// What the items hold on disk.
-fn total(items: &[sweep::Item]) -> u64 {
-    items.iter().map(|i| i.bytes).sum()
 }
 
 fn record(input: &Value, event: &str, detail: &str, context: Value) {
@@ -464,7 +457,7 @@ fn report(items: &[sweep::Item], verb: &str) -> String {
         .iter()
         .map(|i| format!("{verb} {} ({}, {})", i.path.display(), size(i.bytes), i.why))
         .collect();
-    let total = total(&items);
+    let total: u64 = items.iter().map(|i| i.bytes).sum();
     lines.push(format!(
         "scratch-sweep: {} entries, {} - {verb}",
         items.len(),

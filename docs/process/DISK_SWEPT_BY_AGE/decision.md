@@ -2,7 +2,7 @@
 
 ## The decision
 
-The build cache, the review snapshots and the sessions' scratch are taken by `make cache-clean` and the scratch sweep once idle past their ages, and a share of the disk free below a floor starts the cache's eviction at the next prompt, never a directory a live process or build holds (449 T103, FR-013; 451 T245, T246, T515). What a tree's Cargo.lock proves no code there can use goes at once, whatever its age, and a build unit never goes by age (494 T97). Past the cache's budget, or while the disk is short of `FREE_PCT`, where the dead builds and idle profiles do not free enough, a crate kind's units past its newest few go whole, oldest written first, until the shortfall is met (497 T29).
+The build cache, the review snapshots and the sessions' scratch are taken by `make cache-clean` and the scratch sweep once idle past their ages, and a share of the disk free below a floor starts the cache's eviction at the next prompt, never a directory a live process or build holds (449 T103, FR-013; 451 T245, T246, T515). What a tree's Cargo.lock proves no code there can use goes at once, whatever its age, and a build unit never goes by age (494 T97).
 
 ## Its knobs
 

@@ -122,8 +122,17 @@ fn stale(profile: &Path, knob: Duration, lock: Option<&Lock>) -> Vec<PathBuf> {
         .collect()
 }
 
+// A `deps/` file's unit, `<crate>-<hash>`: `libserde-ab12.rlib` -> `serde-ab12`, `l7r_gate-0f.d` -> `l7r_gate-0f`, a test binary as
+// it is.
+pub(super) fn unit_of(name: &str) -> String {
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+    let lib = matches!(ext, "rlib" | "rmeta" | "so" | "a");
+    let unit = if lib { stem.strip_prefix("lib") } else { None };
+    unit.unwrap_or(stem).to_owned()
+}
+
 // A unit's or an incremental directory's crate: its name less the trailing `-<hash>`.
-pub(super) fn crate_of(name: &str) -> &str {
+fn crate_of(name: &str) -> &str {
     name.rsplit_once('-').map_or(name, |(c, _)| c)
 }
 

@@ -7,7 +7,7 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use super::plan;
+use super::{plan, variant_of};
 use crate::guards::scratch_sweep_hooks::Config;
 use l7r_base::tempdir::TempDir;
 
@@ -82,7 +82,7 @@ fn cutoff() -> SystemTime {
 }
 
 #[test]
-fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget() {
+fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_only_old_variants() {
     let (_base, c) = world();
     let k = &c.cargo;
     // the mirror's and a registered worktree's, however old, are kept whole
@@ -92,7 +92,7 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
     put(k, &k.join("gone-scratch/debug/deps/liba-1.rlib"), 9);
     built_from(k, &k.join("gone-scratch"), &k.join("no/such/tree"), 9);
     put(k, &k.join("fresh-scratch/debug/x"), 0);
-    // eighteen old variants of one crate in a live tree's store: none by age (497 T29)
+    // eighteen old variants of one crate in a store: the oldest two go, sixteen kept (451 T158); five fresh ones of another: none
     for (i, d) in (10..28).enumerate() {
         put(
             k,
@@ -100,7 +100,27 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
             d,
         );
     }
-    // a symlink is not followed
+    for i in 0..5 {
+        put(
+            k,
+            &k.join(format!("diagram/debug/deps/libfresh-h{i}.rlib")),
+            0,
+        );
+    }
+    // incremental and fingerprint entries are directories; a nested coverage target's store is found too
+    for (i, d) in (10..27).enumerate() {
+        dir(
+            k,
+            &k.join(format!(
+                "b1/cover-gate/target/debug/incremental/l7r_fixture-h{i}"
+            )),
+            d,
+        );
+    }
+    // a store deeper than five is not looked for, and a symlink is not followed
+    for i in 0..18 {
+        put(k, &k.join(format!("b1/a/b/c/d/e/deps/liby-{i}.rlib")), 30);
+    }
     std::os::unix::fs::symlink(k.join("gone-scratch"), k.join("link")).unwrap();
     std::os::unix::fs::symlink(
         k.join("gone-scratch"),
@@ -109,7 +129,19 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
     .unwrap();
     std::fs::write(k.join("a-file"), "x").unwrap();
     let got = plan(&c, cutoff(), &[], within());
-    assert_eq!(names(&got, &c), ["gone-scratch"]);
+    // the coverage target's seventeen: four kept (473 T04)
+    let mut want: Vec<String> = [
+        "diagram/debug/deps/libserde-h16.rlib",
+        "diagram/debug/deps/libserde-h17.rlib",
+        "gone-scratch",
+    ]
+    .map(str::to_owned)
+    .into();
+    want.extend(
+        (4..17).map(|i| format!("b1/cover-gate/target/debug/incremental/l7r_fixture-h{i}")),
+    );
+    want.sort();
+    assert_eq!(names(&got, &c), want);
     // no cache is no sweep
     let mut blind = Config::from_env(&|_| None, 4242);
     blind.clones = c.clones.clone();
@@ -191,12 +223,8 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
     let held = k.join("fixture.profdata");
     let _open = File::open(&held).unwrap();
     std::os::unix::fs::symlink(&held, c.proc.join("7/cwd")).unwrap();
-    let (items, build) = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
-        &c,
-        cutoff(),
-        SystemTime::now(),
-        (0, 0),
-    );
+    let (items, build) =
+        crate::guards::scratch_sweep_hooks::sweep::cache_plan(&c, cutoff(), SystemTime::now(), 0);
     assert_eq!(build.as_deref(), Some("7 cargo"));
     let mut got: Vec<String> = items
         .iter()
@@ -272,6 +300,34 @@ fn a_target_is_taken_whole_only_once_proven_dead() {
 }
 
 #[test]
+fn an_entry_whose_age_cannot_be_read_is_kept() {
+    use std::os::unix::fs::PermissionsExt;
+    let (_base, c) = world();
+    let k = &c.cargo;
+    let store = k.join("b1/debug/incremental");
+    for i in 0..18 {
+        dir(k, &store.join(format!("c-h{i}/s")), 20);
+    }
+    let locked = store.join("c-h0/s");
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+    age(k, &store.join("c-h0"), 20);
+    let got = names(&plan(&c, cutoff(), &[], within()), &c);
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(!got.iter().any(|g| g.ends_with("c-h0")), "{got:?}");
+}
+
+#[test]
+fn a_variant_is_its_name_without_the_hash() {
+    assert_eq!(variant_of("libserde-ab12.rlib"), "libserde.rlib");
+    assert_eq!(variant_of("serde-ab12.d"), "serde.d");
+    assert_eq!(variant_of("l7r_gate-0hjj"), "l7r_gate.");
+    assert_eq!(variant_of("plain"), "plain.");
+    assert_eq!(variant_of(".hidden"), ".hidden.");
+    assert_eq!(variant_of("a-b.x-y"), "a-b.x.");
+}
+
+#[test]
 fn a_registered_worktree_s_name_and_the_tooling_landing_s_are_live_and_a_used_target_is_kept_whole()
 {
     let (base, c) = world();
@@ -330,17 +386,31 @@ fn within() -> super::Budget {
 }
 
 #[test]
-fn past_the_budget_a_live_tree_s_idle_profile_goes_whole_and_a_fresh_one_stays() {
+fn past_the_budget_a_profile_taken_whole_lists_none_of_its_variants() {
     let (_base, c) = world();
     let k = &c.cargo;
-    put(k, &k.join("b1/cover-gate/deps/liba-h1.rlib"), 10);
-    put(k, &k.join("b1/debug/deps/libb-h1.rlib"), 0);
+    // eighteen old variants in a live clone's coverage profile, and in its debug profile, built today
+    for (i, d) in (10..28).enumerate() {
+        put(k, &k.join(format!("b1/cover-gate/deps/liba-h{i}.rlib")), d);
+    }
+    for i in 0..18 {
+        put(k, &k.join(format!("b1/debug/deps/libb-h{i}.rlib")), 0);
+    }
     let all = super::Budget {
         need: u64::MAX,
         idle: SystemTime::now() - Duration::from_secs(DAY),
     };
     let got = names(&plan(&c, SystemTime::now(), &[], all), &c);
-    assert_eq!(got, ["b1/cover-gate"]);
+    // the idle profile whole, none of its variants beside it; the fresh profile kept, its variants past sixteen pruned
+    assert!(got.contains(&"b1/cover-gate".to_owned()), "{got:?}");
+    let inside = got.iter().any(|n| n.starts_with("b1/cover-gate/"));
+    assert!(!inside, "{got:?}");
+    assert_eq!(
+        got.iter()
+            .filter(|n| n.starts_with("b1/debug/deps/"))
+            .count(),
+        2
+    );
 }
 
 // 463 T013 (FR-008): in the develop branch layout (the main checkout's registry naming the coordinator's tree) the live trees are
@@ -387,12 +457,8 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     std::os::unix::fs::symlink(k.join("held/tool/l7r-gate.d"), c.proc.join("7/cwd")).unwrap();
     let held = vec![k.join("held/tool/l7r-gate.d")];
     assert_eq!(names(&super::gone(&c, &held), &c), ["wt", "wt64"]);
-    let (items, build) = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
-        &c,
-        cutoff(),
-        SystemTime::now(),
-        (0, 0),
-    );
+    let (items, build) =
+        crate::guards::scratch_sweep_hooks::sweep::cache_plan(&c, cutoff(), SystemTime::now(), 0);
     assert_eq!(build.as_deref(), Some("7 cargo"));
     let mut got: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
     got.sort();
@@ -407,4 +473,64 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     assert!(!take(&k.join("wt64")) && k.join("wt64").exists());
     assert!(!super::still_dead(&c, &k.join("held"), Some(&held)));
     assert!(!super::still_dead(&c, &k.join("wt64"), None));
+}
+
+// 473 T04 (462 T556): a coverage build directory's stores keep each unit's newest FOUR, a crate's units grouped by their kind - its
+// library, its build-script compile and its build-script run each a group of their own, told by the unit's fingerprint (462 T278:
+// at keep 3 one name group took a live `serde_json` build-script run, and keep 2 cost 297.9 s and 62 units) - and every other build
+// directory keeps sixteen (a landing's `debug/` used six `lib-l7r_shared` units within half an hour, 2026-12-01).
+#[test]
+fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
+    let (_base, c) = world();
+    let k = &c.cargo;
+    let cover = k.join("b1/cover-gate/target/debug");
+    // three kinds of `serde_json`, five old builds each: a kind's oldest goes from each store, never one of another kind's four
+    for (i, d) in (10..15).enumerate() {
+        for (kind, file) in [
+            ("l", "lib-serde_json"),
+            ("b", "build-script-build-script-build"),
+            ("r", "run-build-script-build-script-build"),
+        ] {
+            let unit = format!("serde_json-{kind}{i}");
+            put(k, &cover.join(format!(".fingerprint/{unit}/{file}")), d);
+            put(
+                k,
+                &cover.join(format!(".fingerprint/{unit}/{file}.json")),
+                d,
+            );
+            if kind == "l" {
+                put(
+                    k,
+                    &cover.join(format!("deps/libserde_json-{kind}{i}.rlib")),
+                    d,
+                );
+            } else {
+                put(k, &cover.join(format!("build/{unit}/output")), d);
+            }
+        }
+    }
+    // an incremental directory names no unit: one group a crate, four kept
+    for (i, d) in (10..16).enumerate() {
+        dir(k, &cover.join(format!("incremental/l7r_gate-i{i}")), d);
+    }
+    // a debug profile's eighteen: sixteen kept
+    for (i, d) in (10..28).enumerate() {
+        put(k, &k.join(format!("b1/debug/deps/libserde-h{i}.rlib")), d);
+    }
+    let got = names(&plan(&c, cutoff(), &[], within()), &c);
+    let p = "b1/cover-gate/target/debug";
+    let mut want = vec![
+        format!("{p}/.fingerprint/serde_json-b4"),
+        format!("{p}/.fingerprint/serde_json-l4"),
+        format!("{p}/.fingerprint/serde_json-r4"),
+        format!("{p}/build/serde_json-b4"),
+        format!("{p}/build/serde_json-r4"),
+        format!("{p}/deps/libserde_json-l4.rlib"),
+        format!("{p}/incremental/l7r_gate-i4"),
+        format!("{p}/incremental/l7r_gate-i5"),
+        "b1/debug/deps/libserde-h16.rlib".to_owned(),
+        "b1/debug/deps/libserde-h17.rlib".to_owned(),
+    ];
+    want.sort();
+    assert_eq!(got, want);
 }

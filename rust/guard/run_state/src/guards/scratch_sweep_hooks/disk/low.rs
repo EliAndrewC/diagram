@@ -13,7 +13,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 
-use super::super::{dead_builds, locked_by, record, sweep, total, Config};
+use super::super::{dead_builds, locked_by, record, sweep, Config};
 use super::gb;
 use l7r_hooks::protocol::Reply;
 
@@ -101,10 +101,8 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
         let verb = if dry { "would remove" } else { "removed" }.to_owned();
         // the prune inside live profiles (451 T515) is taken beside a build elsewhere; the rest of the cache's share waits for it
         // what no build can use before what one may (494 T97), and the shortfall read again for the rest
-        let dead = dead_builds(c, dry, "low-disk");
-        let listed = if dry { total(&dead) } else { 0 };
-        items.extend(dead);
-        let (plan, build) = sweep::cache_plan(c, cutoff, now, (self::short(c), listed));
+        items.extend(dead_builds(c, dry, "low-disk"));
+        let (plan, build) = sweep::cache_plan(c, cutoff, now, self::short(c));
         items.extend(removed(plan));
         match build {
             None => (items, Ok(verb)),
@@ -115,7 +113,7 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let pct = (c.free_at * 100.0).round();
     let (stdout, code) = match result {
         Some((items, Ok(verb))) => {
-            let total = total(&items);
+            let total: u64 = items.iter().map(|i| i.bytes).sum();
             // `make disk-audit` asks this dry with the disk above the share too: not "under" then (451 T246)
             let disk = if short > 0 { "under" } else { "at or above" };
             let line = if items.is_empty() {

@@ -20,7 +20,6 @@ mod prune;
 pub(crate) use prune::WHY as PRUNED;
 mod tmp;
 mod trees;
-mod variants;
 
 // An entry the sweep removes: where, its size on disk, and why it is finished.
 pub(crate) struct Item {
@@ -30,28 +29,18 @@ pub(crate) struct Item {
 }
 
 // Every entry idle past the threshold and held by no live process, the current session's excepted: the age shares, then the
-// cache's. `listed` is what a dry run's dead builds would free, still on the disk.
-pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
+// cache's.
+pub(crate) fn plan(c: &Config, now: SystemTime) -> Vec<Item> {
     let (Some(root), Some(live)) = (real_root(&c.root), live_paths(&c.proc)) else {
         return Vec::new();
     };
     let mut out = aged(c, &root, now);
     let cutoff = now.checked_sub(c.age).unwrap_or(UNIX_EPOCH);
-    out.extend(if building(&c.proc).is_none() {
-        share(c, &live, budgeted(c, cutoff, now, (0, listed)))
-    } else {
-        beside(c, &live, cutoff)
-    });
-    items(out, &live)
-}
-
-// The cache's whole share, planned while no build runs: what nothing can use and the idle profiles, then live variants for what those
-// leave short (497 T29, `variants.rs`).
-fn share(c: &Config, live: &[PathBuf], asked: Asked) -> Vec<(PathBuf, &'static str)> {
-    let dead = cargo::plan(c, asked.shells, live, asked.budget);
-    let mut out = merge(dead, beside(c, live, asked.cutoff));
-    out.extend(variants::plan(c, asked.budget.need, live, &out));
-    out
+    if building(&c.proc).is_none() {
+        let (cut, budget) = budgeted(c, cutoff, now, 0);
+        out.extend(cargo::plan(c, cut, &live, budget));
+    }
+    items(merge(out, beside(c, &live, cutoff)), &live)
 }
 
 // What the cache's share plans whether or not a build runs: the dead build directories (473 T03, `cargo::gone`), the prune's stale
@@ -187,28 +176,22 @@ pub(crate) fn landed_scratchpad(
     items(leftovers::scratchpad(c, feature, &ours, landed), &live)
 }
 
-// What a plan asks of the cache's share: loose files idle since `cutoff`, shells since `shells`, and the budget's shortfall.
-struct Asked {
+// THE CACHE'S SIZE BUDGET (451 T158): past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes every dead tree's build directory
+// and every variant past a crate's newest sixteen whatever its age - never one in use, never while a build runs - not only the idle;
+// and (451 T245, `evict.rs`) live trees' idle profiles until the cache is back within it, or `short` more bytes are free (the
+// low-disk trigger's shortfall), whichever asks more.
+fn budgeted(
+    c: &Config,
     cutoff: SystemTime,
-    shells: SystemTime,
-    budget: cargo::Budget,
-}
-
-// THE CACHE'S SIZE BUDGET (451 T158): past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (451 T245,
-// `evict.rs`) and then every crate's variants past its newest few (497 T29, `variants.rs`) until the cache is back within it, or
-// `short` more bytes are free (the low-disk trigger's shortfall), whichever asks more - never one in use, never while a build runs.
-// What a dry run `listed` and left on the disk is counted as gone.
-fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u64, u64)) -> Asked {
+    now: SystemTime,
+    short: u64,
+) -> (SystemTime, cargo::Budget) {
     let total: u64 = targets(c).iter().map(|t| t.bytes).sum();
-    let need = total.saturating_sub(c.budget).max(short);
-    Asked {
-        cutoff,
-        shells: if total > c.budget { now } else { cutoff },
-        budget: cargo::Budget {
-            need: need.saturating_sub(listed),
-            idle: now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH),
-        },
-    }
+    let budget = cargo::Budget {
+        need: total.saturating_sub(c.budget).max(short),
+        idle: now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH),
+    };
+    (if total > c.budget { now } else { cutoff }, budget)
 }
 
 // The landed tasks' own `/tmp` scratch (`tmp::landed`), held by no live process; with the numbers another feature shares.
@@ -240,27 +223,28 @@ fn items(found: Vec<(PathBuf, &'static str)>, live: &[PathBuf]) -> Vec<Item> {
 
 // `make cache-clean`'s share alone (451 T158): the cargo target cache's entries idle since `cutoff`, and the build that holds the
 // rest - the prune inside live profiles (451 T515) is planned while a build runs elsewhere, every other share waits for none to run;
-// nothing where `/proc` cannot be read. `short` and `listed` as `budgeted` has them.
+// nothing where `/proc` cannot be read.
 pub(crate) fn cache_plan(
     c: &Config,
     cutoff: SystemTime,
     now: SystemTime,
-    asked: (u64, u64),
+    short: u64,
 ) -> (Vec<Item>, Option<String>) {
     let Some(live) = live_paths(&c.proc) else {
         return (Vec::new(), None);
     };
     let build = building(&c.proc);
-    let found = if build.is_none() {
-        share(c, &live, budgeted(c, cutoff, now, asked))
+    let rest = if build.is_none() {
+        let (cut, budget) = budgeted(c, cutoff, now, short);
+        cargo::plan(c, cut, &live, budget)
     } else {
-        beside(c, &live, cutoff)
+        Vec::new()
     };
-    (items(found, &live), build)
+    (items(merge(rest, beside(c, &live, cutoff)), &live), build)
 }
 
 // Remove one entry of the plan unless a build has started since it was made (451 T245: an eviction walks for seconds, and a build
-// begun meanwhile holds its profile from the moment it starts); the prune's entry (451 T515) unless a build wrote it since;
+// begun meanwhile holds its profile from the moment it starts); the prune's entry (451 T515) unless a build read or wrote it since;
 // a loose file (462 T301 part 4) whatever runs, no build reading or writing one; a dead build directory (473 T03) whatever runs
 // elsewhere, once proven dead and unheld again; whether it went.
 pub(crate) fn take(c: &Config, item: &Item) -> bool {
