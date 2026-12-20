@@ -243,6 +243,8 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
         "specs/9001-x/plan.md",
         "docs/records/measurements/2026-12-18/x/count.py",
         "docs/process/X/history.md",
+        // a page read for the work appends to it (497 T49)
+        "research/source-attempts.jsonl",
     ];
     assert_eq!(ask(&free), "");
     for code in [

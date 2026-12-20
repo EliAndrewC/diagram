@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::super::checklist::{answered, as_filed, builders, carries};
+use super::super::checklist::{answered, as_filed, builders, carries, lands_code};
 use super::super::status::owed_for;
 use super::super::task::task_refusal;
 use super::{feature_at, git, repo, run};
@@ -76,6 +76,46 @@ fn a_checklist_beside_code_is_refused_for_the_review() {
     assert_eq!(said.code, 2, "{}", said.stdout);
     let words = "T01's filing checklist is for work that lands no code, but rust/a.rs changed";
     assert!(said.stderr.contains(words), "{}", said.stderr);
+}
+
+// RED FIRST (497 T49): a page read for the work appends to the attempts log, which is no work of the builder's - the checklist stands
+// beside it, and it alone asks for none. Before T49 each read as code (497 T42's 26 rows).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn the_attempts_log_a_fetch_writes_is_no_code() {
+    let (root, _dir) = committed(SECTION);
+    put(&root, l7r_records::attempts::LOG);
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let words = "T01's filing checklist stands in place of the plan review";
+    assert!(said.stdout.contains(words), "{}", said.stdout);
+    // that path alone: another record a tool reads is code still
+    assert!(lands_code("research/not-kept.jsonl"));
+    assert!(lands_code("rust/research/source-attempts.jsonl"));
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn the_attempts_log_alone_is_no_work_done() {
+    let (root, _dir) = committed("## T01 - a count\n\n- **Approach**: a count.\n");
+    let held = l7r_base::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "375".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    l7r_base::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    put(&root, l7r_records::attempts::LOG);
+    let alone = run(&root, &["decide", "375", "T01"]);
+    assert!(
+        alone.stdout.contains("MODE 4: PLAN REVIEW"),
+        "{}",
+        alone.stderr
+    );
+    put(&root, "docs/records/measurements/2026-12-18/x/results.md");
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(said.stderr.contains("lands no code"), "{}", said.stderr);
 }
 
 // A builder's tree whose work is no code is given the checklist, not a review's bundle; with code, or outside a builder's tree, the

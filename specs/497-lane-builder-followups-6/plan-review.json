@@ -228,6 +228,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "0d35f6d9a8b3c10a44231095f203bc889aac2b5ac02ccf2716c25d0c09d09344",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1656,6 +1662,40 @@
      "summary": "The waits after landing are left to T51 to measure; T46 is done on red-first cases and the replay.",
      "class": "within",
      "why": "The GM asked for the cause and its mending, not for an after-landing measurement in this task; the measurement is assigned, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T49 Approach (checklist part A)",
+    "### T49 the attempts log a fetch writes is no code to the filing checklist"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49 Approach",
+     "summary": "lands_code answers no for research/source-attempts.jsonl, so make decide, the hand-in and the tick all pass over the log",
+     "class": "within",
+     "why": "The GM agreed on 2026-12-18 to a filing checklist in place of the plan review for tasks that land no code; a log a hook appends is not work the builder landed, and the task line asks for exactly this."
+    },
+    {
+     "id": "T49 D1",
+     "summary": "Only that one path is passed over; every other non-prose file under research/, not-kept.jsonl included, stays code",
+     "class": "within",
+     "why": "The task line names that one log because a hook writes it and no builder does. Holding to the one path keeps the review owed wherever code or data is landed."
+    },
+    {
+     "id": "T49 D2",
+     "summary": "Rows of the log alone do not count as landed work, so a builder who has only read a page is bundled for the plan review as if nothing had changed",
+     "class": "within",
+     "why": "The log is treated alike both ways: neither code nor work done. A measurement with its report written still gets the checklist, and a tree with nothing built keeps the ordinary review, so nobody skips it by reading a page."
+    },
+    {
+     "id": "T49 Documents",
+     "summary": "PLAN_REVIEWED_BEFORE_TICK/why.md says the log is passed over",
+     "class": "within",
+     "why": "The GM asked on 2026-12-16 (RN-204, as the session read it) that a procedure change land with its process decision updated; this does it."
     }
    ]
   }

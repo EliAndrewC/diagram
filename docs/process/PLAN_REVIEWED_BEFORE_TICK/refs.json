@@ -1032,6 +1032,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
       "name": "483 T46"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+      "name": "research/source-attempts.jsonl"
     }
   ],
   "rules": [

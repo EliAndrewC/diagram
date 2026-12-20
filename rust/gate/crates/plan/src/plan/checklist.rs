@@ -20,6 +20,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_records::attempts::LOG;
 
 use super::sections::{re, wording_only};
 
@@ -98,10 +99,12 @@ pub fn answered(section: &str) -> bool {
     body(section).is_some_and(|b| unanswered(b).is_empty())
 }
 
-// Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review?
+// Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review? The attempts log never
+// does: the fetch hook appends a row to it at each page read, and no builder writes it (497 T49: 497 T42, a measurement that read web
+// pages, was refused its checklist for 26 such rows).
 #[must_use]
 pub fn lands_code(path: &str) -> bool {
-    !NO_CODE.is_match(path).unwrap_or(false)
+    path != LOG && !NO_CODE.is_match(path).unwrap_or(false)
 }
 
 // Is `section` one no plan review is owed for: wording alone, or its filing checklist answered?
@@ -226,7 +229,7 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
     let paths = changed(root);
     let code = paths.iter().find(|p| lands_code(p));
     let Some(body) = body(section) else {
-        let work = paths.iter().any(|p| !p.starts_with("specs/"));
+        let work = paths.iter().any(|p| p != LOG && !p.starts_with("specs/"));
         return (work && code.is_none() && builders(root)).then(|| {
             format!(
                 "{shown}'s work lands no code, so a filing checklist takes the place of its plan review (code still to come: build it first). Add it to the section, each item answered, then make decide again:\n\n{}\n",

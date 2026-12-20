@@ -45,7 +45,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   the checklist asks. `make task-add` asks the first three of every measurement and `docs` filing, or what code it will land
   (`LANDS_CODE=`), since the sample and the order are worth knowing before the work; the builder answers the last, and all
   four where a task is found only later to land no code. Code is any file but the specs, the documents (the settings tools read
-  are code) and prose outside `.claude/`, `scripts/` and `rust/`, where agents run on it. A missing answer owes the review again; code in the work is refused by `make decide`, the hand-in and the tick.
+  are code) and prose outside `.claude/`, `scripts/` and `rust/`, where agents run on it; `research/source-attempts.jsonl`,
+  which a hook appends to at each page read, is no work of the builder's and is passed over. A missing answer owes the review again; code in the work is refused by `make decide`, the hand-in and the tick.
   Do instead: delete the checklist and ask the review. Its limit: the tool reads that a question is answered, never that the
   answer is true. A
   `make task-add` stub not yet written decides nothing either: it is owed by its own tick alone. A removed block is owed, as
