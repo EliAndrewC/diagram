@@ -770,6 +770,7 @@ mod appended;
 mod blank;
 mod ended;
 mod files;
+mod generated;
 mod held;
 mod no_commit;
 mod notes;

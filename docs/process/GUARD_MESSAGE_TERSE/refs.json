@@ -145,6 +145,7 @@
     "docs/records/review-ledger/2026-12-31.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/process_idents/tested.rs",
+    "rust/gate/crates/land/src/land/carry/generated.rs",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",

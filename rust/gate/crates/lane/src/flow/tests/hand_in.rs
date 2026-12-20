@@ -605,3 +605,37 @@ fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub()
     assert_eq!(held, "### T02 (the fix)");
     assert!(!w.changed(&tip).contains(&part));
 }
+
+// 497 T24: T01 takes the `specs/` entries out of an ident's generated list as `staging` has already, while the list's other lines moved
+// on there; the pick merges it to `staging`'s own text and the hand-in goes on. Red on the old code: NOT VERIFIED on the list (494
+// T84's closing half, 2026-12-19).
+#[test]
+fn a_hand_in_whose_generated_list_staging_has_already_changed_the_same_way_is_handed_in() {
+    let w = World::new("flow-hand-in-same-list");
+    let refs = "docs/process/FLOW_RULE/refs.json";
+    let list = |files: &[&str]| {
+        let each: Vec<String> = files
+            .iter()
+            .map(|f| format!("    {{\n      \"file\": \"{f}\"\n    }}"))
+            .collect();
+        format!("{{\n  \"rules\": [\n{}\n  ]\n}}\n", each.join(",\n"))
+    };
+    let on_staging = |text: &str| {
+        put(&w.root, refs, text);
+        git(&w.root, &["add", "-A"]);
+        git(&w.root, &["commit", "-qm", "the list"]);
+        git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    };
+    on_staging(&list(&["a", "b", "c", "d", "specs/1", "specs/2"]));
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let now = list(&["0", "00", "000", "a", "b", "c", "d"]);
+    on_staging(&now);
+    put(&w.tree, refs, &list(&["a", "b", "c", "d"]));
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
+    assert_eq!(
+        git(&w.root, &["show", &format!("{tip}:{refs}")]),
+        now.trim_end()
+    );
+}

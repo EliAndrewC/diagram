@@ -121,6 +121,13 @@ pub fn regenerate_refs(root: &Path, names: &[&str]) -> Result<Vec<String>, Strin
     refs::regenerate(root, names)
 }
 
+// Whether `name` is a new-layout ident whose `refs.json` stands as [`regenerate_refs`] would write it, nothing written - for the
+// carry's end, which holds such a list though its text is the base's own (497 T24).
+#[must_use]
+pub fn refs_stand(root: &Path, name: &str) -> bool {
+    refs::stands(root, name)
+}
+
 // `ident`'s directory, as a problem's text names it.
 fn place(ident: &str) -> String {
     format!("{DIR}/{ident}/")

@@ -2,7 +2,7 @@
 // paths tell which new-layout idents' `refs.json` to write again - a file under its directory, a file its stored lists name, a file
 // that names it now, a path its own files name - and only those are written, from one scan of the tree for them.
 
-use super::super::{refresh_refs, refresh_work, regenerate_refs, ASKED, DIR};
+use super::super::{refresh_refs, refresh_work, refs_stand, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, GOOD};
 use crate::checks::tests::{commit, put, repo};
@@ -336,4 +336,20 @@ fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
     let written = refresh_refs(&root, &change).unwrap().written;
     assert_eq!(written, vec![path("SECOND_RULE")]);
     assert!(refs(&root, "SECOND_RULE").contains("specs/495-x/request.md"));
+}
+
+// 497 T24: the read alone - a list as its generator writes it stands, one a new file moved does not, and neither is written; an
+// ident with no new-layout directory has none to stand.
+#[test]
+fn a_list_stands_only_as_its_generator_writes_it_and_the_read_writes_nothing() {
+    let root = repo("pi-refs-stand");
+    new_ident(&root, "NEW_RULE");
+    regenerate_refs(&root, &["NEW_RULE"]).unwrap();
+    commit(&root);
+    let was = refs(&root, "NEW_RULE");
+    assert!(refs_stand(&root, "NEW_RULE"));
+    put(&root, "docs/a.md", "held by NEW_RULE.\n");
+    assert!(!refs_stand(&root, "NEW_RULE"));
+    assert_eq!(refs(&root, "NEW_RULE"), was);
+    assert!(!refs_stand(&root, "NO_RULE"));
 }

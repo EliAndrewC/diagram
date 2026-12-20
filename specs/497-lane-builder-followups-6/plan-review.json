@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T24 (a generated list the base had already changed the same way, called lost)": {
+   "sha256": "98c88553705b1187f2002143c390b742ba2c673cc5fcc89d4b097304b8c8a78c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T24 Approach (checklist part A)": {
+   "sha256": "ce2eadbe5174c09a3f5ad90f6bf012689e68652fdc8774d8abc056a5a3fcfe82",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -577,6 +589,64 @@
      "summary": "One landing, LANE_AGENT_REAP_S unchanged, nothing found and left",
      "class": "within",
      "why": "The task line asks for no change to the quiet period and the blocks leave no part of it undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T24 (a generated list the base had already changed the same way, called lost)",
+    "### T24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T24-a",
+     "summary": "Hold a refs.json where the tree is exactly the conflict-free git merge-file result (histogram diff, as the pick uses) of the base's, the commit's and its parent's lists",
+     "class": "within",
+     "why": "This is the line's first case, a list held 'where the pick left it merged with no conflict'; the same diff algorithm as the pick makes the test reach the lists the pick merged."
+    },
+    {
+     "id": "T24-b",
+     "summary": "Hold a refs.json where the tree is exactly what its generator writes, read by refs_stand, which writes nothing",
+     "class": "within",
+     "why": "This is the line's second case, 'or is written again by make process-refs'."
+    },
+    {
+     "id": "T24-c",
+     "summary": "Generated refs.json lists alone; any other file of this shape is refused as before",
+     "class": "within",
+     "why": "The line names only a generated docs/process/<IDENT>/refs.json, and the plan covers all of those; leaving other files alone takes nothing from what was asked."
+    },
+    {
+     "id": "T24-d",
+     "summary": "Make the merge again instead of remembering it from the pick, so a resumed hand-in and the committed carry answer alike and a list taken back by hand after the pick is refused",
+     "class": "within",
+     "why": "A choice of mechanism that reaches the line's case on every path and keeps its second test, that a lost list is still refused."
+    },
+    {
+     "id": "T24-e",
+     "summary": "The new rule is asked last, only of a file every older rule calls lacking, and the generator's scan runs once and only where the merge does not hold the list",
+     "class": "within",
+     "why": "An order of evaluation; it only adds cases that are held and drops none the line asks for."
+    },
+    {
+     "id": "T24-f",
+     "summary": "The refusal's words are unchanged",
+     "class": "within",
+     "why": "The line asks for no change of wording."
+    },
+    {
+     "id": "T24-g",
+     "summary": "Tests: the same removal on both sides held, a lost list still refused, a hand-in flow case and a refs_stand case; the refs_stand case was not run on the old code",
+     "class": "within",
+     "why": "Both tests the line names are there and the others enforce the same behavior; the plan says openly which case has no red run and why."
+    },
+    {
+     "id": "T24-h",
+     "summary": "Lands before 494 T84's closing half is briefed again",
+     "class": "within",
+     "why": "The line's own order, 'Then brief 494 T84 KIND=closing-half again'."
     }
    ]
   }

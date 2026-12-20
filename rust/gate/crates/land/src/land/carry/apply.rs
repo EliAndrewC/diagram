@@ -9,7 +9,7 @@
 // staged. So this form ends verified on: nothing in progress (no pick, merge, revert, sequence or rebase standing), nothing unmerged,
 // and each non-spec file of the applied commit present in the WORKING TREE - changed there against HEAD, or already holding the
 // commit's content (a file the commit deletes is present as absent; a file a rule resolved is held whatever its text, as in the
-// carry). HEAD never moves here, so the base the check compares against is HEAD.
+// carry; an ident's generated `refs.json` the pick did not lose too, 497 T24). HEAD never moves here, so the base the check compares against is HEAD.
 //
 // What it shares with the carry: the refusal of unfinished work first ([`refusals`]), and the conflict rules whole
 // ([`super::resolve_all`]), the cleanly merged tasks.md's boxes restored from the applied commit (the carry reads it as

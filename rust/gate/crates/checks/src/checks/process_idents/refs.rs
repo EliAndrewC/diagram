@@ -32,7 +32,7 @@ use crate::checks::{git_z, Outcome};
 mod refresh;
 use refresh::settle;
 pub use refresh::Refreshed;
-pub(super) use refresh::{refresh, regenerate};
+pub(super) use refresh::{refresh, regenerate, stands};
 
 // The generated file's name in an ident's directory (plan D10's choice).
 pub(super) const FILE: &str = "refs.json";

@@ -197,11 +197,25 @@ pub(super) fn settle(root: &Path, start: Vec<String>, hold: bool) -> Result<Refr
     })
 }
 
+// Whether the file at `rel` holds `body`.
+fn current(root: &Path, rel: &str, body: &str) -> bool {
+    std::fs::read_to_string(root.join(rel)).is_ok_and(|t| t == body)
+}
+
+// Whether `name` is a new-layout ident whose `refs.json` is what one scan of the tree writes; nothing written (497 T24).
+pub(in super::super) fn stands(root: &Path, name: &str) -> bool {
+    standing(root, name) && {
+        let cited = cite::read(root);
+        let body = text(&assemble(root, name, &Scan::read(root, &cited, &[name])));
+        current(root, &format!("{}{FILE}", place(name)), &body)
+    }
+}
+
 // `name`'s `refs.json` as `scan` tells it, written where it differs: its path and text, none where it stood so.
 fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, String)>, String> {
     let rel = format!("{}{FILE}", place(name));
     let body = text(&assemble(root, name, scan));
-    if std::fs::read_to_string(root.join(&rel)).is_ok_and(|t| t == body) {
+    if current(root, &rel, &body) {
         return Ok(None);
     }
     std::fs::write(root.join(&rel), &body)

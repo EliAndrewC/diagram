@@ -83,6 +83,7 @@ pub(super) mod apply;
 mod boxes;
 mod crossed;
 mod deleted;
+mod generated;
 pub(super) mod ledger;
 pub(in crate::land) mod once;
 pub(super) mod overlap;
@@ -579,7 +580,7 @@ fn ruled(
 // had, records the clone already held), which the pick's commit then does not touch.
 //
 // A file the base deleted where the commit changed it, or moved it and changed its paths alone, and the resolution kept deleted, is
-// held ([`deleted::kept`], 477 T65, 494 T54).
+// held ([`deleted::kept`], 477 T65, 494 T54). An ident's generated `refs.json` the pick did not lose is held ([`generated::kept`]).
 //
 // In the no-commit form (461 T05) HEAD never moves: the file is held where the WORKING TREE holds it - changed there against `before`
 // (HEAD), or at the commit's content (a file the commit deletes held where the working tree lacks it too).
@@ -645,6 +646,7 @@ pub(super) fn missing(
             && held != blob(sha)?
             && !change_held(root, sha, path, form)?
             && !(held.0 != 0 && deleted::kept(root, before, sha, path)?)
+            && !generated::kept(root, before, sha, path, &standing(root, path, form)?)?
         {
             lacks.push(path.clone());
         }
@@ -658,16 +660,21 @@ fn text_at(root: &Path, rev: &str, path: &str) -> Result<String, String> {
     Ok(if rc == 0 { out } else { String::new() })
 }
 
+// `path` as the end reads it: HEAD's text, or the working tree's in the no-commit form; absent read as empty.
+fn standing(root: &Path, path: &str, form: Form) -> Result<String, String> {
+    match form {
+        Form::Commit => text_at(root, "HEAD", path),
+        Form::NoCommit => {
+            let bytes = std::fs::read(root.join(path)).unwrap_or_default();
+            Ok(String::from_utf8_lossy(&bytes).into_owned())
+        }
+    }
+}
+
 // Whether HEAD (the working tree in the no-commit form) already holds the commit's change to `path` among other changes (461 T73):
 // [`holds_change`] over the commit's parent, the commit and HEAD's text.
 fn change_held(root: &Path, sha: &str, path: &str, form: Form) -> Result<bool, String> {
-    let held = match form {
-        Form::Commit => text_at(root, "HEAD", path)?,
-        Form::NoCommit => {
-            String::from_utf8_lossy(&std::fs::read(root.join(path)).unwrap_or_default())
-                .into_owned()
-        }
-    };
+    let held = standing(root, path, form)?;
     let parent = text_at(root, &format!("{sha}^"), path)?;
     let text = text_at(root, sha, path)?;
     if holds_change(&parent, &text, &held) {
