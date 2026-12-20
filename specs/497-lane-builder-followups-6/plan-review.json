@@ -150,6 +150,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T29 repair r655 (snapshot check-3343 red in rust/guard/run_state: a sweep gave up on a lock another test's child still held)": {
+   "sha256": "9262dd1e543db90125758cd82eebef3728a2f42d902271493cf75b35c2740ba6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (repair r655, checklist part A)": {
+   "sha256": "9adffcc538cee5202ddafe8b85a70f7116564f7e8214a5400882a72d5df69eb2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1114,6 +1126,64 @@
      "summary": "T12's own work is applied again unchanged after the eject",
      "class": "within",
      "why": "Both ends T12 asks for land as already reviewed CLEAR in round 1; nothing is dropped to get the snapshot green."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T29 Approach (repair r655, checklist part A)",
+    "### T29 repair r655 (snapshot check-3343 red in rust/guard/run_state: a sweep gave up on a lock another test's child still held)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "r655-1 now and run wait for the lock",
+     "summary": "now and run take the sweep's lock through locked_by, waiting up to 1 s as every other mode does, in place of a single try.",
+     "class": "within",
+     "why": "Fixes a wrong outcome (a sweep asked for did nothing though none was running); it takes nothing from what was asked."
+    },
+    {
+     "id": "r655-2 refusal past the wait",
+     "summary": "A lock still held past the wait is refused as before, never waited on without end.",
+     "class": "within",
+     "why": "Keeps one sweep at a time and the present refusal; no reach is lost."
+    },
+    {
+     "id": "r655-3 daily question under the lock",
+     "summary": "Whether a sweep ran within the day is still asked while the lock is held.",
+     "class": "within",
+     "why": "Keeps the once-a-day rule correct now that run can wait."
+    },
+    {
+     "id": "r655-4 Config::lock_wait",
+     "summary": "The wait becomes a setting: 1 s in use, up to 60 s in the fixtures, none in a test that holds the lock on purpose.",
+     "class": "within",
+     "why": "The value in use is unchanged; the longer wait is the tests' only, and a test still holds the lock on purpose to exercise the refusal."
+    },
+    {
+     "id": "r655-5 red-first test",
+     "summary": "A new test holds the lock and lets it go a moment later; it failed on the old code with the gate's message.",
+     "class": "within",
+     "why": "Verification that the repair does what it is for."
+    },
+    {
+     "id": "r655-6 T29's work applied again unchanged",
+     "summary": "The ejected T29 work returns as it was, with the repair beside it.",
+     "class": "within",
+     "why": "Nothing of T29 is dropped to get it landed; its own decisions were judged in round 1."
+    },
+    {
+     "id": "r655-7 the pipe-race red left to T30 and r656",
+     "summary": "The snapshot's other red is named as 497 T30's line and repair r656's, not fixed here.",
+     "class": "within",
+     "why": "It is assigned to the task whose line it is, not left unfixed."
+    },
+    {
+     "id": "r655-8 done is the crate's builder-checks green",
+     "summary": "One landing, done when builder-checks is green for rust/guard/run_state; a claim that it cannot be done goes to the arbiter.",
+     "class": "within",
+     "why": "Sets how the repair is shown to work and gives the session no exit of its own."
     }
    ]
   }

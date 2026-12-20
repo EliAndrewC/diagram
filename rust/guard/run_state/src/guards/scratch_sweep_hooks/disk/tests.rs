@@ -51,6 +51,7 @@ fn world() -> (TempDir, Config) {
     c.clones = base.join("clones");
     c.mirror = base.join("diagram");
     c.state = base.join("state");
+    c.lock_wait = 60.0;
     c.proc = base.join("proc");
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
     std::fs::write(c.proc.join("1/comm"), "bash\n").unwrap();
@@ -135,7 +136,9 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_ne
     let held = File::create(c.state.join("lock")).unwrap();
     // waited for under a ceiling, never tried against a clock (462 T575, `disk/low/tests.rs`)
     assert!(flock(&held, "-w60"));
+    c.lock_wait = 0.0;
     let busy = cache(&c, now(), false);
+    c.lock_wait = 60.0;
     assert!(
         busy.code == 1 && busy.stderr.contains("holds the lock") && !removed(&c, "t42-scratch")
     );

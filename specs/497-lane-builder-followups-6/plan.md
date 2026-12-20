@@ -13,32 +13,6 @@
 - `plan/10-t35.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T29 (the variants rule of the cache sweep took build units by age; found by 494 T97)
-
-- **Approach**: the rule moves out of `sweep/cargo.rs` into `sweep/variants.rs` and takes nothing within the cache's budget: what no build of a tree can use is `sweep/dead.rs`'s, proven by the tree's Cargo.lock, and every path that plans the cache's share runs that first. Red-first: 3 of 3 new tests failed on the old code and the sweep's 84 tests pass after, measured 2026-12-20 (`make rust-test`, before and after the change). The old code removed a unit in use that was only long unwritten, removed live units past the budget beside dead ones that sufficed, and removed two where one met the shortfall.
-- **Past the budget, in this order**: the dead build directories, the stale incremental directories (`prune.rs`) and the idle profiles (`evict.rs`), as before; then, only for the bytes those leave short, the variants past their kind's newest 16 (4 in a coverage directory, both counts unchanged), the oldest written first. The idle profiles stay ahead of the variants because nothing was built in them for `IDLE_HOURS`, where the variants stand in profiles built today.
-- **The shortfall is the one `evict.rs` already meets**: the cache over its budget, or the low-disk trigger's free-space shortfall, whichever is more. A full disk fails every build, so the trigger may take old variants too.
-- **A unit goes whole**: its fingerprint first, then its `build/` directory and the `deps/` files of its hash. The old rule ranked each store apart, so it could take part of a unit, which costs the same rebuild. A unit's kind is read from its own fingerprint by hash; the old lookup by file name missed every hyphenated package (`l7r_gate-<hash>` against `l7r-gate-<hash>`).
-- **The incremental directories** past their newest 16 no longer go at `IDLE_HOURS` either: within the budget `STALE_HOURS` in `prune.rs` judges them alone.
-- **Dry runs**: what a dry run lists of the dead builds still stands on the disk, so it is counted as freed before live units are asked for, and `make scratch-sweep DRY=1` now lists the dead builds its real run takes.
-- **Logged**: each removal is on the guard log with its bytes and reason, the variants' reason a wording of its own.
-- **Words mended with it**: the comment above `take` in `sweep.rs` (an entry is kept where a build wrote it, never where one read it), the `Config` and `IDLE_HOURS` comments, the disk floor refusal's line on a live tree, `DISK_SWEPT_BY_AGE` and `cache-prune-stale.md`.
-
-### T29 Approach (checklist part A)
-
-1. **The goal, in the world.** No build waits on a rebuild of a unit the sweep took while the cache was within its budget.
-2. **The constraints.** The disk stays `noatime`, so no rule reads a time of use (494 T97); the budget is held (451 T245); `DISK_SWEPT_BY_AGE`.
-3. **Where each comes from.** G: the GM 2026-12-19, recording reads slows the builds (494 `request.md`). O: 494 T97's finding, the task line.
-4. **Do they describe the world here?** The cache held 154 GB against its budget of 100 GB, measured 2026-12-20 (`du -sh` of the cache, the budget `BUDGET_GB`), so the order past the budget is what runs today.
-5. **The order.** After 494 T97, whose `dead.rs` it rests on; before nothing.
-6. **The exits.** Green: the red-first tests and the crate's pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** A unit in use, unwritten past `IDLE_HOURS` and past its kind's newest `KEPT`, is kept; past the budget the live units removed stop at the shortfall.
-10. **Before moving a constant.** None moves: 16 and 4 keep their values and measurements.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** It breaks `DISK_SWEPT_BY_AGE`'s rule that a build unit never goes by age.
-
 ### T36 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -207,3 +181,32 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+### T29 repair r655 (snapshot check-3343 red in rust/guard/run_state: a sweep gave up on a lock another test's child still held)
+
+- **The cause**: `sweep::dead::tests::a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first` runs `evict` and then `now`, and `now` answered `another sweep holds the lock` (541 passed and 1 failed; observed 2026-12-20, method: read from `/diagram/.git/l7r-lane/attempts/check-3343.log`). `now` and `run` try the sweep's lock once; every other mode waits a second for it through `locked_by`, whose comment names the reason: a process another thread forks holds a copy of the lock until its exec. `now` started the instant after `evict` let the lock go. That a fork held it in check-3343 is an inference: the log shows the refusal, not the holder. The single try is older than T29, whose new tests start more children beside it.
+- **The fix**: `now` and `run` take the lock through `locked_by` too, so a sweep started beside one that is just ending waits for it and runs. One that stays held past the wait is refused as before, and whether a sweep ran within the day is still asked under the lock.
+- **The wait is the fixture's to set** (`Config::lock_wait`, 1 s in use as before): a copy outlasted about 0.6 s in 1 of 4 coverage runs (observed 2026-11-28, the note in `disk/low/tests.rs`), so the fixtures wait up to 60 s, which a free lock pays none of, and a test that holds the lock on purpose waits none.
+- **Red-first**: with the lock held on purpose and let go a moment later, the new test failed on the old code with the gate's own message (6 passed, 1 failed of the module's 7; measured 2026-12-20, `make rust-test`).
+- **T29's own work** is applied again unchanged.
+- **The snapshot's other red**, `pipe-race` on `scripts/hooks/lib/tool-source.sh`, is 497 T30's line and the lane's repair r656.
+
+### T29 Approach (repair r655, checklist part A)
+
+1. **The goal, in the world.** T29's rule reaches `develop`, and a sweep asked for is not lost to a lock about to be let go.
+2. **The constraints.** One sweep at a time; at most one `run` a day; a hung holder is a refusal, never a hang.
+3. **Where each comes from.** O: the gate's output, and `DISK_SWEPT_BY_AGE` with the sweep's own comments.
+4. **Do they describe the world here?** Yes: the red was made again on demand, above.
+5. **The order.** None: it waits on no other task.
+6. **The exits.** Green: `make builder-checks CRATE="rust/guard/run_state"`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The check above green.
+10. **Before moving a constant.** None moves in use: the wait stays as it was.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect: a sweep asked for by hand did nothing though no other sweep was running.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

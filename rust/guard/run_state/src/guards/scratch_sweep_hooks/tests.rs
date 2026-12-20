@@ -33,6 +33,7 @@ fn world(tag: &str) -> (TempDir, Config) {
     c.projects = base.join("projects");
     c.sessions = base.join("sessions");
     c.state = base.join("state");
+    c.lock_wait = 60.0;
     // never the machine's own (451 T158): a sweep here once removed a real clean scratch worktree and walked the real build cache
     c.cargo = base.join("cargo");
     c.clones = base.join("clones");
@@ -202,7 +203,7 @@ fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
     // and again before each judgment: the run before it walked the fixture, and a process another test thread forks meanwhile holds
     // what that walk had open until it execs (feature 449 T167)
     only_held_by(&base, &[cwd.id(), fd.id()]);
-    assert_eq!(names(&plan(&c, now()), &c), gone);
+    assert_eq!(names(&plan(&c, now(), 0), &c), gone);
     assert!(dry.stdout.contains("would remove") && dry.stdout.contains("6 entries"));
     // a dry run removes and stamps nothing
     assert!(c.root.join("trials").exists() && !c.state.join("stamp").exists());
@@ -286,6 +287,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     let held = File::create(c.state.join("lock")).unwrap();
     // waited for under a ceiling, never tried against a clock (462 T575, `disk/low/tests.rs`)
     assert!(flock(&held, "-w60"));
+    c.lock_wait = 0.0;
     let busy = with(&args(&["now"]), &mut c, tomorrow);
     // one sweep at a time
     assert!(busy.stdout.contains("holds the lock") && c.root.join("old.log").exists());
@@ -319,7 +321,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(touched.unwrap().success());
     c.root = base.join("empty-root");
     std::fs::create_dir_all(&c.root).unwrap();
-    assert!(plan(&c, now()).iter().any(|i| i.path == mark));
+    assert!(plan(&c, now(), 0).iter().any(|i| i.path == mark));
 }
 
 #[test]
@@ -331,12 +333,12 @@ fn nothing_is_swept_where_the_tree_or_the_process_table_cannot_be_read() {
     c.sessions = base.join("no-sessions");
     // no process another test thread forked still holding what the planting had open (feature 449 T167; see the test above)
     only_held_by(&base, &[]);
-    assert_eq!(names(&plan(&c, now()), &c), ["old.log"]);
+    assert_eq!(names(&plan(&c, now(), 0), &c), ["old.log"]);
     c.proc = base.join("no-proc");
-    assert!(plan(&c, now()).is_empty());
+    assert!(plan(&c, now(), 0).is_empty());
     c.proc = PathBuf::from("/proc");
     c.root = base.join("root/old.log");
-    assert!(plan(&c, now()).is_empty());
+    assert!(plan(&c, now(), 0).is_empty());
     let gone = Item {
         path: base.join("never"),
         bytes: 0,
@@ -433,7 +435,7 @@ fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_id
     std::fs::write(base.join("proc/1/comm"), "bash\n").unwrap();
     c.proc = base.join("proc");
     assert_eq!(
-        names(&plan(&c, now()), &c),
+        names(&plan(&c, now(), 0), &c),
         ["-proj/current/tasks/a.output"]
     );
     let swept = with(&args(&["now", "--keep", "current"]), &mut c, now());
@@ -494,5 +496,25 @@ fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
                 PathBuf::from("/diagram")
             )
         );
+    }
+}
+
+// A process another thread forks holds a copy of the lock until its exec, so a sweep started the instant after another ended met it held
+// and swept nothing (497 T29's repair, check-3343): both sweeps wait for the lock, as every other mode does.
+#[test]
+fn a_sweep_waits_for_a_lock_about_to_be_let_go() {
+    for mode in ["now", "run"] {
+        let (_base, mut c) = world("wait");
+        put(&c.root.join("old.log"), false);
+        std::fs::create_dir_all(&c.state).unwrap();
+        let held = File::create(c.state.join("lock")).unwrap();
+        assert!(flock(&held, "-w60"));
+        let holder = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            drop(held);
+        });
+        let ran = with(&args(&[mode]), &mut c, now());
+        holder.join().unwrap();
+        assert!(ran.stdout.contains("1 entries"), "{mode}: {}", ran.stdout);
     }
 }

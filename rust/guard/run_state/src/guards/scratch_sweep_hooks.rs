@@ -20,7 +20,6 @@ use serde_json::{json, Value};
 
 use l7r_base::log;
 use l7r_base::session::Session;
-use l7r_base::tool::flock;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 
 pub(crate) mod disk;
@@ -52,6 +51,8 @@ pub(crate) struct Config {
     pub sessions: PathBuf,
     // The stamp and the lock (`~/.claude/scratch-sweep`), outside the root so they are never a loose entry.
     pub state: PathBuf,
+    // How long a sweep waits for that lock, in seconds (`locked_by`).
+    pub lock_wait: f64,
     // Idle longer than this and a session's scratch is finished (3 days, `SCRATCH_SWEEP_DAYS`).
     pub age: Duration,
     // At most one sweep this often (1 day).
@@ -64,9 +65,9 @@ pub(crate) struct Config {
     pub off: bool,
     // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`, 451 T158).
     pub floor: u64,
-    // Idle longer than this and `make cache-clean` takes a build directory or a variant (`L7R_CACHE_IDLE_HOURS`, 451 T158).
+    // Idle longer than this and `make cache-clean` takes a loose file, a shell or, past the budget, a profile (`L7R_CACHE_IDLE_HOURS`, 451 T158).
     pub cache_age: Duration,
-    // Unread this long before its profile's last use and a crate's build inside a live profile is stale (`L7R_CACHE_STALE_HOURS`,
+    // Unwritten this long before its profile's last build and a crate's incremental directory in a live profile is stale (`L7R_CACHE_STALE_HOURS`,
     // 451 T515, `sweep/prune.rs`).
     pub stale: Duration,
     // Past this many bytes in all, the cache's share takes what is not in use whatever its age (`L7R_CACHE_BUDGET_GB`, 451 T158).
@@ -144,6 +145,7 @@ impl Config {
                 .map_or_else(|| home.join(".claude/sessions"), PathBuf::from),
             state: set("SCRATCH_SWEEP_STATE")
                 .map_or_else(|| home.join(".claude/scratch-sweep"), PathBuf::from),
+            lock_wait: 1.0,
             age: Duration::from_secs_f64(days * DAY),
             period: Duration::from_secs_f64(DAY),
             keep: set("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
@@ -326,8 +328,10 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
     }
     match args.first().map(String::as_str) {
         Some("dry") => {
-            let plan = sweep::plan(c, now);
-            say(report(&plan, "would remove"), 0)
+            let mut gone = dead_builds(c, true, "sweep");
+            let plan = sweep::plan(c, now, total(&gone));
+            gone.extend(plan);
+            say(report(&gone, "would remove"), 0)
         }
         Some(mode @ ("run" | "now")) => match locked(c, now, mode == "run") {
             Some(text) => say(text, 0),
@@ -390,20 +394,24 @@ fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
     items
 }
 
-// `work` under the sweep's lock, waited for a second at most; None where another sweep holds it or the state directory cannot be
-// made. A second, not none: a process another thread forks inherits the lock's description until its exec, and a test's cleanup
+// `work` under the sweep's lock, waited for `lock_wait` at most (a second); None where another sweep holds it or the state directory
+// cannot be made. A second, not none: a process another thread forks inherits the lock's description until its exec, and a test's cleanup
 // that met that instant was refused (observed 2026-11-22, one run in about five of the disk tests).
 fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
-    let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), 1.0).ok()??;
+    let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), c.lock_wait).ok()??;
     Some(work())
 }
 
-// Under the lock: the stamp written first (decision (b)), then the sweep, each removal and the total logged. None where another
-// holds the lock, or `periodic` and a sweep ran within the period.
+// The sweep under the lock (`locked_by`: one about to be let go is waited for, 497 T29). None where another holds it, or `periodic` and
+// a sweep ran within the period.
 fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
-    std::fs::create_dir_all(&c.state).ok()?;
-    let lock = File::create(c.state.join("lock")).ok()?;
-    if !flock(&lock, "-n") || (periodic && !c.due(now)) {
+    locked_by(c, || swept(c, now, periodic)).flatten()
+}
+
+// `locked`'s work: the stamp written first (decision (b)), then the sweep, each removal and the total logged. None where `periodic`
+// and a sweep ran within the period.
+fn swept(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
+    if periodic && !c.due(now) {
         return None;
     }
     File::create(c.stamp()).ok()?.set_modified(now).ok()?;
@@ -418,7 +426,7 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
         );
     }
     let mut gone = dead_builds(c, false, "sweep");
-    let plan = sweep::plan(c, now);
+    let plan = sweep::plan(c, now, 0);
     let removed: Vec<sweep::Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
     for item in &removed {
         record(
@@ -429,7 +437,7 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
         );
     }
     gone.extend(removed);
-    let total: u64 = gone.iter().map(|i| i.bytes).sum();
+    let total = total(&gone);
     record(
         &input,
         "swept",
@@ -437,6 +445,11 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
         json!({ "count": gone.len(), "bytes": total }),
     );
     Some(report(&gone, "removed"))
+}
+
+// What the items hold on disk.
+fn total(items: &[sweep::Item]) -> u64 {
+    items.iter().map(|i| i.bytes).sum()
 }
 
 fn record(input: &Value, event: &str, detail: &str, context: Value) {
@@ -457,7 +470,7 @@ fn report(items: &[sweep::Item], verb: &str) -> String {
         .iter()
         .map(|i| format!("{verb} {} ({}, {})", i.path.display(), size(i.bytes), i.why))
         .collect();
-    let total: u64 = items.iter().map(|i| i.bytes).sum();
+    let total = total(&items);
     lines.push(format!(
         "scratch-sweep: {} entries, {} - {verb}",
         items.len(),

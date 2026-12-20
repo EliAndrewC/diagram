@@ -30,7 +30,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::json;
 
 use super::sweep::{self, Item};
-use super::{dead_builds, locked_by, record, report, Config};
+use super::{dead_builds, locked_by, record, report, total, Config};
 use l7r_hooks::protocol::Reply;
 
 // THE FLOOR (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. Measured
@@ -38,7 +38,7 @@ use l7r_hooks::protocol::Reply;
 // the window, blocks summed), and that target took 24.77 GB since midnight; a cold coverage build of every crate is the landing
 // target's 31 GB. Fifteen is three warm gates side by side; a cold full run needs more, which the refusal's listing frees.
 pub(super) const FLOOR_GB: f64 = 15.0;
-// How long a dead tree's build directory or a crate's old variant sits idle before `make cache-clean` takes it (GUESS, a knob:
+// How long a loose file, a shell of cargo's markers or, past the budget, a live tree's profile sits idle before it goes (GUESS, a knob:
 // `L7R_CACHE_IDLE_HOURS`): half a day, past any one builder's run (the longest closing run 601 s, 451 T55's measurement), short
 // enough that a scratch tree's target from the morning is gone by the evening.
 // PROCESS: `DISK_SWEPT_BY_AGE`
@@ -135,7 +135,7 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
     ];
     for t in sweep::targets(c).into_iter().take(NAMED) {
         let whose = if t.live {
-            "a live tree's: old variants pruned, idle profiles taken past the budget"
+            "a live tree's: its dead builds go; past the budget, idle profiles, then old variants"
         } else {
             "no live tree's: removed whole once proven dead"
         };
@@ -147,11 +147,11 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
         ));
     }
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
-    let (plan, build) = sweep::cache_plan(c, cutoff, now, 0);
+    let (plan, build) = sweep::cache_plan(c, cutoff, now, (0, 0));
     out.push(format!(
         "make cache-clean frees {} now ({} entries idle {} h or more, or stale in a live profile; DRY=1 lists them, HOURS=<n> moves \
          the threshold).",
-        gb(plan.iter().map(|i| i.bytes).sum()),
+        gb(total(&plan)),
         plan.len(),
         c.cache_age.as_secs() / 3600
     ));
@@ -175,7 +175,8 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
     let run = || -> (String, Option<String>) {
         let mut gone = dead_builds(c, dry, "cache-clean");
-        let (plan, build) = sweep::cache_plan(c, cutoff, now, 0);
+        let (plan, build) =
+            sweep::cache_plan(c, cutoff, now, (0, if dry { total(&gone) } else { 0 }));
         if dry {
             gone.extend(plan);
             return (report(&gone, "would remove"), build);
@@ -191,7 +192,7 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
             );
         }
         gone.extend(removed);
-        let total: u64 = gone.iter().map(|i| i.bytes).sum();
+        let total = total(&gone);
         record(
             &input,
             "swept",

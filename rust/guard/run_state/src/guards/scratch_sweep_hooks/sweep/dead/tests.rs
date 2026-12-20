@@ -199,6 +199,7 @@ fn world() -> (TempDir, Config) {
     }
     put(&c.proc.join("1/comm"), "bash\n");
     c.space = Some((1000, 900));
+    c.lock_wait = 60.0;
     (base, c)
 }
 
@@ -259,6 +260,7 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     // another sweep holds the lock
     let other = l7r_base::tool::flock_within(&c.state.join("lock"), 60.0);
     let _other = other.unwrap().unwrap();
+    c.lock_wait = 0.0;
     assert_eq!(run(&mut c, "dead").code, 1);
 }
 

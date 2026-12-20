@@ -34,6 +34,7 @@ fn world() -> (TempDir, Config) {
     c.clones = base.join("clones");
     c.mirror = base.join("diagram");
     c.state = base.join("state");
+    c.lock_wait = 60.0;
     c.proc = base.join("proc");
     // the age shares' places (451 T246), never the machine's own
     c.root = base.join("root");
@@ -140,6 +141,7 @@ fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune(
     // - and beside a busy disk an exec waits on its program's pages. 500 tries with no wait between were a clock of about 0.6 s
     // (641 ms timed 2026-11-28 at load 25), which that outlasted in 1 of T572's 4 coverage runs.
     assert!(l7r_base::tool::flock(&lock, "-w60"));
+    c.lock_wait = 0.0;
     assert!(evict(&c, now, false).stdout.contains("holds the lock"));
     // a disk df cannot read is never short
     c.space = None;
