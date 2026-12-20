@@ -25,3 +25,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T16 [kind: docs/tooling] (waits: T15 lands) (494 T98's second half) which would cut builders' context use most, on T15's figures: a smaller return from a read, fewer rules and docs a builder is told to read, or smaller tasks - each one's saving estimated from the same transcripts, and the change that wins filed
       research: rendering
+- [ ] T17 [kind: local/tooling] the runner stands on a pick its brief refuses and fills no tree: on 2026-12-20 494 T98 (MEASURES=7, over a brief's six) was refused each minute from 15:42Z and tree b3 stood free over 10 min, while builder-brief refused every lower task as a departure from that pick. A pick refused for its own size (or any refusal no time clears) is passed over: the runner briefs the next task, and says once what holds the refused one; red-first on that shape
+      research: rendering
