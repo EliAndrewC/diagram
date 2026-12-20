@@ -38,6 +38,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T91 [bugfix] [kind: local/tooling] the rebuild of develop's tools, which promotion waits for, is starved of compiler tokens: on 2026-12-20 the refresh of cfbf9df60f began at 11:27Z with the critical build place and was still building 12.6 min later, its log saying 'waiting on a compiler token, 240 s so far (477 T707: all 4 held)' while three builders' tool builds and staging's ran beside it at 4 to 8 rustc and load 27 on 22 processors; 9 entries stood queued for promotion. Find which 4 tokens the line means now that 494 T22 lends idle ones out of 8, and why a critical build does not go first for the next free one; red-first on a critical build asking while ordinary builds hold every token
       research: rendering
+- [ ] T92 [kind: structural/tooling] split l7r_gate_land (59.0k lines) and l7r_gate_task (57.4k), now the largest tool crates, by their module graphs into cohesive crates of about 10-20k lines, as 494 T35 did lane and measure: 147 and 179 commits of develop touched them in the seven days to 2026-12-20, each compiling its whole crate. First the module graphs and a replay of those commits as 494 T41's, then the cut that pays
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
