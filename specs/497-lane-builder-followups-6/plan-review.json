@@ -180,6 +180,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T14 (495 T29's hand-in was cut twice by its call's limit and started over, 2026-12-19)": {
+   "sha256": "26c05a03e6be30d9fa18da52f6690d97a8825845625875ad5e005cab1f8bc574",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "ccc120c3404667fd4c774f0fc63d1523a5b10ce24aaed968518c022f407cce97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1282,6 +1294,147 @@
      "summary": "Two launches at once in one tree share a temporary stamp name; not fixed here, filed as T19 to land before T20.",
      "class": "within",
      "why": "Older than this line and not part of the red; it is filed with an order rather than dropped, and both launches exited 0 as observed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T14 (495 T29's hand-in was cut twice by its call's limit and started over, 2026-12-19)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T14-route",
+     "summary": "A pool builder's make builder-done runs through last-run.sh in its own session, its call only following the output; common.md names the repeated wait",
+     "class": "within",
+     "why": "The task line itself: a cut call is followed and never started over, as 494 T95 does for the checks, and the rule says how."
+    },
+    {
+     "id": "T14-D1",
+     "summary": "Nothing that moves in the tree stops a hand-in or starts it over, unlike a check",
+     "class": "within",
+     "why": "Differs from the checks' rule only where that rule would cut the hand-in by its own work; it serves 'never started over'."
+    },
+    {
+     "id": "T14-D2-rule",
+     "summary": "A finished hand-in's output is kept for no later ask; the same words run again",
+     "class": "within",
+     "why": "An ask after an end already read is a new hand-in, not a cut one started over; keeping the output would answer a put-right hand-in with an old refusal."
+    },
+    {
+     "id": "T14-D2-unread",
+     "summary": "An end no call has read is told once to the next ask of the same words",
+     "class": "within",
+     "why": "It is how a builder whose call was cut just before the end gets that hand-in's answer, which is what the task asks."
+    },
+    {
+     "id": "T14-D3",
+     "summary": "Once the release takes the tree from the registry, the guard takes the tree the brief names, for the hand-in alone",
+     "class": "within",
+     "why": "Needed for the cut call to be followed to an end that comes after the release; the checks are unchanged."
+    },
+    {
+     "id": "T14-D4",
+     "summary": "A hand-in in other words while one is under way is refused, the running one's words printed",
+     "class": "within",
+     "why": "The refusal reaches only a second hand-in over the same tree, which would start the hand-in over beside the first; it names the words that follow the running one."
+    },
+    {
+     "id": "T14-D5",
+     "summary": "A hand-in asked in the background is rewritten to the foreground, as the checks are",
+     "class": "within",
+     "why": "The checks' way applied to the hand-in; the foreground call can be cut and followed, so nothing the builder had is lost."
+    },
+    {
+     "id": "T14-D6",
+     "summary": "The line a cut hand-in prints names no way to stop it",
+     "class": "within",
+     "why": "Wording that keeps a hand-in from being stopped half way; serves 'never started over'."
+    },
+    {
+     "id": "T14-not-covered",
+     "summary": "A hand-in asked beside another goal of one make runs as before, inside its call",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says the hand-in is run so that a cut call is followed and never started over, with no form excepted. This form keeps the very defect: cut by its call's limit and started over, and, as it runs outside the stand-in, outside D4's protection against two over one tree. The plan gives no ground: not that it cannot be done, not that the line implies it, not that covering it would defeat the purpose. Cure: cover the form, or refuse it with the words that hand in alone, or state a ground the request or the task line supports."
+    },
+    {
+     "id": "T14-A6-A9",
+     "summary": "The exits (red recorded and set down, a cannot-be-done claim ruled by the arbiter) and done as the tests plus no restart while the first runs",
+     "class": "within",
+     "why": "Sets how the task ends and is measured by the task line's own outcome; drops nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T14 (495 T29's hand-in was cut twice by its call's limit and started over, 2026-12-19)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14-approach",
+     "summary": "A pool builder's make builder-done runs through last-run.sh in a session of its own; a cut call's hand-in goes on and the same words follow it",
+     "class": "within",
+     "why": "The task line asks for exactly this: a cut call is followed and never started over, as 494 T95 does for the checks."
+    },
+    {
+     "id": "T14-wait",
+     "summary": "common.md names the wait, timeout 170 make builder-done repeated",
+     "class": "within",
+     "why": "The task line's last clause: the rule says how."
+    },
+    {
+     "id": "T14-D1",
+     "summary": "Nothing that moves stops a hand-in or starts it over",
+     "class": "within",
+     "why": "A hand-in moves its own tree, so the checks' stop-on-change rule would start it over, which the task forbids."
+    },
+    {
+     "id": "T14-D2",
+     "summary": "A hand-in's output is kept for no later ask, except an end no call has read, told once",
+     "class": "within",
+     "why": "The unread end is what following a cut call needs; a hand-in that ended and was read is a finished run, so running again is not starting a cut one over."
+    },
+    {
+     "id": "T14-D3",
+     "summary": "After the release frees the tree from the registry, the guard takes the tree the brief names, for hand-ins only",
+     "class": "within",
+     "why": "Needed for a call cut just before the end to be followed to its answer; the checks are outside this task."
+    },
+    {
+     "id": "T14-D4",
+     "summary": "A hand-in asked in other words while one is under way is refused, printing the running one's words",
+     "class": "within",
+     "why": "A second hand-in over the same tree is the starting over the task forbids; the refusal lasts only while one runs and names how to follow it."
+    },
+    {
+     "id": "T14-D5",
+     "summary": "A hand-in asked in the background is rewritten to the foreground, as the checks are",
+     "class": "within",
+     "why": "The task names the checks' way; the background call is itself subject to a limit, and the detached run is still followed to its end."
+    },
+    {
+     "id": "T14-D6",
+     "summary": "The line a cut hand-in prints names no way to stop it",
+     "class": "within",
+     "why": "Wording that serves following the run rather than stopping it; withholds nothing asked for."
+    },
+    {
+     "id": "T14-D7",
+     "summary": "A hand-in asked beside another goal of one make is refused, the other goal named to be run first",
+     "class": "within",
+     "why": "Replaces round 1's uncovered case. No hand-in is now left to its call's limit: the combined ask is turned away before it starts, with the way to ask it, so every hand-in that runs is followed. The refusal reaches only a make that names the hand-in."
+    },
+    {
+     "id": "T14-A-exits",
+     "summary": "Budget of one landing; a claim that it cannot be done goes to make arbiter-ask",
+     "class": "within",
+     "why": "Process bounds; nothing asked for is dropped."
     }
    ]
   }

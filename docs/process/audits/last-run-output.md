@@ -35,3 +35,8 @@ T61's amendment in `docs/process/process-decisions/part-2.md`, whose kept greens
 494 T72: the falsifier fired once, on 2026-12-19 - 494 T40's repair r638 was given an old red for code it had mended while `crate-checks`
 waited on a build slot. The fix pass had said that edit was its own rewrite. Now a pass takes its slot before the code is read, and
 vouches for its own crate's sources alone (`own_writes.rs`'s header).
+
+497 T14 runs the hand-in, `make builder-done`, the same way: 495 T29's built its tree's tools cold, was cut at 170 s and again after
+about 20 minutes, and ended at its third run (2026-12-19). It moves the tree itself, so no edit stops it and no output of it is
+kept; an end no call read is told to the next ask, once, the tree released or not. Its falsifier: a hand-in started again after a
+cut call while the first still ran, or a builder told of a hand-in that was not its own.

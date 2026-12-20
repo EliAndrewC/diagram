@@ -140,10 +140,22 @@ fn builder(input: &Value) -> Option<Builder> {
 // The pool tree the builder behind `input` holds, for a guard of its checks (489 T86, `last_run_hooks`): None for any other caller.
 // GUARD_EDIT_OK: 489 T86 - a builder's tree read by another guard, no decision changed
 pub(crate) fn tree_of(input: &Value) -> Option<PathBuf> {
+    caller(input)?.tree
+}
+
+// The same, or the tree its brief names once its hand-in released it (497 T14).
+// GUARD_EDIT_OK: 497 T14 - a builder's tree read by another guard, no decision changed
+pub(crate) fn briefed_tree_of(input: &Value) -> Option<PathBuf> {
+    let b = caller(input)?;
+    Some(b.tree.unwrap_or(b.home))
+}
+
+// The builder whose own call `input` is.
+fn caller(input: &Value) -> Option<Builder> {
     if field(input, "agent_id").is_empty() && !l7r_lane::lane_wake::agent::started() {
         return None;
     }
-    builder(input)?.tree
+    builder(input)
 }
 
 impl Builder {

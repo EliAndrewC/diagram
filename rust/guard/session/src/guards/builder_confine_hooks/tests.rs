@@ -14,7 +14,7 @@ use l7r_hooks::protocol::{Answer, Event};
 pub(crate) struct World {
     _dir: TempDir,
     pub(crate) base: PathBuf,
-    clone: PathBuf,
+    pub(crate) clone: PathBuf,
     pub(crate) tree: PathBuf,
 }
 
@@ -471,7 +471,13 @@ fn rewritten_reads_no_pair_as_none() {
 fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
     let w = world("background", &["T06"], "");
     let tree = w.tree.display();
-    for target in ["crate-checks", "lint-fix", "builder-checks", "rust-test"] {
+    for target in [
+        "crate-checks",
+        "lint-fix",
+        "builder-checks",
+        "rust-test",
+        "builder-done",
+    ] {
         let cmd = format!(
             "cd {tree} && make {target} CRATE=rust/guard > {}/scratch/log 2>&1",
             w.base.display()

@@ -1,5 +1,5 @@
 // A BUILDER'S LONG MAKE RUNS IN THE FOREGROUND (468 T263): a builder's Bash call with `run_in_background` that runs `make
-// crate-checks`, `lint-fix`, `builder-checks` or `rust-test` is REWRITTEN to the same call in the foreground, its `timeout` the
+// crate-checks`, `lint-fix`, `builder-checks`, `rust-test` or `builder-done` is REWRITTEN to the same call in the foreground, its `timeout` the
 // harness's longest (600000 ms), and the builder told so in a notice naming the wait for a run the harness moves to the background.
 //
 // WHY: Claude Code's harness kills a `run_in_background` Bash call at 10 minutes in a headless run, and the run is lost: lane-224's
@@ -21,6 +21,7 @@
 // target (`l7r_base::make::invoked`).
 // GUARD_EDIT_OK: 468 T263 - a builder's long make runs in the foreground
 // GUARD_EDIT_OK: 489 T68 - the notice corrected, no decision changed
+// GUARD_EDIT_OK: 497 T14 - the hand-in joins them: it outlives its call too, so it is waited on the same way
 // GUARD_EDIT_OK: 494 T95 - a kept check's one wait named (common.md's FOREGROUND): `timeout 170 make ...` again and again, never moved
 
 use serde_json::Value;
@@ -31,7 +32,13 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::Answer;
 
 // The make targets a builder runs that can pass 10 minutes.
-pub(crate) const LONG: [&str; 4] = ["crate-checks", "lint-fix", "builder-checks", "rust-test"];
+pub(crate) const LONG: [&str; 5] = [
+    "crate-checks",
+    "lint-fix",
+    "builder-checks",
+    "rust-test",
+    "builder-done",
+];
 
 // The harness's longest Bash timeout, in ms: the call's own wait before the harness moves it to the background.
 pub(crate) const TIMEOUT_MS: u64 = 600_000;

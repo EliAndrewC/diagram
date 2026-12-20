@@ -10,10 +10,11 @@ publish = false
 # `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
 # reran nothing)
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/statusline-segment"]
+reads = ["Makefile", "scripts/statusline-segment", "scripts/gates/last-run.sh"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
+  "flow::tests::cut_call::",
   "segment::tests::script::",
   "lane::tests::builders_set::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
 ]
