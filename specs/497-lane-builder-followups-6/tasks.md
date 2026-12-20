@@ -52,6 +52,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T74 [kind: local/tooling] promotion check-3370 (c1c2858826, 2026-12-20T09:23Z) is red in three small places whose fix on staging ends its bisection: (1) the test the_list_is_the_makefile_s (rust/guard/session/src/guards/builder_confine_hooks/tests/light.rs) no longer reads make rust-compiles as a build, since 497 T54 moved its cargo check into scripts/gates/rust-compiles.sh - the test's reading learns that script, the BUILDS list stays; (2) check-tool-signals: scripts/gates/rust-compiles.sh records none of its runs - the usage line or its TOOL_RECORD comment, and its name in scripts/tool-registry.json; (3) test-l7r-gate.10.sh: the dispatch's new command find (498 T02) is sorted neither as one an older build may answer nor as one that builds - name it where tools_older_key sorts them. Each seen red in that log, so no second red run is owed
       research: rendering
+- [ ] T75 [kind: docs/tooling] 497 T67's falsifier: a day after it is on develop, the dependents' test step of make builder-checks read over every check with five or more dependents, waits counted, by gaps.py in docs/records/measurements/2026-12-20/497-t67-joined-dependents, beside its before (r659 1,325 s over 26 crates, 498 T02 2,508 s over 37); not lower: back to one crate at a time
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
