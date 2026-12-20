@@ -1,5 +1,45 @@
 # Implementation Plan: feature 498
 
+## Decisions
+
+**D1 - a feature's task is a file** (FR-001, FR-002, FR-004, FR-005; the dispatch of 2026-12-19, the details this plan's choices).
+`F498.T06.md` stands in the feature's `tasks/open/`, beside today's parts, `tasks/<nn>-*.md`, until the move. One parser reads it and a
+standalone task's file. Where each thing a filing writes today goes:
+
+| today | then |
+|---|---|
+| the line in `tasks.md` or its part: title, tags, `(waits: ...)`, the `research:` line | the header: title, type, waits-on, and one field for each other tag |
+| the plan stub in `plan.md` or its part | the text under the header |
+| the queue entry in `queue.txt`: waits, files; its place | waits-on, touches; its place goes out of git (FR-013, T08) |
+| the GM's words for the one task, where a filing adds them to `request.md` | quoted in the text under the header |
+
+`plan.md` keeps the feature's decisions, `tasks.md` what is no task, such as the box for the GM's review. T01 lists every tracked file a
+filing or a claim of a feature writes today beyond these, and each is taken out of the filing, since one is enough to send it through
+`staging`.
+
+**D2 - a number is never given twice** (FR-001). Two locks do this today and both stay, each shared by every tree of the clone. A
+feature's task: `make task-add` takes the next number under the feature's lock, past those in its files here and on the branches it
+reads, and past those recorded in `task-ids.txt` in the git common directory, where it records its own before it writes
+(`task_add/id.rs`). A feature: `make claim` does the same with its ledger (`author/src/claim.rs`). A standalone task takes its number as a
+feature's task does, with one lock and one record for all of them. Two changes: the search for numbers in use reads the new files, open
+and closed, beside the old lines; and a file that already stands under the id, in the tree or on `develop` or `staging`, refuses the
+filing. The limit: one clone on one machine, as the pool is today. Two clones that gave one number would add two files of one name, which
+git stops on and never merges into one.
+
+**D3 - the way onto `develop`** (FR-014). `fast_track.rs` (468 T192) lays a filing onto `develop` today by a text merge, where that does
+not conflict, whatever under `specs/` it changes. It then asks one thing of a filing: does every path it changes come new, and is each a
+new task's file or in a directory of a feature `develop` and `staging` do not hold? Yes: onto `develop` at once, `staging` taking it by a
+merge, as now. No: `staging`, and `develop` with the next promotion, so a spec-only change of what stands no longer goes the quick way.
+497 T45, which puts a filing's additions into `develop`'s own copy of the shared files, is the stopgap until then: it and the text merge
+are removed in the same change. That change waits until the tools work a feature's task from its file (T07), since only then does no
+filing add to a shared file.
+
+**D4 - the order**. New tasks of a feature are files once T07 stands, before the move, so this part does not wait for the GM's
+review of the types of work (495 T43), which holds T13. The open lines of real features become files in the move itself (T12, T13), and
+the reading of lines goes with the old layout's (T14), but for the archives of tasks closed before the move.
+
+## Task sections
+
 <!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
 - `plan/01-t01-to-t03.md`
 - `plan/02-t04-to-t07.md`
