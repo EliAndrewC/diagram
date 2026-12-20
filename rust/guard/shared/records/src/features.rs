@@ -42,6 +42,7 @@ use serde_json::Value;
 use l7r_base::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
+pub mod lookup; // GUARD_EDIT_OK: feature 498 T02 - the one lookup of a feature or a task by its number (FR-006)
 pub mod marks;
 pub mod moved; // GUARD_EDIT_OK: feature 489 T04 - the task map's reader (plan D5)
 pub mod tasks;
@@ -425,7 +426,7 @@ pub fn close_check() -> Option<CloseOwed> {
 // What `d` owes its close check, said as the state's why (`owes 3 implementation-check entries (...)`), or `None` where it passes or
 // no check was handed in. A check that raises closes nothing: its last line is the why.
 fn owes(d: &Path) -> Option<String> {
-    let asked = format!("(l7r-gate close-check specs/{})", py_name(d));
+    let asked = format!("(l7r-gate close-check {})", lookup::place_of(d).1);
     let reasons = match CLOSE_OWED.get().map_or(Ok(Vec::new()), |f| f(d)) {
         Ok(r) if r.is_empty() => return None,
         Ok(r) => r,
@@ -466,17 +467,28 @@ fn owes(d: &Path) -> Option<String> {
     Some(format!("owes {} {asked}", parts.join(", ")))
 }
 
+// The boxes of a feature's tasks: how many are ticked, and how many there are.
+fn ticks(tasks: &str) -> (usize, usize) {
+    let boxes: Vec<bool> = BOX
+        .captures_iter(tasks)
+        .map_while(Result::ok)
+        .map(|c| &c[1] != " ")
+        .collect();
+    (boxes.iter().filter(|b| **b).count(), boxes.len())
+}
+
+// Whether a feature's texts alone close it - its Status, or every task ticked: the state rule's reading of a revision (498 T02).
+fn closed_by_texts(spec: &str, tasks: &str) -> bool {
+    let (ticked, total) = ticks(tasks);
+    closed_text(spec) || (total > 0 && ticked == total)
+}
+
 // The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
 fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), String> {
     // the ticked tasks archived in tasks-done.md count as they did in tasks.md (feature 449 T142): a feature whose every task moved
     // there is closed, not filed
     let tasks = tasks::all_text(d)?;
-    let boxes: Vec<bool> = BOX
-        .captures_iter(&tasks)
-        .map_while(Result::ok)
-        .map(|c| &c[1] != " ")
-        .collect();
-    let (ticked, total) = (boxes.iter().filter(|b| **b).count(), boxes.len());
+    let (ticked, total) = ticks(&tasks);
     let status = status_of(spec);
     let (state, why) = if closes(&status) {
         ("closed", status)
@@ -509,13 +521,13 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
 }
 
 // One feature directory's state alone - what the glyph hour and the Python callers ask - as the Python's `feature(d).state` read it:
-// the vocabulary of the tree two levels above `d` first, which raised where `.tooling/affects.json` was broken and so fails here too
+// the vocabulary of the tree `d` stands in first, which raised where `.tooling/affects.json` was broken and so fails here too
 // (FR-002, the plan review of feature 449 T118, its decision D7); an absent vocabulary reads as none.
 //
 // # Errors
 // The vocabulary above `d`, or a file of `d`, that cannot be read.
 pub fn state(d: &Path) -> Result<String, String> {
-    vocabulary(&py_parent(&py_parent(d)))?;
+    vocabulary(&lookup::place_of(d).0)?;
     state_given_vocabulary(d)
 }
 
@@ -751,8 +763,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     }
     // ANOTHER TREE'S started task holds it only where the push carries its edits (451 T254: a builder in its own worktree holds no
     // other tree's push by being started; `touch`, T101's rule)
-    let top = py_parent(&py_parent(d));
-    let rel = py_name(&py_parent(d)) + "/" + &name;
+    let (top, rel) = lookup::place_of(d);
     let Some(delta) = touch::delta_of(d, &rel) else {
         return Ok(out);
     };
@@ -807,18 +818,10 @@ fn open_line(text: &str, task: &str) -> Option<String> {
     None
 }
 
-// The feature directories of `specs`, sorted by name; none where `specs` is not a directory.
+// The feature directories of `specs` in both layouts, in number order ([`lookup`]); none where `specs` is not a directory.
 #[must_use]
 pub fn feature_dirs(specs: &Path) -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(specs)
-        .into_iter()
-        .flatten()
-        .filter_map(Result::ok)
-        .map(|e| specs.join(e.file_name()))
-        .filter(|p| p.is_dir())
-        .collect();
-    dirs.sort();
-    dirs
+    lookup::dirs(specs)
 }
 
 // Every feature directory; a tree with no `specs/` has none (the push runs `--check` in any repository).

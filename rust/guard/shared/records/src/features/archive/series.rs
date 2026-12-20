@@ -175,18 +175,16 @@ impl Series {
             .collect()
     }
 
-    // Whether `path` (absolute, or relative from the repository or a directory above `specs/`) names a part of this series,
-    // `specs/<feature>/<dir>/<name>.md`.
+    // Whether `path` (absolute, or relative from the repository or a directory above it) names a part of this series: `<name>.md` in
+    // the feature's `<dir>`, in either layout.
     #[must_use]
     pub fn is_part(&self, path: &str) -> bool {
-        let parts: Vec<&str> = path.split('/').collect();
-        let n = parts.len();
-        n >= 4
-            && parts[n - 4] == "specs"
-            && parts[n - 2] == self.dir
-            && std::path::Path::new(parts[n - 1])
-                .extension()
-                .is_some_and(|e| e == "md")
+        crate::features::lookup::read_in(path)
+            .and_then(|read| read.file.strip_prefix(self.dir)?.strip_prefix('/'))
+            .is_some_and(|name| {
+                let md = Path::new(name).extension().is_some_and(|e| e == "md");
+                md && !name.contains('/')
+            })
     }
 
     // The split of a file's `text` where `adding` more bytes would carry it past [`MD_BOUND`]: the new file's text and each new part's
@@ -264,7 +262,7 @@ impl Series {
     // A part's opening line, part `n` of `feature`'s file.
     fn header(&self, feature: &str, n: usize) -> String {
         format!(
-            "{PART}{n} of specs/{feature}/{}, {}, whole and in order ({}); {} lists every part -->\n\n",
+            "{PART}{n} of feature {feature}'s {}, {}, whole and in order ({}); {} lists every part -->\n\n",
             self.file, self.holds, self.task, self.file
         )
     }

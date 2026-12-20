@@ -39,6 +39,9 @@ fn a_file_under_a_records_directory_is_a_record() {
         "specs/9001-x/tasks",
         "specs/9001-x/archive/plan/01-t1.md",
         "docs/process/claims-index.json",
+        // 498 T02: wherever the feature stands
+        "specs/open/features/9001-x/tasks.md",
+        "specs/closed/features/9001-x/tasks/F9001.T1.md",
     ] {
         assert!(is_conversion_record("9001-x", p), "{p}");
     }

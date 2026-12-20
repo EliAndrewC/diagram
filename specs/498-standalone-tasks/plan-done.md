@@ -120,3 +120,53 @@ feature's commit leaves the rows of the `**Successors**` line and of the ledger 
 3. **What it must run before.** Every other task of 498 waits for it; it waited for 495 T45, which is on `develop`.
 4. **What is left and where filed.** Nothing left. The lines of T02 to T06 carry what the count changed; the rest is read here by T08, T12 and T16.
 
+<!-- plan-archive: archived 2026-12-20 -->
+### T02 (the one lookup of a feature or a task by its number)
+
+- **Approach**: `l7r_records::features::lookup` (`rust/guard/shared/records`), T01's table 1a built as it stands there: `feature`,
+  `features`, `file`, `task`, `read`, `pathspecs` and `home`, each asked of a working tree or of a revision. It reads today's layout,
+  the new one and a tree that holds some of each. The shell asks `l7r-gate find`.
+- **D1, one answer or a reason.** A lookup returns the one match, or why there is none: in no known form, nowhere, found twice (with
+  every match), or a revision git cannot read. The first match is never taken. An unreadable revision is not told as "nowhere", since
+  a caller would then make the feature again.
+- **D2, a name before a number.** A directory's whole name is matched first, so it tells apart the features that share the number 196, and a name that stands nowhere
+  is read by its number, which is how an old path is taken.
+- **D3, open or closed.** In the new layout the folder says it. In today's, the state rule does; at a revision it has the Status line
+  and the ticks alone, so a feature whose one open box is the GM's is open there: its close check reads a working tree.
+- **D4, where a new feature goes.** The new layout as soon as one feature stands in it, else today's. A standalone task goes to
+  `open/standalone-tasks/` from the first, since they are filed before the move.
+- **D5, the task map takes a standalone id.** `494 T12`, tab, `S118`: T12 writes such lines, and until the map's one reader takes them a
+  single one would make the whole map read as moving nothing.
+- **D6, the gate command's exits.** 1 nowhere, 3 twice, 2 a usage error or an unreadable revision, so a script can tell a missing feature
+  from an unclear one. `--paths` reads changed paths on its input and prints name, own path and file.
+- **D7, the crate's own callers.** Each that builds or reads a path asks the lookup. Left: the task map's own path, the pattern that takes
+  all of `specs/`, and the spec root handed to `feature_dirs`, whose callers are T03's and T05's. The list of a conversion's own
+  records is still written in today's form, having no tree to ask; its test takes either.
+- **D8, two wordings.** A new part of a split file opens "of feature 498-...'s tasks.md" in place of a path, and a running plan review is
+  named so too. The write-back's message keeps the path where the plan stands, since it is the argument of the command it gives.
+- **Not here**: `Series::is_part` still takes any `.md` in `tasks/`; plan D1 gives the narrowing to T06.
+
+### T02 Approach (checklist part A)
+
+1. **The goal, in the world.** A tool given 498, `498 T06`, `S123` or an old path acts on the same thing before the move, during it and after it.
+2. **The constraints.** FR-006; FR-001 and FR-002's forms; plan D1 and T01's 1a; FR-010, the old layout read until the move is everywhere.
+3. **Where each comes from.** G: request.md, "we probably shouldn't be doing that", of a path that breaks when a file moves. O: T01's count.
+4. **Do they describe the world here?** Every lookup test asks a tree and its commit and holds the two answers equal, on a fixture of each layout and of one half moved.
+5. **The order.** After T01; before T03, T04 and T05, whose callers ask it, and T06, whose files it finds.
+6. **The exits.** Green: the crates' tests, and the crates built on them compiled. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The fixtures' references found alike in each layout, from the tree and from the revision; on this repository, of its
+   9,202 task ids two stand on two lines (147's T10 and 463's T76, both truly given twice); asked of 233, those two among them, the
+   command found every other one and named those two as found twice (observed 2026-12-20, method: a script that read every task line
+   under the spec root and asked `l7r-gate find` for each 40th id and each repeated one).
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a: nothing is placed.
+12. **Before any fix.** n/a: a new operation, no defect.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

@@ -142,12 +142,12 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
     put(&dir, "specs/11-v/spec.md", "# V\n");
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
-    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/11-v/spec.md  (no **Affects** line)\n  specs/7-x/spec.md  (no spec.md - write one first)\n  specs/8-y/spec.md  (unknown: castles)\nAdd this line"));
+    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/7-x/spec.md  (no spec.md - write one first)\n  specs/8-y/spec.md  (unknown: castles)\n  specs/11-v/spec.md  (no **Affects** line)\nAdd this line"));
     assert!(r
         .stderr
         .contains("Tags: hamlet, village, town, tooling, every tier.\nA new tag"));
-    assert!(r.stderr.contains("open-features: 3 feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n  specs/10-w/  (owed at village): carry its text into specs/380-village/spec.md under '## Carried items' and close it '**Status**: Superseded by 380 (<date>): carried word for word ...'\n"));
-    assert!(r.stderr.contains("  specs/3-going/  (owed at town, which has no placeholder yet): make it the town tier's placeholder - add \"town\": \"3-going\" under \"placeholders\" in .tooling/affects.json\n"));
+    assert!(r.stderr.contains("  specs/10-w/  (owed at village): carry its text into specs/380-village/spec.md under '## Carried items' and close it '**Status**: Superseded by 380 (<date>): carried word for word ...'\n"));
+    assert!(r.stderr.contains("open-features: 3 feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n  specs/3-going/  (owed at town, which has no placeholder yet): make it the town tier's placeholder - add \"town\": \"3-going\" under \"placeholders\" in .tooling/affects.json\n"));
     assert!(r
         .stderr
         .ends_with("scripted kind too - hamlet, magistracy - if it is owed now.)\n"));

@@ -1,0 +1,132 @@
+// The shell's door to the one lookup (498 T02): a path for a reference, an exit code for each way it finds no one answer, and a list of
+// changed paths read without the disk.
+
+use std::io::{self, Read};
+use std::path::Path;
+
+use l7r_base::tempdir::TempDir;
+use l7r_base::tool::ask;
+
+use super::cli;
+
+fn tree() -> TempDir {
+    let d = TempDir::new("gate-find");
+    for (rel, text) in [
+        ("specs/196-a/spec.md", "x"),
+        ("specs/196-b/spec.md", "x"),
+        ("specs/498-tasks/tasks.md", "- [ ] T06 six\n"),
+        ("specs/open/standalone-tasks/S7.md", "---\n"),
+    ] {
+        std::fs::create_dir_all(d.join(rel).parent().unwrap()).unwrap();
+        std::fs::write(d.join(rel), text).unwrap();
+    }
+    d
+}
+
+// The reply to `args` with `stdin`: stdout, stderr and the code.
+fn find(root: &Path, args: &[&str], stdin: &str) -> (String, String, i32) {
+    let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+    let r = cli(&args, &mut stdin.as_bytes(), root);
+    (r.stdout, r.stderr, r.code)
+}
+
+#[test]
+fn a_reference_prints_its_path_and_a_miss_its_code() {
+    let d = tree();
+    for (args, path) in [
+        (&["498"][..], "specs/498-tasks"),
+        (&["498", "tasks.md"], "specs/498-tasks/tasks.md"),
+        (&["498 T06"], "specs/498-tasks/tasks.md"),
+        (&["S7"], "specs/open/standalone-tasks/S7.md"),
+    ] {
+        assert_eq!(find(&d, args, ""), (format!("{path}\n"), String::new(), 0));
+    }
+    for (args, why, code) in [
+        (&["777"][..], "no feature 777 in this tree", 1),
+        (
+            &["196"],
+            "feature 196 is found twice in this tree: 196-a, 196-b",
+            3,
+        ),
+        (&["498 T9"], "no task F498.T9 in this tree", 1),
+        (&["S7", "a.md"], "S7 is a standalone task, of no feature", 2),
+    ] {
+        let want = (String::new(), format!("l7r-gate find: {why}\n"), code);
+        assert_eq!(find(&d, args, ""), want);
+    }
+}
+
+#[test]
+fn another_tree_or_a_revision_is_asked_by_its_option() {
+    let (d, here) = (tree(), TempDir::new("gate-find-here"));
+    let at = d.display().to_string();
+    let asked = |more: &[&str]| find(&here, &[&["--root", &at], more].concat(), "");
+    assert_eq!(asked(&["498"]).0, "specs/498-tasks\n");
+    for words in [
+        &["init", "-q"][..],
+        &["add", "-A"],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-qm",
+            "x",
+        ],
+    ] {
+        assert!(ask(&d, "git", words, "").ok());
+    }
+    std::fs::remove_dir_all(d.join("specs/498-tasks")).unwrap();
+    assert_eq!(asked(&["498"]).2, 1);
+    assert_eq!(asked(&["--rev", "HEAD", "498"]).0, "specs/498-tasks\n");
+    let bad = asked(&["--rev", "none", "498"]);
+    assert_eq!(bad.2, 2);
+    assert!(
+        bad.1.starts_with("l7r-gate find: git cannot list none: "),
+        "{}",
+        bad.1
+    );
+}
+
+#[test]
+fn a_command_line_in_no_form_prints_the_usage() {
+    let d = tree();
+    for args in [
+        &[][..],
+        &["--rev"],
+        &["--root"],
+        &["a", "b", "c"],
+        &["--bogus"],
+        &["--paths", "x"],
+    ] {
+        let (out, why, code) = find(&d, args, "");
+        assert_eq!((out.as_str(), code), ("", 2), "{args:?}");
+        assert!(why.starts_with("usage: l7r-gate find "), "{why}");
+    }
+}
+
+#[test]
+fn changed_paths_are_read_in_both_layouts() {
+    let given = "specs/498-a/plan.md\nrust/x.rs\nspecs/task-map.tsv\nspecs/closed/features/7-b/tasks/closed/F7.T1.md\nspecs/open/standalone-tasks/S7.md\n";
+    let want = "498-a\tspecs/498-a\tplan.md\n7-b\tspecs/closed/features/7-b\ttasks/closed/F7.T1.md\nS7\tspecs/open/standalone-tasks/S7.md\t\n";
+    assert_eq!(
+        find(Path::new("/"), &["--paths"], given),
+        (want.to_owned(), String::new(), 0)
+    );
+}
+
+#[test]
+fn a_stdin_that_cannot_be_read_is_said() {
+    struct Broken;
+    impl Read for Broken {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Err(io::Error::other("gone"))
+        }
+    }
+    let r = cli(&["--paths".to_owned()], &mut Broken, Path::new("/"));
+    assert_eq!(
+        (r.stderr.as_str(), r.code),
+        ("l7r-gate find: cannot read stdin: gone\n", 2)
+    );
+}

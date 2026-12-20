@@ -26,16 +26,14 @@ use super::{git, io, note_text, pieces, strings, DIR, INDEX, NOTE, RECORDS, REVI
 pub const RULE: &str =
     "the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes";
 
-// The feature directory (`specs/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
+// The feature directory, from the root, of a path in a feature's archive (its index, its note or a part), none for any other
 // path. A part counts since 465 T06: two branches adding a part of one name leave that part unmerged too, the index sometimes not.
 // Public for the fast track's merge on a tree (477 T372).
 #[must_use]
 pub fn feature_of(path: &str) -> Option<&str> {
-    let rest = path.strip_prefix("specs/")?;
-    let (feature, tail) = rest.split_once('/')?;
-    tail.strip_prefix(&format!("{DIR}/"))
-        .filter(|t| !t.is_empty())
-        .map(|_| &path[..6 + feature.len()])
+    let read = crate::features::lookup::read(path)?;
+    let (dir, _) = read.file.split_once('/')?;
+    (dir == DIR).then_some(read.home)
 }
 
 // Whether `index` lists `part` among any record's parts: a part the merged index still names under its own name is the

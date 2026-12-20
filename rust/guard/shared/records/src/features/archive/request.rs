@@ -135,7 +135,7 @@ pub fn split(feature: &str, text: &str, last: usize) -> Option<(String, Vec<(Str
         return None;
     }
     let header = |n: usize| {
-        format!("{PART}{n} of specs/{feature}/request.md, the GM's words verbatim, whole dated sections (477 T294); the index there lists every part -->\n\n")
+        format!("{PART}{n} of feature {feature}'s request.md, the GM's words verbatim, whole dated sections (477 T294); the index there lists every part -->\n\n")
     };
     // the run of sections each part holds, the first part opening with what stood before the first section
     let mut runs: Vec<Vec<&str>> = vec![Vec::new()];

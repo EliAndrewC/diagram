@@ -182,6 +182,7 @@ fn a_plan_the_append_would_carry_past_the_bar_rolls_over_first() {
 fn a_part_is_a_markdown_file_under_a_feature_s_plan_directory() {
     assert!(is_part("specs/477-x/plan/01-t01-to-t31.md"));
     assert!(is_part("/c/specs/477-x/plan/02-t122.md"));
+    assert!(is_part("specs/open/features/477-x/plan/02-t122.md"));
     for not in [
         "specs/477-x/plan.md",
         "docs/plan/01-x.md",

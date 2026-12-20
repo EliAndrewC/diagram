@@ -158,6 +158,9 @@ fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     );
     assert_eq!(feature_of("specs/461-x/sub/archive/index.json"), None);
     assert_eq!(feature_of("other/461-x/archive/INDEX.md"), None);
+    let moved = "specs/closed/features/461-x";
+    let index = format!("{moved}/archive/index.json");
+    assert_eq!(feature_of(&index), Some(moved));
     assert_eq!(seq("tasks-done/x-T1.md"), 0);
 }
 

@@ -25,15 +25,11 @@ use super::run;
 pub const RULE: &str =
     "the done files' merge: the incoming side's entries kept, the other's added after them";
 
-// The record a path is, where it is a feature's flat done file (`specs/<feature>/tasks-done.md` or `plan-done.md`).
+// The record a path is, where it is a feature's flat done file (its `tasks-done.md` or `plan-done.md`).
 #[must_use]
 pub fn record_of(path: &str) -> Option<&'static str> {
-    let rest = path.strip_prefix("specs/")?;
-    let (feature, name) = rest.split_once('/')?;
-    if feature.is_empty() {
-        return None;
-    }
-    RECORDS.into_iter().find(|r| *r == name)
+    let read = crate::features::lookup::read(path)?;
+    RECORDS.into_iter().find(|r| *r == read.file)
 }
 
 // The task ids every piece of `record`'s `text` owns.

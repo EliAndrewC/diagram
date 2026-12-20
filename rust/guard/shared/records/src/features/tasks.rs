@@ -27,6 +27,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use super::lookup::{At, Which};
 use super::{re, read_text};
 
 // The open tasks' file.
@@ -192,7 +193,7 @@ pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
 pub struct TextsAt {
     dir: std::path::PathBuf,
     rev: String,
-    listed: Option<Vec<String>>,
+    listed: Option<Vec<super::lookup::Feature>>,
     texts: std::collections::BTreeMap<String, String>,
     // The task map as `rev` holds it, read once ([`TextsAt::moves`], 489 T26).
     moves: Option<std::sync::Arc<Vec<super::moved::Move>>>,
@@ -235,35 +236,17 @@ impl TextsAt {
         self.texts.get(key).map_or("", String::as_str)
     }
 
-    // The one directory under `specs/` that `key` names (`specs/<key>` or the one `specs/<key>-*`), its name without `specs/`.
+    // The directory of the one feature `key` names ([`super::lookup`]), its path from the spec root.
     fn spec_of(&mut self, key: &str) -> Option<String> {
+        let (dir, rev) = (&self.dir, &self.rev);
+        // a revision that cannot be listed holds no feature, as one that lacks the spec root
         let listed = self.listed.get_or_insert_with(|| {
-            // its start retried (462 T640: under a shim failing every 300th start, an empty read here dropped a lane test's set)
-            l7r_base::spawn::output(
-                std::process::Command::new("git")
-                    .arg("-C")
-                    .arg(&self.dir)
-                    .args(["ls-tree", "-d", "--name-only", &self.rev, "specs/"]),
-            )
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| {
-                String::from_utf8_lossy(&o.stdout)
-                    .lines()
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default()
+            super::lookup::features(At::Rev(dir, rev), Which::All).unwrap_or_default()
         });
-        let prefix = format!("specs/{key}-");
-        let named: Vec<&String> = listed
-            .iter()
-            .filter(|l| **l == format!("specs/{key}") || l.starts_with(&prefix))
-            .collect();
-        let [spec] = named[..] else {
+        let [spec] = super::lookup::named(listed, key)[..] else {
             return None;
         };
-        spec.strip_prefix("specs/").map(str::to_owned)
+        spec.path.strip_prefix("specs/").map(str::to_owned)
     }
 
     // Reads every one of `keys` not yet read, together.

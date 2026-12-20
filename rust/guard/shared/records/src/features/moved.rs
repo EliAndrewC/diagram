@@ -17,7 +17,8 @@ use std::sync::{Arc, LazyLock, Mutex};
 // The map, relative to the repository root (plan D5: outside every feature directory, so no feature's close removes it).
 pub const MAP: &str = "specs/task-map.tsv";
 
-// A task as a reader names it across features: its feature's number and its id (`("477", "T241")`).
+// A task as a reader names it across features: its feature's number and its id (`("477", "T241")`), "" and the id of a standalone
+// one (`("", "S123")`).
 pub type Reference = (String, String);
 
 // One line of the map: a task moved from `from` to `to` on `date`.
@@ -28,8 +29,12 @@ pub struct Move {
     pub date: String,
 }
 
-// `477 T241` read as a reference: a feature number and a task id, one space between.
+// `477 T241` read as a reference: a feature number and a task id, one space between. A standalone task is its id alone, `S123`, its
+// feature "" (498 T02: a general feature's open task becomes one at 498's move).
 fn reference(text: &str) -> Option<Reference> {
+    if super::lookup::is_standalone(text) {
+        return Some((String::new(), text.to_owned()));
+    }
     let (feature, task) = text.split_once(' ')?;
     let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
     (digits && l7r_base::py_text::is_task(task)).then(|| (feature.to_owned(), task.to_owned()))
@@ -173,7 +178,11 @@ pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
         Some((f, t)) if number(f) == Some(f) && l7r_base::py_text::is_task(t) => {
             let (f, t) = resolve(root, f, t);
-            format!("{f}-{t}")
+            if f.is_empty() {
+                t
+            } else {
+                format!("{f}-{t}")
+            }
         }
         _ => name.to_owned(),
     }
@@ -205,7 +214,13 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let lead = now.first()?.0.clone();
     let joined: Vec<String> = now
         .into_iter()
-        .map(|(f, t)| if f == lead { t } else { format!("{f}:{t}") })
+        .map(|(f, t)| {
+            if f == lead || f.is_empty() {
+                t
+            } else {
+                format!("{f}:{t}")
+            }
+        })
         .collect();
     moved.then(|| {
         (

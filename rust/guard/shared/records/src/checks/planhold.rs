@@ -11,6 +11,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{map_mut, resolved, text};
+use crate::features::lookup;
 use l7r_base::plan_text::blocks;
 
 // A plan review returns in about 1-4 minutes (the evening's 42); past half an hour its hold is dead.
@@ -173,7 +174,8 @@ fn held(root: &Path, h: &Value) -> Option<(String, Vec<(usize, usize)>)> {
 // The file of `root`'s plan a hold's text stands in: plan.md, or the rolled-over part holding a place of it (477 T238, T329: a
 // section moved to `plan/` is edited there, so its hold is judged and written back there); plan.md where none does.
 fn plan_of(root: &Path, h: &Value) -> PathBuf {
-    let dir = root.join("specs").join(text(h, "feature"));
+    let name = text(h, "feature");
+    let dir = lookup::dir_named(root, name).unwrap_or_else(|| root.join("specs").join(name));
     let files = crate::features::archive::plan_parts::files(&dir);
     files
         .iter()
@@ -346,7 +348,7 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
     // the file the held text stands in: plan.md or a rolled-over part (477 T329), named as it is
     let plan = plan_of(root, h);
     let file = plan
-        .strip_prefix(root.join("specs"))
+        .strip_prefix(root)
         .unwrap_or(&plan)
         .display()
         .to_string();
@@ -388,7 +390,7 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
         std::fs::write(&plan, fixed).ok()?;
     }
     let by_hand = format!(
-        "put it back by hand (`git -C {} diff -- specs/{file}` shows the change) or `make plan-verdict` refuses the review's verdict as changed (451 T80)",
+        "put it back by hand (`git -C {} diff -- {file}` shows the change) or `make plan-verdict` refuses the review's verdict as changed (451 T80)",
         root.display()
     );
     let what = if !missed.is_empty() && restored.is_empty() {
@@ -413,7 +415,7 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
         )
     };
     Some(format!(
-        "that call changed {} of specs/{file} while its plan review runs (agent {}) - {what}; wait for the review to return (feature 385 T85, hour 30's fix)",
+        "that call changed {} of {file} while its plan review runs (agent {}) - {what}; wait for the review to return (feature 385 T85, hour 30's fix)",
         describe(h),
         text(h, "aid")
     ))
@@ -592,7 +594,7 @@ pub fn refusal(state: &Value, root: Option<&Path>, tool: &str, ti: &Value, now: 
                 format!("agent {}", text(&h, "aid"))
             };
             return format!(
-                "the plan review of {} in specs/{}/plan.md is running ({who}) - an edit now voids its verdict; wait for it to return (feature 385 T85)",
+                "the plan review of {} in feature {}'s plan.md is running ({who}) - an edit now voids its verdict; wait for it to return (feature 385 T85)",
                 describe(&h),
                 text(&h, "feature")
             );

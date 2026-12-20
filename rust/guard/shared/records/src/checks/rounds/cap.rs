@@ -20,8 +20,7 @@ fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<std::path::PathBuf
         .unwrap_or_else(|| text(state, "feature"));
     [root.to_path_buf(), arbiter::home_root(root)]
         .into_iter()
-        .map(|r| r.join("specs").join(home))
-        .find(|d| !home.is_empty() && d.is_dir())
+        .find_map(|r| crate::features::lookup::dir_named(&r, home))
 }
 
 // The batch a round is counted in: the `origin/main` the clone stands on.

@@ -241,6 +241,8 @@ fn an_older_entry_edited_or_a_removed_file_is_left() {
 fn a_done_file_of_no_feature_is_no_record() {
     assert_eq!(super::record_of(TASKS), Some("tasks-done.md"));
     assert_eq!(super::record_of("specs//tasks-done.md"), None);
+    let moved = "specs/open/features/1-a/plan-done.md";
+    assert_eq!(super::record_of(moved), Some("plan-done.md"));
 }
 
 // The merged text's joins: no shared header with no base (the incoming side's last line unended, so a newline is put before

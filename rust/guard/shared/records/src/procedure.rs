@@ -23,6 +23,8 @@
 
 use std::path::Path;
 
+use crate::features::lookup;
+
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[procedure: ";
 
@@ -233,18 +235,19 @@ pub const PROCESS_RECORDS: [&str; 2] = [
     "docs/process/claims-blocks.json",
 ];
 
-// Every own record of a conversion in feature directory `feature` (`specs/<feature>/`), as paths from the tree's root: one list
+// Every own record of a conversion in feature directory `feature`, as paths from the tree's root (today's layout;
+// [`is_conversion_record`] and the lookup take them by the feature's name wherever it stands): one list
 // for the brief's opening check (D4) and the close-out's diff check (D6), so the two hold one scope. A directory of
 // [`FEATURE_RECORD_DIRS`] ends in `/`.
 #[must_use]
 pub fn conversion_records(feature: &str) -> Vec<String> {
     FEATURE_RECORDS
         .iter()
-        .map(|f| format!("specs/{feature}/{f}"))
+        .map(|f| lookup::old_path(feature, f))
         .chain(
             FEATURE_RECORD_DIRS
                 .iter()
-                .map(|d| format!("specs/{feature}/{d}/")),
+                .map(|d| lookup::old_path(feature, &format!("{d}/"))),
         )
         .chain(PROCESS_RECORDS.iter().map(|p| (*p).to_owned()))
         .collect()
@@ -255,12 +258,14 @@ pub fn conversion_records(feature: &str) -> Vec<String> {
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');
-    conversion_records(feature)
-        .iter()
-        .any(|r| match r.strip_suffix('/') {
-            Some(dir) => path == dir || path.starts_with(r.as_str()),
-            None => path == r,
-        })
+    if PROCESS_RECORDS.contains(&path) {
+        return true;
+    }
+    let Some(read) = lookup::read(path).filter(|r| r.unit == lookup::Unit::Feature(feature)) else {
+        return false;
+    };
+    let top = read.file.split('/').next().unwrap_or_default();
+    FEATURE_RECORDS.contains(&read.file) || FEATURE_RECORD_DIRS.contains(&top)
 }
 
 // `title` with the tag of procedure `name` written after its leading bracketed tags, as the kind tag is.

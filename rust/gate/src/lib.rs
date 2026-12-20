@@ -20,6 +20,7 @@ pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_tree::{delta, exempt, lock, stamp, state, top};
 
+pub mod find;
 pub mod layout;
 pub mod moved_args;
 
@@ -325,6 +326,8 @@ fn dispatch(args: &[String]) -> Reply {
         Some("make-docs") => make_docs::cli(&args[1..], &here()),
         // the layout resolver for the shell scripts (feature 463 T076, step 4's unit S0): one path for the tree it runs in
         Some("layout") => layout::cli(&args[1..], &here()),
+        // a feature or a task found by its number, for the shell scripts and the Makefile (498 T02)
+        Some("find") => find::cli(&args[1..], &mut std::io::stdin(), &top()),
         Some("--version") => Reply {
             stdout: format!("l7r-gate {}\n", env!("CARGO_PKG_VERSION")),
             stderr: String::new(),

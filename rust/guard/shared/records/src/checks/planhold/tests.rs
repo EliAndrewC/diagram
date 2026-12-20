@@ -825,3 +825,23 @@ fn a_held_section_in_a_rolled_over_part_is_held_there() {
         body
     );
 }
+
+// 498 T02: a held plan whose feature stands in the new layout is judged and written back there, and named by that path.
+#[test]
+fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
+    let root = l7r_base::tempdir::TempDir::new("planhold-moved");
+    let plan = root.join("specs/open/features/900-a/plan.md");
+    std::fs::create_dir_all(plan.parent().unwrap()).unwrap();
+    std::fs::write(&plan, PLAN).unwrap();
+    let mut state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
+    let ti = json!({"file_path": plan, "old_string": "held body"});
+    let said = refusal(&state, Some(&root), "Edit", &ti, 1000.0);
+    let running = " in feature 900-a's plan.md is running (agent ag)";
+    assert!(said.contains(running), "{said}");
+    snapshot(&mut state, Some(&root), 1000.0);
+    std::fs::write(&plan, PLAN.replace("held body", "CHANGED body")).unwrap();
+    let msg = restore(&mut state, Some(&root), "call");
+    let at = "of specs/open/features/900-a/plan.md while";
+    assert!(msg.contains(at), "{msg}");
+    assert_eq!(std::fs::read_to_string(&plan).unwrap(), PLAN);
+}

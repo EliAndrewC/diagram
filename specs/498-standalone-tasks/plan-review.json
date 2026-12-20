@@ -18,6 +18,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T02 (the one lookup of a feature or a task by its number)": {
+   "sha256": "e88fe37ead8d510e7b65864a6d3a0df7b5098ed608341f43d6e38b514748bf44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "4cec0cfbcc1510a9436fdf225bfb9859cc1fcd0190e3a9274705c1c67cfb8dc2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -98,6 +110,108 @@
      "summary": "Tasks closed before the move stay in their archives, still read, and are not made into files",
      "class": "within",
      "why": "His words are of new tasks, the proposal he answered moves open tasks and leaves historical records as written, and SC-005 counts open tasks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T02 (the one lookup of a feature or a task by its number)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-approach",
+     "summary": "One lookup module in the records crate, asked of a tree or a revision, reading both layouts and a half-moved tree; the shell asks l7r-gate find.",
+     "class": "within",
+     "why": "FR-006's one lookup and FR-010's reading of the old layout. Its call list is T01's table 1a, judged under T01's block and not in this bundle. FR-002's id forms are taken as carried by checklist item 2."
+    },
+    {
+     "id": "T02-D1",
+     "summary": "Returns the one match or the reason there is none; never the first of several.",
+     "class": "within",
+     "why": "The task line asks that a number found twice or nowhere be said; an unreadable revision told apart serves the same end."
+    },
+    {
+     "id": "T02-D2",
+     "summary": "A directory's whole name is matched before its number; a name standing nowhere is read by its number.",
+     "class": "within",
+     "why": "Keeps features sharing number 196 reachable and carries FR-006's old path taken by its number."
+    },
+    {
+     "id": "T02-D3",
+     "summary": "Open or closed is the folder in the new layout and the state rule in today's; at a revision of today's layout, the Status line and ticks alone, so a feature with only a GM box open reads open.",
+     "class": "within",
+     "why": "Concerns state, not finding: the feature is still found alike from tree and revision. It is limited to the old layout, errs toward open, and the close check reads a working tree. The new layout is the GM's own open/ and closed/."
+    },
+    {
+     "id": "T02-D4",
+     "summary": "A new feature goes to the new layout once one feature stands there, else today's; a standalone task goes to open/standalone-tasks/ from the first.",
+     "class": "within",
+     "why": "FR-010's two layouts and FR-008's folders; the proposal he answered files general work as standalone tasks before the move."
+    },
+    {
+     "id": "T02-D5",
+     "summary": "The task map's reader takes a standalone id as a target.",
+     "class": "within",
+     "why": "Serves the moved task's old reference reaching it (FR-006, SC-005)."
+    },
+    {
+     "id": "T02-D6",
+     "summary": "Exits 1 nowhere, 3 twice, 2 usage or unreadable revision; --paths reads changed paths on input.",
+     "class": "within",
+     "why": "The form of the one gate command the task asks for; changes nothing asked."
+    },
+    {
+     "id": "T02-D7a",
+     "summary": "Left: the task map's own path and the pattern that takes all of specs/.",
+     "class": "within",
+     "why": "Neither names a feature or a task, so neither goes stale on a close; task-map.tsv stays in specs/ by SC-003 and SC-005."
+    },
+    {
+     "id": "T02-D7b",
+     "summary": "Left: the spec root handed to feature_dirs, to its callers' tasks T03 and T05.",
+     "class": "within",
+     "why": "Order inside the feature, not a case excepted: item 5 puts T03 and T05 after this task, and SC-003 still holds the end state. Rests on those tasks carrying it; their lines are not in the bundle."
+    },
+    {
+     "id": "T02-D7c",
+     "summary": "The list of a conversion's own records is still written in today's path form; its test takes either form.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from FR-006's every tool through the one lookup. Legitimate only until the move: the lookup answers of a tree or a revision and this list has neither, today's form is the true one while today's layout stands, and the test that decides takes both, so no wrong outcome is shown. It is no standing exception: SC-003 exempts only the lookup, tests, task-map.tsv and the sparse-checkout pattern, so the list must be brought over before the move; the block names no task for that."
+    },
+    {
+     "id": "T02-D8a",
+     "summary": "A new split part's opening line and a running plan review name the feature in place of a path.",
+     "class": "within",
+     "why": "FR-006's by number, never by path."
+    },
+    {
+     "id": "T02-D8b",
+     "summary": "The write-back's message keeps the path where the plan stands, as the argument of the command it gives.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's concern is a path that goes stale when a file moves from open to closed. This one is where the plan stands when the message is printed, is used at once and is stored nowhere; a number in its place would make the command given fail."
+    },
+    {
+     "id": "T02-not-here",
+     "summary": "Series::is_part goes on taking any .md in tasks/; the narrowing is T06's.",
+     "class": "within",
+     "why": "Order inside the feature, by plan D1 (judged in its own block); item 5 puts T06 after this task, and T06 is what brings the one-file tasks it must tell apart."
+    },
+    {
+     "id": "T02-A4",
+     "summary": "Every lookup test asks a tree and its commit and holds the answers equal, on a fixture of each layout and one half moved.",
+     "class": "within",
+     "why": "Enforces FR-006 and SC-003; the task line asks for these fixtures."
+    },
+    {
+     "id": "T02-A9",
+     "summary": "Done is the fixtures plus a sample of 233 real ids; the two ids given twice (147's T10, 463's T76) are reported as found twice and left.",
+     "class": "within",
+     "why": "Reporting the duplicate is the right answer, and FR-001 keeps a feature's numbers as they stand today. The figures carry their date and method."
     }
    ]
   }

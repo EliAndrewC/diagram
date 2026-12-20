@@ -121,3 +121,20 @@ fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
     assert_eq!(feature_in(&root, "477", "ask:477-T5-hour"), "477");
     assert_eq!(feature_in(&root, "477", "ask:lane-254"), "477");
 }
+
+// 498 T02: a general feature's open task becomes a standalone one at 498's move, so a line may move a task to its id alone.
+#[test]
+fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
+    let dir = TempDir::new("moved-standalone");
+    std::fs::create_dir_all(dir.join("specs")).unwrap();
+    std::fs::write(dir.join(MAP), "494 T12\tS118\t2026-12-20\n").unwrap();
+    assert_eq!(resolve(&dir, "494", "T12"), r("", "S118"));
+    assert_eq!(resolve_name(&dir, "494-T12"), "S118");
+    let args = |tasks| resolve_args(&dir, "494", tasks);
+    assert_eq!(args("T12"), Some((String::new(), "S118".to_owned())));
+    assert_eq!(
+        args("T1,T12"),
+        Some(("494".to_owned(), "T1,S118".to_owned()))
+    );
+    assert_eq!(args("T1"), None);
+}

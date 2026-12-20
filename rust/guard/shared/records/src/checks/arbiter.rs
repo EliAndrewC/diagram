@@ -8,6 +8,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{common_dir, load, map_mut, name_of, text, with_owed, OWED, RULED};
+use crate::features::lookup;
 use l7r_base::iso::epoch;
 use l7r_base::iso::now;
 use l7r_base::pyjson::py_text;
@@ -106,18 +107,13 @@ pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
     fixes
 }
 
-// The directories under `root/specs` whose name starts with `prefix`, sorted (`sorted(specs.glob("<prefix>*/"))`).
+// The feature directories under `root`, in either layout, whose name starts with `prefix`, in number order.
 #[must_use]
 pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+    crate::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with(prefix) && e.path().is_dir())
-        .map(|e| e.path())
-        .collect();
-    out.sort();
-    out
+        .filter(|d| crate::features::py_name(d).starts_with(prefix))
+        .collect()
 }
 
 // The landing lane's feature (468 T153; 477, 468's follow-ups, since 468 closed - 477 T02, its FR-006): a lane batch's own ask is
@@ -177,17 +173,17 @@ pub fn feature_dir_from(root: &Path, trigger: &str, own: &str, named: &str) -> O
     }
     let own = own.trim().trim_end_matches('/');
     if !own.is_empty() {
-        return Some(root.join(own));
+        return Some(lookup::dir_at(root, own));
     }
     let named = named.trim().trim_matches('/');
-    if !named.is_empty() && root.join("specs").join(named).is_dir() {
-        return Some(root.join("specs").join(named));
+    if let Some(d) = lookup::dir_named(root, named) {
+        return Some(d);
     }
     let pointer: Value =
         serde_json::from_str(&std::fs::read_to_string(l7r_base::tooling_home::pointer(root)).ok()?)
             .ok()?;
     let fd = text(&pointer, "feature_directory");
-    (!fd.is_empty()).then(|| root.join(fd.trim_end_matches('/')))
+    (!fd.is_empty()).then(|| lookup::dir_at(root, fd.trim_end_matches('/')))
 }
 
 // The active feature (`hm_arbiter.feature_dir`).
