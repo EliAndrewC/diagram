@@ -213,16 +213,13 @@ pub(super) fn cli_with(
         (&msg, &guard),
         named,
         &base(cwd),
-        &asking(fix_of(var), var(GATE_TREE)),
+        &asking(fix_of(var)),
     )
 }
 
-// The tree of the hand-in's tools, which `l7r-gate.sh` sets; read through `var`, so a test's hand-in runs its own (497 T12).
-const GATE_TREE: &str = "L7R_GATE_TREE";
-
-// The first pass as the process asks it, the fix it was given and its tools' tree kept beside it.
-pub(super) fn asking(fix: Option<Fix>, tools: String) -> impl Fn(&Asked) -> Vec<String> {
-    move |asked| first_pass(fix.as_ref(), &tools, asked)
+// The first pass as the process asks it, the fix it was given kept beside it.
+pub(super) fn asking(fix: Option<Fix>) -> impl Fn(&Asked) -> Vec<String> {
+    move |asked| first_pass(fix.as_ref(), asked)
 }
 
 // THE ROUND ARBITER'S TOOLING FIX A HAND-IN CARRIES (461 T144): `make builder-done ... ARBITER_FIX="<trigger(s)>" NOTE="<what was
@@ -298,23 +295,18 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
 
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
 // finds the tree and `make builder-done` may be run from the clone - its tools where a landing's are.
-pub(super) fn first_pass(fix: Option<&Fix>, tools: &str, asked: &Asked) -> Vec<String> {
-    pass_with(&land_for(asked, tools), fix, asked)
+pub(super) fn first_pass(fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
+    pass_with(&land_for(asked), fix, asked)
 }
 
 // The landing [`first_pass`] asks: a batch's fix-up by the batch tree's own tools ([`Land::own_tools`], 477 T85) - the lane's
 // gate judges that tree by them, and the hand-in process's tools (`L7R_GATE_TREE`, the coordinator's) carry checks the batch was
-// cut without; any other hand-in by the hand-in's, `tools` that tree, the hand-in's own where empty.
-fn land_for(asked: &Asked, tools: &str) -> Land {
+// cut without; any other hand-in by the hand-in's.
+fn land_for(asked: &Asked) -> Land {
     if asked.kind == repairs::FIXUP {
         return Land::own_tools(asked.tree);
     }
-    let of = if tools.is_empty() {
-        asked.tree
-    } else {
-        Path::new(tools)
-    };
-    Land::new(asked.tree, &of.join("scripts"))
+    Land::new(asked.tree, &super::scripts_of(asked.tree))
 }
 
 // T06's hand-in mode ([`Pass::HandIn`], D4) asked of `land` over the applied tree: each reason with its fixing command. A pass that

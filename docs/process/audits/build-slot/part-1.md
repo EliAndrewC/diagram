@@ -1,4 +1,4 @@
-# build-slot - part 1 of 3
+# build-slot - part 1 of 2
 
 Part 1 of [build-slot.md](../build-slot.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 

@@ -441,49 +441,6 @@ is "tokens: and no token stays held" "" "$(held_tokens)"
 has "tokens: a killed launcher's fifo is left" "jobserver-$launcher-" "$(ls "$SLOTS")"
 fresh; gate x > /dev/null
 is "tokens: the next build sweeps a gone maker's fifos" "" "$(ls "$SLOTS" | grep jobserver)"
-# THE BROKER NEVER BLOCKS (497 T12): cargo takes the byte between the broker's look at the fifo and its read of it, then is killed, the
-# byte lost. The `read` here stands for bash's own at that instant: the look passed, the byte is taken, and the read that follows waits
-# for another, whatever its timeout (bash 5.3, shown by a preloaded pselect). Red before: the launcher never came back from its drop.
-cat > "$TMP/stolen.sh" <<'EOF'
-read() {
-  local a fd= look=; for a in "$@"; do [ -n "$look" ] && fd=$a look=; [ "$a" = -u ] && look=1; done
-  if [ -n "${BUILD_SLOT_T:-}" ] && [ "$fd" = "${efd:-none}" ] && builtin read -r -t 0 -u "$fd" _; then
-    builtin read -r -N 1 -u "$fd" _; echo stolen >> "$BUILD_SLOT_T"
-    case " $* " in *" -t 0 "*) return 0 ;; *) builtin read -r -N 1 -u "$fd" _; return ;; esac
-  fi
-  builtin read "$@"
-}
-. "$1/scripts/hooks/lib/build-slot.sh"
-build_slot_take "its cargo killed" 900 x x measure
-for _ in $(seq 100); do [ -s "$BUILD_SLOT_T" ] && break; sleep 0.05; done
-build_slot_drop; echo dropped
-EOF
-rm -f "$TMP/stolen"
-is "tokens: a byte lost to a killed cargo leaves no launcher waiting" dropped "$(BUILD_SLOT_T="$TMP/stolen" timeout 10 bash "$TMP/stolen.sh" "$C" 2>/dev/null)"
-is "tokens: the byte was taken under the broker" stolen "$(head -n 1 "$TMP/stolen" 2>/dev/null)"
-for _ in $(seq 100); do [ -z "$(held_tokens)" ] && break; sleep 0.05; done
-is "tokens: and every token freed" "" "$(held_tokens)"
-# A TOKEN NOBODY BUILDS ON IS TAKEN BACK (497 T12, `_build_slot_orphans`): its holder's directory deleted and no compiler under it, the
-# build waiting for it ends the holder at its second look; a holder whose directory stands is left to hold it
-orphan() { mkdir -p "$TMP/gone"; ( cd "$TMP/gone" && exec bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$SLOTS/token-2" ) & orphan=$!
-  for _ in $(seq 100); do flock -n "$SLOTS/token-2" true 2>/dev/null || break; sleep 0.05; done; }
-fresh; orphan; rmdir "$TMP/gone"; hold token-3
-out=$(L7R_BUILD_TOKENS=4 L7R_BUILD_SLOT_NOTICE=200000 timeout 10 "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null; echo "exit $?")
-has "orphans: the waiter took the token and built" "exit 0" "$out"
-has "orphans: and said whose it was" "a compiler token taken back: pid $orphan ended" "$out"
-is "orphans: the holder whose directory stands is left" alive "$(kill -0 "$HELD_token_3" 2>/dev/null && echo alive)"
-release; kill "$orphan" 2>/dev/null
-# a compile in a deleted directory is left whole: the launcher, its cargo, and the linker two below it that inherited the token with no
-# compiler under itself
-mkdir -p "$TMP/gone"
-mkdir -p "$TMP/comp"; cp "$(command -v bash)" "$TMP/comp/cargo"; rm -f "$TMP/linker"
-( cd "$TMP/gone" && exec bash -c 'exec 9> "$1" && flock 9 && "$2" -c "bash -c \"echo \\\$\\\$ > $3; sleep 60; :\"; :"; :' _ "$SLOTS/token-2" "$TMP/comp/cargo" "$TMP/linker" ) & orphan=$!
-for _ in $(seq 100); do [ -s "$TMP/linker" ] && break; sleep 0.05; done; rmdir "$TMP/gone"
-linker=$(cat "$TMP/linker" 2>/dev/null)
-looked=$(. "$C/scripts/hooks/lib/build-slot.sh"; _build_slot_orphans "$SLOTS"; echo "${_BUILD_SLOT_ORPHANS[*]}")
-is "orphans: a linker under a live compile runs" yes "$([ -n "$linker" ] && [ -d "/proc/$linker" ] && echo yes)"
-is "orphans: a compile whose directory is gone is none, nor its linker" "" "$looked"
-pkill -P "${linker:-0}" 2>/dev/null; [ "${linker:-0}" -gt 1 ] && kill "$linker" 2>/dev/null; kill "$orphan" 2>/dev/null; wait "$orphan" 2>/dev/null
 
 # 18. THE CEILING ONLY PAST A HUNG HOLDER (477 T628, `_build_slot_live`): past the ceiling the build waits while a slot's signer is
 #     a live compile (a cargo in its tree), and runs without one once that compile is gone, its slot still held

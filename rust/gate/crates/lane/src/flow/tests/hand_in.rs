@@ -699,26 +699,3 @@ fn a_conversion_s_hand_in_out_of_its_scope_is_refused_by_name() {
     assert!(!changed.contains(&code.to_owned()), "{changed:?}");
     assert!(!w.ticked_at(&tip, "T01"));
 }
-
-// CASE: A FLOW TEST'S HAND-IN RUNS ITS WORLD'S TOOLS ALONE, WHATEVER TREE ITS PROCESS NAMES (497 T12). The world's own case run again
-// in a process whose `L7R_GATE_TREE` names a tree whose launcher says it was called, as a test binary run by hand from a gate's shell
-// has it. Red on the old code: the hand-in ran that launcher, which under a real tree builds the tool - and, its test ended, stood on
-// in the deleted world holding a compiler token (three of them, 2026-12-19).
-#[test]
-fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
-    let dir = l7r_base::tempdir::TempDir::new("flow-hand-in-tools");
-    let called = dir.join("called");
-    std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    let says = format!("#!/bin/sh\necho \"$*\" >> '{}'\n", called.display());
-    l7r_gate_core::write_executable(&dir.join(super::TOOL), &says);
-    let case = "flow::tests::the_world_hands_in_onto_staging_and_promotes_onto_develop";
-    let ran = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", case])
-        .env("L7R_GATE_TREE", dir.path())
-        .output()
-        .unwrap();
-    let said = String::from_utf8_lossy(&ran.stdout);
-    assert!(said.contains("1 passed"), "{said}");
-    let asked = std::fs::read_to_string(&called).unwrap_or_default();
-    assert_eq!(asked, "");
-}

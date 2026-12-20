@@ -34,8 +34,7 @@
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on `token-want` for the wait, and no broker takes a
 // further token while any waiter holds it, so every call runs one rustc before any runs a second. A wait is the slot's: booked as
 // a `slot-wait` `Phase` line and said each minute, with no ceiling - never a compile outside the count (its plan review); a
-// holder that dies frees its tokens, and one left with no compiler and no directory is ended by the waiter (`orphan.rs`, 497 T12),
-// so only a live compile is waited on.
+// holder that dies frees its tokens, so only a live compile is waited on.
 
 use std::collections::BTreeMap;
 use std::ffi::CString;
@@ -224,7 +223,6 @@ impl Pool {
         let want = self.want();
         let began = Instant::now();
         let mut said = Duration::ZERO;
-        let mut idle = Vec::new();
         let got = loop {
             if let Some(t) = self.first_free() {
                 break Some(t);
@@ -240,7 +238,6 @@ impl Pool {
                     waited.as_secs(),
                     self.range().len() + self.own().len()
                 ));
-                idle = super::orphan::swept(Path::new("/proc"), &self.dir, &idle, w.say);
             }
             std::thread::sleep(w.poll);
         };
