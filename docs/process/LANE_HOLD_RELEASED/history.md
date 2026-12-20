@@ -12,7 +12,8 @@
 
 - **Weighed**: the line at each prompt while the hold stands, against once until another hold stands or it is released.
 - **Rejected**: each prompt: 22 such lines, 5,177 bytes, in the 17 hours from 2026-12-02 12:35Z, where saying it once leaves 3 lines and 757 bytes
-  (468 T107's commit). The GM asked that each hook message be said once until it changes (468 T107's line).
+  (468 T107's commit). The GM asked that the hook inefficiencies be prioritized; the task set that each
+  hook message be said once until it changes (468 T107's line).
 - **Taken**: `named_at_prompt` once a hold, keyed on its time, holder and reason, the compaction's exception with it (why.md).
 - **Reopens**: a hold forgotten after its one line and before its reminder.
 

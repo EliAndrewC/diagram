@@ -2,7 +2,7 @@ A hold is placed for work by hand on the lane, and while it stands no hand-in is
 so the failure is a hold outliving it: hand-ins queue under it, and nothing on the lane looks wrong. The rules put the hold in front of
 the one session that can lift it, at the moments it reads, and no more often than it changes.
 
-- **`named_at_prompt`: the prompt is where the model reads it.** A hook's plain output at a passing Stop is not read by the model. The line
+- **`named_at_prompt`: the prompt is where the model reads it.** The line
   is keyed on the hold's time, holder and reason, not on its age or its count of hand-ins, which move without anything to decide. A
   compaction forgets what was said, so the line is said again to a context that lacks it. A subagent places and lifts no hold of the
   session's, and its prompt is not the session's.
@@ -14,11 +14,11 @@ the one session that can lift it, at the moments it reads, and no more often tha
   GUESS, sized from the same attempts. It is read under a pause as well; why the pause silences the one bound and not the other is
   unexplained, the source stating it and giving no reason.
 - **`reminded_once`: a hold is a stop someone chose, and the guard cannot tell one in use from one forgotten.** It asks once, by holding the Stop,
-  because a block is read where a printed line is not. The hold's placing time is recorded in `l7r-lane/deliberate-reminded.json` of
+  because a block reaches the model. The hold's placing time is recorded in `l7r-lane/deliberate-reminded.json` of
   the git common directory, so a hold released and placed again is asked of afresh. Where that record cannot be written the
   reminder is said all the same, so a fault there repeats it and never loses it. A hold file that does not parse is a hold with no readable
   time: it counts as past the bound, which costs one reminder, where the other reading would let it stand unasked.
-  A subagent's Stop is not the coordinator's turn, so it reads no hold.
+  A subagent's Stop is not the coordinator's turn, so it reads no hold. After its one reminder a hold left standing is said
+  again only to a compacted context, by `named_at_prompt`.
 
-What none of them sees: a coordinator that takes no turn. Waking it is `COORDINATOR_KEPT_AWAKE.lane_wait_running`'s. After its one reminder a
-hold left standing is said again only to a compacted context.
+What none of them sees: a coordinator that takes no turn. Waking it is `COORDINATOR_KEPT_AWAKE.lane_wait_running`'s.
