@@ -118,3 +118,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > could all get merged directly onto the develop branch without any merge conflicts, since those cases are all entirely about new files.  Does that sound right to you?  If so, can we make that as a high-priority change, while also passing this off to the process reviewer?
 
 (the GM, 2026-12-19, at about 22:15 EST)
+
+## 2026-12-19: short builds in the regular line, and one more build slot (T46, 494 T22)
+
+> Yeah, figuring out why the short builds went to the regular line does seem good and like a super high-priority task.  And adding another build slot does seem good too, since these short builds also use less RAM so it should be okay to have an overall higher number of build slots, so please do that ASAP.
+
+(the GM, 2026-12-19, at about 22:20 EST)
