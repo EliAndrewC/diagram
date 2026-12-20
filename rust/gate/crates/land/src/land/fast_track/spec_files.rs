@@ -4,7 +4,8 @@
 // and plan.md - every one of the 4 conflicted paths of check-1933's merge. git's merge stops there; the carry's rules do not:
 //
 // - a `specs/*/tasks.md`: their UNION (`carry`'s `tasks_union`, 468 T174), `staging` first - the box one side archived gone, the
-//   other's new box kept;
+//   other's new box kept; a box one side rolled over into a part (477 T330) no removal, the other side's edit of it laid in that
+//   part (494 T96, `carry/rolled.rs`);
 // - a `specs/*/plan.md`: by SECTION (`carry/sections.rs`), the commit taken in standing as the rule's clone, whose archive markers
 //   a tick writes, as `pull_archive.rs`'s `by_section` stands main (477 T145) - a section it archived dropped, `staging`'s new
 //   ones kept. Measured on check-1933's two commits, 2026-12-08: all 4 paths merged, the 7 tasks' boxes and sections gone,
@@ -30,7 +31,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::super::carry::{once, plan_file, sections, tasks_md, tasks_union};
+use super::super::carry::{once, plan_file, rolled, sections, tasks_md, tasks_union};
 use super::super::unfinished::{git, lines};
 use super::additions;
 
@@ -54,6 +55,10 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     })
 }
 
+// A path's merged text, a plan's sections one side archived (477 T501) and a tasks.md's box edits owed to the part the other side
+// rolled the box into (494 T96).
+type Ruled = (String, Vec<sections::Carried>, Vec<rolled::Moved>);
+
 // One conflicted path's text merged by its file's rule from its three stages' blobs (`1` the base, `2` ours - `staging` - and `3`
 // the commit taken in), with a plan's sections one side archived (477 T501, `sides` the commits ours and theirs asked which) -
 // or why it is left.
@@ -63,7 +68,7 @@ fn ruled(
     blobs: [Option<&str>; 3],
     sides_at: (&str, &str),
     lay: bool,
-) -> Result<(String, Vec<sections::Carried>), String> {
+) -> Result<Ruled, String> {
     let text = |blob: &str| git(tree, &["cat-file", "blob", blob]).map(|(_, text)| text);
     let read = |blob: Option<&str>| blob.map(text).transpose();
     let [was, ours, theirs] = [read(blobs[0])?, read(blobs[1])?, read(blobs[2])?];
@@ -81,7 +86,7 @@ fn ruled(
     if let (Some(o), Some(t), false) = (&ours, &theirs, lay) {
         let base = was.as_deref().unwrap_or_default();
         if let Some(text) = additions::both(path, [base, o, t]) {
-            return Ok((text, Vec::new()));
+            return Ok((text, Vec::new(), Vec::new()));
         }
     }
     // tasks.md or a rolled-over part of it (477 T330)
@@ -94,14 +99,17 @@ fn ruled(
         return Err("a side lacks it".to_owned());
     };
     if tasks {
-        Ok((
-            union(tree, path, sides_at, lay, [&was, &ours, &theirs])?,
-            Vec::new(),
-        ))
+        // a box one side rolled over into a part is no removal: the other side's edit goes to the part (494 T96)
+        let parts = rolled_parts::joined(tree, sides_at, path)?;
+        let (sides, moved) = rolled::unrolled([&was, &ours, &theirs], [&parts[0], &parts[1]]);
+        let text = union(tree, path, sides_at, lay, [&sides[0], &sides[1], &sides[2]])?;
+        Ok((text, Vec::new(), moved))
     } else {
         // the commit taken in stands as the rule's clone
         let texts = [was.as_str(), theirs.as_str(), ours.as_str()];
-        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
+        let (text, carried) =
+            sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)?;
+        Ok((text, carried, Vec::new()))
     }
 }
 
@@ -151,7 +159,9 @@ pub(super) fn merged(
     let mut lines = out.lines();
     let written = lines.next().unwrap_or_default().trim().to_owned();
     if rc == 0 {
-        return Ok(laid_once(tree, [ours, theirs], &written));
+        // a box one side rolled into a part and the other edited, which git's text merge lays under another box (494 T96)
+        return Ok(rolled_parts::clean(tree, base, [ours, theirs], &written)
+            .and_then(|of| laid_once(tree, [ours, theirs], &of)));
     }
     // the conflicted file info, up to the blank line before the messages: `<mode> <blob> <stage>\t<path>`, a path's stages together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -210,7 +220,11 @@ fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> 
     let mut fixed = Vec::new();
     for path in both_changed(tree, sides, of)? {
         let (mode, merged) = file(tree, of, &path)?;
-        let [(_, a), (_, b)] = [file(tree, sides[0], &path)?, file(tree, sides[1], &path)?];
+        // a part one side lacks, changed by a box's edit laid in it (494 T96), git laid nothing of twice
+        let (Ok((_, a)), Ok((_, b))) = (file(tree, sides[0], &path), file(tree, sides[1], &path))
+        else {
+            continue;
+        };
         let text = once::laid(&merged, [&a, &b]).map_err(|why| format!("{path} ({why})"))?;
         if text != merged {
             fixed.push((mode, path, text));
@@ -290,6 +304,7 @@ fn settled(
     let mut files = Vec::new();
     let mut features: Vec<&str> = Vec::new();
     let mut archived = Vec::new();
+    let mut moved = Vec::new();
     for Conflicted { path, mode, blobs } in paths {
         if let Some(d) = archive_index::feature_of(path) {
             if !features.contains(&d) {
@@ -298,13 +313,21 @@ fn settled(
             continue;
         }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
-        let (text, carried) =
+        let (text, carried, boxes) =
             ruled(tree, path, blobs, sides_at, lay).map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
         archived.push((path, carried));
+        moved.extend(boxes.into_iter().map(|m| (path.clone(), m)));
     }
     let of = written(tree, of, &files, &[])?;
     let of = archive_index::settled(tree, &of, &features, paths)?;
+    // a box's edit into the part the other side rolled it into (494 T96)
+    let into = rolled_parts::carried(tree, &of, &moved)?;
+    let of = if into.is_empty() {
+        of
+    } else {
+        written(tree, &of, &into, &[])?
+    };
     // a section one side archived: the other's words into its part, now the parts are settled (477 T501)
     let mut parts = Vec::new();
     for (path, carried) in archived {
@@ -321,3 +344,4 @@ fn settled(
 
 mod archive_index;
 mod known;
+mod rolled_parts;

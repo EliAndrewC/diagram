@@ -96,6 +96,7 @@ pub(super) mod pull_stubs;
 pub(super) mod pull_tasks;
 mod records;
 mod resolve;
+pub(in crate::land) mod rolled;
 pub(super) mod sections;
 mod settled;
 mod taken;

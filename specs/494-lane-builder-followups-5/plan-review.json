@@ -2442,6 +2442,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T96 (check-3272 green and not promoted, 2026-12-19: a box develop rolled into a part read as removed)": {
+   "sha256": "7be493166441cd3fed45a2f56041e6a69a31c0b6863e590161bb7295ab63b0fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "d4f16f7e3107cd8dbda3e7818fb6eaca87d25d8ba5dca417e3e9cc4fe7681e3c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7032,6 +7044,85 @@
      "summary": "A compile or test that outlives its call is still left out of the minutes; filed as 497 T95, before 497 T33",
      "class": "within",
      "why": "The task line names two faults, both of waits; compile minutes are neither. It is disclosed, sized and filed with an order, not excused."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T96 (check-3272 green and not promoted, 2026-12-19: a box develop rolled into a part read as removed)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-where",
+     "summary": "The fix goes in the promotion's merge (promote -> fast_track/spec_files -> carry tasks_union -> settled lost), not land --merge-tasks as the task line names, on a replay of the two tips.",
+     "class": "within",
+     "why": "The task line marks its mechanism as written with 'the merge code not read'; its falsifier is a green snapshot refused, and the replay places that refusal in the promotion's merge. Fixing the road the failure actually took narrows nothing the GM asked (his 2026-12-17 words: 'we do want to be promoting things to develop'). Leaving the named command unfixed is ruled under D2-pull."
+    },
+    {
+     "id": "Approach-unrolled-laid",
+     "summary": "A box the base holds, that one side dropped from tasks.md and holds open in its parts, and that the other side holds edited and open, is put back to the base's words on the editing side, and the edit is laid in the merged part. Any open edit counts, not only a folded note.",
+     "class": "within",
+     "why": "This is the task line's 'carries a folded note to where the box now stands', under its title 'not read as removed'. Carrying any open edit, not only a folded note, serves the same title: an edit dropped in the move is the same failure. No GM words or spec requirement limit it to notes."
+    },
+    {
+     "id": "Approach-third-form-stop",
+     "summary": "Where the merged part holds the box in a third form (neither base nor the edit), the merge stops.",
+     "class": "within",
+     "why": "Here both sides changed the box differently. That is a real conflict, not a box misread as removed, so the task line's falsifier (a box refused that stands open in a part) does not reach it."
+    },
+    {
+     "id": "Approach-clean-road",
+     "summary": "Both of merged's roads are fixed: a conflicted tasks.md and a clean git text merge, which misplaced the folded note under develop's newly filed box.",
+     "class": "within",
+     "why": "This is a fault found while doing the task, on the same tips, and it defeats the task line's 'carries a folded note to where the box now stands'. Fixing it is the task itself, not added scope."
+    },
+    {
+     "id": "D1",
+     "summary": "A box counts as rolled only where it stands open in a part of the side that dropped it. Ticked, done-moved and withdrawn boxes keep the tick rule and the folded-finding stop. The rolled, ticked and withdrawn cases each get a test, and the promotion gets one on each git road.",
+     "class": "within",
+     "why": "This is the task line's 'a box truly ticked or withdrawn is refused as today' and 'a test on each of the three', taken as written."
+    },
+    {
+     "id": "D2-pull",
+     "summary": "The pulls' driver (land --merge-tasks) is left reading a rolled box as removed. Filed as 499 T13, which lands before 499 T14.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names this command, so this narrows the line. It narrows nothing in the GM's words or the accepted spec: request.md holds no words on rolled boxes or on any tasks merge, and spec FR-001..003 do not reach it. Within the line, the scope is implied by its own words elsewhere: its falsifier ('a green snapshot refused for a box that stands open in a part file') names the promotion, and the plan meets it. The plan measured, by replay, that this command is not where check-3272's refusal came from, so the line named it on the unread premise it admits to. The remaining defect is filed with an order, not dropped. The plan's own reason ('a wiring of its own') is cost and carries no weight in this ruling; the falsifier ground is what decides it."
+    },
+    {
+     "id": "D2-handin",
+     "summary": "The hand-in's carry is left reading a rolled box as removed. Filed as 499 T13.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line does not name this road, though its title is general. Neither the GM's words nor the spec ask for it, and the line's falsifier (a green snapshot refused) is a promotion and is met. The plan's 'without the sides' commits at hand' is asserted, not shown, for this road; the ruling does not rest on it. The ruling rests on the falsifier and on the defect being filed with an order rather than dropped."
+    },
+    {
+     "id": "D2-fixup",
+     "summary": "The fix-up's carry is left reading a rolled box as removed. Filed as 499 T13.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is the same ground as D2-handin. The road is not named by the task line or by any GM words; the falsifier's road (the promotion) is fixed; the defect is filed and ordered. The plan's 'temp files' evidence covers only the driver, and the ruling does not rest on it for this road."
+    },
+    {
+     "id": "D3",
+     "summary": "laid_once skips a tasks part one side lacks rather than stopping on it.",
+     "class": "within",
+     "why": "This is how the new mechanism handles a part git added on one side only, which git does not text-merge, so it cannot lay a block twice. It narrows no requirement of the request or spec. Whether it is sound design is not a fidelity question."
+    },
+    {
+     "id": "Checklist-4-no-red-first",
+     "summary": "No failing-first run is owed, because the old refusal is the lane's own log line of 2026-12-19 15:38:17Z, and the replay reproduced the merge's shape.",
+     "class": "within",
+     "why": "The failure was observed in production and in the replay. The GM's 2026-12-19 words on red-first runs lean toward skipping the pre-implementation run where it does not pay. Tests are still written (D1)."
+    },
+    {
+     "id": "Found-and-left-2",
+     "summary": "A box one side ticked or withdrew while the other rolled it into a part comes back open in the part. Filed as 499 T14, after 499 T13.",
+     "class": "within",
+     "why": "Neither the GM's words nor the task line ask for this case. The line asks only that a truly ticked or withdrawn box be 'refused as today', and D1 keeps the tick rule as before. By the block's own text, the new rule needs the other side to hold the box edited and open, so a ticked or withdrawn box does not enter it, and the case reads as pre-existing rather than opened by T96. The block says this was read from code and not run, so whether T96 newly opens it is not established by the bundle. It is filed, not dropped."
     }
    ]
   }

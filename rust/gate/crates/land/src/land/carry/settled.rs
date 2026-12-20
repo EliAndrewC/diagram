@@ -19,7 +19,7 @@
 use super::{blocks, listed, Kind, CHANGED};
 
 // The task id of a block whose first line is a box, `- [ ] T<n> ...` or `- [x] T<n> ...`.
-fn id(block: &str) -> Option<&str> {
+pub(super) fn id(block: &str) -> Option<&str> {
     let line = block.split_inclusive('\n').next()?;
     let rest = line
         .strip_prefix("- [ ] ")
