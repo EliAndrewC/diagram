@@ -1,0 +1,21 @@
+{
+ "feature": "499-lane-builder-followups-7",
+ "blocks": {
+  "preamble": {
+   "sha256": "34e5bb4834b5030271c19ad8f541dd2656e059495a36b81eaae6476aac0e3a20",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": []
+  }
+ ]
+}
