@@ -34,8 +34,8 @@ reads, and past those recorded in `task-ids.txt` in the git common directory, wh
 (`task_add/id.rs`). A feature: `make claim` does the same with its ledger (`author/src/claim.rs`). A standalone task takes its number as a
 feature's task does, with one lock and one record for all of them. Two changes: the search for numbers in use reads the new files, open
 and closed, beside the old lines; and a file that already stands under the id, in the tree or on `develop` or `staging`, refuses the
-filing. The limit: one clone on one machine, as the pool is today. Two clones that gave one number would add two files of one name, which
-git stops on and never merges into one.
+filing. The limit: one clone on one machine, as the pool is today. Clones that gave the same number would each add a
+file of the same name, which git stops on and never merges into one.
 
 **D3 - the way onto `develop`** (FR-014). `make file-staged` puts every filing onto `staging`, and `fast_track.rs` (468 T192) lays a
 spec-only one onto `develop` too where its text merges. It then asks first: is every path the filing changes new, and each a new task's
