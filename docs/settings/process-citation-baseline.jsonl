@@ -401,7 +401,6 @@
 {"file":"rust/guard/shared/src/memuse.rs","name":"RESERVE_BYTES","kind":"rust","init":"970_000_000"}
 {"file":"rust/guard/shared/src/once.rs","name":"WORDS","kind":"rust","init":"8"}
 {"file":"rust/guard/shared/src/owed_due.rs","name":"UTC_OFFSET_HOURS","kind":"rust","init":"-5"}
-{"file":"rust/guard/shared/src/pids.rs","name":"DOWN_FRAC","kind":"rust","init":"0.5"}
 {"file":"rust/guard/shared/src/pids.rs","name":"REFUSE_FRAC","kind":"rust","init":"0.75"}
 {"file":"rust/guard/shared/src/pids.rs","name":"TOP","kind":"rust","init":"5"}
 {"file":"rust/guard/shared/src/session.rs","name":"BLOCK","kind":"rust","init":"64 * 1024"}

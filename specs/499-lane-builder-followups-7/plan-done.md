@@ -112,3 +112,38 @@ Decisions (the task line did not dictate them):
 
 **Decided by a measurement?** No.
 
+<!-- plan-archive: archived 2026-12-20 -->
+### T11 (499 T09: the process-slot line set to 0.7 of pids.max, its old line stepping the builders down for bursts)
+
+- **Approach**: `l7r_base::pids::DOWN_FRAC` 0.5 -> 0.7 (`rust/guard/shared/base/src/pids.rs`), its GUESS comment citing
+  `docs/records/measurements/2026-12-20/499-t09-pids-line/results.md` (44,408 samples 2026-12-15..12-20, read from the sampler's
+  `pids` field: full-load peak 1,261 of 2,048, largest rise between two samples 548, every pass of 1,024 a `bash`/`git` burst gone in
+  20 to 40 s) and marked `PROCESS: GUESS`; the line at 2,048 is 1,433 (`Slots::line` truncates 1,433.6; the record's 1,434 rounds).
+  The tests that put 1,100 slots past the line now put 1,500 (over 1,433), and the rendered reasons read `over 0.7 of pids.max
+  (1433)` and `under 0.7 of pids.max` (`sampler/adjust/tests/pids.rs`, `reasons.rs`, `report_only.rs`, `host_report_only.rs`).
+  `docs/process/audits/builder-count-auto.md`'s threshold line and its process-slots paragraph name 0.7; the process-citation
+  baseline's stale row for the old path `rust/guard/shared/src/pids.rs` (`DOWN_FRAC` 0.5) is pruned (`check process-idents --prune`).
+  `REFUSE_FRAC` 0.75 stays, as the record rules.
+
+### T11 Approach (checklist part A)
+
+1. **The goal, in the world.** The sampler steps the builder count down on process slots only at a level from which one more largest
+   burst could reach the 2,048 limit, not on seconds-long bursts at half of it.
+2. **The constraints.** The record's ruling (0.7, `REFUSE_FRAC` 0.75 kept); the audit `builder-count-auto.md`.
+3. **Where each comes from.** O: 499 T09's results.md (2026-12-20, the samples file's `pids` over 12-15..12-20).
+4. **Do they describe the world here?** The same container and limit the samples were read under, measured 2026-12-20 (499 T09, the samples file's `pids` field).
+5. **The order.** After 499 T09 (the record); nothing waits on it.
+6. **The exits.** Green: the measure_time and base crates' tests with the new line. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The record's reopen conditions stand (a `pids.events` max rise, a sample held past 1,434, a rise past 614).
+10. **Before moving a constant.** The constant is a GUESS, measured; the record names the claim it moves.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A builder lost ten minutes on each step-down for a burst already gone, measured 2026-12-20 (499 T09, the sampler's step lines of that day).
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** Adopted: `DOWN_FRAC` 0.7, recorded in `docs/process/audits/builder-count-auto.md`, naming
+`docs/records/measurements/2026-12-20/499-t09-pids-line/results.md` (saved by 499 T09).

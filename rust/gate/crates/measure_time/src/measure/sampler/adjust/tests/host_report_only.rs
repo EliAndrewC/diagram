@@ -133,7 +133,7 @@ fn a_host_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     assert_eq!(up.why, "a host-io step given back (470 T62): host io full avg300 only reported, host-io-report-only on (13.6% now), no step-down reading held (1 owed)");
     // the process slots and a busy container still step it down (memory none since 477 T631)
     let pids = hist(10_000, 30, |at| Seen {
-        pids: Some((1100, 2048)),
+        pids: Some((1500, 2048)),
         ..hot(at)
     });
     let busy = hist(10_000, 30, |at| Seen {

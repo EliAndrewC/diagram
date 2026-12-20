@@ -30,6 +30,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T11 (499 T09: the process-slot line set to 0.7 of pids.max, its old line stepping the builders down for bursts)": {
+   "sha256": "cfaab5412ea1f6e41e631f99cf2d0b3308d816da08e6a011597ba49fde7a444e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "fa116b9b4ba4d20eb8fd307a7e9d6e55789004e0810425ced33faacf77a105d0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -161,6 +173,52 @@
      "summary": "Red-first test fast_track/tests/crossed.rs on the criss-cross shape, unit tests for the two known modules, a scratch run on the real commits; red exit through make arbiter-ask.",
      "class": "within",
      "why": "The task line asks red-first on a criss-cross of that shape; the tests enforce what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T11 (499 T09: the process-slot line set to 0.7 of pids.max, its old line stepping the builders down for bursts)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11-D1",
+     "summary": "DOWN_FRAC 0.5 -> 0.7 in l7r_base::pids, marked PROCESS: GUESS and citing 499 T09's results.md",
+     "class": "within",
+     "why": "Exactly the change T11's task line files (FR-001: each task worked as its own line says); the GUESS marker and citation record where the constant comes from and narrow nothing."
+    },
+    {
+     "id": "T11-D2",
+     "summary": "REFUSE_FRAC 0.75 left unchanged",
+     "class": "within",
+     "why": "The task line asks only for DOWN_FRAC to move; leaving the refuse line where it is takes nothing out of what was asked."
+    },
+    {
+     "id": "T11-D3",
+     "summary": "Tests that put 1,100 slots past the line now put 1,500; rendered reasons read 0.7 of pids.max (1433), across pids.rs, reasons.rs, report_only.rs, host_report_only.rs",
+     "class": "within",
+     "why": "Enforces the requested line in the tests that render it; the task line names pids.rs and reasons.rs, and the other two files carry the same rendered reason, so they serve the same change. This is verification of the request, not added scope."
+    },
+    {
+     "id": "T11-D4",
+     "summary": "The line at 2,048 is stated as 1,433 (Slots::line truncates 1,433.6), where the record and task line say 1,434",
+     "class": "within",
+     "why": "States what the code computes, with the one-slot rounding gap explained. That is a difference in how the number is written, not a defect and not a narrowing. Note: the Approach's reopen condition still says 'a sample held past 1,434', which is the record's own wording and changes nothing that was asked."
+    },
+    {
+     "id": "T11-D5",
+     "summary": "builder-count-auto.md's threshold line and process-slots paragraph updated to 0.7",
+     "class": "within",
+     "why": "The task line names the audit's threshold line; the paragraph next to it states the same constant, so it is updated to match."
+    },
+    {
+     "id": "T11-D6",
+     "summary": "Prune the process-citation baseline's stale row for the old path rust/guard/shared/src/pids.rs (DOWN_FRAC 0.5) with check process-idents --prune",
+     "class": "within",
+     "why": "Housekeeping that follows directly from moving the constant. It removes a stale citation of the old value and narrows no behavior that was asked for."
     }
    ]
   }

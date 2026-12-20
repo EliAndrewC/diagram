@@ -143,7 +143,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
     assert_eq!(up.why, "a build-slot step given back (470 T62): build-slot waits only reported, slot-wait-report-only on (26.0 now), no step-down reading held (1 owed)");
     // the process slots and the host's io still step it down (memory none since 477 T631)
     let pids = hist(10_000, 30, |at| Seen {
-        pids: Some((1100, 2048)),
+        pids: Some((1500, 2048)),
         ..slow(at)
     });
     let host = hist(10_000, HOST_DOWN_S, |at| Seen {

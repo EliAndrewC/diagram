@@ -11,10 +11,12 @@
 
 use std::path::Path;
 
-// The share of `pids.max` past which the builder count steps down one, at once. GUESS (463 T108): at the 2,048 limit, 1,024 -
-// room for two builders' check runs over it, a hook suite fan-out peaking at about 450 to 497 tasks (463 T069, 2026-12-01), with
-// the container at rest at 346 (19:10Z that day).
-pub const DOWN_FRAC: f64 = 0.5;
+// PROCESS: GUESS
+// The share of `pids.max` past which the builder count steps down one, at once. GUESS, measured (499 T09,
+// `docs/records/measurements/2026-12-20/499-t09-pids-line/results.md`): at the 2,048 limit, 1,433 - one largest rise between two
+// samples (548 over 44,408 samples, 12-15 to 12-20) still fits under the limit, and no sample of the full load (peak 1,261) passed
+// it; 0.5 (463 T108) stepped 6 -> 5 three times on 12-20 for `bash`/`git` bursts gone in 20 to 40 s.
+pub const DOWN_FRAC: f64 = 0.7;
 // The share of `pids.max` past which a new tree is not handed out. GUESS (463 T108): at the 2,048 limit, 1,536 - one more
 // builder's suite fan-out (about 500 tasks) still fits under the limit before a fork fails.
 pub const REFUSE_FRAC: f64 = 0.75;

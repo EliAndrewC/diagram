@@ -23,12 +23,12 @@ fn hist(end: u64, secs: u64, current: impl Fn(u64) -> u64) -> Vec<Seen> {
 
 #[test]
 fn process_slots_past_their_fraction_step_down_at_once() {
-    let h = hist(10_000, 1300, |at| if at == 10_000 { 1100 } else { 300 });
+    let h = hist(10_000, 1300, |at| if at == 10_000 { 1500 } else { 300 });
     let step = decide(&h, 4, 4, None, 10).unwrap();
     assert_eq!(step.to, 3);
     assert_eq!(
         step.why,
-        "the container's process slots: 1100 of 2048 tasks in use (pids.current), over 0.5 of pids.max (1024)"
+        "the container's process slots: 1500 of 2048 tasks in use (pids.current), over 0.7 of pids.max (1433)"
     );
     // under the line, or no limit read: no step down, and with the rest calm an up
     let calm = hist(10_000, 1300, |_| 300);
@@ -55,7 +55,7 @@ fn the_count_steps_back_up_only_once_the_process_slots_have_stayed_under_their_l
     assert_eq!(up.to, 4);
     assert!(
         up.why
-            .ends_with(" and process slots under 0.5 of pids.max for 10 min (300 of 2048 now)"),
+            .ends_with(" and process slots under 0.7 of pids.max for 10 min (300 of 2048 now)"),
         "{}",
         up.why
     );

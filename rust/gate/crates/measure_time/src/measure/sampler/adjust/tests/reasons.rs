@@ -74,7 +74,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     for (r, said) in [
         (Reason::Slot, "a build-slot step given back (470 T62): build-slot waits under 6 min a tree-hour for 10 min (0.5 now), no step-down reading held (1 owed)"),
         (Reason::Busy, "a busy-container step given back (470 T62): no other container busy for 10 min, no step-down reading held (1 owed)"),
-        (Reason::Pids, "a process-slot step given back (470 T62): process slots under 0.5 of pids.max for 10 min (100 of 2048 now), no step-down reading held (1 owed)"),
+        (Reason::Pids, "a process-slot step given back (470 T62): process slots under 0.7 of pids.max for 10 min (100 of 2048 now), no step-down reading held (1 owed)"),
     ] {
         let up = decide_owed(&h, 2, 4, None, 10, Owed::of(r, 1)).unwrap();
         assert_eq!((up.to, up.why.as_str(), up.owed), (3, said, Owed::default()));
@@ -120,7 +120,7 @@ fn a_step_down_is_owed_to_the_first_of_its_reasons() {
     // memory first in Reason::ALL, but no memory reading steps the count since 477 T631: the busy container's
     let both = hist(10_000, 30, |at| Seen {
         busy: vec![("442119b53894".to_owned(), 11.0, 0.1)],
-        pids: Some((1100, 2048)),
+        pids: Some((1500, 2048)),
         ..between(at)
     });
     assert_eq!(
@@ -128,7 +128,7 @@ fn a_step_down_is_owed_to_the_first_of_its_reasons() {
         Owed::of(Reason::Pids, 1)
     );
     let pids = hist(10_000, 30, |at| Seen {
-        pids: Some((1100, 2048)),
+        pids: Some((1500, 2048)),
         ..between(at)
     });
     assert_eq!(
@@ -199,7 +199,7 @@ fn a_record_s_owed_is_read_from_its_owed_its_mem_owed_or_its_why() {
     for (why, r) in [
         ("another container (d0f463e1a723) busy: io full avg60 16.5% (over 3), 0.40 cores (over 2)", Reason::Busy),
         ("host io full avg300 over 5% for 10 min (6.0% now)", Reason::Host),
-        ("the container's process slots: 1100 of 2048 tasks in use (pids.current), over 0.5 of pids.max (1024)", Reason::Pids),
+        ("the container's process slots: 1500 of 2048 tasks in use (pids.current), over 0.7 of pids.max (1433)", Reason::Pids),
         ("the handout's memory reading past its line for 3 min", Reason::Mem),
         // two named: memory's first
         ("another container (x) busy; the containers' shared memory cap: 9.80 of 10.00 GiB", Reason::Mem),
