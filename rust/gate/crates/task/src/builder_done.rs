@@ -685,14 +685,17 @@ impl Found {
             .iter()
             .map(|d| d.refname.as_str())
             .collect();
-        let spent: BTreeSet<&str> = self
+        // deleted only where it still stands at the commit read: the refs were read when this hand-in began, minutes ago (494 T81:
+        // 495 T23's read `task/494-T49` at its start while T49's own hand-in had its tree detached, and deleted it by name alone 29 s
+        // after that hand-in had put fcf29caeea there, so the build half's commit had no ref left)
+        let spent: BTreeSet<(&str, &str)> = self
             .dones
             .iter()
-            .map(|d| d.refname.as_str())
-            .filter(|r| !waiting.contains(r))
+            .map(|d| (d.refname.as_str(), d.sha.as_str()))
+            .filter(|(r, _)| !waiting.contains(r))
             .collect();
-        for refname in spent {
-            git(&p.clone, &["update-ref", "-d", refname]);
+        for (refname, sha) in spent {
+            git(&p.clone, &["update-ref", "-d", refname, sha]);
         }
         let mut kept = Vec::new();
         // 463 T158: at `hand-in-ref` `branch` the held tasks' commit is kept on their handout's task branch in place of their done
@@ -841,6 +844,7 @@ pub mod carried;
 mod delta;
 mod found;
 mod listing;
+mod lost;
 mod parts;
 mod pool_log;
 mod repair_held;

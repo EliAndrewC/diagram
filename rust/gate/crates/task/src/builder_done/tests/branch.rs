@@ -51,7 +51,7 @@ fn a_two_task_branch_at_an_uncarried_commit_is_waited_on_listed_carried_once_and
 }
 
 // The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
-fn hand_in_ref(root: &Path, value: &str) {
+pub(super) fn hand_in_ref(root: &Path, value: &str) {
     let by = l7r_lane::tiers::By {
         why: "463 T158's test",
         who: "test",
@@ -254,7 +254,7 @@ fn a_branch_git_cannot_check_out_leaves_the_handout_detached_and_says_so() {
     assert_eq!(took.code, 0, "{}", took.stderr);
     let tree = PathBuf::from(took.stdout.trim());
     assert_eq!(on(&tree), "");
-    let said = "could NOT be checked out on its task branch task/9001-T01 (git checkout -B failed)";
+    let said = "could NOT be checked out on its task branch task/9001-T01 (git checkout -b failed)";
     assert!(took.stderr.contains(said), "{}", took.stderr);
 }
 
@@ -306,4 +306,36 @@ fn a_fix_up_s_handout_stands_on_a_branch_named_by_its_repair_and_its_release_dro
         on(&PathBuf::from(took.stdout.trim())),
         "refs/heads/task/lane-9"
     );
+}
+
+// 494 T81 (the loss seen 2026-12-19, 13:04:08Z): a hand-in that read another task's branch at its start, that task's own hand-in under
+// way with its tree detached, deletes it only while it still stands there - never once that hand-in has kept its commit on it.
+// 495 T23's hand-in deleted `task/494-T49` by name alone, and the build half's fcf29caeea was on no ref.
+#[test]
+fn a_hand_in_never_deletes_a_branch_that_moved_after_it_read_the_refs() {
+    let (dir, root) = layout_world("branch-moved");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = |task: &str| {
+        let r = builder_tree::run(&words(&["take", task, "9001"]), &root, &e);
+        PathBuf::from(r.stdout.trim())
+    };
+    let (b1, b2) = (took("T01"), took("T03"));
+    put(&b1, "scripts/n.py", "n = 1\n");
+    put(&b2, "scripts/m.py", "m = 1\n");
+    // T01's hand-in has detached its tree, and T03's begins: it reads T01's branch at its start, held by the clone's HEAD
+    git(&b1, &["checkout", "-q", "--detach"]);
+    let args = words(&["T03", "9001"]);
+    let other = super::super::found(&args, &root, "9001 T03: beside it", "").unwrap();
+    assert_eq!(
+        done(&root, &e, "T01", "9001 T01: the build half", "").code,
+        0
+    );
+    let one = "refs/heads/task/9001-T01";
+    let sha = git(&root, &["rev-parse", one]);
+    assert_ne!(sha, git(&root, &["rev-parse", "HEAD"]));
+    let said = super::super::commit(&other, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(git(&root, &["rev-parse", one]), sha);
 }

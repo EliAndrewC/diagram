@@ -187,6 +187,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
@@ -950,6 +951,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",

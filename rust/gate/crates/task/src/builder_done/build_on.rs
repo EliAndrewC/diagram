@@ -9,7 +9,7 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{carry_command, dones, git, rest, uncarried, Done, BUILDS_ON};
+use super::{carry_command, dones, git, lost, rest, uncarried, Done, BUILDS_ON};
 use crate::builder_tree::{self, feature_key, text, Env, Pool};
 
 // The done commit of one of `tasks` that is not yet carried, in a refusal's words: its ref, its commit and the carry to run first.
@@ -198,7 +198,7 @@ pub(crate) fn build_on(
     kept: bool,
     env: &Env,
 ) -> Result<String, String> {
-    let mut said = String::new();
+    let mut said = lost::kept_again(p, tasks, feature);
     rest::clear(tree);
     let all = to_carry(&p.clone, feature, tasks)
         .map_err(|why| format!("builder-tree: refused - no tree handed out: {why}\n"))?;

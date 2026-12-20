@@ -1595,6 +1595,76 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T81": {
+   "section_sha256": "91e7f0c3fa57b553cd4672f3477a7fda3ad7cc7cee41d1aa6c7e63257a29411e",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "cause",
+     "summary": "The lost ref is attributed to 495 T23's hand-in deleting a carried ref by name after T49's second try moved the branch",
+     "class": "within",
+     "why": "Task part (3) asks for the cause found and named; it is named, and the plan says plainly that it is inferred from the times and the code. The task line has the branch there at 13:04:09Z, one second after the 13:04:08Z delete; the plan does not reconcile the two. Parts (1) and (2) do not depend on which delete it was."
+    },
+    {
+     "id": "delete",
+     "summary": "A spent ref is deleted only where it still stands at the commit that was read, in kept_in and in the carry",
+     "class": "within",
+     "why": "Makes the kept commit never lost, the task's headline, at the cause part (3) names."
+    },
+    {
+     "id": "handout",
+     "summary": "A handout puts a build half's lost branch back at its logged commit and builds on it; a branch is made with checkout -b so a standing one is refused",
+     "class": "within",
+     "why": "Part (2): it builds on it or refuses. Both arms are present."
+    },
+    {
+     "id": "pick / choice 1",
+     "summary": "A task whose last hand-in is a build half's is passed over, and the closing half is left to the session with its brief command",
+     "class": "within",
+     "why": "Part (1) offers exactly this alternative: or leaves the task to the session."
+    },
+    {
+     "id": "red-first",
+     "summary": "The failing tests are written but not run before the code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says red-first each, which is the session's wording. The GM's words of 2026-12-19 (15:02Z) propose writing the tests but not compiling and running them before the code, if the check shows no benefit, with coverage kept. The plan follows the standing rule it cites in common.md for a fault already observed, and every part keeps its test cases. That common.md holds this rule is taken from the plan; the bundle does not carry it."
+    },
+    {
+     "id": "choice 2",
+     "summary": "The handout puts the branch back and goes on instead of refusing",
+     "class": "within",
+     "why": "Part (2) allows either."
+    },
+    {
+     "id": "choice 3",
+     "summary": "Where the object store no longer holds the commit, the handout says so and goes on without it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (2) says builds on it or refuses; this does neither. Building on a commit that no longer exists is physically impossible, and a refusal protects nothing, since no branch is moved off any commit, and would hold the task for good. The loss is said, not silent."
+    },
+    {
+     "id": "choice 4",
+     "summary": "A branch that stands is never moved by the put-back; the handout builds on what it finds",
+     "class": "within",
+     "why": "It is part (2)'s own rule applied to the put-back: moving a standing branch could take it off a commit no other ref holds."
+    },
+    {
+     "id": "choice 5",
+     "summary": "A hand-brief of the same task is not refused for its open half",
+     "class": "within",
+     "why": "Part (1) binds the runner, not the session; such a handout still builds on the half under part (2), so the commit is not lost."
+    },
+    {
+     "id": "not measured",
+     "summary": "Two live hand-ins at once are not measured; the race is covered by a case where a branch moved after another hand-in read it",
+     "class": "within",
+     "why": "The task asks for a test of each part, which the cases give; no live run was asked for, and the limit is stated."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2270,6 +2340,18 @@
   },
   "### T82 Approach (checklist part A)": {
    "sha256": "7e499c59e2378c0149ce2203fdc784bfa6488744cd43de2b9b4f1137f7f77e36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T81 (494 T49's build half was briefed twice, and its kept commit lost its only ref)": {
+   "sha256": "12c75b514dd66780c18cc799978cf9b374722f499ccd0b63e85bf108f9abc2e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "f5fde543c07768507190e9140cf7035ee6ebcadf494dffd144b764984c087aa5",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -6714,6 +6796,78 @@
      "summary": "world.rs is listed in BUILDER_TREES_FROM_POOL's untested_by_design with the reason.",
      "class": "within",
      "why": "Bookkeeping for a process check about a test that asserts no rule of that decision; it removes no test and narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T81 (494 T49's build half was briefed twice, and its kept commit lost its only ref)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cause",
+     "summary": "The lost ref is attributed to 495 T23's hand-in deleting a carried ref by name after T49's second try moved the branch",
+     "class": "within",
+     "why": "Task part (3) asks for the cause found and named; it is named, and the plan says plainly that it is inferred from the times and the code. The task line has the branch there at 13:04:09Z, one second after the 13:04:08Z delete; the plan does not reconcile the two. Parts (1) and (2) do not depend on which delete it was."
+    },
+    {
+     "id": "delete",
+     "summary": "A spent ref is deleted only where it still stands at the commit that was read, in kept_in and in the carry",
+     "class": "within",
+     "why": "Makes the kept commit never lost, the task's headline, at the cause part (3) names."
+    },
+    {
+     "id": "handout",
+     "summary": "A handout puts a build half's lost branch back at its logged commit and builds on it; a branch is made with checkout -b so a standing one is refused",
+     "class": "within",
+     "why": "Part (2): it builds on it or refuses. Both arms are present."
+    },
+    {
+     "id": "pick / choice 1",
+     "summary": "A task whose last hand-in is a build half's is passed over, and the closing half is left to the session with its brief command",
+     "class": "within",
+     "why": "Part (1) offers exactly this alternative: or leaves the task to the session."
+    },
+    {
+     "id": "red-first",
+     "summary": "The failing tests are written but not run before the code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says red-first each, which is the session's wording. The GM's words of 2026-12-19 (15:02Z) propose writing the tests but not compiling and running them before the code, if the check shows no benefit, with coverage kept. The plan follows the standing rule it cites in common.md for a fault already observed, and every part keeps its test cases. That common.md holds this rule is taken from the plan; the bundle does not carry it."
+    },
+    {
+     "id": "choice 2",
+     "summary": "The handout puts the branch back and goes on instead of refusing",
+     "class": "within",
+     "why": "Part (2) allows either."
+    },
+    {
+     "id": "choice 3",
+     "summary": "Where the object store no longer holds the commit, the handout says so and goes on without it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (2) says builds on it or refuses; this does neither. Building on a commit that no longer exists is physically impossible, and a refusal protects nothing, since no branch is moved off any commit, and would hold the task for good. The loss is said, not silent."
+    },
+    {
+     "id": "choice 4",
+     "summary": "A branch that stands is never moved by the put-back; the handout builds on what it finds",
+     "class": "within",
+     "why": "It is part (2)'s own rule applied to the put-back: moving a standing branch could take it off a commit no other ref holds."
+    },
+    {
+     "id": "choice 5",
+     "summary": "A hand-brief of the same task is not refused for its open half",
+     "class": "within",
+     "why": "Part (1) binds the runner, not the session; such a handout still builds on the half under part (2), so the commit is not lost."
+    },
+    {
+     "id": "not measured",
+     "summary": "Two live hand-ins at once are not measured; the race is covered by a case where a branch moved after another hand-in read it",
+     "class": "within",
+     "why": "The task asks for a test of each part, which the cases give; no live run was asked for, and the limit is stated."
     }
    ]
   }

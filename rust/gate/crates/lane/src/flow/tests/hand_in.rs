@@ -767,3 +767,27 @@ fn a_docs_task_briefed_and_never_started_hands_in() {
     assert!(w.promote());
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
 }
+
+// 494 T81: T02's hand-in keeps its commit on its task branch while T01's runs - T01's, which read that branch at its start, leaves
+// it there. The loss seen 2026-12-19: 495 T23's hand-in deleted `task/494-T49` by name alone, and the next handout redid the work.
+#[test]
+fn a_hand_in_leaves_the_commit_another_kept_on_its_branch_meanwhile() {
+    let w = World::new("flow-hand-in-beside");
+    let branch = "refs/heads/task/900-T02";
+    let start = w.tip("HEAD");
+    git(&w.root, &["update-ref", branch, &start]);
+    let msg = "900 T02: its build half";
+    let half = git(
+        &w.root,
+        &["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", msg],
+    );
+    // T02's hand-in, landing in T01's first pass: the gate's stand-in moves the branch
+    let root = w.root.display();
+    let script = format!("#!/bin/sh\ngit -C '{root}' update-ref {branch} {half}\n");
+    l7r_gate_core::write_executable(&w.root.join(super::TOOL), &script);
+    git(&w.root, &["commit", "-qam", "the gate's stand-in"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    handed(&w.hand_in());
+    assert_eq!(w.tip(branch), half);
+}

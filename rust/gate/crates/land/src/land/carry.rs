@@ -782,7 +782,8 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
         ));
     }
     for name in &refs {
-        git(root, &["update-ref", "-d", name])?;
+        // only where it still stands at this commit (494 T81)
+        git(root, &["update-ref", "-d", name, sha])?;
     }
     Ok(format!(
         "; no longer waiting on its carry: {}",

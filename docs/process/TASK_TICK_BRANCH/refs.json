@@ -187,6 +187,7 @@
     "rust/guard/shared/queue/src/builder_queue/facts.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
@@ -1130,6 +1131,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {

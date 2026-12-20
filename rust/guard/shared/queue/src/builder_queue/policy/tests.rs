@@ -733,7 +733,8 @@ mod benefit;
 // GUARD_EDIT_OK: feature 461 T248 - a bugfix against small performance work, and a stopped lane read as blocking
 mod bugfix_rank;
 mod closed;
-// GUARD_EDIT_OK: feature 470 T27 - an unlisted task and a READY entry held back by a held tree's paths
+mod half; // GUARD_EDIT_OK: feature 494 T81 - a task waiting on its closing half
+          // GUARD_EDIT_OK: feature 470 T27 - an unlisted task and a READY entry held back by a held tree's paths
 mod held;
 // GUARD_EDIT_OK: feature 463 T77 - the ranking in the develop branch layout reads the pool's held trees from the common directory
 mod layout;

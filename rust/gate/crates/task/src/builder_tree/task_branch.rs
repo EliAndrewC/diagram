@@ -42,10 +42,12 @@ pub fn made(
     if stands && git(tree, &["merge-base", "--is-ancestor", &full, "HEAD"]).0 != Some(0) {
         return format!("builder-tree: {at} is left detached: {branch} keeps a commit its base lacks, built on here uncommitted, until this hold's hand-in replaces it (hand-in-ref branch, 463 T162)\n");
     }
-    if git(tree, &["checkout", "-q", "-B", &branch]).0 == Some(0) {
+    // `-b` where none was read: git then refuses a branch that does stand (494 T81)
+    let make = if stands { "-B" } else { "-b" };
+    if git(tree, &["checkout", "-q", make, &branch]).0 == Some(0) {
         format!("builder-tree: {at} stands on its task branch {branch} (hand-in-ref branch, 463 T158)\n")
     } else {
-        format!("builder-tree: {at} could NOT be checked out on its task branch {branch} (git checkout -B failed): it stands detached, and its hand-in keeps its commit on the branch all the same\n")
+        format!("builder-tree: {at} could NOT be checked out on its task branch {branch} (git checkout {make} failed): it stands detached, and its hand-in keeps its commit on the branch all the same\n")
     }
 }
 

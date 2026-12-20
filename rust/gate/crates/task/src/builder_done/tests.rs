@@ -663,6 +663,7 @@ mod ejected;
 mod found;
 mod gone;
 mod layout;
+mod lost;
 mod marks;
 mod repair_held;
 mod repairs;

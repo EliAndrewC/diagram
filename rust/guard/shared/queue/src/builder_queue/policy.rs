@@ -99,6 +99,7 @@ mod spec_reads;
 use spec_reads::LISTED;
 use spec_reads::{boxes, boxes_by, dir_of}; // GUARD_EDIT_OK: 477 T356 r447 - dir_of moved to spec_reads at the 1,000-line bar
 mod blocked; // GUARD_EDIT_OK: feature 489 T31 - why an unlisted task cannot start, its own module
+mod half; // GUARD_EDIT_OK: feature 494 T81 - a task whose build half is handed in waits on its closing half
 mod ranked; // GUARD_EDIT_OK: feature 470 T148 - the one reader moved out for the file-scale bar
 pub use ranked::{ranked, ranked_in};
 mod departure; // GUARD_EDIT_OK: 477 T376 - the hand-out group (asked, departs, departs_from, handout) moved out for the file-scale bar
@@ -742,6 +743,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     );
     let mut out = Vec::new();
     let mut lands = crate::guards::set_down_hooks::Lands::new();
+    let halves = half::open(g.reads.hand_ins());
     for key in keys {
         let Some(dir) = dir_of(g.clone, &key) else {
             continue;
@@ -770,6 +772,9 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             // GUARD_EDIT_OK: feature 477 T63 - a feature not put forward said by the one condition that holds it back
             let why = if quiet {
                 None
+            } else if let Some(commit) = halves.get(&(key.as_str(), id.as_str())) {
+                // GUARD_EDIT_OK: feature 494 T81 - never offered as a second build half where its commit's ref is gone
+                Some(half::why(&key, id, commit))
             } else if !(forward(&key) || classed(&format!("{key} {id}"))) {
                 // GUARD_EDIT_OK: feature 477 T66 - set down said only where its log says so, each other cause by its own name
                 let held = super::unqueued::not_forward(
