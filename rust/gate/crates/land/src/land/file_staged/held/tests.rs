@@ -2,7 +2,9 @@
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo, scratch};
 
-use super::{checked, held, write_at};
+use l7r_records::features::archive::size_row::BASELINE;
+
+use super::{checked, held, without, write_at, Held};
 
 #[test]
 fn a_write_whose_directory_or_file_cannot_be_made_says_which_path() {
@@ -121,4 +123,36 @@ fn a_held_file_whose_filed_copy_differs_from_both_the_working_file_and_head_is_s
     let at = super::without(dir.path(), &tip, &to, &held, "file it").unwrap();
     // `to`'s tree with the held directory as `tip` has it: nothing new, so no commit
     assert_eq!(at, None);
+}
+
+// 497 T71 (4): a filing that holds a directory back keeps the size baseline's row of each file standing there, which the roll-over of
+// that directory took out, in its place; a row taken out for a filed directory stays out, and a baseline that lost no held row is
+// `to`'s own.
+#[test]
+fn a_held_directory_keeps_the_size_rows_of_the_files_it_keeps() {
+    let dir = repo("held-size-rows");
+    let row = |file: &str| format!("{{\"file\":\"{file}\",\"bytes\":90000}}\n");
+    let (a, b, c) = (
+        row("specs/9-a/plan-done.md"),
+        row("docs/b.md"),
+        row("specs/8-c/plan-done.md"),
+    );
+    put(&dir, "specs/9-a/plan-done.md", "long\n");
+    commit(&dir, BASELINE, &format!("{a}{b}{c}"));
+    let tip = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["rm", "-q", "specs/9-a/plan-done.md"]);
+    commit(&dir, BASELINE, &b);
+    let to = git(&dir, &["rev-parse", "HEAD"]);
+    let hold = |of: &str| {
+        let held = [Held {
+            dir: of.to_owned(),
+            why: "its spec".to_owned(),
+        }];
+        let filed = without(dir.path(), &tip, &to, &held, "filed")
+            .unwrap()
+            .unwrap();
+        git(&dir, &["show", &format!("{filed}:{BASELINE}")]) + "\n"
+    };
+    assert_eq!(hold("specs/9-a"), format!("{a}{b}"));
+    assert_eq!(hold("specs/7-d"), b);
 }

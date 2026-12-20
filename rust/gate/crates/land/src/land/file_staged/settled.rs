@@ -13,10 +13,54 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND};
+use l7r_records::features::archive::{plan_parts, tasks_parts, MD_BOUND, RECORDS};
 
-use super::super::branches::STAGING;
+use super::super::branches::{DEVELOP, STAGING};
 use super::{must, rolled};
+
+// Whether the filing from `tip` to `to` gives the writer something to settle in feature `f` (497 T71 (2)), `changed` its paths: a task
+// it ticks, or one a hand-in ticked on `staging` since `develop` (a task withdrawn as already built, 489 T95), whose box and section
+// are the archive's; a flat archive record it made longer, which the fold takes into parts (464 T95); or a file of the open plan or
+// tasks it made longer and left past the md-size bar. Any other feature is left alone, one with finished boxes that stand in its
+// tasks.md on `develop` too.
+// WHY: `make file-staged` of one line of 476 put back, 3 bytes longer and its tasks.md 15,401 bytes, split 476 into 30 changed files
+// (102d68ff39, 2026-12-20), so the line put back could not take 476 out of the lane's batch.
+fn owed(aside: &Path, tip: &str, to: &str, f: &str, changed: &str) -> bool {
+    let size = |rev: &str, p: &str| {
+        must(aside, &["cat-file", "-s", &format!("{rev}:{p}")])
+            .ok()
+            .and_then(|n| n.parse::<usize>().ok())
+            .unwrap_or(0)
+    };
+    let grown = changed
+        .lines()
+        .filter(|p| features(p).iter().any(|of| of == f))
+        .any(|p| size(to, p) > MD_BOUND.max(size(tip, p)));
+    let recorded = RECORDS.iter().any(|r| {
+        let record = format!("specs/{f}/{r}");
+        changed.lines().any(|p| p == record) && size(to, &record) > size(tip, &record)
+    });
+    let now = ticked(aside, to, f).unwrap_or_default();
+    let anew = |before: Vec<String>| now.iter().any(|t| !before.contains(t));
+    grown
+        || recorded
+        || anew(ticked(aside, tip, f).unwrap_or_default())
+        || ticked(aside, DEVELOP, f).is_some_and(anew)
+}
+
+// The ids of feature `f`'s ticked boxes in its open tasks at `rev`, none where `rev` holds no tasks.md of it.
+fn ticked(aside: &Path, rev: &str, f: &str) -> Option<Vec<String>> {
+    let tasks = rolled::tasks_at(aside, rev, f)?;
+    let ids = tasks
+        .lines()
+        .filter_map(|l| {
+            l.strip_prefix("- [x] ")
+                .or_else(|| l.strip_prefix("- [X] "))
+        })
+        .filter_map(|l| l.split_whitespace().next().map(str::to_owned))
+        .collect();
+    Some(ids)
+}
 
 // Each feature, once, whose plan.md, tasks.md or one of their parts a path of `changed` (one a line) is.
 fn features(changed: &str) -> Vec<String> {
@@ -33,12 +77,14 @@ fn features(changed: &str) -> Vec<String> {
     out
 }
 
-// `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes archived and rolled
-// over, in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line
-// that says what; `to` itself and "" where nothing did. A roll-over that fails is the filing's error, `staging` unmoved.
+// `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes and leaves something to
+// settle in ([`owed`]) archived and rolled over, in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to`
+// where anything moved, with the line that says what; `to` itself and "" where nothing did. A roll-over that fails is the filing's
+// error, `staging` unmoved.
 pub(super) fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), String> {
     let changed = must(aside, &["diff", "--name-only", "--no-renames", tip, to])?;
-    let features = features(&changed);
+    let mut features = features(&changed);
+    features.retain(|f| owed(aside, tip, to, f, &changed));
     if features.is_empty() {
         return Ok((to.to_owned(), String::new()));
     }

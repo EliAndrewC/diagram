@@ -1,25 +1,3 @@
-## Older features: a number cutoff, an exemption once fully ticked, or held as any other (2026-09-13, 243's Out of scope)
-
-- **Weighed**: a feature-number cutoff, an exemption for a fully ticked feature, or no exemption.
-- **Rejected**: the cutoff: that scoping was ruled NOT LEGITIMATE on feature 239 (239 T17).
-- **Rejected**: the fully ticked exemption: feature 239 was fully ticked when its narrowings were pushed, so it would let
-  through the incident the gate exists for (243 research R1).
-- **Taken**: no exemption, in `tick_held`; the GM accepted the cost for older specs the same day (2026-09-13, in 239's
-  `request.md`, quoted in 243's spec; no task or gm-rulings entry records it).
-- **Reopens**: the gate's refusals of a feature numbered below 243 above 10% of the last 50 landed tasks, the tasks by
-  main's tick commits, the refusals in their span by `make guard-log GUARD=plan-gate`, each refusal taken as a task of its
-  own, so a bound; the share and the window a GUESS (483 T45).
-
-## A plan's verdict: one for the whole plan, or one per block (2026-10-13, 375 amendment 11, FR-043, D60)
-
-- **Weighed**: one verdict staled by any edit of the plan, against a verdict per block, a block owed only when it changes.
-- **Rejected**: the whole plan: on feature 374, sixteen whole-plan reviews, run after nearly every batch because an edit
-  outside a task's section staled the plan's verdict, cost 13.7 million input tokens, each re-judging every earlier decision
-  (375 plan, Amendment 11; the GM's question in 375's `request.md`).
-- **Taken**: `blocks_judged`, per block at its digest, a typo-scale change forgiven; a removed block owed unless the archive
-  moved it.
-- **Reopens**: a narrowing passed because its block's digest matched, or a block owed on a change no reviewer would rule on.
-
 ## A section that decides nothing new: reviewed, or declared wording only (2026-10-19, 385 T118, D137)
 
 - **Weighed**: reviewing every task section, against a section whose Decisions block declares `**Wording only.**` owing none.
@@ -251,3 +229,12 @@
   made (451 T332).
 - **Taken**: the time of the task's last brief, in `blocks_judged`; the task's own start is read first.
 - **Reopens**: code landed under a checklist that a start of the task's own would have caught.
+
+## A feature with no plan review, touched but not ticked: held, or passed (2026-12-20, 497 T71)
+
+- **Weighed**: a push held for a missing `plan-review.json` in every feature it touches that has a ticked task, against only
+  where the push ticks a task of it or changes a section of its plan.
+- **Rejected**: every feature touched: 494 T60 reworded one open task's line of feature 476, never reviewed, and lane-624's 30
+  changes were refused for it (2026-12-20T08:21Z).
+- **Taken**: the narrower ask, in `push_scope`, text compared wherever it stands, so a roll-over asks nothing.
+- **Reopens**: a decision landed in a feature with no review that the push passed as unchanged.

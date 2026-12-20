@@ -10,7 +10,7 @@ use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use super::super::unfinished::lines;
 use super::{
     copied, decisions, direct, generated, late, must, own_tick, page, plan, rerun, rows, said,
-    settled, staged, stepped, Asked, FirstPass, Hand,
+    settled, staged, stepped, unreviewed, Asked, FirstPass, Hand,
 };
 
 // Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept; `began` when
@@ -115,13 +115,15 @@ pub(super) fn committed(
     let began = SystemTime::now();
     // a copied measurement script flagged, never refused (461 T211), read before the keep releases the tree
     let flagged = copied::notice(&hand.tree, &hand.base, &sha);
+    // a feature with no plan review the work brings into the batch, told (497 T71)
+    let brought = unreviewed::notice(&hand.tree, &hand.base, &sha);
     let mut kept = hand.f.kept(&sha, Some(staged::word(hand.f, hand.knob)));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
     let direct = landed_direct(hand, &sha, &tick_only, onto && kept.code == 0)?;
     let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{ticked}{unmarked}{rolled}{page}{generated}{rows}{flagged}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{ticked}{unmarked}{rolled}{page}{generated}{rows}{flagged}{brought}{}{}",
         direct.unwrap_or_default(),
         kept.stdout
     );

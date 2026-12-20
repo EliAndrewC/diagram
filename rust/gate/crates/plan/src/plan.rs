@@ -52,7 +52,7 @@ use sections::{blocks, digest, task_sections};
 use status::{owed, RECORD};
 pub use status::{unwritten, Shared};
 use task::resolve;
-pub use task::touched_features;
+pub use task::{touched_features, unreviewed};
 
 pub use l7r_gate_core::plan::*;
 

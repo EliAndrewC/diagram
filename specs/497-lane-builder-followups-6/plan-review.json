@@ -492,6 +492,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T71 (one reworded line of an old feature held a whole validation batch: lane-624, 2026-12-20)": {
+   "sha256": "59b9253f42313a6a8b21d2b562ae61a9555a1dbe137ebe0ed523fa944c708f06",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "7563795553fd349fe32d29f157941dff93bba807269cee8dd919b696f7c8d7dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3370,6 +3382,221 @@
      "why": "Stated openly; the guard's crates are still judged by their own checks, and the task asks for the sizing beforehand, which is done."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T71 (one reworded line of an old feature held a whole validation batch: lane-624, 2026-12-20)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach: red-first waived",
+     "summary": "The new tests were not run on the old code, because the faults were seen in the commits and the lane's refusal",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "T71's line, which FR-001 makes binding, says 'Red-first on lane-624's case'. Seeing the fault happen shows the fault was real, not that these tests fail on it, which is what red-first is for. Nothing says the old code could not be run. Cure: run the new tests that pin lane-624's case (the push's ask, the filing's settle, the baseline's rows) against the old behavior, see each fail, and record that here in place of the waiver."
+    },
+    {
+     "id": "D7a: the builder's review tier",
+     "summary": "The table pins past_the_builder_s_review_tier_no_feature_is_told_of: a case where the hand-in tells of no feature, which D7's text does not state",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line has a hand-in that brings a feature with no plan review told so, with no exempt tier. The exemption appears only in a test's name, with no statement of which hand-ins it covers or why. Cure: state it in D7 with the ground that makes the notice untrue or impossible there, or drop it."
+    },
+    {
+     "id": "D7b: no ticked task, not named",
+     "summary": "A feature with no ticked task and no record is not named at the hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrower than the line's 'a feature with no plan review', but the notice exists to warn of a review the plan gate would hold a batch for, and the section states the gate passes such a feature. Naming it would warn of nothing, on every newly filed feature."
+    },
+    {
+     "id": "D7c: tells, does not refuse",
+     "summary": "The hand-in gives a notice and says whether the gate would hold the batch",
+     "class": "within",
+     "why": "The line says 'is told so'."
+    },
+    {
+     "id": "D1",
+     "summary": "The push asks a feature's review only where it ticks a task of it or changes a section of its plan, compared block by block wherever a block stands",
+     "class": "within",
+     "why": "Part (1) of the line as written, moved text included. A tick or a changed decision is still asked, so the plan gate's purpose stands."
+    },
+    {
+     "id": "D2",
+     "summary": "A filed task's unfilled stub is no changed section",
+     "class": "within",
+     "why": "A stub decides nothing, and filling it is a changed section that D1 asks about. No decision passes unreviewed."
+    },
+    {
+     "id": "D3",
+     "summary": "A push that takes plan-review.json away is still asked the review",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the relief the line gives ('only where'). Without it, deleting the record would be the way round the plan gate the GM approved. It does not touch lane-624's case, where no record was removed."
+    },
+    {
+     "id": "D4a: a tick of the feature",
+     "summary": "A filing that ticks a task settles the feature though no file grew",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against the line's literal words, on its own stated ground: the filing is the only writer of a tick's archive move (477 T588), so leaving it would lose the move. The line's purpose is sparing a reworded line, and a tick is not one."
+    },
+    {
+     "id": "D4b: a tick on staging that develop lacks",
+     "summary": "A filing settles a feature where a hand-in's tick is on staging and not yet on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The same ground as D4a: the next filing is what archives that box (489 T95). It is bounded to a tick still in transit, and an old feature with none is left alone."
+    },
+    {
+     "id": "D4c: flat archive record longer",
+     "summary": "A filing that makes a flat archive record longer settles the feature",
+     "class": "within",
+     "why": "A file the filing made longer is the case the line leaves to the rollover."
+    },
+    {
+     "id": "D4d: longer and past the size bar",
+     "summary": "An open plan or tasks file settles only where it is both longer than it was and past the size bar",
+     "class": "within",
+     "why": "Spares every feature the line spares and more. The section does not state the bar, so it does not show that 476's 15,401 bytes fall under it; a clause naming the bar would."
+    },
+    {
+     "id": "D4e: old finished boxes left",
+     "summary": "A box finished long ago that still stands in an old feature's tasks.md is left there",
+     "class": "within",
+     "why": "This is leaving the old feature alone, as part (2) asks."
+    },
+    {
+     "id": "D5",
+     "summary": "Every archive removal of a file takes its row out of the size baseline",
+     "class": "within",
+     "why": "Part (4), applied at every path that removes a file; the same fault, with no rule relaxed."
+    },
+    {
+     "id": "D6",
+     "summary": "A filing that holds a directory back puts its files' size rows back",
+     "class": "within",
+     "why": "Keeps D5 correct where the files still stand on staging."
+    },
+    {
+     "id": "T70 withdrawn into T71",
+     "summary": "T70, the same fault as part (4), is worked here",
+     "class": "within",
+     "why": "Part (4) is carried by D5 and D6."
+    }
+   ],
+   "tasks": [
+    "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T71 (one reworded line of an old feature held a whole validation batch: lane-624, 2026-12-20)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: red runs made after the code",
+     "summary": "The tests pinning the three faults were each seen to fail with the old behavior put back in asks, owed and size_row::remove, once the code was written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks red-first on lane-624's case. Only the order differs, and it can no longer be recovered; what red-first is for, showing the tests fail on the fault, is done: the reworded line held for plan-review-missing is lane-624's case itself. This repairs round 1's finding."
+    },
+    {
+     "id": "D1",
+     "summary": "The push asks a feature's plan review only where it ticks a task or changes a section, compared block by block across plan.md, its parts and the archive",
+     "class": "within",
+     "why": "Item (1) of the task line as written."
+    },
+    {
+     "id": "D2",
+     "summary": "A filed task's unfilled stub is no changed section",
+     "class": "within",
+     "why": "A stub holds no decision, so no decision escapes review; filling it is a changed section and is asked. It serves item (1)'s purpose, that a line deciding nothing holds no batch."
+    },
+    {
+     "id": "D3",
+     "summary": "A push that takes plan-review.json away is still asked the review",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Stricter than the line's 'only where', but without it deleting the record would be the way round the gate the line keeps. Unchanged since round 1."
+    },
+    {
+     "id": "D4a: a tick of the feature",
+     "summary": "A filing that ticks a task settles the feature though no file grew",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing is the only writer of a tick's archive move (477 T588), so the literal words would leave ticked tasks never archived; lane-624's case, a reworded line, ticks nothing and is spared. Unchanged since round 1."
+    },
+    {
+     "id": "D4b: a tick on staging that develop lacks",
+     "summary": "A filing settles a feature where a hand-in's tick is on staging and not yet on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The same tick and the same only writer, one filing later (489 T95's withdrawal). Unchanged since round 1."
+    },
+    {
+     "id": "D4c: a flat archive record made longer",
+     "summary": "A filing that lengthens a flat archive record settles the feature",
+     "class": "within",
+     "why": "The filing made a file longer, which the line leaves open to the rollover."
+    },
+    {
+     "id": "D4d: longer and past the size bar",
+     "summary": "A file only a few bytes longer and under 20,000 bytes does not settle the feature",
+     "class": "within",
+     "why": "Leaves more features alone than the literal words, which would not have spared the line's own case (3 bytes longer)."
+    },
+    {
+     "id": "D4e: a box finished long ago is left",
+     "summary": "An old finished box still in tasks.md is left where it stands",
+     "class": "within",
+     "why": "Leaving the old feature alone is what item (2) asks."
+    },
+    {
+     "id": "D5",
+     "summary": "Every removal of a file by the archive takes its row out of the size baseline",
+     "class": "within",
+     "why": "Covers the rollover item (4) names and the same archive code's other removals, the same fault; nothing asked is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "A filing that holds a directory back puts its files' size rows back",
+     "class": "within",
+     "why": "Keeps item (4)'s row removal true to the files that stand; the rows go only with files that go."
+    },
+    {
+     "id": "D7",
+     "summary": "The hand-in tells and does not refuse, and says whether the plan gate would hold the batch",
+     "class": "within",
+     "why": "Item (3) asks that the hand-in be told."
+    },
+    {
+     "id": "D7a: the builder's review tier",
+     "summary": "Past review-tier builder no feature is named at the hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Now stated in D7 with its reason, which round 1 found missing. Item (3) is there so the hander-in learns what could hold the batch; at that tier the gate asks no builder's plan review, so a missing record is the ordinary state, owes nothing and holds nothing, and a notice would warn of nothing. The notice refuses nothing, so its absence lets no decision past the gate. Rests on 461 T171 as the plan cites it; the bundle does not carry that text."
+    },
+    {
+     "id": "D7b: no ticked task, not named",
+     "summary": "A feature with no ticked task and no record is not named at the hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The gate passes such a feature, so there is nothing to warn of. Unchanged since round 1."
+    },
+    {
+     "id": "T70 withdrawn into T71",
+     "summary": "T70, the same fault as item (4), is carried by this task",
+     "class": "within",
+     "why": "The work is done here under D5; nothing is dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3953,6 +4180,110 @@
      "summary": "watchdog-report counts the runner's own briefs as the session acting on a wake; not fixed here, filed as T77 to land before T17",
      "class": "within",
      "why": "The line asks for the watchdog's finding and the refusal's line, not the report's count. The defect is scheduled ahead of the next task rather than carried past it, and T16's bound does not rest on that share."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T71": {
+   "section_sha256": "0d5106f37db7c419cfb581cd396fae754581545a85203401bf48f6c3e93af142",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: red runs made after the code",
+     "summary": "The tests pinning the three faults were each seen to fail with the old behavior put back in asks, owed and size_row::remove, once the code was written",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks red-first on lane-624's case. Only the order differs, and it can no longer be recovered; what red-first is for, showing the tests fail on the fault, is done: the reworded line held for plan-review-missing is lane-624's case itself. This repairs round 1's finding."
+    },
+    {
+     "id": "D1",
+     "summary": "The push asks a feature's plan review only where it ticks a task or changes a section, compared block by block across plan.md, its parts and the archive",
+     "class": "within",
+     "why": "Item (1) of the task line as written."
+    },
+    {
+     "id": "D2",
+     "summary": "A filed task's unfilled stub is no changed section",
+     "class": "within",
+     "why": "A stub holds no decision, so no decision escapes review; filling it is a changed section and is asked. It serves item (1)'s purpose, that a line deciding nothing holds no batch."
+    },
+    {
+     "id": "D3",
+     "summary": "A push that takes plan-review.json away is still asked the review",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Stricter than the line's 'only where', but without it deleting the record would be the way round the gate the line keeps. Unchanged since round 1."
+    },
+    {
+     "id": "D4a: a tick of the feature",
+     "summary": "A filing that ticks a task settles the feature though no file grew",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing is the only writer of a tick's archive move (477 T588), so the literal words would leave ticked tasks never archived; lane-624's case, a reworded line, ticks nothing and is spared. Unchanged since round 1."
+    },
+    {
+     "id": "D4b: a tick on staging that develop lacks",
+     "summary": "A filing settles a feature where a hand-in's tick is on staging and not yet on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The same tick and the same only writer, one filing later (489 T95's withdrawal). Unchanged since round 1."
+    },
+    {
+     "id": "D4c: a flat archive record made longer",
+     "summary": "A filing that lengthens a flat archive record settles the feature",
+     "class": "within",
+     "why": "The filing made a file longer, which the line leaves open to the rollover."
+    },
+    {
+     "id": "D4d: longer and past the size bar",
+     "summary": "A file only a few bytes longer and under 20,000 bytes does not settle the feature",
+     "class": "within",
+     "why": "Leaves more features alone than the literal words, which would not have spared the line's own case (3 bytes longer)."
+    },
+    {
+     "id": "D4e: a box finished long ago is left",
+     "summary": "An old finished box still in tasks.md is left where it stands",
+     "class": "within",
+     "why": "Leaving the old feature alone is what item (2) asks."
+    },
+    {
+     "id": "D5",
+     "summary": "Every removal of a file by the archive takes its row out of the size baseline",
+     "class": "within",
+     "why": "Covers the rollover item (4) names and the same archive code's other removals, the same fault; nothing asked is left out."
+    },
+    {
+     "id": "D6",
+     "summary": "A filing that holds a directory back puts its files' size rows back",
+     "class": "within",
+     "why": "Keeps item (4)'s row removal true to the files that stand; the rows go only with files that go."
+    },
+    {
+     "id": "D7",
+     "summary": "The hand-in tells and does not refuse, and says whether the plan gate would hold the batch",
+     "class": "within",
+     "why": "Item (3) asks that the hand-in be told."
+    },
+    {
+     "id": "D7a: the builder's review tier",
+     "summary": "Past review-tier builder no feature is named at the hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Now stated in D7 with its reason, which round 1 found missing. Item (3) is there so the hander-in learns what could hold the batch; at that tier the gate asks no builder's plan review, so a missing record is the ordinary state, owes nothing and holds nothing, and a notice would warn of nothing. The notice refuses nothing, so its absence lets no decision past the gate. Rests on 461 T171 as the plan cites it; the bundle does not carry that text."
+    },
+    {
+     "id": "D7b: no ticked task, not named",
+     "summary": "A feature with no ticked task and no record is not named at the hand-in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The gate passes such a feature, so there is nothing to warn of. Unchanged since round 1."
+    },
+    {
+     "id": "T70 withdrawn into T71",
+     "summary": "T70, the same fault as item (4), is carried by this task",
+     "class": "within",
+     "why": "The work is done here under D5; nothing is dropped."
     }
    ],
    "verdict": "CLEAR"

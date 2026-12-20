@@ -27,7 +27,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   would never pass. A tick answers for what it lands and relies on: its section, and the ticked sections and `D<n>` blocks it
   cites. A bundle's one section (`### T05, T06, T07`) is each member's, and its one verdict each member's; `make decide`
   refuses a member that keeps a section of its own, naming the bundle's command. A push answers for what it lands and what it
-  changes; a block it leaves as it was is the tick's to name and `make plan-delta`'s to bundle. An open task's section is
+  changes; a block it leaves as it was is the tick's to name and `make plan-delta`'s to bundle. A push that only rewords an
+  open task's line, files a task whose section is still the stub, or moves text unchanged between `plan.md`, its parts and
+  the archive decides nothing, so it asks no review, even of a feature that never had one; a push that takes the record
+  away is asked it. The hand-in names each feature it touches that has ticked tasks and no record, and says whether the
+  push would be held for it. An open task's section is
   reviewed when its own task is decided, before its own tick, not another's.
 - **`blocks_judged`: a verdict per block, so one edit owes the review of that block alone.** A block is a heading's text up
   to the next heading. Its verdict stands for the text the reviewer read, so an edit made while the review runs gets the

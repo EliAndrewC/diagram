@@ -210,6 +210,14 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/pushed.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
+    },
+    {
       "file": "rust/gate/crates/task/src/task_add/checklist.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -328,8 +336,10 @@
     "rust/gate/crates/plan/src/plan/status/stubs/tests.rs",
     "rust/gate/crates/plan/src/plan/status/tests.rs",
     "rust/gate/crates/plan/src/plan/task.rs",
+    "rust/gate/crates/plan/src/plan/task/pushed.rs",
     "rust/gate/crates/plan/src/plan/task/tests.rs",
     "rust/gate/crates/plan/src/plan/task/tests/push.rs",
+    "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/bundle.rs",
     "rust/gate/crates/plan/src/plan/tests/checklist.rs",
@@ -368,10 +378,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "specs/464-develop-to-main-tier/spec.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "239 T17"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -495,10 +501,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "483 T45"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "483 T55"
     },
     {
@@ -527,6 +529,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "494 T60"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "494 T73"
     },
     {
@@ -534,8 +540,20 @@
       "name": "496 T33"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "497 T71"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
       "name": "483 T40"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/02.md",
+      "name": "239 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/02.md",
+      "name": "483 T45"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1356,6 +1374,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/task/pushed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/task/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
@@ -1373,6 +1395,18 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task/tests/push.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
     },
     {

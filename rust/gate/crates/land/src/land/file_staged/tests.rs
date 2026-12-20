@@ -942,6 +942,7 @@ mod refs;
 mod register;
 mod replay;
 mod request;
+mod settled_alone;
 mod tick;
 mod uncommitted;
 mod verified;

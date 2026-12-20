@@ -24,7 +24,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 pub(super) const CAP: usize = 20_000;
 // One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); beside its twin [`ROLLING`] in
 // `docs/settings/`, where 484 T03 put `dev/`'s settings (484 T04).
-pub(super) const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
+pub(super) use l7r_records::features::archive::size_row::BASELINE;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 // What a file of a rolling series whose tool rolls over may reach once, where its base copy was within the bar (484 T40): two

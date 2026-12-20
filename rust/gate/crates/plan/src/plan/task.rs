@@ -426,84 +426,61 @@ pub(super) fn push_held(
     range: &str,
     reference: &str,
 ) -> Vec<(String, &'static str, String, Vec<String>)> {
-    let mut out = Vec::new();
     let base = range_base(root, range);
-    for feature in touched_features(root, range) {
-        if show(root, reference, &format!("{feature}/tasks.md")).is_none() {
-            continue;
-        }
-        // ...or a ticked task archived in tasks-done.md (feature 449 T142): a feature whose ticked tasks all moved still owes its review
-        // either layout at the reference: the flat files, or their parts under archive/ (451 T537)
-        let at = |rel: &str| {
-            show(root, reference, &format!("{feature}/{rel}"))
-                .map(|b| String::from_utf8_lossy(&b).into_owned())
-        };
-        let archived =
-            l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE);
-        // the open tasks at the reference read whole, a rolled-over tasks.md's parts too (477 T330)
-        let open = l7r_records::features::archive::tasks_parts::full_with(&at);
-        let tasks = l7r_records::features::tasks::joined(&open, &archived);
-        if !has_ticked(&tasks) {
-            continue;
-        }
-        let review = show(root, reference, &format!("{feature}/{RECORD}"))
-            .map(|r| String::from_utf8_lossy(&r).into_owned());
-        // the whole plan at the reference, its rolled-over parts too (477 T238); None where it has no plan.md
-        let plan = show(root, reference, &format!("{feature}/plan.md"))
-            .map(|_| l7r_records::features::archive::plan_parts::full_with(&at).into_bytes());
-        let done =
-            l7r_records::features::archive::text(&at, l7r_records::features::archive::PLAN_DONE);
-        let history = History::new(&root.join(&feature).join("plan.md"), reference);
-        // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
-        // leaves as it was (477 T317, `push_scope`): the tasks and the plan at the range's base read beside the reference's
-        let then = base.as_deref().map(|b| {
-            let at = |rel: &str| {
-                show(root, b, &format!("{feature}/{rel}"))
-                    .map(|t| String::from_utf8_lossy(&t).into_owned())
-            };
-            let tasks = l7r_records::features::tasks::joined(
-                &l7r_records::features::archive::tasks_parts::full_with(&at),
-                &l7r_records::features::archive::text(
-                    &at,
-                    l7r_records::features::archive::TASKS_DONE,
-                ),
-            );
-            (
-                tasks,
-                l7r_records::features::archive::plan_parts::full_with(&at),
-            )
-        });
-        let text = String::from_utf8_lossy(plan.as_deref().unwrap_or_default());
-        let number = feature.trim_start_matches("specs/");
-        let number = number.split('-').next().unwrap_or_default();
-        let mut scope = push_scope(
-            &tasks,
-            &text,
-            &done,
-            then.as_ref().map(|(t, p)| (t.as_str(), p.as_str())),
-            number,
-        );
-        // a task whose procedure replaces the plan review is pushed on its close-out record (485 T04, plan D5)
-        scope.procedures = super::procedure::replacing(root, &tasks, number);
-        // a task the task map at the reference moves out (`make task-move`, 489 T27, plan D4) took its section to its successor,
-        // whose own review answers for it: no block of it is this feature's push's
-        let map = show(root, reference, l7r_records::features::moved::MAP).unwrap_or_default();
-        let moves =
-            l7r_records::features::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
-        scope
-            .tasks
-            .retain(|t| l7r_records::features::moved::moved_in(&moves, number, t).is_none());
-        if let Some((rule, reason, blocks)) = judge_held(
-            plan.as_deref(),
-            review.as_deref(),
-            Some(&history),
-            &done,
-            Some(&scope),
-        ) {
-            out.push((feature, rule, reason, blocks));
-        }
+    touched_features(root, range)
+        .into_iter()
+        .filter_map(|feature| {
+            let (rule, reason, blocks) = held_row(root, base.as_deref(), reference, &feature)?;
+            Some((feature, rule, reason, blocks))
+        })
+        .collect()
+}
+
+// What a push from `base` to `reference` is held on for the one `feature` it touches; None where it has no ticked task, or where the
+// push asks it no review ([`pushed::asks`], 497 T71).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
+fn held_row(
+    root: &Path,
+    base: Option<&str>,
+    reference: &str,
+    feature: &str,
+) -> Option<super::status::Held> {
+    show(root, reference, &format!("{feature}/tasks.md"))?;
+    let now = pushed::Side::at(root, reference, feature);
+    // ...or a ticked task archived in tasks-done.md (449 T142): a feature whose ticked tasks all moved still owes its review
+    if !has_ticked(&now.tasks) {
+        return None;
     }
-    out
+    let then = base.map(|b| pushed::Side::at(root, b, feature));
+    if then.as_ref().is_some_and(|then| !pushed::asks(&now, then)) {
+        return None;
+    }
+    let number = feature.trim_start_matches("specs/");
+    let number = number.split('-').next().unwrap_or_default();
+    // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
+    // leaves as it was (477 T317, `push_scope`): the tasks and the plan at the range's base read beside the reference's
+    let was = then.as_ref().map(|t| (t.tasks.as_str(), t.plan.as_str()));
+    let mut scope = push_scope(&now.tasks, &now.plan, &now.done, was, number);
+    // a task whose procedure replaces the plan review is pushed on its close-out record (485 T04, plan D5)
+    scope.procedures = super::procedure::replacing(root, &now.tasks, number);
+    // a task the task map at the reference moves out (`make task-move`, 489 T27, plan D4) took its section to its successor,
+    // whose own review answers for it: no block of it is this feature's push's
+    let map = show(root, reference, l7r_records::features::moved::MAP).unwrap_or_default();
+    let moves =
+        l7r_records::features::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
+    scope
+        .tasks
+        .retain(|t| l7r_records::features::moved::moved_in(&moves, number, t).is_none());
+    // the whole plan at the reference, its rolled-over parts too (477 T238); None where it has no plan.md
+    let plan = show(root, reference, &format!("{feature}/plan.md")).map(|_| now.plan.as_bytes());
+    let history = History::new(&root.join(feature).join("plan.md"), reference);
+    judge_held(
+        plan,
+        now.review.as_deref(),
+        Some(&history),
+        &now.done,
+        Some(&scope),
+    )
 }
 
 // A spec directory from a path, a number (`243`) or a directory name; None when not exactly one.
@@ -533,6 +510,9 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
         None
     }
 }
+
+mod pushed;
+pub use pushed::unreviewed;
 
 #[cfg(test)]
 mod tests;

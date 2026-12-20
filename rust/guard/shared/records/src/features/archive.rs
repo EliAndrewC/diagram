@@ -357,7 +357,7 @@ pub fn fold(d: &Path, force: bool) -> Result<Vec<String>, String> {
             continue;
         };
         written.extend(place(d, &mut index, &feature, record, cut(record, &text))?);
-        io(&flat, std::fs::remove_file(&flat))?;
+        size_row::remove(&flat)?;
     }
     Ok(written)
 }
@@ -450,7 +450,7 @@ pub fn take_out(d: &Path, record: &str, name: &str, id: &str) -> Result<bool, St
     let left =
         |v: &Value| -> Vec<String> { strings(v).into_iter().filter(|p| p != name).collect() };
     if gone {
-        io(&path, std::fs::remove_file(&path))?;
+        size_row::remove(&path)?;
         index["parts"][record] = json!(left(&index["parts"][record]));
     }
     if let Some(tasks) = index["tasks"][record].as_object_mut() {
@@ -598,6 +598,7 @@ pub mod plan_parts;
 pub mod report;
 pub mod request;
 pub mod series;
+pub mod size_row;
 pub mod tasks_parts;
 
 #[cfg(test)]

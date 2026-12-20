@@ -26,6 +26,7 @@ use l7r_base::tempdir::TempDir;
 use l7r_base::tooling_home::{NEW, OLD};
 use l7r_gate_arbiter::arbiter::spec_owes;
 use l7r_gate_cohort::open_features::affects_problem;
+use l7r_records::features::archive::size_row;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
 
 use super::super::unfinished::git;
@@ -200,6 +201,13 @@ pub(super) fn without(
             ])?;
         }
     }
+    if let Some(text) = size_rows(tree, tip, to, held) {
+        let at = scratch.path().join("baseline");
+        write_at(&at, &text)?;
+        let blob = with_index(&["hash-object", "-w", "--", &at.to_string_lossy()])?;
+        let entry = format!("100644,{blob},{}", size_row::BASELINE);
+        with_index(&["update-index", "--add", "--cacheinfo", &entry])?;
+    }
     let filtered = with_index(&["write-tree"])?;
     if filtered == must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])? {
         return Ok(None);
@@ -210,6 +218,28 @@ pub(super) fn without(
         tree,
         &["commit-tree", &filtered, "-p", tip, "-m", &msg],
     )?))
+}
+
+// The md-size baseline of a filing that holds `held` back (497 T71 (4)): `to`'s, with the row `tip` has of each file in a held
+// directory put back where `tip` has it, since that file stands there still - the roll-over of a directory then held took out the
+// rows of the files it removed. None where `to` took out no such row.
+fn size_rows(tree: &Path, tip: &str, to: &str, held: &[Held]) -> Option<String> {
+    let at = |rev: &str| must_raw(tree, &["show", &format!("{rev}:{}", size_row::BASELINE)]).ok();
+    let (was, now) = (at(tip)?, at(to)?);
+    let in_held = |file: &str| {
+        held.iter().any(|h| {
+            file.strip_prefix(&h.dir)
+                .is_some_and(|r| r.starts_with('/'))
+        })
+    };
+    let kept = |line: &str| now.lines().any(|l| l == line);
+    let back = |line: &str| !kept(line) && size_row::names(line, &in_held);
+    if !was.lines().any(back) {
+        return None;
+    }
+    let rows = was.lines().filter(|l| kept(l) || back(l));
+    let added = now.lines().filter(|l| !was.lines().any(|w| w == *l));
+    Some(rows.chain(added).map(|l| format!("{l}\n")).collect())
 }
 
 // Where the clone stands after a filing that held something back (477 T41): a commit of `merged`'s tree - what the filing would

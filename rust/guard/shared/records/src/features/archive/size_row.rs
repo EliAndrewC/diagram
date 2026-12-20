@@ -1,0 +1,91 @@
+// THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES (497 T71 (4), T70's fault): a roll-over or fold that removes a file takes its
+// row out of the md-size baseline with it. WHY: 102d68ff39 folded 476's plan-done.md and tasks-done.md into parts and left their two
+// rows, and `l7r-gate check md-size` refuses a row naming no file in every change that touches a .md: 497 T54's hand-in, then every
+// filing, until the rows were taken out by hand (2026-12-20).
+
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::io;
+
+// One row `{"file","bytes"}` a .md over the size bar when the check armed (484 T08).
+pub const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
+
+// Is `line`, a row of the baseline, the row of a file `of` answers for?
+#[must_use]
+pub fn names(line: &str, of: &dyn Fn(&str) -> bool) -> bool {
+    serde_json::from_str::<Value>(line).is_ok_and(|row| row["file"].as_str().is_some_and(of))
+}
+
+// `path` removed, and its row taken out of its own tree's baseline, which is then staged as the archive's other writes are (464 T81);
+// a tree with no baseline, and a file with no row, leave it as it stands.
+//
+// # Errors
+// A file that cannot be removed, or a baseline that cannot be written.
+pub(super) fn remove(path: &Path) -> Result<(), String> {
+    io(path, std::fs::remove_file(path))?;
+    // the tree the file is in, never one above it: a pool tree stands inside the main checkout
+    let Some(root) = path.ancestors().skip(1).find(|d| d.join(".git").exists()) else {
+        return Ok(());
+    };
+    let at = root.join(BASELINE);
+    let Ok(text) = std::fs::read_to_string(&at) else {
+        return Ok(());
+    };
+    let rel = path.strip_prefix(root).unwrap_or(path).to_string_lossy();
+    let left: String = text
+        .split_inclusive('\n')
+        .filter(|line| !names(line, &|file| file == rel))
+        .collect();
+    if left == text {
+        return Ok(());
+    }
+    io(&at, std::fs::write(&at, left))?;
+    let _ = super::git(root, &["add", "--", BASELINE]);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use l7r_base::tempdir::TempDir;
+
+    use super::{remove, BASELINE};
+
+    // 497 T71 (4): the removed file's row goes and every other line stays byte for byte, a line that is no row too; a file with no
+    // row, a tree with no baseline and a file in no repository change nothing but the file.
+    #[test]
+    fn a_removed_file_s_row_goes_with_it_and_no_other_line_does() {
+        let dir = TempDir::new("size-row");
+        let root = dir.path().join("tree");
+        let spec = root.join("specs/476-x");
+        std::fs::create_dir_all(&spec).unwrap();
+        std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+        let file = |name: &str| {
+            let at = spec.join(name);
+            std::fs::write(&at, "x\n").unwrap();
+            at
+        };
+        let rows = "{\"file\":\"specs/476-x/plan.md\",\"bytes\":3}\nno row\n";
+        let all = format!("{{\"file\":\"specs/476-x/plan-done.md\",\"bytes\":9}}\n{rows}");
+        let baseline = root.join(BASELINE);
+        std::fs::write(&baseline, &all).unwrap();
+        let held = || std::fs::read_to_string(&baseline).unwrap();
+        // in no repository
+        remove(&file("plan-done.md")).unwrap();
+        assert_eq!(held(), all);
+        // a pool tree's `.git` is a file
+        std::fs::write(root.join(".git"), "gitdir: elsewhere\n").unwrap();
+        remove(&file("tasks-done.md")).unwrap();
+        assert_eq!(held(), all);
+        let gone = file("plan-done.md");
+        remove(&gone).unwrap();
+        assert_eq!(held(), rows);
+        assert!(!gone.exists());
+        std::fs::remove_file(&baseline).unwrap();
+        remove(&file("plan.md")).unwrap();
+        assert!(!baseline.exists());
+        // a file already gone is said
+        assert!(remove(&gone).unwrap_err().contains("plan-done.md"));
+    }
+}

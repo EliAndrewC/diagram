@@ -382,7 +382,7 @@ impl Series {
         for p in &gone {
             let part = d.join(p);
             if part.is_file() {
-                io(&part, std::fs::remove_file(&part))?;
+                super::size_row::remove(&part)?;
             }
         }
         let left = self.listed(&text).len() == gone.len();
