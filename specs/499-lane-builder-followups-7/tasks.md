@@ -49,3 +49,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T33 [kind: local/tooling] the tool store's asks.log names the make target and the task beside each ask (scripts/hooks/lib/tool-store.sh tool_store_log): 499 T31 joined them from holds.jsonl and the trees' reflogs, and 21 of the 61 l7r-gate builds of 2026-12-20 12:16-21:27Z could not be read (b4 and b9 removed, three tasks not on develop), so its split saving is a 2,060-3,726 s range, not one figure
       research: rendering
+- [ ] T34 [kind: local/tooling] a red that names no unit is never bisected (the GM, 2026-12-20, of lane-628 at splitting run 14 after two hours: 'Is there some kind of structural change that we should make? So that this stops happening?'): lane-628's full runs (attempts 3, 5, 7, 9, 10) failed cargo's workspace load - a file left by r672's hold-out in a directory with no Cargo.toml (499 T27) - a red that names no change, so the batch was halved; halving cannot find a fault that no change holds alone. A red that names no unit files one repair on the whole candidate at once, and is not split
+      research: rendering
