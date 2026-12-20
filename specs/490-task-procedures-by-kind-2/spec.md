@@ -106,6 +106,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - 2026-12-16, round 2: FAITHFUL.
 - 2026-12-19, round 1 (of the amendment): CHANGES REQUIRED, 2 items (trials' numbers presented to GM; trials' highest builder priority), applied.
 - 2026-12-19, round 2 (of the amendment): FAITHFUL.
+- 2026-12-20, round 1 (of the cap amendment): FAITHFUL.
 
 ## Assumptions
 
