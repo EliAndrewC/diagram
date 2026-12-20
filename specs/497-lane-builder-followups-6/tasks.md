@@ -58,6 +58,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T84 [kind: local/tooling] validation goes on running a snapshot that cannot pass once its batch is halving (the round arbiter's tooling fix, ask:dead-size-rows-batch): refused in rust/gate/crates/lane_batch/src/run/unowned.rs drops the frozen snapshot when halving is set, so it never reaches the past-develop end (477 T511, T579), and a whole set's make done red on a file the snapshot already had wrong is halved at all. Before halving, and at a halving's refusal on a row naming no change, the batch ends and re-forms where develop has moved past its snapshot and the whole set's red is on content no change of the batch wrote. Cost seen 2026-12-20, lane-625: 6 runs, 61.3 min, nothing landed. Red-first on its case: the whole set red at md-size on the snapshot's own rows, a part refused on a foreign row, develop past the snapshot
       research: rendering
+- [ ] T85 [kind: local/tooling] make builder-checks in a light tree goes red on staging's own code once a stopped hand-in has moved the tree onto staging's tip: it compares with develop, counts what staging holds beyond it as the tree's change and refuses to compile, though the work is comments alone (495 T77, 2026-12-20 about 10:35Z; its own diff against that tip changed no line of code). The check's base there is the one the hand-in's own rule takes (land/hand_in/light.rs: the merge base of the tree's start with its HEAD), red-first on that case; 497 T73 works the same rule
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
