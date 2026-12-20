@@ -55,6 +55,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T36 [kind: local/tooling] the runner never repeats a refused attempt, and a batch past its bar goes to the arbiter (the GM's words of 499's lane-628 tasks): each restart of the lane's runner re-ran lane-628's same refused half (attempts 4, 6, 8, 11, 13 identical), 14 runs over two hours. The runner records an attempt's set and its refusal and does not run the same set again unchanged; past a bar of splitting runs or hours (a knob, a GUESS to start: 6 runs or 90 minutes) the batch stops and make arbiter-ask is owed with its attempts named
       research: rendering
+- [ ] T37 [kind: local/tooling] l7r-gate's task and hand-in commands stop calling into the lane (the GM, 2026-12-20, approving 499#0: 'please do it and schedule it as a high priority'), step 1 of the split 499 T31 measured: move the lane calls of task_verb and the hand-in (rust/gate/src/lib.rs:134-146, :155-161) behind a boundary the land and task programs can be built without, so their closures no longer hold the lane (89% of the binary); behavior unchanged, its tests as they are (waits: T32 lands)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
