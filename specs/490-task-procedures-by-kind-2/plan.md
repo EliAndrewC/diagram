@@ -20,7 +20,6 @@
 - `plan/20-t76.md`
 - `plan/21-t78-to-t82.md`
 - `plan/22-t83-to-t85.md`
-- `plan/23-t89-to-t93.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T97 (<why: the finding or measurement that files it>)

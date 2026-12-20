@@ -15,7 +15,8 @@
 //   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
 //   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes. In the
 //   develop branch layout (463 T013, the layout resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike.
-// - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
+// - `git worktree remove` or `move` of a pool tree, named by its path or by its last whole components, which git takes first
+//   wherever it runs (490 T89: `git worktree remove b1`) (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
 //   66.5 s), and an `rm` or a plain `mv` (490 T82) that takes away a pool tree, its build cache, a directory holding either, or
 //   what the cache holds: a directory in it, or a glob of every file of one (`chill.rs`).
 //
@@ -80,6 +81,35 @@ fn verb(head: &str) -> Option<&'static str> {
     }
 }
 
+// The worktree a `git worktree remove` or `move` head names: its first operand as written, past its flags (neither takes a
+// valued option); None for any other head, or none given.
+fn worktree_named(head: &str) -> Option<String> {
+    let toks = shlex(head)?;
+    let at = toks.iter().position(|t| t == "worktree")?;
+    let mut flags = true;
+    toks.get(at + 2..)?
+        .iter()
+        .find(|t| {
+            if flags && *t == "--" {
+                flags = false;
+                return false;
+            }
+            !(flags && t.starts_with('-'))
+        })
+        .cloned()
+}
+
+// Whether git takes `tree` for `name` by its last whole components before it reads `name` as a path (490 T89; git's
+// `find_worktree_by_suffix`: `name` the path's end, standing at its start or just past a `/`). Git takes none where two
+// worktrees end so; the guard reads the registry alone and refuses all the same.
+fn ends_in(tree: &Path, name: &str) -> bool {
+    !name.is_empty()
+        && tree
+            .to_string_lossy()
+            .strip_suffix(name)
+            .is_some_and(|head| head.is_empty() || head.ends_with('/'))
+}
+
 // The refusal `cmd` earns, run from `dir` with the mirror at `main`: the first of its writes that makes a worktree under the
 // clones directory, or removes or moves away a pool tree, its build cache under `cache` or what that holds.
 pub(crate) fn refusal(
@@ -111,7 +141,14 @@ pub(crate) fn refusal(
             let path = PathBuf::from(t.path.as_deref()?);
             match verb(&t.head)? {
                 "add" => by_hand(&path).then_some(ADD),
-                "remove" => pool.iter().any(|p| p.tree == path).then_some(REMOVE),
+                "remove" => {
+                    let named = worktree_named(&t.head);
+                    pool.iter()
+                        .any(|p| {
+                            p.tree == path || named.as_deref().is_some_and(|n| ends_in(&p.tree, n))
+                        })
+                        .then_some(REMOVE)
+                }
                 // what is moved INTO a directory takes nothing from it
                 "mv" if t.into => None,
                 _ => pool
@@ -203,3 +240,4 @@ mod tests;
 // GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane's runner refused naming make lane-stop NOW=1
 // GUARD_EDIT_OK: feature 463 T013 - the trees' directory read from the layout resolver, the develop branch layout's `.worktrees/` too
 // GUARD_EDIT_OK: feature 490 T82 - a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused too
+// GUARD_EDIT_OK: feature 490 T89 - a git worktree remove or move naming a pool tree by its last path components refused too

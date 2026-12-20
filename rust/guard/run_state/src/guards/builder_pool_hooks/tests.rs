@@ -180,6 +180,42 @@ fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
     assert_eq!(ask("rm -rf ~/.cache/l7r-cargo-target/b1", &main), None);
 }
 
+// 490 T89: git takes a worktree by the last whole components of its path before it reads the operand as a path from where it
+// runs (`find_worktree_by_suffix`; `git worktree remove b1` from the main checkout removed a worktree at another path, exit 0,
+// 2026-12-18), so a pool tree named so is refused wherever the call is made; a move's destination is read as a path alone.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
+#[test]
+fn a_pool_tree_named_by_its_last_components_is_not_removed_by_hand() {
+    let (_d, main) = world("suffix");
+    let m = main.to_string_lossy();
+    for cmd in [
+        "git worktree remove b1".to_owned(),
+        "git worktree remove --force .worktrees/b1".to_owned(),
+        "cd /tmp && git worktree move b1 /tmp/b5".to_owned(),
+        format!("git -C {m} worktree move -f b1 /tmp/b5"),
+        "git worktree remove -- b1".to_owned(),
+        format!(
+            "git worktree remove {}",
+            main.join(".worktrees/b1")
+                .to_string_lossy()
+                .trim_start_matches('/')
+        ),
+    ] {
+        assert_eq!(ask(&cmd, &main), Some(REMOVE), "{cmd}");
+    }
+    for cmd in [
+        // not on a component boundary, another tree, a move's destination, no operand
+        "git worktree remove worktrees/b1",
+        "git worktree remove 1",
+        "git worktree remove b7",
+        "git worktree move /tmp/x b1",
+        "git worktree remove",
+        "git worktree remove $W",
+    ] {
+        assert_eq!(ask(cmd, &main), None, "{cmd}");
+    }
+}
+
 // What a command's head does to a tree: a worktree verb that changes none is no verb, and a head the shell's quoting rules
 // cannot split is still read by its words.
 #[test]

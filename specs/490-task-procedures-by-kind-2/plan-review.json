@@ -378,6 +378,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T89 (490 T88's reading of process-drift's CANNOT-TELL on `builder_pool_hooks.rs`: the guard passes a pool tree named by its bare name)": {
+   "sha256": "cf44b0136ac1dfd0e91d8e9039ee55311d09aa2e73d09fce9b023454233559c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "64cc772ef27aebdfbae5732500b4d3a3f78a16680a4a2706f3b57249244aa8f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2138,6 +2150,46 @@
      "summary": "The refusal's text and the BUILDER_TREE_OK escape are kept",
      "class": "within",
      "why": "The task line asks for neither to change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T89 (490 T88's reading of process-drift's CANNOT-TELL on `builder_pool_hooks.rs`: the guard passes a pool tree named by its bare name)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T89-D1",
+     "summary": "Fix the guard's refusal(): also refuse a worktree remove/move whose operand, as written, is the last whole components (at a / boundary) of a registry tree's path, beside the walked-path comparison it already makes.",
+     "class": "within",
+     "why": "The task line asks for exactly this (fix: code; a pool tree removed or moved by its bare name passes unrefused). Matching git's own find_worktree_by_suffix rule closes the gap the task names; nothing it was asked to cover is left out."
+    },
+    {
+     "id": "T89-D2",
+     "summary": "Leave the walk (l7r_records::tree::git's git_tree) as it is, since its path is right for its other readers; the fix goes in the guard only.",
+     "class": "within",
+     "why": "Where the fix goes is a design choice. The task line names the guard's refusal as the fault and asks for a code fix; the outcome it asks for (refused however named) is fully delivered without changing the walk."
+    },
+    {
+     "id": "T89-D3",
+     "summary": "A suffix shared by two worktrees, which git itself resolves to neither, is still refused by the guard, which reads only the registry.",
+     "class": "within",
+     "why": "Refuses a command git would not carry out as a suffix match anyway; it widens no carve-out and narrows nothing the task or decision asks the guard to refuse."
+    },
+    {
+     "id": "T89-D4",
+     "summary": "A move's destination operand is read as a path only, as git reads it.",
+     "class": "within",
+     "why": "Git applies suffix lookup only to the worktree being moved, not to the destination; reading the destination the way git does follows the decision without exempting any pool-tree removal or move."
+    },
+    {
+     "id": "T89-D5",
+     "summary": "Constraints: BUILDER_TREES_FROM_POOL's text stands (T88) and the guard's message is unchanged; exits are builder-checks on run_state and the builder-pool-hooks message suite, done when the new test (red on the old code, 2026-12-20) is green.",
+     "class": "within",
+     "why": "The task line records that the decision's text stands and the fix is in code; keeping the message and proving the fix with a test that failed first enforces the requested behavior and changes no scope."
     }
    ]
   }
