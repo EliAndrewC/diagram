@@ -52,6 +52,11 @@ it over a test seed (repair r663, 495 T85), a light tree turned its fix round ba
 hand-in, and the close-out stopped twice (T84). Not a success: the checks' faults are T80, T84, T85 and 497 T85, and process-drift found
 the code beside its text in T81, T82 and T86. The count of three starts at trial 12.
 
+The tools run over all 88 unconverted decisions at once (495 T87, 2026-12-20;
+`docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md`) - **adopted**: three new faults, filed as 495 T90, T91 and
+T92, reach 13 decisions; 75 met no new one. T80 and T85, open when it ran, reach up to 69 and 9. The close-out was not run, so its faults are still
+met a trial at a time.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost

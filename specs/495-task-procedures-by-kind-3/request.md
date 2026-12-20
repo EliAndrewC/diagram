@@ -49,3 +49,11 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > Okay, so we should probably extend the trial by another 5 conversions, since we **still** haven't had a trial conversion without needing changes, so we almost certainly won't have 3 in a row with no process changes needed unless we extend the number from 15 to 20.
 
 (the GM, 2026-12-20, at about 12:05Z) The rest stands: one at a time, the fixes in between, and the GM's go-ahead before any rollout.
+
+## 2026-12-20: a dry run of the conversion's tools, its cost bounded (495 T87)
+
+> It does seem unfortunate that 11 trials in, we're still finding every time that something about the conversion process needs to be fixed
+
+> won't that dry run really chew through tokens?!
+
+(the GM, 2026-12-20; the words as T87's line quotes them, copied from there by its builder)

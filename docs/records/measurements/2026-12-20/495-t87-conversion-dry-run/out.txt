@@ -1,0 +1,74 @@
+source 9462e9d02d; 88 old-layout decisions, 88 asked, 88 converted, 0 failed
+seconds a decision, sum 4640
+cited sites by kind and form: rs own-line 88, sh own-line 10, Makefile own-line 1, md own-line 1
+files the ident.json names with no citation yet, by kind: json 1, rs 1, Makefile 1
+decisions with no citation at all: 9; tests of the citing code: 3287 in 169 file(s) of 69 decision(s)
+
+SCOPE, a line above each citation: 0 refusal(s)
+
+SCOPE, the citation edited where it stands: 0 refusal(s)
+
+LIGHT HAND-IN, files read as code: 0
+
+REFS, make process-refs failed: 0 decision(s), 0 time(s)
+
+HISTORY GAPS, the command failed: 0 decision(s), 0 time(s)
+
+PROCESS-IDENTS on the converted tree: 12 problem(s)
+
+- <path> # tests of the code citing <#> names no rule: 6 decision(s), 6 time(s)
+  first: BUILDER_STOPS_READY_TO_LAND: check-process-idents: tests/hooks/test-builder-stop-hooks.sh: 10 tests of the code citing BUILDER_STOPS_READY_TO_LAND names no rule of its card: held, told the decide and the review, ...said once, the hold recorded, the main sessi...
+  BUILDER_STOPS_READY_TO_LAND, GM_ASSISTANT_TREE_UNWRITTEN, HOOK_EVENTS_LOGGED, REVIEWED_TREE_FROZEN, SESSION_WRITES_IN_OWN_TREE, UNCOMMITTED_WORK_NOT_DISCARDED
+
+- <path><#>/ident.json: value # (#) has measurement null, but <path>'s comment at: 4 decision(s), 5 time(s)
+  first: AGENT_WAVE_THROUGH_WORKFLOW: check-process-idents: docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json: value 1 (WAVE_WAIT_S) has measurement null, but rust/guard/shared/records/src/checks/rounds.rs's comment at WAVE_WAIT_S says it was measured - record that ...
+  AGENT_WAVE_THROUGH_WORKFLOW, BUILDER_BRIEF_FROM_TOOLING, DISK_SWEPT_BY_AGE, HOOK_EVENTS_LOGGED
+
+- status: 1 decision(s), 1 time(s)
+  first: STALLED_SESSION_MARKED: check-process-idents: tests/hooks/test-stall-watchdog-hooks.sh: 29 tests of the code citing STALLED_SESSION_MARKED names no rule of its card: the stalled session is marked in its OWN pane, ...its tab retitled, with the bell, ...an...
+  STALLED_SESSION_MARKED
+
+UNREAD CITATIONS, in a file the check reads: 3 decision(s), 3 time(s)
+  first: FINISHED_RUN_REPORTED: docs/process/claims-index.json: "claim": "# PROCESS: FINISHED_RUN_REPORTED, LIVE_RUN_NOT_ABANDONED",
+  FINISHED_RUN_REPORTED, SPEC_REVIEWED_BEFORE_BUILD, SPEC_VERDICT_READ_ONCE
+  by kind: json 3
+
+UNREAD CITATIONS, in a file outside what it reads: 0 decision(s), 0 time(s)
+
+PATH TO decision.md LEFT, in code (the scope refuses its edit): 4 decision(s), 8 time(s)
+  first: FILE_LINE_CAP: Makefile:559: @printf '\033[1mFiles past the ~1,000-line bar\033[0m (docs/process/FILE_LINE_CAP/decision.md - GATED since feature 173)\n'
+  FILE_LINE_CAP, HISTORY_NEVER_REWRITTEN, MEASURED_MAX_BUILDERS, PUSH_NEEDS_GREEN_GATE
+
+PATH TO decision.md LEFT, in a comment or a document: 3 decision(s), 4 time(s)
+  first: FILE_LINE_CAP: rust/gate/crates/owed/src/record/owed/tests.rs:116:// the answer modes, split by feature 449 T164 into tests of their own, which pushed this file past the 1,000-line bar (`docs/process/FILE_LINE_CAP/decision.md`)
+  FILE_LINE_CAP, HISTORY_NEVER_REWRITTEN, README_WRITTEN_BY_GM
+
+  that path pointed at why.md, refused by the scope: 4 decision(s), 11 time(s)
+  first: FILE_LINE_CAP: Makefile is outside docs/process/FILE_LINE_CAP/, cites no `PROCESS: FILE_LINE_CAP`, is no test file of one that does, states no rule of it in an `Asserts` line and is not in its queue entry's files= - take the change out, or run i...
+  FILE_LINE_CAP, HISTORY_NEVER_REWRITTEN, MEASURED_MAX_BUILDERS, PUSH_NEEDS_GREEN_GATE
+
+FILES NAMING THE IDENT, no citation and no document: 12 decision(s), 20 time(s)
+  first: AGENT_STALL_REPORTED: tests/hooks/cited-idents.sh
+  AGENT_STALL_REPORTED, BUILDER_CONTEXT_CAP, COVERAGE_FLOOR_FULL, FILE_LINE_CAP, GM_ESCALATIONS_FILTERED, GM_SOURCE_BLOCKS_UNEDITABLE, GUARD_FIRINGS_LOGGED, HISTORY_NEVER_REWRITTEN and 4 more
+
+A CITATION IN EACH KIND OF FILE THE DECISIONS NAME (files named, decisions naming them; asked: scope, light hand-in, reader):
+  (none, #!) (read): 1 files, 2 decisions; scripts/hooks/l7r-hook: ok, ok, read
+  Makefile (read): 1 files, 11 decisions; Makefile: ok, ok, read
+  json (read): 6 files, 12 decisions; docs/settings/step-back.json: REFUSED, CODE, UNREAD; docs/settings/ratchets.json: REFUSED, CODE, UNREAD; docs/settings/coverage-exempt.json: REFUSED, CODE, UNREAD
+  json (unread): 5 files, 6 decisions; .claude/settings.json: REFUSED, CODE, UNREAD; research/contents.json: REFUSED, CODE, UNREAD; research/moved-303.json: REFUSED, CODE, UNREAD
+  md (read): 7 files, 11 decisions; docs/gm-rulings.md: ok, ok, read; docs/gm-rulings/part-12.md: ok, ok, read; docs/guidance/engine/rust-code.md: ok, ok, read
+  rs (read): 107 files, 77 decisions; rust/guard/session/src/guards/agent_model_hooks.rs: ok, ok, read; rust/guard/session/src/guards/agent_prefix_hooks.rs: ok, ok, read; rust/guard/shared/records/src/checks/rounds.rs: ok, ok, read
+  sh (read): 11 files, 27 decisions; scripts/hooks/agent-stall-hooks.sh: ok, ok, read; scripts/gates/l7r-gate.sh: ok, ok, read; scripts/hooks/finished-run-hooks.sh: ok, ok, read
+  sh (unread): 35 files, 43 decisions; tests/hooks/test-agent-model-hooks.sh: ok, ok, UNREAD; tests/hooks/test-agent-prefix-hooks.sh: ok, ok, UNREAD; tests/hooks/test-agent-stall-hooks.sh: ok, ok, UNREAD
+  toml (read): 1 files, 2 decisions; rust/guard/Cargo.toml: ok, CODE, read
+  txt (read): 2 files, 2 decisions; rust/guard/session/src/guards/agent_model_rule.txt: REFUSED, CODE, UNREAD; docs/settings/builder-policy.txt: REFUSED, CODE, UNREAD
+
+ALL 88 CONVERTED TOGETHER, whole-tree checks red: none
+THE PUSH SUITES' SEED: 9 of them copied into it (AGENT_STALL_REPORTED, FINISHED_RUN_REPORTED, GUARD_FIRINGS_LOGGED, LANDING_TAKES_FINISHED_WORK, SPEC_REVIEWED_BEFORE_BUILD, SPEC_VERDICT_READ_ONCE, SYNC_IN_LOCK_BOUNDED, UNLANDED_WORK_BACKED_UP, UNRELATED_HISTORY_REFUSED); those whose files name a path it lacks and a suite names:
+  AGENT_STALL_REPORTED: sync-with-main: specs; clone-sync-hooks: specs
+  BUILDER_PRE_REVIEW (converted already): sync-with-main: specs; clone-sync-hooks: specs
+  LANDING_TAKES_FINISHED_WORK: sync-with-main: specs; clone-sync-hooks: specs
+  PLAN_LINTED_BEFORE_REVIEW (converted already): sync-with-main: specs; clone-sync-hooks: specs
+  PLAN_REVIEWED_BEFORE_TICK (converted already): sync-with-main: specs; clone-sync-hooks: specs
+  POOL_TREES_KEPT_BUSY (converted already): sync-with-main: specs; clone-sync-hooks: specs
+  WHO_MAY_WRITE_WHERE (converted already): sync-with-main: specs; clone-sync-hooks: specs
