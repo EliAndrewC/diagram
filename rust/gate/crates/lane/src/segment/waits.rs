@@ -43,6 +43,13 @@ pub fn status_line(common: &Path, cwd: &Path) -> String {
             .unwrap_or_default();
         format!("repair {repair} ({state}{tree})")
     };
+    // 497 T61: a red change whose revert could not be made waits on itself, for its repair fixed on top
+    if wait["change"] == wait["on"] {
+        return format!(
+            "lane: promotion waits: hand-in {} is red and could not be reverted; it waits for {on}\n",
+            short("change")
+        );
+    }
     format!(
         "lane: promotion waits: hand-in {} was built on {}, ejected since; it waits for {on}\n",
         short("change"),

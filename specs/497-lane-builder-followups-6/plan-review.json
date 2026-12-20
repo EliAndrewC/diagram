@@ -390,6 +390,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T61 (check-3359 ejected 497 T09 for 494 T22's red while T22's repair was open, 2026-12-20)": {
+   "sha256": "4d8f53cd1544f05e8df23d410906bbe5eb7302b82c3fdca1bb9eeb5f5dceac57",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "40a0c95933c2f6665685b5e0db0e4564f911c7fa07be630e6f5d5efe681a20b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2685,6 +2697,71 @@
      "summary": "The batch's line no longer says 'landed with ... held out' when nothing landed",
      "class": "within",
      "why": "A false report in the same hold-out path, seen on the same lane-621, fixed as found."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T61 (check-3359 ejected 497 T09 for 494 T22's red while T22's repair was open, 2026-12-20)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The snapshot is held short of an unreverted red change until its repair is in or answered moot; earlier work is still promoted, the wait is said, and only entries a tier snapshot filed count",
+     "class": "within",
+     "why": "The task line says a snapshot holding an unreverted red change is not cut before its repair is in, and the arbiter let develop take T22 only with its repair. Its subject is reds promotion found, so counting only the tier's own entries takes nothing away. The cost to develop is stated."
+    },
+    {
+     "id": "D2",
+     "summary": "The repair is the hand-in naming the entry (repair_of), not one sharing the task; an ejected repair is answered by its own repair",
+     "class": "within",
+     "why": "Identifies what 'its repair' means in the task line. Read with the pinned test, the hold stands until the next repair is in, so no snapshot is cut on a change still red."
+    },
+    {
+     "id": "D3",
+     "summary": "A red is compared by failing cases; a unit is the unreverted change's only where every case it shows is one that change's own red showed; a unit with no readable case is placed as before",
+     "class": "within",
+     "why": "The task line speaks of the failing case. A unit that also shows another case holds a red of something else, which must still be found, and D7 applies the repair so the known case does not mislead that search. With no readable case there is nothing the task's rule could compare."
+    },
+    {
+     "id": "D4",
+     "summary": "Where the snapshot holds the repair and the case is still red, the repair is ejected",
+     "class": "within",
+     "why": "The task line leaves it open and rules only that nothing else is ejected for the case. The repair is the answer to that change's red, and D7 limits the charge to a prefix measured red with the repair alone applied."
+    },
+    {
+     "id": "D5",
+     "summary": "A cut between the change and its repair is carried through the repair and on through the reverts of ejected changes it then holds, with no earlier stuck bisection needed",
+     "class": "within",
+     "why": "The carry is what ask:tier-494-T22-stuck told T61 to add. Going on through the reverts serves the same end, not running a snapshot already known red."
+    },
+    {
+     "id": "D6a",
+     "summary": "Hand-ins carried past their own wait are not ejected, including in a snapshot carried by hand",
+     "class": "within",
+     "why": "The arbiter ruled the same: a red of a change lacking what it was built on is no fault of that change and waits."
+    },
+    {
+     "id": "D6b",
+     "summary": "Nothing is bisected over hand-ins carried past their own wait",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It puts off finding a true red in such a snapshot, against the rule that a red change is still ejected. But prefixes over hand-ins that lack their base give false reds, so bisecting would eject changes for reds not their own, the very failure T61 is filed to end. The arbiter ruled that such a red waits for the missing repair. It reaches only snapshots with such hand-ins and ends when their wait does."
+    },
+    {
+     "id": "D7",
+     "summary": "A bisection runs the prefixes between the change and its repair with the repair applied, and charges the repair only where the prefix ending at the change is red with the repair alone applied",
+     "class": "within",
+     "why": "The means by which nothing else is ejected for the known case while another change's red is still found."
+    },
+    {
+     "id": "A",
+     "summary": "Checklist part A: goal, constraints, order after 494 T52 and T58, exits, one landing, done by the named tests",
+     "class": "within",
+     "why": "Restates the task line and the ruling and drops nothing from either; nothing is recorded as found and left."
     }
    ]
   }

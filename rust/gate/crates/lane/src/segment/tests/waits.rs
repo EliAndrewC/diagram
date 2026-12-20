@@ -70,6 +70,19 @@ fn a_wait_on_a_change_the_arbiter_holds_names_the_arbiter() {
     assert!(said.contains(want), "{said}");
 }
 
+// 497 T61: a red change whose revert could not be made waits for its own repair, and was built on nothing ejected.
+#[test]
+fn a_red_change_that_could_not_be_reverted_is_said_to_wait_for_its_own_repair() {
+    let dir = repo("lane-segment-waits-on-top");
+    let root = dir.path();
+    let own = json!({"event": "waits", "tier": "check", "change": CHANGE, "on": CHANGE, "revert": "", "repair": "r660",
+        "cut": git(root, &["rev-parse", "HEAD"])});
+    waiting(root, "r634", &[own]);
+    let said = lane(root);
+    let want = "lane: promotion waits: hand-in cd9d5727f4 is red and could not be reverted; it waits for repair r660 (r660 queued)\n";
+    assert!(said.contains(want), "{said}");
+}
+
 #[test]
 fn a_wait_that_ended_is_named_no_more() {
     let dir = repo("lane-segment-waits-ended");

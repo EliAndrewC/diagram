@@ -38,7 +38,8 @@
 //
 // 2b. A HAND-IN BUILT ON A CHANGE EJECTED SINCE WAITS (470 T36, `waits.rs`): where a hand-in's `done` line names (`built_on`) a
 //    change `staging` has reverted, and that change's repair is not yet on `staging`, the snapshot is cut short of it (and of the
-//    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut.
+//    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut. A red change
+//    whose revert could not be made holds it the same way until its repair is in (497 T61, `unreverted.rs`).
 //
 // 2c. A POLL WHERE NOTHING MOVED RESTS (494 T52, `rest.rs`): after a step that ran nothing, the runner's polls skip it until a branch
 //    tip or a log moves.
@@ -77,6 +78,7 @@ mod red;
 mod rest;
 mod reverts;
 mod review;
+mod unreverted;
 pub mod waits;
 
 pub use rest::{polled, Rest};

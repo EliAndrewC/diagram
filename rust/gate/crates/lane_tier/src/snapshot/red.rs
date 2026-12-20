@@ -23,6 +23,10 @@
 //    when the repair did not apply there, or when the prefix just before its dependent (`develop`, for the chain's first) is red
 //    with the repair alone applied (`check-<n>-p<i>-alone.log`).
 //
+// 2c. A RED CHANGE WHOSE REVERT COULD NOT BE MADE (497 T61; `super::unreverted`): a red unit whose every failing case that change's repair
+//    names is placed on no other change (`red/on_top.rs`), and a prefix between it and its repair runs with the repair applied, as
+//    2b's does; its repair is charged where the prefix ending at the change is red with the repair alone applied.
+//
 // 2a. A PREFIX LACKING A `[blocking]` HAND-IN of the chain (468 T47; `direct::blocking`, not ejected, no merge) is run with that
 //    hand-in's commit applied uncommitted (`git cherry-pick --no-commit -X theirs`; one that does not apply is left out, its run line saying
 //    so by its absence from `cured`), and `develop` is moved to none of them: a red only the blocking change cures - `develop`'s
@@ -68,7 +72,8 @@ use l7r_gate_land::land::fast_track::{promote, Unmoved};
 use l7r_lane::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
-use super::{Tier, RED, REPORTED, REPORTED_STEPS};
+use super::waits::{self, Repair};
+use super::{unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 use crate::place::Place;
@@ -223,6 +228,20 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let mut reds = attribute::reds(&events, snap.span, &place, &output);
     // a reported check's red is placed on no change (464 T150)
     reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
+    // 497 T61: a unit whose failing cases an unreverted change's repair names is that change's, no other's
+    let unreverted = unreverted::standing(t.common, snap.chain, &pool, &lane);
+    let theirs = on_top::take(t.common, &lane, &unreverted, &output, &mut reds);
+    on_top::said(t, snap, &theirs)?;
+    // one whose repair the snapshot holds is left to the bisection, which tells the repair from a later change that broke the case again
+    let mended = theirs.iter().any(|(u, _)| u.fixed.is_some());
+    if !theirs.is_empty() && reds.is_empty() && !mended {
+        return Ok(false);
+    }
+    let held: Vec<(String, String)> =
+        waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)
+            .into_iter()
+            .map(|w| (w.change, w.repair))
+            .collect();
     let verdict = attribute::attribute(&reds, &changes);
     let how = match &verdict {
         Verdict::Placed(_) => "record",
@@ -250,7 +269,9 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         let mut moved = false;
         for (i, units) in placed {
             let units: Vec<String> = units.into_iter().filter(|u| !mine(u)).collect();
-            if !units.is_empty() {
+            // one that waits for a repair the snapshot lacks is charged with nothing (497 T61, `red/on_top.rs`)
+            let waits = held.iter().any(|(c, _)| *c == snap.chain[i]);
+            if !units.is_empty() && !waits {
                 moved |= one(t, snap, &hand_ins, &snap.chain[i], &units, snap.d)?;
             }
         }
@@ -264,11 +285,14 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if let Some(stuck) = stuck::standing(&lane, snap.chain) {
         return stuck::again(t, snap, &hand_ins, &stuck).map(|()| false);
     }
+    if !held.is_empty() {
+        return on_top::held(t, snap, &held).map(|()| false);
+    }
     // 489 T99: a red naming no change wakes the session as its bisection starts
     if unplaced {
         unnamed::said(t, snap)?;
     }
-    let repairs = super::waits::repaired(snap.tree, snap.chain, &pool, &lane);
+    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane);
     bisect(t, snap, &lane, &hand_ins, &repairs)
 }
 
@@ -386,14 +410,11 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
     .map(|_| ())
 }
 
-// A dependent's chain index, its dependency's repair's, and the repair's commit (step 2b).
-pub(super) type Repair = (usize, usize, String);
-
 // The repairs the prefix ending at chain index `last` lacks while holding their dependents (step 2b).
 fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
     repairs
         .iter()
-        .filter(|(i, j, _)| *i <= last && last < *j)
+        .filter(|r| r.from <= last && last < r.to)
         .collect()
 }
 
@@ -513,15 +534,22 @@ fn red_repair<'a>(
     found: usize,
     repaired_at: &HashMap<usize, Vec<String>>,
 ) -> Result<Option<&'a String>, String> {
-    for (i, _, c) in wanting(with.repairs, found) {
-        let by_itself = [(0, usize::MAX, c.clone())];
+    for r in wanting(with.repairs, found) {
+        let c = &r.commit;
+        let by_itself = [Repair {
+            from: 0,
+            to: usize::MAX,
+            ..r.clone()
+        }];
+        // an unreverted change's repair is written over that change: run with it, not before it (497 T61)
+        let k = if r.own { r.from + 1 } else { r.from };
         let only = With {
             cures: &[],
             repairs: &by_itself,
             ..*with
         };
         if !repaired_at.get(&(found + 1)).is_some_and(|r| r.contains(c))
-            || !prefix(t, snap, &only, *i, true)?.0
+            || !prefix(t, snap, &only, k, true)?.0
         {
             return Ok(Some(c));
         }
@@ -571,7 +599,7 @@ fn prefix(
     let want = k
         .checked_sub(1)
         .map_or_else(|| repairs.iter().collect(), |l| wanting(repairs, l));
-    for (_, _, c) in want {
+    for Repair { commit: c, .. } in want {
         if repaired.contains(c) {
             continue;
         }
@@ -945,6 +973,7 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
 }
 
 mod hand_ins;
+mod on_top;
 mod stands;
 pub(crate) mod stuck;
 mod unnamed;

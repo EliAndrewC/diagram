@@ -26,6 +26,9 @@
 // EACH COMMIT'S EJECTION ASKED ONCE A READING (494 T52, [`Logs`]): through one index of the lane's log, where every `built_on` commit of
 // every hand-in scanned the log whole - 5.4 s of CPU a reading of those 19 (a test build, 34,549 lines), at every 5 s poll.
 //
+// A RED CHANGE WHOSE REVERT CANNOT BE MADE WAITS FOR ITS OWN REPAIR (497 T61, `unreverted.rs`): no revert takes it out, so the snapshot is
+// cut short of it until the repair is on `staging`; its `waits` line names the change as both `change` and `on`, and no revert.
+//
 // A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
 // and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
 
@@ -37,18 +40,29 @@ use l7r_lane::lane_log::promotion::WAITS;
 use l7r_lane::lane_log::{mooted, names, HandIn, Mentions};
 use serde_json::{json, Value};
 
-use super::chain;
+use super::{chain, unreverted};
 use crate::log;
 use crate::tier::line;
 
 // A dependent that waits: its commit, the dependency, that dependency's revert and repair, and the chain index the cut stands at.
 #[derive(Debug)]
 pub(super) struct Wait {
-    change: String,
+    pub change: String,
     on: String,
     revert: String,
-    repair: String,
+    pub repair: String,
     cut: usize,
+}
+
+// A change the chain holds before the repair it needs: a prefix ending between them runs with the repair applied (`red.rs`, step 2b).
+#[derive(Debug, Clone)]
+pub(super) struct Repair {
+    // The change's chain index and the repair's, and the repair's commit.
+    pub from: usize,
+    pub to: usize,
+    pub commit: String,
+    // The change is the one the repair mends, red without it and never reverted (497 T61), not a dependent of an ejected one.
+    pub own: bool,
 }
 
 fn holds(tree: &Path, sha: &str, tip: &str) -> bool {
@@ -164,17 +178,31 @@ fn documents(tree: &Path, change: &str) -> bool {
 // The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
 // the repair's and its commit - the first later hand-in of the dependency's tasks or answering its repair ([`later`]) the chain
 // holds after the dependent, that its revert does not hold and that is not ejected. A dependency with no such repair on the
-// chain (one on `develop` already, or none) names nothing: the prefix holds its repair, or the wait holds the chain.
+// chain (one on `develop` already, or none) names nothing: the prefix holds its repair, or the wait holds the chain. An unreverted red
+// change's own repair is named the same way (497 T61), the change as its dependent.
 pub(super) fn repaired(
+    common: &Path,
     tree: &Path,
     chain: &[String],
     pool: &[Value],
     lane: &[Value],
-) -> Vec<(usize, usize, String)> {
+) -> Vec<Repair> {
     let logs = Logs::new(pool, lane);
     let (built, ejected) = logs.built(chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
-    let mut out = Vec::new();
+    let mut out: Vec<Repair> = unreverted::standing(common, chain, pool, lane)
+        .into_iter()
+        .filter_map(|u| {
+            let (to, commit) = u.fixed?;
+            let (from, own) = (u.at, true);
+            Some(Repair {
+                from,
+                to,
+                commit,
+                own,
+            })
+        })
+        .collect();
     for (i, built_on) in built.iter().enumerate() {
         for x in built_on.iter().filter(|x| ejected.contains(*x)) {
             let Some(revert) = revert_of(lane, x) else {
@@ -186,8 +214,13 @@ pub(super) fn repaired(
                 .filter_map(|c| at_of(c).filter(|j| *j > i))
                 .min();
             if let Some(j) = found {
-                if !out.iter().any(|(a, b, _)| (*a, *b) == (i, j)) {
-                    out.push((i, j, chain[j].clone()));
+                if !out.iter().any(|r| (r.from, r.to) == (i, j)) {
+                    out.push(Repair {
+                        from: i,
+                        to: j,
+                        commit: chain[j].clone(),
+                        own: false,
+                    });
                 }
             }
         }
@@ -215,18 +248,30 @@ pub fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
         .unwrap_or_default()
 }
 
-// The first wait of the chain `develop`..`at` (the module's doc): the one whose cut stands earliest.
-pub(super) fn first(
+// The waits of the chain `develop`..`at` (the module's doc), in its order: each unreverted red change whose repair it lacks (497 T61,
+// `unreverted.rs`), waiting on itself, then each dependent of an ejected change.
+pub(super) fn all(
+    common: &Path,
     tree: &Path,
     at: &str,
     chain: &[String],
     pool: &[Value],
     lane: &[Value],
-) -> Option<Wait> {
+) -> Vec<Wait> {
     let logs = Logs::new(pool, lane);
     let (built, ejected) = logs.built(chain);
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
-    let mut found: Option<Wait> = None;
+    let mut found: Vec<Wait> = unreverted::standing(common, chain, pool, lane)
+        .into_iter()
+        .filter(|u| u.fixed.is_none())
+        .map(|u| Wait {
+            on: u.change.clone(),
+            change: u.change,
+            revert: String::new(),
+            repair: u.repair,
+            cut: u.at,
+        })
+        .collect();
     for (i, (change, built_on)) in chain.iter().zip(&built).enumerate() {
         for x in built_on.iter().filter(|x| ejected.contains(*x)) {
             let Some(revert) = revert_of(lane, x) else {
@@ -248,18 +293,29 @@ pub(super) fn first(
                 .flatten()
                 .min()
                 .unwrap_or(i);
-            if found.as_ref().is_none_or(|f| cut < f.cut) {
-                found = Some(Wait {
-                    change: change.clone(),
-                    on: (*x).to_owned(),
-                    revert,
-                    repair,
-                    cut,
-                });
-            }
+            found.push(Wait {
+                change: change.clone(),
+                on: (*x).to_owned(),
+                revert,
+                repair,
+                cut,
+            });
         }
     }
     found
+}
+
+// The first wait of the chain `develop`..`at`: the one whose cut stands earliest.
+pub(super) fn first(
+    common: &Path,
+    tree: &Path,
+    at: &str,
+    chain: &[String],
+    pool: &[Value],
+    lane: &[Value],
+) -> Option<Wait> {
+    let waits = all(common, tree, at, chain, pool, lane);
+    waits.into_iter().min_by_key(|w| w.cut)
 }
 
 // The commit the snapshot `develop` `d`..`at` is cut to where a hand-in in it waits (`d` itself where nothing before the cut is
@@ -278,7 +334,7 @@ pub(super) fn cut(
     let chain = chain(tree, d, at);
     let pool = crate::log::pool(common);
     let lane = log::read(common);
-    let Some(w) = first(tree, at, &chain, &pool, &lane) else {
+    let Some(w) = first(common, tree, at, &chain, &pool, &lane) else {
         return Ok(None);
     };
     let to = w

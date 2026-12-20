@@ -289,6 +289,7 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
     let ejects = vec![serde_json::json!({"event": "eject", "change": "bbbbbbb", "repair": "r9"})];
     assert!(first(
         Path::new("/nonexistent"),
+        Path::new("/nonexistent"),
         "tip",
         &["ccccccc".to_owned()],
         &pool,
@@ -304,7 +305,15 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
         serde_json::json!({"event": "done", "handed_in": true, "commit": "ccccccc", "built_on": [x]}),
     ];
     let lane = crate::log::read(&w.common).to_vec();
-    assert!(first(&w.root, &revert, &["ccccccc".to_owned()], &pool, &lane).is_some());
+    assert!(first(
+        &w.common,
+        &w.root,
+        &revert,
+        &["ccccccc".to_owned()],
+        &pool,
+        &lane
+    )
+    .is_some());
 }
 
 // 470 T63: once the dependency's repair is on `staging` the wait lifts, but a snapshot red for ANOTHER change is bisected, and a
@@ -436,14 +445,17 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
         serde_json::json!({"event": "eject", "change": "aaaaaaa", "repair": "r1"}),
         serde_json::json!({"event": "eject", "change": "bbbbbbb", "repair": "r2"}),
     ];
-    assert!(repaired(Path::new("/nonexistent"), &chain, &pool, &ejects).is_empty());
+    let none = Path::new("/nonexistent");
+    assert!(repaired(none, none, &chain, &pool, &ejects).is_empty());
     let mut lane = ejects;
     lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}));
     lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "bbbbbbb", "to": "rev2"}));
-    assert_eq!(
-        repaired(Path::new("/nonexistent"), &chain, &pool, &lane),
-        [(0, 1, "ddddddd".to_owned())]
-    );
+    let named = repaired(none, none, &chain, &pool, &lane);
+    let said: Vec<_> = named
+        .iter()
+        .map(|r| (r.from, r.to, r.commit.as_str(), r.own))
+        .collect();
+    assert_eq!(said, [(0, 1, "ddddddd", false)]);
 }
 
 // 477 T103: a blocking hand-in (468 T44) between a waiting dependent and its dependency's repair. The whole tip holds the repair,

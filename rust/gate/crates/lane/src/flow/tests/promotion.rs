@@ -3,6 +3,8 @@
 // because the hand-in's commit is there. Red on e935ac6d06's code: the promotion ticks the box on `develop` in a commit of its own
 // (`lane_tier/src/snapshot/promoted.rs`, 477 T198), the second writer of the task's state.
 
+use std::path::Path;
+
 use l7r_gate_core::ci::fixtures::git;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING};
@@ -165,6 +167,55 @@ fn the_builder_of_a_repair_that_holds_promotion_is_on_the_critical_path() {
     assert_eq!(awaited(&w.common, &w.tree), Some(repair));
     super::repair::held_as(&w, (super::FEATURE, "T02"), None);
     assert_eq!(awaited(&w.common, &w.tree), None);
+}
+
+// CASE: A RED CHANGE WHOSE REVERT CANNOT BE MADE (497 T61; check-3359, 2026-12-20): T01 is red, a sweep over its file keeps its revert from
+// being made, and its repair is filed on top. `develop` stands, nothing run and no other change ejected, until that repair is in; then
+// the whole of `staging` is promoted.
+#[test]
+fn promotion_waits_for_the_repair_of_a_red_change_it_could_not_revert() {
+    use l7r_lane::lane_log::write;
+    let w = World::new("flow-promotion-on-top");
+    w.review_t01();
+    handed(&w.hand_in());
+    let before = w.tip(DEVELOP);
+    let lane = w.lane();
+    let put = |files: &[&str], subject: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        for f in files {
+            l7r_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
+        }
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        let sha = git(&lane, &["rev-parse", "HEAD"]);
+        git(&lane, &["update-ref", STAGING, &sha]);
+        sha
+    };
+    put(&[super::WORK, "notes/other.txt"], "477 T580: the sweep");
+    let red = |tree: &Path, _: &str| {
+        i32::from(tree.join(super::WORK).exists() && !tree.join("notes/fix.txt").exists())
+    };
+    assert!(w.promote_by(&red));
+    let entries = write::repairs(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "on-top");
+    put(&["notes/later.txt"], "900 T02: a later hand-in");
+    assert!(!w.promote_by(&red), "nothing is run before the repair");
+    assert_eq!(w.tip(DEVELOP), before);
+    let said = crate::lane::tests::ask(&["status"], &w.root).stdout;
+    assert!(
+        said.contains("is red and could not be reverted; it waits for repair"),
+        "{said}"
+    );
+    let fix = put(&["notes/fix.txt"], "900 T01 repair: the red mended on top");
+    let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
+        "repair_of": entries[0]["repair"], "base": "staged"});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    assert!(w.promote_by(&red));
+    git(&w.root, &["merge-base", "--is-ancestor", &fix, DEVELOP]);
+    assert_eq!(write::repairs(&w.common).len(), 1, "nothing else ejected");
 }
 
 // A hand-in of `file` on `staging`, T02's, its tree's base holding the ejected T01 and not the revert.

@@ -86,6 +86,8 @@ use serde_json::Value;
 
 use crate::place::Place;
 
+pub use cases::{cases, Case};
+
 // The Phase steps whose red names its crates (D6 step 2; R2), and `format` (461 T120: the plan left it out, so a batch red only in a
 // format was read as no unit and halved; FR-004 as amended names it among the reds one pass fixes, [`Red::one_pass`]).
 pub const STEPS: [&str; 6] = [
@@ -946,6 +948,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     Verdict::Placed(placed)
 }
 
+mod cases;
 mod findings;
 pub mod preflight;
 
