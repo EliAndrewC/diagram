@@ -502,6 +502,8 @@ fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
 // read the runners' open repairs, the Stop's slowest part, for a verdict that never asked it).
 #[test]
 fn with_no_tree_free_the_idle_rule_reads_no_repair() {
+    // no light builder's place either (497 T09: the default is 2, and the walk then reads on for one)
+    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
     let (_dir, clone, common) = super::coordinator_with_queue("runner-none-free");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);

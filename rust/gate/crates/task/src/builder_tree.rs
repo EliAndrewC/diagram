@@ -673,11 +673,13 @@ fn take(
             Err(why) => return refused(format!("{notes}{why}")),
         };
         notes.push_str(&said);
-        let built = if start.builds {
-            crate::builder_done::build_on(p, &tree, tasks, feature, &holder, how.kept, env)
-        } else {
-            keep::keep_in(p, &tree, &holder, keep, env)
-        };
+        let built = warm_work(
+            p,
+            &tree,
+            (tasks, feature, &holder),
+            (&start, how, keep),
+            env,
+        );
         if let Err(why) = built.map(|said| notes.push_str(&said)) {
             let _ = release(p, tasks, feature, env);
             return refused(format!("{notes}{why}"));
@@ -699,10 +701,25 @@ fn take(
     }
     let cold = make_cold(p, trees, (tasks, feature), light, env, notes, turn);
     let cold = base::cold_based(p, cold, tasks, feature, &start, env);
-    if start.builds {
-        return built_cold(p, cold, tasks, feature, how.kept, env);
+    cold::finished(p, cold, (tasks, feature), (&start, how, keep), env)
+}
+
+// The work a warm handout of `tasks` of `feature` starts with, applied onto `tree`, held for `holder`: a light builder's turned back
+// (497 T09), which holds what the rest would apply; else the tasks' done commits not yet carried, or `keep`'s: what was said.
+fn warm_work(
+    p: &Pool,
+    tree: &Path,
+    (tasks, feature, holder): (&[String], &str, &str),
+    (start, how, keep): (&start::Start, How, Option<&str>),
+    env: &Env,
+) -> Result<String, String> {
+    if let Some(back) = back::applied(p, tree, (tasks, feature), holder, keep, env) {
+        return back;
     }
-    keep::cold_kept(p, cold_at(cold, &start), tasks, feature, keep, env)
+    if start.builds {
+        return crate::builder_done::build_on(p, tree, tasks, feature, holder, how.kept, env);
+    }
+    keep::keep_in(p, tree, holder, keep, env)
 }
 
 // What a warm handout says of its pre-warm: the pre-warm started from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229), its log kept by
@@ -890,6 +907,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
     }
 }
 
+mod back;
 mod base;
 mod check;
 mod cold;
@@ -919,11 +937,12 @@ mod start;
 pub mod task_branch;
 mod turn;
 
+pub(crate) use back::turned_back;
 pub(crate) use base::record_crates;
-use cold::{built_cold, make_cold, NO_CACHE};
+use cold::{make_cold, NO_CACHE};
 use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start_waiting;
-use start::{cold_at, landed_held, start_of};
+use start::{landed_held, start_of};
 // 477 T556: public, so the lane's runner launches a builder into a pool tree under the registry's turn
 use turn::briefing_turn;
 pub use turn::{lock, Lock};

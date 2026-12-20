@@ -38,6 +38,8 @@
 //
 // ITS PLAN REVIEW WAITED ON BY ITS REPLY (477 T413, `sleep.rs`): a Bash call that only sleeps while the review it launched is
 // unanswered is refused naming `make wait-reply FORM=plan-review`, `REVIEW_SLEEP_OK` the escape.
+//
+// A LIGHT BUILDER BUILDS NOTHING (497 T09, `light.rs`): cargo, rustc and the make targets that compile are refused in a `light<N>` tree.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
 
 use std::fmt::Write as _;
@@ -66,6 +68,7 @@ pub const GUARD: Guard = Guard {
 };
 
 mod background;
+mod light;
 mod plan;
 mod sleep;
 mod stray;
@@ -258,6 +261,12 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     let said = confine(event, session, open, home);
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
+    // 497 T09: a light builder's call that builds
+    if said.is_empty() && event.tool() == "Bash" {
+        if let Some(refused) = light_verdict(event, session, field(input, "command")) {
+            return refused;
+        }
+    }
     // 477 T413: a call that only sleeps while its plan review is unanswered waits on the reply instead
     if said.is_empty() && event.tool() == "Bash" && sleep::only_sleeps(field(input, "command")) {
         if let Some(refused) = sleep_verdict(event, session, field(input, "command")) {
@@ -279,6 +288,21 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
         }
         _ => said,
     }
+}
+
+// The refusal of a light builder's call `cmd` that builds (497 T09); None passes it.
+fn light_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
+    let what = light::builds(cmd)?;
+    let tree = tree_of(&event.input).filter(|t| builder_pool::is_light(t))?;
+    log::fire(
+        "builder-confine",
+        "blocked",
+        &what,
+        "light-build",
+        &event.input,
+        session,
+    );
+    Some(vec![Answer::Refuse(light::refusal(&what, &tree))])
 }
 
 // The refusal of a builder's call `cmd` that only sleeps while the plan review it launched is unanswered (477 T413); None passes it.

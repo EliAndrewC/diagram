@@ -71,11 +71,11 @@ pub const ROLES: [&str; 6] = [COORDINATOR, "land", CHECK, "review", "pages", "to
 // [`Tree::role`] is: the registry's entry has no field for it.
 // GUARD_EDIT_OK: feature 497 T07 - a new operation, the light builders' trees in the pool's registry
 pub const LIGHT_NAME: &str = "light";
-// The light builders at once unless `L7R_BUILDERS_LIGHT` says otherwise: NONE until 497 T09 keeps a light tree from building (its
-// guard, the tools' wrappers and the hand-in's check), which turns this to the 2 the set begins with, a GUESS. At 0 no task is
-// light, so every handout, count and line is as it was before the set (497 T07).
+// The light builders at once unless `L7R_BUILDERS_LIGHT` says otherwise: the 2 the set begins with, a GUESS (the GM asked for "more
+// than one", no "extra six"). It was 0 until a light tree could not build (497 T09: the guard, the tools' wrappers, `l7r-gate
+// rust`'s steps and the hand-in's check). At 0 no task is light, and every handout, count and line is as before the set.
 // PROCESS: GUESS
-pub const LIGHT: usize = 0;
+pub const LIGHT: usize = 2;
 
 // Whether the tree at `path` is a light builder's, by its directory's name: `light<N>`, or `<clone>-light<N>` beside an old clone
 // (`Layout::role_tree`).

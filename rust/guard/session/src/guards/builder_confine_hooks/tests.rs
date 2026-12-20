@@ -566,4 +566,5 @@ fn a_git_write_in_its_tree_or_scratch_and_a_cd_that_cannot_go_on_failed_pass() {
         .is_empty());
 }
 
+mod light;
 mod sleep;

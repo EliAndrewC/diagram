@@ -258,6 +258,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T09 (the light builders cannot compile, and go live)": {
+   "sha256": "aac4541c5fdb6e54432a837cb943f5e65b83d5b21895e0a1995299504a9386b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "f65201414f2750b6ea07bf6a6f4e4d6003b355d45d87cdcba69a7e4288445605",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1833,6 +1845,70 @@
      "why": "The task line's own words; the GM's second ask, splitting a function too long, is T37's and is not dropped here."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T09 (the light builders cannot compile, and go live)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A light tree's hand-in takes documents and comment-only files by builder-checks' own rule, shared from core, asked of repairs and close-outs too",
+     "class": "within",
+     "why": "The GM's category is work that modifies Rust 'only in the comments' and needs no compile; the rule is the existing one, reused."
+    },
+    {
+     "id": "2",
+     "summary": "Other work is turned back: kept at a ref, logged, the tree freed, the task offered to a Rust tree that starts with that work",
+     "class": "within",
+     "why": "Keeps the light trees to the category the GM described and loses no work; matches T09's line."
+    },
+    {
+     "id": "3",
+     "summary": "Kept work is applied in place of the done commits the light tree was built on; a conflict is left for the builder as at any handout",
+     "class": "within",
+     "why": "Mechanics of carrying the work over; leaves nothing asked for undone."
+    },
+    {
+     "id": "4",
+     "summary": "A conversion, or a bundle holding one, is never turned back: code is taken out and filed, the rest handed in",
+     "class": "within",
+     "why": "The GM's 19:40Z question offers filing the extra work as additional tasks, the route the session's recorded answer takes; a bundle follows since turning it back would turn back its conversion."
+    },
+    {
+     "id": "5",
+     "summary": "Nothing is judged while a path is unmerged; after a conflict the base is the one it stopped on; ONTO_STAGING=1 is not judged",
+     "class": "within",
+     "why": "Judges only the builder's own changes; the hand-in itself is still judged, so nothing escapes the rule."
+    },
+    {
+     "id": "6",
+     "summary": "Three layers refuse building (guard, l7r-gate rust, tool wrappers); kept builds run as they stand; a hook with no kept build goes unguarded and says so; no escape",
+     "class": "within",
+     "why": "Implements 'do not and in fact cannot compile anything'. The refusals reach only light trees and only building; the unguarded hook is the state before any build and permits no compile by the other two layers."
+    },
+    {
+     "id": "7",
+     "summary": "LIGHT goes from 0 to 2 in the same commit, labeled a GUESS, 0 turns it off",
+     "class": "within",
+     "why": "The GM asked for 'a couple of builders', 'more than one' and not six; the AFTER figures stay owed for the process reviewer he named."
+    },
+    {
+     "id": "8",
+     "summary": "With a full Rust set and no light task to hand out the idle walk is quiet",
+     "class": "within",
+     "why": "Keeps the report as it was at 0; a light task that can be handed out is still announced, so the light builders' priority stands."
+    },
+    {
+     "id": "9",
+     "summary": "builder-next names a light tree held by a runner's repair once, among the light ones",
+     "class": "within",
+     "why": "Serves the GM's complaint of a wrong builder count and T09's line, which names this mend."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2067,6 +2143,68 @@
      "summary": "repair_of moves from the lane's dispatch/run.rs to silent.rs",
      "class": "within",
      "why": "Where shared code lives; no behavior asked for changes."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T09": {
+   "section_sha256": "42bfe8f87dc6902604856c91d066be59cc77a4b5429413201659adf0fbd91bde",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A light tree's hand-in takes documents and comment-only files by builder-checks' own rule, shared from core, asked of repairs and close-outs too",
+     "class": "within",
+     "why": "The GM's category is work that modifies Rust 'only in the comments' and needs no compile; the rule is the existing one, reused."
+    },
+    {
+     "id": "2",
+     "summary": "Other work is turned back: kept at a ref, logged, the tree freed, the task offered to a Rust tree that starts with that work",
+     "class": "within",
+     "why": "Keeps the light trees to the category the GM described and loses no work; matches T09's line."
+    },
+    {
+     "id": "3",
+     "summary": "Kept work is applied in place of the done commits the light tree was built on; a conflict is left for the builder as at any handout",
+     "class": "within",
+     "why": "Mechanics of carrying the work over; leaves nothing asked for undone."
+    },
+    {
+     "id": "4",
+     "summary": "A conversion, or a bundle holding one, is never turned back: code is taken out and filed, the rest handed in",
+     "class": "within",
+     "why": "The GM's 19:40Z question offers filing the extra work as additional tasks, the route the session's recorded answer takes; a bundle follows since turning it back would turn back its conversion."
+    },
+    {
+     "id": "5",
+     "summary": "Nothing is judged while a path is unmerged; after a conflict the base is the one it stopped on; ONTO_STAGING=1 is not judged",
+     "class": "within",
+     "why": "Judges only the builder's own changes; the hand-in itself is still judged, so nothing escapes the rule."
+    },
+    {
+     "id": "6",
+     "summary": "Three layers refuse building (guard, l7r-gate rust, tool wrappers); kept builds run as they stand; a hook with no kept build goes unguarded and says so; no escape",
+     "class": "within",
+     "why": "Implements 'do not and in fact cannot compile anything'. The refusals reach only light trees and only building; the unguarded hook is the state before any build and permits no compile by the other two layers."
+    },
+    {
+     "id": "7",
+     "summary": "LIGHT goes from 0 to 2 in the same commit, labeled a GUESS, 0 turns it off",
+     "class": "within",
+     "why": "The GM asked for 'a couple of builders', 'more than one' and not six; the AFTER figures stay owed for the process reviewer he named."
+    },
+    {
+     "id": "8",
+     "summary": "With a full Rust set and no light task to hand out the idle walk is quiet",
+     "class": "within",
+     "why": "Keeps the report as it was at 0; a light task that can be handed out is still announced, so the light builders' priority stands."
+    },
+    {
+     "id": "9",
+     "summary": "builder-next names a light tree held by a runner's repair once, among the light ones",
+     "class": "within",
+     "why": "Serves the GM's complaint of a wrong builder count and T09's line, which names this mend."
     }
    ],
    "verdict": "CLEAR"

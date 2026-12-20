@@ -32,6 +32,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T54 [detection] [kind: local/tooling] 12 to 23 rustc ran at once, past the token pool's 8, from 2026-12-19T20:55:56Z to 21:00:34Z (anon up to 8.57 GiB) and 12-20T02:30:42Z to 02:33:18Z (6.15 GiB): find which cargo calls run outside the pool (rust/gate/crates/rustc/src/rustc/slot/pool.rs, scripts/hooks/lib/build-slot.sh) and join them to it
       research: rendering
+- [ ] T50 [kind: speed/tooling] launchers of one tree's same tool each hold a build slot while one of them compiles: scripts/gates/l7r-gate.sh takes its slot (build_slot_take, scripts/hooks/lib/build-slot.sh) before its cargo, which then waits on that tree's one cargo lock, so the others hold their slots idle. Seen twice on 2026-12-20 from b3's slot-wait lines: 02:33Z to 02:44Z pids 1584746, 1584963, 1585261 and 1600295, four cargo build --profile tool -p l7r_gate of b6, one rustc running on the machine and a load of 6.1 on 22 cores while b3 waited over 420 s; and 03:46Z to 03:53Z pids 2030224, 2030906 and 2041666, the same. One launcher of a tree and tool takes the slot and builds; the others wait for its build holding none, then run it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

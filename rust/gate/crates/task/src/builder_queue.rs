@@ -42,6 +42,8 @@ use crate::builder_brief::feature_dir;
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
+pub(crate) use in_flight::in_flight;
+
 const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> <feature>:T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
 const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits, with FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/queue/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
@@ -133,39 +135,6 @@ fn boards(
         Some(why) => Err(why),
         None => Ok((out, passed)),
     }
-}
-
-// `make builder-next`'s count of the builders in flight among `trees` under `common` and its line: the lane's runners' own
-// builders said apart, outside the count (468 T219), and the trees held idle (477 T698: a recorded wait, no live builder) too,
-// each named.
-pub(crate) fn in_flight(
-    common: &Path,
-    trees: &[builder_pool::Tree],
-    builders: usize,
-) -> (usize, String) {
-    let free = trees.iter().filter(|t| t.free() && !t.light()).count();
-    let outside = l7r_queue::builder_queue::repairs::runner_held(common, trees).len();
-    let mut beside = if outside == 0 {
-        String::new()
-    } else {
-        format!(" (+{outside} the lane's runners started, outside the count)")
-    };
-    let proc = Path::new("/proc");
-    let idle = l7r_queue::handout::idle::held_idle_in(common, proc, trees);
-    if !idle.is_empty() {
-        let said = l7r_queue::handout::idle::said(&idle);
-        let _ = write!(
-            beside,
-            " (+{} held idle, outside the count: {said})",
-            idle.len()
-        );
-    }
-    let light = l7r_queue::builder_queue::light::held(common, proc, trees).len();
-    if light > 0 {
-        let _ = write!(beside, " (+{light} light, by their own count)");
-    }
-    let flying = builder_tree::count::held(common, proc, trees).len();
-    (flying, format!("builder-next: {flying} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free\n"))
 }
 
 // The make targets of the clone's Makefile, which the mechanism test reads a `make <target>` against.
@@ -859,6 +828,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     )
 }
 
+mod in_flight;
 mod open;
 mod overlap;
 mod procedure;

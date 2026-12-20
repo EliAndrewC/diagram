@@ -95,6 +95,10 @@
       "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_background_call_the_rule_does_not_name_passes",
       "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
     },
+    {"tests": "rust/guard/session/src/guards/builder_confine_hooks/tests/light.rs", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'make rust-test CRATE=rust/guard')\" 'is a light tree, where nothing does'", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'cargo check')\" '`cargo` compiles'", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'make builder-checks CRATE=rust/guard')\"", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
     {
       "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests/sleep.rs",
       "why": "the same guard's sleep refusal (sleep.rs), a builder's wait on its plan review, which no rule of this card holds"
