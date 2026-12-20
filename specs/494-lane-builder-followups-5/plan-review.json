@@ -1665,6 +1665,81 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T89": {
+   "section_sha256": "f255c49cf253f42ed6b82e8b333f4d5e2f0344f0c1534bd85c6ca64de9a7c366",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A memory hold ends at its task's next take, make, adopt, rehold or done; with none, at that task's last refusal",
+     "class": "within",
+     "why": "The task line asks that the held row count only minutes a handout truly waited; the last refusal is the last moment a record shows waiting."
+    },
+    {
+     "id": "A2",
+     "summary": "A task is matched by feature and id together in a multi-feature handout",
+     "class": "within",
+     "why": "Needed to find the handout that ends a hold; nothing asked is dropped."
+    },
+    {
+     "id": "A3",
+     "summary": "A slot wait is cut over its session's calls of its own make target (a pool tree's to its holder's calls), each second to one call; what no call covers is booked under the task as minutes, not blocking",
+     "class": "within",
+     "why": "This is placement by tree and time, as the line asks. The uncovered minutes stay counted and named to a task, so every wait is still accounted for."
+    },
+    {
+     "id": "A4",
+     "summary": "A wait naming no make target is its task's whole; one with no task stays in the footnote",
+     "class": "within",
+     "why": "Where no task held the tree at that time, tree and time give nothing to place it by; it stays visible (25.6 of 2,230.9 min), not dropped."
+    },
+    {
+     "id": "A5",
+     "summary": "The lane's tree name is read from Layout::role_tree, so the lane's waits are placed as lane runs",
+     "class": "within",
+     "why": "Corrects the tree lookup that the line's placement by tree depends on."
+    },
+    {
+     "id": "A6",
+     "summary": "make where-time's rows take the uncovered minutes of A3 too",
+     "class": "within",
+     "why": "Keeps the same minutes from vanishing out of the sibling report as a result of this change; no new behavior beyond it."
+    },
+    {
+     "id": "A7",
+     "summary": "Weighed and rejected: giving every wait whole to its tree's task",
+     "class": "within",
+     "why": "The line asks placement by tree and time, not whole-wait booking; the rejected form would lose real blocking minutes."
+    },
+    {
+     "id": "RED",
+     "summary": "The tests are written and pinned but were not run on the old code first, where the task line says 'Red-first each'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own later words cover it: 2026-12-19 ~15:02Z, 'we can skip that initial compiling and running the tests', on a check of whether red runs pay, and ~15:22Z he accepts 'eliminating the one extra build' (headed 494 T93, T94, the task the plan cites). What he kept, that the tests are written, is kept, and both faults were seen in the before run."
+    },
+    {
+     "id": "ORDER",
+     "summary": "T84 landed before this task, though the line puts T89 first",
+     "class": "within",
+     "why": "Already past, so it cannot be honored; the plan states T84 reads the usage log and not these rows, so the order's purpose is not harmed."
+    },
+    {
+     "id": "ALSO",
+     "summary": "497 T35 is built here and ticked by this hand-in",
+     "class": "within",
+     "why": "Its question has the same causes (A3, A5) and the plan answers it with a measured rerun over its own window; no extra behavior is added for it."
+    },
+    {
+     "id": "FOUND",
+     "summary": "A compile or test that outlives its call is still left out of the minutes; filed as 497 T95, before 497 T33",
+     "class": "within",
+     "why": "The task line names two faults, both of waits; compile minutes are neither. It is disclosed, sized and filed with an order, not excused."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2352,6 +2427,18 @@
   },
   "### T81 Approach (checklist part A)": {
    "sha256": "f5fde543c07768507190e9140cf7035ee6ebcadf494dffd144b764984c087aa5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T89 (`make task-time` booked handouts held in a window that refused none, and left slot waits tied to no run)": {
+   "sha256": "6835681df985f814dda5b5cb1194d537acdd6ba995d1a5f6f02f2960b765b180",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T89 Approach (checklist part A)": {
+   "sha256": "86e903fe280958626a2bafc61ff0cf69b5f3dbe1d85264c67ab46d461ab800c7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -6868,6 +6955,83 @@
      "summary": "Two live hand-ins at once are not measured; the race is covered by a case where a branch moved after another hand-in read it",
      "class": "within",
      "why": "The task asks for a test of each part, which the cases give; no live run was asked for, and the limit is stated."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T89 (`make task-time` booked handouts held in a window that refused none, and left slot waits tied to no run)",
+    "### T89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A memory hold ends at its task's next take, make, adopt, rehold or done; with none, at that task's last refusal",
+     "class": "within",
+     "why": "The task line asks that the held row count only minutes a handout truly waited; the last refusal is the last moment a record shows waiting."
+    },
+    {
+     "id": "A2",
+     "summary": "A task is matched by feature and id together in a multi-feature handout",
+     "class": "within",
+     "why": "Needed to find the handout that ends a hold; nothing asked is dropped."
+    },
+    {
+     "id": "A3",
+     "summary": "A slot wait is cut over its session's calls of its own make target (a pool tree's to its holder's calls), each second to one call; what no call covers is booked under the task as minutes, not blocking",
+     "class": "within",
+     "why": "This is placement by tree and time, as the line asks. The uncovered minutes stay counted and named to a task, so every wait is still accounted for."
+    },
+    {
+     "id": "A4",
+     "summary": "A wait naming no make target is its task's whole; one with no task stays in the footnote",
+     "class": "within",
+     "why": "Where no task held the tree at that time, tree and time give nothing to place it by; it stays visible (25.6 of 2,230.9 min), not dropped."
+    },
+    {
+     "id": "A5",
+     "summary": "The lane's tree name is read from Layout::role_tree, so the lane's waits are placed as lane runs",
+     "class": "within",
+     "why": "Corrects the tree lookup that the line's placement by tree depends on."
+    },
+    {
+     "id": "A6",
+     "summary": "make where-time's rows take the uncovered minutes of A3 too",
+     "class": "within",
+     "why": "Keeps the same minutes from vanishing out of the sibling report as a result of this change; no new behavior beyond it."
+    },
+    {
+     "id": "A7",
+     "summary": "Weighed and rejected: giving every wait whole to its tree's task",
+     "class": "within",
+     "why": "The line asks placement by tree and time, not whole-wait booking; the rejected form would lose real blocking minutes."
+    },
+    {
+     "id": "RED",
+     "summary": "The tests are written and pinned but were not run on the old code first, where the task line says 'Red-first each'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own later words cover it: 2026-12-19 ~15:02Z, 'we can skip that initial compiling and running the tests', on a check of whether red runs pay, and ~15:22Z he accepts 'eliminating the one extra build' (headed 494 T93, T94, the task the plan cites). What he kept, that the tests are written, is kept, and both faults were seen in the before run."
+    },
+    {
+     "id": "ORDER",
+     "summary": "T84 landed before this task, though the line puts T89 first",
+     "class": "within",
+     "why": "Already past, so it cannot be honored; the plan states T84 reads the usage log and not these rows, so the order's purpose is not harmed."
+    },
+    {
+     "id": "ALSO",
+     "summary": "497 T35 is built here and ticked by this hand-in",
+     "class": "within",
+     "why": "Its question has the same causes (A3, A5) and the plan answers it with a measured rerun over its own window; no extra behavior is added for it."
+    },
+    {
+     "id": "FOUND",
+     "summary": "A compile or test that outlives its call is still left out of the minutes; filed as 497 T95, before 497 T33",
+     "class": "within",
+     "why": "The task line names two faults, both of waits; compile minutes are neither. It is disclosed, sized and filed with an order, not excused."
     }
    ]
   }

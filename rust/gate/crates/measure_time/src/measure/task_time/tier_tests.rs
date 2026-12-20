@@ -655,7 +655,7 @@ fn the_session_waiting_on_the_gm_inside_a_batch_is_the_gm_s_row() {
     );
 }
 
-// 461 T100: the lane's detached runner's lines - its tree `<clone>-land`, inside a `run` line's span of the lane log - are booked
+// 461 T100: the lane's detached runner's lines - its tree `.worktrees/land`, inside a `run` line's span of the lane log - are booked
 // on the landings' side, a lane batch no landing line names on a row of its own, and tied to no session's run.
 #[test]
 fn the_lane_s_batch_runs_are_booked_on_the_landings_side() {
@@ -664,7 +664,7 @@ fn the_lane_s_batch_runs_are_booked_on_the_landings_side() {
         "test",
         "05:23",
         "05:29",
-        &json!({"make": "done", "clone": "/x/root-land"}),
+        &json!({"make": "done", "clone": "/x/land"}),
     )];
     let (d, root) = world_with("task-time-lane", &more);
     std::fs::create_dir_all(d.join("root/.git/l7r-lane")).unwrap();

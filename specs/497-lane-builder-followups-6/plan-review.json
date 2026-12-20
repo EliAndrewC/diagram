@@ -558,6 +558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T35 (`make task-time` left most build slot waits tied to no task)": {
+   "sha256": "6c14d8aa64a9d8fa42ecb02f7c2e61cb4277c7189e226e66e3092bb9f03c7089",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "15e272531b1eded3d70ecf9e95932c880b18fd9f81480a3223ead1583d6664c9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3963,6 +3975,59 @@
      "why": "States the limit of the evidence rather than claiming a cure; the ordering asked for is still built and tested red-first."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T35 (`make task-time` left most build slot waits tied to no task)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach (1)",
+     "summary": "A slot-wait line is cut over its session's calls of its own make target; what no call covers is booked under its tree's task as minutes, never as blocking.",
+     "class": "within",
+     "why": "The task line asks to find why the lines have no run and book them: this names the cause (a check outliving its call, 489 T68) and books them to a task. Not claiming blocking where no call waited is accurate and drops no minutes."
+    },
+    {
+     "id": "Approach (2)",
+     "summary": "The lane's tree name is taken from Layout::role_tree instead of the name before the 2026-12-02 layout.",
+     "class": "within",
+     "why": "It is the second cause of lines with no run, fixed at its source, as the task line asks."
+    },
+    {
+     "id": "Approach, weighed",
+     "summary": "Books the lines rather than reading the waits as the usage log does.",
+     "class": "within",
+     "why": "The task line offers the two routes with an 'or'; the plan takes the first and says the other would lose the blocking column."
+    },
+    {
+     "id": "Row 9, the residual",
+     "summary": "39.0 of 1,875.8 min stay tied to no run: the lines that name no task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to book those lines, and these are not booked. A line that names no task gives nothing to tie it to, so booking it would invent an attribution; the plan states the amount rather than hiding it, and its constraint (472 T35) keeps every wait accounted for in the footnote."
+    },
+    {
+     "id": "Found and left",
+     "summary": "A compile or test that outlives its call is still left out of the minutes; filed as T95, landing before T33.",
+     "class": "within",
+     "why": "The task line covers build-slot waits only, and no words in request.md ask for compile or test minutes here. The defect is disclosed and filed with a landing order rather than dropped."
+    },
+    {
+     "id": "The usage log's 30%",
+     "summary": "The report's new 25.8% is not held to the usage log's 30%, read as the share of another set of tasks.",
+     "class": "within",
+     "why": "The task line asks for the lines to be booked, not for the two figures to agree; the difference is stated with its reason."
+    },
+    {
+     "id": "Landing",
+     "summary": "Built and landed in 494 T89's commit, which ticks this task (ALSO=497:T35).",
+     "class": "within",
+     "why": "It changes where the work lands, not what is done; no task moves between 494 and 497 (FR-002)."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4768,6 +4833,57 @@
      "summary": "Every message that named the command names the runner meant; the kill guard names both choices; the log's why is unchanged",
      "class": "within",
      "why": "The task line asks it of make lane-end; the other messages would otherwise send a reader to a command that now asks. The guard's reach is unchanged, only its wording."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "6c9f04694109554baf21b63f1df76757584ddcc6df5c86bb94bb1b23fe323fbe",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach (1)",
+     "summary": "A slot-wait line is cut over its session's calls of its own make target; what no call covers is booked under its tree's task as minutes, never as blocking.",
+     "class": "within",
+     "why": "The task line asks to find why the lines have no run and book them: this names the cause (a check outliving its call, 489 T68) and books them to a task. Not claiming blocking where no call waited is accurate and drops no minutes."
+    },
+    {
+     "id": "Approach (2)",
+     "summary": "The lane's tree name is taken from Layout::role_tree instead of the name before the 2026-12-02 layout.",
+     "class": "within",
+     "why": "It is the second cause of lines with no run, fixed at its source, as the task line asks."
+    },
+    {
+     "id": "Approach, weighed",
+     "summary": "Books the lines rather than reading the waits as the usage log does.",
+     "class": "within",
+     "why": "The task line offers the two routes with an 'or'; the plan takes the first and says the other would lose the blocking column."
+    },
+    {
+     "id": "Row 9, the residual",
+     "summary": "39.0 of 1,875.8 min stay tied to no run: the lines that name no task.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says to book those lines, and these are not booked. A line that names no task gives nothing to tie it to, so booking it would invent an attribution; the plan states the amount rather than hiding it, and its constraint (472 T35) keeps every wait accounted for in the footnote."
+    },
+    {
+     "id": "Found and left",
+     "summary": "A compile or test that outlives its call is still left out of the minutes; filed as T95, landing before T33.",
+     "class": "within",
+     "why": "The task line covers build-slot waits only, and no words in request.md ask for compile or test minutes here. The defect is disclosed and filed with a landing order rather than dropped."
+    },
+    {
+     "id": "The usage log's 30%",
+     "summary": "The report's new 25.8% is not held to the usage log's 30%, read as the share of another set of tasks.",
+     "class": "within",
+     "why": "The task line asks for the lines to be booked, not for the two figures to agree; the difference is stated with its reason."
+    },
+    {
+     "id": "Landing",
+     "summary": "Built and landed in 494 T89's commit, which ticks this task (ALSO=497:T35).",
+     "class": "within",
+     "why": "It changes where the work lands, not what is done; no task moves between 494 and 497 (FR-002)."
     }
    ],
    "verdict": "CLEAR"
