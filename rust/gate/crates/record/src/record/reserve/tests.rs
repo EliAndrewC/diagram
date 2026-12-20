@@ -26,7 +26,7 @@ fn cli(args: &[String], cwd: &Path) -> crate::Reply {
 // mirror found through the resolver, no longer a session clone's `.clones/` path).
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
-    std::fs::create_dir_all(d.join("m/.specify")).unwrap();
+    std::fs::create_dir_all(d.join("m/.tooling")).unwrap();
     let mirror = std::fs::canonicalize(d.join("m")).unwrap();
     let root = crate::layout_world::tree(&mirror, "c");
     std::fs::create_dir_all(root.join("research/sources/010-works-cited")).unwrap();
@@ -93,14 +93,14 @@ fn each_kind_takes_the_next_prefix_and_writes_its_stub() {
         std::fs::read_to_string(&entry).unwrap(),
         "<h3 id=\"k-enwiki\"><code>k-enwiki</code></h3>\n<p>(https://e.org/x)</p>\n<!-- tags: period=premodern; region=japan; kind=primary -->\n"
     );
-    let ledger = std::fs::read_to_string(mirror.join(".specify/sources-consulted.jsonl")).unwrap();
+    let ledger = std::fs::read_to_string(mirror.join(".tooling/sources-consulted.jsonl")).unwrap();
     assert!(ledger.contains("\"outcome\": \"cited:k-enwiki\""));
     let u = reserve(&ask("uncited", "u-key", &root, &none)).unwrap();
     assert_eq!(u.file_name().unwrap(), "0020-u-key.html");
     assert!(std::fs::read_to_string(&u)
         .unwrap()
         .ends_with(&format!("{TAGS_PLACEHOLDER}\n")));
-    let rows = std::fs::read_to_string(mirror.join(".specify/prefixes.jsonl")).unwrap();
+    let rows = std::fs::read_to_string(mirror.join(".tooling/prefixes.jsonl")).unwrap();
     assert_eq!(rows.lines().count(), 4);
     assert!(reserved("registry", 10, &mirror, Some("k-enwiki")).unwrap());
     assert!(reserved("registry", 10, &mirror, None).unwrap());
@@ -143,14 +143,14 @@ fn what_a_reservation_refuses() {
     assert!(refusal(reserve(&ask("registry", "there", &root, &none)))
         .contains(".worktrees/other - one home per registry key"));
     let other = mirror.join(".worktrees/other").display().to_string();
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), format!("x\n{{\"kind\": \"glossary\", \"key\": \"g\", \"prefix\": 500, \"clone\": \"{other}\", \"utc\": \"t\"}}\n")).unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), format!("x\n{{\"kind\": \"glossary\", \"key\": \"g\", \"prefix\": 500, \"clone\": \"{other}\", \"utc\": \"t\"}}\n")).unwrap();
     assert_eq!(refusal(reserve(&ask("glossary", "g", &root, &none))), format!("'g' is already being defined in {other} (reserved 500, t) - one home per glossary key; pull that work in and edit it there"));
     // 449 T197: a row whose clone directory is gone holds nothing (a clone removed after its work landed or was dropped).
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "{\"kind\": \"glossary\", \"key\": \"g2\", \"prefix\": 500, \"clone\": \"/no-such-clone-t197\", \"utc\": \"t\"}\n").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "{\"kind\": \"glossary\", \"key\": \"g2\", \"prefix\": 500, \"clone\": \"/no-such-clone-t197\", \"utc\": \"t\"}\n").unwrap();
     assert!(
         !matches!(reserve(&ask("glossary", "g2", &root, &none)), Err(Refused::Refusal(r)) if r.contains("already being defined"))
     );
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "[1]\n").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
     assert!(matches!(
         reserve(&ask("glossary", "g", &root, &none)),
         Err(Refused::Raised(..))
@@ -163,21 +163,21 @@ fn what_a_reservation_refuses() {
         json!("12"),
     ] {
         std::fs::write(
-            mirror.join(".specify/prefixes.jsonl"),
+            mirror.join(".tooling/prefixes.jsonl"),
             json!({"kind": "glossary", "prefix": prefix}).to_string() + "\n",
         )
         .unwrap();
         let _ = reserve(&ask("glossary", "p", &root, &none));
     }
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "").unwrap();
-    let held = l7r_base::tool::flock_within(&mirror.join(".specify/prefixes.lock"), 1.0)
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "").unwrap();
+    let held = l7r_base::tool::flock_within(&mirror.join(".tooling/prefixes.lock"), 1.0)
         .unwrap()
         .unwrap();
     let mut a = ask("glossary", "late", &root, &none);
     a.timeout = 0.05;
     assert!(refusal(reserve(&a)).starts_with("could not take the prefix lock within 0.05s"));
     drop(held);
-    std::fs::write(mirror.join(".specify/prefixes.lock"), "").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.lock"), "").unwrap();
     std::fs::create_dir_all(root.join("research/questions")).unwrap();
     std::fs::write(root.join("blocker"), "").unwrap();
     let blocker = root.join("blocker");
@@ -199,7 +199,7 @@ fn a_write_sessions_key_cap() {
                 + "\n"
         })
         .collect();
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), &rows).unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), &rows).unwrap();
     let logs = d.join("logs").to_string_lossy().into_owned();
     let run = |pairs: &[(&str, &str)]| {
         let mut all = env(pairs);
@@ -317,7 +317,7 @@ fn the_command_line() {
         .code,
         1
     );
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "[1]\n").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
     assert_eq!(
         cli(
             &a(&[
@@ -335,7 +335,7 @@ fn the_command_line() {
         .code,
         1
     );
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "").unwrap();
     assert_eq!(cli(&a(&["nope", "k"]), &root).code, 2);
     assert_eq!(cli(&a(&["glossary"]), &root).code, 2);
     assert_eq!(cli(&a(&["glossary", "k", "--bogus"]), &root).code, 2);
@@ -357,7 +357,7 @@ fn the_command_line() {
     assert!(cited
         .stderr
         .contains("reserve: archiving https://e.org/c failed"));
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "[1]\n").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
     assert_eq!(
         cli(&a(&["glossary", "x", "--root", &r, "--mirror", &m]), &root).code,
         1
@@ -368,13 +368,13 @@ fn the_command_line() {
     // attempt; one that cannot start fails the archiving, never the reservation; the real one stops at a record it cannot read
     let mut err = String::new();
     let store_at = |_: &Path| {
-        let mut a = l7r_gate_archive::store::Archive::new(&mirror.join(".specify"), None);
+        let mut a = l7r_gate_archive::store::Archive::new(&mirror.join(".tooling"), None);
         a.gm = mirror.join("no-gm");
         a
     };
     std::process::Command::new("git")
         .args(["init", "-q"])
-        .arg(mirror.join(".specify/source-archive"))
+        .arg(mirror.join(".tooling/source-archive"))
         .status()
         .unwrap();
     std::fs::write(root.join("research/sources/_front.html"), "<main>\n").unwrap();
@@ -434,7 +434,7 @@ fn the_ledgers_odd_rows_and_a_tree_that_cannot_be_written() {
         json!({"kind": "glossary", "key": "w", "clone": "/"}),
     ];
     let text: String = rows.iter().map(|r| r.to_string() + "\n").collect();
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), text).unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), text).unwrap();
     assert_eq!(refusal(reserve(&ask("glossary", "w", &root, &none))), "'w' is already being defined in / (reserved None, None) - one home per glossary key; pull that work in and edit it there");
     assert!(reserve(&ask("glossary", "fresh", &root, &none))
         .unwrap()
@@ -442,11 +442,11 @@ fn the_ledgers_odd_rows_and_a_tree_that_cannot_be_written() {
     let cap = env(&[("L7R_PAGE_SESSION", "s9"), ("L7R_KEY_CAP", "9")]);
     let var = move |k: &str| cap.get(k).cloned().unwrap_or_default();
     assert!(reserve(&ask("registry", "under-cap", &root, &var)).is_ok());
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), [0xff]).unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), [0xff]).unwrap();
     assert!(
         matches!(reserve(&ask("glossary", "u", &root, &none)), Err(Refused::Raised(k, _)) if k == "UnicodeDecodeError")
     );
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "").unwrap();
     std::fs::write(root.join("research/source-tags.json"), [0xff]).unwrap();
     let mut b = ask("registry", "t", &root, &none);
     b.tags = "period=premodern";
@@ -472,18 +472,18 @@ fn the_uncited_filters_reservation_in_process() {
     let got = reserve_uncited("u-key", &root, "https://e.org/x").unwrap();
     assert!(got.ends_with("research/sources/040-uncited-works/0010-u-key.html"));
     assert!(
-        std::fs::read_to_string(mirror.join(".specify/prefixes.jsonl"))
+        std::fs::read_to_string(mirror.join(".tooling/prefixes.jsonl"))
             .unwrap()
             .contains("\"key\": \"u-key\"")
     );
     let held = reserve_uncited("u-key", &root, "").unwrap_err();
     assert_eq!(held.kind, "Refusal");
     assert!(held.message.contains("already"));
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), [0xff]).unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), [0xff]).unwrap();
     let odd = reserve_uncited("w", &root, "").unwrap_err();
     assert_eq!(odd.kind, "RuntimeError");
     assert!(odd.message.starts_with("UnicodeDecodeError: "));
-    std::fs::write(mirror.join(".specify/prefixes.jsonl"), "").unwrap();
+    std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "").unwrap();
     std::fs::write(root.join("research/sources/040-uncited-works"), "").ok();
     std::fs::remove_dir_all(root.join("research/sources/040-uncited-works")).ok();
     std::fs::write(
@@ -500,7 +500,7 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     // 463 T060, 476 T45: the develop branch layout's trees `<checkout>/.worktrees/<role>` (each `.git` a file) share the checkout's one
     // ledger and one sequence, and nothing under the checkout's `.clones/` is a tree (no session clone stands in this layout)
     let d = TempDir::new("reserve-layout");
-    std::fs::create_dir_all(d.join("diagram/.specify")).unwrap();
+    std::fs::create_dir_all(d.join("diagram/.tooling")).unwrap();
     let checkout = std::fs::canonicalize(d.join("diagram")).unwrap();
     let (me, other) = (
         crate::layout_world::tree(&checkout, "coordinator"),
@@ -536,73 +536,7 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     );
     // a key under `.clones/` is held by no tree
     assert!(reserve(&ask("registry", "left", &me, &none)).is_ok());
-    let rows = std::fs::read_to_string(checkout.join(".specify/prefixes.jsonl")).unwrap();
+    let rows = std::fs::read_to_string(checkout.join(".tooling/prefixes.jsonl")).unwrap();
     assert_eq!(rows.lines().count(), 3, "{rows}");
-    assert!(!me.join(".specify/prefixes.jsonl").exists() && !other.join(".specify").exists());
-}
-
-// SC-006 of feature 496: a taker by the old path (code from before the tooling home's move) and this build's, at once, while the
-// ledger and its lock move under both - from a ledger that stands, and from none yet made.
-#[test]
-fn a_taker_by_the_old_path_and_one_by_the_new_never_take_one_prefix() {
-    use std::io::Write as _;
-    for first_made in [false, true] {
-        let (_d, mirror, root) = world("reserve-homes");
-        if !first_made {
-            std::fs::write(mirror.join(".specify/prefixes.jsonl"), "").unwrap();
-        }
-        let old = |i: usize| {
-            let home = mirror.join(".specify");
-            let held = l7r_base::tool::flock_within(&home.join("prefixes.lock"), 30.0)
-                .unwrap()
-                .unwrap();
-            let at = home.join("prefixes.jsonl");
-            let top = std::fs::read_to_string(&at)
-                .unwrap_or_default()
-                .lines()
-                .filter_map(|l| {
-                    serde_json::from_str::<serde_json::Value>(l).unwrap()["prefix"].as_u64()
-                })
-                .max();
-            let n = top.unwrap_or(0) + 10;
-            let mut f = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(&at)
-                .unwrap();
-            // its clone this tree, so this build counts the row
-            let row = serde_json::json!({"kind": "glossary", "key": format!("old{i}"), "prefix": n, "clone": root.to_string_lossy()});
-            writeln!(f, "{row}").unwrap();
-            drop(held);
-            n
-        };
-        let new = |i: usize| {
-            let none = |_: &str| String::new();
-            let key = format!("new{i}");
-            let mut a = ask("glossary", &key, &root, &none);
-            a.timeout = 30.0;
-            let at = reserve(&a).unwrap();
-            let name = at.file_name().unwrap().to_string_lossy().into_owned();
-            name[..4].parse::<u64>().unwrap()
-        };
-        // a first ledger made by this build, then found by the old path's taker
-        let first: Vec<u64> = first_made.then(|| new(20)).into_iter().collect();
-        let end = 41 + u64::from(first_made);
-        let mut taken = std::thread::scope(|s| {
-            let one = s.spawn(|| (0..20).map(old).collect::<Vec<_>>());
-            let two = s.spawn(|| (0..20).map(new).collect::<Vec<_>>());
-            for name in ["prefixes.lock", "prefixes.jsonl"] {
-                while !mirror.join(".specify").join(name).exists() {
-                    std::thread::yield_now();
-                }
-                l7r_base::tooling_home::relocate(&mirror, name).unwrap();
-            }
-            [first, one.join().unwrap(), two.join().unwrap()].concat()
-        });
-        taken.sort_unstable();
-        let want: Vec<u64> = (1..end).map(|n| n * 10).collect();
-        assert_eq!(taken, want, "{first_made}");
-        assert!(mirror.join(".specify/prefixes.jsonl").is_symlink());
-        assert!(!mirror.join(".tooling/prefixes.jsonl").is_symlink());
-    }
+    assert!(!me.join(".tooling/prefixes.jsonl").exists() && !other.join(".tooling").exists());
 }

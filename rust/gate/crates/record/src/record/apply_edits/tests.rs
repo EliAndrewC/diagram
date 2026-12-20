@@ -254,8 +254,8 @@ fn a_glossary_block_reserves_its_file() {
         dry.stdout.contains("would add a file for 'other'")
             && dry.stdout.contains("(dry run, nothing written)")
     );
-    std::fs::create_dir_all(root.join(".specify")).unwrap();
-    std::fs::write(root.join(".specify/prefixes.jsonl"), "[1]\n").unwrap();
+    std::fs::create_dir_all(root.join(".tooling")).unwrap();
+    std::fs::write(root.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
     std::fs::write(
         root.join("l7r/diagram/interactive/assets/glossary/0030-bad.json"),
         "{",

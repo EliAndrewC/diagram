@@ -136,7 +136,7 @@ fn the_lines_are_filed_in_the_landed_feature_even_unstarted() {
     let fx = fx("phase-filed");
     put(
         &fx.root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/450-other\"}\n",
     );
     std::fs::create_dir_all(fx.root.join("specs/450-other")).unwrap();
@@ -159,7 +159,7 @@ fn main_s_refusal_is_filed_by_its_feature_word() {
     let fx = fx("phase-main-filed");
     put(
         &fx.root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/450-other\"}\n",
     );
     std::fs::create_dir_all(fx.root.join("specs/450-other")).unwrap();

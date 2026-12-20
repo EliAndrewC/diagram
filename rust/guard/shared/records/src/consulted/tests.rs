@@ -56,8 +56,8 @@ fn the_ledger_lives_under_the_checkout() {
     std::fs::create_dir_all(d.join("m/sub")).unwrap();
     let root = repo_root(Some(&d.join("m/sub")));
     assert!(root.ends_with("m"));
-    assert_eq!(home(&root), root.join(".specify"));
-    assert_eq!(home(Path::new("/x/y")), Path::new("/x/y/.specify"));
+    assert_eq!(home(&root), root.join(".tooling"));
+    assert_eq!(home(Path::new("/x/y")), Path::new("/x/y/.tooling"));
     assert_eq!(repo_root(Some(Path::new("/"))), Path::new("/"));
     assert!(repo_root(None).is_absolute());
     set("L7R_SOURCES_HOME", "/elsewhere");
@@ -68,21 +68,21 @@ fn the_ledger_lives_under_the_checkout() {
 #[test]
 fn the_ledger_lives_under_the_main_checkout_from_every_tree() {
     clear();
-    // the registry naming the coordinator: every tree, and the checkout, reads the checkout's `.specify/`
+    // the registry naming the coordinator: every tree, and the checkout, reads the checkout's `.tooling/`
     let checkout = l7r_base::testkit::new_layout("consulted-home-new", true);
     for tree in [".worktrees/coordinator", ".worktrees/b1"] {
         std::fs::create_dir_all(checkout.join(tree).join("sub")).unwrap();
         let root = repo_root(Some(&checkout.join(tree).join("sub")));
         assert_eq!(root, checkout.join(tree));
-        assert_eq!(home(&root), checkout.join(".specify"), "{tree}");
+        assert_eq!(home(&root), checkout.join(".tooling"), "{tree}");
     }
-    assert_eq!(home(&checkout), checkout.join(".specify"));
+    assert_eq!(home(&checkout), checkout.join(".tooling"));
     // a `.git` file naming no gitdir answers itself, a stale `.clones/` entry too: no tree stands there in this layout
     for odd in [".worktrees/odd", ".clones/odd"] {
         let odd = checkout.join(odd);
         std::fs::create_dir_all(&odd).unwrap();
         std::fs::write(odd.join(".git"), "not a pointer\n").unwrap();
-        assert_eq!(home(&odd), odd.join(".specify"));
+        assert_eq!(home(&odd), odd.join(".tooling"));
     }
 }
 

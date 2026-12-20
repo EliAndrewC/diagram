@@ -192,6 +192,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T20 repair r667 (check-3378 red in test-sync-with-main.sh: the suite's fixture, not T20's change)": {
+   "sha256": "7e9e954d9c5cc3c033879f40d06370c57f12cf65d0ccb5e9eb3ee9def750b6f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)#2": {
+   "sha256": "f2e5e38eed7e05ba591879d53e6c4d0e895a51d3ebd3587ff6916b22cb3c332a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1342,6 +1354,65 @@
      "why": "All four tools SC-005 names are covered; the peek spends no real feature number and the added test covers a claim's and a task start's writes, so what SC-005 asks to be true is what is tested. SC-008's make done at the landing still stands and is not waived."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T20 Approach (checklist part A)",
+    "### T20 Approach (checklist part A)#2",
+    "### T20 repair r667 (check-3378 red in test-sync-with-main.sh: the suite's fixture, not T20's change)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-1",
+     "summary": "The fallback to the old path goes: OLD is removed and NEW becomes HOME, leaving .tooling/ the one home, with nothing of the shared state deleted",
+     "class": "within",
+     "why": "FR-009 and D7's 'The end' order exactly this; the approved proposal moves our files out of Spec Kit's folder."
+    },
+    {
+     "id": "T20-2",
+     "summary": "The landing waits on the two trees that predate T18",
+     "class": "within",
+     "why": "D7 lets the fallback go only once every tree holds T18's commit; FR-010 is kept."
+    },
+    {
+     "id": "T20-3",
+     "summary": "SC-005 is shown by builder-checks, a trial's start by its test, a claim by a PEEK, and the archive search, all in a tree with no .specify/",
+     "class": "within",
+     "why": "These are SC-005's four named runs. The blocks claim no exemption from SC-008's make done at the landing."
+    },
+    {
+     "id": "T20-4",
+     "summary": "The deleted target's row in docs/records/measurement-ruled-out.jsonl is taken out",
+     "class": "within",
+     "why": "A consequence of deleting the target; it keeps the gate green and drops nothing asked for."
+    },
+    {
+     "id": "T20-5",
+     "summary": "Order: after T16 to T19 and T34, before T24's closing searches",
+     "class": "within",
+     "why": "Agrees with D7, which has T16 landed and every tree on T18 first."
+    },
+    {
+     "id": "T20-r667-1",
+     "summary": "The red of check-3378 is laid to the suite's fixture and mended by 495 T85's commit, not by a change in T20",
+     "class": "within",
+     "why": "Takes nothing from the removal; the mend is in the base this tree stands on and the block says no guard is weakened."
+    },
+    {
+     "id": "T20-r667-2",
+     "summary": "T20's change is laid again unaltered on staging's tip 0f91ce5c50",
+     "class": "within",
+     "why": "The same work reviewed CLEAR in round 1, whole; nothing is cut from it."
+    },
+    {
+     "id": "T20-r667-3",
+     "summary": "The repair's exit is the suite that was red plus builder-checks over T20's crates, with no new red-first test",
+     "class": "within",
+     "why": "The red was seen in check-3378's log and the same suite is the proof; SC-005 and SC-008 stand as they were."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1734,6 +1805,62 @@
      "summary": "The remaining uses of Spec Kit's name (quoted words, audit row A4, names for past logs, T29's messages, two test directory names) are listed and left to later tasks",
      "class": "within",
      "why": "T16 deletes files; the renaming and its final search are FR-011 and SC-007, carried by T24 and T29, where those exceptions are judged. This section claims no final exception."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "2135d42ec974032c0c6b859170211a9df0ee0023ead5f8597d2254251978e049",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T20-1",
+     "summary": "The fallback to the old path goes: OLD is removed and NEW becomes HOME, leaving .tooling/ the one home, with nothing of the shared state deleted",
+     "class": "within",
+     "why": "FR-009 and D7's 'The end' order exactly this; the approved proposal moves our files out of Spec Kit's folder."
+    },
+    {
+     "id": "T20-2",
+     "summary": "The landing waits on the two trees that predate T18",
+     "class": "within",
+     "why": "D7 lets the fallback go only once every tree holds T18's commit; FR-010 is kept."
+    },
+    {
+     "id": "T20-3",
+     "summary": "SC-005 is shown by builder-checks, a trial's start by its test, a claim by a PEEK, and the archive search, all in a tree with no .specify/",
+     "class": "within",
+     "why": "These are SC-005's four named runs. The blocks claim no exemption from SC-008's make done at the landing."
+    },
+    {
+     "id": "T20-4",
+     "summary": "The deleted target's row in docs/records/measurement-ruled-out.jsonl is taken out",
+     "class": "within",
+     "why": "A consequence of deleting the target; it keeps the gate green and drops nothing asked for."
+    },
+    {
+     "id": "T20-5",
+     "summary": "Order: after T16 to T19 and T34, before T24's closing searches",
+     "class": "within",
+     "why": "Agrees with D7, which has T16 landed and every tree on T18 first."
+    },
+    {
+     "id": "T20-r667-1",
+     "summary": "The red of check-3378 is laid to the suite's fixture and mended by 495 T85's commit, not by a change in T20",
+     "class": "within",
+     "why": "Takes nothing from the removal; the mend is in the base this tree stands on and the block says no guard is weakened."
+    },
+    {
+     "id": "T20-r667-2",
+     "summary": "T20's change is laid again unaltered on staging's tip 0f91ce5c50",
+     "class": "within",
+     "why": "The same work reviewed CLEAR in round 1, whole; nothing is cut from it."
+    },
+    {
+     "id": "T20-r667-3",
+     "summary": "The repair's exit is the suite that was red plus builder-checks over T20's crates, with no new red-first test",
+     "class": "within",
+     "why": "The red was seen in check-3378's log and the same suite is the proof; SC-005 and SC-008 stand as they were."
     }
    ],
    "verdict": "CLEAR"

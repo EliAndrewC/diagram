@@ -419,7 +419,7 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     for f in ["plan.md", "plan-review.json"] {
         std::fs::copy(fx.root.join("specs/449-x").join(f), d.join(f)).unwrap();
     }
-    put(&fx.root, ".specify/templates/phase-checklist.md", TEMPLATE);
+    put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);
     fx.answer(

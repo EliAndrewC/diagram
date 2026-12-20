@@ -218,7 +218,7 @@ MODE: the earlier exception was ruled FAITHFUL; confirm the items.")
 
 # GUARD_EDIT_OK: feature 379 amendment 2 (the GM 2026-10-10) - past five rounds a spec review goes to the round arbiter, not the GM
 echo "10. a spec review's sixth round waits for the round arbiter (feature 379, FR-007)"
-mkdir -p "$FIX/.specify"; printf '{"feature_directory": "specs/301-fixture"}' > "$FIX/.specify/feature.json"
+mkdir -p "$FIX/.tooling"; printf '{"feature_directory": "specs/301-fixture"}' > "$FIX/.tooling/feature.json"
 SR="$FIX/.git/review-round/301-fixture/round"
 transcript "$SUB/agent-10.jsonl" "MODE 3 of specs/301-fixture" "## round\n\n1. still vague.\n\n**CHANGES REQUIRED**"
 touch -d '2030-01-01' "$SUB/agent-10.jsonl"
@@ -254,9 +254,9 @@ out=$(agent spec-fidelity 'MODE 2 of specs/301-fixture REVIEW_ROUND_OK="an amend
 
 # GUARD_EDIT_OK: feature 449 T045 - moved from tests/tooling/test_plan_round_cap.py, driving the real hm_arbiter.py and plan_gate.py
 echo "11. a plan review's third round on one task waits for the round arbiter"
-PC="$T/plan-clone"; mkdir -p "$PC/specs/385-x" "$PC/.specify"; git -C "$PC" init -q 2>/dev/null
+PC="$T/plan-clone"; mkdir -p "$PC/specs/385-x" "$PC/.tooling"; git -C "$PC" init -q 2>/dev/null
 printf -- '- [ ] T14 the work\n' > "$PC/specs/385-x/tasks.md"
-printf '{"feature_directory": "specs/385-x"}' > "$PC/.specify/feature.json"
+printf '{"feature_directory": "specs/385-x"}' > "$PC/.tooling/feature.json"
 planned() { jq -nc '{"block_reviews": [range($ARGS.positional[0]|tonumber) | {"verdict": "BLOCKED", "blocks": ["### T14 Decisions"]}]}' --args -- "$1" > "$PC/specs/385-x/plan-review.json"; }
 pagent() { jq -nc '{"session_id":"t-rr-plan","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$PC" | ( cd "$PC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
 planned 1; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
@@ -268,18 +268,18 @@ out=$(pagent 'MODE 4: PLAN REVIEW ARBITER_OK="the arbiter ruled in the session"'
 printf '%s\n' '{"trigger": "round:spec-fidelity|plan:385-x#T14@3", "kind": "round", "ruling": "continue", "why": "converging", "utc": "t"}' > "$PC/specs/385-x/arbiter.jsonl"
 out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 0 ] && ok "a continue lifts the cap by one round" || no "the continue did not lift it" "(rc=$(rc))"
-rm "$PC/.specify/feature.json"; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
+rm "$PC/.tooling/feature.json"; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 0 ] && ok "no active task: nothing to count" || no "held with no active task" "(rc=$(rc))"
 
 # 451 T240: 449 T432's sequence through the REAL recorder - `make decide`'s section review records by TASK=, which wrote no
 # block_reviews row for a BLOCKED verdict, so two BLOCKED rounds counted none and the third dispatch went unheld
 echo "12. a section review's two BLOCKED verdicts, recorded by the plan tool, hold its third dispatch"
 GATE="$HERE/../../scripts/gates/l7r-gate.sh"
-SC="$T/section-clone"; mkdir -p "$SC/specs/386-y" "$SC/specs/387-z" "$SC/.specify"; git -C "$SC" init -q 2>/dev/null
+SC="$T/section-clone"; mkdir -p "$SC/specs/386-y" "$SC/specs/387-z" "$SC/.tooling"; git -C "$SC" init -q 2>/dev/null
 printf '# plan\n\n## T14 the toe\n\n- the wet toe on the fan (GUESS)\n\n## T15 the wells\n\n- a well\n' > "$SC/specs/386-y/plan.md"
 printf -- '- [ ] T14 the toe\n- [ ] T15 the wells\n' > "$SC/specs/386-y/tasks.md"
 printf -- '- [ ] T01 elsewhere\n' > "$SC/specs/387-z/tasks.md"
-printf '{"feature_directory": "specs/386-y"}' > "$SC/.specify/feature.json"
+printf '{"feature_directory": "specs/386-y"}' > "$SC/.tooling/feature.json"
 printf '{"feature": "386-y", "task": "T14"}' > "$SC/.git/active-task"
 SECTION="MODE 4: PLAN REVIEW of one task's section - feature 386-y, task T14 (a decision preflight, feature 375 FR-003a), on its bundle: read $T/plan-386-y-T14/MANIFEST.md and the files beside it, and nothing in the repository."
 sagent() { jq -nc '{"session_id":"t-rr-section","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$SC" | ( cd "$SC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
@@ -297,7 +297,7 @@ blocked_verdict D2
 sagent "$SECTION"
 [ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 3 of T14's plan review" "$T/err" && grep -q 'make arbiter-bundle TRIGGER="round:spec-fidelity|plan:386-y#T14@3' "$T/err" && grep -q 'round:spec-fidelity|plan:386-y#T14@3' "$SC/.git/arbiter-owed.json" && ok "the third dispatch is refused, naming make arbiter-bundle and its trigger" || no "the third section round was not held" "(rc=$(rc)) $(head -3 "$T/err")"
 # the subject is the task the dispatch reviews, whatever the active task names (a coordinating session's dispatch, 451 T227's kind)
-printf '{"feature_directory": "specs/387-z"}' > "$SC/.specify/feature.json"; printf '{"feature": "387-z", "task": "T01"}' > "$SC/.git/active-task"
+printf '{"feature_directory": "specs/387-z"}' > "$SC/.tooling/feature.json"; printf '{"feature": "387-z", "task": "T01"}' > "$SC/.git/active-task"
 sagent "$SECTION"
 [ "$(rc)" -eq 2 ] && grep -q 'plan:386-y#T14@3' "$T/err" && ok "...held under another active feature, keyed by the section it names" || no "the held round followed the active task" "(rc=$(rc)) $(head -2 "$T/err")"
 DELTA="MODE 4: PLAN REVIEW of 1 changed block(s) of feature 386-y's plan (feature 375 FR-043), on their bundle: read $T/plan-386-y-blocks-T14-0123abcd/MANIFEST.md and the files beside it, and nothing in the repository."

@@ -22,9 +22,9 @@ pub fn clone_at(name: &str) -> Held<PathBuf> {
     let root = std::fs::canonicalize(&d).unwrap();
     let said = ask(&root, "git", &["init", "-q"], "");
     assert!(said.ok(), "{}", said.err);
-    std::fs::create_dir_all(root.join(".specify")).unwrap();
+    std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
-        root.join(".specify/feature.json"),
+        root.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/999-x"}"#,
     )
     .unwrap();

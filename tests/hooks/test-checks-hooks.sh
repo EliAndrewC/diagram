@@ -19,8 +19,8 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
 C="$T/clone"
 git init -q "$C"
-mkdir -p "$C/.specify" "$C/research/questions" "$T/b"
-printf '{"feature_directory": "specs/999-x"}\n' > "$C/.specify/feature.json"
+mkdir -p "$C/.tooling" "$C/research/questions" "$T/b"
+printf '{"feature_directory": "specs/999-x"}\n' > "$C/.tooling/feature.json"
 PAGE="$C/research/questions/0105-baths-furo.drawing.html"
 printf '<p>about 10 by 8 ft</p>\n' > "$PAGE"
 printf 'owed-checks: quote-check\nunit: quote-check:0105.drawing#bath abc\n' > "$T/b/MANIFEST.md"
@@ -96,8 +96,8 @@ python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Ag
 [ "$rc" = 0 ] && ok "STAYS QUIET: a claims triage beside the plan review (feature 430 T07)" || no "the claims triage was held by decide-first" "rc=$rc $(cat "$T/err")"
 
 # 449 arbiter fix (451's rulings on reversal:<file>, 2026-11-22): a put-back holds only the dispatches of the builder whose Edit made it
-R="$T/rclone"; git init -q "$R"; mkdir -p "$R/.specify" "$R/research/questions"
-printf '{"feature_directory": "specs/999-x"}\n' > "$R/.specify/feature.json"
+R="$T/rclone"; git init -q "$R"; mkdir -p "$R/.tooling" "$R/research/questions"
+printf '{"feature_directory": "specs/999-x"}\n' > "$R/.tooling/feature.json"
 cp "$PAGE" "$R/research/questions/"
 printf 'owed-checks: quote-check\nunit: quote-check:0105.drawing#bath abc\n' > "$T/b/MANIFEST.md"
 printf '{"reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "999-x", "sid": "s1", "by": "b1"}}' > "$R/.git/arbiter-owed.json"

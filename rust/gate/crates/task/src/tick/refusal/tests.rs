@@ -66,7 +66,7 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
     assert_eq!(waits(&root, &d).unwrap(), "");
     // a feature state that cannot be read raises, as `--each-state` failing did
     put(&d, "spec.md", "**Waits on**: 9003\n");
-    put(&root, ".specify/affects.json", "not json");
+    put(&root, ".tooling/affects.json", "not json");
     assert!(waits(&root, &d).unwrap_err().starts_with("open-features: "));
     assert!(state(&d).is_err());
     std::fs::write(d.join("spec.md"), [0xff]).unwrap();

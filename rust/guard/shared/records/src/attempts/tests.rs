@@ -251,7 +251,7 @@ fn the_seed_maps_the_ledger_rows() {
     ] {
         assert!(seed_lines(&[bad.clone()], &Map::new()).is_err(), "{bad}");
     }
-    let home = d.join(".specify");
+    let home = d.join(".tooling");
     std::fs::create_dir_all(&home).unwrap();
     set("L7R_SOURCES_HOME", &home.to_string_lossy());
     std::fs::write(

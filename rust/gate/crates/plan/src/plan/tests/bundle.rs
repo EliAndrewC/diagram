@@ -148,9 +148,9 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
     }
     assert!(review["tasks"].get("T08").is_none());
     // the mark's task, the bundle's first: the checks' wait reads its verdict
-    std::fs::create_dir_all(root.join(".specify")).unwrap();
+    std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
-        root.join(".specify/feature.json"),
+        root.join(".tooling/feature.json"),
         "{\"feature_directory\": \"specs/375-x\"}",
     )
     .unwrap();

@@ -1,1 +1,0 @@
-../../.tooling/templates/derivation.md

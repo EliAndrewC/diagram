@@ -109,7 +109,7 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     let w = World::new("file-staged-held-exempt", STAGED);
     put(
         &w.root,
-        ".specify/affects.json",
+        ".tooling/affects.json",
         "{\"tags\": {\"tooling\": {\"stage\": \"hamlet\"}}}\n",
     );
     git(&w.root, &["add", "-A"]);
@@ -556,36 +556,4 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
         )),
         "{stop}"
     );
-}
-
-// 496 T18: the vocabulary read from the commit at its new path - and what stands at the old one is read by a filing whose build is
-// from before the move, so it is a file there, never a link, whose text `git show` gives in place of the vocabulary.
-#[test]
-fn the_vocabulary_in_the_tooling_home_holds_a_spec_naming_no_tag() {
-    let w = World::new("file-staged-held-home", STAGED);
-    put(
-        &w.root,
-        ".tooling/affects.json",
-        "{\"tags\": {\"tooling\": {\"stage\": \"hamlet\"}}}\n",
-    );
-    std::fs::create_dir_all(w.root.join(".specify")).unwrap();
-    std::os::unix::fs::symlink(
-        "../.tooling/affects.json",
-        w.root.join(".specify/affects.json"),
-    )
-    .unwrap();
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the vocabulary"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    put(
-        &w.root,
-        "specs/471-d/spec.md",
-        &FAITHFUL_SPEC.replace("**Affects**: tooling\n", ""),
-    );
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "471"]);
-    let said = file(&w.root, "", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!on_staging(&w, "specs/471-d/spec.md"), "{}", said.stdout);
-    assert!(said.stdout.contains("the Affects check"), "{}", said.stdout);
 }

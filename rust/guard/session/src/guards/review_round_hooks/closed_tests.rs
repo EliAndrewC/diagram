@@ -34,9 +34,9 @@ const GIVEN: Given = Given {
 
 // The arbiter's `continue` on round 1 of pass 1, its `what` as given.
 fn rule(dir: &Path, what: &str) {
-    std::fs::create_dir_all(dir.join(".specify")).unwrap();
+    std::fs::create_dir_all(dir.join(".tooling")).unwrap();
     let pointer = r#"{"feature_directory": "specs/301-x"}"#;
-    std::fs::write(dir.join(".specify/feature.json"), pointer).unwrap();
+    std::fs::write(dir.join(".tooling/feature.json"), pointer).unwrap();
     let row =
         json!({"trigger": "round:spec-fidelity|301-x#1@1", "ruling": "continue", "what": what});
     std::fs::write(dir.join("specs/301-x/arbiter.jsonl"), format!("{row}\n")).unwrap();

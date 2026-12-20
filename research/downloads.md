@@ -22,7 +22,7 @@ fetching; it names the local copy to read (exit 1: nothing held, go to the web).
 
 A hedge against *"websites going offline"*: every URL in a registry entry (its comments' too) and every URL a footnote
 links has a copy - served bytes, the whole page as MHTML, its text - in the PRIVATE repository
-`EliAndrewC/diagram-research` (the host's one working copy: `<mirror>/.tooling/source-archive/`, `.specify/` until it has moved), and a row in
+`EliAndrewC/diagram-research` (the host's one working copy: `<mirror>/.tooling/source-archive/`), and a row in
 `research/archive/<id[:2]>/<id>.json`. `make reserve KIND=registry ... URL=<u>` and `make source-outcome
 OUTCOME=cited:<key>` archive their URLs themselves (a page read and not cited is on the ledger, not in the archive); a URL
 cited any other way (a footnote's direct link, a URL added to an entry) is archived with `make archive URL=<u>`, and `make

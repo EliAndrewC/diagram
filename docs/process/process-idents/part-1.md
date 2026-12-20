@@ -58,8 +58,8 @@ decision's rules.
 
 A checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates (or `GUESS`, no ident standing yet), and work done
 by a checklist cites that ident and any others relevant (the GM 2026-12-06, `specs/479-process-idents/request.md`, "The GM's request"). A checklist, for the check: a
-file named `*checklist*.md` under `docs/`, `.tooling/` or `.specify/`, or a `self-assessment.md` anywhere. One with no tag is refused; its tag
-is judged as any citation is, under `.tooling/`, `.specify/` and `docs/process/` too. The checklists standing untagged when 479 T07 landed are
+file named `*checklist*.md` under `docs/` or `.tooling/`, or a `self-assessment.md` anywhere. One with no tag is refused; its tag
+is judged as any citation is, under `.tooling/` and `docs/process/` too. The checklists standing untagged when 479 T07 landed are
 rows of `docs/settings/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
 checklist is now tagged or gone is refused until taken out, and so is a row the merge base's copy lacks.
 

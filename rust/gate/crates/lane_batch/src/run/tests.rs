@@ -138,7 +138,7 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
     put(&land, "specs/999-other/tasks.md", "- [ ] T01 x\n");
     put(
         &land,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         r#"{"feature_directory": "specs/999-other"}"#,
     );
     let env = |k: &str| (k == "SPECIFY_FEATURE").then(|| "461-x".to_owned());

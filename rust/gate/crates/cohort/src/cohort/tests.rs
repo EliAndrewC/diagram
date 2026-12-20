@@ -615,7 +615,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
     put(&root, "scripts/gates/room_table.json", &json!({"rows": [{"knob": "grow_gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
     commit(
         &root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/999-x\"}",
     );
     let head = git(&root, &["rev-parse", "HEAD"]);

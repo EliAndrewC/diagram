@@ -1,5 +1,5 @@
 // The tests' world (feature 449 T147): the archive crate's (a clone at `<d>/m/.clones/c` holding the research crate's test record, its
-// home `<d>/m/.specify`, the archive's working copy from a local bare remote), with its row given a URL, and helpers to put pages in
+// home `<d>/m/.tooling`, the archive's working copy from a local bare remote), with its row given a URL, and helpers to put pages in
 // the cache, rows on the ledger and lines on the filter's lists; a browser answering from tables; a reservation that writes the stub.
 
 use std::path::{Path, PathBuf};

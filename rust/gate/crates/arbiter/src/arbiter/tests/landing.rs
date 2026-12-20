@@ -327,7 +327,7 @@ fn pool_of(root: &Path, name: &str) -> PathBuf {
     for (rel, text) in [
         (".git", format!("gitdir: {}\n", gitdir.display())),
         (
-            ".specify/feature.json",
+            ".tooling/feature.json",
             r#"{"feature_directory": "specs/999-x"}"#.to_owned(),
         ),
         (
