@@ -1,0 +1,11 @@
+what	count
+gate runs with a format step	71
+green	70
+red	1
+tasks landed on develop	259
+tasks whose commit turned the format step red	1
+tasks landed since that one, newest first, its place	54
+distinct commit replies saying "no rustfmt on the PATH"	5
+commit replies saying "formatted and staged again", a test suite's apart	0
+readable claude and l7r-gate lane processes	5
+of them with ~/.cargo/bin on the PATH	0

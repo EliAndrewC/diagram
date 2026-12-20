@@ -1,0 +1,11 @@
+git commit	ran
+git commit --amend	ran
+git commit --no-verify	not run
+git cherry-pick, clean	not run
+git cherry-pick -n, then git commit	ran
+git revert, clean	not run
+git cherry-pick --continue after a conflict	ran
+git merge, clean	not run
+git merge, a conflict resolved by git commit	ran
+git commit-tree	not run
+git version 2.53.0

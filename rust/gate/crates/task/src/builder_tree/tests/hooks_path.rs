@@ -1,4 +1,4 @@
-// THE PRE-COMMIT FORMAT'S SETTING (477 T665; PROCESS: RUST_FORMATTED_ON_COMMIT): a handout leaves the clone's `core.hooksPath` at the
+// THE PRE-COMMIT FORMAT'S SETTING (477 T665): a handout leaves the clone's `core.hooksPath` at the
 // relative scripts/git-hooks, read by every pool tree, and puts it back where it was changed.
 
 use l7r_gate_core::ci::fixtures::git;
@@ -7,6 +7,7 @@ use super::{env, layout_world, words};
 use crate::builder_tree::hooks_path::{KEY, VALUE};
 use crate::builder_tree::run;
 
+// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree
 #[test]
 fn a_handout_sets_the_clone_s_hooks_path_and_every_pool_tree_reads_it() {
     // RED FIRST (477 T665): no handout set it, so a builder's commit ran no hook

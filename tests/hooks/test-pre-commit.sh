@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for scripts/git-hooks/pre-commit (477 T665; PROCESS: RUST_FORMATTED_ON_COMMIT): a commit's staged Rust files formatted with
+# Tests for scripts/git-hooks/pre-commit (477 T665): a commit's staged Rust files formatted with
 # their crate's edition and staged again, through `core.hooksPath` set to the relative scripts/git-hooks in a scratch repository and
 # a linked worktree of it, as the real common config sets it.
 # Run: tests/hooks/test-pre-commit.sh   (exit 0 = all green)
@@ -32,6 +32,7 @@ commit() { g -C "${2:-$R}" commit -q -m "$1" 2>"$T/err"; RC=$?; }
 at_head() { git -C "${2:-$R}" show "HEAD:$1"; }
 
 echo "case 1: an unformatted staged file is committed formatted, the working file too"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 setup
 printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs; commit one
 ok "the commit went through" '[ "$RC" = 0 ]'
@@ -40,12 +41,14 @@ ok "the working file matches HEAD" 'git -C "$R" diff --quiet HEAD -- k/src/main.
 ok "it names the file it formatted" 'grep -F "formatted and staged again: k/src/main.rs" "$T/err" >/dev/null'
 
 echo "case 2: the crate's edition is used - a 2015 crate's async identifier formats, where 2021 would refuse it"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 setup
 printf 'fn  f( ){let async=1;}\n' > "$R/old/src/lib.rs"; g -C "$R" add old/src/lib.rs; commit two
 ok "the commit went through" '[ "$RC" = 0 ]'
 ok "HEAD holds it formatted" 'at_head old/src/lib.rs | grep -Fx "    let async = 1;" >/dev/null'
 
 echo "case 3: a .rs no crate owns is left as staged, said nothing of"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 setup
 printf '%s\n' "$UNFORMATTED" > "$R/loose/x.rs"; g -C "$R" add loose/x.rs; commit three
 ok "the commit went through" '[ "$RC" = 0 ]'
@@ -53,6 +56,7 @@ ok "HEAD holds it unformatted" '[ "$(at_head loose/x.rs)" = "$UNFORMATTED" ]'
 ok "nothing said" '[ ! -s "$T/err" ]'
 
 echo "case 4: a file rustfmt cannot read is committed as staged, the commit not refused"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
 setup
 printf 'fn main( {\n' > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs; commit four
 ok "the commit went through" '[ "$RC" = 0 ]'
@@ -60,6 +64,7 @@ ok "HEAD holds it as staged" '[ "$(at_head k/src/main.rs)" = "fn main( {" ]'
 ok "it says rustfmt cannot format it" 'grep -F "k/src/main.rs: rustfmt cannot format it" "$T/err" >/dev/null'
 
 echo "case 5: a partly staged file commits its staged part formatted, the unstaged edit kept in the working file"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only
 setup
 printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs
 printf '%s\nfn  g( ){}\n' "$UNFORMATTED" > "$R/k/src/main.rs"; commit five
@@ -70,6 +75,7 @@ ok "the working file keeps the unstaged fn, formatted" 'grep -Fx "fn g() {}" "$R
 ok "its only unstaged change is that fn" '[ "$(git -C "$R" diff -U0 -- k/src/main.rs | grep "^[-+][^-+]")" = "+fn g() {}" ]'
 
 echo "case 6: a linked worktree runs its own checkout's hook through the relative path"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree
 setup
 g -C "$R" worktree add -q "$T/w"
 printf '%s\n' "$UNFORMATTED" > "$T/w/k/src/main.rs"; g -C "$T/w" add k/src/main.rs; commit six "$T/w"
@@ -77,6 +83,7 @@ ok "the commit went through" '[ "$RC" = 0 ]'
 ok "the worktree's HEAD holds it formatted" 'at_head k/src/main.rs "$T/w" | grep -Fx "    let x = 1;" >/dev/null'
 
 echo "case 7: a formatted file and a commit with no Rust in it pass untouched and silent"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 setup
 printf 'fn main() {}\n// a comment\n' > "$R/k/src/main.rs"; printf 'notes\n' > "$R/README"; g -C "$R" add -A; commit seven
 ok "the commit went through" '[ "$RC" = 0 ]'
@@ -84,6 +91,7 @@ ok "nothing said" '[ ! -s "$T/err" ]'
 ok "HEAD holds the file as written" '[ "$(at_head k/src/main.rs)" = "$(printf "fn main() {}\n// a comment")" ]'
 
 echo "case 8: a commit -a formats through the temporary index"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 setup
 printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" commit -q -a -m eight 2>"$T/err"; RC=$?
 ok "the commit went through" '[ "$RC" = 0 ]'

@@ -1,0 +1,9 @@
+# PATH as a builder's shell has it
+pre-commit: no rustfmt on the PATH - 1 staged Rust file(s) committed unformatted; make format FILE=<path> formats one
+# with ~/.cargo/bin on the PATH
+pre-commit: formatted and staged again: rust/gate/crates/lane/src/flow/tests/hand_in.rs
+317c317,318
+< const REFUSES: &str = "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
+---
+> const REFUSES: &str =
+>     "#!/bin/sh\n[ \"$2\" = process-idents ] || exit 0\necho 'the own build refuses it'\nexit 1\n";
