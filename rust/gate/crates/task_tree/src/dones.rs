@@ -20,6 +20,7 @@ pub struct Done {
 }
 
 impl Done {
+    #[must_use]
     pub fn subject(&self) -> &str {
         self.key.split_once('\t').map_or("", |(_, s)| s)
     }
@@ -81,11 +82,13 @@ pub fn dones_of(
 
 // Those of `dones` the clone's HEAD does not hold (the module's doc: by the author's time and the subject, which a cherry-pick
 // keeps): one read of the clone's history since the oldest of them.
+#[must_use]
 pub fn uncarried<'a>(clone: &Path, dones: &'a [Done]) -> Vec<&'a Done> {
     uncarried_by(clone, "HEAD", dones)
 }
 
 // Those of `dones` that `rev`'s history does not hold, [`uncarried`]'s rule asked of any revision.
+#[must_use]
 pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a Done> {
     let time = |d: &Done| d.key.split('\t').next().and_then(|t| t.parse::<u64>().ok());
     let Some(oldest) = dones.iter().filter_map(time).min() else {

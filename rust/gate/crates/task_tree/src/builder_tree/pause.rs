@@ -34,6 +34,7 @@ fn shown(since: &str) -> &str {
 }
 
 // A take's refusal while handouts are paused; none otherwise.
+#[must_use]
 pub fn refusal(common: &Path) -> Option<Reply> {
     let since = since(common)?;
     Some(refused(format!(
@@ -43,6 +44,7 @@ pub fn refusal(common: &Path) -> Option<Reply> {
 }
 
 // `pause`: the marker written at `env.now`; one standing kept with its start.
+#[must_use]
 pub fn pause(p: &Pool, env: &Env) -> Reply {
     if let Some(was) = since(&p.common) {
         return reply(

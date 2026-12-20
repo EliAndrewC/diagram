@@ -10,6 +10,7 @@ use crate::builder_tree;
 // `make builder-next`'s count of the builders in flight among `trees` under `common` and its line: the lane's runners' own
 // builders said apart, outside the count (468 T219), and the trees held idle (477 T698: a recorded wait, no live builder) too,
 // each named.
+#[must_use]
 pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -> (usize, String) {
     let free = trees.iter().filter(|t| t.free() && !t.light()).count();
     // a light tree a runner's repair holds is said once, among the light ones (497 T09)

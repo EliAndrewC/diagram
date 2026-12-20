@@ -56,6 +56,7 @@ pub(crate) fn offered<'a>(
 }
 
 // [`offered`] as `make builder-next` asks it over the pool `p`: the session's offer, read as the clone hands in.
+#[must_use]
 pub fn of<'a>(p: &crate::builder_tree::Pool, r: &'a Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
     let staged =
         l7r_lane::tiers::hand_in_base(&p.common) == Ok(l7r_base::builder_pool::Base::Staged);

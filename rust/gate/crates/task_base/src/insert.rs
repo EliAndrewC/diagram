@@ -19,12 +19,14 @@ pub struct Insert {
 
 impl Insert {
     // `to` with the text put in.
+    #[must_use]
     pub fn applied(&self, to: &str) -> String {
         format!("{}{}{}", &to[..self.at], self.text, &to[self.at..])
     }
 
     // `now` with the text taken out - the copy nearest `at`, so the one put there when another writer's edit above it moved it - or
     // `None` when no copy is left.
+    #[must_use]
     pub fn withdrawn(&self, now: &str) -> Option<String> {
         let at = now
             .match_indices(self.text.as_str())

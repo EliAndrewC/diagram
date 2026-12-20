@@ -781,3 +781,17 @@ fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature(
     assert_eq!(got.code, 0, "{}", got.stderr);
     assert!(read(&d, "specs/530-x/tasks.md").contains("- [x] GM review (make gm-reviewed F=530)\n"));
 }
+
+// Catches a feature path joined unlike `pathlib`: its `.` parts dropped and an absolute path replacing the base.
+#[test]
+fn a_feature_path_joins_as_pathlib_joins_it() {
+    let base = Path::new("/r/specs");
+    assert_eq!(
+        super::py_join(base, "./470-x/"),
+        PathBuf::from("/r/specs/470-x")
+    );
+    assert_eq!(
+        super::py_join(base, "/abs/470-x"),
+        PathBuf::from("/abs/470-x")
+    );
+}

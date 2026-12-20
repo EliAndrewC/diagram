@@ -25,6 +25,7 @@ pub fn quiet_census() -> PathBuf {
 }
 
 // A plan answering part A for each of `tasks`, as the checklist the fixture writes asks.
+#[must_use]
 pub fn plan(tasks: &[&str]) -> String {
     tasks.iter().fold(String::new(), |mut all, t| {
         let _ = write!(
@@ -97,6 +98,7 @@ pub fn at_tier(root: &Path, tier: &str) {
 }
 
 // The repository of a [`repo`] fixture.
+#[must_use]
 pub fn root_of(dir: &Path) -> PathBuf {
     dir.join("repo")
 }

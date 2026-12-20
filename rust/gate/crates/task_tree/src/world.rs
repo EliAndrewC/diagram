@@ -10,10 +10,12 @@ use l7r_gate_core::write_executable;
 use crate::builder_tree::Env;
 use crate::tests::{repo, root_of};
 
+#[must_use]
 pub fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
+#[must_use]
 pub fn env(dir: &Path) -> Env {
     Env {
         cache: dir.join("cache"),
@@ -57,6 +59,7 @@ pub fn env(dir: &Path) -> Env {
 const GUARD_WRAPPER: &str = "#!/bin/sh\n[ \"$L7R_GUARD_PRINT_FRESH\" = 1 ] && [ \"$L7R_GUARD_BUILD_SECS\" = 5 ] && tree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
 
 // The gate wrapper of `warm_world`: it notes its words in `<tree>.prewarm` beside the tree it runs from.
+#[cfg(test)]
 pub(crate) const GATE_WRAPPER: &str = "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && echo \"$@ in $(pwd)\" >> \"$tree.prewarm\"\n";
 
 // The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
@@ -80,6 +83,7 @@ pub fn layout_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
 
 // Moves a suite's own fixture checkout, its work committed on `main`, into the develop branch layout as [`layout_world`] does
 // (476 T86) and answers the coordinator's tree.
+#[must_use]
 pub fn into_layout(checkout: &Path) -> PathBuf {
     put(checkout, ".git/info/exclude", ".worktrees/\n");
     git(checkout, &["checkout", "-q", "--detach"]);
@@ -99,6 +103,7 @@ pub fn into_layout(checkout: &Path) -> PathBuf {
 }
 
 // The registry's entry naming `tree` the coordinator's: the new layout's switch, kept by a case that writes the registry whole.
+#[must_use]
 pub fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
     builder_pool::Tree {
         tree: tree.to_path_buf(),
@@ -109,10 +114,12 @@ pub fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
 }
 
 // The git common directory of the tree `root`, read from its files as the layout resolver reads it.
+#[must_use]
 pub fn common_of(root: &Path) -> PathBuf {
     l7r_base::layout::common_dir(root).unwrap()
 }
 
+#[must_use]
 pub fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
     builder_pool::read(&common_of(root))
 }
@@ -153,11 +160,13 @@ pub fn append(path: &Path, line: &str) {
 }
 
 // The gate binary's doors: main already taken, and the keep's `resolve` form leaving every unmerged path, exit 3.
+#[must_use]
 pub fn doors(dir: &Path) -> Vec<String> {
     doors_keeping(dir, "left=$(git diff --name-only --diff-filter=U); echo \"$left\"; echo \"keep: IN CONFLICT\" >&2; exit 3")
 }
 
 // [`doors`] with the keep's `resolve` form `keep`.
+#[must_use]
 pub fn doors_keeping(dir: &Path, keep: &str) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
@@ -168,6 +177,7 @@ pub fn doors_keeping(dir: &Path, keep: &str) -> Vec<String> {
 }
 
 // The no-commit carry's door: `git cherry-pick -n` of its last word, but a commit named in `<script>.fail` fails.
+#[must_use]
 pub fn apply(dir: &Path) -> Vec<String> {
     let script = dir.join("apply.sh");
     write_executable(
@@ -177,6 +187,7 @@ pub fn apply(dir: &Path) -> Vec<String> {
     vec![script.to_string_lossy().into_owned()]
 }
 
+#[must_use]
 pub fn staged(dir: &Path) -> Env {
     Env {
         origin: true,

@@ -380,6 +380,7 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
 }
 
 // No first pass: nothing refused (a tree only brought onto `staging`, 494 T56, and the tests' clear pass).
+#[must_use]
 pub fn none(_: &Asked) -> Vec<String> {
     Vec::new()
 }

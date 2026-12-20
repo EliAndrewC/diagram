@@ -1,6 +1,6 @@
 // The develop branch layout's word for a landing's fixture (476 T32): the coordinator's tree its registry names.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use l7r_gate_core::ci::fixtures::git;
 

@@ -416,6 +416,7 @@ pub fn take_main(tree: &Path, now: &str) -> Result<Took, String> {
 }
 
 // `l7r-gate land --take-main`, in `tree`: exit 0 taken or already held, 3 a conflict filed as a repair, 2 refused.
+#[must_use]
 pub fn cli(tree: &Path, now: &str) -> Reply {
     let (stdout, stderr, code) = match take_main(tree, now) {
         Ok(Took::Held) => (

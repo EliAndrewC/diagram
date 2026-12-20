@@ -29,9 +29,12 @@ fn spend(h: &Held) {
     std::fs::write(h.tree.join("parser.rs"), "fn parse() {}\n").unwrap();
     let specs = h.tree.join("specs/477-lane");
     std::fs::create_dir_all(&specs).unwrap();
+    std::fs::write(specs.join("tasks.md"), "- [ ] T15 another\n").unwrap();
+    // T16's line in a part its tasks rolled over into, read beside tasks.md
+    std::fs::create_dir_all(specs.join("tasks")).unwrap();
     std::fs::write(
-        specs.join("tasks.md"),
-        "- [ ] T15 another\n- [ ] T16 the parser reads every form\n",
+        specs.join("tasks/01.md"),
+        "- [ ] T16 the parser reads every form\n",
     )
     .unwrap();
 }

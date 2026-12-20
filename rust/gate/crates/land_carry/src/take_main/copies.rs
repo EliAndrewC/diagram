@@ -161,6 +161,7 @@ pub fn joined(tree: &Path, at: &str, parents: [&str; 2], subject: &str) -> Resul
 }
 
 // What a run of copies ending at `to` is said as, beside the files the rules resolved.
+#[must_use]
 pub fn said(step: &Step, onto: &str) -> String {
     format!(
         "{} commit(s) {onto} holds as copies of main's ({} - its own side kept)",

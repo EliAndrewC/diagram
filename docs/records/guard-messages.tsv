@@ -164,7 +164,6 @@ key	verdict	chars	guard	kind	by	over	head
 5279a8b3f6a76ffe	PASS	279	gate-write-hooks	refuse	message-check a41ff09501f24ba2c		BLOCKED (gate-write): an Edit of a.md while this tree's `make done` runs.
 52fc0a8903b30a53	PASS	331	context-cap-hooks	refuse	a1dd2653ea8c573c9		BLOCKED: a builder does not fork or spawn a sub-agent (general-purpose). Run
 5300d59636d79d9d	BASELINE	421	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`demesne` -> `domain`).
-5328fb4576e47036	PASS	593	static-runs-hooks	refuse	a57be608af94b949e		BLOCKED: TN of N-x has run `make static` N times since its
 53a46271261c0ae8	PASS	130	house-style-hooks	notice	aac9a62b10cc21a46		House style, in this command payload: `colour`. Not corrected: this file records
 53df4f011ed222e5	PASS	161	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): BUILDER_BRIEF_OK with no reason. Give one on its line: BUILDER_BRIEF_OK:
 53ed5aa1c8abbde0	PASS	449	clone-sync-hooks	refuse	ac2a5c17fd4ecc4be		BLOCKED: <path> is clean (a new work unit) but behind main, a
@@ -404,6 +403,7 @@ bf5cd7dc8b244c07	PASS	450	builder-stop-hooks	block	message-check a91ac500286d364
 bf998fd21dbce8b1	BASELINE	593	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review asks for N units in ONE agent - one
 c051e9f64c065097	PASS	533	coordinator-hooks	refuse	message-check a8ae789dc03ba1876		BLOCKED: a script over the lane's logs (<path>, <path>, <path>) - a
 c1069378a4b1ce24	PASS	389	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git branch -D staging` writes `staging`. staging and develop are
+c117a2180ea52c0f	PASS	410	static-runs-hooks	refuse	aad423a06e5069612		BLOCKED: TN of N-x has run `make static` N times since its
 c17d18157e842ed9	BASELINE	414	record-edit-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is ASSEMBLED from <path> and is never written by hand
 c241986214d34bda	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 c2648a5c5e36de39	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Edit). Ask
@@ -412,6 +412,7 @@ c49bedec4c4e4f35	PASS	98	escalation-hooks	refuse	message-check ad81503e771fdd654
 c55a59783e3128d5	BASELINE	81	finished-run-hooks	notice	unreviewed - finished-run's green prompt notice: 128 shown a session, 10,368 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		finished-run: `make quick` finished Ns ago: green (Ns). It is NOT still
 c623d973246f9fea	PASS	480	guard-file-hooks	notice	a85d9d798fafb5dbf		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
 c6e590a300257832	PASS	461	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
+c764ed8dd4be287a	PASS	1793	static-runs-hooks	refuse	aad423a06e5069612		BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 c77181384c990456	PASS	259	coordinator-hooks	refuse	a8788b9532a242a4b		BLOCKED: <path> - a merge is in progress in the coordinator's tree,
 c7818a120285782d	PASS	475	pool-idle-hooks	block	a2fedc4007456c5c2		pool-idle: the owed list holds open item(s) #N (make owed names them),
 c824f1ebecda3a4d	PASS	192	escalation-hooks	refuse	message-check a86aec18df8c571c0		PROMISE NOT ENFORCED, AND NOT SAID SO: escalation-check ruled that nothing enforces
@@ -423,7 +424,6 @@ cc4482b1603455fc	BASELINE	599	check-bundle-hooks	refuse	unreviewed - stood befor
 ccd49b6ba141cbc9	PASS	1087	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 ccde69dedbb4107d	PASS	360	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover`. Work in
 ce0f272918914000	BASELINE	314	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
-ce525931d0870695	PASS	1274	static-runs-hooks	refuse	ab4ce3468df812919		BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 ce957ca92398a887	PASS	392	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED (builder-brief): N TN's builder is sent as agentType "general-purpose", so it
 cf26de6bd3348b80	PASS	300	escalation-hooks	refuse	adc1e032097a11c3a		OWED, DUE: <the line> Do each and close it: make owed-done ID=<n>
 cf2b8bf2b62d3c5e	BASELINE	472	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a map review is still running -

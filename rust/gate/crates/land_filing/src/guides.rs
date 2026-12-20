@@ -31,6 +31,7 @@ const PARTS: &str = "| part | its rows |";
 const DEEPEST: usize = 6;
 
 // Each crate directory (`rust/gate/crates/<crate>`) whose index or a part of it one of `paths` names.
+#[must_use]
 pub fn crates_of(paths: &[String]) -> Vec<String> {
     let mut out: Vec<String> = paths
         .iter()

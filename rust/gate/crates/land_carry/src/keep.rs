@@ -74,6 +74,7 @@ fn revert(tree: &Path, change: &str) -> Result<Kept, String> {
 }
 
 // `l7r-gate land --keep <form> <sha>` in `tree` (the module's doc).
+#[must_use]
 pub fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
     let out = |stdout: String, stderr: String, code: i32| Reply {
         stdout,

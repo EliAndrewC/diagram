@@ -100,6 +100,7 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
 }
 
 // `l7r-gate land --merge-archive`: exit 0, the merge committed and each path named; 1 where it is not (the merge left as it stands).
+#[must_use]
 pub fn cli(root: &Path) -> Reply {
     let (stderr, code) = match finish(root) {
         Ok(done) => (

@@ -123,12 +123,14 @@ thread_local! {
 
 // The program git subcommand `sub` is started as: `git`.
 #[cfg(not(any(test, feature = "testkit")))]
+#[must_use]
 pub fn program(_sub: &str) -> &'static str {
     "git"
 }
 
 // The program git subcommand `sub` is started as: `git`, or a path that cannot start while [`unstartable`] names `sub`.
 #[cfg(any(test, feature = "testkit"))]
+#[must_use]
 pub fn program(sub: &str) -> &'static str {
     if UNSTARTABLE.with(|u| u.borrow().as_deref() == Some(sub)) {
         "/nonexistent/l7r-git"
@@ -310,6 +312,7 @@ fn asked_sparing(
 
 // `l7r-gate land --unfinished [<tree>]`: each refusal on stderr, exit 2; silent, exit 0, where nothing stands unfinished. What
 // `scripts/sync-with-main.sh`'s push and `scripts/land-tooling.sh` ask before anything else.
+#[must_use]
 pub fn cli(root: &Path) -> crate::Reply {
     let (stderr, code) = match refusals(root) {
         Ok(stops) if stops.is_empty() => (String::new(), 0),

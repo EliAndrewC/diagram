@@ -162,6 +162,7 @@ pub const DRIVER_USAGE: &str = "usage: l7r-gate land --merge-union <base> <ours>
 
 // `l7r-gate land --merge-union %O %A %B %P`: the merge written to `%A`, git's contract, exit 0; exit 1 leaves the path unmerged.
 // The ledger by row where [`merged`] applies, else - and for every other union file - `git merge-file --union` in place.
+#[must_use]
 pub fn driver(args: &[String]) -> Reply {
     let reply = |stderr: String, code| Reply {
         stdout: String::new(),

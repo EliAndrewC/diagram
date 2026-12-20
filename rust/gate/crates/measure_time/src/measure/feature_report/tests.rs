@@ -324,6 +324,17 @@ fn the_command_line_prints_writes_and_refuses() {
     std::fs::create_dir_all(d.join("specs/901-s/archive")).unwrap();
     assert_eq!(cli(&args(&["--root", &root, "901", "--write"]), &e).code, 0);
     assert!(!d.join("specs/901-s/report").exists());
+    // a report that cannot be written is the OSError, the report still printed
+    std::fs::remove_dir_all(d.join("specs/901-s/archive")).unwrap();
+    std::fs::remove_file(d.join("specs/901-s/report.md")).unwrap();
+    std::fs::create_dir_all(d.join("specs/901-s/report.md/x")).unwrap();
+    let unwritten = cli(&args(&["--root", &root, "901", "--write"]), &e);
+    assert!(
+        unwritten.stderr.contains("OSError: "),
+        "{}",
+        unwritten.stderr
+    );
+    std::fs::remove_dir_all(d.join("specs/901-s/report.md")).unwrap();
     std::fs::write(d.join("specs/904-file.md"), "").unwrap();
     let failed = cli(&args(&["--root", &root, "904", "--write"]), &e);
     assert_eq!(failed.code, 1);

@@ -261,6 +261,7 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
 }
 
 // `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.
+#[must_use]
 pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
     let read = |rel: &str| {
         git(root, &["show", &format!("{rev}:{dir}{rel}")])
@@ -289,6 +290,7 @@ fn closed(boxes: &str, id: &str) -> bool {
 // that filed a task open kept its stub beside the other side's withdrawal of it. A section a side filled in, or a stub a side holds
 // beside its own closed box, is left - the first for the plan review, the second that side's own. The hand-in asks it of its base
 // alone (494 T68, `hand_in/plan/stubs.rs`'s `brought_back`).
+#[must_use]
 pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>) {
     let headed: Vec<&str> = merged
         .lines()

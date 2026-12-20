@@ -4,6 +4,7 @@
 use l7r_records::features::archive::{plan_parts, tasks_parts};
 
 // Is `path` `specs/<feature>/<name>`?
+#[must_use]
 pub fn spec_file(path: &str, name: &str) -> bool {
     // either layout (498 T03)
     l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| file == name)
@@ -11,6 +12,7 @@ pub fn spec_file(path: &str, name: &str) -> bool {
 
 // Is `path` a feature's plan: `specs/<feature>/plan.md`, or a rolled-over part of it, `specs/<feature>/plan/<name>.md`, whose
 // whole task sections merge by section as plan.md's do (477 T238, T329)?
+#[must_use]
 pub fn plan_file(path: &str) -> bool {
     let part = one_down(path) && plan_parts::is_part(path);
     spec_file(path, "plan.md") || part
@@ -25,6 +27,7 @@ pub fn tasks_md(path: &str) -> bool {
 }
 
 // The feature directory of a feature's file or of a file one directory under it (`specs/<feature>/`, with its slash).
+#[must_use]
 pub fn feature_dir(path: &str) -> String {
     // where the path has it, either layout (498 T03)
     if let Some(r) = l7r_gate_core::spec_dir::read(path) {

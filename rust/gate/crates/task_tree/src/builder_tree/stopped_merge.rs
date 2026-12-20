@@ -101,6 +101,7 @@ pub(super) fn apart(p: &Pool, t: &Tree, owed: &Owed, env: &Env) -> String {
 
 // Why `make builder-done` for `tasks` of `feature`, run in `top`, hands nothing in: `top` was left to its builder ([`apart`]), and
 // those tasks hold the batch's next fix-up's tree, another builder's work; none elsewhere.
+#[must_use]
 pub fn moved_on(top: &Path, trees: &[Tree], (tasks, feature): (&[String], &str)) -> Option<Reply> {
     let t = trees.iter().find(|t| t.tree == top)?;
     let owed = of(top).filter(|o| t.tasks == [hold(&o.repair)])?;
@@ -109,6 +110,7 @@ pub fn moved_on(top: &Path, trees: &[Tree], (tasks, feature): (&[String], &str))
 
 // The release at the end of a fix-up's hand-in from `tree`: its own hold's, whose name may have changed under it ([`apart`]) -
 // never the tree the batch's next fix-up then holds by the same `tasks`.
+#[must_use]
 pub fn release(p: &Pool, tree: &Path, (tasks, feature): (&[String], &str), env: &Env) -> Reply {
     let own = of(tree).map(|o| vec![hold(&o.repair)]).filter(|own| {
         let trees = builder_pool::read_all(&p.common);

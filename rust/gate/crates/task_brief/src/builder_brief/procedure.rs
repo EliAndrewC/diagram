@@ -41,6 +41,7 @@ pub const APPLY: &str = "verdict-apply";
 
 // Why a line tagged [`APPLY`] is no task, said alike by `make task-add`'s refusal of its filing and the brief's of a line
 // written by hand (485 T142).
+#[must_use]
 pub fn apply_is_no_task() -> String {
     format!("procedure {APPLY} is no task's: the close-out cycle dispatches the {APPLY} agent on a process-format verdict (docs/process/procedures/{APPLY}.md), nothing filed or briefed")
 }
@@ -66,6 +67,7 @@ impl Procedure {
     }
 
     // The block's line carrying the procedure (D3).
+    #[must_use]
     pub fn line(&self) -> String {
         let [open, work, close] = self.counts;
         if self.replaces {
@@ -124,6 +126,7 @@ fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
 
 // The idents `line` names in backticks, sorted and once each: the conversion's opening check's reading, `make task-add`'s at
 // filing too (485 T17).
+#[must_use]
 pub fn backticked(line: &str) -> Vec<&str> {
     let mut ids: Vec<&str> = line
         .split('`')
@@ -137,6 +140,7 @@ pub fn backticked(line: &str) -> Vec<&str> {
 }
 
 // An ident: a capital, then capitals, digits and underscores.
+#[must_use]
 pub fn ident(word: &str) -> bool {
     let mut chars = word.chars();
     chars.next().is_some_and(|c| c.is_ascii_uppercase())

@@ -23,6 +23,7 @@ pub fn task_line(all: &str, task: &str) -> Option<String> {
 
 // The directory of the one feature `key` names in `clone`, in either layout (498 T04, `l7r_gate_task_base::feature_at`); none where
 // it stands nowhere or twice.
+#[must_use]
 pub fn feature_dir(clone: &Path, key: &str) -> Option<PathBuf> {
     l7r_gate_task_base::feature_at(clone, key).ok()
 }

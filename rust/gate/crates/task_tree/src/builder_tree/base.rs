@@ -179,6 +179,7 @@ pub fn record(p: &Pool, env: &Env, tree: &Path, start: &str, base: &str) -> Stri
 // The crates a brief named (`make builder-brief CRATE=`, words split at blanks and commas) kept on its held tree's registry entry,
 // in the registry's turn, for the overlap rule to read where the tree's task lines name nothing (470 T35): what went wrong as a
 // line, empty when nothing did.
+#[must_use]
 pub fn record_crates(common: &Path, env: &Env, tree: &Path, crates: &str) -> String {
     let crates: Vec<String> = crates
         .split([' ', ','])

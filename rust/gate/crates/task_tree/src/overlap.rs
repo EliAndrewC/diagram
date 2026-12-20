@@ -110,6 +110,7 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
 }
 
 // `dir` as a reader names it: its path under the clone.
+#[must_use]
 pub fn under(p: &Pool, dir: &Path) -> String {
     let file = dir.join(l7r_base::names::QUEUE_FILE);
     file.strip_prefix(&p.clone)

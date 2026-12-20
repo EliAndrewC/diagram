@@ -195,7 +195,7 @@ pub(in crate::run) fn beside_gate(
     let began = (l.now)();
     let args = LandArgs::of(s.tree, s.id, todo)?;
     let spec = args.spec.as_str();
-    let spec_dir = l7r_gate_core::spec_dir::rel(s.tree, &spec);
+    let spec_dir = l7r_gate_core::spec_dir::rel(s.tree, spec);
     let (attempt, file, err) = attempt_named(l, &beside_name(s.id, n, fixup))?;
     // its attempt and, after the fix-up, what it keeps (468 T203, `fixup::across::told`)
     let told = told(l, s, todo, n);
@@ -386,7 +386,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let began = (l.now)();
     let args = LandArgs::of(s.tree, s.id, todo)?;
     let (spec, mixed) = (args.spec.as_str(), args.mixed);
-    let spec_dir = l7r_gate_core::spec_dir::rel(s.tree, &spec);
+    let spec_dir = l7r_gate_core::spec_dir::rel(s.tree, spec);
     let (attempt, file, err) = attempt_file(l, s.id, n)?;
     let told = told(l, s, todo, n);
     let mut env = vec![

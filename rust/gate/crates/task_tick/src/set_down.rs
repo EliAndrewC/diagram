@@ -104,7 +104,7 @@ fn truthy(v: &Value) -> bool {
 // The directory of the feature named `name` in either layout (498 T04); where it stands nowhere, today's path, which reads as
 // holding nothing.
 fn dir_of(root: &Path, name: &str) -> PathBuf {
-    lookup::dir_named(root, name).unwrap_or_else(|| root.join(lookup::old_path(name, "")))
+    l7r_gate_core::spec_dir::dir(root, name)
 }
 
 // THE STOP BEFORE THE PARKED STAGES (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk

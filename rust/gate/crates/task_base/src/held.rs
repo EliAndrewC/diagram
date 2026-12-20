@@ -9,6 +9,10 @@ use std::path::Path;
 pub const REFS: &str = l7r_base::names::DONE_REFS;
 
 // `git -C dir args`: whether it succeeded, what it printed, and what it said on stderr.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "its callers run many a git step for its effect alone"
+)]
 pub fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
     // its start retried (462 T640); a start that still failed is no success, its error said where git's stderr would be (462 T647: a
     // commit that did not start was refused with nothing after "git commit failed")
@@ -17,6 +21,7 @@ pub fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
 }
 
 // [`git`]'s answer read from its run: a start that failed is no success, its error said where git's stderr would be.
+#[must_use]
 pub fn answered(done: std::io::Result<std::process::Output>) -> (bool, String, String) {
     done.map_or_else(
         |e| (false, String::new(), format!("git did not start: {e}")),

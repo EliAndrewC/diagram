@@ -24,6 +24,7 @@ pub const USAGE: &str = "usage: l7r-gate land --merge-tasks <base> <ours> <their
 
 // `l7r-gate land --merge-tasks %O %A %B %P`: the merge written to `%A`, exit 0; exit 1, `%A` untouched, where a rule does not
 // settle a hunk (the module's doc).
+#[must_use]
 pub fn driver(args: &[String]) -> Reply {
     let reply = |stderr: String, code| Reply {
         stdout: String::new(),

@@ -471,3 +471,13 @@ fn a_start_where_git_fails_is_raised_naming_it() {
     assert_eq!(said.code, 1, "{}", said.stderr);
     assert!(said.stderr.contains("bad config"), "{}", said.stderr);
 }
+
+// Catches the commands beside `task-start` reading a `T=` otherwise than it does: its members are the bundle's.
+#[test]
+fn a_t_list_s_members_are_the_bundle_s() {
+    assert_eq!(
+        super::members("T03, T01"),
+        super::bundle::members("T03, T01")
+    );
+    assert!(!super::members("T03, T01").is_empty());
+}

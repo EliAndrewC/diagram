@@ -141,4 +141,31 @@ mod tests {
         let got = super::copy_in(&t.join("aside"), &t, "docs/process/X/refs.json");
         assert!(got.unwrap_err().starts_with("docs/process/X/refs.json: "));
     }
+
+    // Catches a hand-in's refs written from the commit alone: the work against the base and its untracked files are read, and
+    // a change touching no ident writes nothing; a base git cannot read is the error.
+    #[test]
+    fn a_hand_in_touching_no_ident_writes_no_refs() {
+        use l7r_gate_core::ci::fixtures::{git, put};
+        let t = l7r_base::tempdir::TempDir::new("process-refs-written");
+        git(&t, &["init", "-q"]);
+        put(&t, "a.md", "a\n");
+        git(&t, &["add", "-A"]);
+        git(
+            &t,
+            &[
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-qm",
+                "a",
+            ],
+        );
+        put(&t, "a.md", "b\n");
+        put(&t, "new.md", "n\n");
+        assert_eq!(super::written(&t, "HEAD"), Ok(Vec::new()));
+        assert!(super::written(&t, "no-such-base").is_err());
+    }
 }

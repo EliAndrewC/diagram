@@ -1,6 +1,6 @@
 // The landing on [`crate::testkit`]'s scratch repositories (feature 449 T121).
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -542,4 +542,26 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);
     assert_eq!(read, (true, true, false, false));
+}
+
+// Catches a landing on the tree's own tools that still passes on the hand-in's tool pins: each pin is taken out of what it runs.
+#[test]
+fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
+    let t = l7r_base::tempdir::TempDir::new("land-own-tools");
+    let land = crate::Land::own_tools(t.path());
+    assert_eq!(
+        std::path::PathBuf::from(land.gate()),
+        t.path().join("scripts/gates/l7r-gate.sh")
+    );
+    let c = land.command(&["true"]);
+    let removed: Vec<_> = c
+        .get_envs()
+        .filter(|(_, v)| v.is_none())
+        .map(|(k, _)| k.to_owned())
+        .collect();
+    let kept: Vec<_> = crate::TOOL_PINS
+        .iter()
+        .filter(|p| !removed.iter().any(|k| k == *p))
+        .collect();
+    assert!(kept.is_empty(), "{kept:?}");
 }

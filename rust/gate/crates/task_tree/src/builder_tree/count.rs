@@ -42,6 +42,7 @@ use crate::Reply;
 // (`repairs::runner_held`, 468 T219), not held idle (`handout::idle`, 477 T698: its run-list builder ended, no brief since, no
 // launched builder alive under `proc`) - the trees the handout's bound counts (and `make builder-next`'s at-the-count line, 470
 // T67).
+#[must_use]
 pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     let theirs = repairs::runner_held(common, trees);
     let idle = handout::idle::held_idle_in(common, proc, trees);
@@ -87,6 +88,7 @@ pub(super) fn light_refusal(
 // The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it
 // and the tasks are no repair the lane owes (the module's note); none otherwise, and none for the lane's runner's own brief
 // (`env.lane_agent`, 468 T219). `common` is the pool's git common directory.
+#[must_use]
 pub fn refusal(
     env: &Env,
     common: &Path,

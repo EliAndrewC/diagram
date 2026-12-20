@@ -96,11 +96,13 @@ pub struct Env {
 }
 
 impl Env {
+    #[must_use]
     pub fn live() -> Self {
         Self::at(&std::env::current_dir().unwrap_or_default())
     }
 
     // [`Env::live`] read from the clone at `cwd` (a test's directory, lane-74's fix-up r118).
+    #[must_use]
     pub fn at(cwd: &std::path::Path) -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
         // a git that could not name the clone's common directory hands out no tree, saying why (463 T96), never the defaults of

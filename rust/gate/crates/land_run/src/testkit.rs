@@ -51,6 +51,7 @@ exit 0
 "#;
 
 // The stub's key of a call line.
+#[must_use]
 pub fn key(line: &str) -> String {
     line.chars()
         .map(|c| {
@@ -235,6 +236,7 @@ pub fn after_first_pass(fx: &Fx, after: &str) {
 }
 
 // A tool of the stub tree as its stub logs it: its file name.
+#[must_use]
 pub fn tool(rel: &str) -> String {
     rel.rsplit('/').next().unwrap_or_default().to_owned()
 }
@@ -357,6 +359,7 @@ fn copy_tree(from: &Path, to: &Path) {
 
 // A checkout of a bare origin holding `specs/449-x/tasks.md`, the registry naming it the coordinator's tree
 // ([`coordinator`]), the stub tools, the landing with its output captured: a copy of [`template`], its remote named.
+#[must_use]
 pub fn fx(tag: &str) -> Fx {
     let dir = scratch(tag);
     copy_tree(template(), &dir);
@@ -392,7 +395,7 @@ pub fn fx(tag: &str) -> Fx {
     land.boxes = false;
     land.arbiter_ok = false;
     // the make target a landing names in its phase lines: `make land`'s, whatever make runs the tests (feature 451 T06)
-    land.make_target = "land".to_owned();
+    "land".clone_into(&mut land.make_target);
     land.inproc = Box::new(Fake(Rc::clone(&answers)));
     land.export("STUB_DIR", &stub.to_string_lossy());
     Fx {

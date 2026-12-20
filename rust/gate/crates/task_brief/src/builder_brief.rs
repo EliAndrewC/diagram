@@ -562,6 +562,7 @@ pub(super) const DEVELOP: &str = "refs/heads/develop";
 
 // [`hinted`] with no sweep hint, as the crate's tests ask it.
 #[cfg(test)]
+#[must_use]
 pub fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Reply {
     hinted(args, cwd, env, sizing_ok, false)
 }

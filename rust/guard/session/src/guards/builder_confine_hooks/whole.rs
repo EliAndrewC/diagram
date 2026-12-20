@@ -100,6 +100,10 @@ pub(crate) fn over(path: &Path, bar: u64, brief: &str) -> Option<(u64, usize)> {
     if meta.len() <= bar || shown_whole || named(path, brief) {
         return None;
     }
+    #[expect(
+        clippy::naive_bytecount,
+        reason = "one count of one file's lines, not worth the bytecount dependency"
+    )]
     let lines = std::fs::read(path)
         .map(|b| b.iter().filter(|c| **c == b'\n').count())
         .unwrap_or_default();
@@ -114,20 +118,23 @@ const ORDERED: [&str; 2] = ["Read first", "REPORT"];
 // Whether the brief `brief` orders the file `path` read whole: its name stands as a word, after a space, a slash or a quote, on
 // one of the `ORDERED` lines.
 fn named(path: &Path, brief: &str) -> bool {
-    let Some(name) = path.file_name().map(|n| n.to_string_lossy().into_owned()) else {
-        return false;
-    };
-    brief
-        .lines()
-        .filter(|l| ORDERED.iter().any(|o| l.trim_start().starts_with(o)))
-        .any(|line| {
-            line.match_indices(&name).any(|(at, _)| {
-                let before = line[..at].chars().next_back();
-                let after = line[at + name.len()..].chars().next();
-                before.is_none_or(|c| !c.is_alphanumeric() && !matches!(c, '-' | '_' | '.'))
-                    && after.is_none_or(|c| !c.is_alphanumeric() && !matches!(c, '-' | '_'))
+    // a path with no file name (`/`, `..`) names nothing
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    !name.is_empty()
+        && brief
+            .lines()
+            .filter(|l| ORDERED.iter().any(|o| l.trim_start().starts_with(o)))
+            .any(|line| {
+                line.match_indices(&name).any(|(at, _)| {
+                    let before = line[..at].chars().next_back();
+                    let after = line[at + name.len()..].chars().next();
+                    before.is_none_or(|c| !c.is_alphanumeric() && !matches!(c, '-' | '_' | '.'))
+                        && after.is_none_or(|c| !c.is_alphanumeric() && !matches!(c, '-' | '_'))
+                })
             })
-        })
 }
 
 // The refusal of the whole reads `over` (each a file, its bytes and lines) past `bar` bytes, `shell` whether a Bash command made

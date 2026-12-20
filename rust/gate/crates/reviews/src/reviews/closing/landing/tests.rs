@@ -162,6 +162,10 @@ fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
     put(&lane, ".git", &format!("gitdir: {}\n", gitdir.display()));
     put(&lane, "specs/477-z/tasks.md", "");
     assert_eq!(held_homes(&lane), vec![root.join("specs/200-a")]);
+    // two held back, in their names' order
+    put(&root, "specs/100-b/tasks.md", "");
+    let both = vec![root.join("specs/100-b"), root.join("specs/200-a")];
+    assert_eq!(held_homes(&lane), both);
     assert!(held_homes(&root).is_empty());
 }
 

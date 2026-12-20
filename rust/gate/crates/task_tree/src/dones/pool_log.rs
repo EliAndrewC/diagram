@@ -58,6 +58,7 @@ fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
 // `<feature> <task>[,<task>...]`). A repair's builder hands in a subset of its tasks and keeps the tree for the rest, so a hold
 // can outlive a done line; every other done releases its tree, the next take starting the count again. A grow's take (468 T211) is
 // no new hold: the count reads past it, so a task handed in before the grow stays handed in.
+#[must_use]
 pub fn handed(p: &Pool, tree: &Path) -> Vec<String> {
     since(p, tree, "done", true)
         .iter()
@@ -72,12 +73,14 @@ pub fn handed(p: &Pool, tree: &Path) -> Vec<String> {
 }
 
 // The `brief` lines of `tree`'s hold by `holder` ([`since_held`]).
+#[must_use]
 pub fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
     since_held(p, tree, holder, "brief")
 }
 
 // The done commits `tree`'s handout to `holder` applied onto its base uncommitted (461 T09, a `builds-on` line each): the work
 // this hold's commit holds, so its done supersedes their refs.
+#[must_use]
 pub fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
     since_held(p, tree, holder, BUILDS_ON)
         .iter()
@@ -88,6 +91,7 @@ pub fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
 // THE QUEUE ENTRY THE TREE'S BUILDER SERVED (451 T313's review, round 1): the last [`briefs`] line naming an entry. A successor
 // briefed on the tree it already held writes a `brief` line and no take, so it inherits the entry its tree was briefed for; a tree
 // briefed for none names none, and the queue counts its done line as before.
+#[must_use]
 pub fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
     briefs(p, tree, holder)
         .iter()
@@ -97,6 +101,7 @@ pub fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
 
 // THE KIND THE TREE'S BUILDER WAS BRIEFED AS (461 T44): the last [`briefs`] line's `kind` - `make builder-brief` writes it, the
 // builder never names it, so no builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
+#[must_use]
 pub fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
     briefs(p, tree, holder)
         .iter()
@@ -104,6 +109,7 @@ pub fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
         .next_back()
 }
 
+#[must_use]
 pub fn carry_command(p: &Pool, sha: &str) -> String {
     format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
 }
