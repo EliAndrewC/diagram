@@ -125,7 +125,7 @@ fn plan_section_serves_its_own_feature_s_plan_where_a_heading_opens_with_its_tas
         std::fs::create_dir_all(f.parent().unwrap()).unwrap();
         std::fs::write(f, text).unwrap();
     };
-    put("specs/470-x/plan.md", "# Plan\n\n### Step 2 - a unit\n");
+    put("specs/470-x/plan.md", "# Plan\n\n### T09 (another's)\n");
     put("specs/470-x/plan-done.md", "### T05 (why)\n");
     put(
         "specs/470-x/archive/plan-done/001-T1-T9.md",
@@ -180,10 +180,11 @@ fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
         ),
         ("cat specs/*/plan.md", "specs/*/plan.md"),
         ("sed -n 1,9p specs/481-x/plan*", "specs/481-x/plan*"),
-        ("grep -rn x specs/481-x/", "specs/481-x/plan.md"),
-        ("grep -Rn x /c/specs/481-x", "/c/specs/481-x/plan.md"),
-        ("grep --recursive -n x specs", "specs/*/plan.md"),
-        ("rg -n x specs/481-x", "specs/481-x/plan.md"),
+        ("grep -rn x specs/481-x/", "specs/481-x/**"),
+        ("grep -rn x specs/481-x/*", "specs/481-x/*/**"),
+        ("grep -Rn x /c/specs/481-x", "/c/specs/481-x/**"),
+        ("grep --recursive -n x specs", "specs/*/**"),
+        ("rg -n x specs/481-x", "specs/481-x/**"),
         // its archive, or the archive's plan-done, by a recursive search (477 T141)
         (
             "grep -rn x specs/481-x/archive",
@@ -223,8 +224,8 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
             &json!({"pattern": "x", "path": path, "glob": glob, "output_mode": "content"}),
         )
     };
-    assert_eq!(grep("specs/481-x", ""), vec!["specs/481-x/plan.md"]);
-    assert_eq!(grep("/c/specs/", "*.md"), vec!["/c/specs/*/plan.md"]);
+    assert_eq!(grep("specs/481-x", ""), vec!["specs/481-x/**"]);
+    assert_eq!(grep("/c/specs/", "*.md"), vec!["/c/specs/*/**"]);
     assert_eq!(grep("specs", "plan.md"), vec!["specs/*/plan.md"]);
     assert!(grep("specs/481-x", "*.rs").is_empty());
     assert!(grep("rust", "").is_empty());
@@ -261,9 +262,10 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
 fn plan_section_serves_a_glob_that_reaches_its_own_feature_s_plan() {
     let dir = TempDir::new("guard-plan-served-glob");
     let home = dir.path();
-    let f = home.join("specs/470-x/plan.md");
-    std::fs::create_dir_all(f.parent().unwrap()).unwrap();
-    std::fs::write(f, "### T06 (why)\n").unwrap();
+    std::fs::create_dir_all(home.join("specs/470-x/archive/plan-done")).unwrap();
+    for rel in ["plan.md", "archive/plan-done/001-T6.md"] {
+        std::fs::write(home.join("specs/470-x").join(rel), "### T06 (why)\n").unwrap();
+    }
     for path in ["specs/*/plan.md", "specs/470-x/*.md", "specs/47?-*/plan*"] {
         assert!(served(path, home, "470", &["T06"]), "{path}");
     }
@@ -308,4 +310,36 @@ fn a_rolled_over_plan_s_part_is_a_plan_file_served_where_its_task_s_heading_stan
     let part = "specs/477-x/plan/01-t01.md";
     assert!(served(part, home, "477", &["T01"]));
     assert!(!served(part, home, "477", &["T02"]));
+}
+
+// 497 T80: a plan file holding no task's section - plan.md where it is only the parts' map, a design part - is read freely, as
+// plan-section prints nothing of it; a section, a stub among them, and a search reaching one stay refused.
+#[test]
+fn a_plan_file_with_no_task_section_is_read_freely_and_a_section_is_not() {
+    let dir = TempDir::new("guard-plan-map");
+    let home = dir.path();
+    for (rel, text) in [
+        ("plan.md", "# Plan\n\n## Parts\n\n- T01 is in plan/02.md\n"),
+        ("plan/01-design.md", "## Design\n\n### D1 - the map (T01)\n"),
+        ("plan/02.md", "### T01 (<why: the finding>)\n"),
+        ("archive/plan-done/001-T2.md", "### T02 (why)\n"),
+    ] {
+        let f = home.join("specs/477-x").join(rel);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
+    }
+    let refused = |path: &str| served(path, home, "477", &["T01"]);
+    for free in [
+        "plan.md",
+        "./plan.md",
+        "plan/01-design.md",
+        "plan/*design*",
+        "plan-done.md",
+    ] {
+        assert!(!refused(&format!("specs/477-x/{free}")), "{free}");
+    }
+    for held in ["plan/02.md", "plan/*", "archive/plan-done/*", "**", "*/**"] {
+        assert!(refused(&format!("specs/477-x/{held}")), "{held}");
+    }
+    assert!(refused("specs/*/**"));
 }

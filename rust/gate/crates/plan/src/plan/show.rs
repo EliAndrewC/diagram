@@ -306,8 +306,8 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                     out,
                     "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
                 );
-                // 489 T89: the filer's answers, which the builder completes
-                out += super::checklist::filed(&text, task).unwrap_or_default();
+                // the filer's checklist answers among its blocks (489 T89)
+                out += &stub_lines(dir, task);
             }
             Some((file, text)) => {
                 out += &section(&format!("{task} ({file})"), &text, &mut printed);
@@ -357,6 +357,42 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 "cited with no section of its own: {}",
                 missing.join(", ")
             );
+        }
+    }
+    out
+}
+
+// `task`'s unfilled stub as it stands in plan.md or a rolled-over part, each run of its blocks under the Read that lets the Edit tool
+// fill it, its lines numbered as Read numbers them (497 T80). WHY: over 2026-12-19 01:35Z-13:35Z this command answered 126 times, in
+// 58 of 60 tasks, only that a stub stood there, and the builder then looked for it in the plan, which the builder's guard refuses.
+fn stub_lines(dir: &Path, task: &str) -> String {
+    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
+    let mut out = String::new();
+    for file in l7r_records::features::archive::plan_parts::files(dir) {
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        let name = file.strip_prefix(dir).unwrap_or(&file).display();
+        // the bytes of each run of the task's blocks
+        let mut runs: Vec<std::ops::Range<usize>> = Vec::new();
+        for (key, block, at) in blocks(&text) {
+            if key == "preamble" || !super::template::stub_block(task, &block) {
+                continue;
+            }
+            match runs.last_mut().filter(|run| run.end == at) {
+                Some(run) => run.end = at + block.len(),
+                None => runs.push(at..at + block.len()),
+            }
+        }
+        for run in runs {
+            let first = text[..run.start].matches('\n').count() + 1;
+            let lines: Vec<&str> = text[run].trim_end().lines().collect();
+            _ = writeln!(
+                out,
+                "==> its stub, specs/{feature}/{name}:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)",
+                lines.len()
+            );
+            for (n, line) in lines.iter().enumerate() {
+                _ = writeln!(out, "{}\t{line}", first + n);
+            }
         }
     }
     out

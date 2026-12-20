@@ -359,6 +359,20 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
         let said = w.ask("a1", "Read", &json!({ "file_path": file }), &w.tree);
         assert!(said.is_empty(), "{file:?}");
     }
+    // 497 T80: a design part with no task section passes; the task's own unfilled stub, in the next part, does not
+    for (part, text, free) in [
+        ("01-design.md", "### D1 - the map (T06)\n", true),
+        (
+            "02-t06.md",
+            "### T06 (<why: the finding or measurement that files it>)\n",
+            false,
+        ),
+    ] {
+        let file = w.tree.join("specs/470-x/plan").join(part);
+        put(&file, text);
+        let said = w.ask("a1", "Read", &json!({ "file_path": file }), &w.tree);
+        assert_eq!(refusal(&said).is_none(), free, "{part}");
+    }
 }
 
 #[test]

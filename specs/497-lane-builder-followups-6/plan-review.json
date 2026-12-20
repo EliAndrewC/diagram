@@ -528,6 +528,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "598d4cd4789b96b801e03823ee08be91c6473a90bcaaef9b2b9250cf5c072b2a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3735,6 +3741,46 @@
      "summary": "The tests pin the refused case but were not run on the old code first, the fault having been seen in the world (494 T94), where the task line says red-first.",
      "class": "within",
      "why": "Neither the GM's request nor the spec asks for a red run; the words are the session's own task line. The requested outcome and its tests are whole, and the recorded refusal of 495 T55 shows the old behavior. 494 T94 itself is not in the bundle and was not checked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T80 (a builder was refused its own stub and sent to a command that did not print it, 2026-12-20)",
+    "### T80 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T80-D1",
+     "summary": "plan-section keeps its unfilled-stub line and then prints the stub with its file, the Read that enables the Edit and line numbers; a direct read of the stub stays refused",
+     "class": "within",
+     "why": "The task line asks for the stub printed with its file and line numbers ready for the Edit, and for refusal only where plan-section prints what was asked; once it prints the stub, the refusal fits that rule."
+    },
+    {
+     "id": "T80-D2",
+     "summary": "a file counts as holding a task's section by a heading led by any task's id; a decision's heading does not count",
+     "class": "within",
+     "why": "The task line frees a plan file with no task section (a map, a design part); another task's section is one plan-section prints, so refusing it is the line's own rule."
+    },
+    {
+     "id": "T80-D3",
+     "summary": "a partial read of a file that holds task sections is judged as a whole read is, and refused",
+     "class": "within",
+     "why": "The task line draws the line by file (a plan file with no task section is read freely); the plan names the plan-section forms that print the head's content, so what was asked stays served."
+    },
+    {
+     "id": "T80-D4",
+     "summary": "a recursive search is judged on every plan file it reaches, parts and archive, and the refusal names specs/<feature>/**",
+     "class": "within",
+     "why": "Freeing a map-only plan.md would otherwise let a search print filled sections in the parts, which the task line says must still be refused; it keeps an existing refusal and adds no new kind of one."
+    },
+    {
+     "id": "T80-red-run",
+     "summary": "no run of the new tests on the old code, since the fault was seen happening on 2026-12-20",
+     "class": "within",
+     "why": "The task line asks for three tests (stub printed, design part passed, filled section refused) and the plan carries all three; it asks for no red run."
     }
    ]
   }

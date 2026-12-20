@@ -155,7 +155,7 @@ fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
 const FILED: &str = "### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** both\n2. **The population and the share sampled.** all of it\n3. **What it must run before.** nothing waits\n4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>\n";
 
 // RED FIRST: a checklist as filed is part of the task's unfilled stub - withdrawn with it, owed by no other task's review - until its
-// builder answers the last item; and `make plan-section` still prints what the filer answered.
+// builder answers the last item; and `make plan-section` prints what the filer answered, in the stub's lines (497 T80).
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_checklist_as_filed_is_a_stub_whose_answers_are_still_printed() {
@@ -171,8 +171,9 @@ fn a_checklist_as_filed_is_a_stub_whose_answers_are_still_printed() {
     let (root, _dir) = committed(&plan);
     let said = run(&root, &["section", "375", "T01"]).stdout;
     assert!(said.contains("holds only its unfilled stub"), "{said}");
-    assert!(said.contains(FILED), "{said}");
-    assert!(!said.contains("The goal, in the world"), "{said}");
+    for line in FILED.lines() {
+        assert!(said.contains(&format!("\t{line}\n")), "{line}: {said}");
+    }
     // the last item answered: the builder's own section
     let prompt = "<`Nothing left.`, or each part left and its open task, `filed as T<m>`>";
     let done = FILED.replace(prompt, "Nothing left.");

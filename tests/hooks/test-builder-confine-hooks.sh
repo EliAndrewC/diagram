@@ -64,6 +64,7 @@ mkdir -p "$T/specs/470-x/archive/plan-done" "$T/specs/451-x"
 printf '### T06 (why)\n\nthe section\n' > "$P"
 printf '### T05 (why)\n' > "$T/specs/470-x/archive/plan-done/part-1.md"
 printf '### T06 (why)\n' > "$T/specs/451-x/plan.md"
+printf '### T04 (why)\n' > "$T/specs/470-x/plan-done.md"
 expect_block a1 Read "$(r "$P")" 'make plan-section T=T06 F=470'
 expect_block a1 Read "$(r "$T/specs/470-x/archive/plan-done/part-1.md")" 'plan-section'
 expect_block a1 Bash "$(b "grep -n 'T06' $P")" 'plan-section'

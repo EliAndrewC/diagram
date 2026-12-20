@@ -14,6 +14,10 @@
 // WHY (the replay of 2026-12-01's 249 builders before it landed): of the 88 calls the first cut refused, 63 were 463's builders,
 // whose tasks are units of a plan's `### Step <n>` sections with no task heading - plan-section printed "no section of its own"
 // (463 T024 tried `T="Step 2"` first) - and 9 searched another feature's archived plan for an earlier task's figure.
+// And the file read must hold a task's section (497 T80): a plan.md that is only its map, a design or decisions part, is read freely.
+// WHY: 16 of the 103 plan reads refused over 2026-12-19 01:35Z-13:35Z were of a file with no task section, the command named
+// printing nothing of it (`docs/records/measurements/2026-12-20/494-t88-recovery-causes/results.md`). A builder's own unfilled stub
+// stays refused: `make plan-section` prints it, with the lines to Read for the Edit.
 //
 // NOT REFUSED: a grep that prints no line (`-c`, `-l`, `-L`, `-q`), only its matches (`-o`) or only headings (every pattern opening
 // `^#`, no context option); a `head` or `tail` of at most 5 lines or 1,000 bytes; a plan file holding a conflict's markers, which a
@@ -53,8 +57,9 @@ pub(crate) fn is_plan(path: &str) -> bool {
         || is_part(path)
 }
 
-// The plan file a recursive search of the directory `dir` reaches (477 T139): `<dir>/plan.md` for a feature's directory under
-// `specs/`, `<dir>/*/plan.md` for `specs/` itself, and `<feature>/archive/plan-done/*` for a feature's `archive` or its
+// The plan files a recursive search of the directory `dir` reaches (477 T139), a last `**` every file at any depth (497 T80: the
+// parts and the archive, where plan.md is only their map): `<dir>/**` for a feature's directory under `specs/` or a glob taking its
+// `plan/`, `<dir>/*/**` for `specs/` itself, and `<feature>/archive/plan-done/*` for a feature's `archive` or its
 // `archive/plan-done` (477 T141); None for any other, so a search of the whole tree (`grep -rn x .`) is no read.
 fn reached(dir: &str) -> Option<String> {
     let dir = dir.trim_end_matches('/');
@@ -72,9 +77,11 @@ fn reached(dir: &str) -> Option<String> {
         // the archive's parts, or the open plan's (477 T329)
         Some(format!("{dir}/*"))
     } else if last == "specs" {
-        Some(format!("{dir}/*/plan.md"))
-    } else if parts.len() > 1 && parts[parts.len() - 2] == "specs" && !last.contains('.') {
-        Some(format!("{dir}/plan.md"))
+        Some(format!("{dir}/*/**"))
+    } else if glob_is(last, plan_parts::DIR)
+        || (parts.len() > 1 && parts[parts.len() - 2] == "specs" && !last.contains('.'))
+    {
+        Some(format!("{dir}/**"))
     } else {
         None
     }
@@ -177,7 +184,13 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
                 } else {
                     is_plan(glob)
                 };
-                (glob.is_empty() || taken).then_some(plan)
+                (glob.is_empty() || taken).then(|| match plan.strip_suffix("**") {
+                    // a glob naming one file reaches no other (497 T80)
+                    Some(under) if matches!(last, "plan.md" | "plan-done.md") => {
+                        format!("{under}{last}")
+                    }
+                    _ => plan,
+                })
             } else {
                 is_plan(glob).then(|| glob.to_owned())
             };
@@ -199,8 +212,28 @@ pub(crate) fn read(tool: &str, input: &Value) -> Vec<String> {
     }
 }
 
-// Whether `make plan-section` prints a section of one of `tasks` from `path`: a plan file of the feature's own directory under
-// `home`'s `specs/`, where a heading of its plan, plan-done or archive opens with one of them.
+// Whether the file `parts` (its path's, below the feature's directory) is one the read `glob` takes: each part by its own, a last
+// `**` any number of them.
+fn takes(glob: &[&str], parts: &[&str]) -> bool {
+    let (glob, deep) = match glob {
+        [above @ .., "**"] => (above, true),
+        _ => (glob, false),
+    };
+    (parts.len() == glob.len() || (deep && parts.len() > glob.len()))
+        && glob.iter().zip(parts).all(|(g, p)| glob_is(g, p))
+}
+
+// The tasks whose own headings stand in `text`, a plan file's.
+fn headed(text: &str) -> Vec<&str> {
+    HEAD.captures_iter(text)
+        .map_while(Result::ok)
+        .flat_map(|c| leading_tasks(c.get(2).map_or("", |m| m.as_str())))
+        .collect()
+}
+
+// Whether `make plan-section` prints what `path` reads for a builder of `tasks`: `path` takes a plan file of the feature's own
+// directory under `home`'s `specs/` that holds a task's section (497 T80), and a heading of the feature's plan, plan-done or
+// archive opens with one of `tasks`.
 pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> bool {
     // a conflict mid-resolution: its lines are what the builder must read, and no section plan-section prints shows them
     let file = if path.starts_with('/') {
@@ -225,30 +258,39 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
     };
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     // a part `specs`, then one naming (or a glob matching, 477 T139) the feature's directory, then a file under it
-    let parts: Vec<&str> = path.split('/').collect();
-    let own = parts
+    let parts: Vec<&str> = path
+        .split('/')
+        .filter(|p| !matches!(*p, "" | "."))
+        .collect();
+    let Some(at) = parts
         .windows(3)
-        .any(|w| w[0] == "specs" && glob_is(w[1], &name));
-    if !own {
+        .position(|w| w[0] == "specs" && glob_is(w[1], &name))
+    else {
         return false;
+    };
+    let under = &parts[at + 2..];
+    let listed = |sub: &str| {
+        std::fs::read_dir(dir.join(sub))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+    };
+    // plan.md, its rolled-over parts (477 T329) and the archived plan
+    let (mut read, mut own) = (false, false);
+    for f in ["plan.md", "plan-done.md"]
+        .map(|f| dir.join(f))
+        .into_iter()
+        .chain(listed(plan_parts::DIR))
+        .chain(listed("archive/plan-done"))
+    {
+        let text = std::fs::read_to_string(&f).unwrap_or_default();
+        let led = headed(&text);
+        let rel = f.strip_prefix(&dir).unwrap_or(&f).to_string_lossy();
+        own |= led.iter().any(|t| tasks.contains(t));
+        read |= !led.is_empty() && takes(under, &rel.split('/').collect::<Vec<_>>());
     }
-    let archive = std::fs::read_dir(dir.join("archive/plan-done"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path());
-    // plan.md and its rolled-over parts (477 T329), the archived plan
-    plan_parts::files(&dir)
-        .into_iter()
-        .chain([dir.join("plan-done.md")])
-        .chain(archive)
-        .any(|f| {
-            let text = std::fs::read_to_string(f).unwrap_or_default();
-            HEAD.captures_iter(&text).map_while(Result::ok).any(|c| {
-                let title = c.get(2).map_or("", |m| m.as_str());
-                leading_tasks(title).iter().any(|t| tasks.contains(t))
-            })
-        })
+    read && own
 }
 
 // Whether `text` holds a merge conflict's markers.
