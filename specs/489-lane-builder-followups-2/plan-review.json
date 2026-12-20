@@ -792,6 +792,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T73 (489 T56: 2,950 of 3,727 free tree-minutes on 2026-12-17/18 had no listed task to start, and nobody was told)": {
+   "sha256": "6bedbd34cd3b850fac5d47e8e7012689512f3674a7723c2619828fdfac5f3355",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "781c3b5c1dc93727d89bb570dcfa676aa5d07cd80e1c52d450a533e4deb2e60c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6066,6 +6078,80 @@
      "why": "States plainly what was and was not measured; the cases test the outcome itself, no cargo started, and the request asks no timing of this task."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T73 (489 T56: 2,950 of 3,727 free tree-minutes on 2026-12-17/18 had no listed task to start, and nobody was told)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "line",
+     "summary": "One owed line and a run-dry move keyed by the list's utc: startable tasks, trees free, listed tasks not done, held tasks that could start; it lifts nothing.",
+     "class": "within",
+     "why": "This is the dry line the GM gave the go-ahead for (2026-12-18); one line a list and the holds staying his are the task's own terms."
+    },
+    {
+     "id": "after-briefs",
+     "summary": "The comparison is made after the sweep's briefs.",
+     "class": "within",
+     "why": "A tree still free then is one the list could not fill, which is the condition asked for."
+    },
+    {
+     "id": "startable",
+     "summary": "Startable is what the ranking offers with a builder's brief; waiting, held and overlapping tasks are not startable; a lane repair counts, and so does a task whose brief was just refused.",
+     "class": "within",
+     "why": "It defines the task's own word by the walk that hands out work. A listed task that is then held, the record's 490 T01 case, stops counting, so that idle stretch is still reported."
+    },
+    {
+     "id": "free-under-count",
+     "summary": "Free is the fewer of free Rust trees and the count less the trees held; light tasks and light trees are left out of both sides.",
+     "class": "within",
+     "why": "It is the task's 'free trees under the count', compared like with like: neither kind of task fills the other's tree."
+    },
+    {
+     "id": "held-count",
+     "summary": "The held figure counts only pieces passed over for the GM's go alone, not a reviewer's note or a SCHED_OK pass, and not a piece that overlaps a held tree.",
+     "class": "within",
+     "why": "The figure exists so the GM can lift some holds; those left out are not his to lift or could not start if lifted."
+    },
+    {
+     "id": "wakes",
+     "summary": "The line wakes the session, once a list.",
+     "class": "within",
+     "why": "The fault is that nobody is told; the line must arrive before the GM leaves to serve its stated purpose."
+    },
+    {
+     "id": "quiet-pause",
+     "summary": "No line under the GM's pause.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Trees are free because the GM stopped the starts, not because the list ran out; lifting a hold would fill none, so the line would be false to its purpose."
+    },
+    {
+     "id": "quiet-wind-down",
+     "summary": "No line during a wind-down.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wind-down empties the trees on purpose; a line asking for more tasks would ask for work that would not be started."
+    },
+    {
+     "id": "quiet-landed",
+     "summary": "No line for a list already said landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The session has already been woken to hear that this list is finished, so somebody is told; a second line would repeat it."
+    },
+    {
+     "id": "quiet-session-dispatch",
+     "summary": "No line at run-dispatch=session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task gives the line to the lane's runner as it fills trees. In this mode the runner starts no builder and the session picks the work itself, so the runner cannot tell a dry list from a tree the session has not yet filled."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -7429,6 +7515,78 @@
      "summary": "The benefit rests on 489 T62's measurement and no before-and-after timing is claimed",
      "class": "within",
      "why": "The GM asked that work be chosen on measured savings; the figure is dated and sourced, and agrees with the task line (2,881 s in 18.3 h is 48 min, 63 min a day)."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T73": {
+   "section_sha256": "113390dea54bb9dbfb28e4dbc82ef3a02294506f660c4b709d6e33137a07d2cd",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "line",
+     "summary": "One owed line and a run-dry move keyed by the list's utc: startable tasks, trees free, listed tasks not done, held tasks that could start; it lifts nothing.",
+     "class": "within",
+     "why": "This is the dry line the GM gave the go-ahead for (2026-12-18); one line a list and the holds staying his are the task's own terms."
+    },
+    {
+     "id": "after-briefs",
+     "summary": "The comparison is made after the sweep's briefs.",
+     "class": "within",
+     "why": "A tree still free then is one the list could not fill, which is the condition asked for."
+    },
+    {
+     "id": "startable",
+     "summary": "Startable is what the ranking offers with a builder's brief; waiting, held and overlapping tasks are not startable; a lane repair counts, and so does a task whose brief was just refused.",
+     "class": "within",
+     "why": "It defines the task's own word by the walk that hands out work. A listed task that is then held, the record's 490 T01 case, stops counting, so that idle stretch is still reported."
+    },
+    {
+     "id": "free-under-count",
+     "summary": "Free is the fewer of free Rust trees and the count less the trees held; light tasks and light trees are left out of both sides.",
+     "class": "within",
+     "why": "It is the task's 'free trees under the count', compared like with like: neither kind of task fills the other's tree."
+    },
+    {
+     "id": "held-count",
+     "summary": "The held figure counts only pieces passed over for the GM's go alone, not a reviewer's note or a SCHED_OK pass, and not a piece that overlaps a held tree.",
+     "class": "within",
+     "why": "The figure exists so the GM can lift some holds; those left out are not his to lift or could not start if lifted."
+    },
+    {
+     "id": "wakes",
+     "summary": "The line wakes the session, once a list.",
+     "class": "within",
+     "why": "The fault is that nobody is told; the line must arrive before the GM leaves to serve its stated purpose."
+    },
+    {
+     "id": "quiet-pause",
+     "summary": "No line under the GM's pause.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Trees are free because the GM stopped the starts, not because the list ran out; lifting a hold would fill none, so the line would be false to its purpose."
+    },
+    {
+     "id": "quiet-wind-down",
+     "summary": "No line during a wind-down.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wind-down empties the trees on purpose; a line asking for more tasks would ask for work that would not be started."
+    },
+    {
+     "id": "quiet-landed",
+     "summary": "No line for a list already said landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The session has already been woken to hear that this list is finished, so somebody is told; a second line would repeat it."
+    },
+    {
+     "id": "quiet-session-dispatch",
+     "summary": "No line at run-dispatch=session.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task gives the line to the lane's runner as it fills trees. In this mode the runner starts no builder and the session picks the work itself, so the runner cannot tell a dry list from a tree the session has not yet filled."
     }
    ],
    "verdict": "CLEAR"

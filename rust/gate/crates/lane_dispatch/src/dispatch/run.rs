@@ -863,6 +863,8 @@ pub fn handouts(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) 
         &|back| pick(common, &[back, &unread(common)].concat()),
         most,
     ));
+    // 489 T73: what is left to start read once the free trees are filled
+    made.extend(dry::said(common, now, l7r_base::builder_pool::lights()));
     made
 }
 
@@ -962,6 +964,8 @@ fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str
     }
 }
 
+// 489 T73: the list running dry, said once
+pub mod dry;
 // 477 T613: a launch that started no builder - its step, its one retry, its tree released
 pub mod launch;
 // 489 T60: one repair dispatched by one path, its turn

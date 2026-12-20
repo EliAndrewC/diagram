@@ -106,10 +106,11 @@ fn swept(h: &Held) -> Vec<Value> {
     )
 }
 
+// The lines that wake, but the list's own running dry (489 T73), which a world that frees its one tree earns beside its builder's end.
 fn woke(common: &Path) -> Vec<String> {
     take_unread_split(common)
         .into_iter()
-        .filter(|(_, info)| !info)
+        .filter(|(l, info)| !info && !l.contains("is running dry"))
         .map(|(l, _)| l)
         .collect()
 }

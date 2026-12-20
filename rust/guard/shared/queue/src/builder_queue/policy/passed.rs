@@ -93,10 +93,7 @@ pub(super) fn held_over(
                 .find_map(|t| l7r_lane::pool_hold::holding(&reviewer, &format!("{} {t}", w.key)))
         };
         let why = if let Some(h) = found {
-            format!(
-                "held for the GM's go, make pool-hold ({}; make pool-hold CLEAR=1 lifts it)",
-                h.reason
-            )
+            format!("{GM_HELD} ({}; make pool-hold CLEAR=1 lifts it)", h.reason)
         } else if let Some(h) = noted() {
             h.reason.clone()
         } else {
@@ -118,6 +115,17 @@ pub(super) fn held_over(
         });
         false
     });
+}
+
+// How the reason of a piece `make pool-hold` holds opens ([`held_over`]), which [`gm_held`] reads it by.
+const GM_HELD: &str = "held for the GM's go, make pool-hold";
+
+// GUARD_EDIT_OK: feature 489 T73 - adding an operation, the work held for the GM's go counted for the runner's line on a list running dry
+// How many pieces of `passed` the GM's go holds (`make pool-hold`; a reviewer's note or a `SCHED_OK`'s pass is none of his): each
+// overlaps no held tree, since the overlap is asked before the hold.
+#[must_use]
+pub fn gm_held(passed: &[Passed]) -> usize {
+    passed.iter().filter(|p| p.why.starts_with(GM_HELD)).count()
 }
 
 // Whether the task a hold names (`468 T149`) is ticked in its feature under `clone`: its box `[x]` in `tasks.md` (as the ranking

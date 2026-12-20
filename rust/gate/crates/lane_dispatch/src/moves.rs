@@ -28,6 +28,7 @@
 //   `origin/main`, said once each. Made by the runner's own threads every poll since 477 T453 (`crate::dispatch::run::with_beside`),
 //   not after each step here: a step's gate held the run list for 17 minutes on 2026-12-13.
 //
+// - `run-dry` (489 T73, `crate::dispatch::run::dry`): a run list with fewer tasks to start than trees free, said once a list;
 // - `run-stopped` (494 T49, `crate::dispatch::run::stop`): a run-list builder the session stopped, `make run-stop`, its `reason`;
 // - `restart-review`, `restart-verdict`, `restart-override` and `restart-brief` (489 T98, `crate::dispatch::run::restart`): a task
 //   stopped past the runner's own restarts read by a fresh reviewer, its verdict, the session's word over it, and the restart made.
