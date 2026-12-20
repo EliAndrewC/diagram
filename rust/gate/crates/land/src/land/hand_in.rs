@@ -80,6 +80,8 @@
 // second parent is the entry's tip of main - and moves `staging` by the swap; its base is read from the repair, never from the
 // registry's start or the knob, and no done ref is kept.
 //
+// A BUILDER'S SCRATCH (`.scratch/`, a root `*.out`) is set aside for the whole run, said and put back at its end (497 T13, `hand_in/scratch.rs`).
+//
 // No history is rewritten: the scratch commit is never moved or amended, only left unreferenced once its work is committed again
 // on the base.
 
@@ -601,6 +603,11 @@ pub(super) fn run_named(
         Ok(aside) => aside,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
+    // a builder's scratch set aside for the whole run, said, and put back at its end (497 T13)
+    let scratch = match scratch::set_aside(f.tree()) {
+        Ok(scratch) => scratch,
+        Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
+    };
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
     let stays = named.bring.then(|| onto_staging::refused(&f)).flatten();
     let done = if let Some(refusal) = stays {
@@ -616,8 +623,9 @@ pub(super) fn run_named(
         handed(&f, base, first, named)
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
-    let told = aside.said();
+    let told = aside.said() + &scratch.said();
     drop(aside);
+    drop(scratch);
     if done.code == 0 {
         done.stdout.insert_str(0, &told);
     } else {
@@ -909,6 +917,7 @@ use rerun::rerun;
 mod review_again;
 mod rows;
 pub(super) use rows::MARK;
+mod scratch;
 mod section_built;
 mod since_base;
 mod spec_lint;

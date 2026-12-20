@@ -672,6 +672,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T13 (builder scratch files committed by hand-ins stand on staging; found by 495 T29, 2026-12-19)": {
+   "sha256": "6d8910804419fc8ab37f99e9331126c7bcf05fc38c08cd96b8a0deae908699ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T13 Approach (checklist part A)": {
+   "sha256": "d244d924768d321ded1531c81a7f486d7e5a7fdf6491ef1fc98a6b24a921d6d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4762,6 +4774,77 @@
      "summary": "builder-confine refusing scratch files under /tmp/497-t01-* is left and filed as T81, landing before T82.",
      "class": "within",
      "why": "Outside T01's ask and its files. It is filed as its own task rather than dropped, so nothing that was asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T13 (builder scratch files committed by hand-ins stand on staging; found by 495 T29, 2026-12-19)",
+    "### T13 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T13-delete",
+     "summary": "Delete every .scratch/ file standing on staging: the 16 the task names plus 495 T92's one that landed after filing (17, observed 2026-12-20 by git ls-tree -r staging).",
+     "class": "within",
+     "why": "The task line's 'Delete them'; the 17th is the same class of file, so taking it serves the clause rather than widening it."
+    },
+    {
+     "id": "T13-gitignore",
+     "summary": ".gitignore names .scratch/ and a root /*.out.",
+     "class": "within",
+     "why": "'have git ignore .scratch/' plus 'other names ... the last month of hand-ins shows ... the same way': the month shows main-r278-done.out, a root .out no existing rule covers."
+    },
+    {
+     "id": "T13-set-aside",
+     "summary": "The hand-in moves a tree's untracked scratch (git ls-files --others -- .scratch ':(glob)*.out') into <git dir>/l7r-scratch-aside/ for its whole run and puts it back at its end, rather than unstaging after each git add -A.",
+     "class": "within",
+     "why": "Mechanism for 'have the hand-in leave it out'; one set-aside covers the hand-in's several staging points, so it leaves scratch out of every commit the hand-in makes. Leaves the files in the builder's tree afterwards, which nothing asked to change."
+    },
+    {
+     "id": "T13-line",
+     "summary": "The hand-in prints one line 'hand-in: left out of the hand-in: <n> file(s) of a builder's scratch ... (497 T13)' when it set any aside; nothing when there is none.",
+     "class": "within",
+     "why": "'saying so in one line'."
+    },
+    {
+     "id": "T13-recovery",
+     "summary": "A run killed before its put-back has its aside restored by the next run's start; a move that fails refuses with nothing done.",
+     "class": "within",
+     "why": "Keeps the leave-out from losing a builder's files or committing a partial state; it guards the requested behavior and adds no reach beyond the hand-in it was asked of."
+    },
+    {
+     "id": "T13-tracked-left",
+     "summary": "Only untracked scratch is set aside; a tracked file under .scratch/ (or a tracked root .out) is treated as work, its deletion included.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally leaving every .scratch/ change out of the hand-in would leave out the deletions of the 17 tracked files, defeating the same task line's 'Delete them'. Once they are deleted and .scratch/ is ignored, a tracked file there exists only if it was force-added on purpose, so the goal of no builder scratch on staging still holds."
+    },
+    {
+     "id": "T13-other-names-already-refused",
+     "summary": "scratchpad/ (refused since 477 T457) and the root logs/<feature>-t<n>- files (refused since 468 T151) are left to those existing refusals rather than added to the set-aside.",
+     "class": "within",
+     "why": "The clause's purpose is that a builder's scratch under those names does not reach staging; an existing rule already keeps them off (none stands on staging now). Refusing a hand-in where this task would leave the files out is a different way of getting the same result, not a defect, so moving them over is not owed."
+    },
+    {
+     "id": "T13-t.md-left",
+     "summary": "Root t.md is left untreated.",
+     "class": "within",
+     "why": "It reached staging through the coordinator's file-staged filing, not a builder's hand-in, so it is outside 'names builders use ... if the last month of hand-ins shows any'. A root-.md rule would also catch project files."
+    },
+    {
+     "id": "T13-tests",
+     "summary": "hand_in/tests/scratch.rs: a hand-in of a tree with .scratch/ files and a root .out commits only the work, says the line and puts them back; with no scratch it says nothing and a .out below the root counts as work; a killed run's aside is put back; a blocked aside refuses with nothing done.",
+     "class": "within",
+     "why": "'a test hands in a tree with a file there', and checks that enforce the requested leave-out and its line."
+    },
+    {
+     "id": "T13-done",
+     "summary": "Done when git ls-tree -r staging | grep -c '^.scratch/' reads 0 after the hand-in and the tests' hand-in leaves .scratch/ out; exits: green on the hand-in tests and builder-checks, red recorded and set down.",
+     "class": "within",
+     "why": "Measures the task line's goal and nothing beyond it."
     }
    ]
   }

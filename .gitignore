@@ -7,6 +7,11 @@ __pycache__
 # pytest-xdist writes one per worker: .coverage.<host>.<pid>.<rand>
 .coverage.*
 
+# A builder's scratch in its tree (497 T13): .scratch/ and a root *.out, which the hand-in also sets aside for its run
+# (rust/gate/crates/land/src/land/hand_in/scratch.rs), so none is committed (16 such files had reached staging).
+.scratch/
+/*.out
+
 # Local virtualenv + test runner caches.
 .venv/
 .pytest_cache/

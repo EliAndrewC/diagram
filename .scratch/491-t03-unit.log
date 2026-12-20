@@ -1,4 +1,0 @@
-"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/gate/crates/lane" --only "$ONLY" 
-rust-checks: test ONLY "runner::run::seam:: runner::run::snapshot::red::step::" on rust/gate/crates/lane: 19 ran, 1252 filtered out - a part, not kept as the crate's green
-rust-checks: test clean on 1 crate(s)
-rust-checks: ONLY "runner::run::seam:: runner::run::snapshot::red::step::" ran a part of each crate's tests, NOT kept as its green - `make builder-checks` runs the whole crate
