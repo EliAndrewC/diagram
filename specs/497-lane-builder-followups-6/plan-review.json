@@ -192,6 +192,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T38 (494 T63's third builder ran the second's green check whole again, 2026-12-19)": {
+   "sha256": "0f33f842a76eeb972ccd813fc1ee8545940e09faacaaa37c4bfe190f460c0252",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "69e289a971dea356dc9f56ee35f57bd0a3afeb43777c28e66d6d6ca9c3d10028",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1437,6 +1449,98 @@
      "why": "Process bounds; nothing asked for is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T38 (494 T63's third builder ran the second's green check whole again, 2026-12-19)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key sorts and de-duplicates CRATE= for builder-checks, crate-checks and rust-test; a hand-in, and a value holding a $, keep their words as typed",
+     "class": "within",
+     "why": "This is the task line's own fix, and the line itself says a goal whose answer hangs on order keeps its words. A $ value left as typed costs at most a repeated run, never a wrong answer."
+    },
+    {
+     "id": "D2",
+     "summary": "Five L7R_GATE_ variables the launcher exports leave the key; every other L7R_GATE_ knob stays in it",
+     "class": "within",
+     "why": "Same defect, second cause: without it the next builder after a new build still has another key for the same check. As the section states, l7r-gate.sh sets them anew at each call and the build's sources are in the key as code, so no answer is given for other code."
+    },
+    {
+     "id": "D3",
+     "summary": "A kept check records what it was; last-run.sh --last tells the tree's last one, a whole first-tier check before a rust-test",
+     "class": "within",
+     "why": "It supplies the command, exit and time the task line asks the brief to name. Preferring the whole check over a part of it serves the hand-in step the line asks for."
+    },
+    {
+     "id": "D4",
+     "summary": "LAST CHECK: line under RESUME:; hand in next when green and code unmoved, also when only specs/, docs/ or the like moved; a red or moved code says otherwise",
+     "class": "within",
+     "why": "The task line asks for hand in as the next step where green and the code has not moved. Documents are not code and the hand-in's first pass checks them; an edited crate the check did not read counts as moved, so no unchecked code is waved through."
+    },
+    {
+     "id": "D5",
+     "summary": "Only a check ended since the task took the tree is told",
+     "class": "within",
+     "why": "A pool tree keeps earlier tasks' outputs. An earlier task's check is not what the resumed builder takes over, and naming it would mislead; every check of this task is still told."
+    },
+    {
+     "id": "D6",
+     "summary": "The line is in the runner's prompt, not make builder-brief's block; a brief the session makes by hand carries none",
+     "class": "within",
+     "why": "The GM's words and the spec do not ask for the line in every kind of brief; only the session's task line says 'a resumed builder's brief'. The defect filed, a passed check run whole again, is not left for a hand-briefed builder, as the key of D1 and D2 answers it when it asks. With no wrong outcome left, the difference is not a narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T38 (494 T63's third builder ran the second's green check whole again, 2026-12-19)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key sorts and dedupes CRATE= for builder-checks, crate-checks and rust-test; a hand-in and a value holding $ keep their words",
+     "class": "within",
+     "why": "T38's line asks for exactly this, and says a goal whose answer hangs on the order keeps its words; FR-001 works each task as its line says"
+    },
+    {
+     "id": "D2",
+     "summary": "Five launcher variables (BUILD, FRESH, KEPT, STARTED, TREE) leave the key",
+     "class": "within",
+     "why": "Without it the next builder after a new build still gets another key, so the line's aim (no passed check run whole again) fails; the code is still keyed by its sources and every other knob stays"
+    },
+    {
+     "id": "D3",
+     "summary": "A kept check records what it was; --last tells the tree's last one, a whole first-tier check before a later green rust-test, a later red rust-test first",
+     "class": "within",
+     "why": "Serves the line's 'names the last kept check, its exact command, exit and time'. The green rust-test is a part of the first tier, so passing over it loses no hand-in; telling a later red first keeps hand-in from being named over a failure"
+    },
+    {
+     "id": "D4",
+     "summary": "The runner's brief carries a LAST CHECK line; hand in next on green and unmoved code (specs/ and docs/ edits do not count as moved), once the plan review is CLEAR; red or moved code says otherwise",
+     "class": "within",
+     "why": "The line asks for hand in as the next step where green and the code has not moved; docs and specs are not the code and the hand-in checks them itself"
+    },
+    {
+     "id": "D5",
+     "summary": "Only a check ended since the task took the tree is told",
+     "class": "within",
+     "why": "The line is about the resumed task's own check; another task's result is not it"
+    },
+    {
+     "id": "D6",
+     "summary": "The line is the runner's, not make builder-brief's block; a brief made by hand carries none",
+     "class": "within",
+     "why": "The runner's brief is the resumed builder's brief the line speaks of; a builder briefed by hand still gets the kept answer through the key of D1 and D2, so no check runs whole again; the GM's words say nothing that this narrows"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1582,6 +1686,50 @@
      "summary": "Done is builder-checks green over land, lane, run_state, base and tree_rules, then one hand-in; a red is recorded and an impossibility claim goes to the arbiter",
      "class": "within",
      "why": "The checks cover the crates the merge is said to bring in, and no requirement or request clause is reduced."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T38": {
+   "section_sha256": "d45144fb46f77f48c6a7140aa92dc30c28b53758c3eee7a8d2af206d780a7a93",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The key sorts and dedupes CRATE= for builder-checks, crate-checks and rust-test; a hand-in and a value holding $ keep their words",
+     "class": "within",
+     "why": "T38's line asks for exactly this, and says a goal whose answer hangs on the order keeps its words; FR-001 works each task as its line says"
+    },
+    {
+     "id": "D2",
+     "summary": "Five launcher variables (BUILD, FRESH, KEPT, STARTED, TREE) leave the key",
+     "class": "within",
+     "why": "Without it the next builder after a new build still gets another key, so the line's aim (no passed check run whole again) fails; the code is still keyed by its sources and every other knob stays"
+    },
+    {
+     "id": "D3",
+     "summary": "A kept check records what it was; --last tells the tree's last one, a whole first-tier check before a later green rust-test, a later red rust-test first",
+     "class": "within",
+     "why": "Serves the line's 'names the last kept check, its exact command, exit and time'. The green rust-test is a part of the first tier, so passing over it loses no hand-in; telling a later red first keeps hand-in from being named over a failure"
+    },
+    {
+     "id": "D4",
+     "summary": "The runner's brief carries a LAST CHECK line; hand in next on green and unmoved code (specs/ and docs/ edits do not count as moved), once the plan review is CLEAR; red or moved code says otherwise",
+     "class": "within",
+     "why": "The line asks for hand in as the next step where green and the code has not moved; docs and specs are not the code and the hand-in checks them itself"
+    },
+    {
+     "id": "D5",
+     "summary": "Only a check ended since the task took the tree is told",
+     "class": "within",
+     "why": "The line is about the resumed task's own check; another task's result is not it"
+    },
+    {
+     "id": "D6",
+     "summary": "The line is the runner's, not make builder-brief's block; a brief made by hand carries none",
+     "class": "within",
+     "why": "The runner's brief is the resumed builder's brief the line speaks of; a builder briefed by hand still gets the kept answer through the key of D1 and D2, so no check runs whole again; the GM's words say nothing that this narrows"
     }
    ],
    "verdict": "CLEAR"

@@ -27,6 +27,11 @@
 # beside another goal, which would hold it to its call. It moves the tree itself and frees it, so no edit stops it or starts it over, and its output is kept for no later ask: an end no
 # call read is told to the next ask of the same words, once. In other words (a message exported is one of them) it is refused while one
 # is under way, since two would apply the work twice over one tree.
+# THE SAME CHECK IN OTHER WORDS (497 T38; 494 T63's third builder ran the second's green whole again, 130 min, its crates in another
+# order): a check's answer does not hang on the order CRATE= names its crates in, or on one named twice, so the key sorts them, each
+# once; a hand-in keeps its words. Nor does it on what the launcher exports of its own binary, which each `l7r-gate.sh` call sets anew.
+# THE LAST ONE KEPT (497 T38): `last-run.sh --last <epoch s>` says the tree's last kept check since then, for the brief of the builder
+# after (`dispatch/run/resume/last_check.rs`), from what the run wrote beside its output, `<key>.ran`.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
@@ -38,6 +43,7 @@ WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run'
 # crate of [apart] joins them.
 BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md' ':(exclude)docs/settings')
 CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
+TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
 aside() {
   local d
   while IFS= read -r d; do [ -z "$d" ] || { BESIDE+=("$d"); CODE+=(":(exclude)$d"); }; done <<< "$1"
@@ -64,6 +70,26 @@ state() {
   all=$(hashed "${CODE[@]}") && settings=$(hashed docs/settings) && printf '%s\n' "$all$settings" | sha256sum | cut -c1-32
 }
 beside() { hashed "${BESIDE[@]}"; }
+# The last kept check since $1, its words on one line, tabs between: the goals, the exit, when it ended, whether what it read `stands`,
+# text `beside` the code alone moved or the code `moved` - a crate the check did not read too, since nothing checked that edit -, its
+# output, its command. One of the whole first tier before a later green `rust-test`, a part of it, but a later red one before either;
+# nothing where none is kept.
+last() {
+  local f rc goals='' at='' code='' side='' cmd='' found='' now=moved
+  local -a part
+  while read -r at f; do
+    [ "${at%.*}" -ge "${1%.*}" ] && [ -f "${f%.rc}.ran" ] || continue
+    mapfile -t part < "${f%.rc}.ran"
+    [[ ${part[0]} != *-checks* ]] && [ "$(cat "$f")" = 0 ] || { found=$f; break; }
+    found=${found:-$f}
+  done < <(find "$(git rev-parse --absolute-git-dir)/last-run" -maxdepth 1 -name '*.rc' -printf '%T@ %p\n' 2>/dev/null | sort -rn)
+  [ -n "$found" ] || return 0
+  { read -r goals; read -r code; read -r side; IFS= read -r cmd; } < "${found%.rc}.ran"
+  if [ "$(state)" = "$code" ]; then now=beside; [ "$(beside)" != "$side" ] || now=stands; fi
+  rc=$(cat "$found")
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$goals" "$rc" "$(date -u -r "$found" +%FT%TZ)" "$now" "${found%.rc}.log" "$cmd"
+}
+[ "${1:-}" != --last ] || { last "${2:-0}"; exit; }
 [ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state; exit; }
 
 # Every tree's stand-in off the PATH, not this one's alone: another's `make` would follow the very run it is in (494 T95).
@@ -135,10 +161,29 @@ side() { (cd "$at" && beside); }
 # a hand-in reads as one code whatever moves
 [ -z "$hand" ] || { code() { echo hand-in; }; side() { echo hand-in; }; }
 
+# The names of the knobs in the environment: the checks' own, not the launcher's, which says only what binary it ran.
+knobs() { compgen -e | grep -E '^(BUILDER_.*|CRATE|ONLY|RUST_OWN|L7R_(RUST|TESTS|GATE)_.*)$' | grep -vxE 'L7R_GATE_(BUILD|FRESH|KEPT|STARTED|TREE)' | sort; }
+# The crates $1 names, sorted, each once; as typed for a hand-in, or where make works the value out.
+in_order() {
+  if [ -n "$hand" ] || [[ $1 == *'$'* ]]; then printf '%s' "$1"; return; fi
+  printf '%s' "$1" | tr -s '[:space:]' '\n' | grep . | LC_ALL=C sort -u | paste -sd' '
+}
+# The command as it was asked, to be asked again: its knobs, its words, each quoted where a shell would read it otherwise.
+command_asked() {
+  local n w said=''
+  bare() { if [[ $1 =~ ^[A-Za-z0-9_./=:,+@%-]+$ ]]; then printf '%s' "$1"; else printf '%s' "${1@Q}"; fi; }
+  [ "$PWD" = "$(git rev-parse --show-toplevel 2>/dev/null)" ] || said="cd $(bare "$PWD") && "
+  for n in $(knobs); do said="$said$n=$(bare "${!n}") "; done
+  said="${said}make"
+  for w in "$@"; do said="$said $(bare "$w")"; done
+  printf '%s\n' "${said//$'\t'/ }"
+}
+
 # The words, the directory and the knobs, with the code and the files beside it they ran on: the key's parts.
 asked=$(
-  printf '%q\n' "$PWD" "$@"
-  env | grep -E '^(BUILDER_|CRATE=|ONLY=|RUST_OWN=|L7R_(RUST|TESTS|GATE)_)' | sort
+  printf '%q\n' "$PWD"
+  for w in "$@"; do case $w in CRATE=*) w="CRATE=$(in_order "${w#*=}")" ;; esac; printf '%q\n' "$w"; done
+  for n in $(knobs); do case $n in CRATE) v=$(in_order "$CRATE") ;; *) v=${!n} ;; esac; printf '%s=%q\n' "$n" "$v"; done
   [ -z "$own" ] || git -C "$at" merge-base HEAD "$own" 2>/dev/null
   [ -z "$hand" ] || env -0 | grep -zE '^(T|F|MSG|GUARD|ALSO|MOVED|RULED|REVERTED|ARBITER_FIX|NOTE|TEST|ALREADY_BUILT|ONTO_STAGING|SPECIFY_FEATURE)=' | sort -z | tr '\0' '\n'
 )
@@ -177,11 +222,13 @@ if [ -n "$worker" ]; then
   kill "$watch" 2>/dev/null
   wait "$watch" 2>/dev/null
   # the code the run left, where the checks alone moved it, the files beside it as they were
+  whole=$(BESIDE=("${TEXTS[@]}") CODE=("${ALL[@]}"); code && side)  # no crate set apart: what --last compares
   left=$(cat "$worker/state" 2>/dev/null) wrote=$(cat "$worker/beside" 2>/dev/null)
   if [ -z "$hand" ] && [ "$rc" -lt 128 ] && [ -n "$left" ] && [ "$(code)" = "$left" ] && [ -n "$wrote" ] && [ "$(side)" = "$wrote" ] && ! grep -qE '^make.*(Terminated|Killed|Interrupt|Hangup|No child processes)' "$part"; then
     k=$(key "$left" "$wrote")
     printf '%s\n' "$rc" > "$store/$k.rc" && ln -f "$part" "$store/$k.log"
-    find "$store" -maxdepth 1 -name '*.log' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP + 1)) | while read -r _ old; do rm -f "$old" "${old%.log}.rc"; done
+    { printf '%s\n' "$goals" "$whole"; command_asked "$@"; } > "$store/$k.ran"
+    find "$store" -maxdepth 1 -name '*.log' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP + 1)) | while read -r _ old; do rm -f "$old" "${old%.log}.rc" "${old%.log}.ran"; done
   fi
   printf '%s\n' "$rc" > "$worker/rc"
   exit 0

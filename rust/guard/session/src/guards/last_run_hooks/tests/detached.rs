@@ -8,7 +8,7 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use super::{ask, built, left, put, shell, World, CHECK};
+use super::{ask, built, left, put, shell, World, CHECK, KNOBS};
 use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
 
 // A tree whose check says `one`, waits for the gate, says `two` apart and ends red.
@@ -28,8 +28,11 @@ fn start(w: &World, watch: &str) -> Child {
 }
 
 fn start_of(w: &World, cmd: &str, watch: &str) -> Child {
-    Command::new("bash")
-        .args(["-c", &left(w, cmd)])
+    let mut call = Command::new("bash");
+    KNOBS.iter().for_each(|name| {
+        call.env_remove(name);
+    });
+    call.args(["-c", &left(w, cmd)])
         .current_dir(&w.tree)
         .env("L7R_LAST_RUN_WATCH_S", watch)
         .env_remove("GIT_DIR")
