@@ -1,0 +1,12 @@
+09:48:01 plan  joined crates 17  first   80.7 s  own after  50.0 s  units 51  own units 0  rc 0  load 34.81
+09:48:21 task  joined crates  9  first   16.7 s  own after   3.3 s  units 18  own units 0  rc 0  load 20.68
+(warm-up above)
+09:49:01 task  each   crates  9  first   23.1 s  own after   0.0 s  units 18  own units -  rc 0  load 28.98
+09:49:27 task  joined crates  9  first   24.0 s  own after   1.6 s  units 18  own units 0  rc 0  load 25.67
+09:50:05 plan  joined crates 17  first   29.5 s  own after   3.4 s  units 34  own units 0  rc 0  load 22.81
+09:50:50 plan  each   crates 17  first   44.8 s  own after   0.0 s  units 34  own units -  rc 0  load 22.58
+09:51:22 task  joined crates  9  first   24.9 s  own after   2.2 s  units 18  own units 0  rc 0  load 32.90
+09:51:48 task  each   crates  9  first   25.6 s  own after   0.0 s  units 18  own units -  rc 0  load 28.80
+09:52:32 plan  each   crates 17  first   41.4 s  own after   0.0 s  units 34  own units -  rc 0  load 24.14
+09:52:59 plan  joined crates 17  first   23.2 s  own after   3.7 s  units 34  own units 0  rc 0  load 24.56
+done

@@ -7,7 +7,8 @@
 // across the families: the guard's and the gate's alike), less those named, which their own tests build. Each is compiled, never
 // tested - `cargo check --all-targets`, so a caller in its tests is reached too - its result kept by the run's key of its sources and
 // the crates it builds from (`kept_reads`), so only a crate whose own code or a dependency's moved is checked again. None is no
-// work: a `--crate` list left empty would name every crate.
+// work: a `--crate` list left empty would name every crate. A family's compiles are joined in one cargo call first (497 T76,
+// `kept/joined.rs`), so each crate's own after it compiles nothing and waits for no token.
 //
 // THEIR TESTS (477 T326): `test --dependents`, the step after, runs the tests of those crates that reach what the named crates'
 // delta changed ([`tested`], `kept/reach.rs`): 477 T311's change to the plan crate's tick scope compiled in all ten crates built on

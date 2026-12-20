@@ -8,6 +8,12 @@
 // crate after another, the rest compile. Joined alone the compile is about as long (371.6 s crate by crate against 347.1 over four
 // pairs, `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`); what goes is the reading and the waits.
 //
+// THEIR COMPILES TOO (497 T76): `check --dependents`, the step before, joins its `cargo check` the same way. Over the day to
+// 2026-12-20 09:50Z its 228 steps took 66,456 s, 40,843 of them waiting for a token, crate by crate; under one hold four pairs took
+// 112.5 s joined, each crate's own check after it counted, against 134.9
+// (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still asked its own `cargo check`
+// after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
+//
 // A FAMILY, NOT EVERY CRATE: the guard's dev-dependencies turn on features of the shared crates (`test-env`) that one call would give
 // the gate's crates too, and cargo would compile them again for each crate's own ask (`cover.rs`'s `JOINED` says the same).
 //
@@ -20,46 +26,65 @@ use std::time::SystemTime;
 
 use super::super::cover::package_name;
 use super::super::run::{cargo_call, run_in};
-use super::super::{family, phase, slot, Ran};
+use super::super::{dependents, family, phase, slot, Ran};
 use super::{
     binary_args, kept_lines, kept_path, line_of, part, readers, time_of, verdict_key_with, Kept,
     Told, Verdict, World,
 };
 
-// The test builds `found` owes, joined a family; a family with one to build is left to that crate's own ask, in the lane it is told.
-pub(in crate::rustc) fn build(world: &World, found: &[PathBuf], inputs: &Kept) {
+// The words of a crate's own ask, which its telling is keyed by.
+fn words_of(cmd: &str) -> Vec<&'static str> {
+    if cmd == "check" {
+        dependents::WORDS.to_vec()
+    } else {
+        binary_args("test")
+    }
+}
+
+// The test builds (`cmd` `test`) or the compiles (`check`) `found` owes, joined a family; a family with one to build is left to that
+// crate's own ask, in the lane it is told. A fresh run, or one with nowhere to keep a key, joins nothing.
+pub(in crate::rustc) fn build(world: &World, cmd: &str, found: &[PathBuf], inputs: &Kept) {
+    if world.no_reuse || inputs.git_dir.is_empty() {
+        return;
+    }
     let mut groups: BTreeMap<PathBuf, Vec<(&Path, String, Told)>> = BTreeMap::new();
     for manifest in found {
-        let owes = Verdict::standing(world, "test", manifest, Some(inputs)).1;
-        let Some(name) = package_name(manifest).filter(|_| owes.is_none()) else {
+        let owes = Verdict::standing(world, cmd, manifest, Some(inputs)).1;
+        let Some(name) = package_name(manifest).filter(|_| owes != Some(true)) else {
             continue;
         };
-        let told = Told::of(world, "test", manifest, inputs, &binary_args("test"));
+        let told = Told::of(world, cmd, manifest, inputs, &words_of(cmd));
         if told.compiles() {
             let group = groups.entry(family(manifest)).or_default();
             group.push((manifest, name, told));
         }
     }
     for group in groups.values().filter(|g| g.len() > 1) {
-        built(world, group);
+        built(world, cmd, group);
     }
 }
 
-// One family's builds in one cargo call, its `build` line naming every crate of it.
-fn built(world: &World, group: &[(&Path, String, Told)]) {
+// One family's builds in one cargo call, its `build` line (a compile's `check`) naming every crate of it.
+fn built(world: &World, cmd: &str, group: &[(&Path, String, Told)]) {
     let crates: Vec<&Path> = group.iter().map(|(m, ..)| *m).collect();
     let tolds: Vec<&Told> = group.iter().map(|(.., told)| told).collect();
-    let mut args = binary_args("test");
+    let mut args = words_of(cmd);
+    let step = if cmd == "check" {
+        args.push(phase::JSON);
+        "check"
+    } else {
+        "build"
+    };
     args.extend(group.iter().flat_map(|(_, name, _)| ["-p", name]));
     let (words, mut env) = cargo_call(world, &args, crates[0], &[], None);
-    let slot = slot::around_as(world, "build", &crates, &words, &mut env);
+    let slot = slot::around_as(world, step, &crates, &words, &mut env);
     let began = SystemTime::now();
     let ran = keeping(&tolds, &mut || {
         run_in(Some(&world.root), &world.cargo, &words, &env)
     });
     drop(slot);
     let count = phase::compiled(&ran.stdout).filter(|_| ran.code == 0);
-    phase::wrote_compiled(world, "build", &crates, (began, ran.code), count);
+    phase::wrote_compiled(world, step, &crates, (began, ran.code), count);
 }
 
 // The build `go` runs, every one of `tolds`' keys kept where it passed (`Told::keeping`, one inside the next).

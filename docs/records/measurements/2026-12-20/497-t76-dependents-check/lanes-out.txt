@@ -1,0 +1,13 @@
+untold               lines  884  wait sum   8743 mean   9.9 median   0.0  cargo sum   9252 median 4.25
+wide (common)        lines  904  wait sum  27052 mean  29.9 median   2.0  cargo sum  10480 median 4.15
+alone (short lane)   lines 1202  wait sum   5048 mean   4.2 median   0.0  cargo sum   5651 median 2.79
+nothing to compile   lines    4  wait sum      0 mean   0.0 median   0.0  cargo sum      4 median 0.38
+compiled 0: 4 lines, cargo sum 4, median 0.38 s
+waits now 40843 s; a family's one wait at the common tokens' mean 10208 s, at its own longest wait 24460 s; joined families 246
+--- from 2026-12-20T07:00Z, 494 T22 on develop
+wide (common)        lines   42  wait sum   2369 mean  56.4 median  20.3  cargo sum   1530 median 35.36
+alone (short lane)   lines  359  wait sum   2201 mean   6.1 median   0.0  cargo sum   2262 median 4.09
+untold               lines    2  wait sum      0 mean   0.0 median   0.0  cargo sum     13 median 6.72
+nothing to compile   lines    1  wait sum      0 mean   0.0 median   0.0  cargo sum      3 median 3.49
+compiled 0: 1 lines, cargo sum 3, median 3.49 s
+waits now 4570 s; a family's one wait at the common tokens' mean 2046 s, at its own longest wait 2801 s; joined families 36

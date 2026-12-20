@@ -483,9 +483,9 @@ fn asked_each<'a>(
     found: &'a [PathBuf],
     inputs: Option<&Kept>,
 ) -> Asked<'a> {
-    // the dependents' test binaries, built together before each is asked (497 T67, `kept/joined.rs`)
-    if let Some(k) = inputs.filter(|_| !world.each.is_empty()) {
-        kept::joined::build(world, found, k);
+    // the dependents' test binaries (497 T67) and their compiles (497 T76), joined before each is asked (`kept/joined.rs`)
+    if let Some(k) = inputs.filter(|_| cmd == "check" || !world.each.is_empty()) {
+        kept::joined::build(world, cmd, found, k);
     }
     found
         .iter()

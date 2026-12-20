@@ -480,6 +480,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T76 (a check's dependents compiled in one call a family)": {
+   "sha256": "8e5eb30dff516aa99b4aa337960e6ec3ab0580b6e6a0fd23e0bd362b6c0f7e43",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "ff0570fc9920329632ea2ca0919949ad39af0d67101649c475f2de8d054b6007",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3310,6 +3322,52 @@
      "summary": "The refusal has no escape; a hand brief of a tree a hand brief holds is judged as before.",
      "class": "within",
      "why": "The task line asks for the runner's brief alone to be refused. The session keeps its own brief, and a handoff lifts the refusal, so a task whose hand builder died is not stranded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T76 (a check's dependents compiled in one call a family)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T76-a",
+     "summary": "Sized first over a day's Phase lines (40,843 of 66,456 s are token waits), and on that a joined cargo check call a family is built",
+     "class": "within",
+     "why": "The task line asks for exactly this order: size, then a joined call where it pays. It serves the GM's 2026-12-19 asks for higher throughput and shorter builds."
+    },
+    {
+     "id": "T76-b",
+     "summary": "Each crate's own check still runs after the joined call and decides its pass, at 1.6 to 3.7 s a step",
+     "class": "within",
+     "why": "Keeps the check's verdict per crate; the waits are still joined. Nothing asked for is dropped."
+    },
+    {
+     "id": "T76-c",
+     "summary": "A crate that passes only with its family's features on is compiled again alone and is red by its own name",
+     "class": "within",
+     "why": "Keeps the check catching what it caught before the join; a rare second compile, no coverage lost."
+    },
+    {
+     "id": "T76-d",
+     "summary": "A red joined call keeps no key and says nothing; each crate then checks alone",
+     "class": "within",
+     "why": "The failing crate is still found and named, by the path used before the change."
+    },
+    {
+     "id": "T76-e",
+     "summary": "A fresh run, or one with no git directory for keys, joins nothing; the test is made once at the head of build",
+     "class": "within",
+     "why": "The join pays by leaving results the own checks reuse; a fresh run asks for no reuse and a run without a git directory has nowhere to keep a key. Both behave as before, as 497 T67's joined build does, and no words of the request or task name them."
+    },
+    {
+     "id": "T76-f",
+     "summary": "Not measured: the guard's family and the step's minutes after the change; the latter is left to the falsifier, which reverts to a call a crate if a day's steps are not lower",
+     "class": "within",
+     "why": "Stated openly; the guard's crates are still judged by their own checks, and the task asks for the sizing beforehand, which is done."
     }
    ]
   }

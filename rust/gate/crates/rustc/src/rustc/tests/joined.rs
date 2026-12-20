@@ -12,6 +12,7 @@ use crate::Reply;
 const CARGO: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
 [ -f "$d/red" ] && case "$*" in *"$(cat "$d/red")"*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac
 case "$1 $2" in
+  "check --all-targets") echo '{"reason":"compiler-artifact","package_id":"x","fresh":false}';;
   "test --no-run") echo '{"reason":"compiler-artifact","package_id":"x","fresh":false,"executable":"'"$d/$c"'-lib","target":{"kind":["lib"],"name":"x"}}';;
 esac
 exit 0"#;
@@ -64,6 +65,16 @@ fn plan(root: &Path, text: &str) {
 // `test --dependents` over `plan` as the command line runs it: its reply, the builds asked (the packages a joined one names, else the
 // crate's directory), and each test binary's run with its filters.
 fn ran(root: &Path, world: &World, fresh: bool) -> (Reply, Vec<String>, Vec<String>) {
+    asked(root, world, fresh, ("test", "test --no-run"))
+}
+
+// `ran` for either step of the dependents: `cmd`, its cargo calls those opening with `opens`.
+fn asked(
+    root: &Path,
+    world: &World,
+    fresh: bool,
+    (cmd, opens): (&str, &str),
+) -> (Reply, Vec<String>, Vec<String>) {
     let slots = scratch("rustc-joined-slots");
     let here = || World {
         cargo: world.cargo.clone(),
@@ -76,12 +87,12 @@ fn ran(root: &Path, world: &World, fresh: bool) -> (Reply, Vec<String>, Vec<Stri
     };
     let before = calls(world).len();
     let taker = super::runlock::taker(std::process::id().into(), 60_000);
-    let args = own(&["test", "--dependents", "--crate", "rust/gate/crates/plan"]);
-    let done = crate::rustc::checks(&args, "test", &here, &taker);
+    let args = own(&[cmd, "--dependents", "--crate", "rust/gate/crates/plan"]);
+    let done = crate::rustc::checks(&args, cmd, &here, &taker);
     let made = calls(world).split_off(before);
     let builds = made
         .iter()
-        .filter(|c| c.starts_with("test --no-run"))
+        .filter(|c| c.starts_with(opens))
         .map(|c| {
             let packages: Vec<&str> = c.split(" -p ").skip(1).collect();
             let crate_of = || c.rsplit('/').nth(1).unwrap().to_owned();
@@ -183,4 +194,59 @@ fn a_fresh_run_joins_nothing() {
     plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
     let (_, builds, _) = ran(&root, &world, true);
     assert_eq!(builds, ["land", "lane", "guard"]);
+}
+
+// `check --dependents`, the step before the tests (497 T76): a day's steps waited 40,843 s for tokens, crate by crate.
+const CHECK: (&str, &str) = ("check", "check --all-targets");
+
+#[test]
+fn a_family_s_compiles_are_one_call_and_each_crate_s_own_after_it_has_nothing_to_compile() {
+    let (root, world) = shape();
+    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
+    let (done, compiles, _) = asked(&root, &world, false, CHECK);
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    // catches a crate left to its own wait, and a pass taken from its family's call alone
+    assert_eq!(compiles.len(), 4, "{compiles:?}");
+    assert_eq!(compiles[0], "pkg-land+pkg-lane");
+    let lines = phases(&root);
+    let joined = lines.iter().find(|l| l["step"] == "check").unwrap();
+    assert_eq!(joined["crates"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        (&joined["code"], &joined["compiled"]),
+        (&0.into(), &1.into())
+    );
+    for krate in ["land", "lane"] {
+        let at = format!("rust/gate/crates/{krate}");
+        let told = lines
+            .iter()
+            .rfind(|l| l["step"] == "slot-tell" && l["crates"][0] == *at)
+            .unwrap();
+        assert_eq!(told["code"], 2, "{told}");
+    }
+    let (again, compiles, _) = asked(&root, &world, false, CHECK);
+    assert_eq!((again.code, compiles.len()), (0, 0));
+}
+
+#[test]
+fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
+    let (root, world) = shape();
+    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
+    std::fs::write(world.target.join("red"), "lane").unwrap();
+    let (done, compiles, _) = asked(&root, &world, false, CHECK);
+    assert_eq!((done.code, compiles.len()), (1, 4), "{compiles:?}");
+    let why = done.stderr;
+    assert!(
+        why.contains("check FAILED on rust/gate/crates/lane"),
+        "{why}"
+    );
+    assert!(!why.contains("FAILED on rust/gate/crates/land"), "{why}");
+}
+
+#[test]
+fn a_fresh_run_s_compiles_are_not_joined() {
+    let (root, world) = shape();
+    plan(&root, "pub fn held(x: u8) -> bool {\n    x > 0\n}\n");
+    let (_, compiles, _) = asked(&root, &world, true, CHECK);
+    assert!(!compiles.iter().any(|c| c.contains('+')), "{compiles:?}");
+    assert_eq!(compiles.len(), 3);
 }

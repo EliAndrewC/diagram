@@ -4,7 +4,7 @@ Part 3 of [build-slot.md](../build-slot.md), which lists every part; split by it
 
 ## A check's builds joined in one cargo call: declined (494 T92)
 
-(Since 2026-12-20 the dependents' tests alone are joined: the last entry below, 497 T67.)
+(Since 2026-12-20 the dependents' tests and compiles are joined: the last two entries below, 497 T67 and T76.)
 
 Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
 at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were
@@ -81,3 +81,13 @@ compile itself is about as long joined, 347 s against 372 over four pairs.
 
 Price: a joined build asks the common tokens, not the short lane's, and tests of up to a quarter of the cores' number of crates run at
 once. Falsifier: the step's minutes, waits counted, not lower over a day, over the checks with five or more dependents.
+
+## The dependents' compiles joined too (497 T76)
+
+Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`. `check --dependents`, the step before
+the tests, made one `cargo check` a crate, each with its own wait: over a day 228 steps took 66,456 s, 40,843 of them waiting. One call a
+family now compiles what is owed, then each crate's own check runs and compiles nothing, so a crate is still judged and named alone. Four
+pairs under one hold took 112.5 s joined, those own checks counted, against 134.9.
+
+Price: a joined call asks the common tokens, not the short lane's, and a step of nine crates or so compiles no faster. Falsifier: the
+step's minutes, waits counted, not lower over a day, over the checks with five or more dependents (`steps.py` of that record).
