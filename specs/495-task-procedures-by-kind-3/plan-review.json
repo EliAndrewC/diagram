@@ -234,6 +234,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T62": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-20T07:23:26Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/495-T62-format2.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {

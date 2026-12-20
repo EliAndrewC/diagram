@@ -1,7 +1,16 @@
-# Conversion trial 8 figures: feature 495 T62, ident RUST_FORMATTED_ON_COMMIT (UTC, 2026-12-20)
+# Conversion trial 9 figures: feature 495 T62, ident RUST_FORMATTED_ON_COMMIT (UTC, 2026-12-20)
 
 Method as `LIVE_RUN_NOT_ABANDONED.md`'s: agents only, the main session's turns left out except the one run of the workflow; tokens are fresh
 input + cache read + output, as `make spent` prints them.
+
+| | min | turns | fresh | cache read | output | total tokens |
+|---|---|---|---|---|---|---|
+| Builder (93bb595f, b1) | 26.8 | 30 | 218,294 | 4,981,412 | 39,451 | 5,239,157 |
+| Close-out (wf_acf6618e-f52, 20 agents) | 16.7 | 66 | 339,969 | 952,761 | 45,215 | 1,337,945 |
+| **Total working** | 43.5 | 96 | 558,263 | 5,934,173 | 84,666 | 6,577,102 |
+
+Minutes of the close-out are the sum of its agents' transcripts, as in trial 8's file. The wall clock below holds about 5 h in which
+the close-out waited for 495 T65 to reach develop.
 
 - Wall clock: 344.3 min, 2026-12-20T01:42:21Z to 07:26:41Z.
 - Builder (BUILDER-BRIEF 495 T62, transcript 93bb595f, tree b1, 01:42:36Z to 02:09:26Z, 26.8 min): 30 calls, fresh 218,294, cache read

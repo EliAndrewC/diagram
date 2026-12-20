@@ -11644,36 +11644,60 @@
   "research": "1b2c77882f01d198",
   "verdict": "DRIFTED"
  },
- "rust/gate/crates/task/src/builder_tree.rs::make_cold#BUILDER_TREES_FROM_POOL": {
-  "checked": "2026-12-19",
-  "claim": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool",
-  "code": "ee4b924727fc4d26",
-  "note": "made with none free, called cold, guard built before the handout",
+ "rust/gate/crates/task/src/builder_tree/hooks_path.rs::(file)#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree",
+  "code": "15ff3d19a2685b88",
+  "note": "the decided key and relative value",
   "pages": {
-   "BUILDER_TREES_FROM_POOL": {
+   "RUST_FORMATTED_ON_COMMIT": {
     "blocks": [
-     "bfd8cc4b3f7d538b",
-     "64102fa4c5f5589c",
-     "0dc8a13e1f3c7839",
-     "c348d364c594d955",
-     "8f2882d7e2e32217",
-     "89a4d51b8e39d819",
-     "2c95126e3f82a754",
-     "19a0f21e8e8c4098",
-     "8c3d2b270ebb5e12",
-     "51ee59d4895451ee",
-     "353caefdb6db0c60",
-     "db7877ef0f3b0c77",
-     "e29a59c841f96939",
-     "441011236b4488b5",
-     "5aeea79b3ce2a1f0",
-     "d0ad6dc7682226ae",
-     "b73f5102e95b8622"
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
     ],
-    "ident": "1939d3ee1eb789b6"
+    "ident": "631d98aa5dd0d79b"
    }
   },
-  "research": "94d63b22acbdda24",
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_tree/hooks_path.rs::set#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree",
+  "code": "d4d6b47a6b071e92",
+  "note": "written where it differs, a failed write left",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task/src/builder_tree/shed.rs::shed#BUILDER_TREES_FROM_POOL": {
@@ -11738,6 +11762,34 @@
    }
   },
   "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs::a_handout_sets_the_clone_s_hooks_path_and_every_pool_tree_reads_it#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree",
+  "code": "25e5d92cba42aec5",
+  "note": "tests the set, the tree's reading and the put-back",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/task/src/pool_hold.rs::run#BUILDER_SCHEDULING_POLICY": {
@@ -22912,6 +22964,34 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree",
+  "code": "2eff5b9ed2353b21",
+  "note": "sets the common config where it differs",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
  "scripts/gates/plan-gate.sh::set -uo pipefail#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held",
@@ -23744,6 +23824,258 @@
   },
   "research": "e40b3f5403cd70d0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/static-run.sh::LABELS=(); CMDS=()#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept",
+  "code": "936d8f0e5ab74b40",
+  "note": "the format check stays a gate step",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::edition() {#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted",
+  "code": "f4c85e368e9f0e00",
+  "note": "nearest [package], 2015 default, non-literal told apart",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::rewrote=()#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted",
+  "code": "e784ea0da9e5e2b3",
+  "note": "owned files formatted, staged again and named",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::rewrote=()#RUST_FORMATTED_ON_COMMIT@2": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only",
+  "code": "e784ea0da9e5e2b3",
+  "note": "staged text by stdin, unstaged edits kept, working file formatted",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::set -uo pipefail#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT",
+  "code": "d9208889895ce8c3",
+  "note": "header states the decision",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::set -uo pipefail#RUST_FORMATTED_ON_COMMIT@2": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only",
+  "code": "d9208889895ce8c3",
+  "note": "staged text alone, as decided",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::set -uo pipefail#RUST_FORMATTED_ON_COMMIT@3": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses",
+  "code": "d9208889895ce8c3",
+  "note": "the three cases said, the commit goes on",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0#RUST_FORMATTED_ON_COMMIT": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted",
+  "code": "024d82dae82bc7dc",
+  "note": "the account's rustfmt first, else the PATH's",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/git-hooks/pre-commit::top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0#RUST_FORMATTED_ON_COMMIT@2": {
+  "checked": "2026-12-20",
+  "claim": "# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses",
+  "code": "024d82dae82bc7dc",
+  "note": "no rustfmt is said on stderr, exit 0",
+  "pages": {
+   "RUST_FORMATTED_ON_COMMIT": {
+    "blocks": [
+     "84442fa7628646a6",
+     "ed5d1b640facb63c",
+     "47898a0296edb2cd",
+     "a013b16a732d6a6c",
+     "72ac76d148e5d363",
+     "6b896898f072ad71",
+     "ca7b5011b48cc847",
+     "84256118fe9768ac",
+     "82c7f7cb82db3ef2",
+     "d9b3f6e35d601215",
+     "b95fb803dd0882e4",
+     "e3456dbdf4eed92b",
+     "20fa62bc68d44a8f"
+    ],
+    "ident": "631d98aa5dd0d79b"
+   }
+  },
+  "research": "caf7886558e9663e",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {

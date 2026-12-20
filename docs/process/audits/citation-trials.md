@@ -37,8 +37,12 @@ its size does not explain: a builder that met the context cap with nothing writt
 for one comment line (13.6 min, 1.1M tokens, T34), tools built for a read of the knobs (about 4.9 min, T35) and 75 repeated
 `untested_by_design` entries (22,689 bytes, T29). Not a success: the count of three starts at trial 7.
 
+Trial 9 (495 T62, RUST_FORMATTED_ON_COMMIT; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - **adopted**: trial 10 runs
+next. It took 43.5 working min, 96 turns and 6.6M tokens. Its close-out found no code fault and no drift in 12 claims, but its
+builder met two faults (495 T65, T66), so it is not a success. The count of three starts at trial 10.
+
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
-session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the tenth trial. Cost
+session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the fifteenth trial (ten until the GM raised it on 2026-12-19). Cost
 is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
 beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-6 counts toward the three.
