@@ -70,9 +70,8 @@
 
 ## 2026-11-27: the base a hand-in names (461 T37)
 
-- **Weighed**: at a hand-in, comparing with main, or with the base the hand-in names. Against main, one builder's hand-in could be refused for
-  another staged task's finding.
-- **Taken**: the named base, for `landed_spec_delta`.
+- **Weighed**: at a hand-in, comparing with main, or with the base the hand-in names.
+- **Taken**: the named base, for the reason `why.md` gives under `landed_spec_delta`.
 - **Reopens**: a hand-in refused for a finding that is not its own.
 
 ## 2026-11-28: a label covers its clause (461 T121, T175)
@@ -87,7 +86,8 @@
 - **Weighed**: for a builder, the findings its work adds to its own base, or every finding in the files it touches. Two tasks handed in 14 unlabeled
   figures between them, each stalling a batch.
 - **Taken**: the whole file, less what main holds: `touched_files_whole`.
-- **Rejected**: setting aside what the builder's base holds, for the reason `why.md` gives under `touched_files_whole`.
+- **Rejected**: setting aside what the builder's base holds. That base may already hold another builder's fault, which the comparison
+  hides and the push then refuses.
 - **Reopens**: a builder refused for a fault main already holds.
 
 ## 2026-12-20: how the decision is measured (495 T77)

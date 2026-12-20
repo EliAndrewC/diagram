@@ -58,10 +58,10 @@ run alone; no source says what case it is for, and the hand-in and the push stil
 
 **`landed_spec_delta`.** A rule added after a spec landed would turn a sweep through old specs into a rewrite of them. Findings are compared without
 their locations and counted, so a moved line is not new and a second copy of an old fault is. The base is main
-at the push and the base a hand-in names at that hand-in, so that one builder is not refused for another staged task's finding. Where
-there is no base to compare with, the spec is judged whole.
+at the push. At a hand-in the named base only picks the touched files, so that a builder is not refused for another staged task's
+finding in a file it leaves alone. In a file it does touch, `touched_files_whole` decides, and only main's findings are set aside.
+Where there is no base to compare with, the spec is judged whole.
 
-**`touched_files_whole`.** A builder's tree starts from a branch that may already hold another builder's fault, which a comparison with
-that branch hides and the push then refuses. So at a hand-in the named base picks which files count as touched, and only what main holds is set aside, as at the push. A spec file the work leaves alone is not its to mend.
+**`touched_files_whole`.** Only what main holds is set aside, because the push sets aside no more. A spec file the work leaves alone is not its to mend.
 
 The same lint asks for the GM's approval line, which is `docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`'s rule.
