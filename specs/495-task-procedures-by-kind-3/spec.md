@@ -140,6 +140,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - 2026-12-19, round 2 (of the question lists' amendment): FAITHFUL.
 - 2026-12-20, round 1 (of the cap amendment): CHANGES REQUIRED, 1 item (FR-013 ranked close-move first until), applied.
 - 2026-12-20, round 2 (of the cap amendment): FAITHFUL.
+- 2026-12-20, round 1 (of the split and twenty trials' amendment): FAITHFUL.
 
 ## Assumptions
 
