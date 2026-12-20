@@ -276,3 +276,22 @@ fn a_quit_merge_is_asked_its_conflict_and_a_run_cut_short_is_made_from_the_start
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     merged(&root, &was, &fix);
 }
+
+// The swap lost to a taking that carried the fix-up itself: `staging` holds it, so no second merge is made.
+#[test]
+fn a_swap_lost_to_a_tip_that_holds_the_fix_up_leaves_nothing_to_merge() {
+    let (_dir, root, tree, _was) = world("fixup-merge-carried", &[("docs/b.md", "staging's\n")]);
+    put(&tree, LIB, "fn fix() {}\n");
+    let at = root.clone();
+    BETWEEN.with(|b| {
+        *b.borrow_mut() = Some(Box::new(move || {
+            on_staging(&at, &tip(&at, AT), &[("docs/c.md", "main taken\n")]);
+        }));
+    });
+    let said = handed(&tree);
+    BETWEEN.with(|b| *b.borrow_mut() = None);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "staging holds it already");
+    assert_eq!(tip(&root, &format!("{STAGING}^")), tip(&root, AT));
+    assert!(!held(&root));
+}

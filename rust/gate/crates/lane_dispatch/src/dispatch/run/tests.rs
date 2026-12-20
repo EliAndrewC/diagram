@@ -376,7 +376,8 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     dispatched("477 T3", "/a/3.log", &reports.join("477-T3.md"));
     let mv = json!({"move": DISPATCHED, "task": "477 T4", "run": "u", "pid": 4243, "agent_log": "/a/4.log", "marker": "run-y"});
     log::append(&common, "2026-12-12T20:00:00Z", moves::MOVE, &mv).unwrap();
-    let made = ended(&common, &|_: &str| None, "2026-12-12T21:00:00Z", &proc);
+    let env = crate::dispatch::tests::no_env;
+    let made = ended(&common, &env, "2026-12-12T21:00:00Z", &proc);
     assert_eq!(made.len(), 8);
     assert_eq!(moves_named(&common, ENDED).len(), 4);
     // the quiet one owes nothing: written info, no wake

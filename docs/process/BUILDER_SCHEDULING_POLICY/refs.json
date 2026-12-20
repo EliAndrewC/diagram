@@ -165,6 +165,7 @@
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/records/review-ledger/2026-12-38.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
+    "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/task/src/builder_brief.rs",

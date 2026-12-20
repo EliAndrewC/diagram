@@ -145,7 +145,7 @@ fn a_silent_end_says_the_runner_ended_it_for_its_silence() {
     log::append(&common, "2026-12-14T09:30:00Z", moves::MOVE, &reap).unwrap();
     let ends = ended(
         &common,
-        &|_| None,
+        &crate::dispatch::tests::no_env,
         "2026-12-14T09:31:00Z",
         Path::new("/proc"),
     );

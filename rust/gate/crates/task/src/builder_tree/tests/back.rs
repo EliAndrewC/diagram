@@ -62,7 +62,10 @@ fn a_task_turned_back_is_handed_a_rust_tree_that_starts_with_its_work() {
         "{}",
         said.stderr
     );
-    let light = pool_of(&root).into_iter().find(|t| t.light()).unwrap();
+    let light = pool_of(&root)
+        .into_iter()
+        .find(l7r_base::builder_pool::Tree::light)
+        .unwrap();
     assert!(light.free());
     assert_eq!(git(&light.tree, &["status", "--porcelain"]), "");
     assert!(!light.tree.join("rust/new.rs").exists());
@@ -119,7 +122,9 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     );
     let warm = take(&root, &e);
     assert_eq!(warm.code, 2, "{}", warm.stderr);
-    assert!(pool_of(&root).iter().all(|t| t.free()));
+    assert!(pool_of(&root)
+        .iter()
+        .all(l7r_base::builder_pool::Tree::free));
     std::fs::remove_file(dir.join("apply.sh.fail")).unwrap();
     // the same new file landed meanwhile: in conflict, left unmerged
     commit(&root, "rust/new.rs", "fn other() {}\n");

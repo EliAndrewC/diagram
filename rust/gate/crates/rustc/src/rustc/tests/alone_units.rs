@@ -338,3 +338,19 @@ fn a_wide_telling_names_three_keys_and_counts_the_rest() {
     let (_, why) = last_tell(&root);
     assert_eq!((why.len(), why[3].as_str()), (4, "2 more"));
 }
+
+// An outside crate a dependency alone names is kept by the build that compiled it, so a sibling that comes to name it by the same
+// words is told alone.
+#[test]
+fn an_outside_crate_a_dependency_names_is_kept_for_the_family() {
+    let (root, a, c) = siblings();
+    let dir = scratch("units-dependency-outside");
+    let world = lane_world(&root, "exit 0", &dir);
+    let outside = "serde = \"1\"\n";
+    let b = format!("[package]\n[dependencies]\n{outside}");
+    put(&root, "rust/b/Cargo.toml", &b);
+    assert_eq!(build(&world, &a), 0);
+    let own = A_BUILDS_FROM_B.replace("../b", "../../b");
+    put(&root, "rust/a/c/Cargo.toml", &format!("{own}{outside}"));
+    assert!(told(&world, &c).alone(), "{:?}", last_tell(&root));
+}

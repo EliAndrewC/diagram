@@ -122,3 +122,37 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T85 repair r668 (main's fix-up r662 moved comments_only's tests to core while staging added 497 T73's)
+
+- **The cause.** `origin/main`'s `7129b3a6d5` (lane-626 fix-up r662) moved the pure `comments_only` tests out of the rustc crate's
+  `tests/comments.rs` into core's `comment_form/only/tests.rs`. On `staging`, 497 T73 (`807f5fd48f`) added
+  `the_stop_point_s_own_records_are_read_as_its_md_is` to the rustc copy, and 497 T85 (`d406c8331c`) touched that file last, so the merge
+  conflicted there. Main's move also held `docs/process/claims-index.json` to be code twice (core's negative list, and the rustc
+  verdict test's last case), written before T73 made it a record the stop point writes; merged, the verdict test failed
+  (`comments`, not `code`).
+- **The mend.** The rustc file is main's; T73's test moves with the others to core's `only/tests.rs`; `docs/process/claims-index.json`
+  leaves core's negative list (T73's test holds it a record), and the verdict test's code case takes `docs/process/ident.json`,
+  which core's tests hold to be code. `scope/tests.rs` keeps `staging`'s side: 495 T92 moved `opener` and its cases to core, where they
+  stand. `NO_POLLING/refs.json` was written again by `make process-refs`.
+
+### T85 Approach (checklist part A)
+
+1. **The goal, in the world.** `origin/main` merges into `staging` and the integrate moves again, every test of both sides kept.
+2. **The constraints.** No test lost: each of T73's assertions stands in core; no guard weakened.
+3. **Where each comes from.** O: the merge's conflict, `git diff HEAD...7129b3a6d5`, and the red run kept at `/diagram/.git/l7r-events/rust-failed/1797779722-rust-gate-crates-rustc-3372866.txt`, read 2026-12-20.
+4. **Do they describe the world here?** Yes: the merge stands in this tree.
+5. **The order.** After `7129b3a6d5` and `staging`'s `06966d02a1`, which this tree joins.
+6. **The exits.** Green: `make builder-checks` over core, rustc and plan and the crates built on them. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Observed 2026-12-20, method: `make builder-checks CRATE="rust/gate/crates/core rust/gate/crates/rustc rust/gate/crates/plan"` in this tree, exit 0; its first run was red on `the_verdict_reads_the_tree_s_delta` (left `comments`, right `code`), mended as above.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: the red run above, seen, so no red-first is owed.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

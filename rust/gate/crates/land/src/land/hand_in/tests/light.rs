@@ -134,3 +134,21 @@ fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
     has(&said.stderr, "TURNED BACK");
     assert!(free(&root) && !holds(&root, SCRATCH) && !files(&tree).exists());
 }
+
+// Code committed by hand since the handout is in the delta too: it is measured from the base the registry records.
+#[test]
+fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() {
+    let (_dir, root, tree) = light("light-started", "[kind: docs/tooling] a guide");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let started = builder_pool::Started {
+        start: base.clone(),
+        base: base.clone(),
+    };
+    builder_pool::set_started(&root.join(".git"), &tree, &started).unwrap();
+    commit(&tree, "by hand", &[("rust/a.rs", "// one\nfn b() {}\n")]);
+    let said = handed(&tree, "clone", &clear);
+    has(&said.stderr, "TURNED BACK");
+    has(&said.stderr, "(rust/a.rs)");
+    assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}^")]), base);
+    assert!(free(&root));
+}

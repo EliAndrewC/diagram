@@ -412,6 +412,9 @@ fn a_revision_that_cannot_be_read_is_said_never_read_as_empty() {
     }
     let nowhere = TempDir::new("lookup-no-git").join("gone");
     assert!(features(At::Rev(&nowhere, "HEAD"), Which::All).is_err());
+    // git itself not started: no program takes a word holding a NUL
+    let said = features(At::Rev(&flat, "no\0rev"), Which::All).unwrap_err();
+    assert!(said.starts_with("git cannot list no\0rev: "), "{said}");
 }
 
 // `make open-features`' own error: a file of the state rule that cannot be read is said.

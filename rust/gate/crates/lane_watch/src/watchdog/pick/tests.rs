@@ -9,12 +9,12 @@ use crate::watchdog::find::Live;
 
 const FREED: f64 = 1_797_709_560.0;
 
-fn refused(since: f64) -> Option<Standing> {
-    Some(Standing {
+fn refused(since: f64) -> Standing {
+    Standing {
         since,
         said: "refused: builder-tree: its builder still lives".to_owned(),
         told: false,
-    })
+    }
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -24,11 +24,11 @@ fn a_tree_the_runner_fills_is_a_finding_only_past_its_bound_with_no_brief_under_
     let stood = |p: &str| Stood {
         tree: Some(("/w/b3".to_owned(), FREED)),
         // 495 T40's refusal is newer than the tree's release, 495 T41's older
-        refused: refused(if p == "495 T40" {
+        refused: Some(refused(if p == "495 T40" {
             FREED + 500.0
         } else {
             FREED - 900.0
-        }),
+        })),
     };
     let briefing = std::cell::Cell::new(false);
     let at = |now: f64, log: &[serde_json::Value]| {

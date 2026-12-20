@@ -233,3 +233,35 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
         .unwrap();
     assert_eq!(done["built_on"], serde_json::json!(made));
 }
+
+// 497 T48: the same command finishes a fix-up's merge owed in its tree, its `done` line written already; with none owed the tree is
+// refused as handed in.
+#[test]
+fn a_tree_whose_fix_up_s_merge_is_owed_is_found_again_past_its_done_line() {
+    use crate::builder_tree::stopped_merge::{mark, Owed};
+    let (_dir, root, _e, b1) = held("done-found-owed", "T01");
+    let p = builder_tree::pool(&root).unwrap();
+    let line = json!({"event": "done", "tree": b1, "detail": "9001 T01", "commit": "abc", "handed_in": true});
+    builder_tree::log_line(&p, &line);
+    let find = || super::super::found(&words(&["T01", "9001"]), &b1, "x", "");
+    let no = find().err().unwrap().stderr;
+    assert!(no.contains("was handed in from"), "{no}");
+    let owed = Owed {
+        repair: "r1".to_owned(),
+        batch: "lane-1".to_owned(),
+        commit: "abc".to_owned(),
+    };
+    mark(&b1, &owed).unwrap();
+    assert_eq!(find().ok().unwrap().tree(), b1);
+}
+
+// 497 T09: work that cannot be kept is not turned back, and its tree stays held.
+#[test]
+fn a_tree_whose_work_cannot_be_kept_is_not_turned_back() {
+    let (_dir, root, _e, b1) = held("done-found-back", "T01");
+    put(&b1, "rust/new.rs", "fn new() {}\n");
+    let f = super::super::found(&words(&["T01", "9001"]), &b1, "x", "").unwrap();
+    let code = ["rust/new.rs".to_owned()];
+    assert!(f.turned_back("no-such-commit", &code).is_err());
+    assert!(!pool_of(&root)[0].free() && b1.join("rust/new.rs").is_file());
+}

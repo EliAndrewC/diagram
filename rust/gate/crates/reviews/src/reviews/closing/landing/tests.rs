@@ -189,3 +189,28 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     // moved to a number no directory holds: read as no task, not guessed
     assert_eq!(at("301 T1"), None);
 }
+
+// 494 T75: a fix whose own task a builder's tree holds leaves the feature's other ticks alone; it holds them again once no one works
+// it, and the feature's closing throughout.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_whose_task_is_worked_holds_no_other_tick() {
+    let root = clone("landing-worked");
+    let a = root.join("specs/200-a");
+    append(&root, &pending_row("t1", "477 T175"));
+    let pool = |tasks: &[&str]| {
+        let held =
+            json!({"trees": [{"tree": "/w/b1", "feature": "477", "tasks": tasks, "since": "now"}]});
+        let file = root.join(".git").join(l7r_base::builder_pool::FILE);
+        std::fs::write(file, held.to_string()).unwrap();
+    };
+    let ticks = ["T25".to_owned()];
+    pool(&["T175"]);
+    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &ticks);
+    assert!(hold.contains("t2: two") && !hold.contains("t1:"), "{hold}");
+    let closing = fix_hold_landing(&a, &root, &mine(&["T25"]), &[]);
+    assert!(closing.contains("t1: one"), "{closing}");
+    pool(&[]);
+    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &ticks);
+    assert!(hold.contains("t1: one"), "{hold}");
+}

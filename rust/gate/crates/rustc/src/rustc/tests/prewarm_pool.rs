@@ -6,6 +6,7 @@ use super::prewarm::{builds, knobs, moved_tree, since};
 use super::world_with;
 use crate::checks::scratch;
 use crate::rustc::prewarm::run;
+use crate::rustc::slot::pool::Pool;
 use crate::rustc::slot::Slots;
 
 // A fake cargo noting, at each test build, whether it was joined to a jobserver.
@@ -34,4 +35,26 @@ fn a_pre_warm_builds_only_on_a_token_free_at_once_and_joins_the_pool_on_it() {
     assert_eq!(builds(&world).len(), 1);
     let joined = std::fs::read_to_string(world.target.join("joined")).unwrap();
     assert_eq!(joined, "pool\n");
+}
+
+// Where idle tokens are lent (494 T22) the last one a long build may start on is left: a pre-warm builds only with another free
+// beside its own.
+#[test]
+fn a_pre_warm_leaves_the_last_token_where_tokens_are_lent() {
+    for (count, ceiling, built) in [(1, 300, 0), (2, 60_000, 1)] {
+        let (root, from) = moved_tree("b");
+        let mut world = world_with(&root, JOINED);
+        let dir = scratch("prewarm-lent");
+        let lent = Pool {
+            lent: Some((0, 0)),
+            ..pool_at(&dir, count, 0)
+        };
+        world.slots = Slots {
+            pool: Some(lent),
+            ..Slots::at(dir.to_path_buf(), 2)
+        };
+        let done = run(&world, &since(&from), &knobs(ceiling));
+        assert_eq!(done.code, 0, "{}", done.stdout);
+        assert_eq!(builds(&world).len(), built, "{count}: {}", done.stdout);
+    }
 }

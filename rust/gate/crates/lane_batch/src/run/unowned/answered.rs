@@ -73,23 +73,22 @@ pub(in crate::run) fn waits(
     }
     let (id, rows) = (&end["batch"], strings(end, "rows"));
     let name = id.as_str().unwrap_or_default();
-    let refused = match asked(lane, id, d) {
-        Some(refused) => refused,
-        None => {
-            let tree = bring(l, name)?;
-            let (code, reds, at) = asked_at(l, (name, &tree), d, set)?;
-            let shas: Vec<String> = set.iter().map(|h| h.commit.clone()).collect();
-            let changes: Vec<Change> = by_files(&tree, &shas).into_iter().map(|(_, c)| c).collect();
-            let shas: Vec<&str> = shas.iter().map(String::as_str).collect();
-            let changes = last_wrote::narrowed(&tree, &reds, &changes, &shas);
-            let refused = still(code, &reds, &checks, &changes);
-            let state = if refused { REFUSED } else { ANSWERED };
-            l.append(
-                WAIT,
-                &json!({"batch": id, "n": end["n"], "frozen": end["frozen"], "develop": d, "rows": rows, "state": state, "attempt": at}),
-            )?;
-            refused
-        }
+    let refused = if let Some(refused) = asked(lane, id, d) {
+        refused
+    } else {
+        let tree = bring(l, name)?;
+        let (code, reds, at) = asked_at(l, (name, &tree), d, set)?;
+        let shas: Vec<String> = set.iter().map(|h| h.commit.clone()).collect();
+        let changes: Vec<Change> = by_files(&tree, &shas).into_iter().map(|(_, c)| c).collect();
+        let shas: Vec<&str> = shas.iter().map(String::as_str).collect();
+        let changes = last_wrote::narrowed(&tree, &reds, &changes, &shas);
+        let refused = still(code, &reds, &checks, &changes);
+        let state = if refused { REFUSED } else { ANSWERED };
+        l.append(
+            WAIT,
+            &json!({"batch": id, "n": end["n"], "frozen": end["frozen"], "develop": d, "rows": rows, "state": state, "attempt": at}),
+        )?;
+        refused
     };
     Ok(refused.then(|| {
         format!(

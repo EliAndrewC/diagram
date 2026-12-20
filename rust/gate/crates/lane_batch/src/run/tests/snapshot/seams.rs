@@ -7,6 +7,7 @@ use crate::lines::REVIEW_ONLY;
 use crate::run::snapshot::ALONE;
 use crate::run::spec_taken::TOOK;
 use crate::run::unowned::develop::{REFORMED, WAIT};
+use crate::run::unowned::EVENT;
 
 // The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`world.rs`'s `RED_LINES`).
 const PART: &str = "specs/461-x/archive/refuse.md";
@@ -83,6 +84,28 @@ fn a_row_on_a_filed_part_ends_the_batch_once_and_no_batch_forms_till_develop_ans
     assert_eq!(step(&l), Ok(true));
     assert_eq!(first_passes(), 2);
     assert_eq!(last_landed(&w)["landed"], json!([one, two]));
+    assert!(lines_of(&w, "eject").is_empty());
+}
+
+// 468 T11: an end that names no check is asked nothing, so a batch forms on the next tip; refused on the same files, it ends on its
+// `landed` line alone, the session told once.
+#[test]
+fn a_batch_the_same_files_refuse_again_ends_saying_nothing_new() {
+    let (w, _one) = refusing("lane-seam-again", &[TAKEN]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let mut end = lines_of(&w, EVENT).pop().unwrap();
+    end["checks"] = json!([]);
+    l.append(EVENT, &end).unwrap();
+    w.on_develop("T02", "b.txt", "b\n");
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(lines_of(&w, "batch").len(), 2);
+    let landed = last_landed(&w);
+    assert_eq!(
+        (&landed["batch"], &landed["landed"]),
+        (&json!("lane-2"), &json!([]))
+    );
+    assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
     assert!(lines_of(&w, "eject").is_empty());
 }
 

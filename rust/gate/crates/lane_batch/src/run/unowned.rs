@@ -304,10 +304,6 @@ pub(super) fn read(
 // # Errors
 //
 // The stop's own, or a line that could not be written.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one stop read whole: its rows, the batch's end line and the runner's stop, in order"
-)]
 fn refused(
     l: &Lane,
     (id, tree): (&str, &Path),

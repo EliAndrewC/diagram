@@ -620,7 +620,7 @@
    "declared": "spec-fidelity"
   },
   "### T85 Approach (checklist part A)": {
-   "sha256": "0f75c7455ca15a7d66a7ef0435501be4a321fcda60b3abde6f3b590b4688c16c",
+   "sha256": "eccbaba11f3155a3c9b9e8bf11e27f5f04461aa46ab2497fc455e5fca35ac1d7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -639,6 +639,12 @@
   },
   "### T82 Approach (checklist part A)": {
    "sha256": "430e2d4c91a7e19dc9bef49ea33dde39c0753fcebfe052f7e6c519c63af80df2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T85 repair r668 (main's fix-up r662 moved comments_only's tests to core while staging added 497 T73's)": {
+   "sha256": "01b59f8069b05ea1ec6a99d7bd73257b82ea19aab4bd4f79c1b08fc2bc5e1b44",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -4594,6 +4600,52 @@
      "summary": "after 494 T77 (wait-reply in MAKE); no task waits on it",
      "class": "within",
      "why": "The task line says make wait-reply is 494 T77's. This is ordering only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T85 Approach (checklist part A)",
+    "### T85 repair r668 (main's fix-up r662 moved comments_only's tests to core while staging added 497 T73's)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1 rustc tests file takes main's side, T73's test moves to core",
+     "summary": "rustc's tests/comments.rs is main's (r662 moved the pure comments_only tests to core's comment_form/only/tests.rs); T73's the_stop_point_s_own_records_are_read_as_its_md_is moves with them to core",
+     "class": "within",
+     "why": "A merge mend that keeps every test of both sides, in the place main's fix-up put the rest; no test is lost and nothing the GM asked for (light builders for non-compiling work, T09) is narrowed."
+    },
+    {
+     "id": "R2 claims-index.json leaves core's negative list",
+     "summary": "docs/process/claims-index.json is no longer held to be code in core's tests, because T73 (landed on staging) made it a record the stop point writes and its test holds it a record",
+     "class": "within",
+     "why": "Reconciles main's older case to staging's later landed rule (T73) rather than weakening a guard: the file's classification is T73's decision, already made and tested; keeping both would leave the merged tree contradicting itself. It serves the light-builder request (records a non-compiling tree writes are not code)."
+    },
+    {
+     "id": "R3 verdict test's code case takes docs/process/ident.json",
+     "summary": "the rustc verdict test's last case, which used claims-index.json as code, now uses docs/process/ident.json, which core's tests hold to be code",
+     "class": "within",
+     "why": "Keeps the test's coverage of the code branch with a path still classified as code; the assertion's purpose is unchanged."
+    },
+    {
+     "id": "R4 scope/tests.rs keeps staging's side",
+     "summary": "495 T92 already moved opener and its cases to core, where they stand",
+     "class": "within",
+     "why": "Conflict resolution that keeps the tests where a landed task put them; nothing dropped."
+    },
+    {
+     "id": "R5 NO_POLLING/refs.json regenerated",
+     "summary": "the process refs file is rewritten by make process-refs after the merge",
+     "class": "within",
+     "why": "Mechanical regeneration of a derived file."
+    },
+    {
+     "id": "A1 Approach rewritten for the repair",
+     "summary": "goal: origin/main merges into staging with every test of both sides kept; exits green on make builder-checks over core, rustc, plan and dependents, red set down or ruled via arbiter-ask; done observed 2026-12-20 exit 0 after the first red run was mended",
+     "class": "within",
+     "why": "States the repair's own goal and exits; adds no scope and leaves no defect: the one red found (the_verdict_reads_the_tree_s_delta) is mended, and Found and left is none."
     }
    ]
   }

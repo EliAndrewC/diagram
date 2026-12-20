@@ -85,8 +85,9 @@ fn a_navigation_that_fails_or_never_loads_and_a_page_with_no_body() {
         .unwrap();
     assert!(!b.wait_idle(&page, &loader, Duration::from_millis(10)));
     assert_eq!(
-        b.body_text(&page, Duration::from_millis(15)).unwrap_err(),
-        "locator.innerText: Timeout 15ms exceeded."
+        // long enough that the first answer comes before it, so a second is asked for after a pause
+        b.body_text(&page, Duration::from_millis(500)).unwrap_err(),
+        "locator.innerText: Timeout 500ms exceeded."
     );
     b.goto(&page, "http://x/throw", Duration::from_secs(5))
         .unwrap();
