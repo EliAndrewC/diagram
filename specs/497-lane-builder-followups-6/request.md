@@ -136,3 +136,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > yes please make that change you proposed to address our merge conflicts, thanks
 
 (the GM, 2026-12-19, answering 497#1: merge a repaired batch into staging as soon as its fix is written)
+
+## 2026-12-19: the slots evaluated against the compiler limit alone, overnight (494 T22)
+
+> Please make sure you evaluate those questions around whether we need "build slots" at all, vs just using the compiler limits, with the ability to designate priority (short) compiles, etc.  That sounds like the key to unlock a major performance improvement, and if we run another 5 hour task overnight that should only be 50 minutes then that will be quite disappoiting.
+
+(the GM, 2026-12-19, at about 23:06 EST)
