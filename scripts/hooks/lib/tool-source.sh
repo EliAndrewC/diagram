@@ -540,7 +540,8 @@ tools_own_same() {
 }
 
 # tools_older_key <word>...: TOOLS_KEY, the words that name an l7r-gate command an OLDER build may answer in the coordinator's tree (497
-# T30): it files, briefs, reports or coordinates, and gives no verdict on the tree's code or records. False for every other:
+# T30): it files, briefs, reports or coordinates, and gives no verdict on the tree's code or records. `find` (498 T02) is one: it reads
+# the tree or a revision, prints where a feature or task stands and writes nothing. False for every other:
 # - a command that gives a verdict, or the key one is kept by (check, plan, claims, impl-check, record, registry, reviews, gm-review, arbiter,
 #   ci, cohort, preflight, the push and close checks, pool, stamp, delta, content-ids, coverage-exempt, diff-run, work-budget-bundle and
 #   `measure`'s judging verbs): it comes from the code it judges (451 T41, 477 T72);
@@ -557,7 +558,7 @@ tools_older_key() {
     "measure figures"|"measure ratchet"|"measure gatecost"|"measure audit"|"measure docs-audit"|"measure maps-moved"|"measure spec"|"measure work-budget"*) return 1 ;;
     "lane "*|"measure "*|"state "*|"log "*) TOOLS_KEY="$1${2:+ $2}" ;;
     tick\ *|task-*|set-down\ *|phase-read\ *|builder-*|queue\ *|queue-add\ *|closing-split\ *|own-split\ *|pool-hold\ *|pool-pause\ *|pool-resume\ *|pool-run\ *|prioritize\ *|paperwork-*) TOOLS_KEY=$1 ;;
-    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|open-features\ *|layout\ *) TOOLS_KEY=$1 ;;
+    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|open-features\ *|layout\ *|find\ *) TOOLS_KEY=$1 ;;
     page-session\ *|brief-load\ *|coord\ *|research-claims\ *) TOOLS_KEY=$1 ;;
     *) return 1 ;;
   esac

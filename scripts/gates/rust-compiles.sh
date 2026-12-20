@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# TOOL_RECORD: each run's Phase line (step `check`, name `rust-compiles`, its exit) in the event log of the tree it is booked to, written by build_slot_phase
 # rust-compiles.sh <crate dir>... - `make rust-compiles`: `cargo check --all-targets` of each crate, the first red ending it, all under
 # one build slot and the machine's token pool (497 T54; `scripts/hooks/lib/build-slot.sh`). Until then the recipe ran a bare cargo:
 # no slot, no token and no Phase line, cargo's own -j (22) beside the pool's 8 compilers.

@@ -456,6 +456,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T74 (promotion check-3370 red in three small places)": {
+   "sha256": "257ba05a579bc7d2490f69bffdfd322c7ab85a82776b274c7f761c8edc3c5908",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "b50ed3851cbf972029be53e10cd85c184c3b6c4f2e9c9cbd9bf7eb8e4b17e12a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3206,6 +3218,40 @@
      "summary": "watchdog-report counts the runner's own briefs as the session acting on a wake; not fixed here, filed as T77 to land before T17",
      "class": "within",
      "why": "The line asks for the watchdog's finding and the refusal's line, not the report's count. The defect is scheduled ahead of the next task rather than carried past it, and T16's bound does not rest on that share."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T74 (promotion check-3370 red in three small places)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T74-1",
+     "summary": "The test's built() learns rust-compiles.sh; the guard's list of building targets is unchanged.",
+     "class": "within",
+     "why": "The guard still covers the same target; only the test's reading follows the recipe 497 T54 moved. Nothing the GM asked for is reduced, and the task line says the same."
+    },
+    {
+     "id": "T74-2",
+     "summary": "rust-compiles.sh gets a TOOL_RECORD line naming the Phase line it already writes; no entry is added to scripts/tool-registry.json, though the task line mentions one.",
+     "class": "within",
+     "why": "The task line is the session's build, not the GM's words, and no GM word or requirement asks for a registry entry. The script's runs are still declared seen, and the plan gives the reason: the registry is for usage-log names and an entry no code calls is refused."
+    },
+    {
+     "id": "T74-3",
+     "summary": "find is sorted in tools_older_key with the commands an older build may answer, the reason in the function's comment; a build lacking the command is never asked.",
+     "class": "within",
+     "why": "The task line leaves which side to sort it on to the work. The plan chooses on what the command does (reads, prints a path, no verdict). Nothing in the request bears against it."
+    },
+    {
+     "id": "T74-4",
+     "summary": "Scope and exits: three corrections, no check loosened, one landing; the builder_confine test runs in the hand-in's builder-checks; a claim that it cannot be done goes to the arbiter.",
+     "class": "within",
+     "why": "Covers all three reds of the task line and leaves none out."
     }
    ]
   }
