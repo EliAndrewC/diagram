@@ -40,6 +40,9 @@
 // ITS PLAN REVIEW WAITED ON BY ITS REPLY (477 T413, `sleep.rs`): a Bash call that only sleeps while the review it launched is
 // unanswered is refused naming `make wait-reply FORM=plan-review`, `REVIEW_SLEEP_OK` the escape.
 //
+// ITS LARGE FILES READ BY THEIR PART (499 T20, `whole.rs`): its Read with no range, or a `cat` the call shows, of a file over the
+// knob `builder-read-bar` is refused naming the file's bytes and lines and a `grep -n` then `sed -n` read, `WHOLE_READ_OK` the escape.
+//
 // A LIGHT BUILDER BUILDS NOTHING (497 T09, `light.rs`): cargo, rustc and the make targets that compile are refused in a `light<N>` tree.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
 
@@ -73,6 +76,7 @@ mod light;
 mod plan;
 mod sleep;
 mod stray;
+mod whole;
 
 // The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
@@ -99,6 +103,9 @@ struct Builder {
     common: PathBuf,
     granted: Option<String>,
     plan_granted: Option<String>,
+    // the brief's grant of a whole read, and its text, whose named files are read whole (499 T20)
+    whole_granted: Option<String>,
+    brief: String,
     // the marker's tree, whose `specs/` says which plan sections `make plan-section` prints (472 T23)
     home: PathBuf,
     // its own transcript, where its plan review's launch and notification stand (477 T413)
@@ -136,6 +143,8 @@ fn builder(input: &Value) -> Option<Builder> {
         common: realpath(&common),
         granted: grant(TOKEN),
         plan_granted: grant(plan::TOKEN),
+        whole_granted: grant(whole::TOKEN),
+        brief: text.clone(),
         home: marker.tree,
         own,
     })
@@ -366,6 +375,13 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
             return refused;
         }
     }
+    // 499 T20: a whole read of a large file
+    let whole = whole::read(event.tool(), input, field(&event.input, "cwd"));
+    if !whole.is_empty() {
+        if let Some(refused) = whole_verdict(event, session, cmd, &whole) {
+            return refused;
+        }
+    }
     let file = Some(field(input, "file_path"))
         .filter(|p| !p.is_empty())
         .unwrap_or(field(input, "notebook_path"));
@@ -484,6 +500,62 @@ fn plan_verdict(
     }
     record("blocked", &read.join(" "), "plan-read");
     Some(vec![Answer::Refuse(b.plan_refusal(&read))])
+}
+
+// The refusal of a builder's call that reads the files `read` whole (499 T20), those over the bar; None sends it on, so an escaped
+// read is no pass for the same command's writes.
+fn whole_verdict(
+    event: &Event,
+    session: &Session,
+    cmd: &str,
+    read: &[PathBuf],
+) -> Option<Vec<Answer>> {
+    let b = builder(&event.input)?;
+    let bar = l7r_lane::tiers::read_bar(&b.common)?;
+    let over: Vec<(PathBuf, u64, usize)> = read
+        .iter()
+        .filter_map(|p| {
+            whole::over(p, bar, &b.brief).map(|(bytes, lines)| (p.clone(), bytes, lines))
+        })
+        .collect();
+    if over.is_empty() {
+        return None;
+    }
+    let shown: Vec<String> = over.iter().map(|o| o.0.display().to_string()).collect();
+    let record = |what: &str, detail: &str, rule: &str| {
+        let detail: String = detail.chars().take(400).collect();
+        log::fire(
+            "builder-confine",
+            what,
+            &detail,
+            rule,
+            &event.input,
+            session,
+        );
+    };
+    let shell = event.tool() == "Bash";
+    if shell {
+        match escape_or_refuse(cmd, whole::TOKEN) {
+            Escape::Escaped(why) => {
+                record("escaped", &why, "whole-read-ok");
+                return None;
+            }
+            Escape::Refused(text) => {
+                record("blocked", cmd, "WHOLE_READ_OK-no-reason");
+                return Some(vec![Answer::Refuse(text)]);
+            }
+            Escape::None => {}
+        }
+    } else if let Some(why) = &b.whole_granted {
+        record(
+            "escaped",
+            &format!("{}: {why}", shown.join(" ")),
+            "brief-whole-grant",
+        );
+        return None;
+    }
+    record("blocked", &shown.join(" "), "whole-read");
+    Some(vec![Answer::Refuse(whole::refusal(&over, bar, shell))])
 }
 
 #[cfg(test)]

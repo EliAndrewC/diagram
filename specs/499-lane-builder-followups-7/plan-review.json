@@ -42,6 +42,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T20 (499 T16's estimate: a whole read refused over 8 kB keeps 67 of 97 capped builder sessions under the cap)": {
+   "sha256": "f4eb6eac7f5340fa899648ea6269d87903dccabe1bf36a84e0dda9d946942a68",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "a356efa5bee42fda9c4394f9334f2f0ecfb3e34fa399e387bbe86cad40738857",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -219,6 +231,163 @@
      "summary": "Prune the process-citation baseline's stale row for the old path rust/guard/shared/src/pids.rs (DOWN_FRAC 0.5) with check process-idents --prune",
      "class": "within",
      "why": "Housekeeping that follows directly from moving the constant. It removes a stale citation of the old value and narrows no behavior that was asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T20 (499 T16's estimate: a whole read refused over 8 kB keeps 67 of 97 capped builder sessions under the cap)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T20-home-and-order",
+     "summary": "A new operation of the builder confinement (whole.rs), run in confine after the plan-read check and before the write check; pool builders only.",
+     "class": "within",
+     "why": "The task line puts it in rust/guard's builder confinement and names pool builders; the order is placement inside that home and narrows nothing."
+    },
+    {
+     "id": "T20-knob",
+     "summary": "The bar is a make tiers knob builder-read-bar, default 8000 bytes, 0 is no bar, an unreadable record falls back to 8000.",
+     "class": "within",
+     "why": "The task line asks for a knob, first 8 kB; 8000 is T16's own 8 kB (estimate.py line 97, one-shot labeled); 0-as-off and fallback-to-default are a knob's ordinary reading and narrow nothing while the knob holds its default."
+    },
+    {
+     "id": "T20-read-unranged",
+     "summary": "A Read is a whole read when it carries no offset, limit or pages.",
+     "class": "within",
+     "why": "The task line says a Read with no offset or limit; pages is the PDF form of a range, so a paged Read is not a whole read."
+    },
+    {
+     "id": "T20-cat-only",
+     "summary": "Only cat among shell readers; head, tail, sed -n pass.",
+     "class": "within",
+     "why": "The task line names a Bash cat; the others are ranged reads already."
+    },
+    {
+     "id": "T20-cat-output-reaches-call",
+     "summary": "A cat whose output is fed to a later command or redirected by > to a file passes; only a cat whose output reaches the call is refused.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task line's own words: it refuses a builder's whole READ and names the ranged read that replaces it. A cat piped into another command or written to a file puts no file text into the builder's context, so it is not the read the task line refuses, and no ranged read replaces it. The purpose (fewer sessions at the 300k cap) is untouched: the passed forms add nothing to context. Piped and redirected were weighed separately and both hold on that ground."
+    },
+    {
+     "id": "T20-cat-devnull",
+     "summary": "cat ... > /dev/null is refused as a whole read because the walk drops a /dev/null redirect.",
+     "class": "within",
+     "why": "Wider than the passed-forms carve-out, not narrower: it stays inside the task line's literal 'a Bash cat of a file ... is refused'. A cat to /dev/null does no work a builder needs, carries the logged escape, and no ruling is owed for applying the task line's rule literally."
+    },
+    {
+     "id": "T20-image-pdf",
+     "summary": "An image or PDF (png, jpg, jpeg, gif, webp, bmp, pdf) passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's own remedy is impossible here: the task line's refusal must name the ranged read that replaces the whole read (grep -n, then sed -n), and no line range of an image exists, while a PDF is ranged by pages, which the plan already counts as a ranged Read. The Read tool shows these as images, not printed text. Noted, not ruled against: the block's reason is about Read; a cat of a binary image is not text either, and the same impossibility of a ranged replacement holds for it."
+    },
+    {
+     "id": "T20-brief-ordered-launch-reads",
+     "summary": "The files the brief orders read whole at launch (common.md, fix.md, builder-report-format.md) are read whole.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A standing instruction orders exactly these reads whole at every launch, so the literal rule and the brief cannot both be obeyed; and the builder needs all of each file, so a refusal followed by ranged reads of the whole file returns the same bytes plus a refusal on every launch - the rule's purpose (less in context) is not served by applying it here. T16's cut (b) and the task line's 'against 3 kept for rules half as long' treat the rule files as a separate lever from this one."
+    },
+    {
+     "id": "T20-brief-named-any-file",
+     "summary": "As written, the carve-out's mechanism is 'its name as a word in the brief': ANY file whose name appears as a word in the brief is read whole, not only the ones the brief orders read whole.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "One justification stretched over two unlike classes. The reason given - the brief orders those reads whole - covers only the launch rule files. A brief that names a file it does not order read whole (a task's source file, its plan or results file, a measure script - T20's own task line names results.md, measure.py and estimate.py) gets no such order, and those working files are the very whole reads T16's 67-of-97 estimate counted on cutting; exempting them guts the task line's purpose. Fix: exempt only the files the brief orders read whole at launch, named as a fixed list (or as the brief's ordered reads), not any word of the brief that matches a file name."
+    },
+    {
+     "id": "T20-escapes",
+     "summary": "Logged escapes: WHOLE_READ_OK=\"<reason>\" in a command, a brief line WHOLE_READ_OK: <reason> for Read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The project's standing guard rules (04-writing-a-guard.md, cited in the Approach) require every guard to carry a recorded escape; it is logged, so its use is visible and re-measurable, and it is an exception for a stated reason rather than a narrowing of which reads the rule covers."
+    },
+    {
+     "id": "T20-remeasure-to-T21",
+     "summary": "The task line's re-measure after a week live (counting the part reads that follow a refusal) is filed as T21 rather than done in T20's landing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible within this landing: it needs a week of builder sessions with the refusal live. The task line itself orders it for after a week, so filing it is the request's own timing, not a carve-out. T21's line is not in the bundle; the ruling rests on the block's statement that it is filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T20 (499 T16's estimate: a whole read refused over 8 kB keeps 67 of 97 capped builder sessions under the cap)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-scope-read-and-cat",
+     "summary": "The refusal covers a pool builder's Read with no offset/limit/pages and each file operand of a Bash cat, over a knob bar defaulting to 8,000 bytes, naming bytes, lines and the grep -n / sed -n ranged read.",
+     "class": "within",
+     "why": "Exactly the task line: 'a Bash cat of a file (or a Read with no offset or limit) over a bar (a knob, first 8 kB) from a pool builder is refused, naming the file's bytes and lines and the ranged read'."
+    },
+    {
+     "id": "T20-cat-output-reaches-call",
+     "summary": "Only a cat whose output reaches the call is refused; a cat fed to a later command or redirected by > to a file passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. The task's purpose is what enters the builder's context; a cat whose output is consumed by a pipe or written to a file puts nothing of the whole file into context, so refusing it would serve no part of the purpose."
+    },
+    {
+     "id": "T20-brief-ordered-launch-reads",
+     "summary": "A file the brief orders read whole - its name as a word on the brief's 'Read first' line (common.md, fix.md) or, on its REPORT line, builder-report-format.md alone - is read whole; a file the brief names anywhere else (sources, results, scripts) stays refused, pinned by a_file_the_brief_orders_read_whole_is_read_whole.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's NOT LEGITIMATE finding was the mechanism: any word in the brief exempted any file it named, including the task's working sources. The mechanism is now restricted to the two lines on which the brief orders a whole read, and the test pins that a file named elsewhere is still refused. What remains is the carve-out round 1 ruled LEGITIMATE: the brief's own order to read those files whole would otherwise be impossible to obey without an escape on every launch, and T16 treats the launch rules as a separate cut (b) a builder needs whole, so the exemption does not gut the task's purpose of cutting working reads."
+    },
+    {
+     "id": "T20-image-pdf",
+     "summary": "An image or PDF (png, jpg, jpeg, gif, webp, bmp, pdf) passes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. The remedy the task line names - a ranged read by grep -n and sed -n - is meaningless on an image or PDF, so the refusal's own fix cannot apply; the rule is impossible to follow there."
+    },
+    {
+     "id": "T20-cat-only",
+     "summary": "Only cat among shell readers; head/tail/sed -n are not refused.",
+     "class": "within",
+     "why": "The task line names 'a Bash cat'; head/tail/sed -n are the ranged reads the task points builders to."
+    },
+    {
+     "id": "T20-cat-devnull",
+     "summary": "A cat ... > /dev/null is treated as a whole read (refused over the bar), because the walk drops a /dev/null redirect.",
+     "class": "within",
+     "why": "It refuses slightly more than the rule, not less; it narrows nothing the task asked for and leaves no defect a builder would hit in practice (such a cat prints nothing). A mechanism difference, not a narrowing."
+    },
+    {
+     "id": "T20-knob-fallback",
+     "summary": "builder-read-bar is a make tiers knob, default 8000, 0 meaning no bar, an unreadable record falling back to 8000.",
+     "class": "within",
+     "why": "The task line asks for 'a knob, first 8 kB'; the default is that figure and the fallback keeps it."
+    },
+    {
+     "id": "T20-escapes",
+     "summary": "Logged escapes: WHOLE_READ_OK=\"<reason>\" in a command, a brief line WHOLE_READ_OK: <reason> for Read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. A recorded escape is a standing guard rule of this project (04-writing-a-guard.md), implied by the task's placement in the guard; it is logged, so its use is visible to the re-measure."
+    },
+    {
+     "id": "T20-order",
+     "summary": "Runs after the plan-read check and before the write check.",
+     "class": "within",
+     "why": "Placement inside the confinement guard the task line names; decides nothing the task left open in scope."
+    },
+    {
+     "id": "T20-remeasure-to-T21",
+     "summary": "The task line's re-measure after a week live (counting part reads that follow a refusal) is filed as T21 rather than done in T20's landing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. The task line itself says 're-measure after a week live'; it cannot physically be done in the landing that makes it live, and it is filed, not dropped."
     }
    ]
   }

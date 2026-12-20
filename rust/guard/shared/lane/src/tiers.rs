@@ -137,8 +137,13 @@ pub const VALIDATION: &str = "validation";
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
 pub const SESSION_RESTART: &str = "session-restart";
 
+// GUARD_EDIT_OK: feature 499 T20 - adding an operation, the bar over which a pool builder's whole read of a file is refused
+// The bytes over which a pool builder's whole read of a file is refused before it runs (499 T20, from 499 T16's estimate):
+// [`read_bar`].
+pub const BUILDER_READ_BAR: &str = "builder-read-bar";
+
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 22] = [
+pub const KNOBS: [Knob; 23] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -302,7 +307,24 @@ pub const KNOBS: [Knob; 22] = [
         default: "off",
         sets: "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
     },
+    // 499 T20: 8,000 bytes is 499 T16's row (docs/records/measurements/2026-12-20/499-t16-context-cut/results.md): 67 of 97 capped
+    // sessions kept under the cap and 6.5% of all tokens spent saved, with half the cut read back; re-measured once live
+    Knob {
+        name: BUILDER_READ_BAR,
+        takes: Takes::Whole,
+        default: "8000",
+        sets: "the bytes over which a pool builder's whole read of a file (a cat whose output it sees, a Read with no offset or limit) is refused before it runs, naming the file's bytes and lines and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) is read whole; 0 refuses none",
+    },
 ];
+
+// GUARD_EDIT_OK: feature 499 T20 - adding an operation, the whole-read bar's read
+// The bytes over which a pool builder's whole read is refused ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
+// `common`, None for no bar (0); a record that does not read is the default.
+#[must_use]
+pub fn read_bar(common: &Path) -> Option<u64> {
+    let state = value(&clone_of(common), BUILDER_READ_BAR).unwrap_or_else(|_| "8000".to_owned());
+    state.parse::<u64>().ok().filter(|n| *n > 0)
+}
 
 // Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
 // common directory is `common`; a record that does not read is the done refs, the rule before the knob.

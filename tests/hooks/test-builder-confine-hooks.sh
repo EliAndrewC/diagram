@@ -2,7 +2,7 @@
 # test-builder-confine-hooks.sh - prove builder-confine-hooks still bites (feature 470 T06): a pool builder's Edit, Write or shell
 # write outside the tree the registry holds for its task is refused naming the tree; its tree, scratch, its handoff and report, the
 # main session and an agent with no marker pass; and (472 T23) its Read, grep or sed of a plan file is refused naming make
-# plan-section. Red when the guard is deleted: every expect_block then exits 0.
+# plan-section; (499 T20) its whole read of a file over the bar is refused naming the ranged read. Red when the guard is deleted: every expect_block then exits 0.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-confine-hooks.sh"
 pass=0 fail=0
@@ -119,6 +119,17 @@ expect_allow a1 Bash "$(b 'sleep 150  # REVIEW_SLEEP_OK: a file lock held elsewh
 expect_allow "" Bash "$(b 'sleep 150')"
 jq -nc '{type:"user",message:{content:"<task-notification>\n<task-id>abc123</task-id>\n"}}' >> "$W/s/subagents/agent-a1.jsonl"
 expect_allow a1 Bash "$(b 'sleep 150')"
+
+# --- 499 T20: a whole read of a file over the bar (builder-read-bar, 8,000 bytes) names its size and the ranged read; a part passes
+head -c 9000 /dev/zero | tr '\0' 'x' > "$T/big.txt"
+expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '9000 bytes, 0 lines'
+expect_block a1 Bash "$(b "cd $T && cat big.txt")" "sed -n '<a>,<b>p'"
+expect_block a1 Bash "$(b "cat $T/big.txt  # WHOLE_READ_OK")" 'with no reason'
+expect_allow a1 Bash "$(b "cat $T/big.txt  # WHOLE_READ_OK: the whole fixture compared")"
+expect_allow a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f,offset:1,limit:20}')"
+expect_allow a1 Bash "$(b "cd $T && cat big.txt | wc -c")"
+expect_allow "" Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')"
+rm -f "$T/big.txt"
 
 # --- 497 T09: a light builder's build is refused, its documents' checks pass; the registry names a light tree for the same brief
 jq -nc --arg t "$(dirname "$T")/light1" '{trees:[{tree:$t,feature:"470",tasks:["T06"],since:""}]}' > "$(git -C "$T" rev-parse --path-format=absolute --git-common-dir)/builder-pool.json"

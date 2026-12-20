@@ -269,6 +269,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/session/src/guards/builder_confine_hooks/tests/whole.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/session/src/guards/coordinator_hooks/tests"
     },
     {
@@ -302,6 +306,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "497 T09"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "499 T20"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
