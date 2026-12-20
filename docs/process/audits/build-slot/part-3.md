@@ -75,6 +75,11 @@ kept as a setting: `echo places > ~/.cache/l7r-build-slots/policy`. Falsifier: a
 nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h before it; or builders' waits not under 130 minutes an
 hour over the first 8 h live.
 
+After, 8 h live from 07:06:19Z (497 T53, `docs/records/measurements/2026-12-20/497-t53-tokens-live/results.md`): no memguard kill, and
+the eight samples over 9 GiB at 7 or 8 rustc each had a 2.05 to 2.93 GiB `l7r-gate measure tool-yield` on top; critical builds waited
+125 min in 8 h; builders waited 134.8 minutes an hour (121.6 tied to a build), over the 130 bar as written but 27% under the figure
+before the express lane read the same way (185.9). Places NOT taken back: which reading of the bar stands is left to the session.
+
 ## A critical build grows first (497 T91)
 
 Adopted 2026-12-20. Develop's tool refresh of cfbf9df60f, which promotion waits for, took 13.2 minutes (11:26:50Z to 11:40:04Z). It never

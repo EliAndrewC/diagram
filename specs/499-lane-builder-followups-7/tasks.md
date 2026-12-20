@@ -40,6 +40,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T53 [detection] [kind: mechanism/tooling] A burst of rustc outside the compiler token pool cannot be named after it ends: 110 memory samples of 2026-12-20T21:48:37Z to 22:45:50Z held 10 to 12 rustc (the pool's 8 plus token-quick are 9; 497 T69), before 497 T26's out-of-pool build began, and neither mem-samples (a count) nor holds.jsonl (in-pool holds alone) says whose; the sampler records, for a sample over the pool's count, each rustc whose CARGO_MAKEFLAGS names no fifo under l7r-build-slots: its cargo's args, target dir and the jobserver it was named (the sampler, rust/gate; docs/records/measurements/2026-12-20/497-t69-cargo-outside-pool/look.sh is the hand form)
       research: rendering
+- [ ] T54 [kind: docs/tooling] 494 T22's waits bar of 130 minutes an hour (docs/process/audits/build-slot/part-3.md) has no recorded method: extract.py gives 185.9 an hour before the express lane and 197.0 to 232.2 after it, and 134.8 (121.6 tied to a build) live 2026-12-20T07:06Z to 15:06Z (docs/records/measurements/2026-12-20/497-t53-tokens-live/results.md) - rule which reading stands, restate the bar with its method, and keep or take back the places
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
