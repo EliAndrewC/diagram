@@ -99,8 +99,18 @@ pub(super) fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> 
         return Ok(false);
     }
     let tree = reset(l, id)?;
+    let ask = |own: Option<&str>| crate::built::tool_moved_said(l.common, &tree, own, None);
+    moved(l, &ask)
+}
+
+// [`outrun`]'s compare, its call `ask` given the runner's own build id (`L7R_GATE_BUILD` of [`Lane::env`]): its answer kept in
+// [`Lane::moved`], true where the tool moved (491 T15: the compare is the actor's call, tested on its answers).
+fn moved(
+    l: &Lane,
+    ask: &dyn Fn(Option<&str>) -> Result<Option<crate::built::Moved>, String>,
+) -> Result<bool, String> {
     let own = (l.env)(l7r_gate_core::build::ENV);
-    let moved = crate::built::tool_moved_said(l.common, &tree, own.as_deref(), None)?;
+    let moved = ask(own.as_deref())?;
     let is = moved.is_some();
     *l.moved.borrow_mut() = moved;
     Ok(is)
@@ -145,11 +155,17 @@ pub(super) fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
     // measured 2026-11-27 (T51's scratch timing). With a carry it is the build `make carry`'s launcher would make; a failure stops
     // nothing here: the carry's launcher, or the next start, says why. Every reset of a batch builds (461 T15: a red attempt's
     // rest runs again on the tree reset anew).
+    built_at_reset(&tree, &crate::built::prebuild);
+    Ok(tree)
+}
+
+// [`bring`]'s build at the reset, its call `prebuild` given (491 T15): the tree's launcher built where it stands, a failure said by
+// no one here.
+fn built_at_reset(tree: &Path, prebuild: &dyn Fn(&Path) -> Result<(), String>) {
     let launcher = tree.join("scripts/gates").join(crate::locks::LAUNCHER);
     if launcher.is_file() {
-        let _ = crate::built::prebuild(&launcher);
+        let _ = prebuild(&launcher);
     }
-    Ok(tree)
 }
 
 #[cfg(test)]

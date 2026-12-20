@@ -57,11 +57,7 @@ pub(super) fn form(l: &Lane, asked: &mut Asked) -> Result<bool, String> {
     }
     // UNDER THE STAGED SETTING (464 T01, [`snapshot`]): the hand-ins made at `origin` still waiting are landed first as `origin`
     // batches; once none is, the batch is `develop`'s snapshot
-    let at_origin = if staged {
-        snapshot::at_origin(l.common, &hand_ins)
-    } else {
-        hand_ins.clone()
-    };
+    let at_origin = snapshot::at_origin(staged, &hand_ins, &snapshot::bases(l.common));
     // A HELD CHANGE PUT OFF (461 T123, [`held`]): formed again only once origin/main moves or its recheck is due
     let off = held::put_off(l, &lane);
     let at_origin: Vec<HandIn> = at_origin

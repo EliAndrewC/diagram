@@ -401,3 +401,59 @@ fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothi
     lane_hold::remove(&b.common).unwrap();
     assert!(attempt_file(&l, "lane-1", 1).is_ok());
 }
+
+// WHERE THE GATE'S OWN WRITER FILES A CHECK'S LINE IN THE LANE'S TREE (461 T15's closing half; 491 T15, from `run::tests`' real-git
+// world): a `Phase` line written through `append_row_with` with no task and no feature of its own, under the runner's
+// `SPECIFY_FEATURE` and with a stale `feature.json` naming another feature, lands in the log the attribution reads - the registry's
+// lane tree is no pool tree, so no holder files it. The tree is a linked worktree as git lays one out (its `.git` file and the
+// common directory's `worktrees/land`), which is all the writer and the reader read of it.
+#[test]
+fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
+    use l7r_base::layout::log_path_in;
+    use l7r_queue::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
+    let b = bare("lane-attempt-filed");
+    let own = b.common.join("worktrees/land");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::write(b.tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+    let lane = l7r_base::builder_pool::Tree {
+        tree: b.tree.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
+        since: "2026-11-28T00:00:00Z".to_owned(),
+    };
+    l7r_base::builder_pool::write(&b.common, &[lane]).unwrap();
+    let land = &b.tree;
+    std::fs::create_dir_all(land.join("specs/999-other")).unwrap();
+    std::fs::write(land.join("specs/999-other/tasks.md"), "- [ ] T01 x\n").unwrap();
+    std::fs::create_dir_all(land.join(".tooling")).unwrap();
+    std::fs::write(
+        land.join(".tooling/feature.json"),
+        r#"{"feature_directory": "specs/999-other"}"#,
+    )
+    .unwrap();
+    let env = |k: &str| (k == "SPECIFY_FEATURE").then(|| "461-x".to_owned());
+    let t0 = now_stamp(std::time::SystemTime::now());
+    let began = std::time::SystemTime::now();
+    let mut row = phase_row(
+        "rust",
+        "test",
+        (began, std::time::SystemTime::now()),
+        101,
+        "done",
+        land,
+    );
+    row.insert("crates".into(), serde_json::json!(["lib/two"]));
+    let filed = append_row_with(land, None, row, &env).unwrap();
+    let read = log_path_in(land, "461-x", &env);
+    assert_eq!(filed, read);
+    assert!(read.starts_with(&b.common));
+    let t1 = now_stamp(std::time::SystemTime::now() + std::time::Duration::from_millis(5));
+    let events = crate::log::lines_of(&read);
+    let place = crate::place::Place::read(land, &events);
+    let units: Vec<String> = crate::attribute::reds(&events, (&t0, &t1), &place, "")
+        .into_iter()
+        .map(|r| r.unit)
+        .collect();
+    assert_eq!(units, ["lib/two test"]);
+}

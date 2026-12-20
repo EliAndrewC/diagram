@@ -145,34 +145,4 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
-### T08 repair r643 (origin/main 05d0a46f8a not taken into staging: one list of tests shortened on one side, added to on the other)
-
-- **Approach**: git stopped the merge of origin/main `05d0a46f8a` into staging in `docs/process/TASK_TICK_BRANCH/ident.json` and its generated
-  `refs.json`. T08 moved the citation of the decision out of `lane_batch/src/run.rs` into `run/form.rs`, so the tests under `run/tests/` are no
-  longer tests of code citing it, and took 46 entries of theirs out of `untested_by_design` (measured 2026-12-19 (`git diff` from the merge
-  base)). Lane-610's fix-up r642, built on main without T08, added one entry there, for its new file `run/tests/snapshot/seams.rs`.
-- **Resolved to staging's list, without main's entry.** Kept, the entry is refused: `check process-idents` says it `names no test of the code
-  citing TASK_TICK_BRANCH - take it out`. `make process-refs IDENT=TASK_TICK_BRANCH` wrote `refs.json`; both files stand as staging has them.
-- Every other change of main's is taken as git merged it, `seams.rs` and its tests with it: an entry says why a test names no rule, and
-  taking it out removes no test.
-
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** Staging holds origin/main `05d0a46f8a`, so staging and develop move again.
-2. **The constraints.** T08's home for the citation stands; every test of r642 is kept; `tested_behaviors_stated` (`docs/process/process-format.md`).
-3. **Where each comes from.** O: the diffs of both sides from the merge base `45c47af0de`, and `check process-idents` run on each resolution, 2026-12-19.
-4. **Do they describe the world here?** Yes: read and run in this tree, which holds the merge.
-5. **The order.** On staging's tip; one commit, the merge.
-6. **The exits.** Green: `check process-idents` and `make builder-checks` over each crate main's side changed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `check process-idents`: 1 problem with the entry kept, 0 with it out, observed 2026-12-19, method: the check run on each.
-10. **Before moving a constant.** n/a: none moves.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The finding it breaks: the correctness tier could not take main. A rule joining both sides' lines is declined here: its result is what the check refuses.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->

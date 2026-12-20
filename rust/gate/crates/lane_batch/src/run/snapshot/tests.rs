@@ -243,3 +243,40 @@ fn a_fix_up_the_rebuilt_candidate_could_not_take_is_dropped_on_the_log() {
     let lines = of(t.path(), "fixed");
     assert_eq!((lines.len(), &lines[0]["commit"]), (1, &json!("c0ffee")));
 }
+
+// THE SWITCH'S LANE SIDE (461 plan D24; 491 T15, from `run::tests::switch`'s two real-git switches): under the staged setting a hand-in
+// made at `origin` (or before its base was written) lands as an `origin` batch and one made onto `staging` or at `develop` waits for
+// develop's snapshot; switched back to `origin`, every waiting hand-in is the lane's, those made onto `staging` too. The switch's
+// record and grounds are `lane_tier`'s (`tiers/switch/tests.rs`), the hand-in's base the hand-in's own.
+#[test]
+fn under_the_staged_setting_only_origin_s_hand_ins_are_the_lane_s_and_at_origin_every_one_is() {
+    let all = vec![change("T01"), change("T02"), change("T03"), change("T04")];
+    let bases: BTreeMap<String, String> =
+        [("c-T01", "origin"), ("c-T02", "staged"), ("c-T03", "start")]
+            .into_iter()
+            .map(|(c, b)| (c.to_owned(), b.to_owned()))
+            .collect();
+    let commits = |hs: Vec<HandIn>| hs.into_iter().map(|h| h.commit).collect::<Vec<_>>();
+    assert_eq!(commits(at_origin(true, &all, &bases)), ["c-T01", "c-T04"]);
+    assert_eq!(
+        commits(at_origin(false, &all, &bases)),
+        ["c-T01", "c-T02", "c-T03", "c-T04"]
+    );
+}
+
+// Each hand-in's base as its `done` line names it, none where it names none (a line from before 461 T133).
+#[test]
+fn a_hand_in_s_base_is_its_done_line_s() {
+    let t = TempDir::new("lane-snapshot-bases");
+    let pool = t.path().join(l7r_base::names::POOL_LOG);
+    let lines = [
+        r#"{"event": "done", "handed_in": true, "commit": "c-T01", "base": "staged"}"#,
+        r#"{"event": "done", "handed_in": true, "commit": "c-T02"}"#,
+        r#"{"event": "done", "handed_in": false, "commit": "c-T03", "base": "staged"}"#,
+    ];
+    std::fs::write(&pool, lines.join("\n") + "\n").unwrap();
+    let read = bases(t.path());
+    assert_eq!(read.get("c-T01").map(String::as_str), Some("staged"));
+    assert_eq!(read.get("c-T02").map(String::as_str), Some(""));
+    assert!(!read.contains_key("c-T03"));
+}

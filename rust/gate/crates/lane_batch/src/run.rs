@@ -223,6 +223,17 @@ pub(super) const MOVED: &str = "the runner's build is behind the lane's tree's t
 //
 // A remaining change no hand-in of the pool's log names, the run's own, or the lock's file that cannot be opened.
 pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+    resumed(l, b, remaining, &|l, id| outrun(l, id, false))
+}
+
+// [`resume`], its runner's compare with the tree's tool given as `outran` (491 T15: the actor's call, so its early return is
+// tested on its answer).
+fn resumed(
+    l: &Lane,
+    b: &Batch,
+    remaining: &[String],
+    outran: &dyn Fn(&Lane, &str) -> Result<bool, String>,
+) -> Result<(), String> {
     let who = format!(
         "the lane's batch {}, resumed (runner pid {})",
         b.id,
@@ -248,7 +259,7 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let _held = tree_lock::wait(l.common, &who)?;
-    if outrun(l, &b.id, false)? {
+    if outran(l, &b.id)? {
         return Ok(());
     }
     // A BATCH WAITING ON DEVELOP (477 T151, `unowned::develop`) runs no attempt: re-checked once develop's tip is past its snapshot

@@ -107,7 +107,7 @@ pub(super) fn staged(common: &Path) -> Result<bool, String> {
 }
 
 // Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).
-fn bases(common: &Path) -> BTreeMap<String, String> {
+pub(super) fn bases(common: &Path) -> BTreeMap<String, String> {
     crate::log::pool(common)
         .iter()
         .filter(|l| l["event"] == "done" && l["handed_in"] == true)
@@ -118,9 +118,18 @@ fn bases(common: &Path) -> BTreeMap<String, String> {
         .collect()
 }
 
-// Those of `hand_ins` made at `origin` (or `clone`, or before the base was written): the `origin` setting's batch lands them.
-pub(super) fn at_origin(common: &Path, hand_ins: &[HandIn]) -> Vec<HandIn> {
-    let bases = bases(common);
+// Those of `hand_ins` the lane lands as `origin` batches, by each one's base in `bases` ([`bases`]): under the staged setting
+// those made at `origin` (or `clone`, or before the base was written), the rest waiting for develop's snapshot; under the `origin`
+// setting every one, a hand-in made onto `staging` before the switch back too (461 plan D24's way-back row; 491 T15 took the
+// setting in, from the step's reader).
+pub(super) fn at_origin(
+    staged: bool,
+    hand_ins: &[HandIn],
+    bases: &BTreeMap<String, String>,
+) -> Vec<HandIn> {
+    if !staged {
+        return hand_ins.to_vec();
+    }
     hand_ins
         .iter()
         .filter(|h| {

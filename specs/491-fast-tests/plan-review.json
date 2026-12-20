@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T15 (the tests `plan/map-runner-run.tsv` left real-git after T08 and filed to T15)": {
+   "sha256": "fe54445642df5b27ebb826fa79d5c080a44099086b6232f55ee37aaf71c1c1b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "9b6bfb78065e50b7e91dcd866851f151842c97c80e677713743ec0b56044cf17",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1293,6 +1305,52 @@
      "summary": "T08's Approach block now states the repair's approach in place of the task's own, with found and left none and performance work no",
      "class": "within",
      "why": "The repair is a merge and changes no test's speed. The earlier approach was judged CLEAR, and the tests it left on real git are filed as T15; this text withdraws none of that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T15 (the tests `plan/map-runner-run.tsv` left real-git after T08 and filed to T15)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-phase-line",
+     "summary": "The Phase line test is rewritten in run/attempt/tests.rs on a bare world whose lane tree is a hand-made linked worktree .git file (common_git_dir), same assertions plus one (the log sits in the common directory); no git call.",
+     "class": "within",
+     "why": "D1's decision-on-values with no git subprocess (FR-001); the old test's assertions kept, so FR-004's 'behavior unchanged' and map row hold; the extra assertion only enforces what was there."
+    },
+    {
+     "id": "T15-reset-build",
+     "summary": "bring's build at reset becomes built_at_reset(tree, prebuild) with the call given; tested no launcher / launcher (one call, its path) / failing build (no error); the old test's 'next start builds nothing' is dropped as the stand-in launcher's own freshness check, not the lane's.",
+     "class": "within",
+     "why": "D1's actor-given seam. The dropped clause tested the test's own stub launcher, not a lane decision; D1 says what another component computes stays its own tests'. Nothing the lane decides goes unchecked, so it narrows nothing asked (FR-004 names the removed test against the new one)."
+    },
+    {
+     "id": "T15-outrun-resume",
+     "summary": "resume becomes resumed(l, b, remaining, outran) and outrun's compare moved(l, ask), the build's compare given; tested on a bare world (moved answer ends resume, no line written, batch open; compare asked with runner id, answer kept in Lane::moved); rebuild lines stay built::tests'.",
+     "class": "within",
+     "why": "D1's seam and FR-001; the old test's observable (no batch resumed, batch left open) is asserted; rebuild lines are another module's tests per D1's last sentence."
+    },
+    {
+     "id": "T15-switches",
+     "summary": "The two switch tests are removed with switch.rs: the lane's own part (which waiting hand-ins land as origin batches) is tested via snapshot::at_origin taking the setting and bases as values, both ways; the step's decider was T08's; the switch record/grounds map to lane_tier's tiers/switch/tests.rs, the hand-in base to the hand-in's tests, a staged landing to run::tests::end_to_end; helpers handed_in and holds_main moved to end_to_end.rs.",
+     "class": "within",
+     "why": "The task line allows 'rewritten on descriptions ... or folded into a kept test'; D1 assigns what other crates compute to their own tests; FR-004 is met by naming each part against the test that now checks it. No lane decision is left untested on the block's account, and no kept test is added."
+    },
+    {
+     "id": "T15-map-and-idents",
+     "summary": "The five map rows read 'removed', each naming its new test; run/tests.rs's untested_by_design entry is removed from ident.json as check process-idents asks, refs.json regenerated; KEPT_E2E stays at five, none added.",
+     "class": "within",
+     "why": "D4/SC-002 (every removed test mapped) and FR-003's cap; the ident/refs edits are the bookkeeping the tooling requires for a file that no longer holds tests, not new scope."
+    },
+    {
+     "id": "T15-checklist",
+     "summary": "Goal: runner::run's left rows are end_to_end.rs's two alone, lane decisions in the five tested with no git; exits by make builder-checks on the lane_batch crate; done measured as builder-checks green and zero T15 'left' rows in the map; classed [perf] (4.74 s serial, one-shot labeled); no behavior change.",
+     "class": "within",
+     "why": "Constraints D1, D4, FR-001, SC-001 named; nothing excluded or carved out. The done line does not itself run SC-001's git/make-absent-from-PATH or branch-coverage measure, but it decides nothing against it: SC-001 is per refactored module and the block narrows no part of it. The 4.74 s figure carries its date and method."
     }
    ]
   }

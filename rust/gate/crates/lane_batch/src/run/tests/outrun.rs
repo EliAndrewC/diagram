@@ -1,6 +1,6 @@
-// THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153), at a resume: the tree is brought, its tool built and that build's id
-// compared with the runner's own; a runner whose tree's tool moved resumes no batch. What the compare reads is tested in
-// `built/tests.rs`, what the step does with it in `run/form/step/tests.rs` (491 T08).
+// THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): the stand-in launcher and the runner's old build id the snapshot tests
+// that outrun their runner build on. What the compare reads is tested in `built/tests.rs`, what the step does with it in
+// `run/form/step/tests.rs` (491 T08), a resume's early return in `run/bring/tests.rs` (491 T15).
 
 use super::*;
 
@@ -27,31 +27,4 @@ pub(super) fn stamped(tag: &str, stamp: &str) -> World {
     git(&w.clone, &["push", "-q", "origin", "main"]);
     std::fs::write(w.common.join("tool.build.json"), stamp).unwrap();
     w
-}
-
-#[test]
-fn a_runner_whose_tree_s_tool_moved_resumes_no_batch_and_leaves_it_open() {
-    let w = stamped(
-        "lane-outrun-resume",
-        r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#,
-    );
-    let one = w.hand_in("461", "T01", "a.txt", "a\n");
-    log::append(
-        &w.common,
-        "t",
-        "batch",
-        &json!({"batch": "lane-1", "changes": [one]}),
-    )
-    .unwrap();
-    let moved = std::cell::RefCell::new(None);
-    let l = Lane {
-        common: &w.common,
-        now: &now,
-        env: &old,
-        moved: &moved,
-    };
-    resume(&l, &open(&w), &[one.clone()]).unwrap();
-    assert_eq!(w.events(), ["batch", "rebuild", "rebuilt"]);
-    assert!(moved.borrow().is_some());
-    assert!(w.refs().contains("461-T01"));
 }

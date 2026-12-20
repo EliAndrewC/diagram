@@ -6,18 +6,17 @@
 // the correctness tier moving `develop` over the green one and keeping the red one off it (ejected, a revert on `staging`); the lane
 // landing `develop`'s snapshot on `main`; and the main checkout left clean, on the commit it stood at.
 //
-// The handout and the hand-in are stand-ins, as `switch.rs`'s are (its [`handed_in`](super::switch::handed_in)): the pool's own
+// The handout and the hand-in are stand-ins (the hand-in [`handed_in`], from the switch's tests, which 491 T15 removed): the pool's own
 // `take` runs the live environment (the sampler, the prewarm), which a test does not start. The correctness tier's tree, the
 // switch, the tier's step and the lane's step are the real ones.
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Started, Tree};
+use l7r_base::builder_pool::{self, Base, Started, Tree};
 use l7r_base::layout::{Layout, Shape, WORKTREES};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::tiers::{self, Start};
 
-use super::switch::{handed_in, holds_main};
 use super::*;
 use crate::run::done_refs;
 use crate::snapshot::{self as check, Seen, Tier};
@@ -281,4 +280,51 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
     // the main checkout, the stand-in for /diagram: clean
     assert_eq!(git(&w.checkout, &["status", "--porcelain"]), "");
+}
+
+// `make builder-done` of `task` from `tree` at the hand-in base the record names now - `staging` for a tree the registry records
+// started at `develop`, whatever the record names: the work picked onto that base, kept under its done ref and on the pool's log
+// with the base's word, the tree released; the commit's sha. At `hand-in-ref` `branch` (463 T158) the commit is kept on the task's
+// branch `task/461-<task>` in place of its done ref, as `builder_done`'s `kept_in` keeps it, the tree detached before it (463 T163).
+fn handed_in(w: &World, tree: &Path, task: &str) -> String {
+    let work = git(tree, &["rev-parse", "HEAD"]);
+    let from_develop = builder_pool::started(&w.common, tree).is_some_and(|s| s.start == "develop");
+    let staged = from_develop || matches!(tiers::hand_in_base(&w.common), Ok(Base::Staged));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let base = if staged {
+        git(&w.clone, &["rev-parse", "refs/heads/staging"])
+    } else {
+        git(&w.clone, &["rev-parse", "origin/main"])
+    };
+    git(tree, &["checkout", "-q", "--detach", &base]);
+    git(tree, &["cherry-pick", &work]);
+    let sha = git(tree, &["rev-parse", "HEAD"]);
+    if staged {
+        git(&w.clone, &["update-ref", "refs/heads/staging", &sha, &base]);
+    }
+    let kept = if tiers::hand_in_branch(&w.common) {
+        format!("refs/heads/{}", l7r_base::names::branch_of("461", &[task]))
+    } else {
+        format!("refs/l7r/done/461-{task}")
+    };
+    git(&w.clone, &["update-ref", &kept, &sha]);
+    let base_word = if staged { "staged" } else { "origin" };
+    let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": base_word, "detail": format!("461 {task}"), "commit": sha});
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+    let _ = writeln!(text, "{line}");
+    std::fs::write(&log, text).unwrap();
+    let held: Vec<Tree> = builder_pool::read_all(&w.common)
+        .into_iter()
+        .filter(|t| t.tree != tree)
+        .collect();
+    builder_pool::write(&w.common, &held).unwrap();
+    sha
+}
+
+// Whether `branch` holds `origin/main` as fetched.
+fn holds_main(w: &World, branch: &str) -> bool {
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let base = git(&w.clone, &["merge-base", "origin/main", branch]);
+    base == git(&w.clone, &["rev-parse", "origin/main"])
 }
