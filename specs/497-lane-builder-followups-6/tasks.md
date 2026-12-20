@@ -64,6 +64,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T83 [bugfix] [kind: local/tooling] seven builder commands of 2026-12-19 01:35Z-13:35Z waited 120 s each on a permission prompt no one could answer and were denied, all correct work: long shell heredocs that write an edit script or a source file, in 7 of 60 tasks (docs/records/measurements/2026-12-20/494-t88-recovery-causes/results.md, 494 T88). Find what in them makes the harness ask where bypass mode is on (the commands stand in extract.py's output), and have the hook refuse that form at once naming the Write or Edit tool, or pass it
       research: rendering
+- [ ] T85 [kind: local/tooling] make builder-checks in a light tree goes red on staging's own code once a stopped hand-in has moved the tree onto staging's tip: it compares with develop, counts what staging holds beyond it as the tree's change and refuses to compile, though the work is comments alone (495 T77, 2026-12-20 about 10:35Z; its own diff against that tip changed no line of code). The check's base there is the one the hand-in's own rule takes (land/hand_in/light.rs: the merge base of the tree's start with its HEAD), red-first on that case; 497 T73 works the same rule
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
