@@ -1,4 +1,4 @@
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
+// PROCESS: `SPEC_LINTED_BEFORE_REVIEW`
 //
 // The things a review round kept finding in a spec that a script can find for nothing (feature 236; feature 449 T066, from
 // `spec-lint.py`). Twenty `spec-fidelity` rounds over two features cost 91 minutes (observed 2026-09-12, method: the review ledger),
@@ -118,7 +118,6 @@ fn sections(text: &str) -> Vec<(String, usize, &str)> {
 }
 
 // Check 1: a measured figure whose method the reader cannot reach; `text` is the spec's.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_pointed
 fn check_figures(spec: &Path, text: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for (name, start, body) in sections(text) {
@@ -174,7 +173,6 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 // Every text file a withdrawn figure could be standing in: what git tracks or would keep, or, off a git tree, a walk.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
 fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
     let listed = git_text(
         tree_root,
@@ -202,13 +200,11 @@ fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
 }
 
 // What a marker's own text must be: twelve characters and a letter, so a bare number can never be banned.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
 fn marker_text(raw: &str) -> &str {
     raw.trim().trim_matches(['`', '"', '\''])
 }
 
 // Check 2: text this feature withdrew, still standing anywhere in the tree. One read per file, every marker asked of it.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
 fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     let research = spec_dir.join("research.md");
     if !research.is_file() {
@@ -257,7 +253,6 @@ fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
 }
 
 // Check 3: a requirement no criterion covers, or a criterion covering nothing; `text` is the spec's.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched
 fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
     let frs: BTreeSet<String> = DEF
         .captures_iter(text)
@@ -352,7 +347,6 @@ fn defined(spec_text: &str) -> BTreeSet<String> {
 
 // Check 4: a task list citing an id the spec does not have; another feature's requirement, named by its feature, is not this spec's.
 // `have` is what the spec defines ([`defined`]), `body` the text of the task file `tasks`.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.task_ids_defined
 fn check_stale_tasks(
     spec: &Path,
     have: &BTreeSet<String>,
@@ -387,7 +381,6 @@ const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it a
 // Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
 // 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Ids of two widths are one id
 // (474 T23: 463 held both `T076` and `T76`), the first line's id named where it is written otherwise. Each file comes with its text.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
 fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     let mut seen: BTreeMap<String, (String, String, String)> = BTreeMap::new();
     let mut bad = Vec::new();
@@ -434,7 +427,6 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
 }
 
 // Check 10 (494 T60): an open task line whose `(waits: ...)` clause no tool reads (`l7r_records::features::waits`), which holds nothing.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
 fn check_waits(tasks: &Path, text: &str) -> Vec<String> {
     py_lines(text)
         .enumerate()
@@ -459,7 +451,6 @@ const NO_PART: &str = "- a merge kept a part one side had renamed or removed (47
 // `archive/`. WHY: on 2026-12-10 merges 1c5a609aa4 and b7f5055353 kept four entries of 477's index (`plan-done/097-T343-T343.md`
 // among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
 // repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
     let at = spec_dir.join(l7r_records::features::archive::INDEX);
     let text = read(&at);
@@ -503,7 +494,6 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
 }
 
 // Check 6: a feature numbered 377 or above carries a well-formed approval line.
-// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
 fn check_approval(spec_dir: &Path) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
@@ -592,7 +582,6 @@ fn bare(finding: &str) -> String {
 }
 
 // The findings in `now` that `before` does not account for, as a multiset.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta
 fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
     let mut left: BTreeMap<String, usize> = BTreeMap::new();
     for finding in before {
@@ -610,7 +599,6 @@ fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
 
 // The findings on a spec directory as it stood at `base`, or None when it did not exist there (feature 301 FR-027: a push that only
 // changes a landed spec is judged on what it introduces, not on rules added after that spec landed).
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta
 fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     let top = std::fs::canonicalize(root).unwrap_or_default();
     let full = std::fs::canonicalize(spec_dir).unwrap_or_else(|_| spec_dir.to_owned());
@@ -690,7 +678,6 @@ fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
 // the hand-in's named base, which is the develop or staging this check exists to see past - so a builder is refused exactly what the
 // push-checks would refuse, and not for main's own figures (the tier review's f100, lane-64: main held 3,767 findings, 3 in
 // 461's spec.md).
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole
 fn touched(root: &Path) -> Vec<String> {
     let (top, files) = touched_spec_files(root);
     let names_touched = |finding: &String| {

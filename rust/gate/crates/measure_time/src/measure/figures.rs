@@ -92,7 +92,6 @@ fn moved_by(old: &Value, new: &Value) -> f64 {
 }
 
 // (failures, reports) for the keys a re-run produced.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figures_rerun
 fn compare(recorded: &Value, fresh: &Value) -> (Vec<String>, Vec<String>) {
     let (mut failures, mut reports) = (Vec::new(), Vec::new());
     let mut keys: Vec<&String> = recorded

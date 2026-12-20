@@ -37,7 +37,6 @@ fn check(spec: &str) -> Vec<String> {
     check_measured_figures(&measured(spec, &entries(), None, 239))
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_figure_with_no_key_fails_and_the_keyed_form_matches_numerically() {
     assert!(
@@ -46,7 +45,6 @@ fn a_figure_with_no_key_fails_and_the_keyed_form_matches_numerically() {
     assert_eq!(check("## Summary\n\nIt costs 144 ms (`m:spawn`) against 7 ms (`m:in-process`) over 1,034 commands (`m:window`).\n"), Vec::<String>::new());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_key_whose_value_is_not_stated_and_an_unknown_key_fail() {
     assert!(check("## Summary\n\nIt costs 160 ms (`m:spawn`).\n")[0].contains("records 144"));
@@ -54,7 +52,6 @@ fn a_key_whose_value_is_not_stated_and_an_unknown_key_fail() {
         .contains("not in measurements.json"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn it_reaches_research_and_the_review_history() {
     let got = check_measured_figures(&measured(
@@ -69,7 +66,6 @@ fn it_reaches_research_and_the_review_history() {
     assert!(got[0].contains("or as a round's own run"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn it_reaches_a_nested_functional_requirements_section_and_requirements_with_no_subsection() {
     for body in [
@@ -81,7 +77,6 @@ fn it_reaches_a_nested_functional_requirements_section_and_requirements_with_no_
     }
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_round_label_passes_in_the_review_history_only() {
     assert_eq!(
@@ -94,7 +89,6 @@ fn a_round_label_passes_in_the_review_history_only() {
     );
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_round_label_covers_its_own_clause_not_the_whole_list() {
     // 461 spec.md's Review history: one item's labeled figure let another item's bare `4 h 51 min` pass (461 T121).
@@ -106,7 +100,6 @@ fn a_round_label_covers_its_own_clause_not_the_whole_list() {
     assert_eq!(check("## Review history\n\n- round 2: 32 min over 130 tasks, round 2's own run; then 9 s on this round's own run.\n"), Vec::<String>::new());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_backtick_span_names_a_figure_and_a_heading_names_a_section() {
     assert_eq!(
@@ -123,7 +116,6 @@ fn a_backtick_span_names_a_figure_and_a_heading_names_a_section() {
     );
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_labeled_one_shot_passes_and_its_label_may_open_a_sentence() {
     assert_eq!(check("## Summary\n\nThe container ran at 5 s per call (observed 2026-09-13; method: a stopwatch).\n"), Vec::<String>::new());
@@ -136,7 +128,6 @@ fn a_labeled_one_shot_passes_and_its_label_may_open_a_sentence() {
 
 // A one-shot label covers its own clause, as T121 made the round label do: one `observed <date>` and the word `method` anywhere in a
 // paragraph let every figure of it pass, a whole Review history list included (461 T175).
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
     let got = check("## Summary\n\nThe container ran at 5 s per call (observed 2026-09-13; method: a stopwatch). The suite took 81 s.\n");
@@ -151,7 +142,6 @@ fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
 
 // The refusal prints the label's form, and the form it prints passes (451 T519: "date and method" was refused four pushes running,
 // since only the literal `observed YYYY-MM-DD` with the word `method` in the same paragraph passes).
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn the_refusal_prints_the_one_shot_label_it_accepts() {
     let para = "## Summary\n\nThe container ran at 5 s per call.\n";
@@ -165,7 +155,6 @@ fn the_refusal_prints_the_one_shot_label_it_accepts() {
     assert_eq!(check(&labeled), Vec::<String>::new(), "{labeled}");
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn it_reaches_an_old_feature_a_draft_with_no_tasks_and_passes_the_number_claim() {
     let old = measured(
@@ -190,7 +179,6 @@ fn the_spec_template_does_not_trip_it() {
     assert_eq!(check_measured_figures(&dir), Vec::<String>::new());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn varies_on_a_count_and_a_timing_with_no_quantity_fail() {
     let recorded = json!({"n": {"value": 560, "unit": "commands", "varies": true}, "t": {"value": 144, "unit": "ms", "varies": true}, "still": {"varies": false}, "zero": {"varies": 0}, "blank": {"varies": ""}, "none": {"varies": []}, "empty": {"varies": {}}, "null": {"varies": null}});
@@ -213,7 +201,6 @@ fn invalid_json_is_named_and_a_message_set_aside_by_what_it_says() {
     assert!(got[0].contains("not valid JSON") && is_check5(&got[0]) && !is_check5("anything else"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_figure_appears_in_a_table_valued_record() {
     let value = json!({"drawn box at 1 ft/px": {"before": [16, 6], "after": [20, 10]}, "note": "the footing", "flag": true});

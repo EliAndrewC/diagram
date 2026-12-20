@@ -1661,7 +1661,6 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # closing checks naming its regenerate command instead of costing a red `make done` (0.4-0.7 s each warm, 2026-12-12; pinned by `derived_quick.rs`).
 # PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick
 # PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last
-# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 # THE CHEAP CHECKS FIRST (477 T409): the text, size and ident checks, then the tree-wide ones, then
 # the derived files; `mode-a building-programs --check` last, as it builds `l7r-mode-a` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
@@ -1842,7 +1841,6 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # reds that night were lint and file-scale (T605's, T210's), and file-scale is cheap, so it runs unasked: 0.2 s on a built gate,
 # run STALE_OK so a builder's edit of rust/gate or rust/guard does not rebuild l7r-gate for it (117 s measured, a task-crate edit);
 # BUILDER_FILE_SCALE=0 skips it.
-# PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole
 # SPEC-LINT RUNS TOO (462 T629): a builder's unlabeled figure in a specs/*/research.md met only the lane's push-checks, each stalling a
 # batch (358 T05 left 3, T01 11; observed 2026-12-01, method: the lane's push-check output). It lints the WHOLE of each spec file the
 # tree touches, against the tree's own base (develop's merge base: another task's red in a file this tree leaves alone is not its),

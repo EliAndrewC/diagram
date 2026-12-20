@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 Independent adjudication of whether a specification implements what the GM actually asked for, and of whether a proposed EXCEPTION is legitimate or is a session quietly departing from its instructions. Use BEFORE implementation begins on any feature, and whenever a session is about to write an "except when" into a spec, a plan or a design decision. The author of a specification is not a reliable judge of whether it matches the request.
 
-<!-- The description is one sentence: every session is shown it on every turn (feature 250, research R4, recommendation 3); when to dispatch is this section. -->
+<!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
 # Spec Fidelity Review
 
@@ -282,7 +282,6 @@ review - the operative sections, `research.md`, the Review history. Each must ca
 pointer into the feature's `measurements.json`, or a one-shot label (the date it was observed and its
 method), or - in the Review history only - a round label (`on round N's own run`).
 
-<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->
 - **If any figure carries none of those, return `NOT-REVIEWABLE`** and list those figures, with where
   they stand. Do not review the substance. A NOT-REVIEWABLE return does **not** consume one of the five
   rounds the cap counts - nothing was reviewed - and the session records the figures and re-dispatches.

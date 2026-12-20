@@ -85,7 +85,6 @@ fn the_correct_form_is_quiet() {
     assert_eq!(found(GOOD, None), Vec::<String>::new());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_pointed.
 #[test]
 fn check_1_a_figure_with_no_pointer_a_count_and_the_narrating_sections() {
     let line = "It took 91 min, measured in `research.md` R1.";
@@ -113,7 +112,6 @@ fn check_1_a_figure_with_no_pointer_a_count_and_the_narrating_sections() {
     assert!(!POINTER.is_match("near 1-2 s, by the estimate").unwrap());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.
 #[test]
 fn check_2_still_standing_narrated_and_too_short() {
     assert!(found(
@@ -131,7 +129,6 @@ fn check_2_still_standing_narrated_and_too_short() {
     assert!(found(GOOD, Some("WITHDRAWN: 22 ft\n"))[0].contains("twelve characters"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.
 #[test]
 fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
     let (root, dir) = feature(GOOD, Some(TASK), Some("WITHDRAWN: the 22 ft clearance\n"));
@@ -171,7 +168,6 @@ fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
     assert_eq!(got.len(), 6, "{got:?}");
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.
 #[test]
 fn check_2_reads_the_tracked_tree_when_it_is_a_repository_and_only_a_marker_that_opens_a_line() {
     let (root, dir) = feature(GOOD, Some(TASK), Some("A `research.md` may mark text WITHDRAWN: <text> like this.\n- WITHDRAWN: a figure of ours here\n"));
@@ -195,7 +191,6 @@ fn check_2_reads_the_tracked_tree_when_it_is_a_repository_and_only_a_marker_that
     );
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.
 #[test]
 fn a_narrating_section_runs_to_the_next_heading_of_its_level() {
     let spec = "## Review history\n\n### Round 1\n\nthe withdrawn phrase here\n\n## Summary\n\nthe withdrawn phrase here\n";
@@ -209,7 +204,6 @@ fn a_narrating_section_runs_to_the_next_heading_of_its_level() {
     assert!(standing[0].contains("spec.md:9:"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
 fn check_3_orphans_ranges_letters_and_a_criterion_naming_nothing() {
     assert!(
@@ -242,7 +236,6 @@ fn check_3_orphans_ranges_letters_and_a_criterion_naming_nothing() {
     .contains("names no FR"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
 fn a_criterion_under_a_sub_heading_counts() {
     let spec = "## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n### Measurable outcomes\n\n**SC-001** (FR-001) It holds.\n";
@@ -251,7 +244,6 @@ fn a_criterion_under_a_sub_heading_counts() {
     assert_eq!(check_orphans(&spec, &read(&spec)), Vec::<String>::new());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.task_ids_defined.
 #[test]
 fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     let (_dir, dir) = feature("## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n", Some("- [ ] T01 carried by the claims gate (385 FR-013) and feature 385's FR-014 (FR-001)\n- [ ] T02 bare (FR-013)\n"), None);
@@ -347,7 +339,6 @@ fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
     }
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
 fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
     let (root, dir) = feature("# Feature 999\n\n## Summary\n\nIt took 91 min.\n\n## Functional requirements\n\n**FR-001** A thing.\n", None, None);
@@ -357,7 +348,6 @@ fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
     assert_eq!(lint(&empty, &root), Vec::<String>::new());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
 fn this_feature_s_own_spec_passes_checks_1_and_3() {
     let own = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -376,7 +366,6 @@ fn a_self_test_row_with_the_wrong_verdict_is_named() {
     assert_eq!(wrong_rows(&rows), [0]);
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn the_multiset_of_what_a_push_introduced() {
     let list = |x: &[&str]| owned(x);
@@ -416,7 +405,6 @@ fn git(dir: &Path, args: &[&str]) {
         .success());
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn a_landed_spec_is_judged_on_what_the_push_introduces() {
     let root = scratch("landed");
@@ -463,7 +451,6 @@ fn a_landed_spec_is_judged_on_what_the_push_introduces() {
 
 // 461 T37: at a hand-in the delta and what it introduced are read from the base it names - a staged batch's finding below that base
 // is not the work's, and the work's own, uncommitted on the base, is.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
     let root = scratch("spec-lint-hand-in");
@@ -501,7 +488,6 @@ fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
 
 // 451 T527: `--delta ROOT DIR` judges the one feature `make plan-delta` and `make decide` name, on what its every changed file
 // introduced (a research.md figure too), and leaves another touched feature's findings to that feature.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.run_before_round.
 #[test]
 fn a_delta_narrowed_to_one_feature_judges_its_every_changed_file() {
     let root = scratch("spec-lint-one");
@@ -548,7 +534,6 @@ fn the_command_line_names_directories_a_self_test_and_the_one_figure() {
     assert_eq!(cli(&[]).code, 0);
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn a_clean_directory_says_nothing_and_a_tree_with_no_base_reads_its_worktree() {
     let spec = "## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n";
@@ -609,7 +594,6 @@ fn a_lint_reads_each_file_once_flat_and_split() {
 // the base's and says nothing, which is how 358 T03's tree ran clean over 11 findings the lane's push-checks then refused
 // (2026-12-01). A file the work does not touch - another feature's research.md, or this feature's while the work edits only its
 // tasks.md - is left alone.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
 #[test]
 fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     let root = scratch("spec-lint-touched");
@@ -666,7 +650,6 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
 // spec file less what MAIN (`git merge-base HEAD origin/main`) already holds in it. A figure main holds, in a file the work edits and
 // leaves alone, is not the work's; a figure on the builder's base (develop, staging) and not on main still is (the 358 T03 case),
 // and so is the work's own.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
 #[test]
 fn touched_subtracts_what_main_already_holds() {
     let root = scratch("spec-lint-touched-main");

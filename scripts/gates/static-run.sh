@@ -61,7 +61,6 @@ step "rust format --check"            "$G" rust format --check
 step "rust cover"                     "$G" rust cover
 step "rust dead"                      "$G" rust dead
 step "check spec-lint --selftest"     "$G" check spec-lint --selftest
-# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 step "check spec-lint --delta"        "$G" check spec-lint --delta .
 step "check audit-register --selftest" "$G" check audit-register --selftest
 step "check audit-register --delta"   "$G" check audit-register --delta "$ROOT"

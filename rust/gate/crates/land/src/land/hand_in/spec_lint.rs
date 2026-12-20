@@ -15,7 +15,6 @@ use super::Asked;
 
 // The refusal for each finding `l7r-gate check spec-lint --touched <tree>` names in the spec files the work touches, with the fix
 // it names and the re-run; none where it is clean. A lint that cannot be run is a refusal too, never a clear.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole
 pub(super) fn refusal(land: &Land, asked: &Asked) -> Option<String> {
     let (gate, tree) = (land.gate(), asked.tree.to_string_lossy().into_owned());
     let cmd = [

@@ -13,7 +13,6 @@ fn feature(root: &Path, name: &str, entries: &Value) -> std::path::PathBuf {
     d
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
 #[test]
 fn a_figure_that_rolls_the_deleted_engine_is_listed_and_never_run() {
     let root = crate::checks::scratch("figures-engine");
@@ -38,7 +37,6 @@ fn a_figure_that_rolls_the_deleted_engine_is_listed_and_never_run() {
     }
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
 #[test]
 fn a_figure_of_the_retired_spec_harness_is_listed_and_never_run() {
     let root = crate::checks::scratch("figures-harness");
@@ -53,7 +51,6 @@ fn a_figure_of_the_retired_spec_harness_is_listed_and_never_run() {
     assert!(skipped[0].contains("retired spec harness"));
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
 #[test]
 fn a_moved_count_fails_and_a_timing_is_reported() {
     let recorded = json!({"n": {"value": 560}, "t": {"value": 100.0, "varies": true}, "near": {"value": 100.0, "varies": 0.25}, "same": {"value": 1}, "gone": {"value": 1}, "zero": {"value": 0.0, "varies": true}, "text": {"value": "a", "varies": 0.5}, "off": {"value": 1, "varies": false}});
@@ -81,7 +78,6 @@ fn values_print_as_python_printed_them() {
     );
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
 #[test]
 fn a_re_run_is_restored_and_a_command_that_cannot_run_is_listed() {
     let root = crate::checks::scratch("figures-restore");
@@ -131,7 +127,6 @@ fn words_split_as_the_shell_splits_them() {
     assert_eq!(shlex("''").unwrap(), [""]);
 }
 
-// Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
 #[test]
 fn a_named_spec_it_cannot_re_run_is_refused_and_every_feature_is_read() {
     let root = crate::checks::scratch("figures-cli");
