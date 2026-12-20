@@ -1,6 +1,6 @@
 // A search that prints the held code (feature 449 T204). During T202 a `grep -rn X rust/mode_a/src` printed lines of the held
 // `labels/placer.rs`: the guard looked for a read aimed at a held file or its directory, never a search of a parent that reaches
-// one - a check passing the bad (constitution XIV). Here a search - the Grep tool, a shell `grep`, `egrep`, `fgrep`, `ugrep`, `rg`,
+// one - a check passing the bad (`docs/process/feature-work/part-2.md`). Here a search - the Grep tool, a shell `grep`, `egrep`, `fgrep`, `ugrep`, `rg`,
 // `ag`, `git grep`, a `find` whose results reach a reader (its `-exec`, an `xargs` later in its pipeline, a `$(...)` or backtick
 // filling a reader's arguments - T204's plan review) - is judged by the files it reaches: refused while
 // one of them is held, unless its own flags leave that file out, and the refusal names the flags that do.

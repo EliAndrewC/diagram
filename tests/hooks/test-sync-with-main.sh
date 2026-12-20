@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for sync-with-main.sh - the route decision, the mirror refresh, and the gated/direct pushes
-# (feature 130; constitution XVIII: the route decision is a guard, so it ships with its test).
+# (feature 130; rust/guard/guide/04-writing-a-guard.md: the route decision is a guard, so it ships with its test).
 # Run: tests/hooks/test-sync-with-main.sh   (exit 0 = all green). Runs under `make hooks-test`, which
 # derives this companion's name from the script's (test-<script>).
 #

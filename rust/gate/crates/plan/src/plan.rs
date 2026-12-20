@@ -1,7 +1,7 @@
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 //
 // A plan's decisions are reviewed before its tasks are ticked (feature 243; feature 449 T066, from `scripts/gates/plan_gate.py` and
-// what it imports). Constitution XVI puts an independent check in front of every exception, and a plan is written after the spec's
+// what it imports). Every exception takes an independent check (`docs/process/feature-work/part-1.md`), and a plan is written after the spec's
 // verdict: a plan decision that narrowed the spec reached ticked tasks and main unchecked (feature 239's P2). So `make tick` asks this
 // before it ticks, and the push asks it over the features its delta touches. Both take `PLAN_REVIEW_OK="<reason>"`.
 // Its rules (483 T40): `PLAN_REVIEWED_BEFORE_TICK.tick_held` and `PLAN_REVIEWED_BEFORE_TICK.escape_when_held` ([`tick_gate_in`]),

@@ -525,11 +525,11 @@ fn bash_report(input: &Value, cmd: &str, hits: &[String], gm: bool) -> Report {
     if warned.is_empty() {
         return Report::Silent;
     }
-    let why = if gm {
-        "this file records the GM speaking, and their words are reported, never corrected (Principle V)"
-    } else {
-        "this command carries BOTH spellings of a word (or is the sed shape), which is how a replacement pair looks - correcting it could replace a word with itself and make the fix silently do nothing. If it is not a fix, the word is yours to correct"
-    };
+    if gm {
+        // no word of the gate here: its delta check exempts the GM's files (496 T12)
+        return Report::Warned(format!("House style, in this command payload: {}. Not corrected: this file records the GM speaking, so leave their words as written.", first_six(&spans(&warned))));
+    }
+    let why = "this command carries BOTH spellings of a word (or is the sed shape), which is how a replacement pair looks - correcting it could replace a word with itself and make the fix silently do nothing. If it is not a fix, the word is yours to correct";
     Report::Warned(format!("House style, in this command payload: {}. Not corrected for you: {why}. `make quick` fails on a British spelling in the delta, so it is cheaper to fix now than at the gate.", first_six(&spans(&warned))))
 }
 

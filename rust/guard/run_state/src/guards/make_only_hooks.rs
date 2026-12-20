@@ -220,7 +220,7 @@ fn replace_suites(text: &str) -> String {
 }
 
 // `cmd` with its body gone when the whole call is one storing `cat` or `tee` (the shape `STORED_HEREDOC` closes, and the terminator as bash reads it): text being stored names a guard without writing
-// one, and no other command in the call can run it (T029's constitution XIV fix; the round arbiter on `ask:449-T029-stored`).
+// one, and no other command in the call can run it (T029's fix; the round arbiter on `ask:449-T029-stored`).
 fn without_stored_text(cmd: &str) -> String {
     let Ok(Some(m)) = STORED_HEREDOC.captures(cmd) else {
         return cmd.to_owned();

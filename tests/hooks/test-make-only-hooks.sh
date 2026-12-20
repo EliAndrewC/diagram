@@ -227,7 +227,7 @@ check "writing a NON-guard file"              ok      "python3 - <<PY
 import pathlib; pathlib.Path('notes.md').write_text(x)
 PY"
 
-# GUARD_EDIT_OK: feature 449 T029 - the constitution XIV fix: a scratch file whose text names a guard is not a guard write (found 2026-11-07)
+# GUARD_EDIT_OK: feature 449 T029 - the fix: a scratch file whose text names a guard is not a guard write (found 2026-11-07)
 check "a scratch file whose text names a guard"  ok      "cat >> /tmp/probe.py <<'EOF'
 (root / 'scripts' / 'x-hooks.sh').write_text('echo guard')
 EOF"

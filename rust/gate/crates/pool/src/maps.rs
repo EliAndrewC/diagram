@@ -1,4 +1,4 @@
-// `make maps` (feature 449 T252; Constitution VI, "THERE IS ONE COMMAND, AND IT PICKS ITS OWN SCOPE", GM 2026-08-23, rebuilt on the
+// `make maps` (feature 449 T252; "THERE IS ONE COMMAND, AND IT PICKS ITS OWN SCOPE", GM 2026-08-23, rebuilt on the
 // GM's 2026-11-22 ruling "okay good, please proceed on that basis then"): the one self-scoping command over the Rust sweeps. It reads
 // how the LAST run went from one record, `.git/maps-state.json`, and decides both the scope and the verbosity from it:
 //
@@ -57,8 +57,8 @@ pub struct Row {
     pub judge: Judge,
 }
 
-// THE TIER TABLE. The hamlet reference is Constitution VI's canonical hamlet, Inashiro. The Mode A reference is a GENERATED compound,
-// `county-magistracy-example`, because the clause is about generator changes and a hand sheet does not move under one (chosen by the
+// THE TIER TABLE. The hamlet reference is the canonical hamlet, Inashiro (`docs/guidance/engine/loop.md`, "A generator feature"). The Mode A reference is a GENERATED compound,
+// `county-magistracy-example`, because a reference shows a generator's change first and a hand sheet does not move under one (chosen by the
 // session for T252, 2026-11-22). Add a tier by adding its row and naming its reference deliberately, never alphabetically.
 pub const TIERS: &[Row] = &[
     Row {

@@ -1,5 +1,5 @@
 // PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`
-// `source-block-hooks` (constitution V, NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
+// `source-block-hooks` (NON-NEGOTIABLE; ported from the shell of the same name, feature 449 T037): THE GM'S OWN WRITING IS NOT EDITABLE. Text
 // between the SOURCE markers is the GM's original prose. An Edit or a Write whose result does not keep every block the file already had, byte for
 // byte, is refused, judged against the file on disk. `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
 //
@@ -207,8 +207,7 @@ fn shell(cmd: &str, cwd: &str) -> Option<String> {
 
 const NO_REASON: &str = "BLOCKED: SOURCE_EDIT_OK with no reason given.
 
-This escape permits an edit to the GM S OWN WRITING (constitution V: only they may change
-it). Say what they told you, in the edit, so the record shows it:
+Only the GM may change their own writing. Say in the edit what they told you, in two words or more and eight characters:
 
     SOURCE_EDIT_OK: <what the GM asked for, in their words>";
 

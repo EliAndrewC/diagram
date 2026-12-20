@@ -18,7 +18,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 - Never invent setting details that contradict the GM's notes. The setting canon is searched with
   `make canon TERMS="a|b|c"` (every term in one call).
 
-## Research (constitution XII; the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)
+## Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)
 
 - Search before writing "guess"; a record that is silent after a search gets an absence note saying what was searched
   and when. A new rendering decision may instead be labeled UNRESEARCHED (not yet searched) with no search and no note,

@@ -243,7 +243,7 @@ fn a_reply_s_lines_are_vetted_and_its_outside_rows_filed() {
     assert!(warned.is_empty());
 }
 
-// A DRIFTED line is recorded only with its fix named, the claim or the code (constitution XIV v2.36.0, feature 449 T196): a drift
+// A DRIFTED line is recorded only with its fix named, the claim or the code (`docs/process/feature-work/part-2.md`, feature 449 T196): a drift
 // with no visible effect is fixed by restating the claim, so the check must say which side moves.
 #[test]
 fn a_drifted_line_without_its_fix_is_refused_with_the_form() {

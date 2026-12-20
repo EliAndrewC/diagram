@@ -113,7 +113,7 @@ fn the_listing_between_two_revisions_and_its_refusals() {
     assert_eq!(cli(&["--root".to_owned(), "/proc".to_owned()]).code, 1);
 }
 
-// the answer modes, split by feature 449 T164 into tests of their own, which pushed this file past the 1,000-line bar (Principle X)
+// the answer modes, split by feature 449 T164 into tests of their own, which pushed this file past the 1,000-line bar (`docs/process/FILE_LINE_CAP/decision.md`)
 mod answer_modes;
 // the listing's closing line (451 T241), beside it for the same bar
 mod listing_tail;
@@ -242,7 +242,7 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     .unwrap();
     // nothing filed, no found row written; the listed note is kept in noted.jsonl (451 T229)
     assert!(none.filed.is_empty() && !bare.join("specs/_unfiled/found.jsonl").exists());
-    // constitution XIV's other defect, a tool that refuses valid input, is filed too: 451's found row 26 (the make-only guard)
+    // the other defect of `docs/process/feature-work/part-2.md`, a tool that refuses valid input, is filed too: 451's found row 26 (the make-only guard)
     let guard = "- rust/guard/src/guards/make_only_hooks.rs | the direct-binary refusal | it reads a mention of the gate binary's path as a run of it | effect: tool - the make-only guard refuses `find ... -newer <tool/l7r-gate>`, a valid command";
     let tool = file_outside_in(
         &own,

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # plan-gate.sh - a feature whose tasks are ticked does not land without its plan reviewed (feature 243).
 #
-# WHY. Constitution XVI puts an independent check in front of every exception, and review-gate.sh holds it
+# WHY. Every exception takes an independent check (docs/process/feature-work/part-1.md), and review-gate.sh holds it
 # for a SPEC. A plan is written after that verdict and nothing read it, so feature 239's plan narrowed its
 # accepted spec - framed as an open question, not as a narrowing - and the narrowing reached ticked tasks
 # and main unchecked (specs/243-plan-decisions-reviewed-before-tasks/research.md R1).

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-claims-gate.sh - the companion suite for claims-gate.sh (constitution XVIII: a guard ships with its companion). It
+# test-claims-gate.sh - the companion suite for claims-gate.sh (rust/guard/guide/04-writing-a-guard.md: a guard ships with its companion). It
 # drives the guard on a small real engine tree in a throwaway git repository - an owed claim, a recorded one, an introduced
 # finding, a pre-existing one, the escape with and without a reason, and a tree with no engine - rather than grepping it.
 # GUARD_EDIT_OK: feature 316 - the new gate's companion.

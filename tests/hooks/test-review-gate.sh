@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests for review-gate.sh (constitution XVI, and the settlement-review mandate).
+# Tests for review-gate.sh (docs/process/feature-work/part-1.md, and the settlement-review mandate).
 # Run: tests/hooks/test-review-gate.sh   (exit 0 = all green)
 #
-# TWO DIRECTIONS (constitution XVIII). Section 2 carries the cases that must NOT block, and they
+# TWO DIRECTIONS (rust/guard/guide/04-writing-a-guard.md). Section 2 carries the cases that must NOT block, and they
 # matter more here than anywhere else in the repo: a shipping gate that fires on correct work stops a
 # push at the END of a feature, when the session most wants it over with, which is exactly when a
 # bypass gets reached for without much thought.

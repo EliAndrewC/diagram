@@ -224,7 +224,7 @@ map:            ## [maps] draw ONE pool map through the generation cache (Rust s
 	@$(MAKE) --no-print-directory pool-index-if-stale
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure maps-moved $(if $(filter --all,$(MAP)),,--only "$(MAP)")
 
-# THE ONE SELF-SCOPING COMMAND (Constitution VI, GM 2026-08-23; rebuilt in Rust by feature 449 T252 on the GM's 2026-11-22 ruling): the
+# THE ONE SELF-SCOPING COMMAND (GM 2026-08-23; rebuilt in Rust by feature 449 T252 on the GM's 2026-11-22 ruling): the
 # scope is read from how the last run went (.git/maps-state.json), never chosen by the session - the tier table and why are
 # rust/gate/crates/pool/src/maps.rs
 maps:           ## [maps] draw and check the pool, picking its own scope from how the last run went: after a failure (or none) each tier's reference map alone, stopping at the first problem and widening once clean; after a pass every tier whole, every failure reported (449 T252)   [SCOPE=reference|all] [TIER=hamlets|mode-a]
@@ -556,12 +556,12 @@ guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY
 audit:          ## [project] how the gate has actually been used - every run and every bypass
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit runs
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure audit guards
-	@printf '\033[1mFiles past the ~1,000-line bar\033[0m (constitution X clause 13 - GATED since feature 173)\n'
+	@printf '\033[1mFiles past the ~1,000-line bar\033[0m (docs/process/FILE_LINE_CAP/decision.md - GATED since feature 173)\n'
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale --list .
 	@printf '  A file over the bar FAILS `make lint`, and so `make done` and the push. The one way out\n'
-	@printf '  is clause 13'"'"'s ordered-data carve-out, stated IN the file as `FILE_SIZE_OK: <reason>` and\n'
+	@printf '  is the ordered-data carve-out, stated IN the file as `FILE_SIZE_OK: <reason>` and\n'
 	@printf '  listed above with its reason - a carve-out nobody can enumerate is one nobody revisits.\n'
-	@printf '  If the bulk is a roster restating code elsewhere, clause 14 says DERIVE it, do not split.\n\n'
+	@printf '  If the bulk is a roster restating code elsewhere, DERIVE it, do not split (docs/guidance/engine/rust-code.md).\n\n'
 	@printf '\033[1mFiles allowed to carry a conflict triple\033[0m (feature 241 - the file-level exemption)\n'
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check conflict --list .
 	@printf '  Declaring it makes the WHOLE file invisible to the hook and to the backstop, so a real\n'

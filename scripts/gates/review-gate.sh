@@ -2,15 +2,15 @@
 # PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE
 # review-gate.sh - the two independent reviews this project mandates, checked at SHIPPING time.
 #
-# Both are constitutional and both were unenforced (audit 2026-08-24). Both have already been skipped
+# Both are mandated and both were unenforced (audit 2026-08-24). Both have already been skipped
 # in practice, which is why they are checked by a script rather than trusted to a habit.
 #
-#   1. A FEATURE'S SPEC IS REVIEWED BEFORE IMPLEMENTATION (constitution XVI). The reviewer catches
+#   1. A FEATURE'S SPEC IS REVIEWED BEFORE IMPLEMENTATION (docs/process/feature-work/part-1.md). The reviewer catches
 #      what the author cannot: on feature 127 it found two carve-outs in consecutive rounds, one of
 #      which the author had flagged as a judgment call without being able to see why it was wrong.
 #      Nothing compelled that review to happen.
 #
-#   2. A MODE B SETTLEMENT MAP IS REVIEWED BEFORE IT SHIPS (CLAUDE.md, Principle I's rationale). On
+#   2. A MODE B SETTLEMENT MAP IS REVIEWED BEFORE IT SHIPS (docs/process/reviews/part-1.md). On
 #      2026-07-27 three provincial-city maps went out unreviewed and nothing warned.
 #
 # HOW IT DECIDES, and it is deliberately coarse. This checks that the RECORD exists, not that the
@@ -104,7 +104,7 @@ touched_specs=$(printf '%s\n' "$changed" | sed -n 's|^\(specs/[^/]*\)/.*|\1/spec
 for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); do
   [ -f "$spec" ] || continue
   # A FILED SPEC IMPLEMENTS NOTHING (feature 330): deferred work is filed as a feature whose spec.md says
-  # `**Status**: Filed` and carries the deferred text - no plan, no tasks. Constitution XVI reviews a spec BEFORE
+  # `**Status**: Filed` and carries the deferred text - no plan, no tasks. A spec is reviewed BEFORE
   # IMPLEMENTATION, and a filed one has none; the moment it gains a tasks.md it is being implemented, and the
   # verdict is owed here like any other. (Code pushed without touching the spec's directory never brought it
   # under this check anyway, so the exemption opens nothing the check held.)
@@ -135,7 +135,7 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # (lane-68, 2026-12-01: eight unreviewed specs filed). Its exit is 1 where the spec owes, so a gate that cannot run it refuses.
   if ! "$RG_HERE/l7r-gate.sh" arbiter spec-owes "$(dirname "$spec")" ${engine_changed:+"$engine_changed"} 2>/dev/null; then
     printf '\n\033[1mREVIEW GATE: %s has no fidelity verdict.\033[0m\n' "$spec"
-    printf 'Constitution XVI: a specification is reviewed against the GM'"'"'S OWN WORDS before\n'
+    printf 'docs/process/feature-work/part-1.md: a specification is reviewed against the GM'"'"'S OWN WORDS before\n'
     printf 'implementation, by someone other than its author. Run the `spec-fidelity` subagent in\n'
     printf 'Mode 2, give it the GM request VERBATIM (not the plan - a spec checked against its own\n'
     printf 'plan is tested for self-consistency, which a wrong spec passes), and record the verdict\n'

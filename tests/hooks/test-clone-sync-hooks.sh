@@ -429,7 +429,7 @@ case "$OUT" in
 esac
 
 # ---- the BEHIND-MAIN notice (GM 2026-09-05) -----------------------------------------------------
-# GUARD_EDIT_OK: the companion cases for a new guard branch (constitution XVIII - a guard without one
+# GUARD_EDIT_OK: the companion cases for a new guard branch (rust/guard/guide/04-writing-a-guard.md - a guard without one
 # turns the gate red). The case it covers is the one the other two mechanisms leave open: a CLEAN
 # clone that is behind is REFUSED above, but a
 # DIRTY clone during a long autonomous stretch gets neither - no message fires the prompt hook, and
@@ -482,7 +482,7 @@ rm -f "$BM/main/.clones/work/scratch.txt" "$BM/main/.clones/work/mine.txt"
 git -C "$BM/main/.clones/work" checkout -q -- . 2>/dev/null || true
 bm_silent "make quick"                  "a CLEAN clone is left to the stale-base refusal, not told twice"
 
-# THE TARGET LIST IS A CACHE, NOT A ROSTER (constitution Principle X clause 14). The hook carries a
+# THE TARGET LIST IS A CACHE, NOT A ROSTER (docs/guidance/engine/rust-code.md). The hook carries a
 # literal so it costs nothing on a hook that fires for every tool call; the TRUTH is derived here from
 # the skill Makefile: a name in the hook's list that no target bears fails the crate's
 # `every_test_target_named_is_a_target_of_the_makefile` (feature 449 T213; pytest's targets, whose

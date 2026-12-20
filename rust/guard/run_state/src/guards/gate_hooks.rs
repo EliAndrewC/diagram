@@ -7,7 +7,7 @@
 // was refused once - left with pytest and its targets (feature 449 T213): no command can run a subset any more, so nothing arms it.
 //
 // Plan T007's decisions: (a) `hm_make.py`'s parts it reads are `l7r_base::make`; (b) the command is read as JSON, not the shell's
-// greedy `sed` (constitution XIV).
+// greedy `sed` (`docs/process/feature-work/part-2.md`).
 
 use serde_json::Value;
 

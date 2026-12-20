@@ -206,7 +206,7 @@ logged first-reading-after-not-reviewable && ok "...recorded permitted/first-rea
 # GUARD_EDIT_OK: feature 295 item 2 - the session's own MODE line decides; the 2026-09-30 exception check, replayed
 echo "9. an exception check named on the dispatch's MODE line passes untouched, even with a snapshot (feature 295)"
 B9=$(state 301-fixture)
-out=$(agent spec-fidelity "MODE: a proposed EXCEPTION during implementation (constitution XVI), feature 301 (specs/301-fixture/). Rule on it: FAITHFUL or NOT FAITHFUL.")
+out=$(agent spec-fidelity "MODE: a proposed EXCEPTION during implementation (docs/process/feature-work/part-1.md), feature 301 (specs/301-fixture/). Rule on it: FAITHFUL or NOT FAITHFUL.")
 [ "$(rc)" -eq 0 ] && [ -z "$out" ] && ok "the 2026-09-30 exception shape passes untouched (not rewritten, not routed)" || no "the exception check was rewritten" "(out=${out:0:60})"
 [ "$(state 301-fixture)" = "$B9" ] && ok "...and the review's round and snapshot are unchanged" || no "the exception check moved the round" "($(state 301-fixture))"
 out=$(agent spec-fidelity "MODE - plan decisions for specs/301-fixture, read plan.md")

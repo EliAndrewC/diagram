@@ -189,7 +189,9 @@ fn is_task(task: &str) -> bool {
 
 // The no-defect settlement's form, which each of its refusals prints (449 T269).
 const NO_DEFECT_FORM: &str =
-    "WHY=\"not a defect (constitution XIV): <the checker> ruled <the ruling the finding states>\"";
+    "WHY=\"not a defect (docs/process/feature-work/part-2.md): <the checker> ruled <the ruling the finding states>\"";
+// The file holding the rule on what a defect is, which the form names.
+const RULE: &str = "docs/process/feature-work/part-2.md";
 // A finding's own words that rule it no defect (449 T269: row 140's "so this is no defect and needs no fix").
 const RULED: [&str; 3] = ["no defect", "not a defect", "needs no fix"];
 
@@ -218,7 +220,7 @@ pub fn close_rows(
         return Err(format!("--task names a task id - T61, or 385 T12 / 405 T17 (the GM's routing names those two features only) - not '{task}'"));
     }
     // SETTLED ONLY WHERE IT NO LONGER HOLDS (the plan review of 405 D36): a finding that still holds is filed as a task (FR-002) - OR
-    // WHERE ITS CHECKER RULED IT NO DEFECT (449 T269, constitution XIV: a defect is a wrong outcome, not a difference): 449's row 140, an
+    // WHERE ITS CHECKER RULED IT NO DEFECT (449 T269, `docs/process/feature-work/part-2.md`: a defect is a wrong outcome, not a difference): 449's row 140, an
     // impl-drift finding whose own words rule its parcel "within about, so this is no defect", could be neither filed nor settled. The
     // ruling is the checker's, never the closer's: only a row whose finding states it settles so (a reply quoted in the reason is the
     // closer's words, the MODE 4 review of 449 T269, round 1). Measured
@@ -230,9 +232,9 @@ pub fn close_rows(
     if !why.is_empty() && !measured && !no_defect {
         return Err(format!("--why starts \"no longer holds\" and records what was measured against the current file (a finding that still holds is filed as a task), or {NO_DEFECT_FORM}"));
     }
-    if no_defect && !(long && why.contains("XIV")) {
+    if no_defect && !(long && why.contains(RULE)) {
         return Err(format!(
-            "--why \"not a defect\" names constitution XIV and the ruling: {NO_DEFECT_FORM}"
+            "--why \"not a defect\" names {RULE} and the ruling: {NO_DEFECT_FORM}"
         ));
     }
     for n in numbers {

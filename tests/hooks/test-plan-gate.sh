@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-plan-gate.sh - the companion suite for plan-gate.sh (constitution XVIII: a guard without one turns
+# test-plan-gate.sh - the companion suite for plan-gate.sh (rust/guard/guide/04-writing-a-guard.md: a guard without one turns
 # the gate red). It drives the push refusal against a fixture repository rather than grepping it: a grep
 # proves a branch EXISTS, not that it fires. The module's own cases are rust/gate/crates/plan/src/plan/.
 set -uo pipefail

@@ -13,7 +13,7 @@
 // three things it lacks, and nothing else.
 //
 // THE CATEGORY LIVES ON THE TARGET, DELIBERATELY. Grouping is editorial - it exists nowhere else in the code, so it cannot be derived
-// (constitution X clause 14) - so it sits where it cannot be forgotten: a `[category]` tag inside the target's own `##` line. `--check`
+// (`docs/guidance/engine/rust-code.md`) - so it sits where it cannot be forgotten: a `[category]` tag inside the target's own `##` line. `--check`
 // FAILS on a target with help text and no tag, caught at the gate rather than months later.
 //
 // WHAT COUNTS AS A TARGET is derived, not listed: every rule with a recipe and a `##` line. A target with no help text is REPORTED (the

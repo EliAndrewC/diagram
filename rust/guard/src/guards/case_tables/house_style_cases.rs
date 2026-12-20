@@ -104,6 +104,8 @@ pub(super) fn cases() -> Vec<Case> {
         ("a prose quotation keeps its own characters", cmd("cat >> docs/a.md <<'EOF'\n「a plain colour sheath」\nEOF"), "ok"),
         // gm-request.md is a verbatim transcript of the GM speaking; correcting it defeats its purpose
         ("the GM's own words, by heredoc", cmd("cat > specs/128-x/gm-request.md <<'EOF'\nthey wrote colour\nEOF"), "ok"),
+        // 496 T12: the notice a write to the GM's own file gives, rendered by no suite before
+        ("the GM's own words, by echo, are only reported", cmd("echo colour >> specs/100-x/request.md"), "warned:leave their words as written"),
         ("merely GREPPING for one", cmd("grep -n colour docs/a.md"), "ok"),
         // a session scratchpad is outside the project (2026-09-06: three reader agents had verbatim page text in
         // /tmp result files rewritten and each worked around the guard)

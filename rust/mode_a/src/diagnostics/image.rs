@@ -285,7 +285,7 @@ pub type Key = (i64, i64);
 // A palette key as the page writes it: `"red"` on the palette's first row, `"red,green"` past it (feature 264: past 63 kinds the green
 // channel counts the rows, `raster.rs`'s `palette_key`).
 //
-// FIXED, NOT REPRODUCED (feature 449 T150; constitution XIV and FR-002's exception for a check that refuses correct work): the Python
+// FIXED, NOT REPRODUCED (feature 449 T150; `docs/process/feature-work/part-2.md` and FR-002's exception for a check that refuses correct work): the Python
 // read each key with `int()`, which refused `"4,4"` - so `page_lit`, and `picture_diff --page` whenever anything differed, refused every
 // page past 63 kinds, Hayakawa's and Ubame's among the pool's. Both halves are read here, and the attribution answers by both channels,
 // as `page.js keyAtPoint` does.

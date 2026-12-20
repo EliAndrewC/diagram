@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-finished-run-hooks.sh - prove a finished run is surfaced once, and never mistaken for a running one.
-# (GUARD_EDIT_OK: the companion of a NEW guard, feature 170 - constitution XVIII.)
+# (GUARD_EDIT_OK: the companion of a NEW guard, feature 170 - rust/guard/guide/04-writing-a-guard.md.)
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -29,7 +29,7 @@
 // there and said nothing of; one whose batch landed nothing having ejected a change is carried but for the ejected changes' files
 // and kept whole for that change's repair (468 T123, [`outside_carry`]), one whose batch landed nothing and ejected nothing carried
 // (468 T122). 465 T19 kept the first whole (lane-54's r94 had been kept nowhere), for it "may fix an ejected change `staging` no
-// longer holds"; RESTATED (constitution XIV): only its hunks in that change's files can - the rest mends what `staging` still holds,
+// longer holds"; RESTATED (`docs/process/feature-work/part-2.md`): only its hunks in that change's files can - the rest mends what `staging` still holds,
 // and lane-124's r175, kept whole, cost a hand carry that conflicted in 5 files. A DECISION: carry, not hold the batch open (the task line's
 // other route) - holding waits on a fix-up whose changes main already took by a route that will never bring it, where the carry
 // is the road `make lane-end` already runs.

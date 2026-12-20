@@ -36,7 +36,7 @@ without filing a task?", and "Changing behavior in small ways seems okay if it's
 
 - A lint still red after the lane's head start: `make lint-fix CRATE=<dir>` first, then mend by hand what it leaves.
 - Every tier review finding the RED line names (`review f<n> <class>`) is yours: a wording, a comment, a doc line, a task line
-  restated (constitution XIV), AND a small behavior fix the finding names - an error path's give-back, a regex edge case, a missed
+  restated (`docs/process/feature-work/part-2.md`), AND a small behavior fix the finding names - an error path's give-back, a regex edge case, a missed
   read - with its test, in the batch's own files, in one pass. Its text is its `finding` line in `<git common dir>/l7r-lane/
   findings.jsonl` (`"id":"f<n>"`); the runner's headless builder is handed each one's text under `Mend:`.
 - The fix-up check (`tier-cycle` MODE check, `spec-fidelity` MODE 4) reviews every fix you make, a behavior fix as the batch's

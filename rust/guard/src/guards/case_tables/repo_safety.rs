@@ -71,7 +71,7 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("git commit -F - <<MSG\nblocks git push --force\nMSG"),
             "ok",
         ),
-        // history is never rewritten (GM 2026-08-25, constitution VI)
+        // history is never rewritten (GM 2026-08-25, `docs/process/HISTORY_NEVER_REWRITTEN/decision.md`)
         ("a rebase", cmd("git rebase origin/main"), "blocked"),
         (
             "a pull with --rebase",

@@ -151,7 +151,7 @@ fn an_outside_finding_is_recorded_only_with_the_wrong_outcome_it_names() {
     assert!(run(&format!("[{privy}]"))
         .stdout
         .starts_with("recorded PASS"));
-    // a tool that answers wrongly is a wrong outcome too (constitution XIV)
+    // a tool that answers wrongly is a wrong outcome too (`docs/process/feature-work/part-2.md`)
     let tool = r#"{"id": "O2", "severity": "outside", "what": "the bundle's crop cuts the north range; effect: tool - make review-bundle crops a sheet wider than its page"}"#;
     assert!(run(&format!("[{tool}]"))
         .stdout

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for readme-hooks.sh (constitution XVII).
+# Tests for readme-hooks.sh (docs/process/README_WRITTEN_BY_GM/decision.md).
 # Run: tests/hooks/test-readme-hooks.sh   (exit 0 = all green)
 #
 # TWO DIRECTIONS, as every guard in this repo must have. Section 2 matters most: the make-only hook
@@ -67,11 +67,11 @@ printf '%s' "$(tool_ev Write /repo/README.md)" | "$HOOK" pretool >/dev/null 2>"$
 if grep -q "CLAUDE.md in the directory it governs" "$HOOK_ERR"; then
   echo "  ok      names the alternative"; PASS=$((PASS+1))
 else echo "  FAIL    refusal does not say where knowledge belongs"; FAIL=$((FAIL+1)); fi
-# GUARD_EDIT_OK: a regression check for a defect fixed 2026-09-27 - the message's backticks were a command
-# substitution in an unquoted heredoc, so the refusal RAN `make audit` and printed its output instead.
-if grep -qF '`make audit` shows it' "$HOOK_ERR" && ! grep -q "Gate runs" "$HOOK_ERR"; then
-  echo "  ok      the message names \`make audit\` literally and does not run it"; PASS=$((PASS+1))
-else echo "  FAIL    the refusal ran \`make audit\` (or lost its name) - a backtick in an unquoted heredoc"; FAIL=$((FAIL+1)); fi
+# GUARD_EDIT_OK: 496 T12 - the message no longer names `make audit`, whose backticks once RAN it (2026-09-27, an unquoted
+# heredoc of the shell guard, since ported to Rust); what its reader needs of the escape is checked in that check's place
+if grep -qF 'add README_OK to the command with a reason' "$HOOK_ERR"; then
+  echo "  ok      names the escape and that it takes a reason"; PASS=$((PASS+1))
+else echo "  FAIL    the refusal does not say how the GM's delegation is given"; FAIL=$((FAIL+1)); fi
 
 echo
 echo "4. THE GM MAY DELEGATE ONE EDIT (2026-09-06): README_OK with a reason permits, a bare token does not"

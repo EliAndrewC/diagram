@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-entry-gate.sh - the companion suite for entry-gate.sh, the record gate (constitution XVIII: a guard without one
+# test-entry-gate.sh - the companion suite for entry-gate.sh, the record gate (rust/guard/guide/04-writing-a-guard.md: a guard without one
 # turns the gate red). It drives the guard with real edits to a real question page rather than grepping it: a grep proves
 # a branch EXISTS, not that it fires. Feature 311 rewrote it: the page it edited had become a pointer
 # (`contents.json#field-archetypes`) and nothing ran it, because `make hooks-test` listed only `*-hooks.sh` - it is on the

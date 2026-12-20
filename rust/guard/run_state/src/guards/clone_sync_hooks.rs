@@ -32,7 +32,7 @@ use claims::{forbidden, live_claim, misrouted, text};
 // The guard.
 // The tools it takes: an edit, for the routing and the stale base, and a Bash call, for the behind-main notice. The shell was wired
 // for the edits alone (`.claude/settings.json` since 2026-08-25), so the notice the GM asked for on 2026-09-05 - and its suite
-// tests - never reached a session; the Bash call is added here as the defect's fix (constitution XIV, T013).
+// tests - never reached a session; the Bash call is added here as the defect's fix (`docs/process/feature-work/part-2.md`, T013).
 pub const GUARD: Guard = Guard {
     name: "clone-sync-hooks",
     // SessionStart: the tree's settings file kept, and a compaction forgets what was said once (451 T170, `once::forget`)

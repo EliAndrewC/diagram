@@ -1,6 +1,6 @@
 // PROCESS: `HISTORY_NEVER_REWRITTEN`, `HOST_REPO_NO_GIT_WRITES`
 // `repo-safety-hooks` (ported from the shell of the same name, feature 449 T034): THE GIT OPERATIONS THIS PROJECT SAYS MUST NEVER HAPPEN. A force
-// push, which loses somebody else's work; a history rewrite (the GM 2026-08-25, constitution VI), which throws a paid verification away; a git write
+// push, which loses somebody else's work; a history rewrite (the GM 2026-08-25), which throws a paid verification away; a git write
 // against `/host-l7r-repo`, the GM's own repository (file edits there are deliberately not blocked). The first two have no escape: "never" stops
 // meaning never the moment one exists. The mount guard takes `HOST_GIT_OK` with a reason, because a read-only operation misdetected as a write
 // should not strand a session. Heredoc bodies and quoted strings are payload, never commands.
@@ -133,17 +133,14 @@ exists.
 const HISTORY: &str =
     "BLOCKED: a history rewrite (rebase, pull --rebase, merge --squash, or commit --amend).
 
-This project never rewrites history (GM 2026-08-25, constitution VI): every landing is a real merge
-commit with its parents intact. The history is the record of decisions, and the verified-tree
-records, the perf-review records and the performance bookends are keyed by the commits and content
-that were actually tested - a rewrite would throw a paid verification away without saying so.
+Never rewrite history: verification records are keyed by the commits that were tested.
 
 What to do instead:
   - to bring main in:   scripts/sync-with-main.sh sync-in   (a merge, never a rebase)
   - to fix a commit:    make another commit that fixes it
   - to combine work:    a merge commit (git merge --no-edit <ref>)
 
-No escape hatch: \"never\" stops meaning never the moment one exists.";
+No escape hatch.";
 
 const HOST_WRITE: &str = "BLOCKED: a git write against /host-l7r-repo.
 

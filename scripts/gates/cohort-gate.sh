@@ -53,6 +53,6 @@ printf '\n\033[1mCOHORT GATE: engine work lands with its landing cohort - 48 see
 printf '%s\n' "$OUT" | grep 'REFUSED' | sed 's/^cohort-gate: REFUSED /  /' >&2
 printf '\nRun `make cohort-landing`: it rolls seeds 1-48, the pinned rows and a 48-seed fresh block (main'"'"'s baseline FIRST when\n' >&2
 printf 'main'"'"'s engine has none, in a detached worktree), and says what this gate will.\n' >&2
-printf 'A seed NEWLY FAILING or WORSENED is a regression (constitution XIII): fix it, or take the round arbiter'"'"'s waiver\n' >&2
+printf 'A seed NEWLY FAILING or WORSENED is a regression (docs/process/feature-work/part-2.md): fix it, or take the round arbiter'"'"'s waiver\n' >&2
 printf '(`make arbiter-ask`). COHORT_OK="<why>" discharges every refusal, to the bypass records.\n\n' >&2
 exit 1

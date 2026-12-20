@@ -20,7 +20,7 @@
 //   53 of 862 paths no section marks new are absent from HEAD (deleted or moved since), which a whole-section rule would refuse.
 //
 // A false refusal - a line that misnames a file - is answered by restating the line; there is no escape, the check being true where
-// the line is (constitution XIV: a claim the code does not match is restated, not the code).
+// the line is (`docs/process/feature-work/part-2.md`: a claim the code does not match is restated, not the code).
 
 use std::collections::BTreeSet;
 use std::path::Path;

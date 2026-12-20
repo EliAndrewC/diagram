@@ -121,7 +121,7 @@ fn is_assignment(word: &str) -> bool {
 
 // Every make target `cmd` RUNS, in command order (feature 451 D1): heredocs and quoted strings blanked (the string after `-c`, which
 // an interpreter runs, kept), a call counted only at a command position (`POS`), every goal of each call, and `l7r-gate.sh rust <cmd>`
-// read as `rust-<cmd>`. A mention is never one (constitution XVIII).
+// read as `rust-<cmd>`. A mention is never one (`rust/guard/guide/04-writing-a-guard.md`).
 #[must_use]
 pub fn invoked(cmd: &str) -> Vec<String> {
     // NO `make`, NO PATTERN (T007, measured 2026-11-08): a hook call is a process, so each pattern compiles on every call - 4.6 ms

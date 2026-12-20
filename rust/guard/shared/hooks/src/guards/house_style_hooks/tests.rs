@@ -146,7 +146,10 @@ fn the_gms_own_words_are_only_reported() {
         matches!(dash, Report::Refused(t) if t.starts_with("em-dash (U+2014) [the GM own words"))
     );
     let warned = report(&bash(&format!("echo {WORD} >> specs/100-x/request.md")));
-    assert!(matches!(warned, Report::Warned(t) if t.contains("records the GM speaking")));
+    // ...and no advice to fix them (496 T12): the push's delta check exempts the file, so no gate fails on the word
+    assert!(
+        matches!(warned, Report::Warned(t) if t.contains("records the GM speaking") && !t.contains("fix now"))
+    );
 }
 
 #[test]

@@ -132,6 +132,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T12 (spec FR-005, US2 scenarios 2 and 3: the citations in code name what holds each rule now)": {
+   "sha256": "e6a15b7f4d96cb7a8e873b902d03b885abb291a2d2c1f38c2df41ad7f0d36c24",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "78fd33849eef62592720449aef45b8cab2ce52a14bcd3c377cd8b3d9c4008e31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -918,6 +930,107 @@
      "why": "They serve code from before this task, as D7's end and FR-012 have it; none is a wrong outcome left unfixed."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T12 (spec FR-005, US2 scenarios 2 and 3: the citations in code name what holds each rule now)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 search and repoint",
+     "summary": "One search for every form of citation over rust/, scripts/, tests/, the Makefile and .gitignore, each repointed to its inventory row's home, by the Homes list",
+     "class": "within",
+     "why": "FR-005 and D5 ask exactly this; each home is the row's."
+    },
+    {
+     "id": "D2a citation removed, guard's first line",
+     "summary": "The citation is taken out, not repointed, where the same file's first line already cites the process decision that holds the rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 allows removal only where the rule was dropped, so this departs from its letter. The home is still named in the same file, so the reader reaches it, which is what the citation is for; and the GM's own request has what is already in another place deleted as redundant."
+    },
+    {
+     "id": "D2b citation removed, fix-up stop-point line",
+     "summary": "The fix-up's stop-point line, at its length cap, loses its citation; scripts/container/builder/fixup.md states the rule with its citation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The length cap is the project's own and is no ground. What carries it: the rule stands, cited, in the fix-up's own instructions, so that line's reader still reaches the home, no pointer to a deleted file is left, and the GM's words have what is already stated elsewhere deleted as redundant. Rests on fixup.md carrying the citation, as the block states."
+    },
+    {
+     "id": "D3 found-close's form",
+     "summary": "make found-close takes the reason naming docs/process/feature-work/part-2.md and refuses the old form, printing the new one",
+     "class": "within",
+     "why": "The form is itself a citation; accepting the old one would keep writing new citations of a deleted file. The refusal prints the working form, so closing goes on."
+    },
+    {
+     "id": "D3b settled rows",
+     "summary": "Rows already settled keep the old citation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on FR-005's list by name, but a settled row is a record of past work saying what was so when written, the class FR-005 excepts. The bundle does not show where the rows are kept."
+    },
+    {
+     "id": "D4 plan stub's old text",
+     "summary": "The stub names the new file; stubs in template.rs also keeps the old text, with the old citation, so open plans' stubs are still recognized",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A live file keeps the citation and FR-005 lists no such case. It is matching data, not a pointer for a reader; removing it would make each unfilled stub in an open plan read as a written section, which breaks FR-012 (planning works on features already open) and the GM's keep doing more or less what we are doing. One constant, named for T24."
+    },
+    {
+     "id": "D5 stale sentences",
+     "summary": "The history guard's merge-commit refusal, the roster notice, the push row's 'a Rust file' and Cargo.toml's three comments are corrected with their citations",
+     "class": "within",
+     "why": "A dropped rule's sentence goes with its citation (FR-005; T12's line names the guard's message and the three comments); the others state a rule as its home now has it."
+    },
+    {
+     "id": "D6 hooks stamp holds Cargo.lock",
+     "summary": "stamp.rs now counts rust/Cargo.lock, so a push that moves the lock alone owes the hooks' run",
+     "class": "within",
+     "why": "Narrows nothing, but it is a behavior change and not a citation, so it goes beyond FR-005. It fixes a defect in the GM's sense, a check passing bad work, whose only ground was the 'not tracked' sentence this task is told to correct. To be named in the landing as its own change."
+    },
+    {
+     "id": "D7a tests/hooks/fixtures left",
+     "summary": "tests/hooks/fixtures/ keeps its citations",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 excepts the captured commands there: records of what was said. Holds for captured text only."
+    },
+    {
+     "id": "D7b carry fixtures and 451-t42.md left",
+     "summary": "The carry crate's fixtures and 451-t42.md, copies of past task files, keep their citations",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on FR-005's list, but copies of specs/ text, which it excepts as records of what was so when written; nobody is directed by them to a rule."
+    },
+    {
+     "id": "D7c on_main.rs commit message left",
+     "summary": "A real commit's message quoted in policy/tests/on_main.rs keeps its citation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on the list, but a verbatim quotation of git history; editing it would make the quotation false. Same class, records of past work."
+    },
+    {
+     "id": "D8 left to T14",
+     "summary": "docs_mechanism.rs's list, the house-style case and the two exemptions matching constitution.md wait for T14",
+     "class": "within",
+     "why": "D5 places the list and the case in the landing that deletes the file. The two exemptions are not named by D5, but that case tests them, so they go with it; the order changes, not the result."
+    },
+    {
+     "id": "D9 tests/rolls.py in the guards",
+     "summary": "The guards' dead name tests/rolls.py is not fixed here; filed as T37, before T24",
+     "class": "within",
+     "why": "It is no constitution citation and nothing in the request reaches it; it is filed in this feature, not dropped."
+    },
+    {
+     "id": "D10 order, exits and done",
+     "summary": "After T09 to T11, before T14, in one landing; done when the search finds only the named exceptions",
+     "class": "within",
+     "why": "The order is the spec's and D5's. T12's line also owes docs/generated/claims-index.json's notes and the guards' messages read whole after; the block is silent on both and decides nothing against them, so the line still binds."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1149,6 +1262,105 @@
      "class": "within",
      "summary": "The affects.json copy and its test, the two-path reads and the use-feature link are left for T20.",
      "why": "They serve code from before this task, as D7's end and FR-012 have it; none is a wrong outcome left unfixed."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T12": {
+   "section_sha256": "f6635fe15d7b4e1e2743ddf1b741c2011b3ff29acda5d98db1d2fc43ea4d74c6",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 search and repoint",
+     "summary": "One search for every form of citation over rust/, scripts/, tests/, the Makefile and .gitignore, each repointed to its inventory row's home, by the Homes list",
+     "class": "within",
+     "why": "FR-005 and D5 ask exactly this; each home is the row's."
+    },
+    {
+     "id": "D2a citation removed, guard's first line",
+     "summary": "The citation is taken out, not repointed, where the same file's first line already cites the process decision that holds the rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 allows removal only where the rule was dropped, so this departs from its letter. The home is still named in the same file, so the reader reaches it, which is what the citation is for; and the GM's own request has what is already in another place deleted as redundant."
+    },
+    {
+     "id": "D2b citation removed, fix-up stop-point line",
+     "summary": "The fix-up's stop-point line, at its length cap, loses its citation; scripts/container/builder/fixup.md states the rule with its citation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The length cap is the project's own and is no ground. What carries it: the rule stands, cited, in the fix-up's own instructions, so that line's reader still reaches the home, no pointer to a deleted file is left, and the GM's words have what is already stated elsewhere deleted as redundant. Rests on fixup.md carrying the citation, as the block states."
+    },
+    {
+     "id": "D3 found-close's form",
+     "summary": "make found-close takes the reason naming docs/process/feature-work/part-2.md and refuses the old form, printing the new one",
+     "class": "within",
+     "why": "The form is itself a citation; accepting the old one would keep writing new citations of a deleted file. The refusal prints the working form, so closing goes on."
+    },
+    {
+     "id": "D3b settled rows",
+     "summary": "Rows already settled keep the old citation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on FR-005's list by name, but a settled row is a record of past work saying what was so when written, the class FR-005 excepts. The bundle does not show where the rows are kept."
+    },
+    {
+     "id": "D4 plan stub's old text",
+     "summary": "The stub names the new file; stubs in template.rs also keeps the old text, with the old citation, so open plans' stubs are still recognized",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A live file keeps the citation and FR-005 lists no such case. It is matching data, not a pointer for a reader; removing it would make each unfilled stub in an open plan read as a written section, which breaks FR-012 (planning works on features already open) and the GM's keep doing more or less what we are doing. One constant, named for T24."
+    },
+    {
+     "id": "D5 stale sentences",
+     "summary": "The history guard's merge-commit refusal, the roster notice, the push row's 'a Rust file' and Cargo.toml's three comments are corrected with their citations",
+     "class": "within",
+     "why": "A dropped rule's sentence goes with its citation (FR-005; T12's line names the guard's message and the three comments); the others state a rule as its home now has it."
+    },
+    {
+     "id": "D6 hooks stamp holds Cargo.lock",
+     "summary": "stamp.rs now counts rust/Cargo.lock, so a push that moves the lock alone owes the hooks' run",
+     "class": "within",
+     "why": "Narrows nothing, but it is a behavior change and not a citation, so it goes beyond FR-005. It fixes a defect in the GM's sense, a check passing bad work, whose only ground was the 'not tracked' sentence this task is told to correct. To be named in the landing as its own change."
+    },
+    {
+     "id": "D7a tests/hooks/fixtures left",
+     "summary": "tests/hooks/fixtures/ keeps its citations",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 excepts the captured commands there: records of what was said. Holds for captured text only."
+    },
+    {
+     "id": "D7b carry fixtures and 451-t42.md left",
+     "summary": "The carry crate's fixtures and 451-t42.md, copies of past task files, keep their citations",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on FR-005's list, but copies of specs/ text, which it excepts as records of what was so when written; nobody is directed by them to a rule."
+    },
+    {
+     "id": "D7c on_main.rs commit message left",
+     "summary": "A real commit's message quoted in policy/tests/on_main.rs keeps its citation",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Not on the list, but a verbatim quotation of git history; editing it would make the quotation false. Same class, records of past work."
+    },
+    {
+     "id": "D8 left to T14",
+     "summary": "docs_mechanism.rs's list, the house-style case and the two exemptions matching constitution.md wait for T14",
+     "class": "within",
+     "why": "D5 places the list and the case in the landing that deletes the file. The two exemptions are not named by D5, but that case tests them, so they go with it; the order changes, not the result."
+    },
+    {
+     "id": "D9 tests/rolls.py in the guards",
+     "summary": "The guards' dead name tests/rolls.py is not fixed here; filed as T37, before T24",
+     "class": "within",
+     "why": "It is no constitution citation and nothing in the request reaches it; it is filed in this feature, not dropped."
+    },
+    {
+     "id": "D10 order, exits and done",
+     "summary": "After T09 to T11, before T14, in one landing; done when the search finds only the named exceptions",
+     "class": "within",
+     "why": "The order is the spec's and D5's. T12's line also owes docs/generated/claims-index.json's notes and the guards' messages read whole after; the block is silent on both and decides nothing against them, so the line still binds."
     }
    ],
    "verdict": "CLEAR"

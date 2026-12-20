@@ -8,7 +8,7 @@
 // into the map's folder (a hamlet's gitignored `.driver.json` and `.driver.svg`, a sheet's `.svg`, `.html` and `.png`). The comparison
 // this replaced diffed tracked `.json` manifests against HEAD, but a hamlet's tracked `<name>.json` is the deleted Python's, never
 // rewritten, and no sheet's drawing is tracked at all, so it said unchanged for every map whatever moved (a check passing the bad,
-// constitution XIV).
+// `docs/process/feature-work/part-2.md`).
 //
 // HEAD'S DRAWING IS THE MIRROR'S: no tree keeps a drawing per commit, and drawing HEAD again means building HEAD's engines in a detached
 // worktree (a cold render-sync - the engines built in a new target directory, every live map drawn, the index and the site - took

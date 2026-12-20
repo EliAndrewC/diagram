@@ -16,7 +16,7 @@
 // The kept file is the Python's, `<git common dir>/l7r-cache/memo-<name>.json`, `{"key": ..., "out": ..., "err": ...}` written as
 // `json.dump` writes it. Its key cannot be the Python's - that hashed the interpreter's version and the Python modules' semantic ids -
 // so it is this program's (path, inode, size, time) and the `--code` files' bytes with the project modules they import, and a pass the
-// Python kept is a miss here once. The record's check keys today's UTC date too (feature 449 T163, constitution XIV): its refusals read
+// Python kept is a miss here once. The record's check keys today's UTC date too (feature 449 T163, `docs/process/feature-work/part-2.md`): its refusals read
 // the date - a row's upload is pending for seven days - so a pass kept on one day would be replayed past a row's window, letting
 // through a record the check now refuses; the Python's key held no date, and T148's port matched it before this fix.
 

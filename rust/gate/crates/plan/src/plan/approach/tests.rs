@@ -214,7 +214,7 @@ fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
     .unwrap();
     let items = part_items(&text, "A");
     assert_eq!(items, (1..13).collect::<Vec<u32>>());
-    // item 12, what a reader of the map would see differently before any fix (feature 449 T196, constitution XIV v2.36.0)
+    // item 12, what a reader of the map would see differently before any fix (feature 449 T196, `docs/process/feature-work/part-2.md`)
     assert!(
         text.contains("**Before moving a constant.**")
             && text.contains("**Before fitting things into room.**")

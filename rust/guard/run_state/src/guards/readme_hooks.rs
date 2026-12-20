@@ -1,5 +1,5 @@
 // PROCESS: `README_WRITTEN_BY_GM`
-// `readme-hooks` (constitution XVII; ported from the shell of the same name, feature 449 T032): A SESSION DOES NOT WRITE A README. A README is
+// `readme-hooks` (ported from the shell of the same name, feature 449 T032): A SESSION DOES NOT WRITE A README. A README is
 // not loaded into a session's context; a directory `CLAUDE.md` is, automatically, whenever work happens in that directory, so anything a README
 // holds is invisible to the next session unless it happens to look. `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
@@ -558,20 +558,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     );
     vec![Answer::Refuse(format!(
         "BLOCKED: writing a README ({found}).\n\n\
-A README is not loaded into a session's context. A directory CLAUDE.md is - automatically, whenever\n\
-work happens in that directory. So anything you would put in a README is invisible to the next\n\
-session unless it happens to look, which is to say by luck.\n\n\
-Put it where it will actually be read:\n\n  \
-- a CLAUDE.md in the directory it governs, for a rule that must be known while working there\n  \
-- a topic doc referenced from a CLAUDE.md, when it is long enough that always loading it is waste\n\n\
-WHAT THIS COST, once: dev/perf-log/README.md carried \"an append-only shared log must be a DIRECTORY,\n\
-because concurrent clones conflict on every push\". A session read that file, quoted it, and hours\n\
-later created a single-file run-log.jsonl. Had it been a CLAUDE.md the rule would have been in\n\
-context when it mattered. It is one now.\n\n\
-A README is written by a human for a human; if the GM wants one, the GM writes it. The one escape is\n\
-the GM delegating an edit in their own words: README_OK in the command, with a reason that quotes the\n\
-authorization (GM 2026-09-06, the research/ link table) - it is recorded, and `make audit` shows it.\n\n\
-(rust/guard/run_state/src/guards/readme_hooks.rs; constitution XVII, GM 2026-08-24)"
+A README is not loaded into context; a directory CLAUDE.md is, whenever work happens there. Put it in:\n  \
+- a CLAUDE.md in the directory it governs (a rule needed while working there), or\n  \
+- a topic doc referenced from a CLAUDE.md (long content).\n\n\
+READMEs are written by the GM, not by sessions. Only escape: when the GM delegated this edit in their\n\
+own words, add README_OK to the command with a reason (two or more words) quoting their authorization."
     ))]
 }
 

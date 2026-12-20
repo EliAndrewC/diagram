@@ -98,8 +98,10 @@ const AREAS: [Area; 4] = [
             // the tables compiled into the gate (`include_str!`: mimetypes, codecs, casefold, html5 entities); its CLAUDE.md and test
             // fixtures stay out
             "rust/gate/*.tsv",
-            // the workspace's dependency versions and build profile, which both binaries build under (the lockfile is not tracked)
+            // the workspace's dependency versions and build profile, which both binaries build under, and the lock, tracked since
+            // 449 T251, that pins them (a moved lock alone left the stamp standing until 496 T12)
             "rust/Cargo.toml",
+            "rust/Cargo.lock",
         ],
         raw: false,
         skip_only: false,
@@ -571,7 +573,7 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
             Ok(bad) if bad.is_empty() => say(String::new(), String::new(), 0),
             Ok(bad) => {
                 let lines: Vec<String> = bad.iter().map(|l| format!("  {l}\n")).collect();
-                say(String::new(), format!("gate-stamp: refusing to push code that no green gate has seen (constitution Principle XIII):\n{}gate-stamp: run the named gate at the repository root and push again - it stamps on success.\ngate-stamp: a cohort/sweep regression is NOT covered here; check it separately.\ngate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'\n", lines.concat()), 1)
+                say(String::new(), format!("gate-stamp: refusing to push code that no green gate has seen (docs/process/PUSH_NEEDS_GREEN_GATE/decision.md):\n{}gate-stamp: run the named gate at the repository root and push again - it stamps on success.\ngate-stamp: a cohort/sweep regression is NOT covered here; check it separately.\ngate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'\n", lines.concat()), 1)
             }
         },
         _ => say(String::new(), "usage: l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),

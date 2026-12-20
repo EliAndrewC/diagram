@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-cohort-gate.sh - the companion suite for cohort-gate.sh (constitution XVIII: a guard ships with its companion). It drives
+# test-cohort-gate.sh - the companion suite for cohort-gate.sh (rust/guard/guide/04-writing-a-guard.md: a guard ships with its companion). It drives
 # the gate on a small engine tree in a throwaway git repository - main's engine and a branch that changes it - with cohort
 # records written as cohort_audit writes them: none, the escape, a landing and a fresh record, a seed newly failing against
 # main's baseline, the same seed failing on main too, a failing fresh seed.

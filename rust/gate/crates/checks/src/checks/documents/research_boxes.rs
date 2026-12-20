@@ -1,4 +1,4 @@
-// A ticked `research: physical` task carries its research boxes ticked (constitution v2.12.0, GM 2026-08-27) - the port of
+// A ticked `research: physical` task carries its research boxes ticked (`docs/process/feature-work/part-1.md`, GM 2026-08-27) - the port of
 // `tests/test_task_research_boxes.py` by feature 449 T131. Moved here from the `task` crate by 477 T121: its one test over the live
 // tree reads every `specs/*/tasks.md`, and in `task` it made that crate declare `specs/`, so every tick or `make task-add` anywhere
 // ran all of `task`'s tests again (773 compiled-nothing reruns, 8,414 s, 2026-11-27 to 2026-12-07,
@@ -133,7 +133,7 @@ fn every_ticked_physical_task_has_its_research_boxes_ticked() {
             &format!("specs/{dir}/tasks.md "),
         ));
     }
-    // a ticked physical task owes its research boxes (constitution v2.12.0): each named in the failure
+    // a ticked physical task owes its research boxes (`docs/process/feature-work/part-1.md`): each named in the failure
     assert_eq!(bad, Vec::<String>::new());
 }
 

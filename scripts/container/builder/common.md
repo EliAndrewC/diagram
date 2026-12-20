@@ -20,8 +20,8 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   guess (searched, silent), unresearched - at its point of change; an unlabeled guess is the one failure. While the research
   switch (`make switches`) is `deferred`, a new decision is drawn `UNRESEARCHED`. A `GUESS` or `UNRESEARCHED` number is a knob,
   never a target to defend.
-- Defects (constitution XIV): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
-  them; no known regressions (XIII); do the literal thing (XVI). No port or change is held to its bytes: tests pass, research
+- Defects (`docs/process/feature-work/part-2.md`): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
+  them; no known regressions (the same file); do the literal thing (`docs/process/feature-work/part-1.md`). No port or change is held to its bytes: tests pass, research
   claims hold.
 - Code: new behavior is written test first - a test that fails, the code, the test passing, then the tidying; code with no logic (an
   accessor, a plain data type, a plain copy from one form to another) needs no test first, only its coverage. How the Rust is written:

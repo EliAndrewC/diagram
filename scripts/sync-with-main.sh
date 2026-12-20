@@ -413,7 +413,7 @@ push_cmd() {
   # you never touched. `HEAD:main` pushes what you actually committed.
   # THE MANDATED REVIEWS ARE CHECKED BEFORE THE PUSH, not after (feature 127 audit, 2026-08-24).
   # A spec ships with a fidelity verdict; a re-rolled Mode B map ships with its review logged. Both
-  # were constitutional and unenforced, and both had already been skipped in practice. Checked here
+  # were mandated and unenforced, and both had already been skipped in practice. Checked here
   # because this is the moment work becomes everyone else's problem.
   "$(dirname "$0")/gates/review-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 243 - AND A PLAN'S DECISIONS ARE REVIEWED BEFORE ITS TASKS ARE TICKED. review-gate
@@ -487,7 +487,7 @@ push_cmd() {
   done
   rm -rf "$gdir"
   [ "${#failed[@]}" = 0 ] || { printf 'sync-with-main: refused by %s - each refusal is above; nothing pushed\n' "${failed[*]}" >&2; exit 1; }
-  # THE TEST SEAMS ARE HONORED ONLY IN A FIXTURE (feature 132, Principle XIV - the fidelity
+  # THE TEST SEAMS ARE HONORED ONLY IN A FIXTURE (feature 132, docs/process/feature-work/part-2.md - the fidelity
   # reviewer's aside): a tree with no diagram skill Makefile is the only tree the tests build, and
   # on a real clone `CI_ROUTE=DIRECT` would have skipped the gated route entirely. So the seams
   # (CI_WORK_BUDGET_REVIEW, CI_ROUTE, CI_MERGE) are read only when that Makefile is absent.

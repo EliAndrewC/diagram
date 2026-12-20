@@ -28,7 +28,10 @@ impl FeatureStatus {
         }
         let mut problems = Vec::new();
         if !self.faithful {
-            problems.push("spec.md carries no FAITHFUL verdict (constitution XVI)".to_owned());
+            problems.push(
+                "spec.md carries no FAITHFUL verdict (docs/process/feature-work/part-1.md)"
+                    .to_owned(),
+            );
         }
         if !self.open_tasks.is_empty() {
             let shown = self

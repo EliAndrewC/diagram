@@ -142,7 +142,7 @@ echo 'y = 1' > "$W/scripts/hooks/lib/helper.py"; git -C "$W" add -A; git -C "$W"
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a new .py under scripts/, stamp predates it -> refused" 1 $?
 
 # A GIT WORKTREE: `.git` is a FILE there, not a directory (feature 161, 2026-08-30). This is not a
-# curiosity - constitution Principle XIII MANDATES a detached worktree for the regression baseline,
+# curiosity - docs/process/feature-work/part-2.md MANDATES a detached worktree for the regression baseline,
 # so `make done` in the tree the procedure tells you to create used to crash write_stamp with
 # `NotADirectoryError: .../.git/gate-green-hooks`, once per area. The gate ran and passed; only the
 # recording failed, noisily but non-fatally, which is the shape that gets scrolled past.

@@ -1,6 +1,6 @@
 # `tests/soak/` - the tier ABOVE the gate
 
-**This directory is the home of the tests that roll MORE than the gate strictly needs** (constitution VI v2.23.0, GM 2026-09-08,
+**This directory is the home of the tests that roll MORE than the gate strictly needs** (`docs/guidance/engine/test-cost.md`, GM 2026-09-08,
 feature 216: *"the correct place for the kind of test in which we make more map rolls than are strictly necessary is in the AWS
 tests. or the CI tests"*). It is declared and EMPTY: its Python tests went with the Python engine, and `make soak`, which ran them
 under pytest, left with pytest (feature 449 T213). Its rules and history before that are in git history.

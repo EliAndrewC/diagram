@@ -142,7 +142,7 @@ fn a_read_of_a_guard_is_told_for_free() {
         matches!(&read(&p(&d, "Makefile"))[..], [Answer::Notice(t)] if t.contains("root Makefile"))
     );
     assert!(
-        matches!(&read(&p(&d, "tests/rolls.py"))[..], [Answer::Notice(t)] if t.contains("constitution VI") && !t.contains("roll-audit"))
+        matches!(&read(&p(&d, "tests/rolls.py"))[..], [Answer::Notice(t)] if t.contains("docs/guidance/engine/test-cost.md") && !t.contains("roll-audit"))
     );
     assert!(
         matches!(&read(&p(&d, "scripts/a-hooks.sh"))[..], [Answer::Notice(t)] if t.contains("This is a GUARD file"))

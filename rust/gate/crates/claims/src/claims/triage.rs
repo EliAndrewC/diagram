@@ -747,7 +747,7 @@ pub fn clear_page_moves(
     Ok((out, memo.snapshots()))
 }
 
-// The form a DRIFTED note names its fix in (constitution XIV v2.36.0, feature 449 T196): the claim restated where the behavior is
+// The form a DRIFTED note names its fix in (`docs/process/feature-work/part-2.md`, feature 449 T196): the claim restated where the behavior is
 // fine, the code only for a wrong outcome.
 pub const FIX_FORM: &str = "`fix: claim` or `fix: code`, then `effect: <what a reader of the map would see differently, the finding contradicted, the check or tool that answers wrongly, or none>`, before the `[§...]`";
 

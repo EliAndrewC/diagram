@@ -171,6 +171,11 @@ fn source_block_cases() {
                 "ok",
             ),
             (
+                "the documented escape with no reason",
+                edit(path, &held, super::source_block_hooks::TOKEN),
+                "blocked",
+            ),
+            (
                 "OUR text after a block left open",
                 edit(open_path, "ours, between.", "ours, between, mended."),
                 "ok",

@@ -3,7 +3,7 @@
 // A check's note on something its change did not touch was filed whatever it said: 52 of feature 449's 176 tasks of 2026-11-20 to
 // 11-23 came that way, 22 of them naming nothing wrong (the task audit, 2026-11-24), and its found row 178 says `effect: none on the
 // map` in its own text. A note is filed only when it names a wrong outcome a reader of the map, the sheet or the page would meet,
-// or the user of a tool - a command or check that crashes, hangs, refuses valid input or answers wrongly (constitution XIV: a
+// or the user of a tool - a command or check that crashes, hangs, refuses valid input or answers wrongly (`docs/process/feature-work/part-2.md`: a
 // defect is a wrong outcome, never a difference); the rest are listed and dropped.
 
 use std::sync::LazyLock;
@@ -47,7 +47,7 @@ mod tests {
                 .1,
             "sheet - a belt on the field"
         );
-        // constitution XIV's other defect: a tool or check that crashes, hangs, refuses valid input or answers wrongly
+        // the other defect of `docs/process/feature-work/part-2.md`: a tool or check that crashes, hangs, refuses valid input or answers wrongly
         assert_eq!(
             named("the walk skips it | effect: tool - make claims-owed names no claim after a unit is renamed")
                 .unwrap()

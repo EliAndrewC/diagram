@@ -33,7 +33,7 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 9. **Done, measured.** <the measurement that says it is done>
 10. **Before moving a constant.** <n/a, or the claim it moves>
 11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
 
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
@@ -41,6 +41,11 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 "#);
+
+// The rule item 12 of [`TEMPLATE`] names, and the constitution's principle it named until 496 T12 (the constitution was retired).
+// Kept so [`stubs`] still knows a stub written before the change, which the open plans hold.
+const RULE: &str = "(docs/process/feature-work/part-2.md)>";
+const RULE_WAS: &str = "(constitution XIV)>";
 
 // The line [`TEMPLATE`] gained with 451 T320 (the GM 2026-11-26: "we should incorporate this step into that checklist-based process"):
 // checklist question 7 asked of every task, so a tooling or process tweak a measurement decided records the decision as a `[perf]` task
@@ -80,19 +85,22 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 ";
 
 // The unfilled section `make task-add` writes for `task`, in its two forms: with the performance checklist (`PERF=1`), the longer
-// and so the first, and without - then the same two as they were written before 451 T320 added [`DECIDED`] and [`QUESTION_7`], and
+// and so the first, and without - then the same two as they were written before 496 T12 ([`RULE_WAS`]), before 451 T320 added [`DECIDED`] and [`QUESTION_7`], and
 // before that as before feature 451 T410 changed the "Performance work?" prompt ([`FASTER_WAS`]), which the plans still hold (a stub is matched byte for byte, so a changed template would orphan every
 // stub filed before it). THE ONE STUB TEST (feature 451 T359): `make task-withdraw` removes a section only where it is one
 // of these byte for byte, and the plan gate owes nothing for a withdrawn task's removed block only where it was a block of one
 // ([`stub_block`]) - a section somebody filled in is a decision, whatever form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 6] {
-    let before = TEMPLATE.replace(DECIDED, "");
+pub fn stubs(task: &str) -> [String; 8] {
+    let cited = TEMPLATE.replace(RULE, RULE_WAS);
+    let before = cited.replace(DECIDED, "");
     let checklist_before = PERFORMANCE.replace(QUESTION_7, "");
     let was = before.replace(FASTER, FASTER_WAS);
     [
         format!("{TEMPLATE}{PERFORMANCE}"),
         TEMPLATE.to_owned(),
+        format!("{cited}{PERFORMANCE}"),
+        cited,
         format!("{before}{checklist_before}"),
         before,
         format!("{was}{checklist_before}"),
@@ -179,7 +187,17 @@ mod tests {
 
     #[test]
     fn a_stub_s_blocks_are_the_template_s_with_the_id_filled() {
-        let [perf, plain, before_perf, before, was_perf, was_plain] = stubs("T07");
+        let [perf, plain, cited_perf, cited, before_perf, before, was_perf, was_plain] =
+            stubs("T07");
+        // 496 T12: item 12 names the file that holds its rule, and a stub that cites the constitution is a stub still
+        assert!(plain.contains("restate the claim (docs/process/feature-work/part-2.md)>"));
+        assert_eq!(plain.replace(super::RULE, super::RULE_WAS), cited);
+        assert_eq!(perf.replace(super::RULE, super::RULE_WAS), cited_perf);
+        assert!(stub_block(
+            "T07",
+            &cited[cited.find("### T07 Approach").unwrap()..]
+        ));
+        assert_eq!(without_stub(&cited_perf, "T07"), Ok(Some(String::new())));
         // 451 T320: the decision's line and checklist question 7, and the stubs written before them stubs still
         assert!(plain.contains("**Decided by a measurement?**") && !before.contains("Decided by"));
         assert!(perf.contains("7. **What was decided") && !before_perf.contains("7. **What"));
@@ -190,7 +208,7 @@ mod tests {
         let was = "the builders' loop faster), and for an engine-speed task";
         assert!(was_plain.contains(was) && !plain.contains(was));
         assert_eq!(was_plain.replace(super::FASTER_WAS, super::FASTER), before);
-        assert_eq!(before.clone() + super::DECIDED, plain);
+        assert_eq!(before.clone() + super::DECIDED, cited);
         let checklist_before = PERFORMANCE
             .replace(super::QUESTION_7, "")
             .replace("{T}", "T07");

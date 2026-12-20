@@ -144,7 +144,7 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
 }
 
 // A fix-up's STOP POINT (461 T155): every red one pass fixes and nothing else - but a task line a tier review's finding names
-// may be restated (464 T124, constitution XIV: lane-34's f56 stayed open through a fix-up told to reopen no task). A guard message
+// may be restated (464 T124, `docs/process/feature-work/part-2.md`: lane-34's f56 stayed open through a fix-up told to reopen no task). A guard message
 // owed its review is one pass's too (464 T142, the lane's `attribute::Red::rides`): its verdicts recorded in the fix-up's one commit
 // reach the batch's candidate, which a record made anywhere else does not. The block names it in no word of its own - its unit
 // is on the RED line and its `fix:` line in the gate's output, which the first clause covers.
@@ -158,7 +158,7 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
 // Decisions list and filed by no builder: the check leaves it `OPEN` with that reason and `make tier-review DO=fixed` files it (a
 // builder's own `make task-add` would file it twice). Worded to the old line's length: the block stood at 1,990 of the prefix
 // guard's 2,000 characters (the fix-up test's, 2026-11-30).
-pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; a test per unreached line; each review finding, a small behavior fix too, with its test. A finding's task line may be restated to match the code, constitution XIV. No plan section, decide, review, claims or task-start. One pass cannot: say why in Decisions, file nothing.";
+pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; a test per unreached line; each review finding, a small behavior fix too, with its test. A finding's task line may be restated to match the code. No plan section, decide, review, claims or task-start. One pass cannot: say why in Decisions, file nothing.";
 
 // The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
 // characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).

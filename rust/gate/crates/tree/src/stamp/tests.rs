@@ -183,6 +183,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/Cargo.toml", "[workspace]\n");
+    put(&dir, "rust/Cargo.lock", "version = 4\n"); // 496 T12: tracked, it pins what both binaries build from
     put(&dir, "rust/guard/Cargo.toml", "[package]\n");
     put(&dir, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
     put(&dir, "rust/guard/shared/Cargo.toml", "[package]\n");
@@ -199,7 +200,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
-        "Makefile\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
+        "Makefile\nrust/Cargo.lock\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
          rust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
          rust/guard/src/guards/x_hooks.rs\n"
     );

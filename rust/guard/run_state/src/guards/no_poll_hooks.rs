@@ -309,7 +309,7 @@ fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
 // The rule a command breaks by running make or cargo where the harness cannot track it (D12): `detached-nohup` (started under
 // `nohup` or `setsid` at a command position), `detached-disown` (a `disown` after a make or cargo job's `&`, whatever `wait`
 // follows, since a disowned job leaves the job table), `detached-amp` (a lone `&` no `wait` covers). Heredocs and quoted strings are
-// payload, never commands (constitution XVIII); the string after `-c`, which a shell runs, is read as a shell of its own.
+// payload, never commands (`rust/guard/guide/04-writing-a-guard.md`); the string after `-c`, which a shell runs, is read as a shell of its own.
 // PROCESS: `NO_POLLING.untracked_runs`
 pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
     // NO RUNNER OR NO DETACHING WORD, NO WALK: most commands end here, before any pattern compiles (as `invoked` does)

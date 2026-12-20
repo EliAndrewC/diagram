@@ -38,7 +38,7 @@
 // kinds of things to me"; what one pass cannot fix said in its Decisions list, filed by the fix-up check's record, never by
 // it), and nothing else, in ONE commit on that base, which its hand-in makes and moves the ref onto (`land/hand_in/fixup.rs`).
 // It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks` - but `make lint-fix` where every red is lint or format (468 T226); it writes no plan section and files nothing against the batch's tasks. It
-// may RESTATE a task line a tier review's finding names (464 T124, constitution XIV: a claim the code does not match, the
+// may RESTATE a task line a tier review's finding names (464 T124, `docs/process/feature-work/part-2.md`: a claim the code does not match, the
 // behavior fine, is fixed by restating the claim): lane-34's f56, a box still claiming a part split to another task, stayed
 // open through its fix-up, whose block forbade any task edit.
 //

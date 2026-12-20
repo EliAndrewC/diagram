@@ -218,7 +218,7 @@ fn a_refusal_after_green_gates_the_lane_cannot_answer_stops_the_runner_never_eje
         "before the push - nothing pushed",
         "before the ticks - nothing ticked, nothing pushed",
     );
-    let stamp = "land: the gates it named are green, but the green-gate stamp still refuses - nothing landed:\ngate-stamp: refusing to push code that no green gate has seen (constitution Principle XIII):\n  hooks: the last green gate ran against DIFFERENT code than you are pushing (make hooks-test again)\n";
+    let stamp = "land: the gates it named are green, but the green-gate stamp still refuses - nothing landed:\ngate-stamp: refusing to push code that no green gate has seen (docs/process/PUSH_NEEDS_GREEN_GATE/decision.md):\n  hooks: the last green gate ran against DIFFERENT code than you are pushing (make hooks-test again)\n";
     let claims = "land: the gates are green, but the claims round did not finish in 20 min - nothing landed: uncommitted changes: M docs/x.md";
     for (text, says) in [
         (

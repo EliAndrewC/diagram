@@ -2,7 +2,7 @@
 // this task, the task it is filed as and the open task it lands before, and a fix of a class of defect says how every instance was
 // found. Two of the window's first-round plan-review blocks were deferrals with no order (the spec's User Story 5).
 //
-// An item passes untouched when it says `fixed here` or `not a defect` (constitution XIV), and the whole answer when it opens with
+// An item passes untouched when it says `fixed here` or `not a defect` (`docs/process/feature-work/part-2.md`), and the whole answer when it opens with
 // `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts: one that
 // says when it is mended ("before its tick", "before T<own> lands") is no exception (495 T57).
 //

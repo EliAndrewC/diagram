@@ -86,8 +86,8 @@ fn sets_fail_under(pyproject: &str) -> bool {
     false
 }
 
-// `lines[i-2..=i+2]` lowercased: the negation is regularly on the wrapped line before or after (measured: the constitution's own
-// clause 5 wraps "deliberately omits" onto the next line).
+// `lines[i-2..=i+2]` lowercased: the negation is regularly on the wrapped line before or after (measured: the coverage
+// rule's own text wrapped "deliberately omits" onto the next line).
 fn window(lines: &[&str], at: usize) -> String {
     lines[at.saturating_sub(2)..(at + 3).min(lines.len())]
         .join(" ")
