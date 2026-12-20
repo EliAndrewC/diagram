@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use l7r_base::builder_pool;
+use l7r_queue::builder_queue::light::Lights;
 use l7r_queue::builder_queue::policy;
 
 use super::offered;
@@ -43,6 +44,11 @@ fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
 // THE DEPARTURE REFUSAL (the module's doc; 461 T82): `tasks` of the feature keyed `key`, in the clone at `clone` whose git common
 // directory is `common`, against the policy's pick: the pick's name where it departs and `ground` (`SCHED_OK`) passes it, none where
 // it is no departure, and the refusal where it departs with no ground of two words or more.
+//
+// EACH SET OF BUILDERS RANKS ITS OWN WORK (497 T72): the pick a light task is held to is the first LIGHT work of the ranking, a Rust
+// task's the first Rust work (`Lights`, the reader the handout and the walk ask), as the walk asks the two sets apart (497 T07). WHY:
+// on 2026-12-20 from 08:13Z to 08:59Z, the Rust trees full and light1 free, the runner's brief of 495 T55 (docs, place 282 of the run
+// list) was refused about once a minute for a Rust task ranked above it, which no light tree could take.
 pub(super) fn departure(
     clone: &Path,
     common: &Path,
@@ -62,8 +68,11 @@ pub(super) fn departure(
     // 477 T602: the pick is the first piece a brief takes, as `make builder-next` offers it (`offered.rs`)
     let (work, _) = offered::offered(clone, common, &r, env.staged, env.lane_agent);
     // a bundle asked member by member (461 T114): the refusal names the member below the pick
+    let lights = Lights::at(clone, common, env.lights);
+    let light = lights.takes(key, tasks);
     let Some((pick, me)) = work
-        .first()
+        .iter()
+        .find(|w| lights.takes(&w.work.key, &w.work.tasks) == light)
         .and_then(|first| policy::departs_from(first, &r, clone, key, tasks))
     else {
         return Ok(None);

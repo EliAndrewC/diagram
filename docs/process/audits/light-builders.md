@@ -23,6 +23,10 @@ Which tasks: the kind tag `docs`, or `[procedure: process-decision-conversion]`,
 task's repair, a bundle of light tasks and a close-out's round of one are light too; an owed repair and a close-out's round pass the light
 count as they pass the Rust one. Two to begin with is a GUESS.
 
+Each set is briefed from its own ranking (497 T72): `make builder-brief` holds a light task to the first light work the scheduling policy
+ranks and a Rust task to the first Rust work, as the walk asks the two sets apart. On 2026-12-20 from 08:13Z to 08:59Z, the Rust trees
+full and light1 free, the runner's brief of 495 T55 was refused about once a minute for a Rust task ranked above it.
+
 Weighed and not built: raising the one count, since a seventh place could go to a Rust task as well as a light one; and letting the
 sampler step the light count too, since every reading that steps the Rust count is caused by builds, and a light builder runs none.
 

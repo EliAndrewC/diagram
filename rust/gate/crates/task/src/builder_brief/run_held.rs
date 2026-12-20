@@ -13,7 +13,7 @@
 // (08:44:26Z) and before its builder (pid 465037) started (~08:44:47Z), read no dispatch line and printed a block for b2; the
 // hand-dispatched builder found the other's edits appearing mid-run. The runner now holds a BRIEFING LOCK of each task it briefs
 // ([`briefing`]: `flock` on `l7r-lane/agents/briefing/<feature>-<task>.lock`, its pid written in it) from before its brief to
-// after its dispatch line, and a hand brief of a task whose lock another holds is refused ([`briefing_refusal`]) - the runner's
+// after its dispatch line, and a hand brief of a task whose lock another holds is refused ([`locked`]) - the runner's
 // own brief, a process under the holder (read from `/proc`'s parent links), passes. A lock is let go by its holder's end, so a
 // killed runner holds nothing. And a hand brief of a task whose held pool tree the runner's launch record names with a builder
 // still alive (`l7r_lane::lane_wake::launched`, 477 T556's record) is refused whatever the log says. No escape, as above.
@@ -24,6 +24,13 @@
 // on 2026-12-19, was briefed again at 01:47:13Z and its tree freed by hand twelve seconds later, a builder at work in it. Each writes
 // its command beside its pid ([`stamped`]), and a refusal names that command (494 T78): a hand brief refused during a release said the
 // runner was briefing the task and that a builder of it would start.
+//
+// A HAND BRIEF TAKES THAT LOCK TOO, AND ITS TREE IS ITS BUILDER'S (497 T72, [`enter`]): the session's brief of 495 T55 took light1 at
+// 09:00:02Z on 2026-12-20, and the runner's own of it, picked before that, was given the same tree at 09:00:30Z, a tree its task holds
+// being handed to any brief of it. A hand brief now holds its tasks' locks to its end, so the runner's waits for it and reads what it
+// left; its line of the pool's log is marked ([`HAND`]); and the runner's brief of a task whose held tree was last briefed by hand is
+// refused ([`handed`]) until a report or a handoff of the task written since says that builder ended. DECISIONS: a line with no mark
+// (every one before T72) is no hand brief, so a resume of the runner's own builder passes; no escape, as the runner asks none.
 
 use std::fs::File;
 use std::io::Write as _;
@@ -60,7 +67,7 @@ pub(crate) fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> 
 
 // The refusal of a hand brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`,
 // where a run-list builder still working one of them is logged; none where none is.
-pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
+fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
     let d = unended(common, key, tasks).into_iter().rfind(|d| {
         let pid = d["pid"].as_u64().unwrap_or(0);
@@ -93,6 +100,11 @@ pub const FREES: &str = "a release of its tree";
 pub const HOLDS: &str = "make pool-hold";
 // What `make run-stop` writes there.
 pub const STOPS: &str = "make run-stop";
+// What a hand brief writes there (497 T72).
+pub const BRIEFED: &str = "make builder-brief";
+
+// The field of a `brief` line of the pool's log marking a hand brief (497 T72): neither the lane's runner's nor its run list's.
+pub(super) const HAND: &str = "hand";
 
 // The briefing locks a command holds (the module's doc), let go when dropped; whether one was another's past the wait.
 #[derive(Debug)]
@@ -216,42 +228,111 @@ fn under(proc: &Path, me: u64, holder: u64) -> bool {
     .any(|p| p == holder)
 }
 
-// The refusal of a hand brief of `tasks` of feature `key` by the process `me`, where another process than one above it holds a
-// task's briefing lock under `common` (`proc` read for the parents), that command named; none where none does. The runner's brief alone
-// starts a builder; any other is soon done, so the refusal says to ask again.
-pub(super) fn briefing_refusal(
+// THE TURN OF A BRIEF of `tasks` of feature `key` that is not under the runner's marker (the module's doc): its tasks' briefing locks,
+// held while the returned value lives, and whether it is the run list's own, a process under the runner that holds them (`proc` read
+// for the parents).
+//
+// # Errors
+//
+// The refusal: a lock another command holds, a run-list builder at work on a task, or, for the run list's own brief, a tree a hand
+// brief handed out.
+pub(super) fn enter(
     common: &Path,
     proc: &Path,
-    me: u64,
     key: &str,
     tasks: &[String],
-) -> Option<String> {
-    tasks.iter().find_map(|t| {
+) -> Result<(Briefing, bool), String> {
+    let (held, runs) = locked(common, proc, key, tasks)?;
+    let why = refusal(common, proc, key, tasks)
+        .or_else(|| launched_refusal(common, proc, key, tasks))
+        .or_else(|| handed(common, key, tasks).filter(|_| runs));
+    why.map_or(Ok((held, runs)), Err)
+}
+
+// The briefing lock of each of `tasks` of feature `key` taken for this process's brief, and whether the runner above it holds one to
+// brief the task; a lock that cannot be asked holds no one.
+//
+// # Errors
+//
+// The refusal where another process than one above this holds one, that command named. The runner's brief alone starts a builder; any
+// other is soon done, so the refusal says to ask again.
+fn locked(
+    common: &Path,
+    proc: &Path,
+    key: &str,
+    tasks: &[String],
+) -> Result<(Briefing, bool), String> {
+    let me = std::process::id();
+    let (mut got, mut runs) = (Briefing(Vec::new(), false), false);
+    for t in tasks {
         let path = briefing_path(common, key, t);
-        let f = File::open(&path).ok()?;
-        if flock(&f, "-n") {
-            let _ = flock(&f, "-u");
-            return None;
+        match flock_within(&path, 0.0) {
+            Ok(Some(f)) => {
+                got.0.push(stamped(f, (me, BRIEFED)));
+                continue;
+            }
+            Ok(None) => {}
+            Err(_) => continue,
         }
         let (pid, holder) = stamp(&path);
-        if under(proc, me, pid) {
-            return None;
+        let runner = holder == BRIEFS;
+        if under(proc, u64::from(me), pid) {
+            runs |= runner;
+        } else if runner {
+            return Err(format!("builder-brief: refused - {key} {t} is being briefed by the lane's runner (pid {pid}) now: its run-list builder starts in the tree that brief takes, so a hand brief would start a second builder there (485 T126, 2026-12-16). Its report, or its end with none, wakes the session\n"));
+        } else {
+            return Err(format!("builder-brief: refused - {key} {t}'s briefing lock is taken by {holder} (pid {pid}) now: run this again once it ends\n"));
         }
-        if holder != BRIEFS {
-            return Some(format!("builder-brief: refused - {key} {t}'s briefing lock is taken by {holder} (pid {pid}) now: run this again once it ends\n"));
-        }
-        Some(format!("builder-brief: refused - {key} {t} is being briefed by the lane's runner (pid {pid}) now: its run-list builder starts in the tree that brief takes, so a hand brief would start a second builder there (485 T126, 2026-12-16). Its report, or its end with none, wakes the session\n"))
-    })
+    }
+    Ok((got, runs))
+}
+
+// The refusal of the run list's brief of `tasks` of feature `key` whose held tree under `common` a hand brief handed out last, no
+// report or handoff of the task written since ([`ended_since`]); none where none did.
+fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
+    let pool = builder_pool::read(common);
+    let held = pool
+        .iter()
+        .find(|t| !t.free() && t.feature == key && tasks.iter().any(|x| t.tasks.contains(x)))?;
+    let log =
+        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"brief\""]);
+    let last = log.iter().rfind(|l| {
+        l["event"] == "brief" && l["tree"].as_str().map(Path::new) == Some(held.tree.as_path())
+    })?;
+    let utc = last["utc"].as_str().unwrap_or_default();
+    if last[HAND] != true || ended_since(common, key, &held.tasks, utc) {
+        return None;
+    }
+    Some(format!("builder-brief: refused - {} was handed out for {key} {} by a hand brief at {utc}, and no report or handoff of its builder stands since: the run list's brief would start a second builder in it (495 T55, 2026-12-20)\n", held.tree.display(), held.tasks.join(",")))
+}
+
+// Whether a builder of one of `tasks` of feature `key` ended since `utc`: a file of its reports or handoffs under `common`
+// (`<key>-<task>...`) written then or later. Its notes for a later builder (`-notes.md`) are written before its end and say none.
+fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
+    let since = l7r_base::iso::parse(utc).unwrap_or(0.0);
+    let names = |f: &str| {
+        !f.ends_with("-notes.md")
+            && tasks.iter().any(|t| {
+                f.strip_prefix(&format!("{key}-{t}"))
+                    .is_some_and(|r| !r.starts_with(|c: char| c.is_ascii_digit()))
+            })
+    };
+    let written = |e: &std::fs::DirEntry| {
+        let at = e.metadata().and_then(|m| m.modified()).ok();
+        at.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .is_some_and(|d| d.as_secs_f64() >= since)
+    };
+    ["l7r-reports", "l7r-handoffs"]
+        .iter()
+        .filter_map(|d| std::fs::read_dir(common.join(d)).ok())
+        .flatten()
+        .flatten()
+        .any(|e| names(&e.file_name().to_string_lossy()) && written(&e))
 }
 
 // The refusal of a hand brief of `tasks` of feature `key` whose tree the pool under `common` holds and the runner's launch record
 // names with a builder alive under `proc`; none where none does.
-pub(super) fn launched_refusal(
-    common: &Path,
-    proc: &Path,
-    key: &str,
-    tasks: &[String],
-) -> Option<String> {
+fn launched_refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let pool = builder_pool::read(common);
     let held = pool
         .iter()

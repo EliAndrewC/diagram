@@ -64,3 +64,29 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     builder_pool::write(&w.common, &trees).unwrap();
     assert_eq!(picked(), Some((vec!["T09".to_owned()], false)));
 }
+
+// 497 T72: with the Rust set full, the runner's pick for a light tree is named with its plain brief, which its own set's ranking passes;
+// a pick below a task the runner holds back, its brief refused, carries the ground its brief is asked for.
+#[test]
+fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
+    let w = World::new("flow-light-ground");
+    w.file_tasks(&|text| {
+        format!("{text}- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n- [ ] T10 [kind: docs/tooling] a second guide\n")
+    });
+    let names = ["900 T08", "900 T09", "900 T10"].map(|n| (n.to_owned(), None));
+    let run = ("the run", "2026-12-20T08:00:00Z");
+    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    let briefed = |back: &[String]| {
+        let held = |p: &l7r_queue::handout::Pick| crate::dispatch::run::holds(back, p);
+        let v = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &held, 2);
+        let run = l7r_lane::pool_hold::run::read(&w.common).unwrap();
+        crate::dispatch::run::of_verdict(v, &run)
+    };
+    let brief = |t: &str, ok: &str| {
+        let cmd = format!("make builder-brief T={t} F=900 KIND=fix{ok}");
+        Some((format!("900 {t}"), cmd))
+    };
+    assert_eq!(briefed(&[]), brief("T09", ""));
+    let ok = " SCHED_OK=\"900 T09 refused by the handout\"";
+    assert_eq!(briefed(&["900 T09".to_owned()]), brief("T10", ok));
+}

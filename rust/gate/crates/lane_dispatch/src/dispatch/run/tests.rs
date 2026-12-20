@@ -249,7 +249,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
 }
 
 // 477 T611 (485 T126, 2026-12-16): the runner's brief of a task runs under its briefing lock, held to its dispatch line - a hand
-// brief between the two is refused on it (`run_held::briefing_refusal`) - and let go once the dispatch is written
+// brief between the two is refused on it (`run_held::enter`) - and let go once the dispatch is written
 // (`POOL_TREES_KEPT_BUSY.runner_dispatches`).
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
@@ -283,6 +283,24 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
     );
     let f = std::fs::File::open(&lock).unwrap();
     assert!(l7r_base::tool::flock(&f, "-n"));
+}
+
+// 497 T72: a brief whose task's lock another command still holds past the wait (a hand brief running) is not run.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_pick_whose_briefing_lock_a_hand_brief_holds_is_not_briefed() {
+    use l7r_gate_task::builder_brief::run_held::{briefing_within, BRIEFED};
+    let (t, common) = repo("t72-hand-brief");
+    run_list(&common, &["495 T55"], "2026-12-20T08:00:00Z");
+    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    let ran = t.path().join("ran");
+    let _hand = briefing_within(&common, "495 T55", (4343, BRIEFED), 0.0);
+    let pick = Some(("495 T55".to_owned(), format!("touch {}", ran.display())));
+    let made = next(&common, &env, "2026-12-20T09:00:08Z", pick);
+    assert_eq!(made[0]["move"], REFUSED, "{made:?}");
+    let said = made[0]["said"].as_str().unwrap();
+    assert!(said.starts_with("another command holds its briefing lock (a hand"));
+    assert!(!ran.exists());
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

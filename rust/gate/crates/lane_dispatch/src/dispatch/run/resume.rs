@@ -204,8 +204,8 @@ fn hold(common: &Path, d: &Value) -> Option<String> {
 }
 
 // Why a command found its task's briefing lock taken.
-const MISSED: &str =
-    "another command holds its briefing lock (its tree's release, a hold or a stop of it)";
+pub(super) const MISSED: &str =
+    "another command holds its briefing lock (a hand brief, its tree's release, a hold or a stop of it)";
 
 // THE HELD TASK SET ASIDE (494 T76) at the end of its dispatch `d`: the hold's words and what became of its tree, under the task's
 // briefing lock; none where the hold was lifted before this had the lock, so the task is briefed again as any.

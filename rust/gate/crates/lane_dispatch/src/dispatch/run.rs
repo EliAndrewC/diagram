@@ -291,9 +291,13 @@ pub fn next(
         said(common, now, &owed, &mv)
     };
     // 477 T611: the task's briefing lock held from before its brief to after its dispatch line - a hand brief of it between the
-    // two (485 T126's at 08:44:28Z, 2026-12-16) is refused (`run_held::briefing_refusal`); let go when this returns
-    let _briefing =
+    // two (485 T126's at 08:44:28Z, 2026-12-16) is refused (`run_held::enter`); let go when this returns
+    let briefing =
         l7r_gate_task::builder_brief::run_held::briefing(common, &name, std::process::id());
+    // 497 T72: ...and while a hand brief of it, or another command, has that lock, none is started
+    if briefing.missed() {
+        return unstarted(launch::Unlaunched::brief(resume::MISSED.to_owned()));
+    }
     let mv = match started(common, env, &program, (&name, &cmd), "") {
         Ok(mv) => mv,
         Err(why) => return unstarted(why),

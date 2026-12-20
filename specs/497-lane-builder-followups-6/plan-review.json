@@ -468,6 +468,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T72 (a light tree stood idle beside work of its own, and one task's tree went to two briefs)": {
+   "sha256": "b4b634d0a13b46dd32604913bbb842d39864648e64ba8c2dbf58bc58f3f747b2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "e8d0465e616a4d425ef490e2a11375a7077b245050526e92407c4d9b558437aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3252,6 +3264,52 @@
      "summary": "Scope and exits: three corrections, no check loosened, one landing; the builder_confine test runs in the hand-in's builder-checks; a claim that it cannot be done goes to the arbiter.",
      "class": "within",
      "why": "Covers all three reds of the task line and leaves none out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T72 (a light tree stood idle beside work of its own, and one task's tree went to two briefs)",
+    "### T72 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-1 ranking per set",
+     "summary": "A brief of a light task is held to the first light work of the ranking, a Rust task to the first Rust work; unchanged at a light count of 0.",
+     "class": "within",
+     "why": "Serves the GM's words of 2026-12-19: a separate pool for tasks that cannot compile, prioritized. A light tree refused for a Rust pick defeats that pool. With no light builders there is no second set to rank."
+    },
+    {
+     "id": "T72-2 ground on a pick below a held-back task",
+     "summary": "The runner's pick below a task the handout refused carries SCHED_OK naming that task.",
+     "class": "within",
+     "why": "The departure check still stands; the ground states the true reason, as make builder-next already does. It keeps builders supplied, the throughput the GM asked for."
+    },
+    {
+     "id": "T72-3 hand mark and refusal",
+     "summary": "A hand brief is marked in the pool log; the run list's brief of a task whose held tree was last briefed by hand is refused until a report or handoff written after it.",
+     "class": "within",
+     "why": "The task line's part 2. A runner's resume of its own builder is kept, so only the case of two builders is refused."
+    },
+    {
+     "id": "T72-4 lock held to the brief's end",
+     "summary": "A hand brief holds its task's briefing lock to its end, and the runner briefs nothing while another command has it.",
+     "class": "within",
+     "why": "Closes the gap between look and take that would leave part 2 unmet; the wait lasts only as long as the other command."
+    },
+    {
+     "id": "T72-5 unmarked lines",
+     "summary": "A pool-log line with no mark is read as no hand brief.",
+     "class": "within",
+     "why": "Transitional: old lines cannot say who briefed, and refusing them would stop the runner's resumes of trees now held. Every hand brief after landing is covered."
+    },
+    {
+     "id": "T72-6 no escape",
+     "summary": "The refusal has no escape; a hand brief of a tree a hand brief holds is judged as before.",
+     "class": "within",
+     "why": "The task line asks for the runner's brief alone to be refused. The session keeps its own brief, and a handoff lifts the refusal, so a task whose hand builder died is not stranded."
     }
    ]
   }

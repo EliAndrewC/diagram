@@ -243,6 +243,85 @@ fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_namin
     drop(dir);
 }
 
+// 497 T72 (495 T55, 2026-12-20: light1 handed to the session's brief at 09:00:02Z and to the runner's at 09:00:30Z): the run list's brief
+// of a task whose tree a hand brief handed out is refused until that builder's report or handoff is written; its notes, another
+// task's report and a report older than the brief say nothing of its end. The runner's brief of a tree its own brief took passes.
+#[test]
+fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s_end() {
+    let (dir, root) = world("brief-hand-first");
+    let e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let common = common_of(&root);
+    let hand = run(&ask, &root, &e, "");
+    assert_eq!(hand.code, 0, "{}", hand.stderr);
+    // the hand brief's lock is let go at its end, stamped by it
+    let path = crate::builder_brief::run_held::briefing_path(&common, "9001", "T01");
+    let stamp = std::fs::read_to_string(&path).unwrap();
+    assert!(stamp.ends_with(" make builder-brief"), "{stamp}");
+    // the runner above this process on the test's `/proc` stand-in
+    let me = std::process::id();
+    put(
+        &e.proc,
+        &format!("{me}/stat"),
+        &format!("{me} (l7r-gate) S 4343 1\n"),
+    );
+    let runner = || {
+        let lock = crate::builder_brief::run_held::briefing(&common, "9001 T01", 4343);
+        assert!(!lock.missed());
+        run(&ask, &root, &e, "")
+    };
+    let tree = pool_of(&root)[0].tree.clone();
+    let refused = || {
+        let r = runner();
+        assert_eq!(r.code, 2, "{}", r.stdout);
+        assert_eq!(r.stderr, format!("builder-brief: refused - {} was handed out for 9001 T01 by a hand brief at 2026-11-26T12:00:00Z, and no report or handoff of its builder stands since: the run list's brief would start a second builder in it (495 T55, 2026-12-20)\n", tree.display()));
+    };
+    refused();
+    put(&common, "l7r-handoffs/9001-T01-notes.md", "notes\n");
+    put(&common, "l7r-reports/9001-T011.md", "STATE: another's\n");
+    let report = common.join("l7r-reports/9001-T01.md");
+    put(&common, "l7r-reports/9001-T01.md", "STATE: an older one\n");
+    let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+    let f = std::fs::File::options().write(true).open(&report).unwrap();
+    f.set_modified(old).unwrap();
+    refused();
+    // its report written since: that builder ended, so the runner's brief takes the tree, its line no hand brief's
+    put(&common, "l7r-reports/9001-T01.md", "STATE: ended\n");
+    let own = runner();
+    assert_eq!(own.code, 0, "{}", own.stderr);
+    let log = std::fs::read_to_string(common.join("builder-pool.log")).unwrap();
+    assert_eq!(log.matches("\"hand\":true").count(), 1, "{log}");
+    // ...and the runner's brief again, of the tree its own brief took last, asks no report
+    std::fs::remove_file(&report).unwrap();
+    let again = runner();
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    drop(dir);
+}
+
+// 497 T72: a hand brief holds its task's lock while it runs, so a second brief of it meanwhile is refused naming it; a lock that cannot
+// be asked refuses none.
+#[test]
+fn a_brief_while_another_hand_brief_of_the_task_runs_is_refused() {
+    use crate::builder_brief::run_held::{briefing_path, briefing_within, BRIEFED};
+    let (dir, root) = world("brief-hand-running");
+    let e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let common = common_of(&root);
+    let lock = briefing_within(&common, "9001 T01", (4343, BRIEFED), 0.0);
+    let no = run(&ask, &root, &e, "");
+    assert_eq!(no.code, 2, "{}", no.stdout);
+    assert_eq!(no.stderr, "builder-brief: refused - 9001 T01's briefing lock is taken by make builder-brief (pid 4343) now: run this again once it ends\n");
+    drop(lock);
+    // the locks' directory a file: none can be opened
+    let locks = briefing_path(&common, "9001", "T01");
+    let locks = locks.parent().unwrap();
+    std::fs::remove_dir_all(locks).unwrap();
+    std::fs::write(locks, "").unwrap();
+    let passed = run(&ask, &root, &e, "");
+    assert_eq!(passed.code, 0, "{}", passed.stderr);
+    drop(dir);
+}
+
 // 494 T49: a lock another command holds past the wait is missed, the others still taken; one that cannot be asked holds no one.
 #[test]
 fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_holds_no_one() {

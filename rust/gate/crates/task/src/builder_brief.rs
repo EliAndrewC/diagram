@@ -138,7 +138,7 @@ fn logged(
     common: &Path,
     env: &Env,
     (tree, holder): (&Path, &str),
-    departed: bool,
+    (departed, hand): (bool, bool),
     reuse: Reuse,
 ) {
     let mut line =
@@ -163,6 +163,9 @@ fn logged(
     // 477 T309: the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so a later
     // switch is never applied to this task; a line before T309 has none and reads as develop-to-main
     line["tier"] = json!(l7r_lane::tiers::review_tier_at(tree).word());
+    if hand {
+        line[run_held::HAND] = json!(true);
+    }
     builder_tree::log_in(common, &line);
 }
 
@@ -688,17 +691,13 @@ pub(crate) fn hinted(
             Err(why) => return refused(why),
         }
     }
-    // 477 T484: a hand brief of a task the runner's run-list builder still works, refused before its tree is handed out again
-    if !env.lane_agent {
-        // 477 T611: ...while the runner briefs it (before its dispatch line), or its launched builder works its tree
-        let me = u64::from(std::process::id());
-        if let Some(why) = run_held::refusal(&common, &env.proc, &key, &bundle)
-            .or_else(|| run_held::briefing_refusal(&common, &env.proc, me, &key, &bundle))
-            .or_else(|| run_held::launched_refusal(&common, &env.proc, &key, &bundle))
-        {
-            return refused(why);
-        }
-    }
+    // 477 T484, T611, 497 T72: a task another brief, or the runner's builder, has in hand, refused before its tree is handed out again;
+    // the task's turn is held to this brief's end
+    let turn = (!env.lane_agent).then(|| run_held::enter(&common, &env.proc, &key, &bundle));
+    let (_turn, runs) = match turn.transpose() {
+        Ok(t) => t.unzip(),
+        Err(why) => return refused(why),
+    };
     // 477 T489: ...and any hand brief whose tree a live builder of the session holds (r497's second builder, 2026-12-13)
     let (held_key, held_tasks) = repair.as_ref().map_or((key.as_str(), &bundle[..]), |r| {
         (r.key.as_str(), &r.tasks[..])
@@ -876,7 +875,7 @@ pub(crate) fn hinted(
         &common,
         env,
         (&tree, &holder),
-        departed.is_some(),
+        (departed.is_some(), runs == Some(false)),
         reuse,
     );
     // 470 T35: the brief's crates kept on its tree's entry, which the overlap rule reads where the task's line names no path

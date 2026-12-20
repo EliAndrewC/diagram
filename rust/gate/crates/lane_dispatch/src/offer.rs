@@ -11,6 +11,7 @@
 
 use std::path::Path;
 
+use l7r_queue::builder_queue::{Idle, Verdict, Walk};
 use l7r_queue::handout;
 
 // What the wait asks for this wake, handed in so a test drives it.
@@ -117,7 +118,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
     free_walk(common, None, l7r_base::builder_pool::lights())
-        .map(named)
+        .map(|w| named(w.verdict))
         .unwrap_or_default()
 }
 
@@ -141,15 +142,33 @@ pub fn free_verdict_at(
     back: &dyn Fn(&handout::Pick) -> bool,
     lights: usize,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
-    free_walk(common, Some(back), lights)
+    let mut walk = free_walk(common, Some(back), lights)?;
+    let above = walk.passed.iter().find(|(_, why)| why.is_none());
+    if let (Verdict::Idle(i), Some((name, _))) = (&mut walk.verdict, above) {
+        grounded(i, name);
+    }
+    Some(walk.verdict)
 }
 
-// [`free_verdict`] (`runner`, the picks it holds back) or [`free_pick`]'s verdict (none).
+// 497 T72: the pick of `i` named below `above`, a pick the runner holds back, briefed with its `SCHED_OK` (`handout::sched_ok`, as
+// `make builder-next` names it): the brief's departure test ranks `above` first. WHY: on 2026-12-20 at 08:05:43Z 494 T77 was refused for
+// 495 T71, whose own brief had been refused 30 s before, so one refused task held back every one below it. A lane repair departs from
+// nothing.
+fn grounded(i: &mut Idle, above: &str) {
+    let command = match i.unlisted.first_mut() {
+        _ if i.pick.repair => return,
+        Some(u) => &mut u.command,
+        None => &mut i.command,
+    };
+    *command = handout::sched_ok(command, &[above]);
+}
+
+// [`free_verdict`]'s walk (`runner`, the picks it holds back) or [`free_pick`]'s (none).
 fn free_walk(
     common: &Path,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
     lights: usize,
-) -> Option<l7r_queue::builder_queue::Verdict> {
+) -> Option<Walk<Option<handout::Refusal>>> {
     let trees = l7r_base::builder_pool::read(common);
     let free = trees
         .iter()
@@ -164,7 +183,7 @@ fn free_walk(
         l7r_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
     let walk = walked(common, &held, &count, runner, lights);
-    walk.refused.is_none().then_some(walk.verdict)
+    Some(walk).filter(|w| w.refused.is_none())
 }
 
 // The ranking walked in the coordinator's tree ([`crate::git::pool_tree`]) over the pool's `held` trees - their count by `counted`, given

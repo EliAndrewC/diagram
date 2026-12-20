@@ -306,3 +306,41 @@ fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
     let held = said.contains("468 T3") && said.contains("it offered nothing)");
     assert!(held, "{said}");
 }
+
+// 497 T72 (2026-12-20T08:05:43Z: 494 T77 refused for 495 T71, held back 30 s before): the pick named below one held back carries the
+// SCHED_OK its brief's departure test asks, in an unlisted pick's command or an entry's; a lane repair's command is as it was.
+#[test]
+fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
+    use l7r_queue::builder_queue::{Idle, Unlisted};
+    let brief = "make builder-brief T=T77 F=494 KIND=fix";
+    let idle = |unlisted: bool, repair: bool| Idle {
+        tree: "/b1".into(),
+        tasks: "494 T77".to_owned(),
+        command: brief.to_owned(),
+        flag: String::new(),
+        why: String::new(),
+        unlisted: unlisted
+            .then(|| Unlisted {
+                tasks: "494 T77".to_owned(),
+                kind: "fix".to_owned(),
+                command: brief.to_owned(),
+            })
+            .into_iter()
+            .collect(),
+        next: Vec::new(),
+        pick: l7r_queue::handout::Pick {
+            repair,
+            ..Default::default()
+        },
+        passed: Vec::new(),
+        owed: Vec::new(),
+    };
+    let asked = |mut i: Idle| {
+        super::grounded(&mut i, "495 T71");
+        i.unlisted.first().map_or(i.command, |u| u.command.clone())
+    };
+    let ground = format!("{brief} SCHED_OK=\"495 T71 refused by the handout\"");
+    assert_eq!(asked(idle(true, false)), ground);
+    assert_eq!(asked(idle(false, false)), ground);
+    assert_eq!(asked(idle(false, true)), brief);
+}
