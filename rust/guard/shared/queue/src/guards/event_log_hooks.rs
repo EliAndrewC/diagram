@@ -17,7 +17,7 @@
 // which feature's log a line goes to), `path`, `old`/`new`
 // (digests of an Edit's strings - the reversal wire) and `heading`, `agent`/`aid`/`manifest`/`unit`/`waiver` (an agent's type, id, the
 // MANIFEST its prompt names, its unit, a round on the GM's waiver), `by` (the subagent whose tool call it is, feature 385 amendment 4),
-// `ms` (`PostToolUse`'s duration), `gm` (a prompt the GM typed, not a notification), `verdict` (a returned agent's verdict word, or
+// `tree` (the tree a builder's brief named, on its agent's lines, 492 T02, `dispatches.rs`), `ms` (`PostToolUse`'s duration), `gm` (a prompt the GM typed, not a notification), `verdict` (a returned agent's verdict word, or
 // `clean` / `findings`), `bg` (a backgrounded call's `PostToolUse`: its run's task id) and `inflight` (a `Stop` or `SubagentStop`: the
 // background runs in flight, 451 T04, `fields.rs`), `tok` and `ctx` (a `SubagentStop`: the agent's tokens, each call once, and its last
 // call's context, 451 T07, `fields::agent_cost`). Two line kinds are no hook event's own: `BgEnd`, a background shell's end, written
@@ -554,6 +554,10 @@ pub fn append(
     dispatches::record(&base, payload, t);
     if let Some(task) = to.task {
         row.insert("task".into(), Value::from(task));
+    }
+    // the tree a builder's brief named, so the status line counts an in-process builder by its tree (492 T02, `dispatches.rs`)
+    if let Some(tree) = dispatches::agent_tree(&base, payload) {
+        row.insert("tree".into(), Value::from(tree));
     }
     if to.fallback {
         row.insert("fallback".into(), Value::Bool(true));

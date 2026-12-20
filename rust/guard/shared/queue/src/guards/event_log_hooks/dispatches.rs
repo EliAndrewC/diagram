@@ -24,6 +24,13 @@
 // directory also keeps, per agent, the task its later lines are filed under, at `<events dir>-dispatches/<sid>.tasks/<aid>` (one
 // task, the last said; a file a line, read by a missing-file open in the common case), written by [`record`] from what
 // `filed::renumbered` reads - the coordinator's correction, or the builder's own closing step - and read by `filed` ([`corrected`]).
+//
+// THE TREE A BUILDER WORKS IN (492 T02, moved from 477 T758): the status line's builders active (`lane`'s `segment/active.rs`)
+// counts a held tree by its task's lines, a line naming it as `clone` or a process working in it, but a session's in-process
+// builder's tool lines may be filed under the session's own task and its `claude` process works in the session's tree, so between its
+// make runs it read as idle for up to that count's 900 s. So an Agent call whose brief's first line is a `BUILDER-BRIEF` naming
+// `TREE=<path>` keeps that tree at `<events dir>-dispatches/<sid>.trees/<call id>` at its `PreToolUse`, and each line of the agent it
+// starts carries it as `tree` ([`agent_tree`]: its meta file's `toolUseId`, then that file - one missing-file open for any other agent).
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
@@ -75,6 +82,57 @@ pub(super) fn record(events: &Path, payload: &Value, t: &str) {
         let _ = file.parent().map(std::fs::create_dir_all);
         let _ = std::fs::write(&file, format!("{task}\n"));
     }
+    if let Some((file, tree)) = briefed(events, payload) {
+        let _ = file.parent().map(std::fs::create_dir_all);
+        let _ = std::fs::write(&file, format!("{tree}\n"));
+    }
+}
+
+// The tree a `BUILDER-BRIEF`'s first line names as `TREE=`, an absolute path; None for any other prompt.
+fn brief_tree(prompt: &str) -> Option<&str> {
+    let first = prompt.lines().next()?;
+    if !first.starts_with("BUILDER-BRIEF ") {
+        return None;
+    }
+    first
+        .split_whitespace()
+        .find_map(|w| w.strip_prefix("TREE="))
+        .filter(|t| t.starts_with('/'))
+}
+
+// The file holding the tree the agent Agent call `call` starts works in; none for an id that is not a plain name.
+fn tree_file(events: &Path, sid: &str, call: &str) -> Option<PathBuf> {
+    if !plain(call) {
+        return None;
+    }
+    Some(path(events, sid)?.with_extension("trees").join(call))
+}
+
+// An Agent call's `PreToolUse` whose brief names a builder's tree: the file it is kept in and the tree; None for any other payload.
+fn briefed(events: &Path, payload: &Value) -> Option<(PathBuf, String)> {
+    if text_of(payload.get("tool_name")) != "Agent"
+        || text_of(payload.get("hook_event_name")) != "PreToolUse"
+    {
+        return None;
+    }
+    let prompt = text_of(payload.get("tool_input").and_then(|i| i.get("prompt")));
+    let tree = brief_tree(&prompt)?.to_owned();
+    let sid = text_of(payload.get("session_id"));
+    let file = tree_file(events, &sid, &text_of(payload.get("tool_use_id")))?;
+    Some((file, tree))
+}
+
+// The tree the agent whose line `payload` is works in, as its dispatch's brief named it ([`briefed`]); None for the main session's
+// line, an agent with no meta file yet (its first start) or one no builder's brief started.
+pub(super) fn agent_tree(events: &Path, payload: &Value) -> Option<String> {
+    let aid = text_of(payload.get("agent_id"));
+    if aid.is_empty() {
+        return None;
+    }
+    let call = super::filed::meta_call(payload, &aid)?;
+    let sid = text_of(payload.get("session_id"));
+    let text = std::fs::read_to_string(tree_file(events, &sid, &call)?).ok()?;
+    Some(text.trim().to_owned()).filter(|t| !t.is_empty())
 }
 
 // The file holding the task agent `aid`'s later lines are filed under (451 T106); none for a session or agent id that is not a plain

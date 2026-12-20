@@ -21,6 +21,10 @@
 // make run's `Phase` line does, whoever ran it), or where a live process's working directory (`/proc/<pid>/cwd`) lies in it - a
 // headless builder's own `claude -p` runs there, and so does a long compile or test whatever writes no line meanwhile.
 //
+// AND AN IN-PROCESS BUILDER'S OWN LINES (492 T02, moved from 477 T758): what 477 T745 left - a session's in-process builder between its
+// make runs, its tool lines filed under the session's task and its process the session's - is counted by the `tree` each of its lines
+// carries, the tree its `BUILDER-BRIEF` named (`event_log_hooks/dispatches.rs`), whatever task or file the line is filed under.
+//
 // THE LANE'S OWN BUILDERS STAND APART (489 T72; the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is
 // a lane repair builder running, I'd prefer to see e.g. `6 + 1LR / 6 builders active`"): the builders the lane's runners started are
 // outside the builder count (468 T219, `repairs::runner_held`), so each active one is counted by its kind ([`mark`]) after the ones
@@ -52,11 +56,13 @@ pub(super) const TAIL: u64 = 4 * 1024 * 1024;
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
 const MAIN: &str = "main";
 
-// A recent line's file name (its stem), its task and the tree it names as its `clone`, each where it carries one.
+// A recent line's file name (its stem), its task, the tree it names as its `clone` and the tree its builder's brief named (`tree`),
+// each where it carries one.
 struct Recent {
     stem: String,
     task: Option<String>,
     clone: Option<PathBuf>,
+    tree: Option<PathBuf>,
 }
 
 // The marks of the builders outside the count, in the order the line says them: a lane repair's (a repair of no task's, `main
@@ -189,6 +195,7 @@ fn recent_lines(dir: &Path, since: SystemTime) -> Vec<Recent> {
                     stem: stem.clone(),
                     task: v["task"].as_str().map(str::to_owned),
                     clone: v["clone"].as_str().map(PathBuf::from),
+                    tree: v["tree"].as_str().map(PathBuf::from),
                 });
             }
         }
@@ -210,12 +217,13 @@ fn tail(path: &Path) -> Option<String> {
     text.split_once('\n').map(|(_, rest)| rest.to_owned())
 }
 
-// Whether `tree`'s holder wrote one of the `recent` lines: a line naming the tree as its `clone`, or a line of one of its tasks in its
+// Whether `tree`'s holder wrote one of the `recent` lines: a line naming the tree as its `clone` or its `tree`, or a line of one of its tasks in its
 // feature's file (`<feature>` or `<feature>-<name>`), or in any file for a repair's tree.
 fn live(tree: &Tree, recent: &[Recent]) -> bool {
     let feature = tree.feature.as_str();
     recent.iter().any(|r| {
-        let named = r.clone.as_deref() == Some(tree.tree.as_path());
+        let here = Some(tree.tree.as_path());
+        let named = r.clone.as_deref() == here || r.tree.as_deref() == here;
         let own = r.task.as_ref().is_some_and(|t| tree.tasks.contains(t))
             && (feature == MAIN || r.stem == feature || r.stem.starts_with(&format!("{feature}-")));
         named || own

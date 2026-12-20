@@ -584,6 +584,7 @@ mod pool;
 mod renumbered;
 mod reversal;
 mod soft_cap;
+mod tree;
 mod two_features;
 mod verdict;
 mod writes;

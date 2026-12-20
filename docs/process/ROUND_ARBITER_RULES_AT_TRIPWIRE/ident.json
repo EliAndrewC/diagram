@@ -294,6 +294,10 @@
       "why": "the soft cap's lines, HOOK_EVENTS_LOGGED's"
     },
     {
+      "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/tree.rs",
+      "why": "a builder's lines carrying the tree its brief named, HOOK_EVENTS_LOGGED's (492 T02)"
+    },
+    {
       "tests": "rust/guard/shared/queue/src/guards/event_log_hooks/tests/two_features.rs",
       "why": "one clone's lines filed under two features, HOOK_EVENTS_LOGGED's (split out of tests.rs, 477 T726)"
     },

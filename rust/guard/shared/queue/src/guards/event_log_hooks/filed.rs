@@ -170,12 +170,24 @@ fn briefs(payload: &Value, events: &Path, now: &str) -> Vec<String> {
 // Agent `aid`'s meta file's `description`, in the session the payload's `transcript_path` names (research R2); None where none is
 // readable.
 fn meta_brief(payload: &Value, aid: &str) -> Option<String> {
+    meta(payload, aid).map(|m| text_of(m.get("description")))
+}
+
+// Agent `aid`'s meta file's `toolUseId`, the Agent call that started it (492 T02, `dispatches::agent_tree`); None where none is
+// readable or it names none.
+pub(super) fn meta_call(payload: &Value, aid: &str) -> Option<String> {
+    meta(payload, aid)
+        .map(|m| text_of(m.get("toolUseId")))
+        .filter(|c| !c.is_empty())
+}
+
+// Agent `aid`'s meta file, in the session the payload's `transcript_path` names; None where none is readable.
+fn meta(payload: &Value, aid: &str) -> Option<Value> {
     let transcript = Some(text_of(payload.get("transcript_path"))).filter(|t| !t.is_empty())?;
     let session = transcript.strip_suffix(".jsonl").unwrap_or(&transcript);
     std::fs::read_to_string(Path::new(session).join(format!("subagents/agent-{aid}.meta.json")))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .map(|m| text_of(m.get("description")))
 }
 
 // The (feature number, tasks) agent `aid` builds by its builder's reading - its description's head, else its own prompt's first line,

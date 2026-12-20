@@ -1,0 +1,5 @@
+# 492-lane-builder-followups-3 - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T02 (moved from 477 T758) [detection] [kind: local/tooling] the status line's builders active still misses a session's in-process builder between make runs (477 T745 left it): rust/gate/crates/lane/src/segment/active.rs counts a held tree by its task's line, a line naming it as clone (make runs' Phase lines) or a process whose cwd is in it, but an in-process builder's tool lines may be filed under the session's own task and its claude process works in the session's tree, so b1 (477 T698) at ~14:55Z 2026-12-17 may still read as idle for up to LIVE_S (900 s, GUESS) between its make runs; give an in-process builder a sign the refresh can read by tree (a heartbeat written by the event-log hook keyed by the builder's tree from its brief, or its lines carrying the tree), flow or unit test of the case
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

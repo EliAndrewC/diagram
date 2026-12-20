@@ -147,6 +147,31 @@ fn a_held_tree_is_active_by_a_recent_line_naming_it_as_its_clone() {
     assert_eq!(now(root), 1);
 }
 
+// 492 T02: a session's in-process builder between its make runs - its tool line filed under the session's own feature and task, its
+// process the session's - counts its tree by the `tree` its brief named, which the event log's writer puts on each of its lines.
+#[test]
+fn a_held_tree_is_active_by_a_recent_line_carrying_it_as_its_builder_s_tree() {
+    let dir = repo("lane-segment-active-tree");
+    let root = dir.path();
+    super::pool(root, "HEAD");
+    let carried = |tree: &str, secs: u64| {
+        json!({"t": stamp(secs), "ev": "PreToolUse", "tool": "Read", "task": "T99", "by": "a1",
+               "tree": format!("{}/{tree}", root.display())})
+        .to_string()
+            + "\n"
+    };
+    // the session's own feature's file: a free tree's, a stale line and another tree's name count for nothing
+    events(
+        root,
+        "477-lane.jsonl",
+        &(carried("b3", 5) + &carried("b1", LIVE_S + 60) + &carried("b1x", 5)),
+    );
+    assert_eq!(now(root), 0);
+    // b2's builder read a file 5 s ago, its line under the session's T99
+    events(root, "477-lane.jsonl", &carried("b2", 5));
+    assert_eq!(now(root), 1);
+}
+
 // 477 T745: a live process whose working directory lies in a held tree counts it - a headless builder's own `claude -p`, a long
 // compile writing no line; a process's in a free tree or none, and an entry not a pid's, count for nothing.
 #[test]
