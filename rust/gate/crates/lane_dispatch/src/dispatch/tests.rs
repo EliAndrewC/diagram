@@ -347,7 +347,14 @@ fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
     let prompt = "x".repeat(300_000);
     let cmd = super::builder::command(&stand_in.to_string_lossy());
     assert!(cmd.iter().all(|a| a.len() < 1_000), "{cmd:?}");
-    let s = super::alone::start(&common, t.path(), "run-477-T586", &cmd, &prompt).unwrap();
+    let s = super::alone::start(
+        &common,
+        t.path(),
+        "run-477-T586",
+        &cmd,
+        (&prompt, &super::account::Chosen::inherit()),
+    )
+    .unwrap();
     assert!(within(FIVE_S, || std::fs::read_to_string(&got)
         .is_ok_and(|n| n.trim() == "300000")));
     assert_eq!(
@@ -362,7 +369,14 @@ fn a_builder_s_long_prompt_starts_it_and_reaches_it_whole() {
 fn a_prompt_file_that_cannot_be_written_says_why() {
     let (t, common) = clone("lane-dispatch-prompt-unwritten");
     let batch = "x".repeat(227);
-    let said = super::start_fed(&common, t.path(), &batch, &["true".to_owned()], "P").unwrap_err();
+    let said = super::start_fed(
+        &common,
+        t.path(),
+        &batch,
+        &["true".to_owned()],
+        ("P", &super::account::Chosen::inherit()),
+    )
+    .unwrap_err();
     assert!(said.starts_with("its prompt file "), "{said}");
     assert!(said.contains("could not be written: "), "{said}");
 }

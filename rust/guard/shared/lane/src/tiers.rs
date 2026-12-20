@@ -142,8 +142,14 @@ pub const SESSION_RESTART: &str = "session-restart";
 // [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
+// GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
+// The account the lane's runner starts a builder on (499 T26, the GM 2026-12-20): [`builder_account`].
+pub const BUILDER_ACCOUNT: &str = "builder-account";
+// The account a builder runs on where the record names none: the logged-in one.
+pub const INHERIT: &str = "inherit";
+
 // The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 23] = [
+pub const KNOBS: [Knob; 24] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -315,6 +321,15 @@ pub const KNOBS: [Knob; 23] = [
         default: "8000",
         sets: "the bytes over which a pool builder's whole read of a file (a cat whose output it sees, a Read with no offset or limit) is refused before it runs, naming the file's bytes and lines and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) is read whole; 0 refuses none",
     },
+    // GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
+    // 499 T26, the GM 2026-12-20 ("when we launch builders we can specify whether they should inherit the currently logged in
+    // account or use an API key passed to them via environment variable"): its default the rule before the knob, the login
+    Knob {
+        name: BUILDER_ACCOUNT,
+        takes: Takes::Words(&[INHERIT, "julie", "eli"]),
+        default: INHERIT,
+        sets: "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from the git directory's l7r-secrets/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
+    },
 ];
 
 // GUARD_EDIT_OK: feature 499 T20 - adding an operation, the whole-read bar's read
@@ -324,6 +339,14 @@ pub const KNOBS: [Knob; 23] = [
 pub fn read_bar(common: &Path) -> Option<u64> {
     let state = value(&clone_of(common), BUILDER_READ_BAR).unwrap_or_else(|_| "8000".to_owned());
     state.parse::<u64>().ok().filter(|n| *n > 0)
+}
+
+// GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob read
+// The account the lane's runner starts a builder on ([`BUILDER_ACCOUNT`]) in the clone whose git common directory is `common`; a
+// record that does not read is [`INHERIT`], the rule before the knob.
+#[must_use]
+pub fn builder_account(common: &Path) -> String {
+    value(&clone_of(common), BUILDER_ACCOUNT).unwrap_or_else(|_| INHERIT.to_owned())
 }
 
 // Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git

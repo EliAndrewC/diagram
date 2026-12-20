@@ -114,6 +114,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T26 (the GM 2026-12-20: builders started on the account he names, the login or an API key, with a budget guard and failover between keys)": {
+   "sha256": "a2135f8fd06ff1fd1f1f2142087e63dc61301e5ab56f82c8fbf923fbe1ff36fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "f3b8ca72328e5d5f604afaff54acc79f7606aadc13e918c420e7035aa5cb229a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -740,6 +752,182 @@
      "why": "This narrows T34's own line ('never bisected'), and the stated reason (a different end and a different repair) would not make that legitimate alone; 'rare' is not measured. It is legitimate only because the case is not cut from what was asked. It is filed as its own task in this feature (T48) and ordered to land before T28, so the feature still carries the GM's 'so that this stops happening' whole. Under fix-as-we-go, a known defect is fixed before the next step begins, which this ordering satisfies. T48's line is not in the bundle and was not checked here. If T48 does not promise that a no-unit red on the carried path is never bisected, this ruling does not hold."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T26 (the GM 2026-12-20: builders started on the account he names, the login or an API key, with a budget guard and failover between keys)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "knob-default-inherit",
+     "summary": "tiers knob builder-account (inherit | julie | eli), default inherit, read at each builder dispatch",
+     "class": "within",
+     "why": "The task line names this knob and its three values; the GM asked to specify 'whether they should inherit the currently logged in account or use an API key', and a default of inherit keeps the login until a key account is chosen."
+    },
+    {
+     "id": "both-builder-paths",
+     "summary": "the account is asked before the brief takes a tree in both builder paths: the run list (refusal = run-refused move) and a fix-up/repair (refusal leaves the owed line unmoved)",
+     "class": "within",
+     "why": "Both paths launch builders, and the GM's words cover every builder launch. Where the refusal shows up is how it is carried out."
+    },
+    {
+     "id": "key-env-and-token-removed",
+     "summary": "a key account's builder gets ANTHROPIC_API_KEY and the anthropic-workspace-id custom header and loses CLAUDE_CODE_OAUTH_TOKEN; inherit passes the environment through",
+     "class": "within",
+     "why": "This is the task line's mechanism, and the GM's 'API key passed to them via environment variable'. Removing the OAuth token is what makes the key, not the login, the account in use."
+    },
+    {
+     "id": "secrets-in-git-common-dir",
+     "summary": "the secrets file is <git common dir>/l7r-secrets/builder-keys.env, outside every work tree; file and variable names kept from the stopgap",
+     "class": "within",
+     "why": "The task line asks for a gitignored secrets file that is never committed. A file outside every work tree cannot be committed at all, so this meets the constraint more strongly; it does not narrow it."
+    },
+    {
+     "id": "subagent-transcripts-counted",
+     "summary": "sub-agent transcripts (<session>/subagents/*.jsonl) count toward a key's spend, unlike the stopgap",
+     "class": "within",
+     "why": "This departs from the stopgap, not from the request. The GM's guard is 'within a certain distance from being out', and counting everything billed to the key serves that purpose: the stopgap under-counted."
+    },
+    {
+     "id": "spend-cache",
+     "summary": "each transcript's dollars are cached by its byte length in key-spend.json and re-read only when the transcript grows",
+     "class": "within",
+     "why": "Implementation of the spend reading. It narrows nothing asked for."
+    },
+    {
+     "id": "spend-method-and-guesses",
+     "summary": "spend comes from launch records matched to transcripts (first *.jsonl within 10 minutes, a GUESS) at the stopgap's prices, plus a hand-seeded L7R_SPENT_BEFORE_<ACCOUNT>; margin L7R_MARGIN default $30 (a GUESS); the launch line carries account",
+     "class": "within",
+     "why": "The task line asks the plan to carry the stopgap's budget guard. The GM left the margin as 'a certain distance'. The constants are labeled GUESSes with their source, and the seed covers launches the stopgap made, which carry no account."
+    },
+    {
+     "id": "failover-order",
+     "summary": "a key at or past its budget less the margin is passed over for the next account in the knob's word order; with none left, no builder starts",
+     "class": "within",
+     "why": "Read as failover to ANY remaining key, wrapping: with builder-account=eli and Eli spent, Julie is tried. The constraints line ('a refused start when every key is spent') and the test list ('every key spent refused') tie the refusal to EVERY key being spent, and the GM's words are 'assign them to the other API key'. The builder is held to this reading. A failover that stops after the last key in word order, leaving a spent Eli with no failover while Julie has budget, would narrow the request and is not approved here."
+    },
+    {
+     "id": "login-not-a-failover-target",
+     "summary": "failover runs only among key accounts; the login is never a fallback, and when all keys are spent no builder starts",
+     "class": "within",
+     "why": "The GM said 'stop assigning builders ... or better yet ... assign them to the other API key'. Both of his options are either the other key or no builder; neither falls back to the login. The task line asks for a refused start when every key is spent."
+    },
+    {
+     "id": "missing-config-refusal",
+     "summary": "the named account missing its key, workspace or budget refuses the start, naming the variables to add; a failover account missing one is passed over and named in the final refusal",
+     "class": "within",
+     "why": "The task line asks for a refusal naming the fix. Budget joins the missing set because the guard the task line asks for cannot run without it. A failover candidate lacking its configuration cannot be used. Every case where it matters ends either on a working key or in the final refusal, which names it; with two keys, that refusal is always reached. The builder is held to naming that account's missing variables in the final refusal, not just the account's name, so that it names the fix."
+    },
+    {
+     "id": "send-stays-on-runner-account",
+     "summary": "the tier-cycle agents launched by dispatch.rs's send stay on the runner's own account",
+     "class": "within",
+     "why": "Both of the GM's quotes say 'builders', and his T10 quote treats promotions and validations as things distinct from builders. The premise, taken from the plan's own words, is that send launches tier-cycle agents and not builders. On that premise the request never reached them, so leaving them alone narrows nothing. The task line's 'lane_dispatch program/send' names where the knob is read, not a wider set of agents."
+    },
+    {
+     "id": "order-before-T40",
+     "summary": "T26 lands before T40, which reads this knob",
+     "class": "within",
+     "why": "Sequencing. It narrows nothing."
+    },
+    {
+     "id": "switchover-outside-repo",
+     "summary": "the move off the stopgap (moving the keys file, setting the knob, restarting without L7R_LANE_CLAUDE, seeding L7R_SPENT_BEFORE) is done by the session outside the repository and stated in the report",
+     "class": "within",
+     "why": "The task line says T26 replaces the stopgap. The switch-over is operational setup that a committed change cannot do, and it is reported, not dropped."
+    }
+   ]
   }
- ]
+ ],
+ "tasks": {
+  "T26": {
+   "section_sha256": "bef0c5929e1f6db3a221121b7f3f453fea52f6e21812ba60492f7bc8bb8f38d3",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "knob-default-inherit",
+     "summary": "tiers knob builder-account (inherit | julie | eli), default inherit, read at each builder dispatch",
+     "class": "within",
+     "why": "The task line names this knob and its three values; the GM asked to specify 'whether they should inherit the currently logged in account or use an API key', and a default of inherit keeps the login until a key account is chosen."
+    },
+    {
+     "id": "both-builder-paths",
+     "summary": "the account is asked before the brief takes a tree in both builder paths: the run list (refusal = run-refused move) and a fix-up/repair (refusal leaves the owed line unmoved)",
+     "class": "within",
+     "why": "Both paths launch builders, and the GM's words cover every builder launch. Where the refusal shows up is how it is carried out."
+    },
+    {
+     "id": "key-env-and-token-removed",
+     "summary": "a key account's builder gets ANTHROPIC_API_KEY and the anthropic-workspace-id custom header and loses CLAUDE_CODE_OAUTH_TOKEN; inherit passes the environment through",
+     "class": "within",
+     "why": "This is the task line's mechanism, and the GM's 'API key passed to them via environment variable'. Removing the OAuth token is what makes the key, not the login, the account in use."
+    },
+    {
+     "id": "secrets-in-git-common-dir",
+     "summary": "the secrets file is <git common dir>/l7r-secrets/builder-keys.env, outside every work tree; file and variable names kept from the stopgap",
+     "class": "within",
+     "why": "The task line asks for a gitignored secrets file that is never committed. A file outside every work tree cannot be committed at all, so this meets the constraint more strongly; it does not narrow it."
+    },
+    {
+     "id": "subagent-transcripts-counted",
+     "summary": "sub-agent transcripts (<session>/subagents/*.jsonl) count toward a key's spend, unlike the stopgap",
+     "class": "within",
+     "why": "This departs from the stopgap, not from the request. The GM's guard is 'within a certain distance from being out', and counting everything billed to the key serves that purpose: the stopgap under-counted."
+    },
+    {
+     "id": "spend-cache",
+     "summary": "each transcript's dollars are cached by its byte length in key-spend.json and re-read only when the transcript grows",
+     "class": "within",
+     "why": "Implementation of the spend reading. It narrows nothing asked for."
+    },
+    {
+     "id": "spend-method-and-guesses",
+     "summary": "spend comes from launch records matched to transcripts (first *.jsonl within 10 minutes, a GUESS) at the stopgap's prices, plus a hand-seeded L7R_SPENT_BEFORE_<ACCOUNT>; margin L7R_MARGIN default $30 (a GUESS); the launch line carries account",
+     "class": "within",
+     "why": "The task line asks the plan to carry the stopgap's budget guard. The GM left the margin as 'a certain distance'. The constants are labeled GUESSes with their source, and the seed covers launches the stopgap made, which carry no account."
+    },
+    {
+     "id": "failover-order",
+     "summary": "a key at or past its budget less the margin is passed over for the next account in the knob's word order; with none left, no builder starts",
+     "class": "within",
+     "why": "Read as failover to ANY remaining key, wrapping: with builder-account=eli and Eli spent, Julie is tried. The constraints line ('a refused start when every key is spent') and the test list ('every key spent refused') tie the refusal to EVERY key being spent, and the GM's words are 'assign them to the other API key'. The builder is held to this reading. A failover that stops after the last key in word order, leaving a spent Eli with no failover while Julie has budget, would narrow the request and is not approved here."
+    },
+    {
+     "id": "login-not-a-failover-target",
+     "summary": "failover runs only among key accounts; the login is never a fallback, and when all keys are spent no builder starts",
+     "class": "within",
+     "why": "The GM said 'stop assigning builders ... or better yet ... assign them to the other API key'. Both of his options are either the other key or no builder; neither falls back to the login. The task line asks for a refused start when every key is spent."
+    },
+    {
+     "id": "missing-config-refusal",
+     "summary": "the named account missing its key, workspace or budget refuses the start, naming the variables to add; a failover account missing one is passed over and named in the final refusal",
+     "class": "within",
+     "why": "The task line asks for a refusal naming the fix. Budget joins the missing set because the guard the task line asks for cannot run without it. A failover candidate lacking its configuration cannot be used. Every case where it matters ends either on a working key or in the final refusal, which names it; with two keys, that refusal is always reached. The builder is held to naming that account's missing variables in the final refusal, not just the account's name, so that it names the fix."
+    },
+    {
+     "id": "send-stays-on-runner-account",
+     "summary": "the tier-cycle agents launched by dispatch.rs's send stay on the runner's own account",
+     "class": "within",
+     "why": "Both of the GM's quotes say 'builders', and his T10 quote treats promotions and validations as things distinct from builders. The premise, taken from the plan's own words, is that send launches tier-cycle agents and not builders. On that premise the request never reached them, so leaving them alone narrows nothing. The task line's 'lane_dispatch program/send' names where the knob is read, not a wider set of agents."
+    },
+    {
+     "id": "order-before-T40",
+     "summary": "T26 lands before T40, which reads this knob",
+     "class": "within",
+     "why": "Sequencing. It narrows nothing."
+    },
+    {
+     "id": "switchover-outside-repo",
+     "summary": "the move off the stopgap (moving the keys file, setting the knob, restarting without L7R_LANE_CLAUDE, seeding L7R_SPENT_BEFORE) is done by the session outside the repository and stated in the report",
+     "class": "within",
+     "why": "The task line says T26 replaces the stopgap. The switch-over is operational setup that a committed change cannot do, and it is reported, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ }
 }

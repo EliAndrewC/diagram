@@ -110,7 +110,9 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             // GUARD_EDIT_OK: feature 494 T91 - the coordinator's restart switch, off by default
             "off",
             // 499 T20: the whole-read bar, 499 T16's 8,000 bytes
-            "8000"
+            "8000",
+            // 499 T26: the builders' account, the login
+            "inherit"
         ]
     );
     // 477 T344: the run list's follow-up knobs, whole numbers from 0
@@ -211,7 +213,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account");
 }
 
 #[test]
@@ -300,8 +302,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar
-    assert_eq!(lines.len(), 47);
+    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar; 499 T26: builder-account
+    assert_eq!(lines.len(), 49);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -664,5 +666,18 @@ fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     ] {
         let (_repo, common) = recorded("tiers-read-bar", &record);
         assert_eq!(super::read_bar(&common), bar, "{record}");
+    }
+}
+
+// 499 T26: the builders' account is the record's word, the login unset or unread.
+#[test]
+fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
+    for (record, account) in [
+        (json!({}), "inherit"),
+        (json!({"builder-account": {"state": "julie"}}), "julie"),
+        (json!({"builder-account": {"state": "bob"}}), "inherit"),
+    ] {
+        let (_repo, common) = recorded("tiers-builder-account", &record);
+        assert_eq!(super::builder_account(&common), account, "{record}");
     }
 }

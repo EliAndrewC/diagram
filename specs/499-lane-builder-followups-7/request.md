@@ -53,3 +53,11 @@ are done; nothing is moved.
 > Is there some kind of structural change that we should make? So that this stops happening?
 
 (the GM, 2026-12-20, as 499 T34's task line quotes it)
+
+## 2026-12-20: builders started on a named account, an API key with a budget guard (499 T26)
+
+> when we launch builders we can specify whether they should inherit the currently logged in account or use an API key passed to them via environment variable
+
+> stop assigning builders when we're within a certain distance from being out ... or better yet ... assign them to the other API key
+
+(the GM, 2026-12-20, as 499 T26's task line quotes them)

@@ -582,6 +582,8 @@ mod resume;
 mod retry;
 mod twice;
 mod withdrawn;
+// 499 T26: the account refused before the brief
+mod account;
 
 // A stand-in run-list builder the test started itself (fix.md, 468 T190): `sleep 300 & wait` under `sh` in a group of its own,
 // marker `mark` on it - a `claude -p` held open after its report by a Stop hook's waiter; its group killed when dropped.

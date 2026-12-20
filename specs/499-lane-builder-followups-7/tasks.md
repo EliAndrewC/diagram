@@ -5,7 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t01-to-t25.md`
-- `tasks/02-t26.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T29 [kind: local/tooling] the tool store (497 T90) fails its asks from the landing tree: ~/.cache/l7r-tools/store/asks.log holds 13 'failed' rows on 2026-12-20, 10 of them /diagram/.worktrees/land between 20:49Z and 21:04Z (l7r-guard and l7r-gate, five each), 2 in b4 at 17:20Z and 17:27Z; each failure is a build the store should have served or made. Find why (the log names no reason - add one), fix it with a test red first

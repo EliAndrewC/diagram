@@ -281,11 +281,13 @@ pub fn send_as(
         return Err(None);
     }
     let program = super::program(env, crate::gate::exe().is_none()).ok_or(None)?;
+    // 499 T26: the account chosen before the brief takes a tree; a refused one leaves the `owed` line unmoved, the session's
+    let account = super::account::at_dispatch(common, env).map_err(|_| None)?;
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
     let mut cmd = command(&program);
     cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree, false));
     // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
-    match super::alone::start(common, &tree, marker, &cmd, &prompt(&block)) {
+    match super::alone::start(common, &tree, marker, &cmd, (&prompt(&block), &account)) {
         Ok(sent) => Ok(Built { sent, tree }),
         Err(u) => Err(Some((tree, u))),
     }
@@ -365,6 +367,15 @@ pub fn owe_with(
         let now = l7r_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
         return Ok(None);
+    }
+    // 499 T26: an account that refuses the start (every key spent, a key account missing its key) said on the line, unmoved
+    if l7r_lane::tiers::runner_dispatches(common) {
+        if let Err(why) = super::account::at_dispatch(common, env) {
+            fields["line"] = json!(format!("{line} - no builder started: {why}"));
+            let now = l7r_gate_core::record::repo::utc_now();
+            log::append(common, &now, "owed", &fields)?;
+            return Ok(None);
+        }
     }
     let (items, folds) = mend_folding(common, batch, &line);
     // 497 T08: its brief under way, the tree it makes ready outside the builder count until this fix-up's line is written

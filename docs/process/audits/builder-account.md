@@ -1,0 +1,21 @@
+---
+kind: adopted
+title: the account the lane's runner starts a builder on
+for: the knob builder-account (inherit | julie | eli) read at each builder dispatch by rust/gate/crates/lane_dispatch/src/dispatch/account.rs (499 T26) - the login passed through, or that person's API key and workspace header from the git directory's l7r-secrets/builder-keys.env, a key at its month's budget less the margin passed over for the next, and no builder started once every key's is spent; set by make tiers SET=builder-account=<account> REASON=
+measured: 2026-12-20
+measurement: the stopgap l7r-key-spend's month-to-date figure matched the Anthropic Console on 2026-12-20 (499 T26's task line); a request on an unscoped key without the workspace header refused 400 the same day
+first-audit: at the month's end, the Console's spend per key against account/spend.rs's figure (its cache key-spend.json in the lane's agents directory)
+command: make tiers
+falsifier: the computed spend of a key more than 10% under the Console's, or a builder started on a key past its budget less the margin
+threshold: either once (GUESS)
+cost: one read of the secrets file and of each grown transcript a builder dispatch
+last-audited: never
+cadence-days: 30
+covers: builder-account
+covers: BUILDER_ACCOUNT
+covers: WITHIN_S
+covers: MARGIN
+---
+
+The margin's $30 default and the ten minutes a launch's transcript is looked for after it are the stopgap's GUESSes, kept. The
+session's sub-agents' transcripts are counted, which the stopgap did not: they are billed to the same key.

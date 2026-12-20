@@ -192,8 +192,14 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
     let program = stub.to_string_lossy().into_owned();
     let cmd = [program.clone()];
-    let worker =
-        crate::dispatch::alone::start(&common, &tree, "check-3124-r621", &cmd, "").unwrap();
+    let worker = crate::dispatch::alone::start(
+        &common,
+        &tree,
+        "check-3124-r621",
+        &cmd,
+        ("", &crate::dispatch::account::Chosen::inherit()),
+    )
+    .unwrap();
     // the registry as the other path's take leaves it, set in place by the brief: not held before it
     let taken = l7r_base::builder_pool::Tree {
         tree: tree.clone(),

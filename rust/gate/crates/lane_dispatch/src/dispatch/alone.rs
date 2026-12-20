@@ -40,7 +40,8 @@ pub enum Unstarted {
 }
 
 // THE LAUNCH (the module's doc): `cmd` started in the pool tree `tree` with marker `marker` under the pool's turn, its prompt
-// `prompt` its input (`super::start_fed`, 477 T586), unless a builder the runner launched there still lives.
+// `prompt` its input (`super::start_fed`, 477 T586) and `account` its account (499 T26: a key account's name recorded on its line,
+// which its spend is counted by, `super::account::spend`), unless a builder the runner launched there still lives.
 //
 // # Errors
 //
@@ -50,16 +51,20 @@ pub fn start(
     tree: &Path,
     marker: &str,
     cmd: &[String],
-    prompt: &str,
+    (prompt, account): (&str, &super::account::Chosen),
 ) -> Result<Sent, Unstarted> {
     let _turn = l7r_gate_task_tree::builder_tree::lock(common, TRIES);
     let file = launched::path(common);
     if let Some((w, at)) = working(&file, Path::new("/proc"), tree) {
         return Err(Unstarted::Worked(w, at));
     }
-    let sent = super::start_fed(common, tree, marker, cmd, prompt).map_err(Unstarted::Failed)?;
+    let sent = super::start_fed(common, tree, marker, cmd, (prompt, account))
+        .map_err(Unstarted::Failed)?;
     let now = l7r_gate_core::record::repo::utc_now();
-    let line = json!({"utc": now, "tree": tree.to_string_lossy(), "pid": sent.pid, "marker": marker, "agent_log": sent.log.to_string_lossy()});
+    let mut line = json!({"utc": now, "tree": tree.to_string_lossy(), "pid": sent.pid, "marker": marker, "agent_log": sent.log.to_string_lossy()});
+    if account.keyed() {
+        line["account"] = json!(account.name);
+    }
     // the start made the agents' directory; a record that cannot be written leaves this launch unguarded, never unstarted
     let _ = std::fs::OpenOptions::new()
         .create(true)

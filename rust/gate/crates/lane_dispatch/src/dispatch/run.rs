@@ -316,6 +316,9 @@ fn started(
     (name, cmd): (&str, &str),
     then: &str,
 ) -> Result<Value, launch::Unlaunched> {
+    // 499 T26: the account chosen before the brief takes a tree, so a refused one (every key spent) holds none
+    let account = super::account::at_dispatch(common, env)
+        .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;
     let before = launch::held(common);
     let (block, tree) = brief_as(common, env, cmd, None)
         .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;
@@ -324,7 +327,7 @@ fn started(
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
     let fed = format!("{}{then}", prompt(&block, name));
     // 477 T556: launched under the pool's turn, refused where a live builder the runner launched works the tree
-    let go = || super::alone::start(common, &tree, &mark, &argv, &fed);
+    let go = || super::alone::start(common, &tree, &mark, &argv, (&fed, &account));
     // tried once more where the first started nothing
     let sent = match go().or_else(|first| go().map_err(|second| (first, second))) {
         Ok(sent) => sent,
