@@ -10,6 +10,7 @@ Made on 2026-12-18 at tree commit `9e9636de82`, by a builder who had ruled no ro
 - [dropped.md](list/dropped.md): the 73 rules ruled dropped, each with why, the 68 dropped on judgment marked so
 - [enforced-a-to-c.md](list/enforced-a-to-c.md): the 61 rules of units a to c ruled already enforced, each with what enforces it
 - [enforced-d-to-f.md](list/enforced-d-to-f.md): the 39 of units d to f
+- [search-at-deletion.md](search-at-deletion.md): what still names the constitution since T14 deleted it, and how the wanted rows were checked
 
 Each entry is its inventory row's own rule and ground, copied by a script. A ruling of T08 is recorded on the row in the inventory, and
 where the two then differ the row is right. Not in the list: the 210 `wanted` rows, which move to their homes (T09 to T11) and stay in

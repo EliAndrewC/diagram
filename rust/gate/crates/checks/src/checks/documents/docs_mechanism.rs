@@ -16,9 +16,8 @@ use l7r_records::features::splitlines;
 use super::{files_in, files_under, re, read, rel, root};
 
 // The files a session reads before it acts. A doc not listed here is free to be a historical record; these are the ones that instruct.
-const OPERATIVE: [&str; 9] = [
+const OPERATIVE: [&str; 8] = [
     "CLAUDE.md",
-    ".specify/memory/constitution.md",
     ".tooling/templates/plan-template.md",
     "docs/process/efficiency-tooling.md",
     "l7r/diagram/CLAUDE.md",
@@ -231,7 +230,7 @@ fn a_split_operative_documents_parts_are_read_and_a_non_md_file_beside_them_is_n
 #[test]
 fn a_seeded_document_and_module_are_caught() {
     let dir = crate::checks::scratch("docs-mechanism");
-    assert_eq!(missing(&dir).len(), 9);
+    assert_eq!(missing(&dir).len(), OPERATIVE.len());
     for p in OPERATIVE {
         crate::checks::tests::put(&dir, p, "");
     }

@@ -36,7 +36,6 @@ pub(super) fn cases() -> Vec<Case> {
         ("American spellings", edit("/r/docs/a.md", "", "the center is gray, the color honors judgment"), "ok"),
         // the files that must QUOTE the forbidden words in order to state the rule
         ("CLAUDE.md stating the rule", edit("/r/CLAUDE.md", "", "never write colour or centre"), "ok"),
-        ("the constitution stating it", edit("/gm/.specify/memory/constitution.md", "", "forbid licence"), "ok"),
         // the GM's own writing is theirs
         ("the GM's canonical file", edit("/host-l7r-repo/setting/l7r.md", "", "the colour of the sky"), "ok"),
         ("a SOURCE block in our file", edit("/r/docs/a.md", "", "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->the colour<!-- END SOURCE -->"), "ok"),

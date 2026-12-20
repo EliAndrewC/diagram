@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T14 (spec FR-004, SC-003, SC-004: the constitution is deleted, every rule still wanted standing in its home)": {
+   "sha256": "ddb17bec0a7be623a441b8ad983c9220b30693202907e52e358f70c0abbb6914",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T14 Approach (checklist part A)": {
+   "sha256": "4370cde40bcc2e77959c5731835be15aa7754fc0aa878070814df68bbb7c575b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1029,6 +1041,119 @@
      "summary": "After T09 to T11, before T14, in one landing; done when the search finds only the named exceptions",
      "class": "within",
      "why": "The order is the spec's and D5's. T12's line also owes docs/generated/claims-index.json's notes and the guards' messages read whole after; the block is silent on both and decides nothing against them, so the line still binds."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T14 (spec FR-004, SC-003, SC-004: the constitution is deleted, every rule still wanted standing in its home)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T14-1",
+     "summary": "A restated clause (Principle X clause 4, with its echo in the Development Workflow) is not treated as an added rule, so nothing is handed back to the session",
+     "class": "within",
+     "why": "D5 hands back where a rule was ADDED and has no row. This clause already had rows (DW-10, X-04a, X-04b), they record the restatement, and the block says the new wording stands in its homes, so nothing wanted is lost or left without a ruling."
+    },
+    {
+     "id": "T14-2",
+     "summary": "The 213 wanted rows are confirmed by searching for every file and heading each names, and by reading what the document homes lost since T11",
+     "class": "within",
+     "why": "Carries SC-004 and D5: the placements T09 to T11 recorded are re-checked for existence, and later losses in the document homes were read."
+    },
+    {
+     "id": "T14-3",
+     "summary": "The whole of .specify/memory/ is deleted, with the OPERATIVE list entry, two house-style exemption patterns, the house-style case and the md-size baseline row that named the file",
+     "class": "within",
+     "why": "FR-004 orders the deletion, the approved proposal has Spec Kit's folder go, and the rest are citations by path that FR-005 removes. The block says no other path is judged differently."
+    },
+    {
+     "id": "T14-4",
+     "summary": "The count in a_seeded_document_and_module_are_caught becomes the list's own length",
+     "class": "within",
+     "why": "A consequence of the list losing an entry; nothing asked for is narrowed."
+    },
+    {
+     "id": "T14-5",
+     "summary": "SC-003's search is run in three forms over every tracked file, with the 14 files T16 deletes and other uses of the words as permitted remainders",
+     "class": "within",
+     "why": "The three forms are SC-003's own; D5 allows the T16 files at this landing, named in the record, and SC-003 allows other uses of the words."
+    },
+    {
+     "id": "T14-6",
+     "summary": "RULE_WAS in plan/template.rs, with its comment and test, is left as a further remainder of SC-003's search (carried by the Approach's green exit, 'clean but for what is named')",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-003 and D5 permit only FR-005's exceptions, the files T16 deletes and other uses of the words. The block lists RULE_WAS apart from all three, so it is a fourth exception in live code, and neither the block nor the task line ('kept on purpose') gives a ground or cites a ruling. It also does not clear itself: D5 has T24 repeat the search with FR-005's exceptions alone. Cure: remove it, or have the block say what the constant does, what asked-for behavior fails without it (FR-012's planning on already open features, if that is the reason) and how T24 treats it."
+    },
+    {
+     "id": "T14-7",
+     "summary": "Order (after T08's rulings, T09 to T13, T31, T33; before T16), one landing, and the exits",
+     "class": "within",
+     "why": "Matches D5 and FR-002; waits on the session's rulings and not on the GM, as his words of 2026-12-19 have it. The green exit's 'what is named' is ruled on under T14-6."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T14 (spec FR-004, SC-003, SC-004: the constitution is deleted, every rule still wanted standing in its home)",
+    "### T14 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T14-1",
+     "summary": "The one clause restated since the inventory (Principle X clause 4 and its echo) is noted on its existing rows DW-10, X-04a and X-04b, with no hand-back to the session",
+     "class": "within",
+     "why": "D5's hand-back is for a rule ADDED since the inventory. A restated clause already has ruled rows, and the plan names where its new wording stands."
+    },
+    {
+     "id": "T14-2",
+     "summary": "The 213 wanted rows are found by searching for each file and heading named, then reading what the document homes lost since T11",
+     "class": "within",
+     "why": "This is how SC-004 is verified before the deletion; it leaves no wanted row out."
+    },
+    {
+     "id": "T14-3",
+     "summary": ".specify/memory/ is deleted whole, with what named it: the OPERATIVE entry, two house-style exemption patterns, the house-style case and the size-baseline row",
+     "class": "within",
+     "why": "FR-004, D5 and the task line order each of these; the plan states that no other path is judged differently."
+    },
+    {
+     "id": "T14-4",
+     "summary": "The expected count in a_seeded_document_and_module_are_caught becomes the list's own length",
+     "class": "within",
+     "why": "A test following the list that the deletion shortens; it changes nothing that was asked for."
+    },
+    {
+     "id": "T14-5",
+     "summary": "At T14 the search may still find the 14 files T16 deletes, and uses of the words that do not mean this document",
+     "class": "within",
+     "why": "D5 allows the T16 files at T14 and has them named in the record; SC-003 itself allows the other uses. T24 runs the search again after T16."
+    },
+    {
+     "id": "T14-6",
+     "summary": "RULE_WAS in plan/template.rs, with its comment and test, stays as the one exception to SC-003's search, on the ground of FR-012",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request itself implies it: he asked to rip Spec Kit out and 'keep doing more or less what we are doing', which FR-012 carries as withdrawing and ticking going on as before on features already open. The plan says 416 unfilled stubs hold these words and would be read as written sections without the constant, so those acts would be refused. It does not defeat the purpose of the deletion: the constant is a match on text already in plans, holds no rule and sends no reader to the deleted file. Constant, comment and test are one thing under one ground, and the exception is closed and named, where the earlier text only listed it as a remainder. Rests on the plan's own statement of the count and of what the tools do, not re-run here because the bundle is read alone."
+    },
+    {
+     "id": "T14-7",
+     "summary": "T24 carries the same exception while any plan holds such a stub, and deletes the constant with its comment and test once none does",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "D5 has T24 search with FR-005's exceptions alone, so this widens it by the same single constant, on the same FR-012 ground. It lasts only as long as that ground does: when no plan holds a stub the constant goes and SC-003 holds as written."
+    },
+    {
+     "id": "T14-8",
+     "summary": "Approach: the green exit is a search clean but for a closed list (FR-005's exceptions, T16's files, other uses of the words, the one FR-012 exception); order after T08 to T13, T31 and T33 and before T16; one landing",
+     "class": "within",
+     "why": "The exit now lists exactly what D5, SC-003 and T14-6 allow, replacing the open 'clean but for what is named'; the order is the task line's."
     }
    ]
   }

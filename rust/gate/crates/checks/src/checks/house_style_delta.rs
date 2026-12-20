@@ -38,7 +38,7 @@ fn british() -> Vec<&'static str> {
 // `application/vnd.piaccess.application-licence` a quotation that keeps its own spelling
 fn exempt_path(path: &str) -> bool {
     let names = pattern(
-        r"(^|/)(CLAUDE\.md|constitution\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
+        r"(^|/)(CLAUDE\.md|l7r-style\.md|house-style-hooks\.sh|test-house-style-hooks\.sh|house_style_cases\.rs|house_style_delta\.rs|house_style_delta/tests\.rs|test_guard_firing_log\.py|hm_house\.py|house_style_hooks\.rs|house_style_words\.tsv|l7r\.md|gm-request\.md|mimetypes\.tsv)$",
     );
     // a split request's parts too (477 T294)
     let verbatim = pattern(r"specs/[^/]+/request(?:/[^/]+)?\.md$");
