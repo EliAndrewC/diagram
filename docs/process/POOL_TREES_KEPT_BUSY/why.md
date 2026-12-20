@@ -14,8 +14,8 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   refusals have no escape: mend the line, or name the open entry's other kind.
 - **`ready_entry`: two builders on the same files cannot land apart.** The second is held until the first lands, so an entry
   overlapping a task that holds a tree, by a shared crate or path or one under the other by whole path components, is not
-  READY; `waits=` names what it waits on - a task, the GM, a lane batch, the session - and adds to the wait clauses of its task
-  line (`after T1`, `a full day after ...`, held through that day), never replacing them; `waits=alone` is READY only while no
+  READY; `waits=` names what it waits on - a task (another feature's as `<feature>:T<n>`), the GM, a lane batch, the session -
+  and adds to the wait clauses of its task line (`after T1`, `a full day after ...`, held through that day), never replacing them; `waits=alone` is READY only while no
   tree is held, and while it holds a tree no other entry is READY. A wait on a task ends at its tick, read on `develop` where
   hand-ins go to `staging`, since a box ticks on `staging` at the hand-in, before the correctness tier has passed the work; or
   once its done commit is in the tree a handout starts from, never at a carry alone. A box an ejected hand-in filed waits on

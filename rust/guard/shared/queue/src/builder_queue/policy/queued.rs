@@ -7,10 +7,11 @@
 // A LISTED TASK IS QUEUED where its box is open, no tree holds it, its work is not handed in, nothing holds it, a builder is what
 // it needs, and each task it waits on clears:
 // - HELD: by `make pool-hold` or a process reviewer's note, a ruling on it or its feature, a parked stage, or an open GM question;
-// - NO BUILDER'S WORK: the session's own (`waits=session`, a tick of other tasks), or a queue line whose brief the sizing refuses;
+// - NO BUILDER'S WORK: the session's own step (`waits=session`, a tick of other tasks), or a queue line whose brief the sizing refuses;
 // - A WAIT CLEARS where the task waited on is ticked, held by a tree or handed in, or is itself queued by this same rule, so a chain
-//   behind queued work is queued whole and a chain behind a held task, or one off the list, is not. Tasks waiting on one another
-//   are none of them queued. A task its hand-in left open clears with its rests, and holds no rest of its own (489 T31).
+//   behind queued work is queued whole and a chain behind a held task, or one off the list, is not. The session's own step clears
+//   by the same rule (494 T48): listed, nothing holding it and its own waits clearing, it needs no builder and holds nothing
+//   behind it. Tasks waiting on one another are none of them queued. A task its hand-in left open clears with its rests, and holds no rest of its own (489 T31).
 //
 // - A FEATURE'S OPEN TOOLING FIX (477 T643) gates its every hand-in, so each of its tasks waits on the task that builds the fix: the
 //   one it is made and pending on, else each open one citing its trigger.
@@ -22,6 +23,7 @@
 // KEPT CHEAP (a status line refresh every 10 s): no ranking, but the files of the listed features and of those that handed in work (a
 // wait may name any), preloaded in one git call, and the logs the [`l7r_lane::lane_wake::Reading`] parses.
 // GUARD_EDIT_OK: feature 489 T72 - adding an operation, the run list's queued tasks counted for the status line
+// GUARD_EDIT_OK: feature 494 T48 - the session's own step no hold on the tasks behind it
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -63,6 +65,8 @@ struct Walk<'a> {
     features: BTreeMap<String, Option<Feature>>,
     // Each task judged, false while it is being judged: a task met again there waits on itself.
     judged: BTreeMap<String, bool>,
+    // The tasks judged that are the session's own steps, no builder's.
+    steps: BTreeSet<String>,
 }
 
 // The run list's tasks queued for a builder (the module's doc), in its order, over the clone `clone` and its logs' reading `logs`;
@@ -105,6 +109,7 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         left: left.into_iter().map(|l| (l.name(), l)).collect(),
         features: BTreeMap::new(),
         judged: BTreeMap::new(),
+        steps: BTreeSet::new(),
         fixes: Aside::new(common),
         reads,
     };
@@ -117,9 +122,7 @@ impl Walk<'_> {
     // The feature keyed `key`, read once; none where no directory holds it, in the clone or on `staging`.
     fn feature(&mut self, key: &str) -> Option<&Feature> {
         if !self.features.contains_key(key) {
-            let read = dir_of(self.clone, key)
-                .or_else(|| run::staged_dir(self.clone, key))
-                .map(|d| self.read(&d));
+            let read = run::feature_dir(self.clone, key).map(|d| self.read(&d));
             self.features.insert(key.to_owned(), read);
         }
         self.features[key].as_ref()
@@ -149,6 +152,11 @@ impl Walk<'_> {
 
     // Whether the listed task `name` (`489 T72`) is queued for a builder.
     fn queued(&mut self, name: &str) -> bool {
+        self.unheld(name) && !self.steps.contains(name)
+    }
+
+    // Whether nothing holds the listed task `name`, the session's own step too, and each task it waits on clears.
+    fn unheld(&mut self, name: &str) -> bool {
         if let Some(known) = self.judged.get(name) {
             return *known;
         }
@@ -160,8 +168,8 @@ impl Walk<'_> {
         is
     }
 
-    // What the listed task `name` waits on, each as `<key> <task>`; none where it is no task a builder will take: off the list, its
-    // box not open, held, in flight, handed in, or no builder's work.
+    // What the listed task `name` waits on, each as `<key> <task>`; none where it is off the list, its box not open, held, in flight,
+    // handed in, or one whose brief is refused. The session's own step is kept in `steps`.
     fn waits(&mut self, name: &str) -> Option<Vec<String>> {
         let (key, id) = name.split_once(' ')?;
         if !self.listed.contains(name) || self.under_way(key, id) {
@@ -171,12 +179,11 @@ impl Walk<'_> {
         let holds = self.holds.clone();
         let f = self.feature(key)?;
         let title = f.facts.open.get(id)?;
-        if l7r_lane::builder_brief::tick_only(&format!("- [ ] {id} {title}")) {
-            return None;
-        }
+        let mut step = l7r_lane::builder_brief::tick_only(&format!("- [ ] {id} {title}"));
         let entry = if f.named(id) {
             let e = f.current(id)?;
-            if e.session || gm::waits(e, &f.facts).is_some() || refusal(e).is_some() {
+            step |= e.session;
+            if gm::waits(e, &f.facts).is_some() || (!step && refusal(e).is_some()) {
                 return None;
             }
             e.clone()
@@ -196,6 +203,9 @@ impl Walk<'_> {
             };
             lined::joined(&[bare], &f.facts).remove(0)
         };
+        if step {
+            self.steps.insert(name.to_owned());
+        }
         let held = |t: &String| holds.contains(&format!("{key} {t}"));
         if entry.tasks.iter().any(held) {
             return None;
@@ -265,7 +275,7 @@ impl Walk<'_> {
         let ticked = self
             .feature(key)
             .is_some_and(|f| f.facts.ticked.contains(id));
-        ticked || self.under_way(key, id) || self.queued(name)
+        ticked || self.under_way(key, id) || self.unheld(name)
     }
 }
 

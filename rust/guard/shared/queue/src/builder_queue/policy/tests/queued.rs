@@ -231,3 +231,31 @@ fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() 
     list(&clone, &all, &["462 T03"]);
     assert_eq!(now(&clone), ["462 T02"]);
 }
+
+// 494 T48 (the GM 2026-12-19: "I thought a task held on an unheld task not yet completed didn't cause a task to itself be excluded
+// from our count"): the session's own step needs no builder, so it is not counted, and it holds nothing behind it - a task
+// behind it counts where its other waits clear. The step off the list, held or waiting on a held task holds them still, as any task
+// waited on does (the GM 2026-12-18: "itself on the run list and open and not held").
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
+    let (_dir, clone) = handed_in(
+        "queued-session",
+        "- [ ] T01 the session's\n- [ ] T02 after T01\n- [ ] T03 after T02\n- [ ] T04 held\n- [ ] T05 after T01, after T04\n- [ ] T06 tick 461 T09\n- [ ] T07 after T06\n- [ ] T08 the session's, after T04\n- [ ] T09 after T08\n- [ ] T10 the session's, measuring eight\n- [ ] T11 after T10\n",
+        &[],
+    );
+    put(
+        &clone.join(QUEUE),
+        "T01 fix crates=- files=a waits=session\nT08 fix crates=- files=b waits=session\nT10 measurement measures=8 crates=- files=c waits=session\n",
+    );
+    let all: Vec<String> = (1..=11).map(|n| format!("462 T{n:02}")).collect();
+    let all: Vec<&str> = all.iter().map(String::as_str).collect();
+    list(&clone, &all, &["462 T04"]);
+    assert_eq!(now(&clone), ["462 T02", "462 T03", "462 T07", "462 T11"]);
+    // the step off the list: what waits on it is not counted, as behind any task off it
+    list(&clone, &["462 T02", "462 T03", "462 T06", "462 T07"], &[]);
+    assert_eq!(now(&clone), ["462 T07"]);
+    // the step held: what waits on it is effectively held
+    list(&clone, &all, &["462 T04", "462 T01"]);
+    assert_eq!(now(&clone), ["462 T07", "462 T11"]);
+}

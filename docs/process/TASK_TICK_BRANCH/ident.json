@@ -84,6 +84,7 @@
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/task/src/builder_queue/tests.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task/src/builder_queue/tests/amend.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
+    {"tests": "rust/gate/crates/task/src/builder_queue/tests/elsewhere.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task/src/builder_queue/tests/procedure.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task/src/builder_queue/tests/run_passed.rs", "why": "the run list's tasks passed over above the pick named with why, POOL_TREES_KEPT_BUSY.next_named's; no tick is made or read"},
     {"tests": "rust/gate/crates/task/src/builder_queue/tests/said.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},

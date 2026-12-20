@@ -513,16 +513,16 @@ fn state(
         return State::InFlight(tree.tree.clone());
     }
     // its own tasks' uncarried done commits hold it no longer: its handout builds on them (461 T09, T48); a `waits=` task's do
+    let staged = |t: &String| f.staged.get(&e.line).is_some_and(|s| s.contains(t));
     let waits = |t: &&String| {
         if elsewhere::qualified(t).is_some() {
-            return f.elsewhere.contains_key(*t); // another feature's task (489 T04)
+            return f.elsewhere.contains_key(*t) && !staged(t); // another feature's task (489 T04)
         }
         !f.promoted.contains(*t) // GUARD_EDIT_OK: feature 486 T04 - read on develop (plan D6)
             && (done(t) == 0
                 || f.uncarried.contains(*t)
                 || f.ejected.contains_key(*t)
-                || (f.unlanded.contains_key(*t)
-                    && !f.staged.get(&e.line).is_some_and(|s| s.contains(*t)))
+                || (f.unlanded.contains_key(*t) && !staged(t))
                 || f.unboxed.contains(*t))
     };
     // handed in but not on origin/main (470 T19): named with its done commit
@@ -536,11 +536,7 @@ fn state(
         ),
         // GUARD_EDIT_OK: feature 486 T04 - ticked on staging alone: handed in, its promotion owed (plan D6)
         _ if f.ticked.contains(t) => format!("{t} (ticked on staging, not yet promoted to develop)"),
-        Some(c) => format!(
-            "{t} (its done commit {} not yet on {})",
-            c.get(..10).unwrap_or(c),
-            if f.develop { "develop" } else { "origin/main" }
-        ),
+        Some(c) => not_on(t, c, f.develop),
         None => t.clone(),
     }
     };
@@ -565,6 +561,13 @@ fn state(
     } else {
         State::Waiting(on.join(", "))
     }
+}
+
+// The wait on `t`, handed in as `commit`, which the start base does not hold yet.
+fn not_on(t: &str, commit: &str, develop: bool) -> String {
+    let base = if develop { "develop" } else { "origin/main" };
+    let short = commit.get(..10).unwrap_or(commit);
+    format!("{t} (its done commit {short} not yet on {base})")
 }
 
 // Each entry's state, in the queue's order.
@@ -763,7 +766,6 @@ pub fn board_in(
     let waiting = lined::joined(&entries, &facts);
     // a qualified wait resolved through the task map (489 T04): its own feature's read as its bare id, another's by that box
     let waiting = elsewhere::resolved(clone, &facts.key, waiting);
-    facts.elsewhere = elsewhere::all(clone, &waiting);
     // GUARD_EDIT_OK: feature 486 T04 - a wait reads its task's box on develop (plan D6); "no box" where staging holds none either
     let any = waiting.iter().any(|e| !e.waits.is_empty());
     facts.promoted = facts::promoted(clone, dir, &facts.ticked, any);
@@ -775,6 +777,9 @@ pub fn board_in(
         .collect();
     facts.develop = facts::develop_start(clone);
     facts.unlanded = facts::unlanded(clone, reads, &facts.key, &waited, facts.develop);
+    let others = elsewhere::all(clone, trees, reads, &waiting, facts.develop);
+    facts.elsewhere = others.why;
+    facts.unlanded.extend(others.unlanded);
     facts.staged = facts::staging_met(clone, &facts.key, &waiting, &facts.unlanded, facts.develop);
     facts.unboxed = waited
         .into_iter()

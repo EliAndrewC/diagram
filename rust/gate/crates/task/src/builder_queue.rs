@@ -42,7 +42,7 @@ use crate::builder_brief::feature_dir;
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> <feature>:T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
 const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and with WAITS=\n# on an entry already open adds to its waits, with FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/queue/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
@@ -590,44 +590,6 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     }
 }
 
-// Why `make queue-add` refuses entry `e`'s waits, if it does: a waited-on task with no box, a GM wait no open question names, or a
-// lane wait the lane's log names no batch for.
-fn unmet_waits(
-    p: &Pool,
-    done: &str,
-    key: &str,
-    at: &str,
-    entry: &queue::Entry,
-    boxed: &dyn Fn(&String) -> bool,
-) -> Option<String> {
-    // a waited-on task is the line's own feature's (470 T37): 472 T23's `waits=T27` named a T27 472 never filed, read as 470's
-    let archived = |t: &String| {
-        done.lines()
-            .any(|l| format!("{} ", l.trim_start()).starts_with(&format!("- [x] {t} ")))
-    };
-    if let Some(t) = entry.waits.iter().find(|t| !boxed(t) && !archived(t)) {
-        return Some(format!(
-            "waits={t}: {t} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant",
-            at.replace(l7r_base::names::QUEUE_FILE, "tasks.md")
-        ));
-    }
-    // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
-    if entry.gm && queue::gm::asked(&p.clone, key, entry).is_none() {
-        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
-    }
-    // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
-    // 477 T280: `resolve` takes the batches formed once (477 T265), not the log's lines
-    let batches = l7r_lane::lane_log::batches(&l7r_lane::lane_log::lines_of(
-        &l7r_lane::lane_log::write::path(&p.common),
-    ));
-    let repairs = l7r_lane::lane_log::write::repairs(&p.common);
-    let id = entry
-        .lane
-        .iter()
-        .find(|id| queue::lane::resolve(id, &batches, &repairs).is_none())?;
-    Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
-}
-
 // The boxes `make queue-add` reads for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own
 // and, at `hand-in-base` `staged`, `staging`'s after it - where the ranking reads them (464 T154) and the coordinator files.
 // WHY (477 T163): the clone's files alone were read, so 484 T10-T13, filed by 484 T01's hand-in and offered by `make builder-next`,
@@ -702,19 +664,13 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     };
     let at = under(p, &dir);
     let (tasks, done) = boxes(p, &dir);
-    let boxed = |t: &String| {
-        let named = format!("] {t} ");
-        tasks
-            .lines()
-            .any(|l| l.trim_start().starts_with("- [") && format!("{l} ").contains(&named))
-    };
-    if let Some(t) = entry.tasks.iter().find(|t| !boxed(t)) {
+    if let Some(t) = entry.tasks.iter().find(|t| !waits::boxed(&tasks, t)) {
         return no(format!(
             "{t} has no box in {}: file it first (make task-add)",
             at.replace(l7r_base::names::QUEUE_FILE, "tasks.md")
         ));
     }
-    if let Some(why) = unmet_waits(p, &done, &key, &at, &entry, &boxed) {
+    if let Some(why) = waits::refused(p, &key, (&tasks, &done), &at, &entry) {
         return no(why);
     }
     let mut entry = entry;
@@ -909,3 +865,4 @@ mod procedure;
 pub(crate) use overlap::overlapping;
 #[cfg(test)]
 mod tests;
+mod waits;

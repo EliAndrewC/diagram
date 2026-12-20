@@ -921,6 +921,7 @@ fn a_blame_whose_git_did_not_start_ages_no_line() {
 }
 
 mod amend;
+mod elsewhere;
 mod owed_tick;
 mod procedure;
 mod run_passed;

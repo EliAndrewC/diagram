@@ -85,6 +85,10 @@
       "why": "make queue-add's amend of a line, POOL_TREES_KEPT_BUSY.queue_file's; asserts no rule of this card"
     },
     {
+      "tests": "rust/gate/crates/task/src/builder_queue/tests/elsewhere.rs",
+      "why": "make queue-add's wait on another feature's task, POOL_TREES_KEPT_BUSY.queue_file's; asserts no rule of this card"
+    },
+    {
       "tests": "rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs",
       "why": "a task owed its tick or its promotion listed apart, POOL_TREES_KEPT_BUSY.queue_file's and TASK_TICK_BRANCH.done_on_develop's; asserts no rule of this card"
     },

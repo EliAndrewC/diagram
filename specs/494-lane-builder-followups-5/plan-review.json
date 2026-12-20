@@ -1244,6 +1244,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "4385b22827ba0c7a0390c976656644ba1e5d152b2177df8c998f6ceac6930d66",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T48-1",
+     "summary": "make queue-add takes waits=<feature>:T<n>, checked against the named feature's boxes; a feature with no directory or a task with no box is refused; a bare id stays the line's own feature's",
+     "class": "within",
+     "why": "Removes the refusal that forced a pool-hold on a task waiting on unheld open work, which the GM said on 2026-12-18 and 2026-12-19 must count. Refusing a wait on a task that does not exist takes nothing from that."
+    },
+    {
+     "id": "T48-2",
+     "summary": "Another feature's wait clears by what a bare wait reads (the box on develop, or the done commit in the handout's start tree); an uncarried or ejected hand-in still waits",
+     "class": "within",
+     "why": "The task line asks for it cleared as an own-feature wait is; the GM's words make no difference between features."
+    },
+    {
+     "id": "T48-3",
+     "summary": "The session's own step (waits=session, or one that only ticks other tasks) is not counted itself, and what waits on it counts where its other waits clear",
+     "class": "within",
+     "why": "The GM excludes a task behind a HELD task only; an unheld session step is open work, so those behind it count. His words speak of the tasks waiting; the step itself, which needs no builder, stays uncounted as the task line says and as before."
+    },
+    {
+     "id": "T48-4",
+     "summary": "A session step off the run list does not clear for the count",
+     "class": "within",
+     "why": "The GM's own condition, 2026-12-18: the task waited on is 'itself on the run list and open and not held'. Judged for the session's step only: his other arm, 'or if it's already being worked', stands for any waited-on task in hand, and this decision is not a ruling against it."
+    },
+    {
+     "id": "T48-5",
+     "summary": "A step held by make pool-hold, by a GM question, or waiting on a held task keeps what is behind it out of the count",
+     "class": "within",
+     "why": "The GM, 2026-12-18: 'if something is waiting on another task and that task is held, then I don't want the task to count'."
+    },
+    {
+     "id": "T48-6",
+     "summary": "496 T19's hold becomes waits=session, run by the session; 496 T21's and T08's holds need nothing, both ticked on staging",
+     "class": "within",
+     "why": "T19 is done as the task line asks; a ticked task has no hold left to convert, so nothing asked for is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1751,6 +1795,12 @@
   },
   "### T72 Approach (checklist part A)": {
    "sha256": "40c536a9cac5ceb9948ed1652c08e628212197d3ede2d53c450d59b99b8c88b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "156fbc55428899c2d656eec0781c66f0ad92836238cc098b556f0a10f0f9b617",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -5274,6 +5324,52 @@
      "summary": "The rollback that loses a builder's edit when a fix pass breaks the build is filed as 497 T33, to land before 497 T19",
      "class": "within",
      "why": "A real defect, but a lost edit and not a replayed answer, so outside this task's line; it is filed with its place in the order and not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T48 (14 of 38 tasks fell off the status line's queued count, the GM 2026-12-18 and 2026-12-19)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-1",
+     "summary": "make queue-add takes waits=<feature>:T<n>, checked against the named feature's boxes; a feature with no directory or a task with no box is refused; a bare id stays the line's own feature's",
+     "class": "within",
+     "why": "Removes the refusal that forced a pool-hold on a task waiting on unheld open work, which the GM said on 2026-12-18 and 2026-12-19 must count. Refusing a wait on a task that does not exist takes nothing from that."
+    },
+    {
+     "id": "T48-2",
+     "summary": "Another feature's wait clears by what a bare wait reads (the box on develop, or the done commit in the handout's start tree); an uncarried or ejected hand-in still waits",
+     "class": "within",
+     "why": "The task line asks for it cleared as an own-feature wait is; the GM's words make no difference between features."
+    },
+    {
+     "id": "T48-3",
+     "summary": "The session's own step (waits=session, or one that only ticks other tasks) is not counted itself, and what waits on it counts where its other waits clear",
+     "class": "within",
+     "why": "The GM excludes a task behind a HELD task only; an unheld session step is open work, so those behind it count. His words speak of the tasks waiting; the step itself, which needs no builder, stays uncounted as the task line says and as before."
+    },
+    {
+     "id": "T48-4",
+     "summary": "A session step off the run list does not clear for the count",
+     "class": "within",
+     "why": "The GM's own condition, 2026-12-18: the task waited on is 'itself on the run list and open and not held'. Judged for the session's step only: his other arm, 'or if it's already being worked', stands for any waited-on task in hand, and this decision is not a ruling against it."
+    },
+    {
+     "id": "T48-5",
+     "summary": "A step held by make pool-hold, by a GM question, or waiting on a held task keeps what is behind it out of the count",
+     "class": "within",
+     "why": "The GM, 2026-12-18: 'if something is waiting on another task and that task is held, then I don't want the task to count'."
+    },
+    {
+     "id": "T48-6",
+     "summary": "496 T19's hold becomes waits=session, run by the session; 496 T21's and T08's holds need nothing, both ticked on staging",
+     "class": "within",
+     "why": "T19 is done as the task line asks; a ticked task has no hold left to convert, so nothing asked for is dropped."
     }
    ]
   }

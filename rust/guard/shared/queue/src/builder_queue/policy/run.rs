@@ -194,7 +194,7 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     let Some((key, id)) = name.split_once(' ') else {
         return Mark::Open;
     };
-    let Some(d) = dir_of(clone, key).or_else(|| staged_dir(clone, key)) else {
+    let Some(d) = feature_dir(clone, key) else {
         return Mark::Absent;
     };
     let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
@@ -220,7 +220,7 @@ fn mark_of(line: Option<&str>) -> Mark {
 // is.
 #[must_use]
 pub fn feature(clone: &Path, key: &str) -> Option<(Vec<(String, String)>, String)> {
-    let d = dir_of(clone, key).or_else(|| staged_dir(clone, key))?;
+    let d = feature_dir(clone, key)?;
     let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
     Some((super::boxes_by(&read).0, read("queue.txt")))
 }
@@ -233,6 +233,11 @@ pub(super) fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> 
         .lines()
         .map(|n| clone.join(n))
         .find(|d| super::super::key_of(d) == key)
+}
+
+// The feature keyed `key`'s directory, the clone's own or the one `staging` alone holds ([`staged_dir`]).
+pub(in crate::builder_queue) fn feature_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
+    dir_of(clone, key).or_else(|| staged_dir(clone, key))
 }
 
 // The run's place of the work `w`: its first listed task's; none off the list. A repair is never asked: [`order`] ranks an owed

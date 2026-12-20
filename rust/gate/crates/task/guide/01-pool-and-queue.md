@@ -9,6 +9,7 @@ this part. A path a row names bare is under this crate's `src/` unless it says o
 
 | crate | look here when | builds on |
 |---|---|---|
+|  | `builder_queue/waits.rs`, 494 T48: why `make queue-add` refuses an entry's waits - a task with no box in its own feature, or in the feature a `<feature>:T<n>` names once the task map is read, a GM wait no open question names, a lane wait with no batch; moved out of `builder_queue.rs` at the 1,000-line bar; its tests `builder_queue/tests/elsewhere.rs` |  |
 |  | `builder_queue/open.rs`, 477 T604: an entry already open as `make queue-add` meets it - a second line refused (477 T64, T67, moved here at the 1,000-line bar), or with `WAITS=` on its own tasks and kind its waits added to its line in place, with `FILES="+<path> -<path>"` paths of its `files=` added and dropped (490 T60; `amended`), the coordinator guard refusing a plain edit of queue.txt; `make task-add WAITS=` is a conversion's entry's `waits=` (`task_add/procedure.rs`'s `queued`), said unused by any other filing; its tests `builder_queue/tests/amend.rs`, `task_add/tests/procedure.rs` |  |
 |  | `builder_queue.rs`'s `said`, 477 T134: while that refusal stands (`l7r_queue::handout::Refusal::Clone`) `make builder-next` and `dispatch` name no pick, the refusal and its route said in its place |  |
 |  | `pool_hold.rs`, 468 T130: `l7r-gate pool-hold` behind `make pool-hold TASKS= REASON=`, `CLEAR=1` and bare (the hold listed), over the guard's `l7r_lane::pool_hold`; `go`, a builder's tree taken for a held task lifting it, asked by `builder_tree`'s take |  |
