@@ -52,6 +52,11 @@ home's directory alike. `rust-compiles` runs under one slot for all its crates (
 Price: a suite's own guard build waits its turn, and one that outlasts its call's limit leaves that call on the last good guard.
 Falsifier: a sample over eight rustc, read again a day after this lands; a live look then at each rustc's cargo and the fifo it was named.
 
+Read 2026-12-20 (497 T69, `docs/records/measurements/2026-12-20/497-t69-cargo-outside-pool/results.md`): FALSIFIED. Of 4,807 samples in
+the 14.4 h after T54, 128 held over the pool's count (8, and 9 since 497 T96's `token-quick`), 13 rustc at the most. Seen live: 497 T26's
+crate-split measurement starts a plain `cargo -j 3` on its own pipe jobserver (filed as 499 T52). A run of 110 samples, 21:48 to
+22:45Z, ended unnamed: neither the samples nor `holds.jsonl` record a cargo outside the pool (filed as 499 T53).
+
 ## No places, and the idle tokens lent (494 T22)
 
 Adopted 2026-12-20 as a live trial (the GM, 2026-12-19: "just using the compiler limits, with the ability to designate priority (short)
