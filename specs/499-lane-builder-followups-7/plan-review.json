@@ -102,6 +102,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T34 (the GM, 2026-12-20, of lane-628 at splitting run 14 after two hours: \"Is there some kind of structural change that we should make? So that this stops happening?\")": {
+   "sha256": "de7b1095a362105694e227bd213522f551fa138993f40138e4a417006675eef4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "c1c0f246047209a0fb59a374b7bd03a4cfb66d539bd251660abdef37eab86b4e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -666,6 +678,66 @@
      "summary": "Classed as a refactor, not a defect; its perf saving is measured by T38 after the split, not here",
      "class": "within",
      "why": "The GM approved the split on T31's measured saving; measuring it once the cut exists (T38) defers nothing he asked for, and the whole split stays scheduled (T37 then T38)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T34 (the GM, 2026-12-20, of lane-628 at splitting run 14 after two hours: \"Is there some kind of structural change that we should make? So that this stops happening?\")",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-whole-end",
+     "summary": "A snapshot red whose units are empty asks Do::Whole in place of Do::Bisect: one integrate repair on the whole candidate, keyed whole-<batch>, no task, nothing ejected, a `whole` lane-log event, builder at runner dispatch, batch ends.",
+     "class": "within",
+     "why": "This is the task line's rule itself (a red that names no unit files one repair on the whole candidate at once and is not split), answering the GM's 'so that this stops happening' for lane-628's 15-attempt bisection."
+    },
+    {
+     "id": "D2-why-develop",
+     "summary": "The repair is filed with why `develop` (WHY_DEVELOP), not `main` or a new why.",
+     "class": "within",
+     "why": "Mechanism for the one repair the line asks for; it narrows nothing the GM or the line asked."
+    },
+    {
+     "id": "D3a-preflight-no-unit",
+     "summary": "'Names no unit' read as the red's units empty, so a preflight refusal with no unit (lane-625's md-size rows) also takes the Whole end.",
+     "class": "within",
+     "why": "A preflight refusal with no unit literally names no unit and is the same shape as lane-628's red, which no halving can place; it is the line's class, not an extension."
+    },
+    {
+     "id": "D3b-unit-on-no-change-bisected",
+     "summary": "A red that names a unit but is placed on no change is still bisected.",
+     "class": "within",
+     "why": "The line's class is a red that names no unit. A red with a unit runs in each half, so halving can converge when one change causes a failure in a file no change holds. That is not the red no halving can place that the GM asked to stop. It keeps existing behavior outside the requested class, so it carves nothing out of the class."
+    },
+    {
+     "id": "D4-foreign-end-first",
+     "summary": "497 T84's foreign-content end still runs ahead of the Whole end: where develop is already past the snapshot, the batch ends and re-forms rather than filing the whole repair at once.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Taken literally, the line says to file the repair 'at once' in this case too. But by the block's own step order and test (Foreign then Whole, never Bisect), this end never splits a no-unit red, so the bisection loop the GM asked to stop cannot recur through it. If the red persists on the re-formed batch, it still gets one whole repair. Filing a repair keyed to a snapshot develop has already replaced, and holding the lane on it through spent::waits, would stall the lane on a red that develop's newer content may not hold. A lane stuck on a red it cannot place is the outcome the request exists to end, so the literal reading defeats its purpose."
+    },
+    {
+     "id": "D5-hold-next-snapshot",
+     "summary": "The next snapshot batch waits on the `whole` line (spent::waits given the event) until the repair's commit is on develop.",
+     "class": "within",
+     "why": "It enforces the line's 'one repair' by stopping a second batch from refiling the same red while the first repair is open. It serves the request and narrows nothing."
+    },
+    {
+     "id": "D6-test-stand-ins",
+     "summary": "Bisection tests whose stand-in red printed no unit now print a failing test in a file no change holds, so they still drive bisection.",
+     "class": "within",
+     "why": "Test fixtures follow the new rule. Bisection of reds that name a unit stays as before."
+    },
+    {
+     "id": "D7-carried-batch-left-to-T48",
+     "summary": "Found and left: the carried (origin) batch red step (lane_batch/src/run/red.rs, placed) still halves every change on a no-unit red. T34 does not fix it; it is filed as T48 in this feature and lands before T28.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows T34's own line ('never bisected'), and the stated reason (a different end and a different repair) would not make that legitimate alone; 'rare' is not measured. It is legitimate only because the case is not cut from what was asked. It is filed as its own task in this feature (T48) and ordered to land before T28, so the feature still carries the GM's 'so that this stops happening' whole. Under fix-as-we-go, a known defect is fixed before the next step begins, which this ordering satisfies. T48's line is not in the bundle and was not checked here. If T48 does not promise that a no-unit red on the carried path is never bisected, this ruling does not hold."
     }
    ]
   }

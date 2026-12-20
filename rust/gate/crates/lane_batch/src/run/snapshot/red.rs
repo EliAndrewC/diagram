@@ -22,6 +22,13 @@
 //   first change's prefix is red, `origin/main` is gated alone first (477 T30, `bisect::base_red`): red there, the red is the base's, one
 //   `integrate` entry `why` `main` and nothing blamed. A copy a
 //   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
+// - A RED THAT NAMES NO UNIT IS NEVER BISECTED (499 T34, [`whole`]): cargo's workspace load failed, or a preflight refused, and no
+//   unit was read, so no change is named and a halving cannot find a fault no change holds alone - lane-628 (2026-12-20) ran 15
+//   attempts over two hours, its full set red at cargo's load of a directory a hold-out left with no Cargo.toml, its half refused
+//   on a row naming no change, round and round. It files ONE `integrate` entry `why` `develop` (the queue's
+//   `staged::WHY_DEVELOP`: develop's own red, held under `main` and mended on `staging`'s tip, which holds develop) on the whole
+//   candidate, no change ejected; the batch ends, nothing landed, and no snapshot batch forms until that repair is on `develop`
+//   (its [`WHOLE`] line, read by `spent::waits` as a spent fix-up's repair is).
 // - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
 //   an `eject` line reads a change reverted, and nothing was.
 // - An ejection is never the batch's end (468 T175, T176): its change and those built on it held out, the rest run again.
@@ -483,6 +490,54 @@ fn main_repair(
     }
     let fields =
         json!({"id": s.id, "snapshot": s.d, "why": "main", "repair": repair, "line": said("")});
+    let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
+    Ok(said(&format!(
+        ", {}",
+        if built.is_some() { STARTED } else { APART }
+    )))
+}
+
+// The lane log's event of a batch ended by [`whole`]: `batch`, `snapshot` (the tip it froze), `repair` - the next snapshot waits on it.
+pub(in crate::run) const WHOLE: &str = "whole";
+
+// A RED THAT NAMES NO UNIT (the module's doc, 499 T34): ONE `integrate` entry `why` `develop` on the whole candidate (its `batch`
+// `whole-<id>`, no task, nothing ejected), its [`WHOLE`] line, its builder started at `lane-dispatch=runner` as a red
+// merge's is; the batch's end line.
+pub(in crate::run) fn whole(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    r: &Redden,
+) -> Result<String, String> {
+    let first = todo.first().map_or("", |h| h.feature.as_str());
+    let entry = crate::repairs::Entry {
+        feature: spec_of(s.tree, s.id, first)?,
+        tasks: Vec::new(),
+        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        ejected: Vec::new(),
+        batch: format!("{WHOLE}-{}", s.id),
+        why: l7r_queue::builder_queue::repairs::staged::WHY_DEVELOP.to_owned(),
+        units: r.units.clone(),
+        attempt: r.attempt.clone(),
+    };
+    let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    l.append(
+        WHOLE,
+        &json!({"batch": s.id, "snapshot": s.d, "repair": repair}),
+    )?;
+    let red = match red_in(&r.units, &r.attempt) {
+        said if said.is_empty() => "no unit".to_owned(),
+        said => said,
+    };
+    let said = |how: &str| {
+        format!("lane: batch {} (develop's snapshot {}) is red in {red}, a red that names no unit and so no change: not bisected (499 T34) - filed as ONE integrate repair {repair} on the whole candidate{how}, nothing ejected; the batch ends, nothing landed, and no snapshot batch forms until its commit is on develop: {}", s.id, short(s.d), r.attempt)
+    };
+    if !l7r_lane::tiers::runner_dispatches(l.common) {
+        return Ok(said(""));
+    }
+    let why = l7r_queue::builder_queue::repairs::staged::WHY_DEVELOP;
+    let fields =
+        json!({"id": s.id, "snapshot": s.d, "why": why, "repair": repair, "line": said("")});
     let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
     Ok(said(&format!(
         ", {}",

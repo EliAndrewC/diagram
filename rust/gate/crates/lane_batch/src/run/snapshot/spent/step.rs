@@ -9,7 +9,6 @@ use serde_json::Value;
 
 use super::super::red::{APART, STARTED};
 use super::super::MODE;
-use super::EVENT;
 use crate::run::seam::Action;
 
 // A stopping finding: its id and class, the commit it is on and its text.
@@ -100,9 +99,10 @@ fn said(d: &Desc, repair: &str, how: &str) -> String {
     format!("lane: batch {} (develop's snapshot {}) has stopping tier review finding(s) open on a commit no ejection takes out, its one fix-up spent - {} - ended, nothing landed, nothing ejected (468 T157, the runner's own end in place of the round arbiter's): filed as integrate repair {repair}{how}; no snapshot batch forms until its commit is on develop", d.id, short(&d.d), all.join("; "))
 }
 
-// The repair of the last such end of the `lane`'s log that no snapshot batch has formed since: the one that may hold the next.
-pub(in crate::run) fn last(lane: &[Value]) -> Option<&str> {
-    let at = lane.iter().rposition(|x| x["event"] == EVENT)?;
+// The repair of the last such end of the `lane`'s log (its line's `event`: [`EVENT`], or a red that names no unit's, `red::WHOLE`, 499
+// T34) that no snapshot batch has formed since: the one that may hold the next.
+pub(in crate::run) fn last<'a>(lane: &'a [Value], event: &str) -> Option<&'a str> {
+    let at = lane.iter().rposition(|x| x["event"] == event)?;
     let formed = |x: &Value| x["event"] == "batch" && x["mode"] == MODE;
     (!lane[at..].iter().any(formed)).then(|| lane[at]["repair"].as_str().unwrap_or_default())
 }

@@ -32,7 +32,8 @@ use l7r_base::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
-pub const EVENTS: [&str; 54] = [
+// GUARD_EDIT_OK: feature 499 T34 - adding an operation, the whole event of a snapshot batch red in no unit
+pub const EVENTS: [&str; 55] = [
     "start",
     "stop",
     "batch",
@@ -180,6 +181,10 @@ pub const EVENTS: [&str; 54] = [
     // the lane's runner parked its batch in flight for a wind-down (477 T751, the lane's `lane_batch/src/run/park.rs`): `batch` (where one is
     // open), `before` (what it parked before: `a gate attempt`), `why` (`lane_hold::winding`'s words) - the batch stays open
     "park",
+    // GUARD_EDIT_OK: feature 499 T34 - a new operation, the end of a snapshot batch red in no unit, not bisected
+    // a snapshot batch red in no unit ended with ONE repair on the whole candidate, not bisected (499 T34, the lane's
+    // `lane_batch/src/run/snapshot/red.rs`, `whole`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on develop
+    "whole",
 ];
 
 // The repairs' file, in the lane's directory.

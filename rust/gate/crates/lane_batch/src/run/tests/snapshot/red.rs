@@ -7,8 +7,9 @@
 use super::*;
 use l7r_base::builder_pool::{self, Started, Tree};
 
-// The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names.
-pub(super) const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; exit 1; fi; done; fi\n";
+// The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names - red in a unit,
+// a failing test in a file no change holds, so placed on no change and bisected (a red that names no unit is not, 499 T34).
+pub(super) const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi; done; fi\n";
 
 // T120's stand-in cover step (`tests/fixup.rs`'s): red with the `gap` file's text while the tree holds no `fixed.txt`.
 const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";

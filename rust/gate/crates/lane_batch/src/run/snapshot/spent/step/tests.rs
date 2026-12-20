@@ -1,5 +1,6 @@
 // The spent end's decisions on descriptions held in memory (491 T04, plan D1, D4): no git, no `make`.
 
+use super::super::EVENT;
 use super::*;
 use crate::run::seam::drive;
 use serde_json::json;
@@ -90,12 +91,12 @@ fn a_filed_carry_is_named_never_taken_twice() {
 fn the_last_spent_end_holds_until_a_snapshot_batch_forms_after_it() {
     let spent = |r: &str| json!({"event": EVENT, "batch": "lane-1", "repair": r});
     let batch = |mode: &str| json!({"event": "batch", "batch": "lane-2", "mode": mode});
-    assert_eq!(last(&[]), None);
-    assert_eq!(last(&[batch(MODE), spent("r2")]), Some("r2"));
-    assert_eq!(last(&[spent("r2"), spent("r3")]), Some("r3"));
+    assert_eq!(last(&[], EVENT), None);
+    assert_eq!(last(&[batch(MODE), spent("r2")], EVENT), Some("r2"));
+    assert_eq!(last(&[spent("r2"), spent("r3")], EVENT), Some("r3"));
     // a batch of another mode is no snapshot's
-    assert_eq!(last(&[spent("r2"), batch("origin")]), Some("r2"));
-    assert_eq!(last(&[spent("r2"), batch(MODE)]), None);
+    assert_eq!(last(&[spent("r2"), batch("origin")], EVENT), Some("r2"));
+    assert_eq!(last(&[spent("r2"), batch(MODE)], EVENT), None);
 }
 
 #[test]

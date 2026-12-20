@@ -799,6 +799,7 @@ fn commit_first(root: &Path, rel: &str, text: &str) -> String {
 }
 
 mod ejection;
+mod whole;
 
 // 464 T88: a prefix's gate the tree's lock refused while a live gate held it is waited out and run again in the same tree.
 #[test]

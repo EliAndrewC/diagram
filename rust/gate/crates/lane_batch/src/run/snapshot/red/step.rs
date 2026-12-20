@@ -12,7 +12,8 @@
 // 6. a red staging's tip no longer has, asked again (489 T77: a run only where `staging` moved since step 3's, `recheck`'s own rule);
 //    else the red placed on changes ejected (`red::placed`); else a red review's changes first (464 T32, `review::first_out`); else
 //    a red on content no change of the batch wrote ends it where `develop` is past its snapshot (497 T84, `unowned::foreign`); else
-//    the bisection ([`super::bisect`]), which asks `staging`'s tip once more at its end.
+//    the bisection ([`super::bisect`]), which asks `staging`'s tip once more at its end - but a red that names NO UNIT (cargo's
+//    workspace load, a preflight's refusal) is never split: ONE repair on the whole candidate ([`super::whole`], 499 T34) ends it.
 //
 // The bisection's own readings are decided here too: what a prefix's landing says of it ([`prefix`]) and what the first red prefix
 // comes to ([`found`]).
@@ -21,18 +22,20 @@ use super::super::super::fixup::{self, Fix};
 use super::super::super::unowned::foreign;
 use super::super::super::{flaky, Attempt, HandIn, Lane, Redden};
 use super::super::{recheck, review};
-use super::{bisect, placed, reform, Out, Snap};
+use super::{bisect, placed, reform, whole, Out, Snap};
 use crate::attribute::Verdict;
 use crate::run::seam::{drive, Action};
 
 // The changes a red is placed on, each by its index among the set with its units.
 pub(in crate::run) type On = Vec<(usize, Vec<String>)>;
 
-// THE DESCRIPTION the reader reads before the step: whether the fix-up was owed while the gate ran (468 T18, `fixup::early_at`).
-// What the red is placed on is read after the calls that narrow it (the re-run, the fix-up's), as their outcomes.
+// THE DESCRIPTION the reader reads before the step: whether the fix-up was owed while the gate ran (468 T18, `fixup::early_at`), and
+// whether the red names no unit (499 T34). What the red is placed on is read after the calls that narrow it (the re-run, the
+// fix-up's), as their outcomes.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Desc {
     pub early: bool,
+    pub unnamed: bool,
 }
 
 // Where a red stands once read: the record's placement (`Verdict::Placed`), none where it places it on no change or several, and
@@ -56,6 +59,8 @@ pub(in crate::run) enum Do {
     Eject(On),
     // a red on content no change of the batch wrote, `develop` past its snapshot (497 T84)
     Foreign,
+    // ONE repair on the whole candidate: a red that names no unit (499 T34)
+    Whole,
     Bisect,
 }
 
@@ -75,6 +80,8 @@ pub(in crate::run) enum Outcome {
     Unblamed(Option<String>),
     // the line of a red no bisection can place, its batch to re-form
     Foreign(Option<String>),
+    // the batch's end line of the one repair a red that names no unit files
+    Whole(String),
     Out(Out),
 }
 
@@ -104,7 +111,10 @@ pub(in crate::run) fn next(desc: &Desc, outs: &[Outcome]) -> Action<Do, Fin> {
         Outcome::Own(None) | Outcome::Unblamed(None) => Action::Do(Do::Recheck),
         Outcome::Recheck(Some(line))
         | Outcome::Unblamed(Some(line))
-        | Outcome::Foreign(Some(line)) => Action::End(Fin::Said(line.clone())),
+        | Outcome::Foreign(Some(line))
+        | Outcome::Whole(line) => Action::End(Fin::Said(line.clone())),
+        // 499 T34: a halving cannot find a fault no change holds alone, and a red that names no unit names no change
+        Outcome::Foreign(None) if desc.unnamed => Action::Do(Do::Whole),
         Outcome::Foreign(None) => Action::Do(Do::Bisect),
         // step 6's re-check, asked after the fix-up's reading
         Outcome::Recheck(None) if outs.contains(&Outcome::Unblamed(None)) => {
@@ -168,6 +178,7 @@ pub(in crate::run) fn red(
 ) -> Result<Fin, String> {
     let desc = Desc {
         early: fixup::early_at(l.common, s.id, r.n, &r.attempt).is_some(),
+        unnamed: r.units.is_empty(),
     };
     let Run { fix, runs } = run;
     drive(&desc, next, |a| act(l, s, set, &mut r, (fix, runs), a))
@@ -203,6 +214,7 @@ pub(super) fn act(
         }
         Do::Eject(on) => Outcome::Out(placed(l, s, set, r, &on, "red")?),
         Do::Foreign => Outcome::Foreign(foreign::ended(l, (s.id, s.d), s.tree, r)?),
+        Do::Whole => Outcome::Whole(whole(l, s, set, r)?),
         Do::Bisect => Outcome::Out(bisect(l, s, set, r, fix.commit.as_deref(), runs)?),
     })
 }

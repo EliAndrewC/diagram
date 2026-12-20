@@ -137,9 +137,10 @@ fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<O
 }
 
 // Whether the last such end still holds `develop`'s next snapshot (the module's doc, step 4), `d` its tip in `clone`: no snapshot
-// batch has formed since its [`EVENT`] line, and its repair is open or answered by a commit `d` does not hold.
-pub(super) fn waits(common: &Path, clone: &Path, lane: &[Value], d: &str) -> bool {
-    let Some(repair) = step::last(lane) else {
+// batch has formed since its line of `event` ([`EVENT`], or `red::WHOLE`'s end, 499 T34), and its repair is open or answered by a
+// commit `d` does not hold.
+pub(super) fn waits(common: &Path, clone: &Path, (lane, event): (&[Value], &str), d: &str) -> bool {
+    let Some(repair) = step::last(lane, event) else {
         return false;
     };
     let dones = crate::log::pool(common);

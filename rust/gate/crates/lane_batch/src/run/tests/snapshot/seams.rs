@@ -275,11 +275,11 @@ preflight: `make quick` failed - the gate stops here (feature 375 FR-004)
 GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
 ";
 
-// 497 T84, `ask:dead-size-rows-batch` (lane-625: 6 runs, 61.3 minutes, nothing landed): the whole set red on the snapshot's own rows. With
-// `develop` at the snapshot it is bisected, a part refused on a row naming no file stopping the runner (a row naming one is the part's
-// red since 499 T35) - and the restart, `develop`
-// past the snapshot, ends the batch with no attempt more, where it ran the whole set again. The next one, `develop` past its snapshot as
-// its whole set turns red, ends before any bisection. T01 rewrites another row of the baseline, so it wrote neither.
+// 497 T84, `ask:dead-size-rows-batch` (lane-625: 6 runs, 61.3 minutes, nothing landed): the whole set red on the snapshot's own rows, a
+// preflight red that names no unit. With `develop` at the snapshot it is not bisected (499 T34, lane-628's 15 attempts): ONE repair on
+// the whole candidate ends the batch, and no snapshot batch forms until that repair is on `develop`, though `develop` moves. A batch
+// frozen at a snapshot `develop` is past as its whole set turns red ends before any repair, to re-form there. T01 rewrites another row
+// of the baseline, so it wrote neither.
 #[test]
 fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_past_it() {
     let w = world("lane-seam-foreign");
@@ -287,23 +287,25 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     let one = w.on_develop("T01", "docs/settings/md-size-baseline.jsonl", "b.md\n");
     w.filing(PART, DEAD_ROWS);
     let two = w.on_develop("T02", "b.txt", "b\n");
-    let taken = crate::run::fixup::tests::row("push-checks: an arbiter's fix is open");
-    let refuses = w.common.join("refuse-T01");
-    std::fs::write(&refuses, taken).unwrap();
     let l = lane_of(&w);
-    let stop = step(&l).unwrap_err();
-    assert!(
-        stop.contains("a row naming no change of the batch"),
-        "{stop}"
-    );
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
     let runs = lines_of(&w, "run").len();
+    assert_eq!(runs, 1, "{:?}", w.lane());
+    let said = w.owed().pop().unwrap();
+    assert!(said.contains("red in preflight md-size"), "{said}");
+    assert!(said.contains("not bisected (499 T34)"), "{said}");
+    let entry = &crate::repairs::read(&w.common)[0];
+    assert_eq!(
+        (&entry["why"], &entry["batch"]),
+        (&json!("develop"), &json!("whole-lane-1"))
+    );
+    assert_eq!(lines_of(&w, crate::run::snapshot::red::WHOLE).len(), 1);
+    assert!(lines_of(&w, "eject").is_empty());
+    // the repair open: no snapshot batch forms, `develop` moved or not
     let three = w.on_develop("T03", "c.txt", "c\n");
-    let set = [one.clone(), two.clone()];
-    assert_eq!(resume(&l, &open(&w), &set), Ok(()));
-    assert_eq!(lines_of(&w, "run").len(), runs, "{:?}", w.lane());
-    assert_eq!(lines_of(&w, REFORMED)[0]["develop"], json!(three));
+    step(&l).unwrap();
+    assert_eq!(log::batches(&w.lane()).len(), 1, "{:?}", w.lane());
     // the next batch, frozen at T03, its whole set's red read with `develop` past it
-    std::fs::remove_file(refuses).unwrap();
     let all = [one, two, three.clone()];
     let fields =
         json!({"batch": "lane-2", "mode": crate::lines::MODE, "snapshot": three, "changes": all});
@@ -311,14 +313,19 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     w.removed_on_develop(PART);
     assert_eq!(resume(&l, &open(&w), &all), Ok(()));
     assert_eq!(lines_of(&w, "run").len(), runs + 1, "{:?}", w.lane());
+    // re-formed on its red, the batch before it ended by its repair, not re-formed
     let last = lines_of(&w, REFORMED).pop().unwrap();
-    assert_eq!((&last["red"], &last["again"]), (&json!(true), &json!(true)));
+    assert_eq!(
+        (&last["red"], &last["again"]),
+        (&json!(true), &json!(false))
+    );
     let said = w.owed().pop().unwrap();
     assert!(
         said.contains("on content no change of the batch wrote (preflight md-size"),
         "{said}"
     );
     assert!(lines_of(&w, "eject").is_empty());
+    // a snapshot batch formed since the repair's end: it holds the step no more, and the re-formed batch lands
     assert_eq!(step(&l), Ok(true));
     assert_eq!(last_landed(&w)["landed"], json!(all));
 }

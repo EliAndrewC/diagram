@@ -91,7 +91,10 @@ fn a_red_staging_s_tip_no_longer_has_ends_the_batch_with_its_line_and_asks_no_fi
 
 #[test]
 fn no_re_check_where_the_fix_up_was_owed_while_the_gate_ran() {
-    let early = Desc { early: true };
+    let early = Desc {
+        early: true,
+        ..Desc::default()
+    };
     assert_eq!(
         next(&early, &[Outcome::Flaky(false), Outcome::Own(None)]),
         Action::Do(Do::Fixup)
@@ -178,6 +181,36 @@ fn a_red_placed_on_no_change_and_no_review_is_bisected_unless_its_content_is_no_
     let said = || "re-formed".to_owned();
     let ends = Action::End(Fin::Said(said()));
     assert_eq!(end(Outcome::Foreign(Some(said()))), ends);
+}
+
+// 499 T34 (lane-628: 15 attempts over two hours, its full set red at cargo's workspace load, which names no unit): a red that names no
+// unit is never bisected - one repair on the whole candidate, whose line ends the batch; a red on content no change wrote still ends it
+// first where `develop` is past the snapshot.
+#[test]
+fn a_red_that_names_no_unit_files_one_repair_on_the_whole_candidate_and_is_not_bisected() {
+    let unnamed = Desc {
+        early: false,
+        unnamed: true,
+    };
+    let (asked, end) = walk(
+        &unnamed,
+        vec![
+            Outcome::Flaky(false),
+            Outcome::Own(None),
+            Outcome::Recheck(None),
+            not_owed(Placement::default()),
+            Outcome::Unblamed(None),
+            Outcome::Recheck(None),
+            Outcome::Foreign(None),
+            Outcome::Whole("filed".to_owned()),
+        ],
+    );
+    assert_eq!(asked[6..], [Do::Foreign, Do::Whole]);
+    assert!(!asked.contains(&Do::Bisect));
+    assert_eq!(end, Fin::Said("filed".to_owned()));
+    let said = || "re-formed".to_owned();
+    let foreign = next(&unnamed, &[Outcome::Foreign(Some(said()))]);
+    assert_eq!(foreign, Action::End(Fin::Said(said())));
 }
 
 // 489 T77: `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.

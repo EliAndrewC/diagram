@@ -328,6 +328,9 @@ fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_la
     let w = world("lane-snapshot-red");
     // the gate (`make done`) green on the base, which a red of the first change asks alone (477 T30)
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    // red in a unit, a failing test in a file no change holds: a red that names no unit is not bisected (499 T34)
+    let unit = "echo red; echo \"thread 'red' panicked at gate/red/src/lib.rs:1:1:\";";
+    let makefile = makefile.replacen("echo red;", unit, 1);
     put(&w.clone, "Makefile", &format!("{makefile}done:\n\t@true\n"));
     git(&w.clone, &["commit", "-qam", "the gate's stand-in"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);

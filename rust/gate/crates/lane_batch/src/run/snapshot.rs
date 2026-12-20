@@ -230,10 +230,14 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> Option<String> {
         return Some(format!("a first-pass row on files no change holds ended the batch frozen at develop {at}: develop moves on to its answer (468 T11)"));
     }
     // 468 T157: a spent fix-up's stopping findings' repair not yet on develop
-    if spent::waits(l.common, &l.coordinator_tree(), lane, d) {
+    if spent::waits(l.common, &l.coordinator_tree(), (lane, spent::EVENT), d) {
         return Some(format!(
             "a spent fix-up's findings' repair is not yet on develop {at} (468 T157)"
         ));
+    }
+    // 499 T34: the one repair of a red that named no unit, on the whole candidate, not yet on develop
+    if spent::waits(l.common, &l.coordinator_tree(), (lane, red::WHOLE), d) {
+        return Some(format!("the repair of a red that named no unit is not yet on develop {at}: its batch was not bisected (499 T34)"));
     }
     let main = git(
         &l.coordinator_tree(),

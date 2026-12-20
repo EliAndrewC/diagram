@@ -47,3 +47,9 @@ are done; nothing is moved.
 > Yes that's enough data for me to approve the whole thing, so please do it and schedule it as a high priority.
 
 (the GM, 2026-12-20, at about 21:50Z, answering 499#0 on 499 T31's measurement: the split by area with the lane calls cut out, 2,060-3,726 s saved over 9 h of l7r-gate builds)
+
+## 2026-12-20: lane-628 bisecting a red no change holds, at splitting run 14 after two hours (499 T34)
+
+> Is there some kind of structural change that we should make? So that this stops happening?
+
+(the GM, 2026-12-20, as 499 T34's task line quotes it)
