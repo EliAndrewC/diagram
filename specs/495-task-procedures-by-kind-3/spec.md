@@ -235,6 +235,7 @@ not held, and run while the conversion trials go on (the review words).
   hooks; US2 scenario 1 excepts US4), applied.
 - 2026-12-19, round 2 (of the question lists' amendment): FAITHFUL.
 - 2026-12-20, round 1 (of the cap amendment): CHANGES REQUIRED, 1 item (FR-013 ranked close-move first until), applied.
+- 2026-12-20, round 2 (of the cap amendment): FAITHFUL.
 
 ## Assumptions
 
