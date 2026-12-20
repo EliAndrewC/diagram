@@ -1288,6 +1288,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T73": {
+   "section_sha256": "4c8520fb73d02b8bf78516232db2cbb2b19aae2ef9a530f608b6f5fcac381898",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T73-1",
+     "summary": "The wording check reads the brief's time as the task's start; the handout writes no start row or mark",
+     "class": "within",
+     "why": "The task line asks that a task handed out by a brief count as started so its hand-in is not refused. Reading the brief line gives that outcome; no GM words name the mechanism, and the line's is the session's build."
+    },
+    {
+     "id": "T73-2",
+     "summary": "A task's own start is read before the brief",
+     "class": "within",
+     "why": "Keeps the judgment of a task started by hand; nothing the line asks is withheld."
+    },
+    {
+     "id": "T73-3",
+     "summary": "The last brief naming the feature and task counts, bundle members included; an untimed brief line or a tree taken with no brief is no start",
+     "class": "within",
+     "why": "The line covers the task the runner or make builder-brief hands out; work no brief handed out is outside it."
+    },
+    {
+     "id": "T73-4",
+     "summary": "What the check refuses is unchanged: code under a checklist or wording-only section still refuses",
+     "class": "within",
+     "why": "The line asks only that the want of a start stop refusing; it asks no change to the check's own job."
+    },
+    {
+     "id": "T73-5",
+     "summary": "No message and no builder's rule changes",
+     "class": "within",
+     "why": "With the brief read as the start, a briefed builder never needs the unnamed command, so no text is owed; the line asks for none."
+    },
+    {
+     "id": "T73-approach-rank",
+     "summary": "The refusal by rank is left as T46 built it (68a0afee3e); nothing added",
+     "class": "within",
+     "why": "The line's second half, that a held task is not refused its start by rank, is stated as already delivered by T46, so it is met and not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1849,6 +1893,18 @@
   },
   "### T94 Approach (checklist part A)": {
    "sha256": "3608788fc785ce1f587a6b3db2c2770d482e1b491f552ca21eacd91f46dfadbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T73 (a docs task the runner dispatched was refused its hand-in for a start no brief names)": {
+   "sha256": "c36f3d35660f9811fc16e4f3b78101654aee9f8e218001e284af21cf7adfb4ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "261b9ad062134565c29f560d65759bf57337d2668a30636b4c9473d574c18f7e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -5683,6 +5739,52 @@
      "summary": "Done is measured by no live rule asking for the early run beyond D1 and D6, with a falsifier and remeasure in the audit file",
      "class": "within",
      "why": "Serves 'a first-class thing that gets looked at and reviewed periodically'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T73 (a docs task the runner dispatched was refused its hand-in for a start no brief names)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T73-1",
+     "summary": "The wording check reads the brief's time as the task's start; the handout writes no start row or mark",
+     "class": "within",
+     "why": "The task line asks that a task handed out by a brief count as started so its hand-in is not refused. Reading the brief line gives that outcome; no GM words name the mechanism, and the line's is the session's build."
+    },
+    {
+     "id": "T73-2",
+     "summary": "A task's own start is read before the brief",
+     "class": "within",
+     "why": "Keeps the judgment of a task started by hand; nothing the line asks is withheld."
+    },
+    {
+     "id": "T73-3",
+     "summary": "The last brief naming the feature and task counts, bundle members included; an untimed brief line or a tree taken with no brief is no start",
+     "class": "within",
+     "why": "The line covers the task the runner or make builder-brief hands out; work no brief handed out is outside it."
+    },
+    {
+     "id": "T73-4",
+     "summary": "What the check refuses is unchanged: code under a checklist or wording-only section still refuses",
+     "class": "within",
+     "why": "The line asks only that the want of a start stop refusing; it asks no change to the check's own job."
+    },
+    {
+     "id": "T73-5",
+     "summary": "No message and no builder's rule changes",
+     "class": "within",
+     "why": "With the brief read as the start, a briefed builder never needs the unnamed command, so no text is owed; the line asks for none."
+    },
+    {
+     "id": "T73-approach-rank",
+     "summary": "The refusal by rank is left as T46 built it (68a0afee3e); nothing added",
+     "class": "within",
+     "why": "The line's second half, that a held task is not refused its start by rank, is stated as already delivered by T46, so it is met and not dropped."
     }
    ]
   }

@@ -61,6 +61,36 @@ pub(crate) fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
     Ok(last)
 }
 
+// THE BRIEF IS THE START OF A TASK NEVER STARTED BY HAND (494 T73): the UTC of the last `brief` line of the pool's log naming `task`
+// of the feature directory `feature` (`make builder-brief`'s, the runner's and a session's alike; its `detail`, `<feature number>
+// <task>[,<task>...]`); "" where none names it. WHY: no brief names `make task-start`, so 496 T33's documents were refused at their
+// hand-in for want of one (2026-12-19). Read here, never written by the handout as a start: the start log's other readers would take
+// it for one somebody made (451 T332, `event_log_hooks/filed.rs`'s `pool_task`).
+fn briefed(root: &Path, feature: &str, task: &str) -> Raise<Value> {
+    let log = PathBuf::from(common_text(root)?).join(l7r_base::names::POOL_LOG);
+    let number = feature.split('-').next().unwrap_or_default();
+    let names = |line: &Value| {
+        let detail = line["detail"].as_str().and_then(|d| d.split_once(' '));
+        detail.is_some_and(|(f, ts)| f == number && ts.split(',').any(|t| t == task))
+    };
+    let last = l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
+        .into_iter()
+        .rfind(|l| l["event"] == "brief" && names(l));
+    Ok(last.map_or_else(|| Value::from(""), |l| l["utc"].clone()))
+}
+
+// Whether a start's time is none, as Python reads a value as false.
+fn falsy(since: &Value) -> bool {
+    match since {
+        Value::Null => true,
+        Value::String(s) => s.is_empty(),
+        Value::Bool(b) => !b,
+        Value::Number(n) => n.as_f64() == Some(0.0),
+        Value::Array(a) => a.is_empty(),
+        Value::Object(o) => o.is_empty(),
+    }
+}
+
 // git's output as text: its names are quoted (`core.quotepath`), so it is ASCII, which the Python's `decode()` never failed on.
 fn text_of(out: &[u8]) -> String {
     String::from_utf8_lossy(out).into_owned()
@@ -200,16 +230,12 @@ fn asked(
         return Ok(off(f));
     }
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    let since = started(root, &name, task)?;
-    let falsy = match &since {
-        Value::Null => true,
-        Value::String(s) => s.is_empty(),
-        Value::Bool(b) => !b,
-        Value::Number(n) => n.as_f64() == Some(0.0),
-        Value::Array(a) => a.is_empty(),
-        Value::Object(o) => o.is_empty(),
-    };
-    if falsy {
+    // the task's own start, else its brief's time (494 T73)
+    let mut since = started(root, &name, task)?;
+    if falsy(&since) {
+        since = briefed(root, &name, task)?;
+    }
+    if falsy(&since) {
         return Ok(format!("{task}'s {says}, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}"));
     }
     if changed.is_some() {

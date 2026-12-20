@@ -268,3 +268,49 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     assert!(said.contains("but rust/a.rs changed"), "{said}");
     assert!(said.ends_with("then tick"), "{said}");
 }
+
+// RED FIRST (494 T73): a task its builder's brief handed out and never started is read from that brief - at the hand-in and at the
+// tick, whose commits are then those since the brief. 496 T33's docs hand-in was refused for a `make task-start` no brief names.
+// A brief of another task or feature, and a brief line with no time, are no start; the task's own start is read before its brief.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_briefed_task_never_started_is_read_from_its_brief() {
+    let dir = repo("wording-briefed");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let brief = |detail: &str, utc: &serde_json::Value| {
+        let row =
+            json!({"utc": utc, "event": "brief", "tree": "/b", "detail": detail, "kind": "fix"});
+        let take = json!({"utc": "2029-01-01T00:00:00Z", "event": "take", "tree": "/b", "detail": "9001 T01"});
+        std::fs::write(
+            root.join(".git/builder-pool.log"),
+            format!("{take}\n{row}\n"),
+        )
+        .unwrap();
+    };
+    let words = ["docs/process/X/history.md".to_owned()];
+    let hand_in = || hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &words).unwrap();
+    let tick = || refusal(&root, &d, "T01", Some(CHECKLIST)).unwrap();
+    let at = json!("2029-12-31T00:00:00Z");
+    for (detail, utc) in [
+        ("9001 T02", &at),
+        ("9002 T01", &at),
+        ("9001 T01", &json!(null)),
+    ] {
+        brief(detail, utc);
+        assert!(hand_in().contains("has no `make task-start`"), "{detail}");
+    }
+    brief("9001 T01", &at);
+    assert_eq!(hand_in(), "");
+    assert_eq!(tick(), "");
+    // a bundle's member too
+    brief("9001 T05,T01", &at);
+    assert_eq!(hand_in(), "");
+    // the tick reads the commits since the brief...
+    commit_at(&root, "rust/a.rs", "fn a() {}\n");
+    let said = tick();
+    assert!(said.contains("but rust/a.rs changed"), "{said}");
+    // ...and since the task's own start where it has one
+    start(&root, &json!("2031-01-01T00:00:00Z"));
+    assert_eq!(tick(), "");
+}

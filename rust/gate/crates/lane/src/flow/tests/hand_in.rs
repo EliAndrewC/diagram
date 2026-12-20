@@ -726,3 +726,44 @@ fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
     let asked = std::fs::read_to_string(&called).unwrap_or_default();
     assert_eq!(asked, "");
 }
+
+// CASE: A DOCS TASK BRIEFED AND NEVER STARTED HANDS IN (494 T73). Its filing checklist stands in place of its plan review, and its
+// brief's line of the pool's log is its start: no brief names `make task-start`. Red on the old code: the hand-in refused it for
+// want of that start (496 T33, 2026-12-19). It writes no start of its own, and the promotion takes it.
+#[test]
+fn a_docs_task_briefed_and_never_started_hands_in() {
+    let w = World::new("flow-hand-in-briefed-docs");
+    let section = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n\n### T01 (the flow's first task)\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
+    put(&w.tree, &format!("{SPEC}/plan.md"), section);
+    let was = w.tip(STAGING);
+    // its own work a document alone, where the world's is a note the checklist reads as code
+    let doc = "docs/process/flow-notes.md";
+    put(&w.tree, doc, "the flow's words\n");
+    let hand_in = || {
+        let args = ["T01".to_owned(), super::FEATURE.to_owned()];
+        let msg = |name: &str| match name {
+            "MSG" => super::MSG.to_owned(),
+            _ => String::new(),
+        };
+        l7r_gate_land::land::hand_in_with(&args, &w.tree, &msg)
+    };
+    // no brief and no start: refused, as before
+    let said = hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    let no_start = "has no `make task-start`";
+    assert!(said.stderr.contains(no_start), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    // as `make builder-brief` logs it
+    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+    let tree = w.tree.display();
+    writeln!(text, "{{\"utc\":\"2026-12-13T00:00:00Z\",\"event\":\"brief\",\"tree\":\"{tree}\",\"detail\":\"900 T01\",\"kind\":\"fix\",\"tier\":\"develop-to-main\"}}").unwrap();
+    std::fs::write(&log, text).unwrap();
+    handed(&hand_in());
+    let tip = w.tip(STAGING);
+    assert!(w.changed(&tip).contains(&doc.to_owned()));
+    assert!(w.ticked_at(&tip, "T01"));
+    assert!(!w.common.join("task-starts.jsonl").exists());
+    assert!(w.promote());
+    assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
+}

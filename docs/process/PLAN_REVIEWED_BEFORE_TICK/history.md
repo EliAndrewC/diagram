@@ -241,3 +241,13 @@
 - **Taken**: the checklist, in `blocks_judged`, asked by `make task-add` as why.md gives it, on the GM's yes (2026-12-18, 489's
   `request.md`, "the audit's answers").
 - **Reopens**: tasks under a checklist reopened or repaired more often than reviewed ones, or code landed under one.
+
+## A task with no review owed and no start: refused, or read from its brief (2026-12-20, 494 T73)
+
+- **Weighed**: the commits of a wording-only or checklist task, read from its `make task-start` alone, or from its brief where
+  it has no start.
+- **Rejected**: the start alone: no brief names it, and 496 T33's documents were refused at their hand-in for want of it.
+- **Rejected**: a start written by the brief: the landing, the stall check and the time breakdown would read a start nobody
+  made (451 T332).
+- **Taken**: the time of the task's last brief, in `blocks_judged`; the task's own start is read first.
+- **Reopens**: code landed under a checklist that a start of the task's own would have caught.
