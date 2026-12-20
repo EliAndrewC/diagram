@@ -8,9 +8,9 @@
    "declared": "spec-fidelity"
   },
   "## Summary": {
-   "sha256": "a441d644aff94e066f5dd49cc75b7007f32f292cb8ce0dd040963684103319a6",
+   "sha256": "a83515b0c9eac309d8956ab6a3bd7dd2886dc11207be28b7c5b599da66150a1b",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-16",
+   "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
   },
   "## Technical Context": {
@@ -38,9 +38,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "81d2baeafa196fb27a3edeb6042277e457a0ce135088fc5b41f3b2dfb604ea75",
+   "sha256": "dae1063cdf5b0bb7018df71ab304fb1da3d612fd343824ad834eefaaa13f02a6",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-16",
+   "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
   },
   "## The steps, as units for `make task-add`": {
@@ -6150,6 +6150,213 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The task gives the line to the lane's runner as it fills trees. In this mode the runner starts no builder and the session picks the work itself, so the runner cannot tell a dry list from a tree the session has not yet filled."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "## Decisions",
+    "## Summary"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Summary step 1 / D3 (changed): at the cap the feature stays open, no close-out route named, close-and-move only where the GM asks",
+     "summary": "The refusal at the cap names successors or that one is claimed and recorded first, says the feature stays open, takes no more tasks and closes when its own are done, and names no close-out route; a feature is closed and moved (US2) only where the GM asks for it (FR-013). Replaces the earlier text that named the two routes, with closing and moving ranked first.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Against request.md verbatim (2026-12-16) the GM asked for two routes at the cap, 'either by closing out that feature and moving things over or by filing a new one and leaving the old one', and said 'I think that we should close out the feature entirely as a preference', with leaving it open only where 'every task is either currently being worked or is scheduled to be worked'. The changed blocks drop the preferred route as a general rule. The only support is the pair of quotes in the amended FR-013 ('I didn't think that we had to close the previous task...', 'unnecessarily complicated', 'a one-time thing, not the general process going forward', 'the ruling of 2026-12-19'). Those words are not in request.md: it has no section dated after 2026-12-18, request-index.md says nothing was left out, and rulings.md is empty. A narrowing carried by the spec alone is the case this mode exists to catch. Fix: record the GM's 2026-12-19 words verbatim as a section of specs/489-.../request.md, with time and context, then re-dispatch. If they read as FR-013 quotes them, this decision follows the GM's own words and is LEGITIMATE; no change to the plan's text is needed. Separately, to tighten (not a ruling): FR-002 says 'stays open' only for a feature whose Status is not Closed, but D3's 'at the cap the refusal says the feature stays open' and the Summary's step 1 do not exclude a Closed feature at the cap (477, 485). Say that a Closed feature's refusal is FR-010's and does not say it stays open."
+    },
+    {
+     "id": "D3 (retained move tool)",
+     "summary": "make task-move stays, used where the GM asks a feature closed (FR-013's exception).",
+     "class": "within",
+     "why": "Keeping the move capability narrows nothing the request asked for: the 2026-12-16 request asked for closing and moving. Whether it should exist beyond the GM's ask is not a narrowing."
+    },
+    {
+     "id": "D3 (successors line)",
+     "summary": "Successors recorded by a spec amendment as a **Successors**: line; the refusal names them.",
+     "class": "within",
+     "why": "Carries FR-002 and FR-010."
+    },
+    {
+     "id": "D2",
+     "summary": "Count of distinct ids, including reservation, less moved-out ones; one box in more than one part file is one id; TASK_CAP = 100; refuse at count >= 99 or when Closed.",
+     "class": "within",
+     "why": "FR-001, FR-003, FR-010. The changed wording ('more than one part file') matches FR-004's 'however many part files'."
+    },
+    {
+     "id": "D1",
+     "summary": "Order cap, then move tool, then moves; carry and builder follow-ups file into the last non-Closed successor; with none, deferred.",
+     "class": "within",
+     "why": "Unchanged since its CLEAR verdict. Consistent with FR-013's 'its successor takes the new ones'."
+    },
+    {
+     "id": "D4",
+     "summary": "A moved task is renumbered, old reference first.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. The spec leaves it to the plan, and nothing asked is narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "Map at specs/task-map.tsv; one resolver follows chains and refuses loops.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. Carries FR-004 and FR-008."
+    },
+    {
+     "id": "D6",
+     "summary": "Bare references in moved material are qualified at the move; waits on tasks done are dropped with a note.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. Carries FR-008."
+    },
+    {
+     "id": "D7",
+     "summary": "Reviews, arbiter and gm-review lines move with the task; a stale review stays stale.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. Carries FR-006."
+    },
+    {
+     "id": "D8",
+     "summary": "Assignment order, all open boxes carried, conflicting boxes refused by name, fill min(50, 99), a queue entry kept whole.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. FR-011 fills to 'at most 50', so stopping short is within."
+    },
+    {
+     "id": "D9",
+     "summary": "A further successor is claimed at the move, its spec drafted after, its tasks held until FAITHFUL.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. Carries FR-011."
+    },
+    {
+     "id": "D10",
+     "summary": "The move rewrites state it owns, and the resolver is called where references are parsed; the reader list is derived from FR-008's starting points.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. Carries FR-005 and FR-008."
+    },
+    {
+     "id": "D11",
+     "summary": "The five steps accepted by the GM, plus the plan's own (a), unlanded hand-in condition, start-base condition, and FAITHFUL gate.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. The GM accepted the five steps ('Okay, that sounds good'), and the plan's additions narrow nothing he asked."
+    },
+    {
+     "id": "Summary / D11: 485 closed with 477",
+     "summary": "485 moved into 490 and closed, called the session's choice.",
+     "class": "within",
+     "why": "Not a narrowing: it does more, not less, and FR-007 requires it. Note for the session: under the new D3, closing and moving happens 'only where the GM asks'. The request's 'close out this feature' is singular, and FR-013's quote speaks of 'one very large feature', so 485's close no longer sits under the general rule it once did. The plan should say that 485's close rests on FR-007 alone, the one-time move the GM accepted on 2026-12-16."
+    },
+    {
+     "id": "D12",
+     "summary": "An old box is ticked in the withdrawn form 'moved to'; every copy is ticked.",
+     "class": "within",
+     "why": "Unchanged since CLEAR."
+    },
+    {
+     "id": "D13",
+     "summary": "request.md slicing is not planned.",
+     "class": "within",
+     "why": "Unchanged since CLEAR. The request holds no words for it, and the spec withdrew FR-009 and SC-004."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "## Decisions",
+    "## Summary"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Summary-step1",
+     "summary": "Step 1's refusal says 'stays open' only for a feature whose Status is not Closed; a Closed feature's refusal is FR-010's",
+     "class": "within",
+     "why": "FR-002 and FR-013 as amended: the refusal at the cap says the feature stays open; FR-010 refuses a Closed feature and names its successors. Matches the GM's 2026-12-19 'stop adding tasks to it' (request.md line 253)."
+    },
+    {
+     "id": "Summary-step3-ground",
+     "summary": "The 477 and 485 moves rest on FR-007 and the one-time move the GM accepted on 2026-12-16 (D11), not on D3's general rule; closing 485 is the session's choice",
+     "class": "within",
+     "why": "FR-007 of the accepted spec carries both moves. The acceptance is the note at request.md line 19 ('Okay, that sounds good', of the session's procedure); 'one-time' is the GM's 2026-12-19 word (line 257) for the 700+ task feature. The sentence already labels 485's close the session's choice and keeps it out of the general rule, which the 2026-12-19 ruling asks: closing at the cap is not the general process."
+    },
+    {
+     "id": "D13",
+     "summary": "request.md slicing for bundles not planned",
+     "class": "within",
+     "why": "FR-009 and SC-004 withdrawn in the accepted spec; the request holds no words for it."
+    },
+    {
+     "id": "D1",
+     "summary": "Order cap, move tool, moves; filers that cannot choose file into the last not-Closed successor, or keep the finding deferred",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-010: filings past the cap go to the successor, as the GM's 'open a new task in order to file the overflow ... there' (line 253)."
+    },
+    {
+     "id": "D2",
+     "summary": "The count (distinct ids plus reservation less moved out), one TASK_CAP=100, refusal at the 100th or when Closed",
+     "class": "within",
+     "why": "FR-001, FR-003, FR-010; the GM's 'by the time it files the 100th task, it does so in a new feature' (line 9)."
+    },
+    {
+     "id": "D3",
+     "summary": "Successors line by spec amendment; refusal for a not-Closed feature says it stays open and names no close-out; closed and moved only where the GM asks",
+     "class": "within",
+     "why": "FR-002, FR-013 as amended; the GM's 2026-12-19 ruling (lines 253, 257)."
+    },
+    {
+     "id": "D4",
+     "summary": "A moved task is renumbered",
+     "class": "within",
+     "why": "The spec leaves it to the plan; FR-004's map records old to new."
+    },
+    {
+     "id": "D5",
+     "summary": "specs/task-map.tsv outside every feature directory; one resolver that follows chains",
+     "class": "within",
+     "why": "FR-004, FR-005, FR-008."
+    },
+    {
+     "id": "D6",
+     "summary": "Bare references in moved material qualified at the move; waits on done tasks dropped with a note",
+     "class": "within",
+     "why": "FR-004 carries the task's meaning; FR-008 no live reader opens the closed directory."
+    },
+    {
+     "id": "D7",
+     "summary": "A task's review record moves with it; a stale one stays stale; binding arbiter and GM-review lines copied",
+     "class": "within",
+     "why": "FR-006: the move asks no review again; a review already owed stays owed, which the move does not newly ask."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of carrying, every open box found, unplaceable boxes refused by name, fill to min(50, 99), queue entries whole",
+     "class": "within",
+     "why": "FR-004, FR-007, FR-011, FR-012; 'at most 50' admits stopping short for a whole entry."
+    },
+    {
+     "id": "D9",
+     "summary": "Further successor claimed at the move, its tasks held until its spec is FAITHFUL",
+     "class": "within",
+     "why": "FR-011: a further successor's spec drafted as 490's is."
+    },
+    {
+     "id": "D10",
+     "summary": "Readers: rewrite the state the move can, resolve every parsed (feature, task) pair; list derived from FR-008's starting points",
+     "class": "within",
+     "why": "FR-005, FR-008."
+    },
+    {
+     "id": "D11",
+     "summary": "The session's five-step procedure the GM accepted, plus (a), the unlanded-hand-in and start-base conditions and the FAITHFUL gate as the plan's own",
+     "class": "within",
+     "why": "The GM delegated the how on 2026-12-16 ('you will do something sensible', line 17) and the note records his acceptance (line 19); the plan's additions sequence that procedure and narrow nothing asked."
+    },
+    {
+     "id": "D12",
+     "summary": "An old box ticked in the withdrawn form naming its new reference; every copy ticked",
+     "class": "within",
+     "why": "FR-004 and FR-008; no box dropped, as 477 FR-003."
     }
    ]
   }
