@@ -1840,6 +1840,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T94 (the GM, 2026-12-19: no run of the new tests before the code)": {
+   "sha256": "15e3ba48eca314039eba70de9f5fb1e1e1780ba8e80cb9b7b0fc9eecb082ad72",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "3608788fc785ce1f587a6b3db2c2770d482e1b491f552ca21eacd91f46dfadbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5593,6 +5605,84 @@
      "summary": "two spells with more rustc than tokens, cause unknown, left to 497 T54",
      "class": "within",
      "why": "Seen with the places in force, so not caused by this change; disclosed and filed with a landing point, and the change can be taken back by D6."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T94 (the GM, 2026-12-19: no run of the new tests before the code)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Tests are written with the code and first run together with it; the rule said once in common.md, every other site aligned; coverage stays 100%",
+     "class": "within",
+     "why": "The GM: 'we could write them, but then not actually try running them until we've written the code', 'still maintain, of course, our 100% code coverage'."
+    },
+    {
+     "id": "A4",
+     "summary": "The measurement (33 tasks, 5 surprises, none changed a design) is read as meeting the GM's condition for stopping",
+     "class": "within",
+     "why": "His test was whether a test that did not fail 'alerted us that there was a problem with our design'; none changed a design, and he then agreed to eliminating the one extra build (2026-12-19, about 15:22Z)."
+    },
+    {
+     "id": "D1",
+     "summary": "Kept: a bug fix whose fault its builder has not seen happen in a log, a transcript or a run shows its test failing on the old code first; 468 T190's signal rule stays for that case only",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from 'at least one for every builder', so it is ruled as an exception. The run he dropped is one whose result is known beforehand and after which the work always proceeds. Here the result is not known: a test that passes on the old code says there is no fault to fix, which is the benefit his own words name as the reason to keep the run. Dropped here, a fix to a fault nobody observed would land green with nothing showing it was needed. The case is closed by any sighting in a log, a transcript or a run, so it does not reach features or ordinary fixes and does not gut the saving."
+    },
+    {
+     "id": "D2",
+     "summary": "The brief's SHAPE and STOP POINT lines carry the rule and D1's case, under the 2,000-character cap; a measure-then-fix task's tests run with the fix",
+     "class": "within",
+     "why": "Carries the rule to the builders it is for; adds no case beyond D1's."
+    },
+    {
+     "id": "D3",
+     "summary": "The RED-FIRST report field keeps its name and may hold none",
+     "class": "within",
+     "why": "A name kept so the audit can remeasure; none is an accepted answer, so it asks for no run."
+    },
+    {
+     "id": "D4",
+     "summary": "Constitution 2.40.0: Principle X clause 4 and the workflow's order line amended, clause 5's coverage untouched",
+     "class": "within",
+     "why": "'We can stop doing TDD' cannot hold while the constitution orders it; coverage is kept as he asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The map defects' 'a check before the fix' and the migration-plan lessons follow the new rule; the checks are still added",
+     "class": "within",
+     "why": "He asked it for 'this particular project', with no map exception; the checks themselves stay, only the early run goes."
+    },
+    {
+     "id": "D6a",
+     "summary": "The subagent-check TDD procedure is left: it runs a review agent on a drawn sheet and compiles nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "His words bound the request to the build: 'because our compiles are so expensive', 'skip that initial compiling and running the tests, thus reducing our number of builds'. This procedure has no build to save, and the measurement he made the condition covers tasks that landed code and ran tests, not this."
+    },
+    {
+     "id": "D6b",
+     "summary": "Spec Kit's own skills and tasks-template.md are left, held to their manifests' hashes, off our route and deleted by 496 T16",
+     "class": "within",
+     "why": "Text no builder of ours is routed through orders no run; its removal is already another task's."
+    },
+    {
+     "id": "D6c",
+     "summary": "builder_brief_hooks.rs, comments on how landed tests were shown red, and open task lines are left; open lines are read by the new rule",
+     "class": "within",
+     "why": "A detector, history, and lines the new rule overrides; none makes a builder run its tests before the code."
+    },
+    {
+     "id": "A9",
+     "summary": "Done is measured by no live rule asking for the early run beyond D1 and D6, with a falsifier and remeasure in the audit file",
+     "class": "within",
+     "why": "Serves 'a first-class thing that gets looked at and reviewed periodically'."
     }
    ]
   }

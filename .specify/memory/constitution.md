@@ -1,7 +1,14 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 2.38.0 → 2.39.0
+Version change: 2.39.0 → 2.40.0
+
+Version 2.40.0 (amended 2026-12-20, feature 494 T94): NO RUN OF THE NEW TESTS BEFORE THE CODE. Principle X's clause 4 ("Red-green TDD")
+is narrowed to "Tests with the code", an early run kept only for a bug fix whose fault its author has not seen happen; clause 5's 100%
+line coverage is unchanged. The GM's words, 2026-12-19 (`specs/494-lane-builder-followups-5/request.md`, "whether running the failing
+tests before the code earns its compile"): "we could write them, but then not actually try running them until we've written the code".
+Decided in `docs/process/audits/red-first-dropped.md`. Dependent: the builder rules, the plan template, `rust-code.md` (✅ updated).
+MINOR (a principle's requirement narrowed; precedent 2.39.0).
 
 Version 2.39.0 (amended 2026-11-25, feature 451 T236): A RESEARCH BACKLOG. Principle XII's "A GUESS IS THE LAST RESORT" is narrowed:
 a new rendering decision may be drawn as a best guess labeled UNRESEARCHED (not yet searched) with no search and no absence note,
@@ -675,38 +682,7 @@ in the principle's intent but had been missed in practice because no
 artifact captured them - the new dom_audit layout-balance rule + the
 multi-scroll contact sheets in screenshot.py now enforce them.
 
-Principles (12) - Principle XII added; Principle I previously expanded:
-  I.   Accessibility-First Viewports (NON-NEGOTIABLE)        [EXPANDED]
-  II.  Bold, Intentional Design                              [unchanged]
-  III. Pool Data Conventions                                 [unchanged]
-  IV.  One Canonical Home for GM Source                      [unchanged]
-  V.   Protecting the GM's Writing (NON-NEGOTIABLE)          [unchanged]
-  VI.  Verify Before Reporting Done                          [unchanged]
-  VII. De-Localized Generation by Default                    [unchanged]
-  VIII.Direct Voice Over Framing Distance                    [unchanged]
-  IX.  Setting Integration                                   [unchanged]
-  X.   Python Discipline (NON-NEGOTIABLE)                    [unchanged]
-  XI.  Japanese Authenticity (NON-NEGOTIABLE)                [unchanged]
-  XII. Historical Grounding Bookends (NON-NEGOTIABLE)        [ADDED]
-
-Sections updated:
-  - Core Principles: Principle I expanded with layout-balance + scroll-
-    through-review rules.
-  - Development Workflow (operational mirror in CLAUDE.md): contact-sheet
-    artifact + persona-based review now required for UI changes.
-
-Templates requiring review/update:
-  ✅ webapp/tests/screenshot.py - produces multi-scroll contact sheets.
-  ✅ webapp/tests/dom_audit.py - adds layout-balance rule (sibling-height
-                              ratio cap inside flex/grid containers).
-  ✅ /gm-assistant/.claude/agents/frontend-review.md - new independent
-                              reviewer agent (Constitution mirror).
-  ⚠  .specify/templates/plan-template.md - Constitution Check entry
-                              for Principle I should now mention "no
-                              dead-space; contact sheet attached".
-                              Deferred until next /speckit-specify run.
-
-Deferred TODOs: none.
+(The 1.3.0 and 1.4.0 lists of principles and files updated, most in another repository: this file's git history, cut by 494 T94.)
 
 ------------------------------------------------------------
 Version 1.2.0 history (amended 2026-05-27):
@@ -1203,16 +1179,19 @@ any single rule is reason enough to refuse "done" status.
    fully retired (all of `settlement/`, `check_village/`, `waterfields/`
    are strict); new code is strict from the start.
 
-4. **Red-green TDD**:
-   - New non-trivial behavior is introduced **test-first**: the test
-     exists and fails (red) before the implementation lands (green).
-   - Bug fixes begin with a failing test that reproduces the bug.
+4. **Tests with the code** (v2.40.0, feature 494 T94):
+   - New non-trivial behavior lands with its tests, written with the
+     code; both are run together, with no run of the new tests before
+     the code. A test states what it would catch.
+   - A bug fix holds a test that reproduces the bug. Where its author has
+     not seen the fault happen - in a log, a transcript or a run - that
+     test is shown failing on the old code first.
    - Trivial code (one-line accessors, dataclass declarations, plain
      data transforms with no logic) is exempt.
    - In the commit history, where practical, a `test:` commit precedes
      or accompanies the `feat:` / `fix:` commit. Solo iteration may
-     squash these; the principle is the order of work, not the shape of
-     the history.
+     squash these; the principle is the tests, not the shape of the
+     history.
 
 5. **100% line coverage, ON EVERYTHING, WITH NO OPT-IN** (GM 2026-09-02,
    NON-NEGOTIABLE): *"a new tool absolutely should silently owe one
@@ -2374,8 +2353,8 @@ at once:
    reference map (`make done FULL=1` also audits the bypass log)
 
 Nothing in this list is run bare - `make_only_hooks.rs` (`rust/guard/`) refuses
-it. The TDD order - write failing test, watch it fail, implement,
-watch it pass, refactor - is the working mode for new code.
+it. New code is written with its tests and both are run together, then
+tidied (Principle X, clause 4).
 
 **Iteration wall-clock is the cost (GM 2026-08-25, feature 133)**
 The GM's words, which are the goal every guard, gate, switch and
@@ -2591,4 +2570,4 @@ document wins; where this document is silent, defer to the project's
 guidance. This constitution is the higher-level authority; CLAUDE.md
 operationalizes it.
 
-**Version**: 2.39.0 | **Ratified**: 2026-05-27 | **Last Amended**: 2026-11-25
+**Version**: 2.40.0 | **Ratified**: 2026-05-27 | **Last Amended**: 2026-12-20

@@ -27,8 +27,6 @@
 - `plan/28-t81.md`
 - `plan/29-t82-to-t85.md`
 - `plan/30-t87-to-t90.md`
-- `plan/31-t91.md`
-- `plan/32-t92-to-t95.md`
 - `plan/33-t96.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 

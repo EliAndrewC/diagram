@@ -90,7 +90,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   written by hand, and never write a number into a record that was not measured on the artifact, with the measuring tool where one exists.
 - **A check before the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
   fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
-  the check and watch it go RED on the current artifact, then fix, keeping the diagnosis in the failure message. Prove
+  the check and the fix and run both together (494 T94), keeping the diagnosis in the failure message. Prove
   the check RUNS at every tier it should: an exact `scale == "city"` test once skipped 74 rules at the capital tier.
 - **Derive, don't pin**: a feature defined by other geometry is computed from that geometry at draw time (a bank's
   bearing from the river at the wharf, a well grid from the streets that cross the quarter), and its check measures the
