@@ -238,3 +238,12 @@
   changes were refused for it (2026-12-20T08:21Z).
 - **Taken**: the narrower ask, in `push_scope`, text compared wherever it stands, so a roll-over asks nothing.
 - **Reopens**: a decision landed in a feature with no review that the push passed as unchanged.
+
+## A repair of an ejected change with its section unchanged: the verdict kept, or owed again (2026-12-20, 490 T45)
+
+- **Weighed**: a verdict standing at its block's digest whatever code it was given to, against a verdict owed again where a
+  repair hands in an ejected change's section unchanged (461 T136, D21 step 3's rule (iv); 485 T19 for a procedure task).
+- **Rejected**: the digest alone: the reverted code's verdict would pass the repair's, which no reviewer read.
+- **Taken**: the refusal, in `blocks_judged`, asked at the builder's review tier alone (485 T57 found it named by no rule).
+- **Reopens**: a repair refused for an unchanged section whose review then found nothing new, often enough to cost more than
+  it catches.

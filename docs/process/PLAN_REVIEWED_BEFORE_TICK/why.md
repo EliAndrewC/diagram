@@ -35,7 +35,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   reviewed when its own task is decided, before its own tick, not another's.
 - **`blocks_judged`: a verdict per block, so one edit owes the review of that block alone.** A block is a heading's text up
   to the next heading. Its verdict stands for the text the reviewer read, so an edit made while the review runs gets the
-  record refused. A typo-scale change keeps it: the same number of words, at most three replaced, each by a near spelling
+  record refused. It stands for the code handed in with that text too: a change ejected by a revert keeps its section on
+  the branch, so a repair handing in that section unchanged is refused at the builder's review tier until it is reviewed
+  again, the verdict having judged the reverted code; a procedure task's section is a stub
+  never rewritten, so its close-out row is owed again instead. Past that tier the repair's own Decisions list is
+  reviewed in the batch, and an unchanged section asks nothing. A typo-scale change keeps it: the same number of words, at most three replaced, each by a near spelling
   (one letter in a word of four or fewer, two otherwise), none a digit, a number word, a quantifier or a negation; whitespace,
   wrapping, case and punctuation are free. "Two" to "ten" or "all" to "any" changes a decision in a letter or two, and a
   missed decision is the failure this gate exists for; why three words is unexplained. The earlier text is read from the

@@ -438,6 +438,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T45 (485 T57 found review_again.rs's rule named by no card rule of PLAN_REVIEWED_BEFORE_TICK, its owner unsettled)": {
+   "sha256": "885b4fc3db1b6aab3e0f0547f4ee31d8aee2e43536237f45db0f71f061b19882",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "0a6bcc96d82ab861ab42eca7a45ef0e27c3603a91a0412acefa33a5075718d57",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2392,6 +2404,46 @@
      "summary": "Green is check process-idents green (111 idents, no problem) and the first tier's checks of rust/gate/crates/rustc; red is recorded and set down, an impossibility claim ruled through make arbiter-ask; one landing",
      "class": "within",
      "why": "Checks that the requested ident exists and is cited; no scope beyond the task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T45 (485 T57 found review_again.rs's rule named by no card rule of PLAN_REVIEWED_BEFORE_TICK, its owner unsettled)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45 D1",
+     "summary": "rule (iv)'s refusal (a repair's hand-in whose plan section is the ejected commit's unchanged owes its review again) is ruled PLAN_REVIEWED_BEFORE_TICK's blocks_judged, not tick_held and not a new rule",
+     "class": "within",
+     "why": "the task line asks exactly this choice - 'rule it PLAN_REVIEWED_BEFORE_TICK's (blocks_judged) or another ident's, then cite it' - and the plan takes the owner the line names first, with a stated reason; it changes no behavior of rule (iv) as 461 D21 step 3 states it"
+    },
+    {
+     "id": "T45 tier limit in why.md",
+     "summary": "the clause added to the card's blocks_judged line does not state the builder-review-tier limit; why.md's blocks_judged paragraph carries it, with no task ids",
+     "class": "within",
+     "why": "a drafting choice of where the citation's text sits under the format rules (terse_card, why_no_ids); the behavior is cited, not narrowed or altered"
+    },
+    {
+     "id": "T45 path",
+     "summary": "the task line's path land/src/land/hand_in/review_again.rs is taken as moved to land_hand_in/src/hand_in/review_again.rs",
+     "class": "within",
+     "why": "the same file under a later crate split, found by grep and labeled; the task's object is unchanged"
+    },
+    {
+     "id": "T45 citations and tests",
+     "summary": "review_again.rs's header cites the ident; its four tests each carry an 'Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.' line; history.md entry; refs.json regenerated",
+     "class": "within",
+     "why": "'then cite it' is the task's second half; the test annotations only make the citation pass tested_behaviors_stated - enforcement of what was asked, no new behavior"
+    },
+    {
+     "id": "T45 exits",
+     "summary": "green is make builder-checks CRATE=land_hand_in with check-process-idents clean; red is recorded and set down, an impossibility ruled via make arbiter-ask",
+     "class": "within",
+     "why": "states how the cite is shown done; narrows nothing the task line or request asks"
     }
    ]
   }

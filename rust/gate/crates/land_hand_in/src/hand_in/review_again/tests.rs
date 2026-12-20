@@ -24,6 +24,7 @@ fn asked<'a>(tree: &'a Path, tasks: &'a [String]) -> Asked<'a> {
     }
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_section_is_unchanged_only_where_both_plans_hold_it_alike() {
     assert!(unchanged(PLAN, &format!("{PLAN}\n"), "T03"));
@@ -36,6 +37,7 @@ fn a_section_is_unchanged_only_where_both_plans_hold_it_alike() {
     assert!(!unchanged(PLAN, PLAN, "T09"));
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     let dir = TempDir::new("review-again");
@@ -80,6 +82,7 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
 
 // 464 T129, finding f71 of lane-41's review: a repair spanning features (`9001 T01,9002:T03`, filed under 9001 once 9002's T03
 // was ejected) is asked rule (iv) of 9002's T03 - its ejection and its section in 9002's plan - not of 9001's.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     let dir = TempDir::new("review-again-spanning");
@@ -118,6 +121,7 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
 // 485 T19 (483 T59's repair r488, 2026-12-13): a task whose procedure replaces the plan review has a stub for a section, so its
 // repair is never asked to rewrite it; it owes the procedure's close-out again - a close-out row standing at its hand-in was given
 // to the ejected change's code (the close-out follows the hand-in), and is refused until dropped.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     let dir = TempDir::new("review-again-procedure");

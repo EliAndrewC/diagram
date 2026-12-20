@@ -12,6 +12,8 @@
 // repair's review is the tier's batched one over its own `Decisions:` list, and an unchanged stub would refuse every repair - a
 // decision where D21 is silent, the easier route that keeps the rule's purpose. Asked at `hand-in-base` `staged` too, beside the
 // record's and the Decisions list's asks, being the commit's own.
+//
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 
 use std::path::Path;
 
