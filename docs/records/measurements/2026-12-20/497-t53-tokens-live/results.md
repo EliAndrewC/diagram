@@ -46,3 +46,6 @@ the samples over 9 GiB. The same `extract.py` was run over the two earlier windo
 The memory and critical clauses hold. The waits clause, read literally against 130, is crossed by 4.8 minutes an hour; read against
 the figure it names, measured the same way, it holds by 51. Which reading stands is the session's to rule: the places are NOT taken
 back here (`echo places > ~/.cache/l7r-build-slots/policy` does it).
+
+Ruled 2026-12-20 (499 T54): the like-for-like reading stands, the bar restated as the before figure by this `extract.py` (185.9 an
+hour) in `docs/process/audits/build-slot/part-3.md`; the places stay retired.

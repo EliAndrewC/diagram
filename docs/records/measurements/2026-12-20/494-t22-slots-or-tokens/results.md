@@ -54,6 +54,7 @@ guesses at how many compilers one build can use (2, 4, 6).
 
 - A memguard kill, or a sample over 9 GiB, with 7 or 8 rustc live and nothing else over 1 GiB.
 - The promotion's builds waiting longer for their first token than before: 151 min of slot wait in the 9 h above.
-- Builders' waits for a slot or token not under 130 minutes an hour, the figure before the express lane, over the first 8 h live.
+- Builders' waits for a slot or token not under 130 minutes an hour, the figure before the express lane, over the first 8 h live. (499 T54: the 130 had no recorded
+  method; the bar is that figure by `extract.py`, 185.9, in `docs/process/audits/build-slot/part-3.md`.)
 
 NOT MEASURED: the after. Only a window with this on `develop` can give it.

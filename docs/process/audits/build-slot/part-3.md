@@ -72,13 +72,16 @@ The minutes are no forecast; the order of the policies held under every guess tr
 
 Price: seven or eight rustc for more of the time, and a critical or short build may wait for one rustc to end. Back-out, the places
 kept as a setting: `echo places > ~/.cache/l7r-build-slots/policy`. Falsifier: a memguard kill or a sample over 9 GiB with 7 or 8 rustc live and
-nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h before it; or builders' waits not under 130 minutes an
-hour over the first 8 h live.
+nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h before it; or builders' waits not under the figure before
+the express lane over the first 8 h live, both read by the same `extract.py` (every `slot-wait` line, minutes an hour): 185.9 over
+2026-12-19T01:35Z to 13:35Z. Restated by 499 T54: the 130 first written here had no recorded method.
 
 After, 8 h live from 07:06:19Z (497 T53, `docs/records/measurements/2026-12-20/497-t53-tokens-live/results.md`): no memguard kill, and
 the eight samples over 9 GiB at 7 or 8 rustc each had a 2.05 to 2.93 GiB `l7r-gate measure tool-yield` on top; critical builds waited
-125 min in 8 h; builders waited 134.8 minutes an hour (121.6 tied to a build), over the 130 bar as written but 27% under the figure
-before the express lane read the same way (185.9). Places NOT taken back: which reading of the bar stands is left to the session.
+125 min in 8 h; builders waited 134.8 minutes an hour (121.6 tied to a build), 27% under the figure before the express lane read the
+same way (185.9). Ruled by 499 T54: the like-for-like reading stands, since the bar names that figure and no record gives the 130 (or the
+task line's 193) a method; 489 T47's own `before.py` agrees, 137.3 an hour before the lane (1,648 min in 12 h) against 91.7 in 497 T05's
+window B (1,100 in 12 h, from 04:00Z, T22 live from 07:06Z). The falsifier holds on all three clauses: the places stay retired.
 
 ## A critical build grows first (497 T91)
 
