@@ -1,5 +1,6 @@
 // 489 T02 (D2, D3; FR-001 to FR-003, FR-010, FR-013; SC-001): `make task-add` refuses a feature's 100th task, counting every id it
-// holds, and any task in a Closed feature, nothing written, naming the feature's successors or, with none, the GM's two routes.
+// holds, and any task in a Closed feature, nothing written, naming the feature's successors or, with none, the claim of one; a
+// feature at its cap is said to stay open, and no close-out is asked of it (494 T99; the GM, 2026-12-19).
 
 use l7r_gate_core::ci::fixtures::put;
 use std::fmt::Write as _;
@@ -40,7 +41,12 @@ fn a_feature_of_99_tasks_is_refused_its_100th_its_successors_named() {
     let before = tasks(&root);
     let said = add(&root, "one too many");
     assert_eq!(said.code, 2, "{}", said.stdout);
-    assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x holds 99 tasks (every id it has filed, open, done or withdrawn), so this would be its 100th: TASK_CAP is 100 (489 D2, FR-001). File it in a successor its spec's **Successors**: line names - 9002, 9003 - `make task-add F=9003` (the last one whose spec is not Closed, 489 D1)\n");
+    assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x holds 99 tasks (every id it has filed, open, done or withdrawn), so this would be its 100th: TASK_CAP is 100 (489 D2, FR-001). File it in a successor its spec's **Successors**: line names - 9002, 9003 - `make task-add F=9003` (the last one whose spec is not Closed, 489 D1). 9001-x stays open: it takes no more tasks and closes when its own are done (the GM, 2026-12-19)\n");
+    assert!(
+        !said.stderr.contains("task-move") && !said.stderr.contains("close 9001-x"),
+        "{}",
+        said.stderr
+    );
     assert_eq!(tasks(&root), before);
 }
 
@@ -53,11 +59,16 @@ fn a_feature_of_98_tasks_files_its_99th() {
 }
 
 #[test]
-fn at_the_cap_with_no_successor_the_two_routes_are_named() {
+fn at_the_cap_with_no_successor_the_claim_of_one_is_the_route() {
     let (_dir, root) = feature_of("task-add-cap-none", 120, "# X\n\n**Status**: Open\n");
     let said = add(&root, "one too many");
     assert_eq!(said.code, 2, "{}", said.stdout);
-    assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x holds 120 tasks (every id it has filed, open, done or withdrawn), so this would be its 121st: TASK_CAP is 100 (489 D2, FR-001). Its spec names no **Successors**:, so claim one first (`make claim SLUG=<slug>`), record it on that line by a spec amendment and file there, by one of the GM's two routes (489 FR-013): close 9001-x and move its open tasks into the successor (489 US2) - the preferred one; or leave 9001-x to close on its own - only when every open task of it is being worked or is on the lane's run list\n");
+    assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x holds 120 tasks (every id it has filed, open, done or withdrawn), so this would be its 121st: TASK_CAP is 100 (489 D2, FR-001). Its spec names no **Successors**:, so claim one first (`make claim SLUG=<slug>`), record it on that line by a spec amendment and file there. 9001-x stays open: it takes no more tasks and closes when its own are done (the GM, 2026-12-19)\n");
+    assert!(
+        !said.stderr.contains("task-move") && !said.stderr.contains("preferred"),
+        "{}",
+        said.stderr
+    );
 }
 
 #[test]
@@ -104,7 +115,7 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
         "# Z\n\n**Status**: Done 2026-12-17\n",
     );
     let said = add(&root, "one too many");
-    assert!(said.stderr.ends_with(" - 9002, 9003 - `make task-add F=9002` (the last one whose spec is not Closed, 489 D1)\n"), "{}", said.stderr);
+    assert!(said.stderr.ends_with(" - 9002, 9003 - `make task-add F=9002` (the last one whose spec is not Closed, 489 D1). 9001-x stays open: it takes no more tasks and closes when its own are done (the GM, 2026-12-19)\n"), "{}", said.stderr);
     // every successor closed: the line named, no command
     put(
         &root,
@@ -112,7 +123,7 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
         "# Y\n\n**Status**: Withdrawn\n",
     );
     let said = add(&root, "one too many");
-    assert!(said.stderr.ends_with(" - 9002, 9003 - every one of them Closed: claim a further successor (`make claim SLUG=<slug>`) and record it on that line by a spec amendment (489 D3)\n"), "{}", said.stderr);
+    assert!(said.stderr.ends_with(" - 9002, 9003 - every one of them Closed: claim a further successor (`make claim SLUG=<slug>`) and record it on that line by a spec amendment (489 D3). 9001-x stays open: it takes no more tasks and closes when its own are done (the GM, 2026-12-19)\n"), "{}", said.stderr);
 }
 
 // FR-003, US1 scenario 4: the cap moved, nothing else - a feature of 98 is refused its 99th at 99, filed at 100.

@@ -2454,6 +2454,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T99 (a feature at its task cap is left open, not closed: the GM, 2026-12-19, 494 request.md)": {
+   "sha256": "207194c7ba292bf8ba7a95b1ad5a082322c39b4cda63a40a47b7c330845515a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T99 Approach (checklist part A)": {
+   "sha256": "6986542c59bf21f1089d32ef42a712c8b063e84ad099ac594dcbe0bb6b15cb1c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7123,6 +7135,71 @@
      "summary": "A box one side ticked or withdrew while the other rolled it into a part comes back open in the part. Filed as 499 T14, after 499 T13.",
      "class": "within",
      "why": "Neither the GM's words nor the task line ask for this case. The line asks only that a truly ticked or withdrawn box be 'refused as today', and D1 keeps the tick rule as before. By the block's own text, the new rule needs the other side to hold the box edited and open, so a ticked or withdrawn box does not enter it, and the case reads as pre-existing rather than opened by T96. The block says this was read from code and not run, so whether T96 newly opens it is not established by the bundle. It is filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T99 (a feature at its task cap is left open, not closed: the GM, 2026-12-19, 494 request.md)",
+    "### T99 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T99-refusal-text",
+     "summary": "The cap refusal drops 489 FR-013's two ranked routes (close and move preferred); it names the recorded successor and its make task-add F=, or with none the claim of one (NONE_NAMED), and ends '<feature> stays open: it takes no more tasks and closes when its own are done'.",
+     "class": "within",
+     "why": "This is the GM's 2026-12-19 words: 'I thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow features there', and the 700-task close-out was 'a one-time thing, not the general process going forward'. Dropping the close-first ranking is the change he asked for."
+    },
+    {
+     "id": "T99-closed-refusal-and-cap-kept",
+     "summary": "The cap itself (489 FR-001 to FR-003) and the Closed-feature refusal (FR-010) stay unchanged; only FR-013's ranking is set aside.",
+     "class": "within",
+     "why": "The GM questioned closing the full feature, not the cap or refusing tasks in a feature that is already Closed. Keeping them changes nothing he asked to change."
+    },
+    {
+     "id": "T99-task-move-kept",
+     "summary": "make task-move stays. Its Makefile help and module header now describe it as the tool for a close the GM asks for.",
+     "class": "within",
+     "why": "The task line says 'make task-move stays for a feature the GM asks to close', and the GM himself used a manual close-out once. He asked that close-out stop being the general process, not that the tool be removed. Relabeling it as a tool for a close on request matches his words."
+    },
+    {
+     "id": "T99-docs-in-line",
+     "summary": "docs/process/audits/feature-task-cap.md (for, falsifier, threshold, cost, body) and rust/gate/crates/task/CLAUDE.md now say the cap leaves the feature open.",
+     "class": "within",
+     "why": "This is 'what still says close first is brought in line' for the non-spec guidance named in the task line."
+    },
+    {
+     "id": "T99-features-rs-comment-left",
+     "summary": "features.rs's successors comment ('A closing feature's successors are recorded there') is left as is.",
+     "class": "within",
+     "why": "The comment does not tell anyone to close first. It is a true statement about where successors are recorded, and it does not say only closing features have them. Leaving a wording difference that misleads no one is not a narrowing."
+    },
+    {
+     "id": "T99-search-space",
+     "summary": "The sites saying close-first were found by grep -rn \"preferred one\\|GM's two routes\\|task-move\" over rust, docs, .claude and Makefile (2026-12-20).",
+     "class": "within",
+     "why": "The search space is stated, which is what an enumeration owes. Aside: those patterns key on the refusal's own wording, so guidance that says 'close the feature and move its tasks' in other words would escape them. The bundle forbids reading the repository, so this is noted rather than ruled on."
+    },
+    {
+     "id": "T99-spec-amendments-deferred",
+     "summary": "The task line lists 489 FR-013, 490 US6 and 495 US3 '(by spec-cycle)' among the things to bring in line. The plan leaves them out of this landing and files them as 499 T18, because a spec amendment is a spec-cycle dispatch the session makes and a builder does not.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows T99's scope, but not the GM's request. Every site the GM's words reach is still carried, the specs by a filed task (499 T18) and the code and guidance here, and the task line itself marks the spec part as spec-cycle work. Under the stated process constraint a builder cannot dispatch spec-cycle, so this landing cannot do it. The new behavior the GM asked for ships in full now, and the stale spec text is recorded as owed rather than dropped."
+    },
+    {
+     "id": "T99-tests",
+     "summary": "The three refusal texts at the cap (successor recorded, none recorded, every successor Closed) are pinned whole, with assertions of no task-move, 'close 9001-x' or 'preferred'. They are written with the code, as a changed rule rather than a bug fix.",
+     "class": "within",
+     "why": "These tests enforce what the GM asked for: the refusal no longer tells a session to close and move. The task line asks for exactly this test with and without a successor. The third case pins the same refusal, so it is enforcement and not unrequested scope."
+    },
+    {
+     "id": "T99-exits-budget-order",
+     "summary": "Standalone, one landing. Green means builder-checks clean over the task crate and its 9 dependents; red means set down and arbiter-ask.",
+     "class": "within",
+     "why": "Process detail with no bearing on what was asked."
     }
    ]
   }

@@ -1,5 +1,10 @@
-// The cap (489 T02; D2, D3; FR-001 to FR-003, FR-010, FR-013): `make task-add` refuses a feature's [`TASK_CAP`]-th task and any
-// task in a Closed feature, under the filing lock and before anything is written, naming where the task goes instead.
+// The cap (489 T02; D2, D3; FR-001 to FR-003, FR-010): `make task-add` refuses a feature's [`TASK_CAP`]-th task and any task in a
+// Closed feature, under the filing lock and before anything is written, naming where the task goes instead. A feature at its cap
+// is left open and only stops taking tasks (494 T99; the GM, 2026-12-19, 494 request.md, "a feature at its task cap is left open,
+// not closed": "I thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow
+// features there"): the refusal names its successor, or the claim of one, as the route, and no longer ranks closing it and moving
+// its open tasks (489 FR-013's preference, which his words of 2026-12-19 set aside; `make task-move` stays for a feature the GM
+// asks to close).
 
 use std::path::Path;
 
@@ -19,17 +24,21 @@ pub(super) fn refusal(d: &Path) -> Option<Reply> {
 pub(super) fn refusal_at(d: &Path, cap: usize) -> Option<Reply> {
     let text = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let (head, routes) = if let Some(head) = closed(d, &text) {
+    let (head, open) = if let Some(head) = closed(d, &text) {
         (head, String::new())
     } else {
         let held = count(d).ok().filter(|n| n + 1 >= cap)?;
         (
             format!("task-add: refused, nothing written - {name} holds {held} tasks (every id it has filed, open, done or withdrawn), so this would be its {}: TASK_CAP is {cap} (489 D2, FR-001)", ordinal(held + 1)),
-            format!(", by one of the GM's two routes (489 FR-013): close {name} and move its open tasks into the successor (489 US2) - the preferred one; or leave {name} to close on its own - only when every open task of it is being worked or is on the lane's run list"),
+            format!(". {name} stays open: it takes no more tasks and closes when its own are done (the GM, 2026-12-19)"),
         )
     };
-    let instead = elsewhere(d, &text).unwrap_or_else(|| format!("{NONE_NAMED}{routes}"));
-    Some(reply(String::new(), format!("{head}. {instead}\n"), 2))
+    let instead = elsewhere(d, &text).unwrap_or_else(|| NONE_NAMED.to_owned());
+    Some(reply(
+        String::new(),
+        format!("{head}. {instead}{open}\n"),
+        2,
+    ))
 }
 
 // `n` as an English ordinal: 100th, 101st, 112th, 122nd.

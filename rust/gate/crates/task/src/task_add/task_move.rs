@@ -1,6 +1,7 @@
 // `l7r-gate task-move <feature> [<successor> ...]` - `make task-move F=<closing> [TO="<successor> ..."]` (489 T05, plan step 2c;
 // D4, D6 to D9, D12; FR-004, FR-006, FR-011, FR-012): a closing feature's open tasks carried into its successors, so a feature
-// past the cap (477's 600+ tasks, 485's 179) closes and its work goes on under new numbers.
+// the GM asks to close (477's 600+ tasks, 485's 179) closes and its work goes on under new numbers. A feature at its cap is not
+// closed by it: it stays open and only stops taking tasks (494 T99; the GM, 2026-12-19).
 //
 // WHAT IT CARRIES, each open task once ([`gather`]: every part file read, a duplicate box once, a box it cannot place refused by
 // name and nothing written), in the lane's order ([`fill::units`]: the run list's, the queue's, the boxes'):
