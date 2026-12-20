@@ -332,7 +332,7 @@ fn staged_pick(r: &Repair) -> Option<String> {
 
 // What a light tree's block says of it (497 T07).
 const LIGHT_LINE: &str =
-    "LIGHT TREE: nothing compiles here. Change documents and comments alone; code needed: make builder-done as it stands.\n";
+    "LIGHT TREE: nothing compiles here. Change documents and comments alone; code needed: stop, report it.\n";
 
 // Where a saved measurement's decision entry goes (474 T31): the push refuses a record under docs/records/measurements/ that no entry of
 // docs/process/process-decisions.md or docs/process/audits/ names (474 T15, `audit_register/measured.rs`; replayed, 95 of 143 past landings would

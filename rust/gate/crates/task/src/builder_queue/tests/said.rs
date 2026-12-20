@@ -97,15 +97,6 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     assert_eq!(took.code, 0, "{}", took.stderr);
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     assert!(said.contains("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 the lane's runners started, outside the count), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1"), "{said}");
-    // 497 T09: such a tree that is a light one is said once, among the light
-    let common = common_of(&root);
-    let mut trees = l7r_base::builder_pool::read_all(&common);
-    for t in trees.iter_mut().filter(|t| t.tasks == ["T07"]) {
-        t.tree = root.join("light1");
-    }
-    let (_, line) = crate::builder_queue::in_flight(&common, &trees, 1);
-    assert!(line.contains("(+1 light, by their own count)"), "{line}");
-    assert!(!line.contains("the lane's runners started"), "{line}");
 }
 
 // 477 T247's other reading (lane-357's coverage red, repair r417): a lane repair a `SCHED_OK` set aside two hours ago, its entry

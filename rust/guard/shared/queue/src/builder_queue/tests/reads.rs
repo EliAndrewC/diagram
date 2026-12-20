@@ -754,8 +754,8 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     // both full
     let full = [busy(&l1), busy(&l2), busy(&b2)];
     assert_eq!(named(&full, 1), (quiet.clone(), quiet.clone()));
-    // a light count of 0: the docs task is a Rust builder's as it was, and a full Rust set is quiet
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    // a light count of 0, the default: the docs task is a Rust builder's as it was, and a full Rust set is quiet
+    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
     assert_eq!(named(&[busy(&b2)], 3), (quiet.clone(), quiet.clone()));
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);

@@ -218,10 +218,6 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs"
     },
     {
@@ -246,10 +242,6 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/guard/session/src/guards/builder_confine_hooks/tests/light.rs"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/session/src/guards/builder_confine_hooks/tests/sleep.rs"
     },
     {
@@ -270,10 +262,6 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "tests/hooks/test-builder-confine-hooks.sh"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "tests/hooks/test-coordinator-hooks.sh"
     },
     {
@@ -283,10 +271,6 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "497 T07"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "497 T09"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",

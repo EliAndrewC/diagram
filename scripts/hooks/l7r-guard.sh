@@ -131,12 +131,7 @@ newer() {
 # every call went through unguarded (2026-11-28 13:16Z to 13:19Z, 32 failed-open entries, until a hand `rm guard.failed`). One stat,
 # asked only where a failure is stamped; a build that fails after setup ended is stamped after the stamp, so it is tried once, not a call
 failed_since() { [ -e "$FAILED" ] && ! newer "$FAILED" && ! [ "$PROVISIONED" -nt "$FAILED" ]; }
-# A LIGHT BUILDER'S TREE BUILDS NOTHING (497 T09; `light<N>`): its guard is develop's kept one, run as it stands, and is never stale; with
-# none kept a call goes unguarded and says so, as before any build. Not under the target seam: a test's fixture builds
-light=${TREE##*/}; light=${light##*-}; case ${light#light} in "$light"|''|*[!0-9]*) light= ;; esac
-[ -n "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ] && light=
-if [ -n "$light" ]; then GOOD=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-guard; fi
-stale() { [ -z "$light" ] && newer "$GOOD" && ! failed_since; }
+stale() { newer "$GOOD" && ! failed_since; }
 
 # BOUNDED, AND NEVER WAITED ON (T004, measured 2026-11-07): a clone's first build took 5.7 s idle and 19.1 s with every core busy,
 # past the 10 s most hook entries allow - and a hook killed by its timeout stamps nothing and logs nothing, so every call would go
@@ -315,7 +310,7 @@ elif stale; then mkdir -p "$TARGET" && build; fi
 # A print-fresh call is never a hook's, so where another call's build holds the lock it WAITS for it, within the limit, and asks again
 # (a hook's own build in the clone while `make hooks-test` starts must not read as a guard that does not build)
 if [ -n "${L7R_GUARD_PRINT_FRESH:-}" ]; then
-  fresh() { [ -x "$GOOD" ] && { [ -n "$light" ] || ! newer "$GOOD"; }; }
+  fresh() { [ -x "$GOOD" ] && ! newer "$GOOD"; }
   failed() { failed_since; }
   held=
   # (a build this call started and left running past the limit, 451 T452, is said as one past the limit, not waited for again)

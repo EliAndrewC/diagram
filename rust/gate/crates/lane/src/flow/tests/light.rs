@@ -36,31 +36,3 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
     assert_eq!(picked(2), None);
     assert_eq!(picked(3).map(|(_, tree)| tree), Some(light("light3")));
 }
-
-// 497 T09: a light task turned back at its hand-in is the runner's next pick for a RUST tree, no longer for a light one.
-#[test]
-fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
-    let w = World::new("flow-light-back");
-    w.file_tasks(&|text| format!("{text}- [ ] T09 [kind: docs/tooling] a guide\n"));
-    let names = [("900 T09".to_owned(), None)];
-    let run = ("the run", "2026-12-19T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
-    let picked = || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2) {
-        Some(Verdict::Idle(i)) => Some((i.pick.tasks, builder_pool::is_light(&i.tree))),
-        _ => None,
-    };
-    assert_eq!(picked(), Some((vec!["T09".to_owned()], true)));
-    let line = "{\"event\": \"light-back\", \"feature\": \"900\", \"tasks\": [\"T09\"], \"commit\": \"x\", \"ref\": \"y\"}\n";
-    let log = w.common.join(l7r_base::names::POOL_LOG);
-    let was = std::fs::read_to_string(&log).unwrap_or_default();
-    std::fs::write(&log, was + line).unwrap();
-    // 900 T01 holds the pool's one Rust tree: nothing to offer until it is freed
-    assert_eq!(picked(), None);
-    let mut trees = builder_pool::read_all(&w.common);
-    for t in trees.iter_mut().filter(|t| t.tasks == ["T01"]) {
-        t.feature.clear();
-        t.tasks.clear();
-    }
-    builder_pool::write(&w.common, &trees).unwrap();
-    assert_eq!(picked(), Some((vec!["T09".to_owned()], false)));
-}

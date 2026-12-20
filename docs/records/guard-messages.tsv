@@ -222,7 +222,6 @@ key	verdict	chars	guard	kind	by	over	head
 6cec2326f43c9d92	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 6d20043fc61254a3	PASS	248	batching-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		BATCHING NOTICE: N of your last N turns were one bare read
 6d2976c0aa5ea0cc	BASELINE	321	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
-6d3ba18f848530b3	PASS	471	builder-confine-hooks	refuse	message-check a15c3fbd32cf19a77		BLOCKED (builder-confine): `make rust-test` compiles, and <path> is a light tree, where
 6d8cb25e3f3509a0	PASS	481	ledger-hooks	notice	a876ed5dc80051b22		ledger-owed: N check pass(es) have no row in <path>'s measured table -
 6def9fd8e14147e8	PASS	150	coordinator-hooks	notice	ac6b6809f1e7408f7		A small doc edit, the session's own: file it onto staging with
 6e32d671cd4cb82c	BASELINE	509	archive-first-hooks	refuse	unreviewed - stood before 451 T170		The source archive already holds this page (captured N-N-N) - read it
@@ -326,7 +325,6 @@ a0263dcbefc3495d	PASS	177	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: args
 a06738e311e2e4cb	PASS	725	pair-hooks	block	ace1afc5bc6430da1		BLOCKED: N dispatch(es) a guard refused this turn were neither sent again
 a097cfe0889f2c0a	BASELINE	474	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (Makefile, N-N-NTN:N:N.NZ)
 a09e96338c75c46c	PASS	409	escalation-hooks	refuse	message-check ad81503e771fdd654		FILINGS NOT FILED: the coordinator's tree holds work of yours that staging
-a0b06fbb8555f03d	PASS	462	builder-confine-hooks	refuse	message-check a15c3fbd32cf19a77		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
 a1b12c0f78c3ba0f	BASELINE	279	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 a24202f86916d7e6	BASELINE	507	review-round-hooks	notice	unreviewed - stood before 451 T170		review-round: this dispatch was rewritten into MODE N round N of <path>
 a276644235e5563b	PASS	427	agent-model-hooks	refuse	a327b183d7f2b1341		BLOCKED: this `Explore` agent would not run on the session's model -

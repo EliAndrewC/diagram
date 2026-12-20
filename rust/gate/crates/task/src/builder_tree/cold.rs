@@ -8,16 +8,14 @@ use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
 use l7r_queue::builder_queue::light;
 
-use super::start::{cold_at, Start};
 use super::{
-    build_guard, builders, credentials, keep, last_handout, note, refused, release, save, Env, How,
-    Lock, Pool,
+    build_guard, builders, credentials, last_handout, note, refused, release, save, Env, Lock, Pool,
 };
 use crate::{git, reply};
 
 // A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing
 // half's builder handed a new tree started without the work its brief said stood applied); the new tree released on a refusal.
-fn built_cold(
+pub(super) fn built_cold(
     p: &Pool,
     cold: Reply,
     tasks: &[String],
@@ -40,51 +38,6 @@ fn built_cold(
             let _ = release(p, tasks, feature, env);
             refused(format!("{}{why}", cold.stderr))
         }
-    }
-}
-
-// A cold handout of tasks a light builder was turned back from, their work applied (497 T09, `back.rs`), the new tree released on a
-// refusal; the handout as it came (`Err`) where there is none to apply.
-fn cold_back(
-    p: &Pool,
-    cold: Reply,
-    (tasks, feature): (&[String], &str),
-    keep: Option<&str>,
-    env: &Env,
-) -> Result<Reply, Reply> {
-    if cold.code != 0 {
-        return Err(cold);
-    }
-    let tree = PathBuf::from(cold.stdout.trim());
-    let holder = format!("{feature} {}", tasks.join(","));
-    match super::back::applied(p, &tree, (tasks, feature), &holder, keep, env) {
-        None => Err(cold),
-        Some(Ok(said)) => Ok(reply(cold.stdout, format!("{}{said}", cold.stderr), 0)),
-        Some(Err(why)) => {
-            let _ = release(p, tasks, feature, env);
-            Ok(refused(format!("{}{why}", cold.stderr)))
-        }
-    }
-}
-
-// A new tree's handout ended with its work applied, as a warm one's (`warm_work`): at its start first, then a light builder's work
-// turned back, else the tasks' done commits or `keep`'s.
-pub(super) fn finished(
-    p: &Pool,
-    cold: Reply,
-    (tasks, feature): (&[String], &str),
-    (start, how, keep): (&Start, How, Option<&str>),
-    env: &Env,
-) -> Reply {
-    let cold = if start.builds {
-        cold
-    } else {
-        cold_at(cold, start)
-    };
-    match cold_back(p, cold, (tasks, feature), keep, env) {
-        Ok(back) => back,
-        Err(cold) if start.builds => built_cold(p, cold, tasks, feature, how.kept, env),
-        Err(cold) => keep::cold_kept(p, cold, tasks, feature, keep, env),
     }
 }
 

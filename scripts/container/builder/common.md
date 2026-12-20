@@ -63,11 +63,6 @@ file runs the default. A fix-up's `PROCEDURE <name>: <tasks>.` line names the ba
 THE FLOW TEST (486 T17, plan D1; spec US3 scenario 7): a change to the lane, the hand-in, the filing, the promotion, the
 landing, the ejection or the tick extends `rust/gate/crates/lane/src/flow/tests/` with the case it changes or adds, in its own commit.
 
-A LIGHT TREE (497 T09; your brief says `LIGHT TREE`, its directory is `light<N>`): nothing compiles there. Change documents and comments
-alone, checked by `make builder-checks CRATE=`. Where the task needs code, run `make builder-done` as it stands: it keeps the work, frees
-the tree and gives the task to a Rust builder; report `turned back`, nothing owed, and end. A process-decision conversion is never turned
-back: file the code change with `make task-add`, take it out and hand in the rest.
-
 THE KINDS: `fix`, `measurement`, `build-half`, `closing-half` and `fixup` (never chosen by hand), each with its file here. Every
 kind that changes source stops at the FIRST TIER's checks.
 

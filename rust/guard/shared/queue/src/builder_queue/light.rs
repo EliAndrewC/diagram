@@ -82,28 +82,12 @@ impl Lights {
         self.takes(&pick.key, &pick.tasks)
     }
 
-    // Whether any of `tasks` of feature `key` converts a process decision, read at any light count (497 T09): the hand-in turns none
-    // of them back.
-    // GUARD_EDIT_OK: feature 497 T09 - adding an operation, the conversion's tag read for the hand-in from a light tree
-    #[must_use]
-    pub fn converts(&self, key: &str, tasks: &[String]) -> bool {
-        tasks.iter().any(|t| {
-            let (key, t) = t.split_once(':').unwrap_or((key, t));
-            self.line_of(key, t)
-                .is_some_and(|l| l7r_records::procedure::of(&l) == Some(Ok(CONVERSION.to_owned())))
-        })
-    }
-
     fn tagged(&self, key: &str, task: &str) -> bool {
-        self.line_of(key, task).is_some_and(|l| line(&l))
-    }
-
-    fn line_of(&self, key: &str, task: &str) -> Option<String> {
         let mut texts = self.texts.borrow_mut();
         let text = texts
             .entry(key.to_owned())
             .or_insert_with(|| self.text(key));
-        task_line(text, task)
+        task_line(text, task).is_some_and(|l| line(&l))
     }
 
     // The feature's tasks as `staging` holds them, where a filing lands first, else as the coordinator's tree does.

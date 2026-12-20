@@ -73,7 +73,7 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
     handed(&take("T02", &e), "b1");
     assert_eq!(pool_of(&root).iter().filter(|t| t.light()).count(), 1);
     assert_eq!(take("T03", &e).code, 2);
-    assert_eq!(builder_pool::LIGHT, 2);
+    assert_eq!(builder_pool::LIGHT, 0);
 }
 
 // `make builder-next`'s count says the light builders apart from the Rust ones.

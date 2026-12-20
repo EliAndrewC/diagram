@@ -133,36 +133,6 @@ own_detached() {
     exec 8>&-
   fi
 }
-# A LIGHT BUILDER'S TREE BUILDS NOTHING (497 T09; `light<N>`, `l7r_base::builder_pool::is_light`'s names): its `l7r-gate` and `l7r-rust`
-# are a kept shared build run as it stands - the one its sources match, else develop's good build, waited for where there is none
-# (never by a hook's query or a call that builds none) - and an engine, of which no build is kept, is refused. A call with the target
-# or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture, as below.
-light=${TREE##*/}; case $light in light[0-9]*) ;; *-light[0-9]*) light=light${light##*-light} ;; *) light= ;; esac
-case ${light#light} in *[!0-9]*) light= ;; esac
-if [ -n "$light" ] && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
-  name=${BIN##*/}
-  case $name in l7r-gate|l7r-rust) ;; *) echo "l7r-gate: refused - $name is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it (497 T09)" >&2; exit 1 ;; esac
-  . "$HERE/../hooks/lib/tool-source.sh"
-  tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
-  if [ -n "$TOOLS_CLONE" ]; then
-    tools_check "$TOOLS_CLONE"
-    tools_same "$TREE" "$name" "$TARGET/tool/.tools-same.$name" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
-      || tools_use "$TOOLS_CLONE" "$name"
-    if [ -z "$TOOLS_BIN" ] && [ -z "$HOOK${L7R_GATE_NO_BUILD:-}" ]; then
-      echo "l7r-gate: waiting for develop's shared $name: ${TREE##*/} is a light tree and builds none (497 T09)" >&2
-      tools_check "$TOOLS_CLONE" wait; tools_use "$TOOLS_CLONE" "$name"
-    fi
-  fi
-  if [ -z "$TOOLS_BIN" ]; then
-    echo "l7r-gate: refused - no shared $name is built, and ${TREE##*/} is a light tree, which builds none: \`make\` in the coordinator's tree builds develop's (497 T09)" >&2
-    [ -n "$HOOK" ] && exit 75
-    exit 1
-  fi
-  [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
-  L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(< "$TOOLS_BIN.build.json")
-  export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
-  exec "$TOOLS_BIN" "$@"
-fi
 # THE TOOLS FROM DEVELOP (feature 464 T62;`../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
 # them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on

@@ -39,7 +39,6 @@ mod hold_mark;
 mod hung;
 mod kept;
 mod left;
-mod light;
 mod lint;
 mod lint_fix;
 mod lint_rewrite;

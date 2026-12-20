@@ -656,18 +656,6 @@ impl Found {
         self.kept_in(sha, handed_in, &Env::live())
     }
 
-    // The tree turned back to the Rust builders (497 T09, `builder_tree/back.rs`): its work since commit `since` kept, the `code`
-    // paths named, the tree freed; or why it was not, the tree still held.
-    pub fn turned_back(&self, since: &str, code: &[String]) -> Result<Reply, String> {
-        let held = l7r_base::builder_pool::Tree {
-            tree: self.tree.clone(),
-            feature: self.feature.clone(),
-            tasks: self.held.clone(),
-            since: String::new(),
-        };
-        builder_tree::turned_back(&self.p, &held, since, code, &Env::live())
-    }
-
     // A HAND-IN STOPPED ON A CONFLICT THE BUILDER MUST RESOLVE (461 T133, plan D17 step 2 and D23; data-model.md, "The pool's
     // log"): one `hand-in-conflict` line on the pool's log - `tree`, `tasks`, `paths` - written under every setting of the
     // hand-in base, so the conflicts met at hand-in can be counted against those returned later (`make tier-counts`, T141).

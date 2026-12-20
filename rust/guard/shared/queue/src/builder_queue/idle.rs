@@ -168,11 +168,6 @@ fn walk_as<R>(
                                                        // GUARD_EDIT_OK: feature 470 T160 - each pick asked in turn, the first the handout serves named, those above it said passed
                                                        // GUARD_EDIT_OK: feature 470 T164 - the walk itself is served's, which make builder-next asks too
     let Some(s) = served(&work, &mut refused) else {
-        // GUARD_EDIT_OK: feature 497 T09 - with no Rust tree open and no light task to hand out, quiet as at the count before the light
-        // set: an unreadable queue or a run list done is said where a Rust tree is free
-        if free.is_none() {
-            return quiet();
-        }
         let verdict = r
             .unread
             .into_iter()

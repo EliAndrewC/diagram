@@ -113,12 +113,6 @@ expect_allow "" Bash "$(b 'sleep 150')"
 jq -nc '{type:"user",message:{content:"<task-notification>\n<task-id>abc123</task-id>\n"}}' >> "$W/s/subagents/agent-a1.jsonl"
 expect_allow a1 Bash "$(b 'sleep 150')"
 
-# --- 497 T09: a light builder's build is refused, its documents' checks pass; the registry names a light tree for the same brief
-jq -nc --arg t "$(dirname "$T")/light1" '{trees:[{tree:$t,feature:"470",tasks:["T06"],since:""}]}' > "$(git -C "$T" rev-parse --path-format=absolute --git-common-dir)/builder-pool.json"
-expect_block a1 Bash "$(b 'make rust-test CRATE=rust/guard')" 'is a light tree, where nothing does'
-expect_block a1 Bash "$(b 'cargo check')" '`cargo` compiles'
-expect_allow a1 Bash "$(b 'make builder-checks CRATE=rust/guard')"
-
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 

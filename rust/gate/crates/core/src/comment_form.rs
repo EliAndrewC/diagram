@@ -7,7 +7,6 @@
 
 use crate::codeid::{find, raw_open};
 
-pub mod only;
 mod strip;
 pub use strip::strip;
 

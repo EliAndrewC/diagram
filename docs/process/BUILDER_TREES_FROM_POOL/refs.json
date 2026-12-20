@@ -219,10 +219,6 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/back.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/gate/crates/task/src/builder_tree/tests/check.rs"
     },
     {
@@ -356,10 +352,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "497 T07"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "497 T09"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",

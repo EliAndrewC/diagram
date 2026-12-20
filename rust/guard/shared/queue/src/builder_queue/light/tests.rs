@@ -39,7 +39,7 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     let read = || Lights::new(dir.path(), &common);
     assert!(read().takes("497", &ids(&["T1", "T2"])));
     // at a light count of 0 no task is light
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
     assert!(!read().takes("497", &ids(&["T1", "T2"])));
     l7r_base::env::set("L7R_BUILDERS_LIGHT", "2");
     assert!(!read().takes("497", &ids(&["T1", "T3"])));
@@ -57,20 +57,4 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     .unwrap();
     assert!(read().takes("497", &ids(&["T1"])));
     assert!(!read().takes("497", &ids(&["T2"])));
-}
-
-// 497 T09: the conversion's tag alone is a conversion, in a bundle or a repair's name of another feature too, at a count of 0.
-#[test]
-fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
-    let dir = l7r_base::tempdir::TempDir::new("queue-light-converts");
-    let spec = dir.path().join("specs/9001-x");
-    std::fs::create_dir_all(&spec).unwrap();
-    std::fs::write(spec.join("tasks.md"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n").unwrap();
-    let lights = Lights::at(dir.path(), dir.path(), 0);
-    let asks = |key: &str, t: &[&str]| {
-        let t: Vec<String> = t.iter().map(|t| (*t).to_owned()).collect();
-        lights.converts(key, &t)
-    };
-    assert!(asks("9001", &["T01", "T02"]) && asks("main", &["9001:T02"]));
-    assert!(!asks("9001", &["T01"]) && !asks("9001", &["T09"]));
 }
