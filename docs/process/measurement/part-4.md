@@ -4,6 +4,16 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 
 ## 6. The reports, continued
 
+**Re-running recorded measurements**
+
+| report | the question it answers | code |
+|---|---|---|
+| `make figures` | re-run every recorded measurement (each feature's `measurements.json`) and report what moved: a moved count fails, a timing only reported | `rust/gate/crates/measure_time/src/measure/figures.rs` |
+
+`make figures` re-runs, among others, two commands no target runs directly: `l7r-gate measure push-check-times` (each of the push's
+checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `l7r-gate measure spec <feature> <name>` (the past
+features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec.rs`).
+
 **Targets that call a measurement only beside their own work.** Each of these acts first; the measurement is a side line:
 
 - `make done` (the whole gate, tier 3): records the run's host snapshot, failures and phases (`l7r-gate measure runstats`,

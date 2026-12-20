@@ -92,6 +92,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("spent") => spent::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand (494 T87)
         Some("usage-fill") => usage_log::after::cli(rest, &l7r_base::env::var, now_secs()),
+        // what the tasks done on develop took and what used the week, from that log (494 T84)
+        Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
         // the builder pre-review trial's five figures (477 T296, 477 T289's baseline.sh)
         Some("pre-review") => pre_review::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // the per-file docs audit, every docs/ path kept or deleted by its live citations (484 T30, 484 T29's t29-audit.sh)
@@ -127,7 +129,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),

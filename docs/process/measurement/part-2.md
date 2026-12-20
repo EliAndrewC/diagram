@@ -70,6 +70,9 @@ itself, for when a task's box was ticked and what a landing carried.
   without `after` plus the `after` lines that follow it. A repair or a fix round is a task of its own, its `for` naming the tasks
   it mended;
 - a line without a task, from the sampler, each time the percentage moves;
+- a line for each finished hour, from the sampler ten minutes past its end: its turns and tokens by kind, by model and by source -
+  the coordinating session, the builders, the subagents, the close-outs, and `other`, a session that is none of them
+  (`usage_log/sources.rs`). It is the one record of the coordinating session's tokens, which no task's line holds;
 - a `filled` line, written later by `make usage-fill` from the transcripts that still stand (Claude Code keeps them 10 days). It
   stands in place of the line with the same task and `utc`, where there is one.
 
@@ -104,6 +107,7 @@ are given whole; the reference table gives their tests.
 |---|---|---|
 | `make task-time` | THE TASK TIME BREAKDOWN: for each task landed in the window, across features, where its time went by category and by make target or program, in minutes and blocking minutes, each as a share of the task and of the window; the landings' side apart; turns and tokens per task by model | `rust/gate/crates/measure_time/src/measure/task_time.rs` |
 | `make task-progress` | the tasks in flight NOW: each pool tree's builders with task, minutes since dispatch, context against the cap, the open step and minutes so far by category; machine minutes, no blocking | `rust/gate/crates/measure_time/src/measure/task_time/progress.rs` |
+| `make task-time-turns-and-tokens` | what each task done on develop in the window took in time, tokens and turns, and what used the week: the window's tokens weighted by price, by the hour and by source, beside the weekly percentage | `rust/gate/crates/measure_time/src/measure/usage_log/report.rs` |
 | `make usage-fill` | none: it writes the usage log's missing lines from the transcripts that still stand, each marked `filled`, and names the tasks briefed with no finished hand-in | `rust/gate/crates/measure_time/src/measure/usage_log/after.rs` |
 | `make measure-compare` | two windows of the task time breakdown side by side: tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking, each side's blocking by category | `rust/gate/crates/measure_time/src/measure/task_time/compare.rs` |
 | `make where-time` | where one feature's time went, by task and bucket, with each agent's minutes and tokens; `BY=tick` books each tick-to-tick window instead | `rust/gate/crates/measure_time/src/measure/where_time.rs` |
@@ -175,14 +179,4 @@ are given whole; the reference table gives their tests.
 |---|---|---|
 | `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files and `docs/records/` are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
 
-**Re-running recorded measurements**
-
-| report | the question it answers | code |
-|---|---|---|
-| `make figures` | re-run every recorded measurement (each feature's `measurements.json`) and report what moved: a moved count fails, a timing only reported | `rust/gate/crates/measure_time/src/measure/figures.rs` |
-
-`make figures` re-runs, among others, two commands no target runs directly: `l7r-gate measure push-check-times` (each of the push's
-checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `l7r-gate measure spec <feature> <name>` (the past
-features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec.rs`).
-
-The targets that measure only beside their own work, and the helpers the reports share, are in [part-4.md](part-4.md).
+The report that re-runs recorded measurements, the targets that measure only beside their own work, and the helpers the reports share, are in [part-4.md](part-4.md).

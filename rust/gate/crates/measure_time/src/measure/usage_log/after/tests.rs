@@ -304,7 +304,8 @@ fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
         wrote(&w.transcript(&format!("{task}.jsonl")), &rows, NOW - 500);
     }
     let (n, open) = fill(&w.common, &w.homes, NOW + 9900).unwrap();
-    assert_eq!((n, open), (2, tasks(&["494 T63", "494 T64", "494 T65"])));
+    // the two tasks, and the two hours finished since the oldest transcript (494 T84)
+    assert_eq!((n, open), (4, tasks(&["494 T63", "494 T64", "494 T65"])));
     let lines = logged(&w.common);
     assert!(lines
         .iter()

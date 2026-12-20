@@ -107,6 +107,15 @@ pub fn ticks(root: &Path, window: (f64, f64), only: &str) -> Result<Vec<(f64, Ke
     Ok(out)
 }
 
+// [`ticks`] on `develop` alone: the tasks done there, for the usage log's report (494 T84).
+//
+// # Errors
+//
+// git's output that is not UTF-8.
+pub fn on_develop(root: &Path, window: (f64, f64)) -> Result<Vec<(f64, Key)>, Raised> {
+    on_rev(root, REVS[0], window, "")
+}
+
 // [`ticks`] on the one branch `rev`.
 fn on_rev(
     root: &Path,
