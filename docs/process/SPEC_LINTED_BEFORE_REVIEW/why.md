@@ -17,8 +17,9 @@ list, and that is where figures reach a reviewer.
 
 **`withdrawn_gone`.** The scan takes every file git tracks or would keep, whatever its extension, because a Makefile states rules here
 too. It stops at four places. Binary files hold no prose. The Decisions recorded and Review history sections exist to narrate a
-reversal. The hook fixtures and the `dev/*-log/` directories are verbatim records. The logs have since moved to a place the
-hold-out does not yet cover, so a withdrawn text quoted in one is refused: a known fault. The withdrawing `research.md` itself holds the marker. The marker must open a line, a list bullet aside, or
+reversal. The hook fixtures and the `dev/*-log/` directories are verbatim records. The logs now stand under
+`docs/records/`, which the hold-out does not yet cover, so a withdrawn text quoted in one is refused: a known fault. The withdrawing
+`research.md` itself holds the marker. The marker must open a line, a list bullet aside, or
 a sentence describing it would declare one. Its text must hold at least 12 characters and a letter, so that a bare number is never banned
 from the tree; why 12 is unexplained, and no source measures it. When it fires, mend the place it names, or lengthen a marker it calls too short.
 

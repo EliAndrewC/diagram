@@ -226,6 +226,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
       "name": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+      "name": "docs/records"
     }
   ],
   "rules": [
