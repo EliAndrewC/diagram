@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T30 (a command in the coordinator's tree stood behind a build of its tool)": {
+   "sha256": "7549ec03c9a58290ea0f72ce79ef0bb5477bf9590d4775ae7757f3ba58cbdf92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "6e5a1696f85849de04b919a90026dfef485837aa3f6aa79df38e5cbcec857dcf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -867,6 +879,191 @@
      "why": "The task line names the sweep.rs comment and the two documents; the others describe the same rule."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T30 (a command in the coordinator's tree stood behind a build of its tool)",
+    "### T30 Approach (checklist part A)",
+    "### T30 Approach (checklist part A)#2"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "same-code-first",
+     "summary": "Any kept build holding the command's closure runs, staging's kept one included, with nothing said.",
+     "class": "within",
+     "why": "The same sources give the same tool; this serves the line's 'waits for no build'."
+    },
+    {
+     "id": "older-build",
+     "summary": "For a brief, a filing or a command of the task crate, the kept build whose commit is the newest the HEAD holds runs, one line naming it.",
+     "class": "within",
+     "why": "The line's own mechanism, for the two classes it names (briefs, filings) and one more."
+    },
+    {
+     "id": "detached-build",
+     "summary": "The matching build is the shared one tools_check already makes, or the tree's own started detached.",
+     "class": "within",
+     "why": "The line: 'the matching build is made detached'."
+    },
+    {
+     "id": "records-judging",
+     "summary": "A command that judges the tree's records builds as before (477 T72: 8 false problems).",
+     "class": "within",
+     "why": "The line excepts cases where the older tool would be wrong, each named in the plan; this one is named with how it goes wrong."
+    },
+    {
+     "id": "catch-all",
+     "summary": "Any command outside a brief, a filing or the task crate builds as before.",
+     "class": "narrowing",
+     "why": "request.md has no words on this task, so the baseline is its line, which spec FR-001 makes its terms. The line's rule is for a command run from the tree, its exceptions the cases where the older tool would be wrong, EACH NAMED in the plan. This exception names no command and no way the older tool is wrong. The block's own figures put briefs and filings at 123 of 392 builds and 9,857 of 29,796 s, and it does not say how much of the rest this clause leaves waiting. Remedy: name the commands left building (or the class, e.g. every command that gives a verdict on the tree's code) with why the older tool is wrong for each, or run them on the older build.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "landing-hand-in",
+     "summary": "A landing, a hand-in and builder-done, whose work may change a writer, build as before (497 T20).",
+     "class": "within",
+     "why": "The line names the hand-in that changes a writer; the stated reason reaches each of the three commands, as each takes in work that may change a writer. Rests on the block's words of T20."
+    },
+    {
+     "id": "filing-refs-writer",
+     "summary": "A filing builds where the writer of refs.json differs from the older build's.",
+     "class": "within",
+     "why": "A named case where the older tool would write wrong lists."
+    },
+    {
+     "id": "uncommitted-or-foreign",
+     "summary": "A tool file uncommitted or untracked, or a tool commit neither staging nor develop holds, builds as before.",
+     "class": "within",
+     "why": "The line's own preconditions."
+    },
+    {
+     "id": "unknown-word",
+     "summary": "A command word or flag the older sources do not name, or a Makefile line that calls the command another way, builds as before.",
+     "class": "within",
+     "why": "The line: 'a command the older build does not know'."
+    },
+    {
+     "id": "failed-shared-build",
+     "summary": "Where the tree's tools are a tip's whose shared build failed, the tree's own build runs and says why.",
+     "class": "narrowing",
+     "why": "The older tool is not shown wrong here, so the line's exception does not cover it. But the line lets the older build stand in only while the matching one is made, and for sources whose build failed none is coming; the task is about a tool still compiling, not a broken one.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "own-build-switch",
+     "summary": "L7R_GATE_OWN_BUILD=1 forces the build; the hook query, STALE_OK and NO_BUILD keep their rules.",
+     "class": "within",
+     "why": "Opt-in, and other callers' rules left as they are."
+    },
+    {
+     "id": "kept-line-not-handed-on",
+     "summary": "The older-build line is not handed on as L7R_GATE_KEPT.",
+     "class": "within",
+     "why": "The line is still said once; only its repeat as a refusal's last line is avoided."
+    }
+   ],
+   "tasks": [
+    "T30"
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T30 (a command in the coordinator's tree stood behind a build of its tool)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "same-code-first",
+     "summary": "Any kept build that holds the command's closure, staging's included, runs with nothing said.",
+     "class": "within",
+     "why": "The same code gives the same answer, and it serves the task: no wait for a build."
+    },
+    {
+     "id": "older-build-list",
+     "summary": "Commands that file, brief, report or coordinate run on the newest kept build whose commit HEAD holds, one line naming it.",
+     "class": "within",
+     "why": "The task line's own mechanism, now applied to the coordinating commands generally and not to briefs and filings alone, which answers round 1's block."
+    },
+    {
+     "id": "detached-build",
+     "summary": "The matching build is made detached: the shared one by tools_check where the tools are a tip's, else the tree's own by own_detached.",
+     "class": "within",
+     "why": "The task line asks for the matching build made detached."
+    },
+    {
+     "id": "verdict-commands",
+     "summary": "Commands that give a verdict on the tree's code or records, or the key a verdict is kept by, build as before, each named.",
+     "class": "within",
+     "why": "The task line keeps today's build where the older tool would be wrong, each case named in the plan; an older judge gave false problems over newer records (477 T72), and these are now named one by one."
+    },
+    {
+     "id": "writers",
+     "summary": "A landing or a hand-in, builder-done, make-docs, claim and patch build as before.",
+     "class": "within",
+     "why": "The task line's own example, a hand-in that changes a writer (497 T20), and the same fault in the other writers whose records the checks compare."
+    },
+    {
+     "id": "watchdog",
+     "summary": "lane watchdog itself builds as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The older build is meant as a stopgap for one short command while the matching build is made; a process that runs for hours would stay on the older code long after that build is ready, so the stopgap would become the standing state. It is one named command, and no brief or filing waits on it by this rule."
+    },
+    {
+     "id": "unlisted-command",
+     "summary": "A command the list does not name, being newer than it, builds as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unlike round 1's catch-all, the present commands are sorted by name into those that run older and those that build, so this reaches only a command added later, which is the task line's 'a command the older build does not know' and which nobody has yet sorted as judging or not. The ruling rests on the plan's statement that an unlisted command is a newer one; a present command found on neither list is outside this ruling and is to be sorted."
+    },
+    {
+     "id": "refs-writer",
+     "summary": "A filing builds where the writer of refs.json differs from the older build's.",
+     "class": "within",
+     "why": "A changed writer is the task line's named case, and it is limited to the filings where that writer really differs."
+    },
+    {
+     "id": "tree-state",
+     "summary": "A tool file uncommitted or untracked, or a tool commit neither staging nor develop holds, builds as before.",
+     "class": "within",
+     "why": "The task line's own condition: no uncommitted change, and HEAD holding only commits of staging or develop beside filings."
+    },
+    {
+     "id": "unknown-word-or-flag",
+     "summary": "A command word or flag the older sources do not name, or a Makefile line that calls the command another way, builds as before.",
+     "class": "within",
+     "why": "The task line's 'a command the older build does not know'."
+    },
+    {
+     "id": "failed-shared-build",
+     "summary": "Where the tree's tools are a tip's whose shared build failed, the tree's own build runs and says why.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. No matching build is coming, so running older would hide a broken tip and go on without end; the wait shows the failure."
+    },
+    {
+     "id": "switches",
+     "summary": "L7R_GATE_OWN_BUILD=1 builds; a hook's query, L7R_GATE_STALE_OK and L7R_GATE_NO_BUILD keep their own rules.",
+     "class": "within",
+     "why": "Explicit choices of the caller and existing rules the task does not ask to change."
+    },
+    {
+     "id": "not-kept-line",
+     "summary": "The older build is not handed on as L7R_GATE_KEPT.",
+     "class": "within",
+     "why": "Keeps a refused brief's last line its real reason; the one line naming the build is still printed."
+    },
+    {
+     "id": "measurement-and-red",
+     "summary": "Seven days of waits measured, and the red-first test on a tree two commits past its kept build.",
+     "class": "within",
+     "why": "Both are what the task line asks for, briefs and filings counted apart."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -879,6 +1076,101 @@
      "id": "round:spec-fidelity|plan:497-lane-builder-followups-6#T07@3",
      "class": "within",
      "summary": "the round arbiter accepted T07's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "8d86da7d0f17f2bde6a17d948642183bfc597991f3ead2d44683074621439312",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "same-code-first",
+     "summary": "Any kept build that holds the command's closure, staging's included, runs with nothing said.",
+     "class": "within",
+     "why": "The same code gives the same answer, and it serves the task: no wait for a build."
+    },
+    {
+     "id": "older-build-list",
+     "summary": "Commands that file, brief, report or coordinate run on the newest kept build whose commit HEAD holds, one line naming it.",
+     "class": "within",
+     "why": "The task line's own mechanism, now applied to the coordinating commands generally and not to briefs and filings alone, which answers round 1's block."
+    },
+    {
+     "id": "detached-build",
+     "summary": "The matching build is made detached: the shared one by tools_check where the tools are a tip's, else the tree's own by own_detached.",
+     "class": "within",
+     "why": "The task line asks for the matching build made detached."
+    },
+    {
+     "id": "verdict-commands",
+     "summary": "Commands that give a verdict on the tree's code or records, or the key a verdict is kept by, build as before, each named.",
+     "class": "within",
+     "why": "The task line keeps today's build where the older tool would be wrong, each case named in the plan; an older judge gave false problems over newer records (477 T72), and these are now named one by one."
+    },
+    {
+     "id": "writers",
+     "summary": "A landing or a hand-in, builder-done, make-docs, claim and patch build as before.",
+     "class": "within",
+     "why": "The task line's own example, a hand-in that changes a writer (497 T20), and the same fault in the other writers whose records the checks compare."
+    },
+    {
+     "id": "watchdog",
+     "summary": "lane watchdog itself builds as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The older build is meant as a stopgap for one short command while the matching build is made; a process that runs for hours would stay on the older code long after that build is ready, so the stopgap would become the standing state. It is one named command, and no brief or filing waits on it by this rule."
+    },
+    {
+     "id": "unlisted-command",
+     "summary": "A command the list does not name, being newer than it, builds as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unlike round 1's catch-all, the present commands are sorted by name into those that run older and those that build, so this reaches only a command added later, which is the task line's 'a command the older build does not know' and which nobody has yet sorted as judging or not. The ruling rests on the plan's statement that an unlisted command is a newer one; a present command found on neither list is outside this ruling and is to be sorted."
+    },
+    {
+     "id": "refs-writer",
+     "summary": "A filing builds where the writer of refs.json differs from the older build's.",
+     "class": "within",
+     "why": "A changed writer is the task line's named case, and it is limited to the filings where that writer really differs."
+    },
+    {
+     "id": "tree-state",
+     "summary": "A tool file uncommitted or untracked, or a tool commit neither staging nor develop holds, builds as before.",
+     "class": "within",
+     "why": "The task line's own condition: no uncommitted change, and HEAD holding only commits of staging or develop beside filings."
+    },
+    {
+     "id": "unknown-word-or-flag",
+     "summary": "A command word or flag the older sources do not name, or a Makefile line that calls the command another way, builds as before.",
+     "class": "within",
+     "why": "The task line's 'a command the older build does not know'."
+    },
+    {
+     "id": "failed-shared-build",
+     "summary": "Where the tree's tools are a tip's whose shared build failed, the tree's own build runs and says why.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged from round 1. No matching build is coming, so running older would hide a broken tip and go on without end; the wait shows the failure."
+    },
+    {
+     "id": "switches",
+     "summary": "L7R_GATE_OWN_BUILD=1 builds; a hook's query, L7R_GATE_STALE_OK and L7R_GATE_NO_BUILD keep their own rules.",
+     "class": "within",
+     "why": "Explicit choices of the caller and existing rules the task does not ask to change."
+    },
+    {
+     "id": "not-kept-line",
+     "summary": "The older build is not handed on as L7R_GATE_KEPT.",
+     "class": "within",
+     "why": "Keeps a refused brief's last line its real reason; the one line naming the build is still printed."
+    },
+    {
+     "id": "measurement-and-red",
+     "summary": "Seven days of waits measured, and the red-first test on a tree two commits past its kept build.",
+     "class": "within",
+     "why": "Both are what the task line asks for, briefs and filings counted apart."
     }
    ],
    "verdict": "CLEAR"

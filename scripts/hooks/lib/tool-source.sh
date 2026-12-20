@@ -539,6 +539,78 @@ tools_own_same() {
   tools_same_at "$1" "$2" "$sha" "${@:3}"
 }
 
+# tools_older_key <word>...: TOOLS_KEY, the words that name an l7r-gate command an OLDER build may answer in the coordinator's tree (497
+# T30): it files, briefs, reports or coordinates, and gives no verdict on the tree's code or records. False for every other:
+# - a command that gives a verdict, or the key one is kept by (check, plan, claims, impl-check, record, registry, reviews, gm-review, arbiter,
+#   ci, cohort, preflight, the push and close checks, pool, stamp, delta, content-ids, coverage-exempt, diff-run, work-budget-bundle and
+#   `measure`'s judging verbs): it comes from the code it judges (451 T41, 477 T72);
+# - a landing or a hand-in, and what writes a record the checks compare (make-docs, claim, patch, budget-change, tunables, research-backlog,
+#   speckit, tooling-home, the trials): a changed writer's is its own (497 T20);
+# - `lane watchdog` itself, which would run on for hours on the older code;
+# - a command not named here, new since: an older build may not hold it (`test-l7r-gate.10.sh` holds each of the dispatch to one list).
+tools_older_key() {
+  TOOLS_KEY=
+  case "${1:-} ${2:-}" in
+    "builder-done "*) return 1 ;;
+    "lane watchdog") case ${3:-} in report|stop) TOOLS_KEY="lane watchdog" ;; *) return 1 ;; esac ;;
+    "land --file-staged") TOOLS_KEY=$2 ;;
+    "measure figures"|"measure ratchet"|"measure gatecost"|"measure audit"|"measure docs-audit"|"measure maps-moved"|"measure spec"|"measure work-budget"*) return 1 ;;
+    "lane "*|"measure "*|"state "*|"log "*) TOOLS_KEY="$1${2:+ $2}" ;;
+    tick\ *|task-*|set-down\ *|phase-read\ *|builder-*|queue\ *|queue-add\ *|closing-split\ *|own-split\ *|pool-hold\ *|pool-pause\ *|pool-resume\ *|pool-run\ *|prioritize\ *|paperwork-*) TOOLS_KEY=$1 ;;
+    switches\ *|github-token\ *|lock\ *|own-make\ *|escape\ *|json-field\ *|backup-push\ *|open-features\ *|layout\ *) TOOLS_KEY=$1 ;;
+    page-session\ *|brief-load\ *|coord\ *|research-claims\ *) TOOLS_KEY=$1 ;;
+    *) return 1 ;;
+  esac
+}
+
+# tools_older <tree> <name> <word>...: TOOLS_BIN, the newest kept build of <name> whose commit the COORDINATOR'S tree holds, for a
+# command that need not wait for its tree's own code (497 T30); false where the older tool could be wrong, and the tree builds as before.
+# WHY: no tool is edited there, yet each staging move it takes rebuilt `l7r-gate` in front of the next command - 392 builds, 29,796 s
+# in the 7 days to 2026-12-20T01:35Z, `make builder-brief` 74 (5,091 s, at most 598) and `make file-staged` 49 (4,766 s, at most 620).
+# THE CASES THAT BUILD:
+# - a command `tools_older_key` leaves out, each kind there with its reason (develop's reader printed 8 false problems over staging's, 477 T72);
+# - a tool file uncommitted or untracked, or a tool commit that neither staging nor develop holds;
+# - the tree's tools staging's or develop's tip's, whose shared build failed: the tree's own says why;
+# - a command word or flag the older build's dispatch and crate do not name, or a Makefile line calling the command that differs;
+# - a filing where the writer of the idents' `refs.json` differs from the older build's.
+# TOOLS_MAKING is empty where a shared build of the tree's tools is being made already (`tools_check` first), else 1: the caller starts one.
+tools_older() {
+  local tree=$1 name=$2 key d w sha tips=() pats=() kept=() calls
+  shift 2
+  TOOLS_BIN= TOOLS_MAKING=1
+  [ "$name" = l7r-gate ] || return 1
+  tools_older_key "$@" || return 1
+  key=$TOOLS_KEY; tools_crate_of "$name" "$1"
+  tools_unedited "$tree" HEAD "${TOOLS_SOURCES[@]}" || return 1
+  for w in staging develop; do
+    tools_ref "$tree" "$w"; [ -n "$TOOLS_REF" ] || continue
+    tips+=("^$TOOLS_REF")
+    git -C "$tree" diff --quiet "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
+    TOOLS_MAKING=
+    if [ "$w" = develop ]; then tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_REF" ] || return 1
+    elif [ -r "$TOOLS/staging/at" ]; then
+      { read -r sha; read -r d; } < "$TOOLS/staging/at"
+      [ "$sha $d" != "$TOOLS_REF failed" ] || return 1
+    fi
+  done
+  [ "${#tips[@]}" -gt 0 ] && sha=$(git -C "$tree" rev-list -1 HEAD "${tips[@]}" -- "${TOOLS_SOURCES[@]}" 2>/dev/null) && [ -z "$sha" ] || return 1
+  for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$name" ] && kept+=(-e "$d"); done
+  [ "${#kept[@]}" -gt 0 ] || return 1
+  # newest first by commit: the kept build nearest the tree, whenever it was made
+  sha=$(git -C "$tree" rev-list HEAD 2>/dev/null | grep -m1 -xF "${kept[@]}"); [ -n "$sha" ] || return 1
+  # the command words in its own crate and the dispatch; a flag anywhere in the gate, a verb's reader often being a crate beside it
+  pats=("\"$1\""); case $key in "$1 "*) pats+=("\"$2\"") ;; esac; shift
+  for w in "${pats[@]}"; do git -C "$tree" grep -qF -e "$w" "$sha" -- rust/gate/src "$TOOLS_CRATE" 2>/dev/null || return 1; done
+  for w in "$@"; do case $w in --*) git -C "$tree" grep -qF -e "\"${w%%=*}" "$sha" -- rust/gate 2>/dev/null || return 1 ;; esac; done
+  calls="(\" |LAND_RUN\\) |^)$key([ :\"]|\$)"
+  [ "$(git -C "$tree" show "$sha:Makefile" 2>/dev/null | grep -E -e "$calls" | grep -vF "## [")" = "$(grep -E -e "$calls" "$tree/Makefile" 2>/dev/null | grep -vF "## [")" ] || return 1
+  if [ "$key" = --file-staged ]; then
+    git -C "$tree" diff --quiet "$sha" HEAD -- rust/gate/crates/checks/src/checks/process_idents.rs \
+      rust/gate/crates/checks/src/checks/process_idents rust/gate/crates/land/src/land/process_refs.rs 2>/dev/null || return 1
+  fi
+  TOOLS_BIN=$TOOLS/good.$sha/$name
+}
+
 # tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as l7r-gate.sh resolves its
 # own (464 T105): the seam `L7R_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
 # entry's (`L7R_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on

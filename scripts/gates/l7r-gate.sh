@@ -115,6 +115,24 @@ case $TREE in */.git/*) case ${TREE##*/}:${BIN#"$TARGET/tool/"} in l7r-*:l7r-gat
   export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$from"
   exec "$from" "$@" ;;
 esac ;; esac
+# own_detached: this tree's own build of BIN started detached, where no compile holds the tool profile (cargo's `.cargo-lock`) and no
+# detached build of it runs (489 T01, 497 T30); SAID, what it did
+own_detached() {
+  mkdir -p "$TARGET/tool" 2>/dev/null
+  local kick="$TARGET/tool/.gate-detached.lock" log="$TARGET/tool/gate-detached.log"
+  SAID="none started: a compile holds the tool profile"
+  if flock -n "$TARGET/tool/.cargo-lock" true 2>/dev/null; then
+    SAID="none started: a detached build of it runs"
+    exec 8> "$kick"
+    if flock -n 8; then
+      # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
+      env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
+        setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null > /dev/null 2>> "$log" &
+      SAID="a build of it started detached (pid $!, log $log)"
+    fi
+    exec 8>&-
+  fi
+}
 # THE TOOLS FROM DEVELOP (feature 464 T62;`../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
 # them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
@@ -149,6 +167,23 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$BIN"
         exec "$BIN" "$@"
+      fi
+      # A KEPT BUILD THAT HOLDS THE CLOSURE, AND FOR A BRIEF OR A FILING AN OLDER ONE (497 T30): staging's kept build is this tree's own code
+      # where it stands there. Until it is made, a command `tools_older` clears runs the newest kept build this HEAD holds, one line
+      # naming it, the matching build made detached. The line is not handed on as L7R_GATE_KEPT: a refusal repeats that last, where the
+      # runner reads the brief's own reason. A hook's query, STALE_OK and NO_BUILD keep their own rules.
+      if [ -z "$TOOLS_BIN" ] && [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}" ]; then
+        if tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-closure.home.${BIN##*/}.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then :
+        elif [ -z "$HOOK" ] && tools_older "$TREE" "${BIN##*/}" "$@"; then
+          [ -z "$TOOLS_MAKING" ] || own_detached
+          sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
+          [ -n "${L7R_GATE_KEPT_SAID:-}" ] || echo "l7r-gate: this command runs the kept build ${sha:0:10}, older than this tree's tools, while theirs is built; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (497 T30)" >&2
+        fi
+        if [ -n "$TOOLS_BIN" ]; then
+          L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
+          export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
+          exec "$TOOLS_BIN" "$@"
+        fi
       fi
     fi
     if [ -n "$TOOLS_BIN" ]; then
@@ -329,20 +364,8 @@ elif stale; then
   # (cargo's `.cargo-lock`) and no detached build of this one runs, and exits 75 at once: the guard asking skips its check (`tool.rs`'
   # `UNBUILT`), and a call after the build ends runs what it built - the guard binary's own rule (451 T452, 467 T27)
   if [ -n "$HOOK" ]; then
-    mkdir -p "$TARGET/tool" 2>/dev/null
-    kick="$TARGET/tool/.gate-detached.lock" log="$TARGET/tool/gate-detached.log" said="none started: a compile holds the tool profile"
-    if flock -n "$TARGET/tool/.cargo-lock" true 2>/dev/null; then
-      said="none started: a detached build of it runs"
-      exec 8> "$kick"
-      if flock -n 8; then
-        # the build inherits fd 8 and so the lock, held to its end; its own launcher call, print-fresh, builds this tree's binary
-        env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD -u L7R_GATE_TOOLS -u L7R_GATE_FRESH L7R_GATE_PRINT_FRESH=1 \
-          setsid bash "$HERE/${BASH_SOURCE[0]##*/}" < /dev/null > /dev/null 2>> "$log" &
-        said="a build of it started detached (pid $!, log $log)"
-      fi
-      exec 8>&-
-    fi
-    echo "l7r-gate: ${BIN##*/} is not built in ${TREE##*/}, so this hook's query is skipped; $said (489 T01)" >&2
+    own_detached
+    echo "l7r-gate: ${BIN##*/} is not built in ${TREE##*/}, so this hook's query is skipped; $SAID (489 T01)" >&2
     exit 75
   fi
   # THE LINKER (T96): the build runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld) whatever directory called it,

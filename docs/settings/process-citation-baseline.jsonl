@@ -460,7 +460,6 @@
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/low.rs","name":"EVERY","kind":"rust","init":"Duration::from_secs(3600)"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs","name":"KEPT","kind":"rust","init":"16"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs","name":"KEPT_COVER","kind":"rust","init":"4"}
-{"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs","name":"DEPTH","kind":"rust","init":"5"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/prune.rs","name":"DEPTH","kind":"rust","init":"4"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/tmp.rs","name":"SAME_NUMBER","kind":"rust","init":"Duration::from_secs(86_400)"}
 {"file":"rust/guard/src/guards/shell_check_hooks.rs","name":"PARSE_LIMIT","kind":"rust","init":"Duration::from_secs(10)"}
