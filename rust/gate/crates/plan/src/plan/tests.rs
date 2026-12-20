@@ -331,9 +331,9 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
         "- [ ] T05 the bath\n- [ ] T06 the wells\n",
     )
     .unwrap();
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
     std::fs::write(
-        root.join(".tooling/feature.json"),
+        root.join(".specify/feature.json"),
         "{\"feature_directory\": \"specs/375-x\"}",
     )
     .unwrap();
@@ -861,9 +861,9 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
         .code,
         1
     );
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
     std::fs::write(
-        root.join(".tooling/feature.json"),
+        root.join(".specify/feature.json"),
         "{\"feature_directory\": \"specs/375-x\"}",
     )
     .unwrap();

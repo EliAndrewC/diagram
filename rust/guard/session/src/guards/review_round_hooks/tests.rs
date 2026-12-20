@@ -39,9 +39,9 @@ pub(super) fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
 
 // The active feature's arbiter record: one row a `<trigger>:<ruling>`.
 pub(super) fn ruled(d: &Path, rows: &[&str]) {
-    std::fs::create_dir_all(d.join(".tooling")).unwrap();
+    std::fs::create_dir_all(d.join(".specify")).unwrap();
     std::fs::write(
-        d.join(".tooling/feature.json"),
+        d.join(".specify/feature.json"),
         r#"{"feature_directory": "specs/301-x"}"#,
     )
     .unwrap();

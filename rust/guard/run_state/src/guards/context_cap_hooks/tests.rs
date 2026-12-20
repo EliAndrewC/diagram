@@ -67,9 +67,9 @@ impl Fixture {
         std::fs::write(tree.join(".claude/agents/review-x.md"), "---\n").unwrap();
         if let Some(t) = task {
             std::fs::create_dir_all(tree.join("specs/451-x")).unwrap();
-            std::fs::create_dir_all(tree.join(".tooling")).unwrap();
+            std::fs::create_dir_all(tree.join(".specify")).unwrap();
             std::fs::write(
-                tree.join(".tooling/feature.json"),
+                tree.join(".specify/feature.json"),
                 r#"{"feature_directory": "specs/451-x"}"#,
             )
             .unwrap();

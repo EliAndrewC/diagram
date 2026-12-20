@@ -76,6 +76,7 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
             "scripts/",
             "specs/",
             ".claude/",
+            ".specify/",
             ".tooling/",
             ".clones/",
             "docs/"

@@ -61,11 +61,11 @@ impl Fixture {
         self
     }
 
-    // A ruling on the fixture's own feature (`specs/900-x`, the clone's `.tooling/feature.json`).
+    // A ruling on the fixture's own feature (`specs/900-x`, the clone's `.specify/feature.json`).
     fn ruling(&self, trigger: &str, ruling: &str) {
-        std::fs::create_dir_all(self.clone.join(".tooling")).unwrap();
+        std::fs::create_dir_all(self.clone.join(".specify")).unwrap();
         std::fs::write(
-            self.clone.join(".tooling/feature.json"),
+            self.clone.join(".specify/feature.json"),
             r#"{"feature_directory": "specs/900-x"}"#,
         )
         .unwrap();
@@ -276,10 +276,10 @@ fn a_review_is_not_spent_on_unverified_work() {
 fn third_round(tag: &str) -> Fixture {
     let f = Fixture::new(tag, "Agent", &review("m1"));
     f.set("named", "m1\n").set("green", "");
-    std::fs::create_dir_all(f.clone.join(".tooling")).unwrap();
+    std::fs::create_dir_all(f.clone.join(".specify")).unwrap();
     std::fs::create_dir_all(f.clone.join("specs/900-x")).unwrap();
     std::fs::write(
-        f.clone.join(".tooling/feature.json"),
+        f.clone.join(".specify/feature.json"),
         r#"{"feature_directory": "specs/900-x"}"#,
     )
     .unwrap();

@@ -299,6 +299,8 @@ fn dispatch(args: &[String]) -> Reply {
         Some("budget-change") => measure::budget_change::cli(&args[1..], &top()),
         // the authoring tools (feature 449 T135): the trials read the tree the wrapper names, as the Python read its own file's tree
         Some("claim") => author::claim::cli(&args[1..], &here()),
+        // the mirror's shared state moved to `.tooling/` (496 T17)
+        Some("tooling-home") => author::tooling_home::cli(&args[1..], &here()),
         Some("trial-start") => author::trial::start_cli(
             &args[1..],
             &gate_tree(),
@@ -570,6 +572,7 @@ mod tests {
         ] {
             assert_eq!(ask(&[verb]).code, 2, "{verb}");
         }
+        assert_eq!(ask(&["tooling-home", "now"]).code, 2);
         assert_eq!(ask(&["patch", "--selftest"]).code, 0);
         let dir = l7r_base::tempdir::TempDir::new("gate-cli-docs");
         assert_eq!(ask(&["make-docs", dir.to_str().unwrap()]).code, 2);

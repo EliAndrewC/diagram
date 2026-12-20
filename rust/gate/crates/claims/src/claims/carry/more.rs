@@ -126,7 +126,7 @@ fn bare(tag: &str) -> l7r_base::tempdir::TempDir {
     );
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/406-x\"}",
     );
     assert!(filed(target(&root).unwrap().as_deref()).unwrap().is_empty());
@@ -265,7 +265,7 @@ fn a_tree_with_no_claims_feature_files_into_the_active_one_and_a_dotted_unit_is_
     put(&root, "specs/406-x/tasks.md", "- [ ] T01 fix reach now\n");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/406-x\"}",
     );
     assert!(target(&root).unwrap().unwrap().ends_with("specs/406-x"));

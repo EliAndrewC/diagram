@@ -547,15 +547,15 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
     assert_eq!(ids, ["8", "9"]);
     let list = parts::read(&root).unwrap();
     assert!(list.contains("### 8. [money] Moneyed") && list.contains("### 9. [diagram] Plain"));
-    let ledger = std::fs::read_to_string(mirror.join(".tooling/download-ids.jsonl")).unwrap();
+    let ledger = std::fs::read_to_string(mirror.join(".specify/download-ids.jsonl")).unwrap();
     assert!(ledger.starts_with("{\"n\": 8, \"clone\": ") && ledger.contains("+00:00"));
     // the ledger holds a number past every list: the next add sees it, and a bad row refuses
-    put(&mirror, ".tooling/download-ids.jsonl", "{\"n\": 40}\n\n");
+    put(&mirror, ".specify/download-ids.jsonl", "{\"n\": 40}\n\n");
     assert_eq!(
         add::add(&c, &draft("T", "research/contents.json#a-section")).unwrap(),
         ["41"]
     );
-    put(&mirror, ".tooling/download-ids.jsonl", "not json\n");
+    put(&mirror, ".specify/download-ids.jsonl", "not json\n");
     assert!(add::add(&c, &draft("T", "research/contents.json#a-section")).is_err());
 }
 
@@ -585,9 +585,9 @@ fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
     let c = ctx(&root, &scratch("addw-inbox"));
     let ids = add::add(&c, &draft("Plain", "research/contents.json#a-section")).unwrap();
     assert_eq!(ids, ["8"]);
-    let ledger = std::fs::read_to_string(mirror.join(".tooling/download-ids.jsonl")).unwrap();
+    let ledger = std::fs::read_to_string(mirror.join(".specify/download-ids.jsonl")).unwrap();
     assert!(ledger.starts_with("{\"n\": 8, \"clone\": "));
-    assert!(!root.join(".tooling/download-ids.jsonl").exists());
+    assert!(!root.join(".specify/download-ids.jsonl").exists());
 }
 
 #[test]
@@ -596,7 +596,7 @@ fn a_held_lock_is_a_refusal_naming_the_file() {
     put(&root, PART, "# T\n");
     let mut c = ctx(&root, &scratch("addlock-inbox"));
     c.timeout = 0.05;
-    let path = root.join(".tooling/download-ids.lock");
+    let path = root.join(".specify/download-ids.lock");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     let held = std::fs::OpenOptions::new()
         .read(true)
@@ -879,4 +879,68 @@ fn the_command_line_reads_the_gm_s_inbox_from_the_environment() {
         super::cli(&["no-such-verb".to_owned()], &root, &no_inbox).code,
         2
     );
+}
+
+// SC-006 of feature 496: a taker by the old path (code from before the tooling home's move) and this build's, at once, while the
+// ledger and its lock move under both - from a ledger that stands, and from none yet made.
+#[test]
+fn a_taker_by_the_old_path_and_one_by_the_new_never_take_one_id() {
+    use std::io::Write as _;
+    for first_made in [false, true] {
+        let root = repo("addhomes");
+        put(&root, PART, "# T\n");
+        if !first_made {
+            put(&root, ".specify/download-ids.jsonl", "{\"n\": 0}\n");
+        }
+        let old = |_: usize| {
+            let home = root.join(".specify");
+            let held = l7r_base::tool::flock_within(&home.join("download-ids.lock"), 30.0)
+                .unwrap()
+                .unwrap();
+            let at = home.join("download-ids.jsonl");
+            let top = std::fs::read_to_string(&at)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap()["n"].as_u64())
+                .max();
+            let n = top.unwrap_or(0) + 1;
+            let mut f = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&at)
+                .unwrap();
+            writeln!(f, "{{\"n\": {n}}}").unwrap();
+            drop(held);
+            n
+        };
+        let inbox = scratch("addhomes-inbox");
+        let new = |takes: usize| {
+            let mut c = ctx(&root, &inbox);
+            c.timeout = 30.0;
+            let mut ids = Vec::new();
+            for _ in 0..takes {
+                let got = add::add(&c, &draft("T", "research/contents.json#a-section")).unwrap();
+                ids.push(got[0].parse::<u64>().unwrap());
+            }
+            ids
+        };
+        // a first ledger made by this build, then found by the old path's taker
+        let first = new(usize::from(first_made));
+        let end = 41 + u64::from(first_made);
+        let mut taken = std::thread::scope(|s| {
+            let one = s.spawn(|| (0..20).map(old).collect::<Vec<_>>());
+            let two = s.spawn(|| new(20));
+            for name in ["download-ids.lock", "download-ids.jsonl"] {
+                while !root.join(".specify").join(name).exists() {
+                    std::thread::yield_now();
+                }
+                l7r_base::tooling_home::relocate(&root, name).unwrap();
+            }
+            [first, one.join().unwrap(), two.join().unwrap()].concat()
+        });
+        taken.sort_unstable();
+        assert_eq!(taken, (1..end).collect::<Vec<_>>(), "{first_made}");
+        assert!(root.join(".specify/download-ids.jsonl").is_symlink());
+        assert!(!root.join(".tooling/download-ids.jsonl").is_symlink());
+    }
 }

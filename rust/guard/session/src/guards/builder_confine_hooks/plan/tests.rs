@@ -16,7 +16,7 @@ fn a_plan_file_is_plan_md_plan_done_md_or_one_under_archive_plan_done() {
     assert!(is_plan("/c/specs/472-x/plan-done.md"));
     assert!(is_plan("specs/451-x/archive/plan-done/part-3.md"));
     assert!(!is_plan("specs/472-x/tasks.md"));
-    assert!(!is_plan(".tooling/templates/plan-template.md"));
+    assert!(!is_plan(".specify/templates/plan-template.md"));
     assert!(!is_plan("specs/472-x/myplan.md.bak"));
 }
 

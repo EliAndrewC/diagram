@@ -822,7 +822,10 @@ arbiter-fix-done:  ## [project] the round arbiter's tooling fix is MADE: what wa
 
 use-feature:  ## [project] make F this tree's active feature for the hooks (.tooling/feature.json) - instead of writing the file by hand (the round arbiter on hour:396@1)   F=<feature number>
 	@if [ -z "$(F)" ]; then printf 'make use-feature: F=<feature number> is required - e.g. make use-feature F=396\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; mkdir -p .tooling && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
+	@cd "$$(git rev-parse --show-toplevel)" && d=$$(ls -d specs/$(F)-* 2>/dev/null | head -1) && [ -n "$$d" ] || { printf 'make use-feature: no specs/$(F)-* directory\n' >&2; exit 2; }; mkdir -p .tooling .specify && printf '{\n  "feature_directory": "%s"\n}\n' "$$d" > .tooling/feature.json && ln -sfn ../.tooling/feature.json .specify/feature.json && printf 'use-feature: .tooling/feature.json names %s; export SPECIFY_FEATURE=%s\n' "$$d" "$${d#specs/}"
+
+tooling-home:  ## [project] move the main checkout's shared state (the number ledgers and locks, the source archive, the caches) from .specify/ to .tooling/, each name swapped in one step and a link left at the old path; deletes nothing, can be run again (496 T17)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" tooling-home
 
 step-back:  ## [project] the feature's hourly checkpoint: open it and build the round arbiter's step-back bundle (feature 383)   [TRIGGER=hour:<f>@<n> TRANSCRIPT=<jsonl> SINCE=<ISO> UNTIL=<ISO>: replay an hour]
 	@cd "$$(git rev-parse --show-toplevel)" && if [ -n "$(TRIGGER)" ]; then scripts/gates/l7r-gate.sh measure step-back "$(TRIGGER)" --root "$$(pwd)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(OUT),--out "$(OUT)",); else t=$$(scripts/gates/l7r-gate.sh reviews checkpoint open) && scripts/gates/l7r-gate.sh measure step-back "$$t" --root "$$(pwd)"; fi

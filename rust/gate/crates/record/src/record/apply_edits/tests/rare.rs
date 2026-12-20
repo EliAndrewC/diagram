@@ -156,9 +156,9 @@ fn a_store_that_cannot_be_written_and_a_ledger_held_or_unreadable() {
     assert!(unsettled.stdout.contains("could not settle ("));
     std::fs::remove_file(&store).unwrap();
     // a glossary term another clone holds, and a ledger that cannot be read
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
     std::fs::write(
-        root.join(".tooling/prefixes.jsonl"),
+        root.join(".specify/prefixes.jsonl"),
         "{\"kind\": \"glossary\", \"key\": \"held\", \"prefix\": 5, \"clone\": \"/\"}\n",
     )
     .unwrap();
@@ -167,7 +167,7 @@ fn a_store_that_cannot_be_written_and_a_ledger_held_or_unreadable() {
             .stdout
             .contains("REFUSED - 'held' is already being defined in / (")
     );
-    std::fs::write(root.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
+    std::fs::write(root.join(".specify/prefixes.jsonl"), "[1]\n").unwrap();
     assert_eq!(
         run(&root, "record-format: 0094\nGLOSSARY other | | d\n", &[]).code,
         1

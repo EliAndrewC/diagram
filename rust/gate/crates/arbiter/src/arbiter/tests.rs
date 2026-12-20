@@ -22,9 +22,9 @@ fn clone_at(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
         .status()
         .unwrap()
         .success());
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
     std::fs::write(
-        root.join(".tooling/feature.json"),
+        root.join(".specify/feature.json"),
         r#"{"feature_directory": "specs/999-x"}"#,
     )
     .unwrap();
@@ -176,7 +176,7 @@ fn a_ruling_is_checked_before_anything_is_written() {
     .unwrap();
     assert_eq!(ok["fix_minutes"], json!(2.5));
     let nofeature = clone_at("no-feature");
-    std::fs::remove_file(nofeature.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(nofeature.join(".specify/feature.json")).unwrap();
     refused(
         record_ruling(
             &own(&nofeature),
@@ -494,7 +494,7 @@ fn the_rulings_tools_are_asked_by_path() {
     std::fs::write(&bad_dir, "not a dir").unwrap();
     let pointed = clone_at("pointed");
     std::fs::write(
-        pointed.join(".tooling/feature.json"),
+        pointed.join(".specify/feature.json"),
         r#"{"feature_directory": "specs/afile"}"#,
     )
     .unwrap();
@@ -731,7 +731,7 @@ fn a_fix_that_cannot_be_settled_says_why() {
         "ask:nope has no open tooling fix",
     );
     let nofeature = clone_at("settle-nofeature");
-    std::fs::remove_file(nofeature.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(nofeature.join(".specify/feature.json")).unwrap();
     refused(
         super::settle_fix(&own(&nofeature), "ask:x", "done", "a note here", "", None),
         "no active feature",

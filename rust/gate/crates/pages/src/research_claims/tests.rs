@@ -193,9 +193,9 @@ fn the_sweep_releases_each_live_claim_of_a_closed_feature() {
         "research-claims sweep: 0 release line(s) for 0 claim(s) of closed features"
     );
     // a broken vocabulary, no gate of its own, or no feature directories at all: nothing is closed
-    put(&top, ".tooling/affects.json", "{");
+    put(&top, ".specify/affects.json", "{");
     assert!(settled_features(&top).is_empty());
-    std::fs::remove_file(top.join(".tooling/affects.json")).unwrap();
+    std::fs::remove_file(top.join(".specify/affects.json")).unwrap();
     std::fs::remove_file(top.join("scripts/gates/l7r-gate.sh")).unwrap();
     assert!(settled_features(&top).is_empty());
     assert!(settled_features(&d.join("nothing")).is_empty());

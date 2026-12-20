@@ -433,7 +433,7 @@ fn real_arbiter(tag: &str) -> l7r_base::tempdir::TempDir {
     std::fs::copy(&makefile, root.join("Makefile")).unwrap();
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         r#"{"feature_directory": "specs/999-some-feature"}"#,
     );
     put(&root, "specs/999-some-feature/spec.md", "# a feature\n");

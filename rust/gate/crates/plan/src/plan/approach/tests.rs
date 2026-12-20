@@ -34,9 +34,9 @@ fn feature() -> (l7r_base::tempdir::TempDir, PathBuf) {
     std::fs::write(root.join("docs/process/approach-checklist.md"), CHECKLIST).unwrap();
     std::fs::write(dir.join("plan.md"), PLAN).unwrap();
     std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
     std::fs::write(
-        root.join(".tooling/feature.json"),
+        root.join(".specify/feature.json"),
         json!({"feature_directory": "specs/999-x"}).to_string(),
     )
     .unwrap();
@@ -497,7 +497,7 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
 }
 
 // RED FIRST (461 T84): a red gate's ruling filed in the landing's feature owes part B there, by the landing's tasks still open and
-// not built inside another's - red-gate@2026-11-28T03:47:58Z, 461's landing, charged 462 T22 through `.tooling/feature.json`.
+// not built inside another's - red-gate@2026-11-28T03:47:58Z, 461's landing, charged 462 T22 through `.specify/feature.json`.
 #[test]
 fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     let (root, dir) = feature();

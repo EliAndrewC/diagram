@@ -1,5 +1,5 @@
 // The tests' world (feature 449 T146): a repository holding the research crate's test record under `research/`, laid out as the
-// coordinator's tree of the develop branch layout (`<d>/m/.worktrees/c`, 476 T26) so the archive's home is `<d>/m/.tooling` with no
+// coordinator's tree of the develop branch layout (`<d>/m/.worktrees/c`, 476 T26) so the archive's home is `<d>/m/.specify` with no
 // variable set; the archive's working copy cloned from a local bare repository there (never GitHub); the GM's downloads in `<d>/gm`;
 // and a browser that answers from tables.
 
@@ -143,7 +143,7 @@ impl World {
             l7r_gate_research::fixture::put(&root.join("research"), rel, text);
         }
         tree_of(&dir.path().join("m"), &root);
-        let home = dir.path().join("m/.tooling");
+        let home = dir.path().join("m/.specify");
         let remote = dir.path().join("remote.git");
         let wc = home.join("source-archive");
         git(

@@ -57,7 +57,7 @@ pub fn snapshot(cache: &Path, repo: &str) -> Result<PathBuf, String> {
     if rev.trim().is_empty() || !dir.join(MODEL_FILE).is_file() {
         return Err(format!(
             "the model {repo} ({MODEL_FILE}) is not in {} - the semantic index reads the files fastembed fetched there (feature 447); \
-             copy that cache from the host's mirror `.tooling/model-cache/`, or name a directory holding the model's files with --model-dir",
+             copy that cache from the host's mirror `.tooling/model-cache/` (`.specify/model-cache/` until it has moved), or name a directory holding the model's files with --model-dir",
             cache.display()
         ));
     }

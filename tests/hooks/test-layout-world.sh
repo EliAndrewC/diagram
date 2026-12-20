@@ -7,7 +7,7 @@
 #
 # The guards are step 2's units whose answer turns on where a tree stands: main-tree (H1, T011: the mirror is the main checkout, never
 # the tree's own top cut at `/.clones/`), no-branch's push to main (H1, T011: the switch record is the coordinator's, read from any
-# tree) and new-file's ledger (H11, T021: the main checkout's `.tooling/prefixes.jsonl`). Before step 2 (d654dac278, L0's parent) the
+# tree) and new-file's ledger (H11, T021: the main checkout's `.specify/prefixes.jsonl`). Before step 2 (d654dac278, L0's parent) the
 # guards took each tree for its own mirror and clone, so section 1's rewrites, section 2's refusals and section 3's ledger reads fail.
 # Run: tests/hooks/test-layout-world.sh   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 463 T113 - a new suite: the guards in the new layout's trees.
@@ -65,8 +65,8 @@ for t in $LW_TREES $LW_MAIN; do
 done
 
 echo "--- 3. new-file: a tree reads the main checkout's prefix ledger (H11) ---"
-mkdir -p "$LW_MAIN/.tooling"
-echo '{"kind": "question", "prefix": 244, "key": "new"}' > "$LW_MAIN/.tooling/prefixes.jsonl"
+mkdir -p "$LW_MAIN/.specify"
+echo '{"kind": "question", "prefix": 244, "key": "new"}' > "$LW_MAIN/.specify/prefixes.jsonl"
 for t in $LW_COORD $LW_B1; do
   mkdir -p "$t/research/questions"
   write_in new-file-hooks "$t" "$t/research/questions/0244-new.html"

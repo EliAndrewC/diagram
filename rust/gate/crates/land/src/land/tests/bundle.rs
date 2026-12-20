@@ -37,7 +37,7 @@ fn a_three_task_bundle_starts_closes_decides_and_lands_as_one() {
     let mut fx = fx("land-bundle");
     let root = fx.root.clone();
     // the feature's three small tasks as `make task-add` filed them, their templates reviewed at the plan stage
-    put(&root, ".gitignore", ".tooling/\n");
+    put(&root, ".gitignore", ".specify/\n");
     put(&root, "specs/449-x/tasks.md", BOXES);
     put(&root, "specs/449-x/plan.md", TEMPLATES);
     put(

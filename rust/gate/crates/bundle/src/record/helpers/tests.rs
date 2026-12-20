@@ -32,7 +32,7 @@ fn s(p: &Path) -> String {
 
 // The cited page held fresh in the page cache, so a run reads it there and never fetches.
 fn cached(root: &Path) {
-    let home = root.join("../../.tooling");
+    let home = root.join("../../.specify");
     let how = Stored {
         fetched: Some("2099-01-01T00:00:00+00:00"),
         exact: true,
@@ -384,8 +384,8 @@ fn source_pages_saves_from_the_cache_and_refuses_without_a_reason() {
         1
     );
     std::fs::write(root.join("research/source-attempts.jsonl"), "").unwrap();
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
-    std::fs::write(root.join(".tooling/feature.json"), "[1]").unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
+    std::fs::write(root.join(".specify/feature.json"), "[1]").unwrap();
     // The ledger's context read from this thread's own environment, never the shell's (feature 451 T24): with no feature named, the
     // pointer is read and refused; with one named, the pointer is never read and the save goes on.
     let ctx = || {
@@ -414,7 +414,7 @@ fn source_pages_saves_from_the_cache_and_refuses_without_a_reason() {
     let named = ctx();
     VARS.with(|v| v.borrow_mut().clear());
     assert_eq!(named.code, 0, "{}", named.stderr);
-    std::fs::remove_file(root.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(root.join(".specify/feature.json")).unwrap();
     std::fs::write(d.join("blocker"), "").unwrap();
     assert_eq!(
         source_pages(

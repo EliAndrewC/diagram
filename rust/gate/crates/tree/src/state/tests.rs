@@ -182,7 +182,7 @@ fn the_command_line_answers_and_refuses() {
 }
 
 // RED FIRST (feature 461 T84): the ruling of red-gate@2026-11-28T03:47:58Z on 461 T74/T63's landing was filed in 462's
-// `arbiter.jsonl` - the clone's `.tooling/feature.json` - and charged 462 T22 a part B, because the tripwire's row named no
+// `arbiter.jsonl` - the clone's `.specify/feature.json` - and charged 462 T22 a part B, because the tripwire's row named no
 // feature. It names the landing's feature (`home`, never `feature`: that key scopes which feature's gates a row holds, and a red
 // gate holds the tree's every gate) and its tasks, where the run was told them and the feature's directory is there.
 #[test]

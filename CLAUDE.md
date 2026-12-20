@@ -132,7 +132,8 @@ Every top-level folder and when to look there; a folder's own `CLAUDE.md` index 
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you
   dispatch an agent or wire a hook. A pre-329 path under `.claude/skills/` + the project's name now drops that prefix.
 - `.tooling/` - our own templates (`templates/`: the spec, the plan with its Rules Check, the trial, a phase's checklist, a
-  budget's derivation) and `affects.json`: when you start one of them.
+  budget's derivation) and `affects.json`: when you start one of them. `.specify/` holds links to the
+  templates and a copy of `affects.json` (edit both) until 496 T20.
 - `docs/` - the documentation by kind: `guidance/` (engine, maps, research), `process/` (the decisions, idents and process
   guidance; `process/measurement.md`, how the project measures its own work), `records/` (`records/review-ledger/`, every
   review pass), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (his words no spec records): when you need how or

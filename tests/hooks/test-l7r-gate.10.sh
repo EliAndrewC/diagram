@@ -107,7 +107,7 @@ is "a brief beside it, which writes none: the kept build" "kept v1 builder-brief
 past; export L7R_GATE_OWN_BUILD=1; own "L7R_GATE_OWN_BUILD=1" builder-brief T1; unset L7R_GATE_OWN_BUILD
 
 # every command the gate dispatches today is on one list: `tools_older_key`'s, or the ones that build, here with that function's reasons
-builds=" rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog trial-start trial-review builder-done land "
+builds=" rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog tooling-home trial-start trial-review builder-done land "
 sorted() { # the commands on neither list, or on both
   . "$ROOT/scripts/hooks/lib/tool-source.sh"; local c on
   for c in $(sed -n "/^fn dispatch/,/^}/p" "$ROOT/rust/gate/src/lib.rs" | sed "s|//.*||; s|TempDir::new([^)]*)||" | grep -oE "\"[a-z][a-z-]+\"" | tr -d "\"" | sort -u); do

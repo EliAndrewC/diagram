@@ -4,7 +4,7 @@
 #
 # Each case drives the REAL hook with the payload shapes measured on 2026-10-10 (specs/375-enforced-wave-process/
 # measurements.json `subagent-stop-probe`: a background agent's PostToolUse carries tool_response.agentId, its
-# SubagentStart and SubagentStop the same agent_id) inside a throwaway clone with a `.tooling/feature.json`.
+# SubagentStart and SubagentStop the same agent_id) inside a throwaway clone with a `.specify/feature.json`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # feature 449 T012: the guard is Rust - the link `event-log-hooks.sh` beside this suite runs `l7r-guard --only event-log-hooks`
@@ -19,8 +19,8 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
 CLONE="$T/clone"
 git init -q "$CLONE"
-mkdir -p "$CLONE/.tooling" "$CLONE/sub/dir"
-printf '{"feature_directory": "specs/999-a-feature"}\n' > "$CLONE/.tooling/feature.json"
+mkdir -p "$CLONE/.specify" "$CLONE/sub/dir"
+printf '{"feature_directory": "specs/999-a-feature"}\n' > "$CLONE/.specify/feature.json"
 LOG="$CLONE/.git/l7r-events/999-a-feature.jsonl"
 
 fire() { # fire <json payload> -> the hook's exit code; its stdout+stderr to $T/out
@@ -89,7 +89,7 @@ fire 'not json at all'; rc=$?
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"/","tool_name":"Bash","tool_input":{"command":"ls"}}'; rc=$?
 [ "$rc" = 0 ] && ok "a call outside any clone exits 0" || no "outside a clone" "rc=$rc"
 
-rm -f "$CLONE/.tooling/feature.json"
+rm -f "$CLONE/.specify/feature.json"
 fire '{"hook_event_name":"Stop","session_id":"s1","cwd":"'"$CLONE"'"}'
 [ -s "$CLONE/.git/l7r-events/_unassigned.jsonl" ] && ok "no active feature: the unassigned log" || no "unassigned"
 

@@ -143,7 +143,7 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
     assert_eq!(run(&root, &["--push"]).stdout, want);
     assert_eq!(run(&root, &["--push", "HEAD~1...HEAD", "ignored"]).code, 0);
     // a broken vocabulary fails every state, as `--each-state` did
-    put(&root, ".tooling/affects.json", "{");
+    put(&root, ".specify/affects.json", "{");
     assert!(run(&root, &["--push"])
         .stderr
         .contains("open-features --each-state"));
@@ -183,11 +183,11 @@ fn the_grandfathered_list_is_written_from_the_closed_features() {
     let list = root.join("scripts/gates/closed-before-375.txt");
     assert_eq!(std::fs::read_to_string(&list).unwrap(), "100-old\n");
     assert_eq!(run(&root, &["specs/100-old"]).code, 0);
-    put(&root, ".tooling/affects.json", "{");
+    put(&root, ".specify/affects.json", "{");
     assert!(run(&root, &["--write-grandfathered"])
         .stderr
         .contains("Traceback"));
-    std::fs::remove_file(root.join(".tooling/affects.json")).unwrap();
+    std::fs::remove_file(root.join(".specify/affects.json")).unwrap();
     // an unreadable specs directory, and a list that cannot be written, raise
     std::fs::set_permissions(
         root.join("specs"),

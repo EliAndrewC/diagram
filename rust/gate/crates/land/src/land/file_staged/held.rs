@@ -23,7 +23,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
-use l7r_base::tooling_home::HOME;
+use l7r_base::tooling_home::{NEW, OLD};
 use l7r_gate_arbiter::arbiter::spec_owes;
 use l7r_gate_cohort::open_features::affects_problem;
 use l7r_records::features::archive::size_row;
@@ -68,10 +68,11 @@ fn dir_of(path: &str) -> Option<String> {
     }
 }
 
-// Each path `at` holds under `dirs`, and the vocabulary, written under `into` as `at` has them.
+// Each path `at` holds under `dirs`, and the vocabulary at either home's path, written under `into` as `at` has them.
 fn written(tree: &Path, at: &str, dirs: &[String], into: &Path) -> Result<(), String> {
-    let vocabulary = format!("{HOME}/{AFFECTS}");
-    let mut args = vec!["ls-tree", "-r", "-z", "--name-only", at, "--", &vocabulary];
+    let vocabulary = [NEW, OLD].map(|home| format!("{home}/{AFFECTS}"));
+    let mut args = vec!["ls-tree", "-r", "-z", "--name-only", at, "--"];
+    args.extend(vocabulary.iter().map(String::as_str));
     args.extend(dirs.iter().map(String::as_str));
     for rel in must(tree, &args)?.split('\0').filter(|p| !p.is_empty()) {
         let text = must_raw(tree, &["show", &format!("{at}:{rel}")])?;

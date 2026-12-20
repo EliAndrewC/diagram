@@ -541,7 +541,10 @@ pub fn consulted_urls(root: &Path) -> Result<Vec<String>> {
         }
     };
     // `Path.glob("*/*/meta.json")`, whose `*` takes a hidden name too (pathlib's, unlike the `glob` module's)
-    for shard in sorted_entries(&home.join(l7r_gate_research::pages::CACHE), true) {
+    for shard in sorted_entries(
+        &l7r_base::tooling_home::under(&home, l7r_gate_research::pages::CACHE),
+        true,
+    ) {
         for entry in sorted_entries(&shard, true) {
             let meta = entry.join("meta.json");
             if meta.is_file() {

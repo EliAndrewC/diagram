@@ -18,7 +18,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 . "$HERE/layout-world.sh"; layout_world "$T" || exit 1
 M="$LW_MAIN"; C="$LW_COORD"
 G="$C/l7r/diagram/interactive/assets/glossary"; R="$C/research/sources/010-works-cited"
-mkdir -p "$G" "$R" "$M/.tooling"
+mkdir -p "$G" "$R" "$M/.specify"
 echo '{}' > "$G/0100-old.json"; : > "$R/0100-old-key.html"
 # the reservation through the gate's own verb (feature 449 T145: `reserve-prefix.py` is `l7r-gate record reserve` for make and the shell)
 "$HERE/../../scripts/gates/l7r-gate.sh" record reserve registry reserved-key --root "$C" --mirror "$M" >/dev/null

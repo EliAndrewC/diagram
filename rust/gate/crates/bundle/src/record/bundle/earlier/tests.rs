@@ -23,7 +23,7 @@ fn the_rounds_rulings_and_replies_of_a_unit() {
     commit(&root, "the feature");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     let (one, two) = (root.join("one.md"), root.join("two.md"));
@@ -74,7 +74,7 @@ fn the_rounds_rulings_and_replies_of_a_unit() {
     );
     std::fs::write(root.join("blocked"), "a file").unwrap();
     assert!(section(&root, &root.join("blocked"), manifest).is_err());
-    put(&root, ".tooling/feature.json", "{}");
+    put(&root, ".specify/feature.json", "{}");
     assert!(feature_start(&Rooted::with(root.to_path_buf(), &[])) == 0.0);
 }
 
@@ -83,7 +83,7 @@ fn a_ruling_with_no_word_and_a_unit_with_no_round() {
     let root = scratch("bundle-earlier-bare");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     put(
@@ -109,7 +109,7 @@ fn a_later_round_whose_last_bundle_was_not_kept_gets_no_change_section_and_reads
     commit(&root, "the feature");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     put(
@@ -142,7 +142,7 @@ fn a_later_round_is_handed_every_change_since_what_the_last_round_was_bundled_a_
     commit(&root, "the feature");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     let page = "research/questions/0094-trade.html";
@@ -208,7 +208,7 @@ fn a_later_round_pairs_a_change_on_a_split_s_target_page() {
     commit(&root, "the feature");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     let page = "research/questions/0059-intake.html";
@@ -256,7 +256,7 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
     commit(&root, "the feature");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     put(

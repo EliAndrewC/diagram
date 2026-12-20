@@ -114,11 +114,11 @@ fn the_feature_is_read_in_its_order() {
         feature_dir_from(&d, "ask:999-z", "", "no-such"),
         Some(d.join("specs/999-x"))
     );
-    std::fs::remove_file(d.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(d.join(".specify/feature.json")).unwrap();
     assert_eq!(feature_dir_from(&d, "", "", ""), None);
-    std::fs::write(d.join(".tooling/feature.json"), "{}").unwrap();
+    std::fs::write(d.join(".specify/feature.json"), "{}").unwrap();
     assert_eq!(feature_dir_from(&d, "", "", ""), None);
-    std::fs::write(d.join(".tooling/feature.json"), "x").unwrap();
+    std::fs::write(d.join(".specify/feature.json"), "x").unwrap();
     assert_eq!(feature_dir(&d, ""), None);
     assert_eq!(
         spec_dirs(Path::new("/nonexistent"), "4"),
@@ -133,7 +133,7 @@ fn the_feature_pointers_are_the_test_threads_own() {
     use l7r_base::env::{set, unset};
     let d = clone_at("feature-env");
     std::fs::create_dir_all(d.join("specs/414-a")).unwrap();
-    std::fs::write(d.join(".tooling/feature.json"), "x").unwrap();
+    std::fs::write(d.join(".specify/feature.json"), "x").unwrap();
     assert_eq!(feature_dir(&d, ""), None);
     set("SPECIFY_FEATURE", "414-a");
     assert_eq!(feature_dir(&d, ""), Some(d.join("specs/414-a")));
@@ -165,7 +165,7 @@ fn rulings_and_owed_triggers_read_back() {
     assert!(r.contains_key("7"));
     assert!(rulings(&clone_at("no-feature-file"), "ask:1").is_empty());
     let nofeature = clone_at("nofeature");
-    std::fs::remove_file(nofeature.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(nofeature.join(".specify/feature.json")).unwrap();
     assert!(rulings(&nofeature, "").is_empty());
     assert_eq!(py_text(&json!("x")), "x");
     assert_eq!(py_text(&json!(3)), "3");
@@ -267,7 +267,7 @@ fn a_held_gate_and_a_batch_are_told_apart() {
     let lone = refusal(&["reversal:a".to_owned()], None);
     assert!(lone.starts_with("a tripwire"));
     let nofeature = clone_at("orphan");
-    std::fs::remove_file(nofeature.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(nofeature.join(".specify/feature.json")).unwrap();
     owe(
         &nofeature,
         &json!({"x": {"kind": "round", "feature": "000-z"}}),
@@ -419,7 +419,7 @@ fn a_trigger_is_recorded_once_under_its_lock() {
     // RED FIRST (451 T179): a trigger no feature resolves is refused at filing, never filed as feature "", which every feature's
     // dispatches read as their own - the mirror's `reversal:...context_cap_hooks.rs` held every builder for days (observed 2026-11-23)
     let orphan = clone_at("trip-orphan");
-    std::fs::remove_file(orphan.join(".tooling/feature.json")).unwrap();
+    std::fs::remove_file(orphan.join(".specify/feature.json")).unwrap();
     assert!(!trip(&orphan, "x", "k", "", "d", &json!(0), ""));
     assert!(!owed(&orphan).contains_key("x"));
     // ...but a reversal resolves its feature from the feature the event log filed its Edit under
@@ -627,9 +627,9 @@ fn a_worktree_reads_the_rulings_its_coordinator_holds() {
         2
     );
     // through the active feature, as the round guards ask
-    std::fs::create_dir_all(tree.join(".tooling")).unwrap();
+    std::fs::create_dir_all(tree.join(".specify")).unwrap();
     std::fs::write(
-        tree.join(".tooling/feature.json"),
+        tree.join(".specify/feature.json"),
         r#"{"feature_directory": "specs/451-h"}"#,
     )
     .unwrap();

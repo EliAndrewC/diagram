@@ -20,14 +20,14 @@ fn world(tag: &str) -> l7r_base::tempdir::Held<String> {
     for dir in [GLOSSARY, REGISTRY, QUESTIONS, ".git"] {
         std::fs::create_dir_all(clone.join(dir)).unwrap();
     }
-    std::fs::create_dir_all(d.join("mirror/.tooling")).unwrap();
+    std::fs::create_dir_all(d.join("mirror/.specify")).unwrap();
     std::fs::write(clone.join(GLOSSARY).join("0100-old.json"), "{}").unwrap();
     std::fs::write(clone.join(QUESTIONS).join("0243-the-last.html"), "x").unwrap();
     let rows = [
         json!({"kind": "registry", "prefix": 150, "key": "held-key"}).to_string(),
         "not json".to_owned(),
     ];
-    std::fs::write(d.join("mirror/.tooling/prefixes.jsonl"), rows.join("\n")).unwrap();
+    std::fs::write(d.join("mirror/.specify/prefixes.jsonl"), rows.join("\n")).unwrap();
     let held = clone.canonicalize().unwrap().to_string_lossy().into_owned();
     d.hold(held)
 }
@@ -248,9 +248,9 @@ fn a_tree_of_the_new_layout_reads_the_main_checkout_s_ledger() {
     let checkout = l7r_base::testkit::new_layout("guard-newfile-layout", true);
     let tree = checkout.join(".worktrees/coordinator");
     std::fs::create_dir_all(tree.join(QUESTIONS)).unwrap();
-    std::fs::create_dir_all(checkout.join(".tooling")).unwrap();
+    std::fs::create_dir_all(checkout.join(".specify")).unwrap();
     let row = json!({"kind": "question", "prefix": 244, "key": "new"}).to_string();
-    std::fs::write(checkout.join(".tooling/prefixes.jsonl"), row).unwrap();
+    std::fs::write(checkout.join(".specify/prefixes.jsonl"), row).unwrap();
     let at = tree.to_string_lossy().into_owned();
     assert_eq!(write(&format!("{at}/{QUESTIONS}/0244-new.html"), &at), None);
     assert_eq!(

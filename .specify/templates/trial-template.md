@@ -1,0 +1,1 @@
+../../.tooling/templates/trial-template.md

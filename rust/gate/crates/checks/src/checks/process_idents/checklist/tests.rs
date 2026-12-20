@@ -30,7 +30,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
         "docs/new-checklist.md",
         "# A checklist\n\n- [ ] a step\n",
     );
-    put(&root, ".tooling/templates/x-checklist.md", "- [ ] a step\n");
+    put(&root, ".specify/templates/x-checklist.md", "- [ ] a step\n");
     put(
         &root,
         "docs/process/notes/self-assessment.md",
@@ -45,7 +45,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
     assert_eq!(out.code, 1, "{}", out.stdout);
     for path in [
         "docs/new-checklist.md",
-        ".tooling/templates/x-checklist.md",
+        ".specify/templates/x-checklist.md",
         "docs/process/notes/self-assessment.md",
         "docs/placeholder-checklist.md",
     ] {
@@ -61,7 +61,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
         assert!(!out.stderr.contains(path), "{}", out.stderr);
     }
     put(&root, "docs/new-checklist.md", &tag("GUESS"));
-    put(&root, ".tooling/templates/x-checklist.md", &tag("NONE"));
+    put(&root, ".specify/templates/x-checklist.md", &tag("NONE"));
     put(
         &root,
         "docs/process/notes/self-assessment.md",
@@ -82,7 +82,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
 #[test]
 fn a_tag_outside_the_walk_is_judged_too() {
     let root = repo("pi-checklist-walk");
-    put(&root, ".tooling/a-checklist.md", &tag("NO_SUCH_RULE"));
+    put(&root, ".specify/a-checklist.md", &tag("NO_SUCH_RULE"));
     put(
         &root,
         "docs/process/notes/self-assessment.md",
@@ -92,7 +92,7 @@ fn a_tag_outside_the_walk_is_judged_too() {
     assert_eq!(out.code, 1, "{}", out.stdout);
     assert!(
         out.stderr
-            .contains(".tooling/a-checklist.md:1 cites NO_SUCH_RULE, which has no directory"),
+            .contains(".specify/a-checklist.md:1 cites NO_SUCH_RULE, which has no directory"),
         "{}",
         out.stderr
     );
@@ -177,4 +177,21 @@ fn a_row_the_merge_base_lacks_is_refused() {
         "{}",
         out.stderr
     );
+}
+
+// 496 T18: our templates stand under `.tooling/`, each a link at its old path, which is no second checklist.
+#[test]
+fn a_checklist_in_the_tooling_home_is_judged_once_and_its_old_link_is_not() {
+    let root = repo("pi-checklist-link");
+    put(&root, ".tooling/templates/x-checklist.md", "- [ ] a step\n");
+    std::fs::create_dir_all(root.join(".specify/templates")).unwrap();
+    std::os::unix::fs::symlink(
+        "../../.tooling/templates/x-checklist.md",
+        root.join(".specify/templates/x-checklist.md"),
+    )
+    .unwrap();
+    let err = run(&root).stderr;
+    let untagged = err.contains("x-checklist.md is a checklist with no PROCESS tag");
+    assert!(untagged, "{err}");
+    assert!(!err.contains(".specify/"), "{err}");
 }

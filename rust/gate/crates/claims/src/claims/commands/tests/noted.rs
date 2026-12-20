@@ -12,7 +12,7 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
     }
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/479-idents\"}",
     );
     let out = root.join("b");
@@ -68,7 +68,7 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
     let active = |d: &str| {
         put(
             &root,
-            ".tooling/feature.json",
+            ".specify/feature.json",
             &format!("{{\"feature_directory\": \"specs/{d}\"}}"),
         );
     };
@@ -180,7 +180,7 @@ fn a_record_no_feature_names_is_refused() {
     put(&root, "specs/479-idents/tasks.md", "- [ ] T01 x\n");
     put(
         &root,
-        ".tooling/feature.json",
+        ".specify/feature.json",
         "{\"feature_directory\": \"specs/479-idents\"}",
     );
     let out = root.join("b");

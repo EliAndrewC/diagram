@@ -120,7 +120,9 @@ pub fn parts(text: &str, size: usize) -> Vec<String> {
 #[must_use]
 pub fn entry_dir(home: &Path, url: &str) -> PathBuf {
     let h = l7r_base::sha256::hex(norm(url).as_bytes());
-    home.join(CACHE).join(&h[..2]).join(h)
+    l7r_base::tooling_home::under(home, CACHE)
+        .join(&h[..2])
+        .join(h)
 }
 
 // A page the cache holds.
@@ -367,7 +369,10 @@ impl CachedPages {
             refresh,
             exact,
             max_age: MAX_AGE_DAYS,
-            archive: (root.to_path_buf(), home.join("source-archive")),
+            archive: (
+                root.to_path_buf(),
+                l7r_base::tooling_home::under(home, "source-archive"),
+            ),
             record_dir: record_dir.to_path_buf(),
         }
     }

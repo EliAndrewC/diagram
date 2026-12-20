@@ -202,7 +202,10 @@ pub fn verify_all(
 // A `meta.json` that will not read.
 pub fn imported_urls(home: &Path) -> Result<Vec<String>> {
     let mut out = Vec::new();
-    for shard in crate::entries(&home.join(l7r_gate_research::pages::CACHE)) {
+    for shard in crate::entries(&l7r_base::tooling_home::under(
+        home,
+        l7r_gate_research::pages::CACHE,
+    )) {
         for entry in crate::entries(&shard) {
             let meta = entry.join("meta.json");
             if !meta.is_file() {

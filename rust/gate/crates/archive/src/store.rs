@@ -9,6 +9,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use l7r_base::tooling_home::under;
+
 use crate::{Error, Result};
 
 pub const WORKDIR: &str = "source-archive";
@@ -91,7 +93,7 @@ impl Archive {
     pub fn new(home: &Path, env: Option<Vec<(String, String)>>) -> Self {
         Self {
             home: home.to_path_buf(),
-            dir: home.join(WORKDIR),
+            dir: under(home, WORKDIR),
             remote: remote(),
             env,
             gm: crate::manifest::gm_dir(),
@@ -104,7 +106,7 @@ impl Archive {
     // # Errors
     // The lock file cannot be made, or the lock is not had in time.
     pub fn locked(&self, timeout: f64) -> Result<std::fs::File> {
-        let at = self.home.join(LOCK);
+        let at = under(&self.home, LOCK);
         match l7r_base::tool::flock_within(&at, timeout) {
             Ok(Some(f)) => Ok(f),
             Ok(None) => Err(Error::new(
@@ -197,14 +199,14 @@ impl Archive {
     // The bytes committed and not yet pushed, as the counter file says (0 where it is missing or not a number).
     #[must_use]
     pub fn unpushed(&self) -> u64 {
-        std::fs::read_to_string(self.home.join(UNPUSHED))
+        std::fs::read_to_string(under(&self.home, UNPUSHED))
             .ok()
             .and_then(|t| l7r_base::py_text::strip(&t).parse().ok())
             .unwrap_or(0)
     }
 
     fn count(&self, n: u64) -> Result<()> {
-        let at = self.home.join(UNPUSHED);
+        let at = under(&self.home, UNPUSHED);
         std::fs::write(&at, n.to_string()).map_err(|e| os_error(&e, &at))
     }
 

@@ -1,0 +1,1 @@
+../../.tooling/templates/plan-template.md

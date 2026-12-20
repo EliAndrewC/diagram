@@ -15,7 +15,7 @@ const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine 
 // (476 T45: the mirror found through the resolver, no longer a session clone's `.clones/` path).
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
-    std::fs::create_dir_all(d.join("m/.tooling")).unwrap();
+    std::fs::create_dir_all(d.join("m/.specify")).unwrap();
     let checkout = std::fs::canonicalize(d.join("m")).unwrap();
     let root = crate::layout_world::tree(&checkout, "c");
     let reg = root.join("research/sources/010-works-cited");
@@ -28,7 +28,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     .unwrap();
     std::fs::write(reg.join("0020-no-pointer.html"), "<p>none</p>").unwrap();
     std::fs::write(reg.join("x-skipped.html"), "<p>(https://c.org)</p>").unwrap();
-    let home = checkout.join(".tooling");
+    let home = checkout.join(".specify");
     (d, root, home)
 }
 
@@ -115,8 +115,8 @@ fn an_outcome_is_recorded_on_the_ledger_and_the_log() {
         cli(&a(&["outcome", "https://a.org/z", "pending"]), &root).code,
         1
     );
-    std::fs::create_dir_all(root.join(".tooling")).unwrap();
-    std::fs::write(root.join(".tooling/feature.json"), "[1]").unwrap();
+    std::fs::create_dir_all(root.join(".specify")).unwrap();
+    std::fs::write(root.join(".specify/feature.json"), "[1]").unwrap();
     assert_eq!(
         cli(&a(&["outcome", "https://a.org/z", "pending"]), &root).code,
         1
@@ -384,7 +384,7 @@ fn the_seed_s_default_log_is_the_main_checkout_s_under_its_worktrees() {
     // 476 T45: the reread's log moved with its last reader from the main checkout's `.clones/.tools/` to `.worktrees/.tools/`, beside
     // the trees, found from a tree `<checkout>/.worktrees/<role>` through the layout resolver rather than a fixed `/diagram`
     let d = TempDir::new("sources-layout");
-    std::fs::create_dir_all(d.join("diagram/.tooling")).unwrap();
+    std::fs::create_dir_all(d.join("diagram/.specify")).unwrap();
     let checkout = std::fs::canonicalize(d.join("diagram")).unwrap();
     let tree = crate::layout_world::tree(&checkout, "b1");
     std::fs::create_dir_all(tree.join("research/sources/010-works-cited")).unwrap();
@@ -405,7 +405,7 @@ fn the_seed_s_default_log_is_the_main_checkout_s_under_its_worktrees() {
         "{}",
         got.stdout
     );
-    assert!(ledger(&checkout.join(".tooling")).contains("a.org/a"));
+    assert!(ledger(&checkout.join(".specify")).contains("a.org/a"));
     // where no `.git` stands above the root, the fixed path, the host's own checkout's
     let bare = d.join("no-repo");
     std::fs::create_dir_all(&bare).unwrap();
