@@ -2466,6 +2466,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T59 (the context-cap guard named builders' handoffs and refused a resume for the coordinator tree's task T08, 2026-12-19)": {
+   "sha256": "7054710ef25e54984cb3316ceb9f0b125a3a353064101c34560dfc735301ae7c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "fcc8225f1bc5e68cfcd7d7e360278a03a5649dad1653dba1bdefb6cbe5933b54",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7200,6 +7212,133 @@
      "summary": "Standalone, one landing. Green means builder-checks clean over the task crate and its 9 dependents; red means set down and arbiter-ask.",
      "class": "within",
      "why": "Process detail with no bearing on what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T59 (the context-cap guard named builders' handoffs and refused a resume for the coordinator tree's task T08, 2026-12-19)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T59-own-marker-source",
+     "summary": "A builder's task is read from its own BUILDER-BRIEF marker, else the runner's L7R_LANE_AGENT (cap only); a repair's r<n> names no task",
+     "class": "within",
+     "why": "This is the task line's fix as written: brief first, then L7R_LANE_AGENT, and a repair (main r<n>) has no task to be landed. D10's cap check still holds a builder with no task, and the plan keeps that ('under the cap')."
+    },
+    {
+     "id": "T59-drop-start-in-force-rung",
+     "summary": "D10's third rung (the clone's task-starts entry in force at the dispatch) is dropped, with the 451 T254/T359 tests that pinned it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rung reads the coordinator tree's started task (496 T08). It told two 491 T06 builders to write T08-<id>.md and refused a live repair builder's resume. So it names a task the builder never served, which is a wrong outcome (a check refusing good work). Keeping it defeats D10's own purpose, refusing a resume only where THIS builder's task landed. The tests pinned that wrong behavior, so they go with it."
+    },
+    {
+     "id": "T59-drop-first-log-line-rung",
+     "summary": "D10's second rung (the task on the builder's first event-log line) is dropped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Measured on the log, 2026-12-20, grep over the events logs for agent ac0f1eb97db9384c2: the r635 repair builder's first lines carry task T40, taken from its commands' own T=. A repair serves no task, so the rung names one the builder never had: the same defect, and the same defeat of D10's purpose."
+    },
+    {
+     "id": "T59-drop-meta-description-rung",
+     "summary": "D10's first rung (the T<n> in the agent's meta description) is dropped; with no marker naming a task, the landing check passes as 'resume, no task' and the cap check still applies",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No wrong outcome is shown for this rung. The ruling rests on two cases. Where the brief names a task, the description is redundant. Where the brief names none (a repair), the builder has no task to have landed, so any T<n> another source supplies is wrong by definition: the r635 case. D10 already says a task is 'never by the description alone'. That leaves a builder with no marker at all. Item 4 asserts that every builder the guard holds has one: make builder-brief writes it on every brief, and a headless builder is known only by its marker. Its sources are builder_brief.rs and context::headless. I ruled on that premise as stated, because this review may not read the repository. If the premise is false, an unmarked builder loses only the landing refusal: the cap refusal and the logged 'resume, no task' record remain."
+    },
+    {
+     "id": "T59-resume-brief-only",
+     "summary": "On a resume (SendMessage) the task is read from the brief alone, never from L7R_LANE_AGENT, unlike the task line's 'then L7R_LANE_AGENT'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This passes the impossibility test. In a SendMessage hook the process environment is the sender's, so L7R_LANE_AGENT there names the sender's task, not the resumed builder's. Reading it would let another session's task stand in, which is the exact defect the task fixes and which the task line forbids ('another tree started task never stands in')."
+    },
+    {
+     "id": "T59-landed-check-scope",
+     "summary": "The landed check reads the marker's feature's event log and specs/ (the feature word resolved to its one directory), not the clone's",
+     "class": "within",
+     "why": "D10 judges a landing of the builder's own task, ticked in that task's feature's tasks.md. When the feature comes from the builder's marker, its own feature's records are where that landing is."
+    },
+    {
+     "id": "T59-multi-task-open-passes",
+     "summary": "A multi-task marker (T12,T13) is not refused as landed while one of its tasks is still open; its handoff is named by the whole word",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Refusing to resume a builder that still has an open task would refuse good work, which defeats D10's purpose (do not resume a builder whose work has already landed). Naming the handoff by the whole word names the builder's own work and no other task's."
+    },
+    {
+     "id": "T59-multi-task-whole-word-only",
+     "summary": "A multi-task marker is refused as landed ONLY where one end line or one tick names the whole word T12,T13; if T12 and T13 each landed or were ticked separately, the resume passes",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The 'a task still open' reason is stretched over a second, unlike case: every named task has landed. A tick is per task and never names 'T12,T13', so D10's tick rule ('so does the task ticked in tasks.md ... a landing the log missed still refuses') can never fire for a multi-task builder. Separate landings, or an end line naming the tasks one at a time, pass too. That gives a resume of a builder whose work has all landed, the exact outcome D10 refuses: a check passing bad work, newly created. Refusing once EVERY task the marker names has landed (an end line naming it) or is ticked is neither impossible nor implied against. Fix: refuse when each named task has a landed end line or a tick, and pass while any is open."
+    },
+    {
+     "id": "T59-green-exit",
+     "summary": "Green exit: builder-checks clean and the suite's existing messages unchanged; red-first tests on both shapes",
+     "class": "within",
+     "why": "Enforces the requested fix and leaves the guard's wording alone. This is not an exactness standard on any drawn output."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T59 (the context-cap guard named builders' handoffs and refused a resume for the coordinator tree's task T08, 2026-12-19)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T59-drop-start-in-force-rung",
+     "summary": "D10's third rung (the clone's task-starts entry in force at the dispatch) is dropped, with the 451 T254/T359 tests that pinned it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows 451 D10's chain, but the task line orders it in so many words: 'another tree started task never stands in'. The start-in-force rung is the mechanism that named the coordinator tree's 496 T08 for 491 T06 builders and the r635 repair; keeping it, or the tests that pin it, would preserve the behavior the task exists to remove."
+    },
+    {
+     "id": "T59-drop-first-log-line-rung",
+     "summary": "D10's second rung (the task on the builder's first event-log line) is dropped",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names only the brief line, then L7R_LANE_AGENT, and 'where neither names one' gives no landed refusal; the first-log-line rung is a third source it does not allow. The block also records it observed (2026-12-20, grep of agent ac0f1eb97db9384c2) carrying the builder's own command T= (T40), a task it never served - the same wrong-outcome class as the bug."
+    },
+    {
+     "id": "T59-drop-meta-description-rung",
+     "summary": "D10's first rung (the T<n> in the agent's meta description) is dropped; with no marker naming a task the landing check passes as 'resume, no task' and the cap check still applies",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task line's 'where neither names one ... the landed refusal is not given': the description is neither the brief line nor L7R_LANE_AGENT. D10's own no-task path (pass logged as 'context-cap: resume, no task', cap still enforced) is kept, so the escape the task line names is the one D10 already defined."
+    },
+    {
+     "id": "T59-resume-brief-only",
+     "summary": "On a resume (SendMessage) the task is read from the brief alone, never from L7R_LANE_AGENT, unlike the task line's 'then L7R_LANE_AGENT'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Applying the second rung literally on a resume is not available: the SendMessage hook runs in the sender's process, so L7R_LANE_AGENT there names the sender's task, not the resumed builder's - reading it would name another session's task for the builder, the exact failure the task line forbids ('another tree started task never stands in'). The fallback stays for the cap's handoff name, where the environment is the builder's own."
+    },
+    {
+     "id": "T59-multi-task-marker",
+     "summary": "A multi-task marker (T12,T13 or a runner's T12-T13) names its handoff by the whole word, and is refused as landed once EVERY task it names has an end line after the dispatch or a tick; it passes while any is open (pinned in a_resumed_builders_task_is_its_briefs_alone)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's NOT LEGITIMATE item (refusal only on an end/tick naming the whole word, so it could never fire on a tick) is fixed: each named task is now judged by D10's own landing definition, and the refusal fires once all have landed or been ticked. Passing while one is open is not a gutting of D10: a builder with an open task in its brief is still serving work, and refusing it would refuse a live builder - the second failure the task line names (the r635 resume refused as landed). The whole-word handoff name is within: the brief names that word as the builder's task."
+    },
+    {
+     "id": "T59-marker-feature-resolution",
+     "summary": "The landed check reads the marker's own feature's event log and its specs/ directory (the feature word resolved to its one directory); a repair's r<n> names no task",
+     "class": "within",
+     "why": "The task line: 'A builder task and feature are read from its own brief line first', and 'main r<n> for a repair, which has no task to be landed'."
+    },
+    {
+     "id": "T59-tests-and-exits",
+     "summary": "Red tests for both shapes (wrong handoff name, wrong landed refusal), a headless runner builder named by its marker, own::tests for the parser; green is builder-checks clean with suite messages unchanged",
+     "class": "within",
+     "why": "Enforces the task line's 'Red-first on both shapes'; enforcement of the requested behavior, not new scope."
     }
    ]
   }

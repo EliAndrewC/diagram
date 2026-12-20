@@ -23,8 +23,8 @@
 // rule `wrap-up`; anything else is refused naming what is still allowed. Past the ceiling, the one exit below alone.
 //
 // THE ONE EXIT: a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`, or of a builder's report file
-// `<git common dir>/l7r-reports/<feature>-<task>.md` (464 T104: the full report a file, the final message its headline) (`<agent_id>.md` where the call's line
-// carries no task) - any file there whose name ends `<agent_id>.md`, or that the builder's brief names there (451 T352, [`named`]:
+// `<git common dir>/l7r-reports/<feature>-<task>.md` (464 T104: the full report a file, the final message its headline) (`<agent_id>.md` where the builder's
+// own brief, or its runner's marker, names no task: [`own`], 494 T59) - any file there whose name ends `<agent_id>.md`, or that the builder's brief names there (451 T352, [`named`]:
 // `<task>-build.md`, `done-pending-<task>.md`), the refusal then naming the brief's file - so the refusal and the Write agree even where the task the event
 // log's chain reads moves between them, and no two builders share a file. The Read is let through so a handoff once written can be
 // overwritten (the Write tool refuses a file it has not read). A Write there passed the live guard chain from a background builder
@@ -38,10 +38,10 @@
 // lets through recorded. A call outside any clone passes.
 //
 // A BUILDER RESUMED (D10, 451 T13): a `SendMessage` whose `to` is a builder (its meta `agent-<to>.meta.json` beside its transcript, its
-// `agentType` no defined agent) is refused where that builder is past the cap, or its task - D2's chain: its brief's `T<n>`, else its
-// FIRST log line's task (`by` or `aid`), else the `task-starts.jsonl` entry in force at its dispatch (the Agent call's log line by the
-// meta's `toolUseId`, else its first line, else its transcript's first row) - has an `end` line, `landed` true, after that dispatch,
-// or is ticked; the refusal names a fresh dispatch with the handoff. No task found passes, recorded `resume, no task`, under the cap
+// `agentType` no defined agent) is refused where that builder is past the cap, or its task - its brief's marker's alone ([`own`], 494
+// T59: no log line's task and no tree's start stands in, a repair's `r<n>` none) - has an `end` line, `landed` true, after its
+// dispatch (the Agent call's log line by the meta's `toolUseId`, else its first line, else its transcript's first row), or is
+// ticked; the refusal names a fresh dispatch with the handoff. No task found passes, recorded `resume, no task`, under the cap
 // only. Its escape: `CONTEXT_OK="<reason>"` in the `SendMessage`'s `summary`. Measured 2026-11-20 (the session transcript's `SendMessage`
 // rows): a `SendMessage`'s input is `{to, summary, message}`, `to` the agent id; the builder's own log lines carry `by`, its
 // `SubagentStart` and its Agent call's `PostToolUse` `aid` (grep of the clone's 451 log).
@@ -55,7 +55,7 @@ use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::permit_reason;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::common_git_dir;
+use l7r_base::layout::{common_git_dir, log_path_in};
 use l7r_base::log::fire;
 use l7r_base::session::Session;
 use l7r_base::state::field;
@@ -353,11 +353,13 @@ fn own_cap(
     }
     // ITS HANDOFF, ITS TASK AND ITS PERMIT IN THE SESSION'S CLONE, whatever tree its shell stands in (451 T60, [`seat`])
     let home = seat(clone(), &tree);
-    let (root, _, _, task) = filed_at(&with_cwd(input, &home), here, env)?;
+    let (root, _, _, _) = filed_at(&with_cwd(input, &home), here, env)?;
     let dir = common_of(&root).join(HANDOFFS);
     // THE FILES ITS BRIEF NAMES there (451 T352, [`named`]): the exit takes them, and the refusal names the first
     let brief = split::brief(&own);
     let briefed = named::named(&brief, &dir);
+    // ITS OWN TASK (494 T59, [`own`]): its brief's, else its runner's marker - never the tree's last start, which its line carries
+    let task = own::of(&brief, env(LANE_ENV).as_deref()).map(|o| o.task);
     let handoff = briefed.first().cloned().unwrap_or_else(|| {
         dir.join(task.map_or_else(|| format!("{agent}.md"), |t| format!("{t}-{agent}.md")))
     });
@@ -449,11 +451,16 @@ fn resume(
     }
     let past = context(&own).filter(|&n| n > cap);
     let home = seat(clone(), &tree);
-    // its feature and log, as the agent's own line is filed; never that line's task, whose last rung is the latest start (D10)
+    // its tree as the agent's own line is filed; its task its brief's alone (494 T59, [`own`]), never a line's or a start's
     let probe = json!({"hook_event_name": "PreToolUse", "agent_id": to, "transcript_path": session, "cwd": home});
-    let (task, landed) = filed_at(&probe, here, env).map_or((None, false), |(root, f, log, _)| {
-        task_landed(&root, &f, &log, &meta, to, &own)
-    });
+    let brief = split::brief(&own);
+    let (task, landed) = match (filed_at(&probe, here, env), own::of(&brief, None)) {
+        (Some((root, ..)), Some(o)) => {
+            let landed = task_landed(&root, &o, env, &meta, to, &own);
+            (Some(o.task), landed)
+        }
+        _ => (None, false),
+    };
     let stale = match (past, &task) {
         (Some(n), _) => Stale::PastCap(n),
         (None, Some(t)) if landed => Stale::Landed(t.clone()),
@@ -466,22 +473,24 @@ fn resume(
         Escape::None => Some(Said::Resume {
             agent: to.to_owned(),
             stale,
-            handoff: handoff_of(&home, task.as_deref(), to, &split::brief(&own)),
+            handoff: handoff_of(&home, task.as_deref(), to, &brief),
         }),
     }
 }
 
-// A resumed builder's task by D2's chain - its brief's `T<n>`, else its FIRST log line's task, else the start in force at its
-// dispatch - and whether it has landed since that dispatch (an `end` line, `landed` true, naming it) or is ticked.
+// Whether a resumed builder's task `own` (its brief's, 494 T59) has landed since its dispatch - an `end` line of its feature's log,
+// `landed` true, naming it - or is ticked. Its dispatch: the Agent call's log line by the meta's `toolUseId`, else the builder's
+// first line (`by` or `aid`), else its transcript's first row.
 fn task_landed(
     root: &Path,
-    feature: &str,
-    log: &Path,
+    own: &own::Own,
+    env: &dyn Fn(&str) -> Option<String>,
     meta: &Value,
     agent: &str,
-    own: &Path,
-) -> (Option<String>, bool) {
-    let lines = read_jsonl(log).unwrap_or_default();
+    transcript: &Path,
+) -> bool {
+    let feature = own::feature_dir(root, &own.feature);
+    let lines = read_jsonl(&log_path_in(root, &feature, env)).unwrap_or_default();
     // the builder's own lines carry `by`, its SubagentStart and its Agent call's PostToolUse `aid`
     let first = lines
         .iter()
@@ -498,51 +507,24 @@ fn task_landed(
         .or(first)
         .map(|l| stamp(text(l, "t")))
         .filter(|t| !t.is_empty())
-        .or_else(|| first_timestamp(own));
-    let in_force = || {
-        let d = dispatch.as_deref()?;
-        // a start and its `make task-unstart` read as no start (451 T359)
-        l7r_records::features::marks::starts_text(&common_of(root))
-            .lines()
-            .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
-            .filter(|e| {
-                text(e, "feature") == feature
-                    && !text(e, "task").is_empty()
-                    && stamp(text(e, "utc")).as_str() <= d
-                    // this tree's start, not another worktree's builder's (451 T254); a row naming no tree is from before
-                    && e.get("tree").and_then(Value::as_str).is_none_or(|t| {
-                        l7r_records::features::marks::same_tree(Path::new(t), root)
-                    })
-            })
-            .next_back()
-            .map(|e| text(&e, "task").to_owned())
-    };
-    let Some(task) = task_named(field(meta, "description"))
-        .or_else(|| {
-            first
-                .map(|l| text(l, "task"))
-                .filter(|t| !t.is_empty())
-                .map(str::to_owned)
-        })
-        .or_else(in_force)
-    else {
-        return (None, false);
-    };
+        .or_else(|| first_timestamp(transcript));
     let since = |l: &&Value| {
         dispatch
             .as_deref()
             .is_some_and(|d| stamp(text(l, "t")).as_str() > d)
     };
-    let landed = lines.iter().filter(since).any(|l| {
-        text(l, "ev") == "Phase"
-            && text(l, "step") == "end"
-            && l.get("landed") == Some(&Value::Bool(true))
-            && l.get("tasks")
-                .and_then(Value::as_array)
-                .is_some_and(|ts| ts.iter().any(|t| t.as_str() == Some(task.as_str())))
-    }) || all_text(&root.join("specs").join(feature))
-        .is_ok_and(|t| archived(&t, &task));
-    (Some(task), landed)
+    let ticked = all_text(&root.join("specs").join(&feature)).unwrap_or_default();
+    // a list (`T12,T13`, a runner's `T12-T13`) has landed once every task it names has, and not while any is open
+    own.task.split([',', '-']).all(|task| {
+        lines.iter().filter(since).any(|l| {
+            text(l, "ev") == "Phase"
+                && text(l, "step") == "end"
+                && l.get("landed") == Some(&Value::Bool(true))
+                && l.get("tasks")
+                    .and_then(Value::as_array)
+                    .is_some_and(|ts| ts.iter().any(|t| t.as_str() == Some(task)))
+        }) || archived(&ticked, task)
+    })
 }
 
 fn text<'a>(line: &'a Value, k: &str) -> &'a str {
@@ -567,21 +549,6 @@ fn first_timestamp(own: &Path) -> Option<String> {
         .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
         .map(|r| stamp(text(&r, "timestamp")))
         .find(|t| !t.is_empty())
-}
-
-// The first `T<n>` (a letter after it allowed) a brief's description names.
-fn task_named(description: &str) -> Option<String> {
-    description
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .find(|w| {
-            w.strip_prefix('T').is_some_and(|rest| {
-                let digits = rest.trim_end_matches(|c: char| c.is_ascii_lowercase());
-                !digits.is_empty()
-                    && digits.chars().all(|c| c.is_ascii_digit())
-                    && rest.len() - digits.len() <= 1
-            })
-        })
-        .map(str::to_owned)
 }
 
 // The handoff a resumed builder's refusal names: a file its brief names there that is written (451 T352, [`named`]), else one it
@@ -755,6 +722,7 @@ and only its handoff past that, unless the session grants it an hour: make conte
 
 mod band;
 mod named;
+mod own;
 mod split;
 
 // The wrap-up band's ceiling (451 T417, [`band::CEILING_TOKENS`], a GUESS knob).

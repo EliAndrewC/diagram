@@ -129,16 +129,9 @@ impl Fixture {
         std::fs::write(d.join(format!("agent-{aid}.jsonl")), text).unwrap();
     }
 
-    // The builder's meta file, its description naming `task`: a builder's line carries the task its brief names, never the clone's
-    // mark (451 T161).
-    fn briefed(&self, task: &str) {
-        let d = self.dir.join("proj/sess/subagents");
-        std::fs::create_dir_all(&d).unwrap();
-        std::fs::write(
-            d.join(format!("agent-{AID}.meta.json")),
-            format!(r#"{{"description":"451 {task}: the builder","spawnDepth":1}}"#),
-        )
-        .unwrap();
+    // The builder's transcript: its brief's marker naming 451's `task` (the one task it serves, 494 T59), then a call at `tokens`.
+    fn briefed(&self, task: &str, tokens: u64) {
+        self.transcript(AID, &[marker_row(&format!("451 {task}")), call(tokens)]);
     }
 
     fn handoffs(&self) -> PathBuf {
@@ -330,10 +323,18 @@ fn a_builder_just_past_an_advisor_call_is_judged_on_its_own_context() {
     );
 }
 
+// A builder's brief row, its marker line `BUILDER-BRIEF <served> ...` whole and no `STOP POINT` (no code builder's).
+fn marker_row(served: &str) -> Value {
+    let brief = format!("BUILDER-BRIEF {served} KIND=fix JOBS=1 TREE=/pool/b1\nTHE TASK: x");
+    json!({"type": "user", "message": {"role": "user", "content": brief}})
+}
+
+// 494 T59: the handoff is named for the task the builder's own brief names, the tree's start in force (T08 here) never standing in;
+// a repair's brief (`main r635`), or none, names it by the agent alone.
 #[test]
-fn the_handoff_is_named_for_the_task_the_calls_line_carries() {
-    let f = Fixture::new("task", &[call(400_000)], Some("T12"));
-    f.briefed("T12");
+fn the_handoff_is_named_for_the_task_its_brief_names() {
+    let f = Fixture::new("task", &[call(400_000)], Some("T08"));
+    f.briefed("T12", 400_000);
     let handoff = f.handoffs().join(format!("T12-{AID}.md"));
     assert!(matches!(
         verdict(&f.bash("builder", "ls")),
@@ -352,6 +353,17 @@ fn the_handoff_is_named_for_the_task_the_calls_line_carries() {
         json!({"file_path": f.handoffs().join(format!("{AID}.md"))}),
     );
     assert!(matches!(verdict(&bare), Some(Said::Handoff(_))));
+    // a repair's brief, and no brief at all, name none: the agent alone
+    for rows in [
+        vec![marker_row("main r635"), call(400_000)],
+        vec![call(400_000)],
+    ] {
+        f.transcript(AID, &rows);
+        assert!(matches!(
+            verdict(&f.bash("builder", "ls")),
+            Some(Said::Refused { handoff, .. }) if handoff == f.handoffs().join(format!("{AID}.md"))
+        ));
+    }
 }
 
 // A builder's brief: its transcript's first row, the prompt naming `names` as handoff files under `dir`.
@@ -707,11 +719,14 @@ impl Fixture {
     }
 }
 
-// A resume fixture: a builder at `tokens`, dispatched at 10:05 by the Agent call `DISPATCH`, its brief `description`, 451-x's T05
-// and T06 open in tasks.md.
-fn resumed(tag: &str, tokens: u64, description: &str) -> Fixture {
+// A resume fixture: a builder at `tokens`, dispatched at 10:05 by the Agent call `DISPATCH`, its brief's marker naming 451's `task`
+// (none: no brief), 451-x's T05 and T06 open in tasks.md.
+fn resumed(tag: &str, tokens: u64, task: Option<&str>) -> Fixture {
     let f = Fixture::new(tag, &[call(tokens)], Some("T05"));
-    f.meta(AID, "general-purpose", description);
+    f.meta(AID, "general-purpose", "a builder");
+    if let Some(t) = task {
+        f.briefed(t, tokens);
+    }
     f.tasks("- [ ] T05 a\n- [ ] T06 b\n");
     f.starts(&[("T05", "2026-11-20T10:00:00Z")]);
     f
@@ -797,14 +812,14 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
 
 // THE HEADLESS BUILDER (468 T92): the lane runner's fix-up builder is a top-level `claude -p` - no `agent_id`, its transcript the
 // session's, its brief the first prompt after rows that carry no message - started with `L7R_LANE_AGENT`. Past the cap it is held
-// as a dispatched builder is, its handoff named for its session id; in the band it finishes its stop point; its dispatch of a claims
+// as a dispatched builder is, its handoff named for its brief's task and its session id (494 T59: the tree's T08 start never stands in); in the band it finishes its stop point; its dispatch of a claims
 // agent is refused. The same session without the marker (the main session), or a lane agent whose prompt holds no `BUILDER-BRIEF`
 // marker (the tier-cycle agent), passes.
 #[test]
 fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     const SID: &str = "9dc7a22a-f5b1-4da4-a5dd-a0d377bb604a";
     let brief = "BUILDER-BRIEF 468 T92 KIND=fixup JOBS=1 TREE=/pool/b1\nSTOP POINT (fixup): the checks\nTHE TASK: x";
-    let f = Fixture::new("headless", &[], None);
+    let f = Fixture::new("headless", &[], Some("T08"));
     let write = |first: &str, tokens: u64| {
         let rows = [
             json!({"type": "session-owner", "sessionId": SID}),
@@ -826,7 +841,7 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
         p["session_id"] = json!(SID);
         p
     };
-    let handoff = f.handoffs().join(format!("{SID}.md"));
+    let handoff = f.handoffs().join(format!("T92-{SID}.md"));
     let quick = headless("Bash", json!({"command": "make quick"}));
     assert_eq!(
         at(&quick, &lane),

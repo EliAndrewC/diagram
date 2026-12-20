@@ -35,8 +35,9 @@ printf -- '---\n' > "$C/.claude/agents/review-x.md"
 printf -- '---\n' > "$C/.claude/agents/spec-fidelity.md"  # the plan review, a defined check (477 T341)
 H="$N/.git/l7r-handoffs/$AID.md"
 
-context() {  # context <tokens>: the builder's last model call
-  printf '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":%s,"cache_creation_input_tokens":0}}}\n' "$(($1 - 2))" > "$OWN"
+context() {  # context <tokens>: the builder's last model call, after its brief's row where $BRIEF is set (494 T59: its task is its brief's)
+  { [ -z "${BRIEF:-}" ] || jq -nc --arg b "$BRIEF" '{type: "user", message: {role: "user", content: $b}}'
+  printf '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":%s,"cache_creation_input_tokens":0}}}\n' "$(($1 - 2))"; } > "$OWN"
 }
 payload() {  # payload <builder|main|defined> <tool> <tool_input json>
   jq -c --arg w "$1" --arg tool "$2" --argjson ti "$3" --arg cwd "$C" --arg tp "$S" \
@@ -104,13 +105,13 @@ run main SendMessage "$(send 'CONTEXT_OK="one pass to write its handoff" go on')
 mkdir -p "$C/specs/451-x" "$C/.tooling"
 printf '{"feature_directory": "specs/451-x"}' > "$C/.tooling/feature.json"
 printf -- '- [x] T05 a\n' > "$C/specs/451-x/tasks.md"
-context 120000
+BRIEF="BUILDER-BRIEF 451 T05 KIND=fix JOBS=1 TREE=/pool/b1"; context 120000
 run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 2 ] && seen OUT -q 'T05 has landed or is ticked' && ok "a resume of a builder whose task is ticked is refused" || no "the landed resume passed" "(rc=$RC: $OUT)"
 printf -- '- [ ] T05 a\n' > "$C/specs/451-x/tasks.md"
 run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 0 ] && ok "a resume under the cap, its task open, passes" || no "an open resume refused" "(rc=$RC: $OUT)"
-meta general-purpose "a builder"; rm -f "$C/.tooling/feature.json"
+meta general-purpose "a builder"; rm -f "$C/.tooling/feature.json"; BRIEF=""; context 120000
 run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 0 ] && grep -lq 'resume-no-task' "$GUARD_LOG_DIR"/* && ok "no task found passes, with its no-task record" || no "the task-less resume" "(rc=$RC: $OUT)"
 rm -f "$META"

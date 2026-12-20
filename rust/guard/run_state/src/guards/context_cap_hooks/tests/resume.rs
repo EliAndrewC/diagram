@@ -6,7 +6,7 @@ use super::*;
 #[test]
 fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
     // past the cap, its task open
-    let f = resumed("r-cap", 310_000, "451 T05: build it");
+    let f = resumed("r-cap", 310_000, Some("T05"));
     assert_eq!(
         sent(&f.send(AID, "go on")),
         Some(Said::Resume {
@@ -16,7 +16,7 @@ fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
         })
     );
     // under the cap, its task open: passes
-    let f = resumed("r-open", 120_000, "451 T05: build it");
+    let f = resumed("r-open", 120_000, Some("T05"));
     f.events(&[agent_call(), end("T05", false, "2026-11-20T10:30:00.000Z")]);
     assert_eq!(sent(&f.send(AID, "go on")), None);
     // its task ticked
@@ -62,52 +62,48 @@ fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
     assert_eq!(sent(&outside), None);
 }
 
-// D2's chain, never the latest start: a builder whose brief names no `T<n>` is read by its FIRST line's task, else the start in force
-// at its dispatch - the Agent line's time, else its first line's, else its transcript's first row.
+// 494 T59: a resumed builder's task is its brief's alone. A repair's brief (`main r635`) names none, so neither the task its own
+// first line carries (T05, landed since and ticked) nor the tree's start in force (T05) refuses it: it passes as no task. A builder
+// briefed for T06 is judged on T06 alone, landed after its dispatch.
 #[test]
-fn a_resumed_builders_task_is_its_first_line_or_the_start_at_its_dispatch() {
-    let f = resumed("r-chain", 120_000, "a builder");
-    f.starts(&[
-        ("T05", "2026-11-20T10:00:00Z"),
-        ("T06", "2026-11-20T10:30:00Z"),
-    ]);
+fn a_resumed_builders_task_is_its_briefs_alone() {
+    let f = resumed("r-brief", 120_000, None);
+    f.transcript(AID, &[marker_row("main r635"), call(120_000)]);
     let first =
         json!({"ev": "SubagentStart", "aid": AID, "task": "T05", "t": "2026-11-20T10:05:01.000Z"});
-    let later = json!({"ev": "PreToolUse", "tool": "Bash", "by": AID, "task": "T06", "t": "2026-11-20T10:40:00.000Z"});
     let t05 = end("T05", true, "2026-11-20T10:20:00.000Z");
-    // its first line carries T05, landed since; its later lines and the later start carry the open T06
-    f.events(&[agent_call(), first.clone(), later.clone(), t05.clone()]);
-    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
-    // a first line by `by` serves as well, its time the dispatch where no Agent line is found
-    let by = json!({"ev": "PreToolUse", "tool": "Read", "by": AID, "task": "T05", "t": "2026-11-20T10:05:02.000Z"});
-    f.events(&[by, later.clone(), t05.clone()]);
-    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
-    // no line of its own carries a task: the start in force at the Agent line's time
-    f.events(&[agent_call(), t05.clone()]);
-    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
-    // no line at all: its transcript's first row's time is the dispatch (T05 ticked, T06 open - the latest start would pass it)
-    f.events(&[]);
+    f.events(&[agent_call(), first.clone(), t05.clone()]);
     f.tasks("- [x] T05 a\n- [ ] T06 b\n");
-    let mut row = call(120_000);
-    row["timestamp"] = json!("2026-11-20T10:10:00.000Z");
-    f.transcript(AID, &[row]);
-    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
-    // dispatched after T06's start: T06, open, passes
-    let mut row = call(120_000);
-    row["timestamp"] = json!("2026-11-20T10:31:00.000Z");
-    f.transcript(AID, &[row]);
+    assert_eq!(
+        sent(&f.send(AID, "go on")),
+        Some(Said::ResumeNoTask(AID.to_owned()))
+    );
+    f.briefed("T06", 120_000);
     assert_eq!(sent(&f.send(AID, "go on")), None);
-    // a later start another worktree's builder made is passed over, this tree's own read (451 T254)
-    let rows = [
-        json!({"feature": "451-x", "task": "T06", "utc": "2026-11-20T10:30:00Z", "tree": f.tree()}),
-        json!({"feature": "451-x", "task": "T05", "utc": "2026-11-20T10:30:30Z", "tree": "/another/tree"}),
-    ];
-    let text = rows.map(|r| r.to_string()).join("\n");
-    std::fs::write(f.common().join("task-starts.jsonl"), text).unwrap();
+    // T06 landed before the Agent line's time does not count; after it, it does
+    f.events(&[
+        agent_call(),
+        first.clone(),
+        end("T06", true, "2026-11-20T10:04:00.000Z"),
+    ]);
     assert_eq!(sent(&f.send(AID, "go on")), None);
-    // the brief's own `T<n>` is read first
-    f.meta(AID, "general-purpose", "451 T05: x");
-    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
+    let t06 = end("T06", true, "2026-11-20T10:21:00.000Z");
+    f.events(&[agent_call(), first, t05, t06.clone()]);
+    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T06")));
+    // no Agent line nor line of its own: its transcript's first row's time is the dispatch
+    let mut row = marker_row("451 T06");
+    row["timestamp"] = json!("2026-11-20T10:30:00.000Z");
+    f.transcript(AID, &[row, call(120_000)]);
+    f.events(&[t06]);
+    assert_eq!(sent(&f.send(AID, "go on")), None);
+    f.events(&[end("T06", true, "2026-11-20T10:31:00.000Z")]);
+    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T06")));
+    // a list's builder (T05 ticked) passes while T06 is open, and is refused once T06 has landed too
+    f.briefed("T05,T06", 120_000);
+    f.events(&[agent_call()]);
+    assert_eq!(sent(&f.send(AID, "go on")), None);
+    f.events(&[agent_call(), end("T06", true, "2026-11-20T10:31:00.000Z")]);
+    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05,T06")));
 }
 
 // No task found: under the cap it passes with a `no task` record; past the cap the cap check still refuses.
@@ -133,7 +129,7 @@ fn a_resumed_builder_with_no_task_passes_under_the_cap_only() {
 // The escape, in the `SendMessage`'s summary, in the form the refusal prints; a bare one refused.
 #[test]
 fn context_ok_in_the_summary_escapes_a_resume() {
-    let f = resumed("r-escape", 310_000, "451 T05: build it");
+    let f = resumed("r-escape", 310_000, Some("T05"));
     assert_eq!(
         sent(&f.send(
             AID,
@@ -173,7 +169,7 @@ fn refused(answers: &[Answer]) -> String {
 #[test]
 fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     l7r_base::log::quiet();
-    let f = resumed("r-text", 310_000, "451 T05: build it");
+    let f = resumed("r-text", 310_000, Some("T05"));
     let ask = |input: Value| {
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -219,7 +215,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     let text = refused(&ask(f.send(AID, "go on")));
     assert!(text.contains(&briefed.display().to_string()) && text.contains("not written yet"));
     // landed: the next task's brief
-    f.transcript(AID, &[call(120_000)]);
+    f.briefed("T05", 120_000);
     f.tasks("- [x] T05 a\n");
     let text = refused(&ask(f.send(AID, "go on")));
     assert!(text.contains("T05 has landed or is ticked"), "{text}");
@@ -239,7 +235,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     l7r_base::log::quiet();
-    let f = resumed("r-permit", 350_000, "451 T05: build it");
+    let f = resumed("r-permit", 350_000, Some("T05"));
     f.git();
     // the resume, escaped
     assert!(matches!(
@@ -348,7 +344,7 @@ impl Fixture {
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     l7r_base::log::quiet();
     let f = Fixture::new("checkout", &[call(350_000)], Some("T60"));
-    f.briefed("T60");
+    f.briefed("T60", 350_000);
     let checkout = f.checkout();
     let ask = |mut input: Value| {
         input["cwd"] = json!(checkout);
@@ -404,25 +400,4 @@ fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
         ask(f.bash("builder", "make quick")).as_slice(),
         [Answer::Refuse(_)]
     ));
-}
-
-// 451 T359: a start undone by `make task-unstart` is not the start in force at a builder's dispatch - the one before it is.
-#[test]
-fn a_start_undone_is_not_the_start_in_force_at_a_dispatch() {
-    let f = resumed("r-undone", 120_000, "a builder");
-    f.events(&[]);
-    f.tasks("- [x] T05 a\n- [ ] T06 b\n");
-    let mut row = call(120_000);
-    row["timestamp"] = json!("2026-11-20T10:31:00.000Z");
-    f.transcript(AID, &[row]);
-    f.starts(&[
-        ("T05", "2026-11-20T10:00:00Z"),
-        ("T06", "2026-11-20T10:30:00Z"),
-    ]);
-    assert_eq!(sent(&f.send(AID, "go on")), None);
-    let log = f.common().join("task-starts.jsonl");
-    let undo = json!({"unstart": {"feature": "451-x", "task": "T06"}, "tree": "/t", "utc": "2026-11-20T10:30:30Z"});
-    let text = std::fs::read_to_string(&log).unwrap();
-    std::fs::write(&log, format!("{text}{undo}\n")).unwrap();
-    assert_eq!(sent(&f.send(AID, "go on")), Some(landed("T05")));
 }
