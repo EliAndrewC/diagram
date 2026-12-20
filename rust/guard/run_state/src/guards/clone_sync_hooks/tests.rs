@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 use serde_json::{json, Value};
 
 use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
-use super::{both, decide, judge, notes, tail, Ctx};
+use super::{decide, judge, Ctx};
 use l7r_base::builder_pool::{self, Tree, COORDINATOR};
 use l7r_base::session::Session;
 use l7r_base::tool::{ask, Said};
@@ -78,7 +78,7 @@ fn template() -> &'static PathBuf {
         git(&main, &["add", ".gitignore"]);
         git(&main, &["commit", "-q", "-m", "one"]);
         git(&main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-        // `.claude/settings.local.json`: git ignores it in the real repository, and the hook writes it on every prompt
+        // `.claude/settings.local.json`: git ignores it in the real repository, and the hook writes it at a session's start
         let exclude = "scripts/\n.making\n.claude/settings.local.json\n";
         std::fs::write(main.join(".git/info/exclude"), exclude).unwrap();
         let coordinator = main.join(".worktrees").join(COORDINATOR);
@@ -264,14 +264,6 @@ impl World {
             session: &session,
             main: self.main.clone(),
             tree: self.tree.clone(),
-            solo_forced: Some(
-                if self.tree.join("scripts/hooks/lib/solo").exists() {
-                    "1"
-                } else {
-                    "0"
-                }
-                .to_owned(),
-            ),
         })
     }
 
@@ -293,12 +285,6 @@ impl World {
             assert!(got.is_empty());
             String::new()
         }
-    }
-
-    // The only session: the prompt syncs nothing unless the mirror is behind.
-    fn solo(&self) {
-        std::fs::create_dir_all(self.tree.join("scripts/hooks/lib")).unwrap();
-        std::fs::write(self.tree.join("scripts/hooks/lib/solo"), "").unwrap();
     }
 }
 
@@ -673,202 +659,39 @@ fn a_dirty_trees_run_behind_on_docs_alone_is_told_it_is_cheap() {
     assert!(make_in(&w, "make quick").is_empty());
 }
 
-// GUARD_EDIT_OK: feature 468 T107 - RED FIRST: the unchanged mid-task notice said once, then nothing (was one line)
+// The spec-kit pointer tracked again is said once a session, by whichever of its two paths is tracked, in a tree mid-task or not.
 #[test]
-fn an_unchanged_mid_task_notice_is_said_once_then_not_again() {
-    // 451 T170: the coordinator's 1,870 prompts each carried the 172-character mid-task notice, measured 2026-11-23; 468 T107 (the
-    // GM 2026-12-03, "make each say a thing once until it changes"): its one-line repeat, on every prompt and task notification, goes
-    let w = World::new("midtask-once");
-    std::fs::write(w.clone.join("wip.txt"), "mid-task").unwrap();
-    let full = w.prompt("s", "");
-    assert!(full.contains("has uncommitted work (mid-task) - clone merge skipped; mirror refreshed. Finish, then run scripts/sync-with-main.sh done"), "{full}");
-    let again = w.prompt("s", "");
-    assert!(!again.contains("mid-task"), "{again}");
-    // another session in the same tree is told in full
-    assert!(w
-        .prompt("t", "")
-        .contains("Finish, then run scripts/sync-with-main.sh done"));
-    // a compaction, a clear or a resume forgets it: the next prompt says it in full
-    assert!(w
-        .run(
-            "SessionStart",
-            json!({"session_id": "s", "source": "startup"})
-        )
-        .is_empty());
-    assert!(!w.prompt("s", "").contains("mid-task"));
-    assert!(w
-        .run(
-            "SessionStart",
-            json!({"session_id": "s", "source": "compact"})
-        )
-        .is_empty());
-    assert!(w
-        .prompt("s", "")
-        .contains("Finish, then run scripts/sync-with-main.sh done"));
-    // a failed refresh is said in full, and so is the notice after it
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
-    assert!(w.prompt("s", "").contains("mirror refresh FAILED"));
-    std::fs::remove_file(w.gitdir.join("sync-rc")).unwrap();
-    assert!(w
-        .prompt("s", "")
-        .contains("Finish, then run scripts/sync-with-main.sh done"));
-    // a session with no id starts with nothing to forget
-    assert!(w
-        .run("SessionStart", json!({"source": "compact"}))
-        .is_empty());
-}
-
-// A sync script that cannot START is said as that, with the reason the system gave (451 T268): the notice ended `FAILED: ` with
-// nothing after it, the same words a script that ran and failed without output gets. The script is made unstartable with no race:
-// not executable, then missing.
-#[test]
-fn a_sync_script_that_cannot_start_is_said_with_the_reason() {
-    use std::os::unix::fs::PermissionsExt as _;
-    let w = World::new("unstartable");
-    let script = w.clone.join("scripts/sync-with-main.sh");
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o644)).unwrap();
-    std::fs::write(w.clone.join(".making"), "").unwrap();
-    // what the notice says after the tree's path and its ` - `
-    let after = || {
-        let said = w.prompt("s", "");
-        said.split_once(" - ").unwrap().1.to_owned()
+fn a_tracked_pointer_is_named_once_a_session() {
+    let w = World::new("pointer");
+    let track = |dir: &str| {
+        let file = format!("{dir}/feature.json");
+        std::fs::create_dir_all(w.clone.join(dir)).unwrap();
+        std::fs::write(w.clone.join(&file), "{}").unwrap();
+        assert!(git(&w.clone, &["add", "-f", &file]).ok());
+        file
     };
-    assert_eq!(
-        after(),
-        "clone merge skipped; mirror refresh FAILED: scripts/sync-with-main.sh could not be started (Permission denied (os error 13))"
-    );
-    std::fs::remove_file(w.clone.join(".making")).unwrap();
-    // a script that ran, failed and said nothing says its exit, and one a signal ended that it gave none
-    let resolve = "resolve before modifying the repo: scripts/sync-with-main.sh";
-    let by_hand = " - run scripts/sync-with-main.sh by hand to see why";
-    std::fs::remove_file(&script).unwrap();
-    self::script(&script, "exit 7");
-    assert_eq!(
-        after(),
-        format!("{resolve} exited 7 and said nothing{by_hand}")
-    );
-    std::fs::remove_file(&script).unwrap();
-    self::script(&script, "kill -9 $$");
-    assert_eq!(
-        after(),
-        format!("{resolve} said nothing and gave no exit code (a signal ended it?){by_hand}")
-    );
-    std::fs::remove_file(&script).unwrap();
+    let old = track(".specify");
     let said = w.prompt("s", "");
-    assert!(said.starts_with("clone-sync: auto sync-in FAILED in "));
-    assert_eq!(
-        after(),
-        format!("{resolve} could not be started (No such file or directory (os error 2))")
-    );
-}
-
-#[test]
-fn a_mid_task_prompt_refreshes_only_the_mirror() {
-    let w = World::new("midtask");
-    std::fs::create_dir_all(w.clone.join(".specify")).unwrap();
-    std::fs::write(w.clone.join(".specify/feature.json"), "{}").unwrap();
-    git(&w.clone, &["add", "-f", ".specify/feature.json"]);
-    let said = w.prompt("s", "");
-    let midtask = "has uncommitted work (mid-task) - clone merge skipped; mirror refreshed";
-    let tracked = said.contains("feature.json is TRACKED again")
-        && said.contains("(docs/process/worktrees.md 'Concurrent sessions')");
-    let ok = tracked && said.contains(midtask) && said.ends_with("sync-with-main: NOTE kept");
-    assert!(ok, "{said}");
-    assert!(!w.prompt("s", "").contains("TRACKED"));
-    git(&w.clone, &["rm", "-q", "--cached", ".specify/feature.json"]);
-    std::fs::remove_dir_all(w.clone.join(".specify")).unwrap();
-    // the pointer at its new path (496 T18), in a session not yet told
-    std::fs::create_dir_all(w.clone.join(".tooling")).unwrap();
-    std::fs::write(w.clone.join(".tooling/feature.json"), "{}").unwrap();
-    git(&w.clone, &["add", "-f", ".tooling/feature.json"]);
-    std::fs::remove_file(w.main.join(".clones/.session-clones/s.feature-json-notice")).unwrap();
-    assert!(w
-        .prompt("s", "")
-        .contains("clone-sync: .tooling/feature.json is TRACKED again"));
-    git(&w.clone, &["rm", "-q", "--cached", ".tooling/feature.json"]);
-    std::fs::remove_dir_all(w.clone.join(".tooling")).unwrap();
-    std::fs::write(w.clone.join(".making"), "").unwrap();
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
-    assert!(w.prompt("s", "").contains("has a make run going (a gate or a roll) - clone merge skipped; mirror refresh FAILED: said"));
-    std::fs::remove_file(w.clone.join(".making")).unwrap();
-    std::fs::remove_file(w.gitdir.join("sync-rc")).unwrap();
-    script(
-        &w.clone.join("scripts/gates/l7r-gate.sh"),
-        "[ -f \"$3/held\" ]",
-    );
-    std::fs::write(w.gitdir.join("held"), "").unwrap();
-    std::fs::create_dir_all(w.tree.join("scripts/l7r/diagram")).unwrap();
-    std::fs::write(w.tree.join("scripts/l7r/diagram/__init__.py"), "").unwrap();
-    std::fs::create_dir_all(w.clone.join(".claude/skills/diagram")).unwrap();
-    std::fs::write(w.clone.join(".claude/skills/diagram/Makefile"), "").unwrap();
-    git(&w.clone, &["add", "-f", ".claude/skills/diagram/Makefile"]);
-    let old = w.prompt("s", "");
-    assert!(old.contains("has uncommitted work") && old.contains("still on the old layout"));
-    git(
-        &w.clone,
-        &["rm", "-q", "--cached", ".claude/skills/diagram/Makefile"],
-    );
-    std::fs::remove_dir_all(w.clone.join(".claude")).unwrap();
-    assert!(w.prompt("s", "").contains("holds a running gate's lock"));
-}
-
-#[test]
-fn an_idle_prompt_syncs_the_tree_unless_it_is_the_only_session() {
-    let w = World::new("idle");
-    assert_eq!(
-        w.prompt("s", ""),
-        format!(
-            "clone-sync: auto-synced {} with main (git)\ncarried\nsync-with-main: NOTE kept",
-            w.clone.display()
-        )
-    );
-    // the merge leaves its one usage line in the git common directory (feature 449 T129)
-    let usage = std::fs::read_to_string(w.common.join("tool-usage.jsonl")).unwrap();
-    assert!(usage
-        .contains("\"tool\": \"clone-sync-merge\", \"kind\": \"step\", \"outcome\": \"changed\""));
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
-    assert!(w
-        .prompt("s", "")
-        .ends_with("resolve before modifying the repo: sync-with-main: NOTE kept\nsaid"));
-    w.solo();
-    assert!(w.prompt("s", "").is_empty());
-}
-
-#[test]
-fn the_only_session_still_refreshes_a_mirror_behind_its_own_push() {
-    // 464 T106: the only session's prompt synced nothing, so a push to main that ran no mirror_refresh (a MAIN_PUSH_OK hand push)
-    // left the mirror behind for ~8 hours (3488704400, 2026-11-29); the tree's origin/main, which a push moves, names it
-    let w = World::new("solo-push");
-    w.solo();
-    assert!(w.prompt("s", "").is_empty());
-    std::fs::write(w.clone.join("pushed"), "x").unwrap();
-    git(&w.clone, &["add", "pushed"]);
-    git(&w.clone, &["commit", "-q", "-m", "pushed by hand"]);
-    git(
-        &w.clone,
-        &["update-ref", "refs/remotes/origin/main", "HEAD"],
-    );
-    assert!(w.prompt("s", "").starts_with(&format!(
-        "clone-sync: auto-synced {} with main",
+    let opens = format!(
+        "clone-sync: {old} is TRACKED again in {}",
         w.clone.display()
-    )));
+    );
+    assert!(said.starts_with(&opens), "{said}");
+    let fix = "git commit -m 'chore: untrack spec-kit active-feature pointer'";
+    assert!(said.ends_with(fix), "{said}");
+    assert!(w.prompt("s", "").is_empty());
+    git(&w.clone, &["rm", "-q", "--cached", &old]);
+    // the pointer at its new path (496 T18), in a session not yet told
+    let new = track(".tooling");
+    let said = w.prompt("t", "");
+    let opens = format!("clone-sync: {new} is TRACKED again");
+    assert!(said.starts_with(&opens), "{said}");
+    git(&w.clone, &["rm", "-q", "--cached", &new]);
+    assert!(w.prompt("u", "").is_empty());
 }
 
 #[test]
-fn the_helpers_and_the_entry() {
-    assert_eq!(tail("a\nb\nc", 2), "b\nc");
-    assert_eq!(
-        notes("x\nsync-with-main: WARNING w\nsync-with-main: NOTE n"),
-        ["sync-with-main: WARNING w", "sync-with-main: NOTE n"]
-    );
-    assert_eq!(
-        both(&Said {
-            code: 0,
-            out: String::new(),
-            err: "e".into()
-        }),
-        "e"
-    );
+fn the_entry_passes_a_command_it_has_no_word_on() {
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
@@ -890,10 +713,9 @@ fn every_test_target_named_is_a_target_of_the_makefile() {
 }
 
 // 451 T500: `own-make` is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with no
-// shebang and no exec bit still answers - the prompt's sync and an edit behind main both - and the prompt's sync asks it once,
-// where it asked again inside `running` after a first "no".
+// shebang and no exec bit still answers an edit behind main - asked once.
 #[test]
-fn own_make_is_asked_by_bash_and_once_a_prompt() {
+fn own_make_is_asked_by_bash_and_once_an_edit() {
     let w = World::new("own-make-bash");
     let asked = w.gitdir.join("own-make-asked");
     std::fs::write(
@@ -901,24 +723,18 @@ fn own_make_is_asked_by_bash_and_once_a_prompt() {
         format!("echo x >> {}\n[ -f .making ]\n", asked.display()),
     )
     .unwrap();
-    let _ = w.prompt("s", "");
-    assert_eq!(std::fs::read_to_string(&asked).unwrap(), "x\n");
-    std::fs::write(w.clone.join(".making"), "").unwrap();
-    assert!(w
-        .prompt("s", "")
-        .contains("has a make run going (a gate or a roll)"));
     w.advance("b.txt", false);
-    assert!(told(
-        &w.edit("s", "", &w.clone.join("a.txt")),
-        "but a make runs in it"
-    ));
+    std::fs::write(w.clone.join(".making"), "").unwrap();
+    let got = w.edit("s", "", &w.clone.join("a.txt"));
+    assert!(told(&got, "but a make runs in it"), "{got:?}");
+    assert_eq!(std::fs::read_to_string(&asked).unwrap(), "x\n");
 }
 
-// 477 T180: the prompt's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the binary
-// there is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale coordinator gate rebuilt behind a held build slot ran
-// the `UserPromptSubmit` hook past its 60 s timeout on 2026-12-08.
+// 477 T180: the stale-base check's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the
+// binary there is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale coordinator gate rebuilt behind a held build
+// slot ran the hook past its timeout on 2026-12-08.
 #[test]
-fn the_prompts_gate_queries_build_no_gate() {
+fn an_edits_gate_queries_build_no_gate() {
     let w = World::new("gate-no-build");
     let asked = w.gitdir.join("gate-asked");
     let stub = format!(
@@ -927,7 +743,8 @@ fn the_prompts_gate_queries_build_no_gate() {
     );
     script(&w.tree.join("scripts/gates/l7r-gate.sh"), &stub);
     script(&w.clone.join("scripts/gates/l7r-gate.sh"), &stub);
-    let _ = w.prompt("s", "");
+    w.advance("b.txt", false);
+    let _ = w.edit("s", "", &w.clone.join("a.txt"));
     assert_eq!(
         std::fs::read_to_string(&asked).unwrap(),
         "own-make 11\nlock 11\n"
@@ -935,12 +752,10 @@ fn the_prompts_gate_queries_build_no_gate() {
 }
 
 // 461 T20 (plan D9): the prompt prints each line the lane owes the coordinator past the read mark, once, and moves the mark, so a
-// `make lane-wait` killed early loses nothing and a re-armed one does not print it again; before the only-session return, so a
-// coordinator whose builders are subagents is told too; a repository with no lane prints nothing and is left with no `l7r-lane/`.
+// `make lane-wait` killed early loses nothing and a re-armed one does not print it again; a repository with no lane prints nothing and is left with no `l7r-lane/`.
 #[test]
 fn an_unread_lane_line_is_printed_once_and_marked() {
     let w = World::new("lane-line");
-    w.solo();
     let lane = w.common.join("l7r-lane");
     assert!(w.prompt("s", "").is_empty());
     assert!(!lane.exists());
@@ -962,10 +777,11 @@ mod layout;
 // GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test moved to its own file for the file-scale bar
 mod hold;
 mod parked;
+mod prompt;
 mod unwind;
 
 // RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the tree: its prompt
-// takes none of the lane's unread lines - the coordinator's to read - and syncs nothing.
+// takes none of the lane's unread lines - the coordinator's to read.
 #[test]
 fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     let w = World::new("runner-agent");

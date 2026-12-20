@@ -270,15 +270,12 @@ hamlet:         ## [maps] roll one pool hamlet with the Rust driver (feature 444
 placement-stages: ## [maps] the stage-by-stage walk-through page - FROZEN (feature 444 amendment 11): generated from the deleted Python engine, kept as the Rust port's reference until a page from the Rust driver replaces it
 	@printf 'placement-stages: FROZEN - docs/generated/placement-stages-frozen/hamlet-placement.html was generated on 2026-10-31 from main'\''s Python hamlet engine, since deleted, and is kept as the temporary reference the Rust port is judged against (feature 444 amendment 11, FR-024 part 1); nothing regenerates it until a page from the Rust driver replaces it\n'
 
-placement-stages-if-classes: ## [maps] {internal} a no-op since the walk-through page froze (feature 444 amendment 11); sync-in still calls it
-	@:
-
 pool-index:     ## [maps] write the pool index, pool/index.html: every map of both trees, grouped by tree and tier, from the Rust pool walk (449 T220); rewritten only when it differs, and a folder the walk cannot classify named
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool index
 
 # THE WALK IS THE STALENESS CHECK (feature 449 T220): the index is composed from one listing of each pool directory and written only when
 # it differs from the page on disk, so this is the same command as pool-index, quiet; the name stays because sync-with-main.sh calls it.
-# It runs the gate binary there is, stale or not (L7R_GATE_STALE_OK): sync-in runs on every prompt, and a merge that moved a gate source
+# It runs the gate binary there is, stale or not (L7R_GATE_STALE_OK): the edit hook's sync-in runs it, and a merge that moved a gate source
 # would otherwise rebuild l7r-gate there (tens of seconds) for an index; 0.02 s with the binary built (measured 2026-11-19). A stale
 # binary older than the `pool` verb fails, and only then is the gate built.
 pool-index-if-stale: ## [maps] {internal} the pool index, written only when it differs (sync-in calls it)
@@ -850,6 +847,8 @@ state-push:     ## [project] push this repository's check answers, event logs an
 	@"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" push
 state-restore:  ## [project] bring the check answers, event logs and run records back from the private tooling-state repository into this repository (a fresh clone, a lost container's replacement): merged, an answer by its record's utc, a log by the lines it lacks and a run record the store lacks added, nothing newer here overwritten (feature 451 T258)   [FROM=<another container's branch name>]
 	@"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" restore $(FROM)
+git-settings:   ## [project] set this repository's git settings once, in the config every tree shares: the committer's identity, the push setting, the plan-review.json merge driver; an origin that is not GitHub's is said, never re-pointed (494 T93)
+	@"$$(git rev-parse --show-toplevel)/scripts/container/setup-dev-env.sh" --git-config
 records-move:   ## [project] the ONE-TIME move of the run records (bypass, run, perf, cohort) from the tracked dev/<log>/ directories - or the last commit that held them - into this repository's store, <common .git>/l7r-records: none lost, a record already there kept, counts said per log (feature 462 T595)
 	@bash "$$(git rev-parse --show-toplevel)/scripts/records-move.sh"
 

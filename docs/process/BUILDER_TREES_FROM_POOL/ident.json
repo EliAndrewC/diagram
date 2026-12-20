@@ -53,6 +53,10 @@
       "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/git_settings.rs",
+      "why": "the handout's own step (the repository's git settings, 494 T93), beside the making of a tree that made_by_pool holds"
+    },
+    {
       "tests": "rust/gate/crates/task/src/builder_tree/tests/gone.rs",
       "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },

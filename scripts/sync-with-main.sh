@@ -39,18 +39,15 @@ die() { echo "sync-with-main: $*" >&2; exit 1; }
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `l7r-gate layout main-checkout`,
 # asked in the tree, answers `/diagram` for a tree under `/diagram/.worktrees/` (476 T56: the old shape's clone under `.clones/`
-# gone, and with it the grandparent this once answered). One gate call on every prompt: about 20-50 ms (2026-12-01).
+# gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
-# THE PROMPT HOOK'S RUN BUILDS NO GATE (477 T184; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is
-# loosened): a hook's run is told by its flag - the prompt hook's `--background-render` (clone_sync_hooks.rs `sync_script`), and the
-# edit-time stale-base sync-in's `--hook` (its `within` call, bounded to 25 s; 477 T189: it passed none, so its runs were logged as
-# `hand` and asked the gate in the build-capable form), which marks the run as a hook's and changes nothing about rendering. A
-# hook's run is logged `hook` and asks every gate query of the binary there is, stale or not, building none (L7R_GATE_STALE_OK,
-# L7R_GATE_NO_BUILD; with no binary the query fails at once) - as the hook's own queries do (477 T180, `ask_gate_built`). WHY: take_develop's `layout coordinator`, the pool index's fallback and
-# state-sync's layout queries rebuilt a stale gate behind a build slot every builder held, past the hook's 60 s timeout (2026-12-08
-# 12:43:58Z and 12:44:58Z). Set per command, never exported into the script: the detached render runner builds as before. A run by
-# hand (neither flag) is logged `hand` and asks as before, a stale gate rebuilt where it is asked.
-HOOK_RUN=""; PROMPT_RUN=""; RUN_BY=hand; for a in "$@"; do case "$a" in --background-render|--hook) HOOK_RUN=1; RUN_BY="" ;; esac; [ "$a" != --background-render ] || PROMPT_RUN=1; done
+# A HOOK'S RUN BUILDS NO GATE (477 T184, T189; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is loosened):
+# the edit-time stale-base sync-in passes `--hook` (clone_sync_hooks.rs, `behind`, bounded to 25 s), is logged `hook` and asks every
+# gate query of the binary there is, stale or not, building none (L7R_GATE_STALE_OK, L7R_GATE_NO_BUILD; with no binary the query fails
+# at once). WHY: gate queries rebuilt a stale gate behind a build slot every builder held, past a hook's timeout (2026-12-08). Set per
+# command, never exported into the script: the detached render runner builds as before. A run by hand is logged `hand` and asks as
+# before. THE PROMPT RUNS NONE OF THIS (494 T93): the sync dated from one clone a session, and its every-prompt run is gone.
+HOOK_RUN=""; RUN_BY=hand; for a in "$@"; do [ "$a" != --hook ] || { HOOK_RUN=1; RUN_BY=""; }; done
 built_only() { if [ -n "$HOOK_RUN" ]; then L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$@"; else "$@"; fi; }
 built_only_env() { [ -z "$HOOK_RUN" ] || export L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1; }   # the same, in a subshell's environment
 # EACH STEP'S SECONDS ARE WRITTEN AS IT RUNS (477 T184): the hook's timed-out prompts of 2026-12-08 left no record of which step held
@@ -76,12 +73,9 @@ else MAIN=$(cd "$ROOT" && built_only "$SYNC_GATE" layout main-checkout </dev/nul
 # THE LOCK AND THE RENDER RUNNER'S FILES LIE BESIDE THE TREES, under `<main>/.worktrees/` (476 T56: moved from the old shape's
 # `<main>/.clones/`, this script their last reader; the host's files moved once as it landed, while no render-sync ran)
 LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session lock convention in CLAUDE.md - renaming it stops serializing against sessions still on the old name (renamed ONCE, 2026-08-28, from the "ritual" name the GM retired; a clone syncs in every turn, so the window was minutes)
-# THE PROMPT HOOK WAITS A BOUNDED TIME AND RENDERS IN THE BACKGROUND (2026-10-02; GUARD_EDIT_OK: the hook's own path
-# gains a wait ceiling and a detached render, nothing refused is loosened). The hook runs sync-in on every message under
-# a 60 s timeout, and render-sync held the lock 17-28 s per run (four sheets re-ran every time), so three sessions
-# queued behind one another past 60 s and Claude Code killed the hook. `--background-render` (the hook's flag) waits at
-# most SYNC_LOCK_WAIT seconds for the lock - busy past that, the mirror is skipped this turn and the clone still merges
-# from GitHub - and hands render-sync to one detached runner that re-renders until main's tip holds still.
+# THE WAIT FOR THE LOCK IS BOUNDED AND THE RENDER RUNS IN THE BACKGROUND (2026-10-02, feature 442): render-sync held the lock 17-28 s a
+# run, so a sync-in waits at most SYNC_LOCK_WAIT seconds for it - busy past that, the mirror is skipped and the tree still merges -
+# and hands render-sync to one detached runner that re-renders until main's tip holds still.
 SYNC_LOCK_WAIT=${SYNC_LOCK_WAIT:-30}
 # THE EDIT HOOK'S FETCH OF GITHUB IS CUT AT SYNC_FETCH_SECS (494 T45; GUARD_EDIT_OK: a bound on a step, nothing refused is loosened): a GUESS knob
 # (UNRESEARCHED) - of 290 hook fetches since 2026-12-18 the median was 0.26 s and only the two that hung passed 10 s
@@ -104,55 +98,17 @@ esac
 # sessions share one clone - went with the clones: a tree under .worktrees/ is named by the pool and the layout, never by a session)
 cd "$ROOT"
 
-# REPO-LOCAL GIT CONFIG IS ESTABLISHED HERE, NOT BY HAND (GM 2026-08-25: "could they be done
-# automatically?"). Two settings used to be one-time manual steps that a fresh checkout silently
-# lacked - the split repository's first push was refused for both: main needs
-# receive.denyCurrentBranch=updateInstead (the push-to-checkout this script relies on), and a fresh
-# clone copies no user.name/user.email, so its first commit fails with "Author identity unknown".
-# Neither is a write to main's TREE, so the procedure may set them; the identity is derived from the
-# author of main's tip commit, which in this project is always the GM. Idempotent, and it says what
-# it set so a surprising identity is visible rather than silent.
-ensure_git_config() {
-  if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
-    git -C "$MAIN" config receive.denyCurrentBranch updateInstead
-    echo "sync-with-main: set receive.denyCurrentBranch=updateInstead on $MAIN (one-time, now automatic)"
-  fi
-  # THE IDENTITY COMES FROM THE GM'S SHARED ~/.claude/gitconfig (GM 2026-08-27, feature 133 T51),
-  # included from ~/.gitconfig - written here as a backstop so a container that never re-ran
-  # setup-dev-env.sh still picks it up on its next sync-in. Deriving it from main's tip author was
-  # a loop: whatever address the last commit carried became the next commit's, forever. The tip
-  # author is now only the fallback for a container with no shared identity at all.
-  if [ -f "$HOME/.claude/gitconfig" ] && ! grep -qs 'claude/gitconfig' "$HOME/.gitconfig" 2>/dev/null; then
-    printf '[include]\n\tpath = ~/.claude/gitconfig\n' >> "$HOME/.gitconfig"
-    echo "sync-with-main: ~/.gitconfig now includes ~/.claude/gitconfig (the GM's shared identity)"
-  fi
-  local tree name email gname gemail
-  # read the shared file itself: `git config --global --get` reads ~/.gitconfig alone and does not follow its include
-  gname=$(git config --file "$HOME/.claude/gitconfig" --get user.name 2>/dev/null || true); gemail=$(git config --file "$HOME/.claude/gitconfig" --get user.email 2>/dev/null || true)
-  for tree in "$MAIN" "$ROOT"; do
-    if [ -n "$gemail" ]; then
-      if [ "$(git -C "$tree" config --get user.email || true)" != "$gemail" ] || [ "$(git -C "$tree" config --get user.name || true)" != "$gname" ]; then
-        git -C "$tree" config user.name "$gname" && git -C "$tree" config user.email "$gemail"
-        echo "sync-with-main: set committer identity on $tree to '$gname <$gemail>' (from ~/.claude/gitconfig)"
-      fi
-    elif [ -z "$(git -C "$tree" config --get user.email || true)" ]; then
-      name=$(git -C "$MAIN" log -1 --format=%an) && email=$(git -C "$MAIN" log -1 --format=%ae)
-      [ -n "$email" ] || die "cannot derive a committer identity: $MAIN has no commits"
-      git -C "$tree" config user.name "$name" && git -C "$tree" config user.email "$email"
-      echo "sync-with-main: set committer identity on $tree to '$name <$email>' (from main's tip author - no ~/.claude/gitconfig found)"
-    fi
+# THE GIT SETTINGS ARE NO RUN'S CHECK (494 T93; the GM 2026-12-19: "are we checking my name and email every time? That doesn't seem like
+# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json merge
+# driver and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
+# a pool tree is made - in the config every tree shares. A run that STOPS asks whether one is missing and names it with that command.
+settings_missing() {
+  local key
+  for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver remote.origin.url; do
+    [ -n "$(git -C "$MAIN" config --get "$key" 2>/dev/null)" ] \
+      || echo "sync-with-main: git setting $key is missing on $MAIN - set it: make -C $MAIN git-settings" >&2
   done
-  # THE PLAN REVIEW RECORD'S MERGE DRIVER (451 T256): `.gitattributes` names `merge=plan-review` for specs/*/plan-review.json, but a
-  # driver's command is local git config, which no clone carries; set on the session clone, whose worktrees share its config. The stale
-  # binary runs (L7R_GATE_STALE_OK): mid-pick a Rust source may hold conflict markers, and a rebuild then would fail the merge.
-  local driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh plan merge-record %O %A %B'
-  if [ "$(git -C "$ROOT" config --get merge.plan-review.driver || true)" != "$driver" ]; then
-    git -C "$ROOT" config merge.plan-review.name "plan-review.json, three-way, both sides' verdicts kept (451 T256)"
-    git -C "$ROOT" config merge.plan-review.driver "$driver"
-    echo "sync-with-main: set the plan-review.json merge driver on $ROOT (451 T256)"
-  fi
 }
-ensure_git_config
 # THE PULLS MERGE THE REVIEW LEDGER BY ROW (461 T187): `.gitattributes` gives the review ledger's month files (docs/records/review-ledger/*.md, 484 T04) git's union, which writes a row both
 # sides appended in one hunk twice (2026-11-28's 65ebf1d46b, a pull of dfdb115a6d, doubled three block-review rows) - so both pulls of
 # main below (sync-in's, take-tip's merge in its place, and the push's locked pull) name union's driver (git asks a driver of that name
@@ -182,40 +138,30 @@ PULL_STUBS='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --pull-stubs'
 # GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The trees' `origin` is the main checkout's
 # GitHub over HTTPS - the container has no SSH key, and the public repository needs no credential
 # to READ; a push presents the PAT through GIT_ASKPASS (scripts/git-askpass-token.sh) from
-# development-secrets.ini, never on a command line. One that is not GitHub's URL is said, never re-pointed
-# (476 T56: the old shape's clone, whose own origin was re-pointed here, is gone). CLONE_GITHUB stays as the test seam.
+# development-secrets.ini, never on a command line. An origin that is not GitHub's URL is said by setup-dev-env.sh --git-config, never
+# re-pointed (494 T93). CLONE_GITHUB stays as the test seam.
 # THE MIRROR'S `origin` IS THE GM'S, NOT OURS (GUARD_EDIT_OK: the GM asked for this, 2026-10-03). It used to be re-pointed to HTTPS too, which
 # undid the GM's SSH remote on every sync, so a plain `git push`/`git pull` on the laptop asked for a
 # username. The mirror is now refreshed from $GITHUB_URL by URL (mirror_refresh), straight into
 # refs/remotes/origin/main, which the guards here and in clone-sync-hooks.sh read - its remote's URL
 # is never touched.
 GITHUB_URL=${CLONE_GITHUB:-https://github.com/EliAndrewC/diagram}
-ensure_github_origin() {
-  local tree url
-  for tree in "$ROOT"; do
-    url=$(git -C "$tree" remote get-url origin 2>/dev/null || true)
-    if [ "$url" != "$GITHUB_URL" ]; then
-      # THE NEW LAYOUT SHARES ONE CONFIG (463 T071): every tree is a worktree of `/diagram`'s repository, so a `remote set-url` here
-      # would re-point the mirror's origin - the GM's, never ours (above) - and a worktree's own `remote.origin.url` does not
-      # override it (git reads the remote's url as a list, the shared value first; tried 2026-12-01 while building 463 T071). So
-      # it is left as it is and said (476 T56: the old shape's own origin, re-pointed here, gone with its clone)
-      echo "sync-with-main: NOTE - origin of $tree is '${url:-none}', not $GITHUB_URL; in the new layout it is the main checkout's own (the GM's), so it is left as it is (463 T071)" >&2
-    fi
-  done
-  export GIT_ASKPASS="$ROOT/scripts/git-askpass-token.sh" GIT_TERMINAL_PROMPT=0
+# THE TOKEN IS ASKED ONLY WHERE SOMETHING IS PUSHED (494 T93): a fetch of the public repository needs none, and the lookup is a gate
+# launch (120-170 ms) every run paid.
+export GIT_ASKPASS="$ROOT/scripts/git-askpass-token.sh" GIT_TERMINAL_PROMPT=0
+push_token() {
   if [ -z "${GITHUB_TOKEN:-}" ] && [ -x "$ROOT/scripts/gates/l7r-gate.sh" ]; then
-    GITHUB_TOKEN=$(cd "$ROOT" && built_only scripts/gates/l7r-gate.sh github-token 2>/dev/null </dev/null || true)
+    GITHUB_TOKEN=$(cd "$ROOT" && scripts/gates/l7r-gate.sh github-token 2>/dev/null </dev/null || true)
     export GITHUB_TOKEN
   fi
 }
-ensure_github_origin
 
 # THE MIRROR IS REFRESHED FROM GITHUB MAIN, UNDER THE LOCK, FAST-FORWARD ONLY (FR-030). It is
 # nobody's workspace, so a refusal here means someone committed in main by hand - the procedure stops
 # and says so rather than merging in the mirror. Render-sync follows, cache-short-circuited.
-mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the lock stays busy that long (the prompt hook's path);
+mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the lock stays busy that long (a sync-in's);
   local rc=0       # `local`: to the origin/main the trees share as it stands, GitHub not asked (a hook's run, 494 T45)
-  # By URL, not by remote name: the mirror's `origin` is the GM's (see ensure_github_origin).
+  # By URL, not by remote name: the mirror's `origin` is the GM's (see GITHUB_URL).
   local refresh='git -C "$M" fetch -q "$U" +refs/heads/main:refs/remotes/origin/main && git -C "$M" merge -q --ff-only refs/remotes/origin/main'
   [ "${2:-}" != local ] || refresh='git -C "$M" merge -q --ff-only refs/remotes/origin/main'
   if [ -n "${1:-}" ]; then flock -E 75 -w "$1" "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?
@@ -241,15 +187,12 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
   fi
 }
 
-# WHAT A SYNC-IN ASKS OF GITHUB (494 T45; the GM 2026-12-19: "Why are we doing a git fetch on a user prompt submit? That seems
-# inefficient"). Two prompts of 2026-12-18 were held in an unbounded `git fetch` past the hook's 60 s (23:41:46Z, 59.2 s; 00:52:34Z,
-# never ended). So:
-# - A PROMPT'S RUN ASKS NOTHING, IN ANY TREE, and nor does the edit hook's in the staged coordinator's, which takes develop alone:
-#   origin/main, which every tree shares, is moved by the push itself (no fetch had moved it since 2026-12-02). What leaned on the prompt's fetch has it from the push: the
-#   mirror and its render (`done`; `mirror`, the tier's direct push), the unrelated-history refusal (`push`, and the landing's first pass,
-#   parity.rs). A push from elsewhere is met by the landing's own fetch. The mirror still follows origin/main here, from the ref at hand.
-# - THE EDIT HOOK'S RUN (`--hook`) in a tree that takes main asks once, at most SYNC_FETCH_SECS; with no answer it goes on with the origin/main it has, and says so.
+# WHAT A SYNC-IN ASKS OF GITHUB (494 T45, T93): the prompt syncs nothing, so GitHub is asked by the push, the landing and these two:
+# - THE EDIT HOOK'S RUN (`--hook`) asks nothing in the staged coordinator's tree, which takes develop alone; in a tree that takes main it
+#   asks once, at most SYNC_FETCH_SECS, and with no answer goes on with the origin/main it has, and says so.
 # - A RUN BY HAND waits as long as git does, and stops where the fetch fails.
+# origin/main, which every tree shares, is moved by the push itself, and the push refreshes the mirror and starts its render (`done`;
+# `mirror`, the tier's direct push). A push from elsewhere is met by the landing's own fetch.
 fetch_main() {
   local out rc=0 why
   if [ -z "$HOOK_RUN" ]; then git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"; return 0; fi
@@ -259,10 +202,8 @@ fetch_main() {
   echo "sync-with-main: NOTE - GitHub main was not fetched ($why); going on with origin/main as it stands, $(git rev-parse --short origin/main 2>/dev/null || echo none)"
 }
 
-# SYNC-IN IS THE WHOLE FLOW (feature 130, FR-030, plan design note 8): fetch GitHub main -> mirror
-# fast-forward -> render-sync in the mirror -> [clean clone only] merge into the clone. The prompt
-# hook runs the mirror half on EVERY turn, dirty clone or not - mid-task work is sacred, the mirror
-# is not anyone's work - and the clone half only when the clone is clean.
+# SYNC-IN IS THE WHOLE FLOW (feature 130, FR-030, plan design note 8): fetch GitHub main -> mirror fast-forward -> render-sync in the
+# mirror -> merge into the tree. Run by hand, and by the edit hook on a clean tree behind its base; never at a prompt (494 T93).
 # A NEW CLONE NO LONGER BORROWS A SIBLING'S ROLL CACHE (feature 449 T218): feature 167's seed_roll_cache copied a sibling's
 # whole `.gencache` into a clone with none, to spare it re-rolling the Python hamlets; their roll store (`.gencache/rolls`) has
 # not been written since that engine was deleted (2026-11-07), so the copy only spread a dead store, 6.0 GB in one clone.
@@ -314,18 +255,17 @@ take_develop() {
   echo "sync-with-main: the coordinator's tree took develop's tip $(git rev-parse --short "$dev")"
 }
 
-sync_in() { # [--mirror-only] [--background-render] [--hook]
+sync_in() { # [--hook]
   # BOUNDED AND BACKGROUND, AND NO LOCK AT ALL WHEN THE MIRROR IS AT THE TIP (feature 442): a sync-in run by hand took the mirror
   # lock unbounded and rendered in the foreground, and after a landing it waited ~3 min behind that landing's own render-sync
   # (trial 441) - though the push had already brought the mirror to GitHub's tip. A foreground render by hand is `render-sync`.
-  local mirror_only="" a skipped="" staged=""
-  for a in "$@"; do case "$a" in --mirror-only) mirror_only=1 ;; --background-render|--hook) : ;; esac; done
+  local skipped="" staged=""
   STEPS_LOG=$MAIN/.worktrees/.sync-in.steps.log
   [ "$(stat -c %s "$STEPS_LOG" 2>/dev/null || echo 0)" -le 4194304 ] || mv -f "$STEPS_LOG" "$STEPS_LOG.1" 2>/dev/null || :
-  trap 'steps_end $?' EXIT
-  STEP=setup; step_line "step=setup start"   # from the script's start: the layout query, the token, the git config
+  trap 'rc=$?; steps_end "$rc"; [ "$rc" = 0 ] || settings_missing' EXIT
+  STEP=setup; step_line "step=setup start"   # from the script's start: the layout queries
   if staged_coordinator; then staged=1; fi
-  if [ -z "$HOOK_RUN" ] || [ -z "$staged$PROMPT_RUN" ]; then step fetch; fetch_main; fi
+  if [ -z "$HOOK_RUN" ] || [ -z "$staged" ]; then step fetch; fetch_main; fi
   refuse_unrelated_history
   step mirror
   if [ "$(git -C "$MAIN" rev-parse -q --verify HEAD 2>/dev/null)" = "$(git rev-parse -q --verify origin/main)" ]; then
@@ -336,17 +276,8 @@ sync_in() { # [--mirror-only] [--background-render] [--hook]
   else
     skipped=1
   fi
-  # A SKIPPED REFRESH IS SAID, NEVER REPORTED AS DONE (464 T106: the mirror stood at 3488704400 for ~8 hours while main moved, and the
-  # prompt hook's mid-task line said "mirror refreshed"): the NOTE is the last line, and the mirror-only form exits 75 with it, so the
-  # hook's notice reads "mirror refresh FAILED: <the NOTE>"; a whole sync-in goes on to merge the clone, the NOTE kept by the hook
-  local note="sync-with-main: NOTE - the mirror lock stayed busy for ${SYNC_LOCK_WAIT}s (a push or a render-sync holds it), so the mirror $MAIN was not refreshed this turn (it stands at $(git -C "$MAIN" rev-parse --short HEAD 2>/dev/null), GitHub main at $(git rev-parse --short origin/main 2>/dev/null)); the next message retries"
-  if [ -n "$mirror_only" ]; then
-    step pool-index
-    clone_index_refresh
-    [ -z "$skipped" ] || { echo "$note"; return 75; }
-    echo "sync-with-main: mirror refreshed (clone left alone - mid-task)"; return 0
-  fi
-  [ -z "$skipped" ] || echo "$note"
+  # A SKIPPED REFRESH IS SAID, NEVER REPORTED AS DONE (464 T106: the mirror stood at 3488704400 for ~8 hours while main moved)
+  [ -z "$skipped" ] || echo "sync-with-main: NOTE - the mirror lock stayed busy for ${SYNC_LOCK_WAIT}s (a push or a render-sync holds it), so the mirror $MAIN was not refreshed (it stands at $(git -C "$MAIN" rev-parse --short HEAD 2>/dev/null), GitHub main at $(git rev-parse --short origin/main 2>/dev/null)); the next push or sync-in refreshes it"
   # merge.directoryRenames: a file a clone added under a directory main renamed follows the rename instead of
   # stopping the merge (feature 329 moved the whole project; research.md R5 measured both outcomes). The global git
   # config sets it too, for the clones whose own copy of this script predates the move.
@@ -382,8 +313,6 @@ sync_in() { # [--mirror-only] [--background-render] [--hook]
   "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
   step pool-index
   clone_index_refresh
-  step page
-  clone_page_refresh
   # No render pull-in anymore (GM 2026-07-22): its old rationale was that a clone's stale renders
   # would flow back into main via render-sync's copy - but render-sync no longer copies anything,
   # it REGENERATES main in place, so nothing flows clone -> main and the clone never needs main's
@@ -398,28 +327,17 @@ sync_in() { # [--mirror-only] [--background-render] [--hook]
 
 # THE CLONE GETS ITS OWN POOL INDEX (GM 2026-08-27). pool/index.html is derived and gitignored, and
 # render-sync writes only main's - so a clone had none, and the GM could not use it as an index of
-# that clone's work in progress. Refreshed on BOTH sync-in branches (a dirty, mid-task clone is
-# exactly where a WIP index matters) through the skill's `pool-index-if-stale`, the Rust pool walk's index (feature 449 T220,
+# that clone's work in progress. Refreshed at each sync-in (`make pool-index` writes it by hand) through the skill's `pool-index-if-stale`, the Rust pool walk's index (feature 449 T220,
 # GUARD_EDIT_OK: a comment brought up to date, nothing loosened), which rewrites the page only when it differs, so a no-change
-# turn writes nothing. Never fatal: a broken index must not stop a sync.
+# run writes nothing. Never fatal: a broken index must not stop a sync.
 clone_index_refresh() {
   [ -f "$ROOT/Makefile" ] || return 0
   ( cd "$ROOT" && built_only_env && make --no-print-directory pool-index-if-stale ) \
     || echo "sync-with-main: WARNING - pool index refresh failed in the clone (run: make pool-index)" >&2
 }
 
-# THE CLONE'S PLACEMENT PAGE FOLLOWS THE CLASS REGISTRY (feature 278, FR-013; GUARD_EDIT_OK: a new operation, nothing
-# loosened). The page is gitignored and re-plated at landing, on main, so a clone that merged a new class kept its old
-# page and went red on `test_every_clickable_class_is_named_somewhere_on_the_committed_page` until someone re-plated
-# by hand. After a merge only (a mid-task clone merged nothing), and only when the page's class stamp differs - the
-# common sync costs one hash. Never fatal: a failed re-plate must not stop a sync, and the test still says what is wrong.
-clone_page_refresh() {
-  [ -f "$ROOT/Makefile" ] || return 0
-  ( cd "$ROOT" && make --no-print-directory placement-stages-if-classes ) \
-    || echo "sync-with-main: WARNING - placement page re-plate failed in the clone (run: make placement-stages)" >&2
-}
-
 push_cmd() {
+  push_token
   # AN UNFINISHED CARRY-OVER PUSHES NOTHING (451 T292; the land crate's unfinished.rs holds T270's landing and the one copy of the
   # check): a cherry-pick, merge, revert or rebase in progress, an unmerged path or a staged change is refused here, each line
   # ending in the command that finishes it - before the dirty-tree line below, which names no command, and which a merge standing
@@ -667,8 +585,9 @@ render_sync() {
   return "$rc"
 }
 
-# THE BACKGROUND RENDER (the prompt hook's path; see SYNC_LOCK_WAIT above). Detached from the hook - its own session,
-# no inherited stdout - so the hook's `$(...)` returns at once and a killed hook cannot take the render down with it.
+# THE BACKGROUND RENDER (a push's and a sync-in's; see SYNC_LOCK_WAIT above). Detached from its caller - its own session, no inherited
+# stdout - so the caller returns at once and one killed cannot take the render down with it. A pass that FAILED is said and tried again
+# by the next of either.
 render_sync_background() {
   if [ ! -f "$MAIN/Makefile" ]; then echo "sync-with-main: no Makefile in $MAIN - render-sync skipped"; return 0; fi
   if grep -q '^FAILED' "$RENDER_STATUS" 2>/dev/null; then
@@ -680,7 +599,7 @@ render_sync_background() {
 
 # ONE RUNNER AT A TIME, AND IT CHASES THE TIP: a second start while one runs exits at once, so the running one re-checks
 # main's tip after each pass and goes again if a later sync moved it. The one gap - a tip moved after that last check
-# and before the runner lets go - is closed by the next message of any session.
+# and before the runner lets go - is closed by the next push or sync-in.
 render_sync_runner() {
   exec 9>"$RENDER_RUNNING"
   flock -n 9 || exit 0
@@ -746,6 +665,7 @@ backup_step() {
   local name br tip head out b t
   # land-tooling's worktree (SYNC_BACKUP=off): its work is the clone's own commits, backed up at the clone's stop
   [ "${SYNC_BACKUP:-}" = off ] && return 0
+  push_token
   name=$(basename "$ROOT"); br=backup/$name
   if ! out=$(backup_git fetch -q --prune origin 2>&1); then
     echo "sync-with-main: backup NOT checked - cannot reach origin: $(backup_last "$out")" >&2; return 0
@@ -777,6 +697,7 @@ backup_step() {
 
 backup_on_exit() { # <the exit code the stop was leaving with>
   trap - EXIT; set +e
+  [ "$1" = 0 ] || settings_missing
   [ -z "${GATE_SCRATCH:-}" ] || rm -rf "$GATE_SCRATCH"
   backup_step
   exit "$1"
@@ -787,15 +708,15 @@ case "${1:-}" in
   push)        trap 'backup_on_exit $?' EXIT; push_cmd ;;
   # THE WORK SAVED WITHOUT A LANDING (the GM 2026-11-07: "we should stop landing things until we've gotten this time down. We
   # already push to the remote branch to save our work"): HEAD to backup/<clone> on GitHub, fast-forward only, no gate run
-  backup)      ensure_github_origin; backup_step ;;
+  backup)      backup_step ;;
   # THE MIRROR ALONE (461 T232): the correctness tier's direct push of a blocking task to main runs no `done`, so it refreshes the
   # mirror by this, under the same lock and fast-forward-only rule as every push (464 T106's mirror_refresh), and starts the
-  # background render `done` starts (494 T45: only the next prompt drew what such a push landed)
+  # background render `done` starts (494 T45)
   mirror)      mirror_refresh; render_sync_background ;;
   render-sync) render_sync ;;
   render-sync-runner) render_sync_runner ;;
   # GUARD_EDIT_OK: feature 405 T35 (D7) - the landing returns once its work is on main; main's renders refresh behind it
-  # (render_sync_background: the prompt hook's lock and log). A hand `render-sync` stays in the foreground.
+  # (render_sync_background). A hand `render-sync` stays in the foreground.
   done)        trap 'backup_on_exit $?' EXIT; push_cmd; render_sync_background ;;
-  *)           die "usage: sync-with-main.sh sync-in [--mirror-only] [--background-render] [--hook] | push | backup | mirror | render-sync | done" ;;
+  *)           die "usage: sync-with-main.sh sync-in [--hook] | push | backup | mirror | render-sync | done" ;;
 esac

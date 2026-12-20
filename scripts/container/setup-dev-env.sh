@@ -32,8 +32,8 @@ in_container() { [ -f /run/.containerenv ] || [ -f /.dockerenv ]; }
 # HOME and repository, in both shapes of the main checkout below. The full run calls it where the section always ran.
 main_git_config() {
     # A fresh checkout has neither setting and the procedure's first push is refused for both (measured
-    # 2026-08-25, the split repository's first session). scripts/sync-with-main.sh also establishes
-    # them on every run; doing it here too means a brand-new container is ready before any clone exists.
+    # 2026-08-25, the split repository's first session). SET HERE AND NOWHERE ELSE (494 T93): by the container's setup, and by
+    # `make builder-tree` where it makes a tree (`--git-config`); no run of scripts/sync-with-main.sh asks for them.
     echo "==> main's repo-local git config"
     # THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `l7r-gate.sh layout main-checkout`, asked in this tree
     # unbuilt - develop's shared tools build where on (L7R_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
@@ -68,6 +68,21 @@ main_git_config() {
     # `make builder-tree` sets it too, for a pool whose container never ran this.
     if [ "$(git -C "$MAIN" config --get core.hooksPath || true)" != scripts/git-hooks ]; then
         git -C "$MAIN" config core.hooksPath scripts/git-hooks && echo "    set core.hooksPath=scripts/git-hooks (each tree's own pre-commit format)"
+    fi
+
+    # THE PLAN REVIEW RECORD'S MERGE DRIVER (451 T256; here since 494 T93): `.gitattributes` names `merge=plan-review` for
+    # specs/*/plan-review.json, but a driver's command is local git config, which no checkout carries; every worktree shares the main
+    # checkout's. The stale binary runs (L7R_GATE_STALE_OK): mid-pick a Rust source may hold conflict markers, and a rebuild would fail.
+    local driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh plan merge-record %O %A %B' url
+    if [ "$(git -C "$MAIN" config --get merge.plan-review.driver || true)" != "$driver" ]; then
+        git -C "$MAIN" config merge.plan-review.name "plan-review.json, three-way, both sides' verdicts kept (451 T256)"
+        git -C "$MAIN" config merge.plan-review.driver "$driver" && echo "    set the plan-review.json merge driver"
+    fi
+
+    # ORIGIN IS THE GM'S: said where it is not GitHub's HTTPS address, never re-pointed (2026-10-03, 463 T071)
+    url=$(git -C "$MAIN" config --get remote.origin.url || true)
+    if [ "$url" != https://github.com/EliAndrewC/diagram ]; then
+        echo "    NOTE - origin of $MAIN is '${url:-none}', not https://github.com/EliAndrewC/diagram; left as it is"
     fi
 
     # A FILE ADDED UNDER A RENAMED DIRECTORY FOLLOWS THE RENAME (feature 329, research.md R5). Feature 329 moved the

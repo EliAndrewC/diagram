@@ -719,6 +719,7 @@ mod count;
 mod credentials;
 mod develop;
 mod filed;
+mod git_settings;
 mod gone;
 mod grow;
 mod held_filing;

@@ -1816,6 +1816,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T93 (the prompt syncs nothing, and the git settings are set once)": {
+   "sha256": "628a13548d094636b49d5223e12bc7a5e22054b3c109f07809b51f0a37e6f43d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "d63b1a93e8318c1e64d8a37a22c2c0f95f937bf108117f44dd29abc1a7ce6de1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5410,6 +5422,82 @@
      "summary": "The ruling trigger still names the task alone, so a ruling on the task's round also lifts the cap for a later repair's third round; filed as 497 T32, before 497 T19.",
      "class": "within",
      "why": "Nothing in request.md or the spec asks for the trigger's form to change, and the failure the task reports (a first review wrongly held) is fixed without it. It is a separate defect in the opposite direction (a round unheld), disclosed and filed with a landing order, not excepted from the fix."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T93 (the prompt syncs nothing, and the git settings are set once)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-1",
+     "summary": "The prompt runs no sync script and asks no gate; its sync, mid-task refresh, only-session test and their notices go.",
+     "class": "within",
+     "why": "The GM, 2026-12-19: 'can't we just completely get rid of the sync that happens on user prompts now'. The removal is whole, with no prompt-time form kept."
+    },
+    {
+     "id": "T93-2",
+     "summary": "sync-with-main.sh loses --background-render and --mirror-only; sync-in by hand and --hook stay.",
+     "class": "within",
+     "why": "The forms removed are the prompt's own; the GM asked for the sync on user prompts to go, not the sync by hand or at an edit."
+    },
+    {
+     "id": "T93-3",
+     "summary": "Git name, email, merge settings and origin address are set by setup-dev-env.sh --git-config at the container's setup and where make builder-tree makes a tree, and leave every run.",
+     "class": "within",
+     "why": "The GM: 'are we checking my name and email every time? That doesn't seem like something we should need a hook for. Same with merge settings and the GitHub address.'"
+    },
+    {
+     "id": "T93-4",
+     "summary": "A missing git setting is reported only where a run stops, with the command that sets it.",
+     "class": "within",
+     "why": "The task line's 'a run that meets one missing says which' is the session's wording, not the GM's; a look at every run would be the check he asked to have removed. The plan states the choice openly."
+    },
+    {
+     "id": "T93-5",
+     "summary": "The GitHub token is asked for only where something is pushed.",
+     "class": "within",
+     "why": "Serves his objection to the many small lookups on these hooks; a prompt pushes nothing."
+    },
+    {
+     "id": "T93-6",
+     "summary": "Each thing that leaned on the prompt's run gets another home (push, sync-in, file-staged, edit hook, SessionStart); a failed render's retry waits for the next push or sync-in.",
+     "class": "within",
+     "why": "Follows from removing the prompt's sync completely; nothing he asked to keep is dropped."
+    },
+    {
+     "id": "T93-7",
+     "summary": "The placement page's target and call are deleted as a no-op since 444 amendment 11.",
+     "class": "within",
+     "why": "A prompt-time call that did nothing; cutting it fits 'realize that the hook is not necessary and then cut it out completely'."
+    },
+    {
+     "id": "T93-8",
+     "summary": "layout_carry.sh's second run goes from the prompt and the edit hook; sync-in and the mirror's refresh keep it.",
+     "class": "within",
+     "why": "Removes a duplicate lookup of the kind he objected to; the work keeps a home."
+    },
+    {
+     "id": "T93-9",
+     "summary": "The lane's unread owed lines, a standing hold and the tracked-pointer notice stay at the prompt, the last as one git call.",
+     "class": "within",
+     "why": "He asked for the sync to go, not every prompt line; the plan asks of each whether it is needed, and about ten git calls become one."
+    },
+    {
+     "id": "T93-10",
+     "summary": "Done is proved by counting processes in a clean, a mid-task and a behind tree; the ninetieth-percentile time is read after the landing and no time is claimed before it.",
+     "class": "within",
+     "why": "The cause of the ten seconds he reported is removed, the time falsifier stays owed over a day, and the plan claims no speed it has not measured."
+    },
+    {
+     "id": "T93-11",
+     "summary": "An origin that is not GitHub's is said by the setup and never re-pointed, as before.",
+     "class": "within",
+     "why": "Unchanged behavior moved with the settings to the setup, off the hook."
     }
    ]
   }

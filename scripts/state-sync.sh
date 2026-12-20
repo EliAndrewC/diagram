@@ -67,7 +67,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 # --if-fresh (sync-with-main.sh sync-in, a checkout's setup): a common directory with no mirror yet restores once, in the background;
 # the mirror is made here, so it is asked once whatever the fetch does (a later push fetches again).
-# The prompt hook asks it under L7R_GATE_STALE_OK and L7R_GATE_NO_BUILD (sync-with-main.sh `built_only`, 477 T184), for its layout
+# The edit hook's sync-in asks it under L7R_GATE_STALE_OK and L7R_GATE_NO_BUILD (sync-with-main.sh `built_only`, 477 T184), for its layout
 # queries above alone: the detached restore runs without them, its gate built where stale, as a restore by hand.
 if [ -n "$FRESH" ]; then
   [ -e "$M" ] && exit 0

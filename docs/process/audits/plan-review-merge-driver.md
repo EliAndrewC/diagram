@@ -12,7 +12,7 @@ last-audited: 2026-11-25
 cadence-days: 30
 ---
 
-451 T256: `.gitattributes` marks `specs/*/plan-review.json` `merge=plan-review`; `scripts/sync-with-main.sh`'s `ensure_git_config`
-defines the driver at every sync-in, which runs `l7r-gate plan merge-record %O %A %B` (`rust/gate/crates/plan/src/plan/merge.rs`):
+451 T256: `.gitattributes` marks `specs/*/plan-review.json` `merge=plan-review`; `scripts/container/setup-dev-env.sh
+--git-config` defines the driver once, at the container's setup and where a pool tree is made (494 T93; every sync-in did before), which runs `l7r-gate plan merge-record %O %A %B` (`rust/gate/crates/plan/src/plan/merge.rs`):
 three-way, key by key, each entry whole, the later review winning a clash, `block_reviews` keeping every row. Chosen over per-task
 files, which would touch about 39 files where the driver touches 4 (measured 2026-11-25, a grep over `rust/` and `scripts/`).

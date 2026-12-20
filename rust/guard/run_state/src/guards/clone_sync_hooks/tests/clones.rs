@@ -65,7 +65,6 @@ fn edit_reads(w: &World, transcript: &str) -> u32 {
         session: &session,
         main: w.main.clone(),
         tree: w.tree.clone(),
-        solo_forced: Some("0".to_owned()),
     });
     assert!(got.is_empty(), "{got:?}");
     session.reads.get()
@@ -109,17 +108,17 @@ fn an_unnamed_session_is_told_once() {
     assert!(w.prompt("n", &w.titled("mine")).is_empty());
     w.claim("gone", &w.main.join(".clones/ghost"));
     assert!(w.prompt("gone", "").is_empty());
-    // a claimed clone is synced, the mirror's CLAUDE.md excluded in its settings
+    // a session that claims its clone is told nothing more, and at its start the clone's settings exclude the mirror's CLAUDE.md
     w.claim("s", &w.clone);
-    assert!(w.prompt("s", "").starts_with("clone-sync: auto-synced"));
+    assert!(w.prompt("s", "").is_empty());
+    let start = json!({"session_id": "s", "source": "compact"});
+    assert!(w.run("SessionStart", start).is_empty());
     let local = std::fs::read_to_string(w.clone.join(".claude/settings.local.json")).unwrap();
     assert!(local.contains("CLAUDE.md"), "{local}");
-    // a session with a claim starts with its record to forget
-    let got = w.run(
-        "SessionStart",
-        json!({"session_id": "s", "source": "compact"}),
-    );
-    assert!(got.is_empty());
+    // a claim naming a clone that is gone starts with nothing written there
+    let gone = json!({"session_id": "gone", "source": "startup"});
+    assert!(w.run("SessionStart", gone).is_empty());
+    assert!(!w.main.join(".clones/ghost").exists());
 }
 
 #[test]
@@ -144,18 +143,15 @@ fn a_clone_is_not_judged_against_develop() {
 #[test]
 fn a_clones_sync_in_that_stops_on_a_conflict_is_aborted_and_the_files_named() {
     let w = World::clones("unwind-clone");
-    w.claim("s", &w.clone);
     conflicting(&w, &w.clone, "origin/main");
     let head = git(&w.clone, &["rev-parse", "HEAD"]).out;
-    let said = w.prompt("s", "");
-    assert!(as_it_was(&w.clone), "{said}");
+    let got = w.edit("s", "", &w.clone.join("a.txt"));
+    assert!(as_it_was(&w.clone), "{got:?}");
     assert_eq!(git(&w.clone, &["rev-parse", "HEAD"]).out, head);
     let c = w.clone.display();
-    assert_eq!(
-        said,
-        format!(
-            "clone-sync: the auto sync-in could not finish in {c}. Its merge stopped on a conflict in f and was aborted. Resolve it \
-by hand: cd {c} && scripts/sync-with-main.sh sync-in"
-        )
+    let why = format!(
+        "could not fast-forward it. Its merge stopped on a conflict in f and was aborted. Resolve it by hand: \
+cd {c} && scripts/sync-with-main.sh sync-in"
     );
+    assert!(refused(&got, &why), "{got:?}");
 }

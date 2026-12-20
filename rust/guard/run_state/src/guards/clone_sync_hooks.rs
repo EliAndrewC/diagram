@@ -1,8 +1,8 @@
 // PROCESS: `LANE_HOLD_RELEASED`
 //
 // `clone-sync-hooks` (features 129, 168, 204, 212, 385; ported from `scripts/hooks/clone-sync-hooks.sh`, feature 449 T013): EVERY
-// SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. On a prompt the session's clone is synced with main (or, mid-task, only the
-// mirror refreshed); an edit into a clone is refused where the clone is not this session's, is forbidden by name, is another live
+// SESSION WORKS IN ITS OWN CLONE, ON A CURRENT BASE. A prompt syncs nothing (494 T93): it says the lane's lines and the tree's
+// tracked pointer. An edit into a clone is refused where the clone is not this session's, is forbidden by name, is another live
 // session's, or is behind main and could not be fast-forwarded - and a clean clone behind main is fast-forwarded first. A dirty
 // clone's make run is told it is behind main. The refusals' words are the shell's; the reasons stand in its comments, kept in git
 // history.
@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use fancy_regex::Regex;
 use serde_json::Value;
@@ -22,7 +22,7 @@ use l7r_base::log;
 use l7r_base::make::targets;
 use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_built, ask_started, within, Said};
+use l7r_base::tool::{ask, ask_gate_built, within, Said};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 
 #[cfg(test)]
@@ -35,14 +35,11 @@ use claims::{forbidden, live_claim, misrouted, text};
 // tests - never reached a session; the Bash call is added here as the defect's fix (constitution XIV, T013).
 pub const GUARD: Guard = Guard {
     name: "clone-sync-hooks",
-    // SessionStart: a compaction forgets the mid-task notice said in one line (451 T170, `once::forget`)
+    // SessionStart: the tree's settings file kept, and a compaction forgets what was said once (451 T170, `once::forget`)
     events: &["PreToolUse", "UserPromptSubmit", "SessionStart"],
     matcher: "Edit|Write|NotebookEdit|Bash",
     decide,
 };
-
-// The name a merge's run is recorded under in the `usage_log` (`scripts/tool-registry.json`).
-const USAGE_LOG_TOOL: &str = "clone-sync-merge";
 
 // The make targets that run tests, whose clone a behind-main notice is for. Each is a target of the Makefile (a test holds it): pytest's
 // (`test`, `test-file`, `test-full`, `durations`, `soak`) left with it, and the names no target bore any more with them (feature 449 T213).
@@ -70,8 +67,6 @@ pub(crate) struct Ctx<'a> {
     pub session: &'a Session,
     pub main: PathBuf,
     pub tree: PathBuf,
-    // `L7R_SOLO`: the hook's own test suite's answer, or the GM's override.
-    pub solo_forced: Option<String>,
 }
 
 impl Ctx<'_> {
@@ -166,19 +161,22 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         session,
         main: session.main().to_path_buf(),
         tree,
-        solo_forced: std::env::var("L7R_SOLO").ok(),
     })
 }
 
 pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     if cx.event.name == "SessionStart" {
         if let Some(clone) = claimed(cx) {
+            // GUARD_EDIT_OK: 494 T93 - moved from the prompt: the exclusion takes effect at a session's start alone
+            if home(&clone) {
+                let _ = settings::ensure(&clone);
+            }
             l7r_base::once::forget(said(cx, &clone).as_deref(), cx.input("source"));
         }
         return Vec::new();
     }
     // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no session of the clone:
-    // its prompt takes none of the lane's lines, the coordinator's, and syncs nothing (`l7r_lane::lane_wake::agent`)
+    // its prompt takes none of the lane's lines, the coordinator's (`l7r_lane::lane_wake::agent`)
     if cx.event.name == "UserPromptSubmit" && l7r_lane::lane_wake::agent::started() {
         return Vec::new();
     }
@@ -414,14 +412,6 @@ waits until it ends. Write nothing to the tree meanwhile."
         && holds(&tip)
     {
         cx.permit("synced-in", clone);
-        let _ = ask(
-            Path::new("/"),
-            &cx.tree
-                .join("scripts/reviews/layout_carry.sh")
-                .to_string_lossy(),
-            &[&clone.to_string_lossy()],
-            "",
-        );
         return vec![Answer::Notice(format!(
             "clone-sync: {c} was a clean clone BEHIND {b}, so {b} was merged in (a fast-forward) before this edit. If the edit fails as \
 stale, re-read the file and retry."
@@ -493,22 +483,6 @@ fn staged(cx: &Ctx) -> bool {
     })
 }
 
-// A tool's output with the lines `sync-with-main.sh` marks as worth reading kept.
-fn notes(out: &str) -> Vec<String> {
-    out.lines()
-        .filter(|l| {
-            l.starts_with("sync-with-main: NOTE") || l.starts_with("sync-with-main: WARNING")
-        })
-        .map(str::to_owned)
-        .collect()
-}
-
-// The last `n` lines of `out`, as `tail -n` gives them.
-fn tail(out: &str, n: usize) -> String {
-    let lines: Vec<&str> = out.lines().collect();
-    lines[lines.len().saturating_sub(n)..].join("\n")
-}
-
 // The session's tree: the registry's coordinator tree where the main checkout's registry names one (the develop branch layout,
 // 463 D3), else the clone this session's claim names, or None for a session with neither.
 fn claimed(cx: &Ctx) -> Option<PathBuf> {
@@ -543,7 +517,11 @@ fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
     l7r_base::once::file(&common(clone), &cx.event.input)
 }
 
-// The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, and the sync's outcome.
+// The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, the lane's unread lines and its standing
+// hold. IT SYNCS NOTHING (494 T93; the GM 2026-12-19: "can't we just completely get rid of the sync that happens on user prompts
+// now"): the sync dated from one clone a session, and the prompt of 14:58Z that day waited 8.6 s in it. The tree takes its base at an
+// edit ([`behind`]), at `make file-staged` and at a sync-in by hand; the push moves the mirror and draws it.
+// GUARD_EDIT_OK: 494 T93 - the GM's removal of the prompt's sync; every refusal of an edit stands
 fn prompt(cx: &Ctx) -> Vec<String> {
     let sid = cx.input("session_id");
     if sid.is_empty() {
@@ -552,33 +530,30 @@ fn prompt(cx: &Ctx) -> Vec<String> {
     let Some(clone) = claimed(cx) else {
         return unnamed(cx, sid);
     };
-    // `home`, never `.git` as a directory alone (451 T441, 463 T012): a claim naming a pool tree is no session clone to sync
+    // `home`, never `.git` as a directory alone (451 T441, 463 T012): a claim naming a pool tree is no session's clone
     if !home(&clone) {
         return Vec::new();
     }
     let mut lines = Vec::new();
-    let _ = settings::ensure(&clone);
     let notice = cx.mapdir().join(format!("{sid}.feature-json-notice"));
     // GUARD_EDIT_OK: feature 496 T18 - adding an operation: the pointer's new path asked for beside its old one, now a link to it
-    let tracked = [".tooling/feature.json", ".specify/feature.json"]
-        .into_iter()
-        .find(|p| git(&clone, &["ls-files", "--error-unmatch", p]).ok());
+    // both in one call (494 T93): git names each that it tracks
+    let pointers = [".tooling/feature.json", ".specify/feature.json"];
+    let listed = git(&clone, &["ls-files", "--", pointers[0], pointers[1]]).out;
+    let tracked = listed.lines().next();
     if let Some(pointer) = tracked.filter(|_| !notice.exists()) {
         // GUARD_EDIT_OK: feature 476 T12 - fixing a guard: the once-marker's directory made, as `unnamed` makes it: no claim makes
         // it in the develop branch layout, so the write failed and the notice was said at every prompt (found by its new-shape test)
         let _ = std::fs::create_dir_all(cx.mapdir());
         let _ = std::fs::write(&notice, "");
         lines.push(format!(
-            "clone-sync: {pointer} is TRACKED again in {c} - it must stay gitignored. It OUTRANKS SPECIFY_FEATURE when spec-kit \
-resolves FEATURE_DIR, so a peer session's copy silently redirects your spec-kit writes into THEIR specs/NNN-*/. Fix: cd {c} && git rm \
---cached {pointer} && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/process/worktrees.md 'Concurrent \
-sessions')",
+            "clone-sync: {pointer} is TRACKED again in {c}. It outranks SPECIFY_FEATURE in spec-kit, so a peer's copy redirects your \
+writes into their specs/. Fix: cd {c} && git rm --cached {pointer} && git commit -m 'chore: untrack spec-kit active-feature pointer'",
             c = clone.display()
         ));
     }
     // GUARD_EDIT_OK: feature 461 T20 - adding an operation: the lane's unread owed lines (plan D9), taken once and the read mark
-    // moved (`l7r_lane::lane_wake`, which `make lane-wait` reads too), before the only-session return: a coordinator whose builders
-    // are subagents is the only session
+    // moved (`l7r_lane::lane_wake`, which `make lane-wait` reads too)
     let git_dir = common(&clone);
     lines.extend(l7r_lane::lane_wake::take_unread(&git_dir));
     // GUARD_EDIT_OK: feature 461 T152 - adding an operation: a standing hold on the lane (`make lane-hold`) named in one line at
@@ -603,36 +578,7 @@ sessions')",
                 .map(|s| format!("lane: {}", s.line(&clone))),
         );
     }
-    if solo::alone(
-        cx.solo_forced.as_deref(),
-        Path::new("/proc"),
-        &PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache/l7r"),
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0.0, |d| d.as_secs_f64()),
-        std::process::id(),
-    ) && !mirror_behind(&cx.main, &clone)
-    {
-        return lines;
-    }
-    lines.extend(sync(cx, &clone));
     lines
-}
-
-// Whether the clone knows of a main the mirror does not stand at - its `origin/main`, which a push from it moves, other than the
-// mirror's HEAD. WHY (464 T106): the only session synced nothing at its prompt, on the premise that main moves only when it lands
-// through `sync-with-main.sh done` (which refreshes the mirror); a push that ran no `mirror_refresh` (a `MAIN_PUSH_OK` hand push)
-// left the mirror at 3488704400 for about 8 hours on 2026-11-29 while main moved three times. Two `rev-parse`s, no fetch.
-// GUARD_EDIT_OK: feature 464 T106 - adding an operation: the only session's prompt refreshes a mirror behind its clone's origin/main
-fn mirror_behind(main: &Path, clone: &Path) -> bool {
-    let (m, o) = (
-        git(main, &["rev-parse", "-q", "--verify", "HEAD"]),
-        git(
-            clone,
-            &["rev-parse", "-q", "--verify", "refs/remotes/origin/main"],
-        ),
-    );
-    m.ok() && o.ok() && m.out.trim() != o.out.trim()
 }
 
 // The notice for a session whose name gives no clone, said once a session.
@@ -658,9 +604,6 @@ work is fine. If you are going to modify this repo, ask the GM to /rename the se
         Some(_) => Vec::new(),
     }
 }
-
-// The mid-task state of a clone with uncommitted work, whose notices end with the step that finishes it.
-const UNCOMMITTED: &str = "has uncommitted work (mid-task)";
 
 // A merge in progress in `tree` (its `MERGE_HEAD`).
 fn mid_merge(tree: &Path) -> bool {
@@ -694,147 +637,6 @@ fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
     Some(format!(
         "Its merge stopped on a conflict in {files} and {how}. {owner}"
     ))
-}
-
-// The prompt's sync: mid-task only the mirror is refreshed; else the clone is synced with main.
-fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
-    let c = clone.display();
-    let midtask = if dirty(clone) {
-        UNCOMMITTED
-    } else if cx.making(clone) {
-        "has a make run going (a gate or a roll)"
-    } else if locked(clone) {
-        "holds a running gate's lock"
-    } else {
-        ""
-    };
-    if !midtask.is_empty() {
-        return refresh_mirror(cx, clone, midtask);
-    }
-    // a sync: the mid-task notice, when it comes back, is said in full
-    l7r_base::once::clear(said(cx, clone).as_deref(), GUARD.name);
-    // GUARD_EDIT_OK: feature 468 T245 - adding an operation: a merge the sync-in left unfinished is aborted (`unwind`)
-    let merging = mid_merge(clone);
-    let ran = sync_script(clone, &["sync-in", "--background-render"], 2);
-    if let Some(why) = unwind(cx, clone, merging) {
-        return vec![format!(
-            "clone-sync: the auto sync-in could not finish in {c}. {why}"
-        )];
-    }
-    let text = match ran {
-        Ok(text) => text,
-        Err(why) => {
-            return vec![format!(
-                "clone-sync: auto sync-in FAILED in {c} - resolve before modifying the repo: {why}"
-            )]
-        }
-    };
-    // GUARD_EDIT_OK: 494 T45 - the notice names what the tree took: the staged coordinator's takes develop, never main (477 T452)
-    let took = ["main", "develop"][usize::from(staged(cx))];
-    let mut lines = vec![format!("clone-sync: auto-synced {c} with {took} (git)")];
-    let root = clone.to_string_lossy();
-    // the merge recorded as an automatic step, in process by the one writer, where `usage_log.py` was run by path (feature 449 T129)
-    l7r_base::usage::record(clone, USAGE_LOG_TOOL, "step", "changed");
-    let carried = ask(
-        Path::new("/"),
-        &cx.tree
-            .join("scripts/reviews/layout_carry.sh")
-            .to_string_lossy(),
-        &[&root],
-        "",
-    );
-    lines.extend(
-        [carried.out, carried.err]
-            .into_iter()
-            .filter(|s| !s.is_empty()),
-    );
-    lines.extend(notes(&text));
-    lines
-}
-
-// A tool's stdout and stderr together, as `2>&1` caught them.
-fn both(out: &Said) -> String {
-    [out.out.as_str(), out.err.as_str()]
-        .iter()
-        .filter(|s| !s.is_empty())
-        .copied()
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-// The clone's sync script run with `args`: what it said, or for a failure what the notice says after its colon - its last `keep`
-// lines, or that it could not be STARTED and why.
-//
-// WHY (451 T268): a script the kernel refuses to run (missing, not executable, "Text file busy" - T263's forced red) said nothing, so
-// the notice ended `FAILED: ` with no reason, the same words as a script that ran and failed silently. The two are different faults
-// with different fixes (the file, against what the script does), so the notice names which, with the system's own reason.
-fn sync_script(clone: &Path, args: &[&str], keep: usize) -> Result<String, String> {
-    let script = "scripts/sync-with-main.sh";
-    let out = ask_started(clone, script, args, "")
-        .map_err(|why| format!("{script} could not be started ({why})"))?;
-    let text = both(&out);
-    if out.ok() {
-        return Ok(text);
-    }
-    // a script that ran, failed and said nothing leaves the same empty tail: its exit is the one reason there is (-1: it gave no
-    // exit code, as a script a signal ended does); a silent exit names its next step, the run by hand that shows its output (467 T51)
-    Err(match (tail(&text, keep), out.code) {
-        (said, _) if !said.is_empty() => said,
-        (_, -1) => format!("{script} said nothing and gave no exit code (a signal ended it?) - run {script} by hand to see why"),
-        (_, code) => format!("{script} exited {code} and said nothing - run {script} by hand to see why"),
-    })
-}
-
-// Mid-task: the clone is left alone and only the mirror refreshed.
-fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
-    let c = clone.display();
-    let ran = sync_script(
-        clone,
-        &["sync-in", "--mirror-only", "--background-render"],
-        1,
-    );
-    let record = said(cx, clone);
-    let text = match ran {
-        Ok(text) => text,
-        Err(why) => {
-            l7r_base::once::clear(record.as_deref(), GUARD.name);
-            // uncommitted work keeps the full notice's next step (467 T51)
-            let finish = if midtask == UNCOMMITTED {
-                ". Finish, then run scripts/sync-with-main.sh done"
-            } else {
-                ""
-            };
-            return vec![format!(
-                "clone-sync: {c} {midtask} - clone merge skipped; mirror refresh FAILED: {why}{finish}"
-            )];
-        }
-    };
-    // AN UNCHANGED MID-TASK NOTICE IS SAID ONCE (451 T170): in full, then in one line until it changes, a sync or a failed refresh
-    // comes between, or a compaction forgets it; the coordinator's 1,870 prompts each carried its 172 characters, measured
-    // 2026-11-23 over its transcript (`/tmp/t170/rank.py`)
-    let full = format!("clone-sync: {c} {midtask} - clone merge skipped; mirror refreshed. Finish, then run scripts/sync-with-main.sh done");
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
-    // GUARD_EDIT_OK: feature 468 T107 - the unchanged notice's repeat says nothing (was one line on every prompt and task
-    // notification; the GM 2026-12-03: "make each say a thing once until it changes")
-    let repeat = l7r_base::once::repeat(record.as_deref(), GUARD.name, &full, now);
-    let mut lines: Vec<String> = repeat.is_none().then_some(full).into_iter().collect();
-    if git(
-        clone,
-        &[
-            "ls-files",
-            "--error-unmatch",
-            ".claude/skills/diagram/Makefile",
-        ],
-    )
-    .ok()
-        && cx.tree.join("scripts/l7r/diagram/__init__.py").is_file()
-    {
-        lines.push("clone-sync: main moved the project to the repository root (feature 329) - this clone is still on the old layout. Commit, then sync in: the merge carries your edits to the new paths.".to_owned());
-    }
-    lines.extend(notes(&text));
-    lines
 }
 
 mod claims;

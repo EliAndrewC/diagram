@@ -25,7 +25,7 @@ under `refs/l7r/done/<feature>-<task>`. The clone `diagram-backlog` is parked by
   `/rename` it; in the develop branch layout a session may carry any name, the repository's own included). Create it with `git clone /diagram .clones/<name>`; reuse it on resume.
 - GitHub `main` is main; `/diagram` is a mirror that fast-forwards from it and is never a workspace
   (render-sync is the one thing that runs there). `scripts/sync-with-main.sh sync-in` at the start of
-  every piece of work; the prompt hook runs it.
+  every piece of work; the edit hook runs it on a stale base.
 - Stop-work procedure, every time you stop: commit in the clone, then `scripts/sync-with-main.sh
   done` from inside it - under the staged tiers (`make tiers`: `hand-in-base` `staged`), `make file-staged MSG=` in its
   place, which files onto `staging` and never pushes to main (464 T61, T71). The route is chosen from the delta, never by you: no engine code -> DIRECT (a

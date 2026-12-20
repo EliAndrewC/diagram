@@ -12,8 +12,8 @@ use crate::{git, reply};
 // THE COORDINATOR'S OWN COMMITS GO OUT FIRST (461 plan D13, T22): from phase 2's base a hand-in applies onto `origin/main`, so a
 // tree handed out on a clone HEAD ahead of it would build on work - a plan stub `make task-add` wrote, say - that its hand-in's
 // base lacks. Why a handout is refused: the count of the clone's commits `origin/main` lacks, with the DIRECT push that sends
-// them; or `origin/main` unreadable. Read from the clone's own `origin/main` with no fetch (the prompt hook's `sync-in` fetches
-// each turn; a fetch a handout would cost a network round): the easier route, the record silent.
+// them; or `origin/main` unreadable. Read from the clone's own `origin/main` with no fetch (the push that lands moves it
+// for every tree, 494 T93; a fetch a handout would cost a network round): the easier route, the record silent.
 //
 // AT `staged` (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?") the coordinator never pushes to main: its
 // commits go onto `staging` by `make file-staged`, which leaves the clone's HEAD under `staging`, and the tree starts at `develop`;
@@ -88,7 +88,7 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
 
 // [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.
 //
-// THE SYNC'S OWN MERGES ARE NO REFUSAL (464 T130): the prompt hook's `sync-in` merges `origin/main` into the clone each turn main
+// THE SYNC'S OWN MERGES ARE NO REFUSAL (464 T130): the prompt hook's `sync-in` (gone since 494 T93) merged `origin/main` into the clone each turn main
 // moved, a commit `staging` lacks, and every `make builder-brief` refused on it until the session ran `make file-staged` by hand
 // (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
 // neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a

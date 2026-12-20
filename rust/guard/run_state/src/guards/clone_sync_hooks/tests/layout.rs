@@ -1,7 +1,7 @@
 // GUARD_EDIT_OK: feature 463 T012 - fixing a guard for the new layout: RED FIRST, clone-sync's derivations in the develop branch layout
 // THE DEVELOP BRANCH LAYOUT (feature 463 T012, unit H2; plan D2, D3; FR-008): once the registry names the coordinator's tree
 // (`/diagram/.worktrees/coordinator`, whose `.git` is a FILE naming `/diagram/.git`), the prompt finds that tree without a claim,
-// reads the lane's lines and its hold from the common directory, says the mid-task notice once from a record there, and a dirty
+// reads the lane's lines and its hold from the common directory, says the hold once from a record there, and a dirty
 // tree's test run behind main is told so - each of which joined `.git` onto the tree, or asked `.git` to be a directory, before.
 
 use std::path::Path;
@@ -15,7 +15,6 @@ use l7r_hooks::protocol::Answer;
 fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() {
     let w = World::new("layout-lane");
     let tree = w.clone.clone();
-    w.solo();
     // no claim: the registry's coordinator tree is the session's (D3), so no unnamed-session notice and no lane yet
     assert!(w.prompt("s", "").is_empty());
     let lane = w.main.join(".git/l7r-lane");
@@ -39,7 +38,10 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
         said.ends_with(&format!("make -C {} lane-release", tree.display())),
         "{said}"
     );
-    // the tree gains the exclusion of the main checkout's CLAUDE.md, its `.git` a file
+    assert!(w.main.join(".git/l7r-said").is_dir());
+    // the tree gains the exclusion of the main checkout's CLAUDE.md at a session's start, its `.git` a file
+    let started = json!({"session_id": "s", "source": "startup"});
+    assert!(w.run("SessionStart", started).is_empty());
     let local = std::fs::read_to_string(tree.join(".claude/settings.local.json")).unwrap();
     let mirror = w.main.canonicalize().unwrap().join("CLAUDE.md");
     assert!(local.contains(mirror.to_string_lossy().as_ref()), "{local}");
@@ -49,21 +51,9 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
 }
 
 #[test]
-fn the_coordinators_mid_task_notice_is_said_once_and_its_test_run_told_behind_main() {
+fn the_coordinators_dirty_tree_is_told_its_test_run_is_behind_main() {
     let w = World::new("layout-midtask");
-    let tree = w.clone.clone();
-    std::fs::write(tree.join("wip.txt"), "mid-task").unwrap();
-    let full = w.prompt("s", "");
-    assert!(
-        full.contains(&format!(
-            "clone-sync: {} has uncommitted work (mid-task)",
-            tree.display()
-        )),
-        "{full}"
-    );
-    let again = w.prompt("s", "");
-    assert!(!again.contains("mid-task"), "{again}");
-    assert!(w.main.join(".git/l7r-said").is_dir());
+    std::fs::write(w.clone.join("wip.txt"), "mid-task").unwrap();
     // main moves on: the dirty coordinator tree's test run is told it is behind
     std::fs::write(w.main.join("b.txt"), "x").unwrap();
     git(&w.main, &["add", "b.txt"]);
@@ -182,7 +172,6 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
 #[test]
 fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
     let w = World::new("layout-unnamed");
-    w.solo();
     for (sid, title) in [("g", w.titled("diagram")), ("u", String::new())] {
         let said = w.prompt(sid, &title);
         assert!(!said.contains("/rename"), "{said}");
@@ -266,17 +255,4 @@ fn a_staged_coordinators_tree_is_never_judged_against_main() {
     developed(&w, &tree);
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
-}
-
-// 494 T45: the prompt's notice names what the tree took - under the staged tiers `develop`, where it said main.
-#[test]
-fn a_staged_coordinators_prompt_says_it_took_develop() {
-    let w = World::new("layout-staged-said");
-    staged(&w.clone);
-    let said = w.prompt("s", "");
-    let want = format!(
-        "clone-sync: auto-synced {} with develop (git)",
-        w.clone.display()
-    );
-    assert!(said.starts_with(&want), "{said}");
 }

@@ -21,7 +21,7 @@
 // regenerating (spec D1/D2).
 //
 // The lock is `flock` on a file (`core`'s [`flock_within`], the one `make download-add` takes too), so a shell holding `flock(1)` on
-// the same path serializes with it. No fetch happens under it: `sync-in` fetches main at every prompt (spec D4).
+// the same path serializes with it. No fetch happens under it: the push that lands moves `origin/main`, which every tree shares (spec D4; 494 T93).
 //
 // Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace; the refusal names the
 // trees under `.worktrees/`); a slug that is not

@@ -2,9 +2,11 @@
 
 ## The decision
 
-The sync with main takes no mirror lock when the mirror already stands at GitHub main's tip, and otherwise waits at most `SYNC_LOCK_WAIT` for it, rendering in the background, so a prompt is not held behind a push or a render. Feature 442. Labeled a convention: the row quotes no ruling of the GM's.
+The sync with main takes no mirror lock when the mirror already stands at GitHub main's tip, and otherwise waits at most `SYNC_LOCK_WAIT` for it, rendering in the background, so an edit is not held behind a push or a render. Feature 442. Labeled a convention: the row quotes no ruling of the GM's.
 
-A prompt is not held behind GitHub either (494 T45). A prompt's sync asks GitHub nothing in any tree, since `origin/main` is moved by the push that lands; nor does the edit hook's in the coordinator's tree under the staged tiers, which takes `develop` alone. The edit hook's sync in a tree that takes main asks once, for at most `SYNC_FETCH_SECS` (10 s, a guess), and goes on with the `origin/main` it has, saying so in one line. A sync run by hand waits in full.
+A prompt runs no sync at all (494 T93; the GM 2026-12-19: "can't we just completely get rid of the sync that happens on user prompts now"). `origin/main` is moved by the push that lands, which also refreshes the mirror and starts its render.
+
+The edit hook's sync is not held behind GitHub either (494 T45). In the coordinator's tree under the staged tiers, which takes `develop` alone, it asks GitHub nothing. In a tree that takes main it asks once, for at most `SYNC_FETCH_SECS` (10 s, a guess), and goes on with the `origin/main` it has, saying so in one line. A sync run by hand waits in full.
 
 ## Its guards
 

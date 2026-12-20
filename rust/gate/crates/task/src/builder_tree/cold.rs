@@ -77,6 +77,7 @@ pub(super) fn make_cold(
             "{notes}builder-tree: refused - git worktree add could not make {tree_text}\n"
         ));
     }
+    git_settings(&tree);
     trees.push(Tree {
         tree: tree.clone(),
         feature: feature.to_owned(),
@@ -105,4 +106,20 @@ pub(super) fn make_cold(
         let _ = writeln!(notes, "builder-tree: its guard binary did NOT build (see {}/build.log): the disk floor of its first `make closing-checks`, `make done` or `make land` builds it, waiting up to L7R_GUARD_COLD_SECS (600 s) for another call's build", builder_pool::cache(&env.cache, &tree).display());
     }
     reply(format!("{tree_text}\n"), notes, 0)
+}
+
+// The repository's git settings - the committer's identity, the push setting, the plan-review.json merge driver - set where a tree
+// is made, by the container setup's own section (`scripts/container/setup-dev-env.sh --git-config`, in the new tree's checkout); a
+// tree whose checkout holds none is left as it is. WHY (494 T93): `scripts/sync-with-main.sh` asked for them at every run, the
+// prompt's among them; every tree shares one config, so once is enough.
+fn git_settings(tree: &std::path::Path) {
+    let setup = tree.join("scripts/container/setup-dev-env.sh");
+    if setup.is_file() {
+        let _ = std::process::Command::new("bash")
+            .arg(setup)
+            .arg("--git-config")
+            .current_dir(tree)
+            .stdin(std::process::Stdio::null())
+            .output();
+    }
 }

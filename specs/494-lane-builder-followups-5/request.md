@@ -47,3 +47,9 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
   - 2026-12-18: what the queued count takes in (494 T48)
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-19: the prompt hooks took about ten seconds (494 T93)
+
+The words as the line of T93 in tasks.md quotes them, copied here by its builder; they came before "the prompt's tree sync goes", above.
+
+> running the user prompt submit hooks took about 10 seconds just now, which I thought we had fixed

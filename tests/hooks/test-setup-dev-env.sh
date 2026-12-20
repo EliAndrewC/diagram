@@ -70,6 +70,9 @@ ok "~/.gitconfig includes ~/.claude/gitconfig" 'grep -F "path = ~/.claude/gitcon
 ok "merge.directoryRenames is set in the scratch home's global config" '[ "$(git config --global --get merge.directoryRenames)" = true ]'
 ok "the main checkout's core.hooksPath is the relative scripts/git-hooks" '[ "$(cfg "$M" core.hooksPath)" = scripts/git-hooks ]'
 ok "the coordinator's tree reads it from the common config" '[ "$(git -C "$C" config --get core.hooksPath)" = scripts/git-hooks ]'
+# red before 494 T93: the driver was set by each run of sync-with-main.sh, never here
+ok "the main checkout's plan-review.json merge driver is set" 'cfg "$M" merge.plan-review.driver | grep -F "plan merge-record %O %A %B" >/dev/null'
+ok "an origin that is not GitHub's is said and left as it is" 'grep -F "NOTE - origin of $M is" "$T/out" >/dev/null && [ -z "$(cfg "$M" remote.origin.url)" ]'
 ok "nothing was installed: no sudo, apt-get, curl or rustup call" '[ ! -e "$T/forbidden" ]'
 ok "no ~/.bashrc was written" '[ ! -e "$HOME/.bashrc" ]'
 
@@ -78,6 +81,7 @@ run
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "one include line" '[ "$(grep -cF "path = ~/.claude/gitconfig" "$HOME/.gitconfig")" = 1 ]'
 ok "receive.denyCurrentBranch not set again" '! grep -F "set receive.denyCurrentBranch" "$T/out" >/dev/null'
+ok "the merge driver not set again" '! grep -F "set the plan-review.json" "$T/out" >/dev/null'
 ok "core.hooksPath not set again" '! grep -F "set core.hooksPath" "$T/out" >/dev/null'
 
 echo "case 3: no resolver answer (no binary: exit 1) from the coordinator's tree - its repo-local config is the main checkout's"
