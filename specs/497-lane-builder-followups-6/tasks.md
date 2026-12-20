@@ -70,6 +70,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T89 [kind: local/tooling] the status line's promoting and its queued count say commits where validating says hand-ins: on 2026-12-20 at 11:25Z it read 26 promoting, of which 2 were finished tasks (490 T82, 497 T78), 8 task filings, 11 merges and carries and 5 an ejected change with its revert, and the GM read it as 26 tasks soon on develop. Both counts say the hand-ins a round would bring to develop, less those ejected, as validating does; a round of filings alone says so. Red-first on that snapshot's shape
       research: rendering
+- [ ] T90 [kind: speed/tooling] one build of a tool serves every tree that needs the same one: each tree builds l7r-gate, l7r-guard, l7r-rust and l7r-mode-a for itself, though promotion's snapshot, validation's and a builder's unedited base are commits whose tools the shared copies build too. A finished tool is kept by the content it was built from (the sources of its crate closure, the lock, the profile, the toolchain), and a launcher in any tree asks that store before it builds and waits on a build of the same content under way; first measure how many of a night's builds had the same content as an earlier one, and build this only if that is worth it. A tree whose tool sources are edited builds its own as today
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
