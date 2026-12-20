@@ -44,6 +44,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T64 [kind: local/tooling] `make decide` and `make plan-delta` under the builder brief's `timeout 170 make ...` are killed while they build the tree's l7r-gate, and nothing carries them on as last-run does builder-checks: in b6 on 2026-12-20 (495 T59) 4 calls of up to 172 s ended so, the last after a link failure on stale incremental state, and one run in the background with no short limit finished. Have last-run follow both, or say in scripts/container/builder/common.md how to wait on them; effect: a builder that changed the gate's own code loses about 10 minutes before its plan review
       research: rendering
+- [ ] T65 [kind: local/tooling] a joined repair's brief gives two opposite orders on its commits: its REPAIR line says 'handed in as ONE commit' (rust/gate/crates/task/src/builder_brief/repair_lines.rs line 133) and the joined entry's line 'hand in each task on its own' (rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs line 120, 468 T202), so r661's builder had to choose on 2026-12-20; make the REPAIR line follow 468 T202 where the entry is joined
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
