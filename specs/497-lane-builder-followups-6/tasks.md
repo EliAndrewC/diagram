@@ -34,6 +34,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T50 [kind: speed/tooling] launchers of one tree's same tool each hold a build slot while one of them compiles: scripts/gates/l7r-gate.sh takes its slot (build_slot_take, scripts/hooks/lib/build-slot.sh) before its cargo, which then waits on that tree's one cargo lock, so the others hold their slots idle. Seen twice on 2026-12-20 from b3's slot-wait lines: 02:33Z to 02:44Z pids 1584746, 1584963, 1585261 and 1600295, four cargo build --profile tool -p l7r_gate of b6, one rustc running on the machine and a load of 6.1 on 22 cores while b3 waited over 420 s; and 03:46Z to 03:53Z pids 2030224, 2030906 and 2041666, the same. One launcher of a tree and tool takes the slot and builds; the others wait for its build holding none, then run it
       research: rendering
+- [ ] T55 [bugfix] [kind: local/tooling] a cut hand-in asked again in the same words can be refused as 'asked in other words': the hand-in's own apply onto staging replaces scripts/gates/last-run.sh in the tree, and where the new version builds its key differently (497 T38 dropped the L7R_GATE_* names from it) the same words no longer match the run under way; met 2026-12-20 about 04:53Z by 497 T09's hand-in, which had gone on and ended 0, its result read from <git dir>/last-run/live/<run>/rc and part
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
