@@ -360,6 +360,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T82 (a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused)": {
+   "sha256": "eaf0eb43eb948fcd859f107b12f67419e23dd890a58de1809d193e1eb8cb69c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "96dbbb9a54ca3b667132731e0c9327fbb3227b49478d9078d1f9f69a740a00dd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Decisions": {
+   "sha256": "58833f61ce3f54d975a8a6f3d7e1456639d04aff4a942074df8a671ab855ce1c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2075,6 +2093,53 @@
      "why": "As these blocks state it, it is wording of the same refusal and drops nothing T93 asks. T99's own line is not in this bundle, so whether it is wholly met was not judged."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T82 (a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused)",
+    "### T82 Approach (checklist part A)",
+    "### T82 Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach-mv",
+     "summary": "mv is read beside rm, each operand matched to every registry tree, its build cache and the directories above",
+     "class": "within",
+     "why": "The task line names a plain mv of a pool tree or its build cache; a directory above carries both with it, as the rm rule already holds."
+    },
+    {
+     "id": "1",
+     "summary": "Inside a cache, a directory or a glob of every file of one is refused; a single file or a glob of some files passes",
+     "class": "within",
+     "why": "Both forms the task line names (b1/*, b1/debug) are refused. It asks for an rm of everything inside the cache, so a file or a partial glob passing leaves none of it out."
+    },
+    {
+     "id": "2",
+     "summary": "A glob is read against the directory on disk; what is not there passes",
+     "class": "within",
+     "why": "It is how the named forms are recognized; a path that does not exist holds no warm build, so nothing asked for is lost."
+    },
+    {
+     "id": "3",
+     "summary": "The walk marks an mv's destination, which is not refused",
+     "class": "within",
+     "why": "The task is about moving a tree or cache away; a file moved into a directory above the pool chills nothing."
+    },
+    {
+     "id": "4",
+     "summary": "Anything inside a pool tree itself still passes",
+     "class": "within",
+     "why": "The task line names the tree whole and the inside of the cache, not files inside the tree."
+    },
+    {
+     "id": "message-escape",
+     "summary": "The refusal's text and the BUILDER_TREE_OK escape are kept",
+     "class": "within",
+     "why": "The task line asks for neither to change."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2412,6 +2477,50 @@
      "summary": "the feature approval guard's similar gap is filed as 495 T17, before 495 T15, not fixed here",
      "class": "within",
      "why": "Another guard, outside the task's function; filing in a new feature at the 100-task cap is the GM's own rule (request.md, 2026-12-16). The filing itself is not verifiable from the bundle."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T82": {
+   "section_sha256": "a1c0f0ae53fe4dedbe790f35935493e9ab754c1afe3b39516e760578e07a9aae",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "approach-mv",
+     "summary": "mv is read beside rm, each operand matched to every registry tree, its build cache and the directories above",
+     "class": "within",
+     "why": "The task line names a plain mv of a pool tree or its build cache; a directory above carries both with it, as the rm rule already holds."
+    },
+    {
+     "id": "1",
+     "summary": "Inside a cache, a directory or a glob of every file of one is refused; a single file or a glob of some files passes",
+     "class": "within",
+     "why": "Both forms the task line names (b1/*, b1/debug) are refused. It asks for an rm of everything inside the cache, so a file or a partial glob passing leaves none of it out."
+    },
+    {
+     "id": "2",
+     "summary": "A glob is read against the directory on disk; what is not there passes",
+     "class": "within",
+     "why": "It is how the named forms are recognized; a path that does not exist holds no warm build, so nothing asked for is lost."
+    },
+    {
+     "id": "3",
+     "summary": "The walk marks an mv's destination, which is not refused",
+     "class": "within",
+     "why": "The task is about moving a tree or cache away; a file moved into a directory above the pool chills nothing."
+    },
+    {
+     "id": "4",
+     "summary": "Anything inside a pool tree itself still passes",
+     "class": "within",
+     "why": "The task line names the tree whole and the inside of the cache, not files inside the tree."
+    },
+    {
+     "id": "message-escape",
+     "summary": "The refusal's text and the BUILDER_TREE_OK escape are kept",
+     "class": "within",
+     "why": "The task line asks for neither to change."
     }
    ],
    "verdict": "CLEAR"

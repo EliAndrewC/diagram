@@ -139,6 +139,8 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
     assert!(
         matches!(&run(&rm, &m)[..], [Answer::Refuse(t)] if t.contains("make builder-tree-drop TREE=<path> REASON="))
     );
+    let mv = format!("mv {} /tmp", cache.display());
+    assert!(matches!(&run(&mv, &m)[..], [Answer::Refuse(t)] if t == REMOVE));
     assert!(run(
         &format!("{add}  # BUILDER_TREE_OK: a fixture for a guard test"),
         ""
@@ -226,5 +228,97 @@ fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
         format!("/tmp/myrm -rf {m}/.worktrees/b1"),
     ] {
         assert_eq!(ask(&cmd, &main), None, "{cmd}");
+    }
+}
+
+// 490 T82: a hand command that leaves the next builder as cold as a removal does - a plain `mv` of a pool tree, its cache or a
+// directory holding either, and an `rm` or `mv` of what the cache holds: a directory in it, or a glob taking one or every file of
+// one. A single file of it, a glob of some files, and an `mv` whose destination alone is the pool's lose nothing warm.
+// States `BUILDER_TREES_FROM_POOL.removed_by_pool`.
+#[test]
+fn a_hand_move_and_an_emptied_cache_are_refused_as_a_removal_is() {
+    let (dir, main) = world("chill");
+    let m = main.to_string_lossy();
+    let caches = dir.join("h/.cache/l7r-cargo-target");
+    for d in ["b1/debug/deps", "b1/tool", "b7/debug"] {
+        std::fs::create_dir_all(caches.join(d)).unwrap();
+    }
+    for f in [
+        "guard.failed",
+        "build.log",
+        "tool/l7r-gate.build.json",
+        "debug/deps/liba-1.rlib",
+        "debug/deps/libb-1.rlib",
+    ] {
+        std::fs::write(caches.join("b1").join(f), "").unwrap();
+    }
+    let home = dir.join("h");
+    let ask = |cmd: &str| {
+        let at = main.join(".worktrees/coordinator");
+        refusal(
+            cmd,
+            &at.to_string_lossy(),
+            &main,
+            &home.to_string_lossy(),
+            &caches,
+        )
+    };
+    let c = "~/.cache/l7r-cargo-target";
+    for cmd in [
+        format!("mv {m}/.worktrees/b1 /tmp/b1"),
+        format!("mv ../b1 {m}/.worktrees/b5"),
+        format!("mv {c}/b1 {c}/b1.old"),
+        format!("/usr/bin/mv -f {c} /tmp/caches"),
+        format!("mv -t /tmp {c}/b7 {c}/b1"),
+        format!("mv -ft /tmp {c}/b1"),
+        format!("mv --target-directory /tmp {c}/b1"),
+        format!("mv --target-directory=/tmp {c}/b1"),
+        format!("mv -t/tmp {c}/b1"),
+        format!("for t in b7 b1; do mv {c}/$t /tmp; done"),
+        // a source an earlier turn of the loop named as its destination
+        format!("for t in /tmp/x {c}/b1; do mv $t {c}/b1; done"),
+        format!("mv {c}/b1/debug /tmp"),
+        format!("rm -rf {c}/b1/*"),
+        format!("cd {c}/b1 && rm -rf *"),
+        format!("rm -rf {c}/b1/debug"),
+        format!("rm -rf {c}/b1/debug/deps/"),
+        format!("rm -rf {c}/b1/{{guard.failed,tool}}"),
+        format!("rm -rf {c}/b1/de*"),
+        format!("rm -rf {c}/b1/*/deps"),
+        format!("rm -f {c}/b1/debug/deps/*"),
+        // a glob over the trees or the caches themselves
+        format!("rm -rf {c}/*"),
+        format!("rm -rf {c}/b[0-9]"),
+        format!("rm -rf {c}/b*/debug"),
+        format!("rm -rf {m}/.worktrees/*"),
+        format!("rm -rf {c}/{{b7,b1}}"),
+        format!("rm -rf {m}/.work*"),
+    ] {
+        assert_eq!(ask(&cmd), Some(REMOVE), "{cmd}");
+    }
+    for cmd in [
+        // the destination loses nothing
+        format!("mv /tmp/x {c}"),
+        format!("mv /tmp/x {m}/.worktrees/b1"),
+        "mv /tmp/x ~".to_owned(),
+        format!("mv -t {c}/b1 /tmp/x /tmp/y"),
+        format!("mv {c}/b7 /tmp"),
+        // one file, some files, what is not there, another tree's cache
+        format!("rm -f {c}/b1/guard.failed"),
+        format!("rm -f {c}/b1/tool/l7r-gate.build.json"),
+        format!("mv {c}/b1/build.log /tmp"),
+        format!("rm -f {c}/b1/*.log"),
+        format!("rm -f {c}/b1/debug/deps/liba-*"),
+        format!("rm -rf {c}/b1/none {c}/b1/none/* {c}/b1/no*"),
+        format!("rm -rf {c}/b7/*"),
+        format!("rm -rf {c}/l7r-file-staged-[0-9]*"),
+        format!("rm -rf {m}/.worktrees/b1/target"),
+        // a glob matches no hidden name: the home's `.cache`, the checkout's `.worktrees`
+        "rm -rf ~/*".to_owned(),
+        format!("rm -rf {m}/*"),
+        format!("grep -n 'mv {c}/b1 /tmp' notes.md"),
+        "mv".to_owned(),
+    ] {
+        assert_eq!(ask(&cmd), None, "{cmd}");
     }
 }

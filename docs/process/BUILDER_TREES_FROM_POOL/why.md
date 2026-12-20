@@ -35,11 +35,16 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
   design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
   drop.
-- **Where `removed_by_pool` stops.** It reads `git` and `rm` alone, and an `rm` by the paths it names: a file or a directory
-  inside a pool tree or its cache passes, and so does a plain `mv` of either. The tests pin a file of the cache as passing; no
-  source says why the line stands there. An `rm` of everything inside the cache, or an `mv`, leaves the next builder as cold as
-  what is refused: a gap, filed to be closed. A `git worktree remove` or `move` naming the tree by its bare name (`b1`) from
-  outside `.worktrees/` passes today: a gap, filed to be closed.
+- **Where `removed_by_pool` stops.** It reads `git`, `rm` and `mv`, the last two by the paths they take away, their globs
+  and brace lists read as the shell reads them; what an `mv` moves into a directory takes nothing from it. Inside a cache
+  the line is what cargo would have to build again: a directory, or a glob of every file of one, leaves the next builder
+  as cold as the cache's own removal, while a single file or a glob of some passes, since a stale record is healed by
+  removing it (`rm -f <cache>/tool/l7r-gate.build.json`, the one command of the sessions' transcripts to 2026-12-20 that
+  took anything inside a pool tree's cache). Anything inside a pool tree passes: a builder removes files of its own tree
+  as its work. Another program that empties a cache (`find <cache> -delete`) passes too, an accepted limit: none was run
+  in those transcripts (searched for `-delete`, `cargo clean`, `rmtree` and an `rm` run by `find`). A `git worktree
+  remove` or `move` naming the tree by its bare name (`b1`) from outside `.worktrees/` passes today: a gap, filed to be
+  closed.
 - **How both refusals read a command.** By where each write lands, its variables and `cd`s followed, and by the program's name, read by
   its path, past a leading backslash, quotes or `VAR=value` words, and behind a wrapper with its options (`env`, `sudo`,
   `timeout`, `xargs` and the others of `rust/guard/shared/base/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold.

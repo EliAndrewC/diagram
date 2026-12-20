@@ -18,6 +18,7 @@ mod class;
 mod git;
 mod make_dir;
 mod marks;
+mod moves;
 mod posix;
 pub mod program;
 mod py_c;
@@ -635,6 +636,8 @@ pub struct Target {
     pub at: Option<String>,
     // Where else the write lands, had a `cd` before it failed and the shell stood elsewhere (477 T232, `unsure`).
     pub elsewhere: Vec<String>,
+    // Whether it is where an `mv` puts what it moves, not a file it takes away (490 T82, `moves`).
+    pub into: bool,
 }
 
 // The walk's answer (`walk`).
@@ -691,7 +694,7 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge)
             if !walk
                 .targets
                 .iter()
-                .any(|w| (&w.path, w.class, w.how) == (&t.path, t.class, t.how))
+                .any(|w| (&w.path, w.class, w.how, w.into) == (&t.path, t.class, t.how, t.into))
             {
                 walk.targets.push(t);
             }
@@ -900,7 +903,7 @@ fn walk_text(
         }
         let first_redirect = writes.len() - redirects(&seg).len(); // `writes_in` puts them last (451 T427)
         let program = program.map(|b| with_argv(&b, &toks, &env, home, eff.as_deref())); // a root from argv (467 T06)
-        let placing = (first_redirect, program, eff.as_deref());
+        let placing = (first_redirect, program, eff.as_deref(), moves::into(&toks));
         place(&mut targets, writes, placing, &showing, hint, main);
         unsure::mark(&mut targets, own, &elsewhere, |at| {
             let found = writes_in(&seg, &programs, &env, home, Some(at));
@@ -929,12 +932,15 @@ fn c_program(toks: &[&str], programs: &[Program]) -> Option<String> {
         .map(|(_, body)| body.clone())
 }
 
+// What `place` is told of a segment beside its writes: its first redirect, its program, where the shell stood, an `mv`'s destination.
+type Placing<'a> = (usize, Option<String>, Option<&'a str>, Option<usize>);
+
 // One segment's writes as the walk's targets, each classed from the hint where the shell was last known: the writes from
 // `first_redirect` on its redirects, the first its `-c` program's (`walk_text`; a `cd`'s redirects too, 451 T436).
 fn place(
     targets: &mut Vec<Target>,
     writes: Vec<Write>,
-    (first_redirect, mut program, at): (usize, Option<String>, Option<&str>),
+    (first_redirect, mut program, at, into): Placing,
     showing: &str,
     hint: &'static str,
     main: &str,
@@ -953,6 +959,7 @@ fn place(
             redirect: k >= first_redirect,
             at: at.map(str::to_owned),
             elsewhere: Vec::new(),
+            into: into == Some(k),
         });
     }
 }

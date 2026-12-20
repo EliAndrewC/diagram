@@ -16,7 +16,8 @@
 //   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes. In the
 //   develop branch layout (463 T013, the layout resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike.
 // - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
-//   66.5 s), and an `rm` whose operand is a pool tree, its build cache or a directory holding either.
+//   66.5 s), and an `rm` or a plain `mv` (490 T82) that takes away a pool tree, its build cache, a directory holding either, or
+//   what the cache holds: a directory in it, or a glob of every file of one (`chill.rs`).
 //
 // A pool tree is one a clone's registry names (`l7r_base::builder_pool`, `<clone>/.git/builder-pool.json`), never a name's shape -
 // the lane's tree (held by `lane`, 461 T13) among them, though the builders' reading of the pool leaves it out (461 T45).
@@ -59,13 +60,14 @@ To free a tree: make builder-tree-release T=<task> (keeps the cache; make land d
 To remove one for real: make builder-tree-drop TREE=<path> REASON=\"<two words or more>\".
 Otherwise append `# BUILDER_TREE_OK: <reason, two words or more>`.";
 
-// What a write's command does to a tree: `add`, `remove` (`git worktree remove` or `move`) or `rm`; None for any other.
+// What a write's command does to a tree: `add`, `remove` (`git worktree remove` or `move`), `rm` or `mv`; None for any other.
 fn verb(head: &str) -> Option<&'static str> {
     let toks = shlex(head).unwrap_or_else(|| head.split_whitespace().map(str::to_owned).collect());
     // the command word past its wrappers, by its name however spelled (451 T295: `command git worktree add` was read as `command`)
     let toks = &toks[spelled::command_at(&toks)..];
     match toks.first().map(|t| spelled::name_of(t)) {
         Some("rm") => Some("rm"),
+        Some("mv") => Some("mv"),
         Some("git") => {
             let at = toks.iter().position(|t| t == "worktree")?;
             match toks.get(at + 1).map(String::as_str) {
@@ -79,7 +81,7 @@ fn verb(head: &str) -> Option<&'static str> {
 }
 
 // The refusal `cmd` earns, run from `dir` with the mirror at `main`: the first of its writes that makes a worktree under the
-// clones directory, or removes a pool tree or its build cache under `cache`.
+// clones directory, or removes or moves away a pool tree, its build cache under `cache` or what that holds.
 pub(crate) fn refusal(
     cmd: &str,
     dir: &str,
@@ -110,12 +112,11 @@ pub(crate) fn refusal(
             match verb(&t.head)? {
                 "add" => by_hand(&path).then_some(ADD),
                 "remove" => pool.iter().any(|p| p.tree == path).then_some(REMOVE),
+                // what is moved INTO a directory takes nothing from it
+                "mv" if t.into => None,
                 _ => pool
                     .iter()
-                    .any(|p| {
-                        p.tree.starts_with(&path)
-                            || builder_pool::cache(cache, &p.tree).starts_with(&path)
-                    })
+                    .any(|p| chill::chills(&path, &p.tree, &builder_pool::cache(cache, &p.tree)))
                     .then_some(REMOVE),
             }
         })
@@ -137,7 +138,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             return answers;
         }
     }
-    if !cmd.contains("worktree") && !cmd.contains("rm") {
+    if !["worktree", "rm", "mv"].iter().any(|w| cmd.contains(w)) {
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
@@ -193,9 +194,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 // `pub(crate)`: `finished_run_hooks` reads a lane runner by its `is_runner` (477 T461)
 pub(crate) mod runner;
 
+mod chill;
+
 #[cfg(test)]
 mod tests;
 // GUARD_EDIT_OK: feature 451 T285 - adding a guard, the builder pool's
 // GUARD_EDIT_OK: feature 461 T45 - the guard reads the registry whole, so the lane's tree and its warm cache are kept
 // GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane's runner refused naming make lane-stop NOW=1
 // GUARD_EDIT_OK: feature 463 T013 - the trees' directory read from the layout resolver, the develop branch layout's `.worktrees/` too
+// GUARD_EDIT_OK: feature 490 T82 - a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused too

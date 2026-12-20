@@ -23,7 +23,7 @@ pub(super) fn cd_step(
         .into_iter()
         .map(|t| path_write(t, env, home, eff.as_deref()))
         .collect();
-    place(targets, opened, (0, None, None), showing, hint, main);
+    place(targets, opened, (0, None, None, None), showing, hint, main);
     if toks.first() == Some(&"popd") {
         moved(env, None, eff.take());
         return true;

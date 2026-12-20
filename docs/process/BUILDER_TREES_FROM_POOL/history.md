@@ -106,3 +106,13 @@
 - **Reopens**: a `past the builder count` drop on the pool's log followed by a `make` line before the next task lands, on more
   than 5 of the last 50 landed tasks (a GUESS; an upper bound, each drop taken as a task of its own): the trees are then in use
   past the count, and the count or the moment is wrong.
+
+## A plain `mv`, and what a cache holds (2026-12-20, 490 T82)
+
+- **Weighed**: `rm` read by the tree, the cache and the directories above them alone, against an `mv` read too and an `rm` of what
+  the cache holds; from 490 T81, which found `mv <cache>/b1 /tmp`, `rm -rf <cache>/b1/*` and `rm -rf <cache>/b1/debug` passing.
+- **Rejected**: everything inside a cache refused: a builder heals a stale record by removing its one file, the only removal inside
+  a pool tree's cache in the sessions' transcripts to 2026-12-20 (one command, run twice).
+- **Taken**: a directory inside the cache, or a glob of every file of one, refused for `rm` and `mv` alike; an `mv`'s destination
+  told from what it moves, so a file moved into a directory above the caches passes.
+- **Reopens**: a directory of a cache that a session rightly removes by hand, or a cache found emptied by another program.
