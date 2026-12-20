@@ -14,7 +14,7 @@
 //
 // ON MAIN, each change of the entry (its `eject` lines' changes), both of:
 // 1. ITS PATCH - the change, or a commit of the same `git patch-id --stable` (464 T73's matching), is on `origin/main`;
-// 2. ITS CODE STILL THERE - of the lines it adds outside the record (`l7r_gate_land::land::eject_revert::of_record`: the revert keeps
+// 2. ITS CODE STILL THERE - of the lines it adds outside the record (`l7r_gate_land_carry::eject_revert::of_record`: the revert keeps
 //    the record, so only code is reverted), at least [`SURVIVES`] stand, whole, in `origin/main`'s copy of their file. WHY THE SECOND
 //    (a deviation from the task's "by patch-id" alone, measured 2026-11-29 on the seven live changes): under the staged setting an
 //    ejected change and its revert are BOTH in main's ancestry, so the patch-id test passes every ejected change, restored or not -
@@ -64,15 +64,16 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 use l7r_gate_core::Reply;
-use l7r_gate_land::land::eject_revert::of_record;
-use l7r_gate_land::land::{ended_fixup, folded};
+use l7r_gate_land_base::ended_fixup;
+use l7r_gate_land_carry::eject_revert::of_record;
+use l7r_gate_land_carry::folded;
 use l7r_queue::builder_queue::repairs::{self, staged, Repair};
 use serde_json::{json, Value};
 
 // Where the repository last fetched main.
 const MAIN: &str = "refs/remotes/origin/main";
 // Where the staged setting's hand-ins land (468 T53): a change put back there stands on its way to main.
-const STAGING: &str = l7r_gate_land::land::branches::STAGING;
+const STAGING: &str = l7r_gate_land_base::branches::STAGING;
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
 const ON_MAIN: &str = "origin/main";
 const ON_STAGING: &str = "staging";
@@ -679,7 +680,7 @@ fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
     [(STAGING, ON_STAGING), (MAIN, ON_MAIN)]
         .into_iter()
         .find_map(|(rev, name)| {
-            let copy = l7r_gate_task::builder_done::carried::copies(dir, rev, &one)
+            let copy = l7r_gate_task_base::carried::copies(dir, rev, &one)
                 .into_values()
                 .next()?;
             Some(json!({"change": sha, "copy": copy, "on": name, "by": "lane-end"}))

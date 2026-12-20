@@ -10,8 +10,8 @@ sources:
 - rust/guard/shared/lane/src/coordinator.rs
 - rust/guard/shared/records/src/tree/written.rs
 - rust/guard/shared/lane/src/lane_wake/agent.rs
-- rust/gate/crates/land/src/land/file_staged.rs
-- rust/gate/crates/land/src/land/file_staged/archive_stop.rs
+- rust/gate/crates/land_filing/src/file_staged.rs
+- rust/gate/crates/land_filing/src/file_staged/archive_stop.rs
 - .claude/agents/spec-cycle.md
 - docs/process/audits/coordinator-guard.md
 - specs/477-lane-builder-followups/archive/tasks-done/083-T273-T273.md
@@ -74,7 +74,7 @@ source: rust/guard/session/src/guards/coordinator_hooks.rs line 466 (escape_or_r
 
 ## Q4
 kind: scenario
-question: A make target stray-rewrote two files in the coordinator's clone (pool present). The main session runs `git checkout -- docs/records/guard-messages.tsv` and then, separately, `git checkout -- rust/gate/crates/task/src/builder_brief.rs`, no escape in either. What does the guard do with each?
+question: A make target stray-rewrote two files in the coordinator's clone (pool present). The main session runs `git checkout -- docs/records/guard-messages.tsv` and then, separately, `git checkout -- rust/gate/crates/task_brief/src/builder_brief.rs`, no escape in either. What does the guard do with each?
 answer: The first passes: it only DISCARDS a file the other_writes rule holds, putting the committed text back (checkout with no revision or HEAD, restore from no source or HEAD), which brings no text the session wrote (git_discards, 461 T260). The second is refused: a discard frees a file only from other_writes, while the code rule (and the spec rule) still hold a discard of a file under rust/ or scripts/ or of spec.md or plan.md, so it is refused naming `make builder-brief`. A checkout of another revision's text (`git checkout staging -- <path>`) or a conflict side is no discard and is judged as a write.
 source: rust/guard/session/src/guards/coordinator_hooks.rs lines 182-193 (held_shell: the spec and code rules checked first over every written path, then line 189 `put_back = discards(...)` and line 192 excluding discards only before held_edit); rust/guard/shared/records/src/tree/written.rs line 360 (discards) and its test a_git_discard_is_told_from_a_git_write_of_other_text; task 461 T260 (specs/461-landing-lane/archive/tasks-done/122-T260-T260.md)
 ## Q5

@@ -29,7 +29,7 @@
 //   An open finding the check leaves `OPEN ... | stops: no` (464 T124: a stale task line, a scope point; lane-34's f56) is carried
 //   the same way, filed under its own change's feature. A finding a task line already carries - its deferral, or an open line of
 //   the tree or of `staging` naming the batch and the finding - is named, never filed again (468 T117,
-//   `l7r_gate_task::task_add::carried`), and what the carry wrote is committed alone on the tree's HEAD ([`own`]), for the
+//   `l7r_gate_task_add::task_add::carried`), and what the carry wrote is committed alone on the tree's HEAD ([`own`]), for the
 //   `tier-cycle`'s `make file-staged COMMITTED=1` to file onto `staging`, so no filing is left to the session's hand.
 // - `reply <output-file> <reply-file>` waits, at most [`wait_reply::WAIT`] a call, for the reviewer's final reply in its transcript
 //   and saves it whole (468 T26): the `tier-cycle` agent's wait in its own turn, exit 3 while it is owed. It IS the general

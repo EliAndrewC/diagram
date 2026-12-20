@@ -1,0 +1,642 @@
+// `l7r-gate task-move <feature> [<successor> ...]` - `make task-move F=<closing> [TO="<successor> ..."]` (489 T05, plan step 2c;
+// D4, D6 to D9, D12; FR-004, FR-006, FR-011, FR-012): a closing feature's open tasks carried into its successors, so a feature
+// the GM asks to close (477's 600+ tasks, 485's 179) closes and its work goes on under new numbers. A feature at its cap is not
+// closed by it: it stays open and only stops taking tasks (494 T99; the GM, 2026-12-19).
+//
+// WHAT IT CARRIES, each open task once ([`gather`]: every part file read, a duplicate box once, a box it cannot place refused by
+// name and nothing written), in the lane's order ([`fill::units`]: the run list's, the queue's, the boxes'):
+// - ITS LINE, renumbered by the successor's next id (`next_id`, each id reserved under the filing lock, D4), the old reference
+//   first, `(moved from 477 T241)`, every bare reference qualified ([`rewrite`], D6);
+// - ITS PLAN SECTION, its headings renumbered, appended to the successor's plan.md; the old one stays as history (D12);
+// - ITS REVIEW RECORD, under the new section's digest where it matched the old one, its decisions renumbered, `moved_from` beside
+//   (D7) - so the plan gate finds a matching record and the move asks no review again (FR-006); its block reviews the same way;
+// - ITS QUEUE ENTRY, whole into one successor, its `waits=` qualified, a wait on a task left done dropped and said (D6);
+// - ITS RUN-LIST PLACE AND HOLDS: every `<closing> T<n>` of `pool-hold.json` (the run list, its depths, the holds) renamed;
+// - ITS RULINGS AND REVIEWS: each line of the closing feature's `arbiter.jsonl` and `gm-review.jsonl` naming it copied into the
+//   successor's, its bare references qualified (D7; [`records`]);
+// - ITS OWED REPAIRS: each open entry of the lane's `repairs.jsonl` naming it renamed to its successor and new ids (D10(a));
+// - A MAP LINE of `specs/task-map.tsv`, old to new with the date (D5), written and checked through the map's reader
+//   (`features::moved`): a map that does not read, or a line that would close a loop, refused before anything is written.
+//
+// THE FILL (D8, FR-011, FR-012): each successor to `min(TASK_FILL, TASK_CAP - 1)` by FR-001's count, its own tasks among them;
+// while units remain, a further successor is claimed (`make claim SLUG=<the first successor's slug>-<n>`, D9), the first
+// successor's request.md and its `request/` parts copied into it and its tasks.md, plan.md, plan-review.json and queue.txt written.
+//
+// THE OLD BOX, every copy of it, ticked `Withdrawn <date>: moved to <new>` (D12), the form `features::withdrawn_box` reads, its line
+// otherwise kept. Nothing is staged or committed: the session files the move (`make file-staged`).
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use l7r_base::plan_text::{blocks, task_sections};
+use l7r_base::sha256;
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::archive::request;
+use l7r_records::features::tasks::{done_text, id_key};
+use l7r_records::features::{moved, successors, TASK_CAP, TASK_FILL};
+use serde_json::{json, Value};
+
+use super::id::{count, next_id, reserve};
+use crate::tick::{repo_root, spec_dir, Env};
+use crate::{now_secs, raised, reply, utc_text, write_file, Reply};
+
+pub(crate) mod fill;
+pub(crate) mod gather;
+pub(crate) mod records;
+pub(crate) mod rewrite;
+
+use rewrite::Moved;
+
+const USAGE: &str = "usage: make task-move F=<closing feature> [TO=\"<successor> ...\"] - the successors default to the closing spec's **Successors**: line\n";
+
+// The map of moved tasks, outside every feature directory (D5).
+pub const MAP: &str = "specs/task-map.tsv";
+
+// What a move is run with: the fill and the cap (FR-011, FR-012: the settings [`TASK_FILL`] and [`TASK_CAP`] in the CLI), the
+// date written on the map and the old boxes, the git common directory whose `pool-hold.json` it reads and rewrites (none: no run
+// list or hold), and how a further successor is claimed: from its slug, its new directory.
+pub struct Settings<'a> {
+    pub fill: usize,
+    pub cap: usize,
+    pub date: String,
+    pub common: Option<PathBuf>,
+    // The lane's open repair entries' ids (`l7r_queue::builder_queue::repairs::open`): those D10(a) renames.
+    pub open_repairs: Vec<l7r_queue::builder_queue::repairs::Repair>,
+    pub claim: &'a dyn Fn(&str) -> Result<PathBuf, String>,
+}
+
+// The feature number of a spec directory `d` (`477` of `specs/477-x`).
+pub(crate) fn number(d: &Path) -> String {
+    dir_name(d).split('-').next().unwrap_or_default().to_owned()
+}
+
+// The name of a spec directory `d` (`477-x` of `specs/477-x`), as a repair entry's `feature` names it.
+pub(crate) fn dir_name(d: &Path) -> String {
+    d.file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+
+// The slug of a further successor, the `n`-th after the first successor `first` (D9): `lane-builder-followups-2` gives `-3`, `-4`;
+// a slug with no number gives `-2`, `-3`.
+pub(crate) fn further_slug(first: &Path, n: usize) -> String {
+    let name = first
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let slug = name.split_once('-').map_or(name.as_str(), |(_, s)| s);
+    let (base, at) = match slug.rsplit_once('-') {
+        Some((b, k)) if !k.is_empty() && k.bytes().all(|c| c.is_ascii_digit()) => {
+            (b, k.parse().unwrap_or(1))
+        }
+        _ => (slug, 1),
+    };
+    format!("{base}-{}", at + n)
+}
+
+// The ids after `first` (`T07` gives `T08`, `T09`, kept at its width), `n` of them from `first` itself.
+fn ids_from(first: &str, n: usize) -> Vec<String> {
+    let digits = first.trim_start_matches('T');
+    let width = digits.len();
+    let start: u128 = digits.parse().unwrap_or(1);
+    (0..n as u128)
+        .map(|k| format!("T{:0width$}", start + k))
+        .collect()
+}
+
+// The closing feature's queue: its entry lines (no comment), each with its tasks.
+fn queue_entries(d: &Path) -> Vec<(String, Vec<String>)> {
+    std::fs::read_to_string(d.join("queue.txt"))
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .map(|l| {
+            let tasks = l
+                .split(' ')
+                .next()
+                .unwrap_or_default()
+                .split(',')
+                .map(str::to_owned)
+                .collect();
+            (l.to_owned(), tasks)
+        })
+        .collect()
+}
+
+// The run list's tasks of feature `num`, in order (`477 T241:2` gives `T241`).
+fn run_list(common: Option<&Path>, num: &str) -> Vec<String> {
+    let text = common.and_then(|c| std::fs::read_to_string(c.join(l7r_lane::pool_hold::FILE)).ok());
+    let v: Value = text
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(Value::Null);
+    v["run"]["tasks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter_map(|n| n.strip_prefix(&format!("{num} ")))
+        .map(|t| t.split(':').next().unwrap_or(t).to_owned())
+        .collect()
+}
+
+// Every string of `v` (and every key) naming a moved task as `<closing> T<n>` (or `<closing> T<n>:<depth>`) renamed to its new one.
+fn renamed(v: &Value, closing: &str, moved: &Moved) -> Value {
+    let name = |s: &str| -> Option<String> {
+        let rest = s.strip_prefix(&format!("{closing} "))?;
+        let (id, tail) = rest
+            .split_once(':')
+            .map_or((rest, None), |(a, b)| (a, Some(b)));
+        let (f, n) = moved.get(&id_key(id)).filter(|_| id.starts_with('T'))?;
+        Some(tail.map_or_else(|| format!("{f} {n}"), |t| format!("{f} {n}:{t}")))
+    };
+    match v {
+        Value::String(s) => json!(name(s).unwrap_or_else(|| s.clone())),
+        Value::Array(a) => Value::Array(a.iter().map(|x| renamed(x, closing, moved)).collect()),
+        Value::Object(o) => Value::Object(
+            o.iter()
+                .map(|(k, x)| {
+                    (
+                        name(k).unwrap_or_else(|| k.clone()),
+                        renamed(x, closing, moved),
+                    )
+                })
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+// The map's text with each `(old, new)` appended, through the map's own reader (489 T04's `features::moved`): the map as it stands
+// read first, a malformed line refused; a line whose new reference already leads back to its old one (`moved::would_loop`)
+// refused; and the text it would write read again, so the move never writes a map its readers cannot read.
+fn mapped(map: &str, lines: &[(String, String)], date: &str) -> Result<String, String> {
+    let mut moves = moved::parse(map)?;
+    let mut out = map.to_owned();
+    if !out.is_empty() && !out.ends_with('\n') {
+        out.push('\n');
+    }
+    for (old, new) in lines {
+        let line = format!("{old}\t{new}\t{date}\n");
+        let m = moved::parse(&line)?.remove(0);
+        if moved::would_loop(&moves, &m.from, &m.to) {
+            return Err(format!("{MAP}: {old} -> {new} would close a loop"));
+        }
+        moves.push(m);
+        out += &line;
+    }
+    moved::parse(&out)?;
+    Ok(out)
+}
+
+// The digest a block is recorded under: its text without the archive's marker lines.
+fn block_sha(body: &str) -> String {
+    let kept: String = body
+        .split_inclusive('\n')
+        .filter(|l| !l.starts_with("<!-- plan-archive: "))
+        .collect();
+    sha256::hex(kept.as_bytes())
+}
+
+// The plan text `p` with `add` after it, a blank line between.
+fn appended(p: &str, add: &str) -> String {
+    let sep = ["", "\n", "\n\n"][usize::from(!p.is_empty() && !p.ends_with("\n\n"))
+        + usize::from(!p.is_empty() && !p.ends_with('\n'))];
+    format!("{p}{sep}{add}")
+}
+
+// `text` with `boxes` (each a box block) put before its GM review box, or at its end.
+fn with_boxes(text: &str, boxes: &str) -> String {
+    match text.find("\n- [ ] GM review") {
+        Some(at) => format!("{}{boxes}{}", &text[..=at], &text[at + 1..]),
+        None if text.is_empty() || text.ends_with('\n') => format!("{text}{boxes}"),
+        None => format!("{text}\n{boxes}"),
+    }
+}
+
+// The files a further successor `d` starts with (D9): the first successor's request.md copied with the `request/` parts its
+// index names (477 T294, 489 T51), and empty tasks, plan, review and queue for the move to fill.
+fn started(d: &Path, first: &Path) -> Result<(), String> {
+    let name = d
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let text = std::fs::read_to_string(first.join(request::REQUEST)).unwrap_or_default();
+    write_file(&d.join(request::REQUEST), text.as_bytes())?;
+    for part in request::parts(first) {
+        let to = d.join(request::DIR);
+        let copied = std::fs::create_dir_all(&to)
+            .and_then(|()| std::fs::copy(&part, to.join(part.file_name().unwrap_or_default())));
+        copied.map_err(|e| format!("{}: {e}", part.display()))?;
+    }
+    let tasks = format!("# Tasks - feature {}, a further successor claimed by make task-move (489 D9)\n\n## Tasks\n", number(d));
+    write_file(&d.join("tasks.md"), tasks.as_bytes())?;
+    write_file(
+        &d.join("plan.md"),
+        format!("# Implementation Plan: feature {}\n\n", number(d)).as_bytes(),
+    )?;
+    let review = json!({"feature": name, "tasks": {}, "blocks": {}});
+    write_file(
+        &d.join("plan-review.json"),
+        format!("{review:#}\n").as_bytes(),
+    )?;
+    write_file(&d.join("queue.txt"), b"")
+}
+
+// What the move has settled before it writes: the closing feature's number, its boxes, its queue, the units and where each goes.
+struct Settled {
+    closing: String,
+    found: gather::Found,
+    queue: Vec<(String, Vec<String>)>,
+    units: Vec<Vec<String>>,
+    dirs: Vec<PathBuf>,
+    shares: Vec<Vec<usize>>,
+    taken: Vec<Vec<(String, String)>>,
+    moved: Moved,
+}
+
+// The closing feature's plan as the move reads it: its task sections, its blocks and its review record.
+struct OldPlan {
+    sections: BTreeMap<String, String>,
+    blocks: BTreeMap<String, String>,
+    review: Value,
+}
+
+// A JSON file's value, `or` where it does not stand or parse.
+fn json_at(path: &Path, or: Value) -> Value {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(or)
+}
+
+// The move of `d` into `to` settled: every box gathered (a refusal names what it cannot place), the units filled into the named
+// successors and those it claims, and every new id taken - all of them first, so a reference to a task another successor took is
+// qualified to it.
+fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
+    let closing = number(d);
+    let found = gather::gather(d, &done_text(d).unwrap_or_default());
+    if !found.refused.is_empty() {
+        let named = found.refused.join("\n  ");
+        return Err(format!(
+            "task-move: refused, nothing written - a box it cannot place (489 D8):\n  {named}"
+        ));
+    }
+    let open: Vec<String> = found.open.iter().map(|b| b.id.clone()).collect();
+    let queue = queue_entries(d);
+    let entries: Vec<Vec<String>> = queue.iter().map(|(_, t)| t.clone()).collect();
+    let units = fill::units(&open, &run_list(s.common.as_deref(), &closing), &entries);
+    let held: Vec<usize> = to.iter().map(|t| count(t)).collect::<Result<_, _>>()?;
+    let shares = fill::assign(&units, &held, fill::limit(s.fill, s.cap))
+        .map_err(|e| format!("task-move: refused, nothing written - {e}"))?;
+    let mut dirs: Vec<PathBuf> = to.to_vec();
+    for k in to.len()..shares.len() {
+        let first = to.first().ok_or("task-move: no successor named")?;
+        let dir = (s.claim)(&further_slug(first, k - to.len() + 1))?;
+        started(&dir, first)?;
+        dirs.push(dir);
+    }
+    let mut moved: Moved = BTreeMap::new();
+    let mut taken: Vec<Vec<(String, String)>> = Vec::new();
+    for (dir, share) in dirs.iter().zip(&shares) {
+        let olds: Vec<String> = share.iter().flat_map(|u| units[*u].clone()).collect();
+        let news = match olds.len() {
+            0 => Vec::new(),
+            n => ids_from(&next_id(dir)?, n),
+        };
+        for (o, n) in olds.iter().zip(&news) {
+            moved.insert(id_key(o), (number(dir), n.clone()));
+        }
+        taken.push(olds.into_iter().zip(news).collect());
+    }
+    Ok(Settled {
+        closing,
+        found,
+        queue,
+        units,
+        dirs,
+        shares,
+        taken,
+        moved,
+    })
+}
+
+// The move of the closing feature at `d` into `to` (its named successors, in order): what it printed, or why it wrote nothing.
+pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String, String> {
+    let refused = |e: String| format!("task-move: refused, nothing written - {e}");
+    let map = root.join(MAP);
+    let was = std::fs::read_to_string(&map).unwrap_or_default();
+    moved::parse(&was).map_err(refused)?;
+    let m = settle(d, to, s)?;
+    let map_lines: Vec<(String, String)> = m
+        .dirs
+        .iter()
+        .zip(&m.taken)
+        .flat_map(|(dir, pairs)| {
+            pairs
+                .iter()
+                .map(|(o, n)| (format!("{} {o}", m.closing), format!("{} {n}", number(dir))))
+        })
+        .collect();
+    let text = mapped(&was, &map_lines, &s.date).map_err(refused)?;
+    let plan = plan_parts::full(d);
+    let old = OldPlan {
+        sections: task_sections(&plan),
+        blocks: blocks(&plan).into_iter().map(|(k, b, _)| (k, b)).collect(),
+        review: json_at(&d.join("plan-review.json"), Value::Null),
+    };
+    let mut out = String::new();
+    for k in 0..m.dirs.len() {
+        carry_into(&m, &old, k, &mut out)?;
+    }
+    let copied = records::copied(d, &m.dirs, &m.moved)?;
+    ticked(d, &m.found, &m.moved, &s.date)?;
+    unqueued(d, &m.moved)?;
+    let mut repaired = 0;
+    if let Some(common) = &s.common {
+        let path = common.join(l7r_lane::pool_hold::FILE);
+        let holds = json_at(&path, Value::Null);
+        if !holds.is_null() {
+            write_file(
+                &path,
+                format!("{}\n", renamed(&holds, &m.closing, &m.moved)).as_bytes(),
+            )?;
+        }
+        l7r_lane::lane_log::write::edited(common, &mut |t: &str| {
+            let (new, n) =
+                records::repairs_text(t, &dir_name(d), &s.open_repairs, &m.moved, &m.dirs);
+            repaired = n;
+            new
+        })?;
+    }
+    write_file(&map, text.as_bytes())?;
+    let n = map_lines.len();
+    let _ = writeln!(
+        out,
+        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed, {MAP} written - nothing staged or committed"
+    );
+    Ok(out)
+}
+
+// The `k`-th successor's share written into it - each task's box, section, review record and queue entry, its ids reserved - its
+// lines said on `out`.
+fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<(), String> {
+    let (dir, pairs) = (&m.dirs[k], &m.taken[k]);
+    if pairs.is_empty() {
+        return Ok(());
+    }
+    let (num, closing) = (number(dir), &m.closing);
+    let (mut boxes, mut new_plan) = (String::new(), String::new());
+    let feature = dir
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let mut rec = json_at(&dir.join("plan-review.json"), json!({ "feature": feature }));
+    for (o, n) in pairs {
+        let b = m
+            .found
+            .open
+            .iter()
+            .find(|b| &b.id == o)
+            .ok_or("task-move: a gathered box went missing")?;
+        boxes += &rewrite::box_line(&b.text, o, n, closing, &m.moved);
+        if let Some(sec) = old.sections.get(o) {
+            let from = rewrite::origin(&b.text, closing);
+            let new_sec = rewrite::section(sec, o, n, &from, closing, &m.moved);
+            reviewed(
+                &mut rec,
+                old,
+                (o, n),
+                (sec, &new_sec),
+                (&from, closing, &m.moved),
+            );
+            new_plan += &new_sec;
+        }
+        let _ = writeln!(out, "task-move: {closing} {o} -> {num} {n}");
+    }
+    let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
+    write_file(&dir.join("tasks.md"), with_boxes(&tasks, &boxes).as_bytes())?;
+    if !new_plan.is_empty() {
+        let p = std::fs::read_to_string(dir.join("plan.md")).unwrap_or_default();
+        write_file(&dir.join("plan.md"), appended(&p, &new_plan).as_bytes())?;
+    }
+    write_file(
+        &dir.join("plan-review.json"),
+        format!("{rec:#}\n").as_bytes(),
+    )?;
+    let mut q = std::fs::read_to_string(dir.join("queue.txt")).unwrap_or_default();
+    if !q.is_empty() && !q.ends_with('\n') {
+        q.push('\n');
+    }
+    for u in &m.shares[k] {
+        let entry = m
+            .queue
+            .iter()
+            .find(|(_, t)| t.iter().any(|x| m.units[*u].contains(x)));
+        if let Some((line, _)) = entry {
+            let _ = writeln!(q, "{}", rewrite::queue_entry(line, &num, closing, &m.moved));
+        }
+    }
+    if !q.is_empty() {
+        write_file(&dir.join("queue.txt"), q.as_bytes())?;
+    }
+    for (_, n) in pairs {
+        reserve(dir, n)?;
+    }
+    Ok(())
+}
+
+// Task `o`'s review record and block reviews carried into `rec` as `n`'s (D7): `secs` its old and new section, `how` the origin,
+// the closing feature and the moves its block headings are rewritten by.
+fn reviewed(
+    rec: &mut Value,
+    old: &OldPlan,
+    (o, n): (&str, &str),
+    secs: (&str, &str),
+    how: (&str, &str, &Moved),
+) {
+    let (from, closing, moved) = how;
+    let old_ref = format!("{closing} {o}");
+    if let Some(entry) = old.review["tasks"].get(o) {
+        let (was, now) = (
+            sha256::hex(secs.0.as_bytes()),
+            sha256::hex(secs.1.as_bytes()),
+        );
+        rec["tasks"][n] = rewrite::record(entry, &old_ref, o, n, &was, &now);
+    }
+    let new_blocks: BTreeMap<String, String> =
+        blocks(secs.1).into_iter().map(|(k, b, _)| (k, b)).collect();
+    for (key, entry) in old.review["blocks"].as_object().into_iter().flatten() {
+        let new_key = rewrite::section(key, o, n, from, closing, moved);
+        let Some(body) = new_blocks.get(&new_key).filter(|_| new_key != *key) else {
+            continue;
+        };
+        let mut e = entry.clone();
+        let was = entry["sha256"].as_str().unwrap_or_default();
+        if old.blocks.get(key).is_some_and(|b| block_sha(b) == was) {
+            e["sha256"] = json!(block_sha(body));
+        }
+        e["moved_from"] = json!({"task": old_ref, "sha256": was});
+        rec["blocks"][new_key.as_str()] = e;
+    }
+}
+
+// Every copy of each moved box, in every file it stands in, ticked `Withdrawn <date>: moved to <new>` (D12).
+fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<(), String> {
+    let files: BTreeSet<&str> = found
+        .copies
+        .values()
+        .flatten()
+        .map(|b| b.file.as_str())
+        .collect();
+    for file in files {
+        let path = d.join(file);
+        // a file the gather read, so one gone since (a race with a hand edit) is written back empty
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        let new: String = text
+            .split_inclusive('\n')
+            .map(|l| {
+                let to = l7r_records::features::tasks::line_id(l)
+                    .filter(|_| l.starts_with("- [ ] "))
+                    .and_then(|id| moved.get(&id_key(id)));
+                match to {
+                    Some((f, n)) => {
+                        let body = l.trim_end_matches('\n');
+                        let end = &l[body.len()..];
+                        format!(
+                            "- [x]{} Withdrawn {date}: moved to {f} {n}{end}",
+                            &body["- [ ]".len()..]
+                        )
+                    }
+                    None => l.to_owned(),
+                }
+            })
+            .collect();
+        write_file(&path, new.as_bytes())?;
+    }
+    Ok(())
+}
+
+// The closing feature's queue without the entries the move carried.
+fn unqueued(d: &Path, moved: &Moved) -> Result<(), String> {
+    let path = d.join("queue.txt");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return Ok(());
+    };
+    let kept: String = text
+        .split_inclusive('\n')
+        .filter(|l| {
+            l.starts_with('#')
+                || !l
+                    .split(' ')
+                    .next()
+                    .unwrap_or_default()
+                    .split(',')
+                    .any(|t| moved.contains_key(&id_key(t.trim())))
+        })
+        .collect();
+    write_file(&path, kept.as_bytes())
+}
+
+// A further successor claimed by `make claim` from the repository at `root`: the directory it made.
+fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
+    let gate = root.join("scripts/gates/l7r-gate.sh");
+    let out = std::process::Command::new(&gate)
+        .args(["claim", "--", slug])
+        .current_dir(root)
+        .output()
+        .map_err(|e| format!("{}: {e}", gate.display()))?;
+    // where `make claim` wrote it, in either layout (498 T04)
+    let made = l7r_records::features::feature_dirs(&root.join("specs"))
+        .into_iter()
+        .find(|p| {
+            p.file_name()
+                .is_some_and(|n| n.to_string_lossy().ends_with(&format!("-{slug}")))
+        });
+    made.ok_or_else(|| {
+        format!(
+            "make claim SLUG={slug} made no directory: {}",
+            String::from_utf8_lossy(&out.stderr)
+        )
+    })
+}
+
+// `l7r-gate task-move <closing> [<successor> ...]` from `cwd`.
+#[must_use]
+pub fn cli(args: &[String], cwd: &Path) -> Reply {
+    cli_with(args, cwd, &|k| std::env::var(k).ok())
+}
+
+// [`cli`] with the environment read through `env`.
+pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
+    let Some(feature) = args.first() else {
+        return reply(String::new(), USAGE.to_owned(), 2);
+    };
+    let root = repo_root(cwd);
+    let Some(d) = spec_dir(&root, feature) else {
+        return reply(
+            String::new(),
+            format!(
+                "task-move: no single feature {feature} under {}\n",
+                root.display()
+            ),
+            2,
+        );
+    };
+    let named: Vec<String> = if args.len() > 1 {
+        args[1..]
+            .iter()
+            .flat_map(|a| a.split_whitespace().map(str::to_owned))
+            .collect()
+    } else {
+        successors(&std::fs::read_to_string(d.join("spec.md")).unwrap_or_default())
+    };
+    let mut to = Vec::new();
+    for n in &named {
+        match spec_dir(&root, n) {
+            Some(t) => to.push(t),
+            None => {
+                return reply(
+                    String::new(),
+                    format!("task-move: no single feature {n} for the successor {n}\n"),
+                    2,
+                )
+            }
+        }
+    }
+    if to.is_empty() {
+        return reply(String::new(), format!("task-move: {feature} names no successor - TO=\"<successor> ...\", or its spec's **Successors**: line\n{USAGE}"), 2);
+    }
+    let mut locks = Vec::new();
+    for t in std::iter::once(&d).chain(&to) {
+        match super::lock(&root, t, env) {
+            Ok(held) => locks.push(held),
+            Err(refused) => return refused,
+        }
+    }
+    let claim = |slug: &str| claim_in(&root, slug);
+    let common = l7r_base::layout::common_dir(&root);
+    let open_repairs = common
+        .as_deref()
+        .map_or_else(Vec::new, l7r_queue::builder_queue::repairs::open);
+    let s = Settings {
+        fill: TASK_FILL,
+        cap: TASK_CAP,
+        date: utc_text(now_secs())[..10].to_owned(),
+        common,
+        open_repairs,
+        claim: &claim,
+    };
+    match run(&root, &d, &to, &s) {
+        Ok(out) => reply(out, String::new(), 0),
+        Err(e) if e.starts_with("task-move: refused") => reply(String::new(), format!("{e}\n"), 2),
+        Err(e) => raised("task-move", String::new(), "", &e),
+    }
+}
+
+#[cfg(test)]
+mod tests;

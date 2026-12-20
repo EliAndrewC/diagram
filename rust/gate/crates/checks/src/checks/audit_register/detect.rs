@@ -435,12 +435,12 @@ const STEPS: [(&str, &str, &str); 3] = [
         "push check",
     ),
     (
-        "rust/gate/crates/land/src/land.rs",
+        "rust/gate/crates/land_run/src/lib.rs",
         "self.phase(\"",
         "landing phase",
     ),
     (
-        "rust/gate/crates/land/src/land/cheap.rs",
+        "rust/gate/crates/land_run/src/cheap.rs",
         "const GATES",
         "landing gate",
     ),
@@ -471,13 +471,44 @@ pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
 // And the refusals BEFORE that pass (451 T292): `land/unfinished.rs` refuses an unfinished carry-over ahead of the landing alone and
 // the first pass, through the same call, so its file is counted the same way - the check read `cheap.rs` alone, and T292's refusal
 // would have landed asking no entry.
-const REFUSALS: ([&str; 2], &str) = (
+//
+// Each file with the name its items carry, which the audit entries' `covers:` lines hold: the name it had in the one `land` crate.
+const REFUSALS: ([(&str, &str); 2], &str) = (
     [
-        "rust/gate/crates/land/src/land/cheap.rs",
-        "rust/gate/crates/land/src/land/unfinished.rs",
+        ("rust/gate/crates/land_run/src/cheap.rs", "land/cheap.rs"),
+        (
+            "rust/gate/crates/land_base/src/unfinished.rs",
+            "land/unfinished.rs",
+        ),
     ],
     "stops.push(",
 );
+
+// The landing's files 497 T92 moved out of the one `land` crate, each at its path before: a base before the move holds them there,
+// so it is read there, or every step and refusal they name would read as new at the first landing after the move.
+const MOVED: [(&str, &str); 3] = [
+    (
+        "rust/gate/crates/land_run/src/lib.rs",
+        "rust/gate/crates/land_run/src/lib.rs",
+    ),
+    (
+        "rust/gate/crates/land_run/src/cheap.rs",
+        "rust/gate/crates/land_run/src/cheap.rs",
+    ),
+    (
+        "rust/gate/crates/land_base/src/unfinished.rs",
+        "rust/gate/crates/land_base/src/unfinished.rs",
+    ),
+];
+
+// `path` at the base, or at its path before the move ([`MOVED`]) where the base does not hold it.
+fn base_text(root: &Path, base: &str, path: &str) -> String {
+    let text = file_at(root, Some(base), path);
+    match MOVED.iter().find(|(now, _)| *now == path) {
+        Some((_, was)) if text.is_empty() => file_at(root, Some(base), was),
+        _ => text,
+    }
+}
 
 // The refusal items `head` adds: the numbers past the base's count up to the head's.
 pub(super) fn refusal_items(file: &str, before: &str, after: &str) -> Vec<Item> {
@@ -584,7 +615,7 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
             }),
     );
     for (path, opener, kind) in STEPS {
-        let before = step_names(&file_at(root, Some(base), path), opener);
+        let before = step_names(&base_text(root, base, path), opener);
         out.extend(
             step_names(&file_at(root, rev, path), opener)
                 .difference(&before)
@@ -595,12 +626,11 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
                 }),
         );
     }
-    for path in REFUSALS.0 {
-        let file = path.rsplit_once("/src/").map_or(path, |(_, f)| f);
+    for (path, file) in REFUSALS.0 {
         out.extend(
             refusal_items(
                 file,
-                &file_at(root, Some(base), path),
+                &base_text(root, base, path),
                 &file_at(root, rev, path),
             )
             .into_iter()

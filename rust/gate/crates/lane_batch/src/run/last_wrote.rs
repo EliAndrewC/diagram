@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::DEVELOP;
+use l7r_gate_land_base::branches::DEVELOP;
 
 use super::git;
 use crate::attribute::{Change, Red};

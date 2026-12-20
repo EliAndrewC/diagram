@@ -6,7 +6,7 @@ use std::os::unix::process::CommandExt as _;
 use std::process::{Child, Command};
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_brief::run_held::{briefing, briefing_path};
+use l7r_gate_task_base::run_held::{briefing, briefing_path};
 use l7r_lane::pool_hold;
 
 use super::super::super::stop::{cli, STOPPED};

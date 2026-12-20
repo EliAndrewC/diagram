@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_gate_task::task_add::wrote::{Moved, Wrote};
+use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{World, DEVELOP, SPEC, STAGING};
@@ -72,7 +72,7 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     let said = crate::review::at_once::filed(c, (kept, wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(git(c, &["diff", "--cached", "--name-only"]), "");
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let tip = w.tip(STAGING);
     let filed = git(&w.root, &["show", &format!("{tip}:{SPEC}/plan.md")]);
@@ -113,7 +113,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     put(c, &words, "his words\n");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 filed"]);
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(
         said.stdout.contains("HELD_RULE/refs.json regenerated"),
@@ -152,7 +152,7 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
         }
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "the close-out's step"]);
-        let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+        let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
         said.stdout
     };
@@ -214,7 +214,7 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
         &[(&tasks_md, &format!("{ticked}- [ ] T10 filed\n"))],
         "T10 filed",
     );
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(w.ticked_at(STAGING, "T09"), "{}", w.tasks_at(STAGING));
     let held = |rev: &str| {
@@ -228,7 +228,7 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
         &[(&tasks_md, &format!("{open}- [ ] T11 filed\n"))],
         "T11 filed",
     );
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let on = w.tasks_at(DEVELOP);
     assert!(on.contains("- [ ] T11 filed"), "{}\n{on}", said.stdout);
@@ -249,7 +249,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
         put(c, path, text);
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "the trials"]);
-        l7r_gate_land::land::file_staged::file_committed(c, None)
+        l7r_gate_land_filing::file_staged::file_committed(c, None)
     };
     let tip = w.tip(STAGING);
     let said = commit(figures, "48.2 min\n");
@@ -348,7 +348,7 @@ fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
     git(&w.root, &["update-ref", STAGING, &staged]);
     git(&w.root, &["update-ref", DEVELOP, &base]);
     commit("\"T08\": {\"verdict\": \"CLEAR\"}, \"T09\": {\"verdict\": \"CLEAR\"}");
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert!(!out.join("called").exists(), "{}", said.stderr);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let merged = std::fs::read_to_string(out.join("merged")).unwrap_or_default();

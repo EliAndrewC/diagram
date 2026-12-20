@@ -19,7 +19,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_task::task_add::wrote::Moved;
+use l7r_gate_task_add::task_add::wrote::Moved;
 use std::process::{Command, Stdio};
 
 // A record's changes by its archive step, in the order made: each one's text before and after it, None where no file.
@@ -154,7 +154,7 @@ fn top(tree: &Path) -> Option<PathBuf> {
 // HEAD's `ours` with `base` -> `theirs` laid on it (`land`'s `lay`: a three-way merge, else the carry's inserted lines put beside
 // their line, 468 T139), its sides written in `scratch`; why not, where neither lays it.
 fn merged(scratch: &Path, ours: &str, base: &str, theirs: &str) -> Result<String, String> {
-    l7r_gate_land::land::lay::lay(scratch, ours, base, theirs)?.ok_or_else(|| {
+    l7r_gate_land_base::lay::lay(scratch, ours, base, theirs)?.ok_or_else(|| {
         "its lines do not lay cleanly onto HEAD's text beside another uncommitted edit".to_owned()
     })
 }

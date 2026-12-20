@@ -97,7 +97,7 @@
     "rust/gate/crates/plan/src/plan/procedure/close/scope/tests.rs",
     "rust/gate/crates/reviews/CLAUDE.md",
     "rust/gate/crates/reviews/src/reviews/calibration.rs",
-    "rust/gate/crates/task/src/builder_brief/tests/procedure.rs"
+    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
   ],
   "names": [
     {

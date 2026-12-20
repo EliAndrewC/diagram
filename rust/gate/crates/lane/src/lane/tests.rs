@@ -441,7 +441,7 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
     .unwrap();
     let exe = std::path::Path::new("/no/such/l7r-gate");
     // the landing's stand-in: the hold placed at its start and lifted at its end, as the land crate's own does
-    let land = |_: &[String], _: &std::path::Path, hold: &dyn l7r_gate_land::land::HandHold| {
+    let land = |_: &[String], _: &std::path::Path, hold: &dyn l7r_gate_land_run::HandHold| {
         hold.place("the hand landing of 461 T01");
         let held = common.join("l7r-lane/hold.json").exists();
         hold.lift();
@@ -551,7 +551,7 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
         cwd.join(".git")
     );
     // the hand landing: no landing started, nothing held
-    let land = |_: &[String], _: &std::path::Path, _: &dyn l7r_gate_land::land::HandHold| {
+    let land = |_: &[String], _: &std::path::Path, _: &dyn l7r_gate_land_run::HandHold| {
         ran.set(true);
         super::reply(String::new(), String::new(), 0)
     };
@@ -576,7 +576,7 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
     assert_eq!(
         (
             verb(cwd).code,
-            land(&[], cwd, &l7r_gate_land::land::NoHold).code
+            land(&[], cwd, &l7r_gate_land_run::NoHold).code
         ),
         (0, 0)
     );

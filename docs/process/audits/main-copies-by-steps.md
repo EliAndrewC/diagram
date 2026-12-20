@@ -12,7 +12,7 @@ cost: two git logs a taking where main holds no copy, about one merge a step whe
 last-audited: never
 cadence-days: 30
 ---
-The taking of main (`rust/gate/crates/land/src/land/take_main.rs`, its steps `take_main/copies.rs`, 489 T84 and T83) merges
+The taking of main (`rust/gate/crates/land_carry/src/take_main.rs`, its steps `take_main/copies.rs`, 489 T84 and T83) merges
 `origin/main` onto `staging`, and onto `develop` for a builder's own base. Where main holds copies of changes the branch holds, each run
 of copies is joined with the branch's own tree whole and each run of main's own commits is merged as before.
 

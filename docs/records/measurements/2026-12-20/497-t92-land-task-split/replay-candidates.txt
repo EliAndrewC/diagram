@@ -1,0 +1,29 @@
+248 commits since 2026-12-13 at develop
+
+== today
+   land 59.0k, task 57.4k
+   mean lines a commit: its own pieces 71.5k (largest 58.3k); land and task, with what is built on them 94.6k; with the lane crates and the binary 187.3k (median 217.3k)
+
+== land: carry, filing / task whole
+   land_base 2.6k, land_carry 17.6k, land_filing 11.7k, land 27.1k, task 57.4k
+   mean lines a commit: its own pieces 54.1k (largest 45.5k); land and task, with what is built on them 71.9k; with the lane crates and the binary 162.9k (median 185.4k)
+
+== land: + hand-in over the landing / task whole
+   land_base 2.6k, land_carry 17.6k, land_filing 11.7k, land_run 11.7k, land_hand_in 14.9k, land 0.5k, task 57.4k
+   mean lines a commit: its own pieces 50.6k (largest 43.5k); land and task, with what is built on them 71.0k; with the lane crates and the binary 159.8k (median 185.4k)
+
+== land whole / task: base, pool, tick, add
+   land 59.0k, task_base 2.3k, task_pool 36.1k, task_tick 8.6k, task_add 9.9k, task 0.5k
+   mean lines a commit: its own pieces 52.3k (largest 45.2k); land and task, with what is built on them 81.3k; with the lane crates and the binary 174.0k (median 178.9k)
+
+== land whole / task: base, tree, brief, tick, add
+   land 59.0k, task_base 2.3k, task_tree 23.2k, task_brief 12.8k, task_tick 8.6k, task_add 9.9k, task 0.5k
+   mean lines a commit: its own pieces 45.1k (largest 39.2k); land and task, with what is built on them 75.6k; with the lane crates and the binary 168.4k (median 178.9k)
+
+== both, every piece
+   land_base 2.6k, land_carry 17.6k, land_filing 11.7k, land_run 11.7k, land_hand_in 14.9k, land 0.5k, task_base 2.3k, task_tree 23.2k, task_brief 12.8k, task_tick 8.6k, task_add 9.9k, task 0.5k
+   mean lines a commit: its own pieces 24.3k (largest 15.3k); land and task, with what is built on them 52.1k; with the lane crates and the binary 138.0k (median 151.4k)
+
+== both, hand-in kept in land
+   land_base 2.6k, land_carry 17.6k, land_filing 11.7k, land 27.1k, task_base 2.3k, task_tree 23.2k, task_brief 12.8k, task_tick 8.6k, task_add 9.9k, task 0.5k
+   mean lines a commit: its own pieces 27.8k (largest 18.8k); land and task, with what is built on them 55.8k; with the lane crates and the binary 143.9k (median 151.4k)

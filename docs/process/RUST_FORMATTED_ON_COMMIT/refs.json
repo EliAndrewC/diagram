@@ -2,15 +2,15 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
     {
@@ -59,8 +59,8 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
-    "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
-    "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/static-run.sh",
@@ -118,7 +118,7 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/hooks_path.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
@@ -199,11 +199,11 @@
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
     {

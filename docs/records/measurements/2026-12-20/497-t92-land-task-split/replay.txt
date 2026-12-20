@@ -1,0 +1,23 @@
+lines {'land': 211, 'land_base': 2573, 'land_carry': 17591, 'land_filing': 12349, 'land_hand_in': 14311, 'land_run': 12070, 'task': 94, 'task_add': 9848, 'task_base': 2126, 'task_brief': 18691, 'task_tick': 8966, 'task_tree': 17786}
+  land builds on ['land_base', 'land_carry', 'land_filing', 'land_hand_in', 'land_run', 'task_base']
+  land_base builds on []
+  land_carry builds on ['land_base', 'task_base']
+  land_filing builds on ['land_base', 'land_carry', 'task_base', 'task_tick']
+  land_hand_in builds on ['land_base', 'land_carry', 'land_filing', 'land_run', 'task_add', 'task_base', 'task_brief', 'task_tick', 'task_tree']
+  land_run builds on ['land_base', 'land_carry', 'land_filing', 'task_base', 'task_tick', 'task_tree']
+  task builds on ['task_add', 'task_base', 'task_brief', 'task_tick', 'task_tree']
+  task_add builds on ['task_base', 'task_brief', 'task_tick', 'task_tree']
+  task_base builds on []
+  task_brief builds on ['task_base', 'task_tree']
+  task_tick builds on ['task_base']
+  task_tree builds on ['task_base']
+  lane builds on ['land', 'land_run', 'lane_base', 'lane_batch', 'lane_dispatch', 'lane_runner', 'lane_tier', 'lane_watch', 'task_base']
+  lane_base builds on ['land_base', 'task_base']
+  lane_batch builds on ['land_base', 'land_carry', 'land_hand_in', 'land_run', 'lane_base', 'lane_dispatch', 'lane_tier', 'task_base', 'task_tree']
+  lane_dispatch builds on ['land_base', 'land_carry', 'lane_base', 'task_add', 'task_base', 'task_brief', 'task_tree']
+  lane_runner builds on ['lane_base', 'lane_batch', 'lane_dispatch', 'lane_tier', 'task_tree']
+  lane_tier builds on ['land_base', 'land_carry', 'land_filing', 'land_hand_in', 'lane_base', 'lane_dispatch', 'task_base', 'task_tree']
+  lane_watch builds on ['lane_base', 'lane_dispatch', 'task_tree']
+242 commits; each crate touched by {'task_brief': 96, 'land_hand_in': 69, 'land_carry': 54, 'land_filing': 48, 'task_tick': 43, 'task_tree': 40, 'task_add': 39, 'land_run': 36, 'task_base': 23, 'land_base': 7, 'land': 7}
+the crates it edits: 72.2k lines before, 26.1k after; the largest of them 58.4k, 15.8k
+with every land, task and lane crate and the binary built on them: 186.9k before, 133.8k after

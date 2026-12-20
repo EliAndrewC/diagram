@@ -21,4 +21,4 @@ covers: MEMWATCH_FRESH_S
 covers: MAX_AGE_S
 ---
 
-474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/land/src/land.rs (CLAIMS_*), land/writers.rs (COMMIT_*, HANDOFF_FRESH_S), land/memory.rs (GATE_RESERVE_MB, ROLL_MB, MEMWATCH_FRESH_S), claims/src/claims/flight.rs (MAX_AGE_S). The plan review of 451 T259 named T242's three by name.
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/land_run/src/lib.rs (CLAIMS_*), land/writers.rs (COMMIT_*, HANDOFF_FRESH_S), land/memory.rs (GATE_RESERVE_MB, ROLL_MB, MEMWATCH_FRESH_S), claims/src/claims/flight.rs (MAX_AGE_S). The plan review of 451 T259 named T242's three by name.

@@ -63,8 +63,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use l7r_base::builder_pool::Base;
-use l7r_gate_land::land::branches::{self, short, DEVELOP};
-use l7r_gate_land::land::take_main::take_main;
+use l7r_gate_land_base::branches::{self, short, DEVELOP};
+use l7r_gate_land_carry::take_main::take_main;
 use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Attempt, Lane};

@@ -28,8 +28,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::{self, short, DEVELOP};
-use l7r_gate_land::land::FIRST_PASS;
+use l7r_gate_land_base::branches::{self, short, DEVELOP};
+use l7r_gate_land_run::FIRST_PASS;
 use serde_json::{json, Value};
 
 use super::super::snapshot::red::onto_main;

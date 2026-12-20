@@ -39,7 +39,7 @@ pub(super) fn refusal(output: &str) -> Option<&str> {
 // `again` line naming them, Ok - the caller runs the gate again; with none to drop, the runner stopped with the batch open, the
 // refusal's `line` named.
 pub(super) fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<(), String> {
-    let gone = l7r_gate_task::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
+    let gone = l7r_gate_task_tree::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
     on(l, id, (n, line, at), &gone)
 }
 

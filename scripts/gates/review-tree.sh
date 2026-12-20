@@ -112,7 +112,7 @@ PY
   fi
 fi
 
-# (2) the bundle's own files: the gate's attribution (`rust/gate/crates/task/src/own_split.rs`, 461 T36). It was land-alone's Python,
+# (2) the bundle's own files: the gate's attribution (`rust/gate/crates/task_tick/src/own_split.rs`, 461 T36). It was land-alone's Python,
 # read out of that script's text, until 461 T30 retired land-alone's step 3 - don't read it from land-alone.sh again
 split=$("$GATE" own-split "$ROOT" "${L7R_EVENTS_DIR:-$COMMON/l7r-events}" "$F" "$T") \
   || die "the tree's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/l7r-gate.sh own-split builds"

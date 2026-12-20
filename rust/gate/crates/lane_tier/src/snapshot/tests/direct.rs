@@ -201,7 +201,7 @@ fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone()
     assert_eq!(l["left"], serde_json::json!(["78 T02"]));
     assert!(l["ticked"].is_null(), "{l}");
     // the change left is the batch's: main does not hold it by the carried rule, and its box stays open
-    let held = l7r_gate_task::builder_done::held_by(&w.root, MAIN, &[ahead, s]);
+    let held = l7r_gate_task_base::held::held_by(&w.root, MAIN, &[ahead, s]);
     assert_eq!(held.len(), 1, "{held:?}");
 }
 
@@ -431,7 +431,7 @@ fn the_production_push_and_mirror_say_their_failures() {
 
 // A done ref for `task` at `sha`.
 fn done_ref(w: &World, task: &str, sha: &str) {
-    let name = format!("{}77-{task}", l7r_gate_task::builder_done::REFS);
+    let name = format!("{}77-{task}", l7r_gate_task_base::held::REFS);
     git(&w.root, &["update-ref", &name, sha]);
 }
 
@@ -441,7 +441,7 @@ fn done_refs_left(w: &World) -> String {
         &[
             "for-each-ref",
             "--format=%(refname)",
-            l7r_gate_task::builder_done::REFS,
+            l7r_gate_task_base::held::REFS,
         ],
     )
 }

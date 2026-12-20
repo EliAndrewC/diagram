@@ -1,0 +1,119 @@
+// What the task gate's tests share: a repository holding a feature whose every task answers its approach block, an `origin/main`,
+// the guard census kept off the live log; and the crate's own helpers.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+use l7r_base::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_records::features::archive::tasks_parts::{END, MARK};
+
+pub const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affects**: tooling\n";
+pub const TASKS: &str = "# Tasks\n\n- [ ] T01 the first\n      research: rendering\n      verify: old\n- [ ] T02 the second\n- [ ] T03 physical\n      research: physical\n      - [ ] research pass\n- [x] T09 done\n";
+pub const REASON: &str = "a test of the task gate";
+
+// The guard census of these tests, never the live one: one directory for the process (the plan crate's `quiet_census`).
+pub fn quiet_census() -> PathBuf {
+    static DIR: OnceLock<PathBuf> = OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = l7r_base::tempdir::beside_binary("gate-task-census");
+        std::env::set_var("GUARD_LOG_DIR", &dir);
+        dir
+    })
+    .clone()
+}
+
+// A plan answering part A for each of `tasks`, as the checklist the fixture writes asks.
+pub fn plan(tasks: &[&str]) -> String {
+    tasks.iter().fold(String::new(), |mut all, t| {
+        let _ = write!(
+            all,
+            "## {t} the task\n\n### {t} Approach (checklist part A)\n\n1. **one** answered\n\n"
+        );
+        all
+    })
+}
+
+// A repository at its first commit, `origin/main` a bare clone's, with `specs/9001-x` (spec, tasks, a plan answering every task),
+// the approach checklist and `dev/`.
+pub fn repo(tag: &str) -> TempDir {
+    quiet_census();
+    let dir = scratch(&format!("task-{tag}"));
+    let root = dir.join("repo");
+    let origin = dir.join("origin.git");
+    // the two repositories `git init -b main` and `git init --bare` make, with the settings and the remote `git config` and `git remote
+    // add` write, written as git writes them; the push below sets `origin/main` as the fetch did: eight of the fixture's eleven processes
+    // saved, about 25 ms of every test that builds it, and `maintenance.auto` off, the process each commit started (feature 449 T167,
+    // each test under FR-008's tenth of a second)
+    put(&root, ".git/HEAD", "ref: refs/heads/main\n");
+    put(
+        &root,
+        ".git/config",
+        &format!(
+            "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[user]\n\temail = t@t\n\tname = t\n\
+             [commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n[remote \"origin\"]\n\turl = {}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n",
+            origin.display()
+        ),
+    );
+    put(&origin, "HEAD", "ref: refs/heads/main\n");
+    put(
+        &origin,
+        "config",
+        "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = true\n",
+    );
+    for sub in ["objects", "refs/heads", "refs/tags"] {
+        std::fs::create_dir_all(root.join(".git").join(sub)).unwrap();
+        std::fs::create_dir_all(origin.join(sub)).unwrap();
+    }
+    put(&root, "specs/9001-x/spec.md", SPEC);
+    put(&root, "specs/9001-x/tasks.md", TASKS);
+    put(
+        &root,
+        "specs/9001-x/plan.md",
+        &plan(&["T01", "T02", "T03", "T09"]),
+    );
+    put(
+        &root,
+        "docs/process/approach-checklist.md",
+        "## A. the approach\n\n1. one\n",
+    );
+    // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it
+    at_tier(&root, "builder");
+    put(&root, "scripts/a.py", "x = 1\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["push", "-q", "origin", "main"]);
+    dir
+}
+
+// The clone record of `root` with the review tier `tier` (461 T173), uncommitted where the fixture is already committed.
+pub fn at_tier(root: &Path, tier: &str) {
+    put(
+        root,
+        l7r_lane::switches::FILE,
+        &serde_json::json!({"review-tier": {"state": tier}}).to_string(),
+    );
+}
+
+// The repository of a [`repo`] fixture.
+pub fn root_of(dir: &Path) -> PathBuf {
+    dir.join("repo")
+}
+
+// An environment of the given names alone.
+pub fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
+    let owned: Vec<(String, String)> = pairs
+        .iter()
+        .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+        .collect();
+    move |k: &str| owned.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone())
+}
+
+// A feature's tasks.md split by hand as the roll-over writes it: T01 and T02 in part 1, T03 in part 2, T04 and the GM's box after
+// the list - the literal lines `tasks_parts` writes, so the readers' red-first tests hold on the old code.
+pub fn rolled(d: &Path) {
+    put(d, "tasks.md", &format!("# Tasks\n\n## Tasks\n\n{MARK}\n- `tasks/01-t01-to-t02.md`\n- `tasks/02-t03.md`\n{END}\n\n- [ ] T04 four\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n"));
+    put(d, "tasks/01-t01-to-t02.md", "<!-- Part 1 of specs/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n      research: rendering\n");
+    put(d, "tasks/02-t03.md", "<!-- Part 2 of specs/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T03 three\n      research: rendering\n");
+}

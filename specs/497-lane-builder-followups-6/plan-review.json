@@ -696,6 +696,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T92 (land and task are the largest tool crates, and most of a week's commits touch one)": {
+   "sha256": "e13486f5adbb7ca0b7eb0d9d72e5ec695d1ad171aec3403766a630c1060835af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "60b49bd62f74b7ad1de59d7330cdc1f89b01e31f9520e19d7e49daf442f26051",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [

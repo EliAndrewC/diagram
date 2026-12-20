@@ -29,7 +29,7 @@
 //
 // AN ENGINE CRATE'S RED, THE FIRST PASS ASKED (468 T209): where neither of those holds - a crate outside [`WHOLE`] whose fixes
 // moved tokens - the landing's first pass is asked of the fixes, still uncommitted in the tree over the base, as a fix-up builder's
-// hand-in asks it (`l7r_gate_land::land::hand_in_lane_pass`: the delta-wide part, the claims, review, plan and entry gates and the
+// hand-in asks it (`l7r_gate_land_hand_in::lane_pass`: the delta-wide part, the claims, review, plan and entry gates and the
 // push's table, the tree's own tools, the commit's message told as its pending one); clear, the commit is taken whole as above. WHY:
 // what [`WHOLE`] kept out was an engine edit's owed claim or undeclared placement change, which that pass is what asks; a builder
 // who picked the commit would hand in the same fixes past the same pass. A pass that refuses (an owed claim, a declaration the
@@ -269,7 +269,7 @@ impl Making<'_> {
             Do::Pass(message) => {
                 let entry = entry();
                 let feature = entry["feature"].as_str().unwrap_or_default();
-                let refused = l7r_gate_land::land::hand_in_lane_pass(tree, base, feature, &message);
+                let refused = l7r_gate_land_hand_in::lane_pass(tree, base, feature, &message);
                 Outcome::Passed(refused.is_empty())
             }
             Do::Commit(message) => {

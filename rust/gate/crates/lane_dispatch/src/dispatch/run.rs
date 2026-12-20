@@ -57,9 +57,9 @@ use super::{cache_flags, outputs};
 use crate::{log, moves};
 
 // The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives (477 T484).
-pub const DISPATCHED: &str = l7r_gate_task::builder_brief::run_held::DISPATCHED;
+pub const DISPATCHED: &str = l7r_gate_task_base::run_held::DISPATCHED;
 // The move a run-list builder's end logs, once.
-pub const ENDED: &str = l7r_gate_task::builder_brief::run_held::ENDED;
+pub const ENDED: &str = l7r_gate_task_base::run_held::ENDED;
 // The move a refused brief or a failed start logs: that task is not tried again under that run list.
 pub const REFUSED: &str = l7r_queue::builder_queue::policy::run::RUNNER_REFUSED;
 // The move the run list's landing logs, once a branch.
@@ -292,8 +292,7 @@ pub fn next(
     };
     // 477 T611: the task's briefing lock held from before its brief to after its dispatch line - a hand brief of it between the
     // two (485 T126's at 08:44:28Z, 2026-12-16) is refused (`run_held::enter`); let go when this returns
-    let briefing =
-        l7r_gate_task::builder_brief::run_held::briefing(common, &name, std::process::id());
+    let briefing = l7r_gate_task_base::run_held::briefing(common, &name, std::process::id());
     // 497 T72: ...and while a hand brief of it, or another command, has that lock, none is started
     if briefing.missed() {
         return unstarted(launch::Unlaunched::brief(resume::MISSED.to_owned()));

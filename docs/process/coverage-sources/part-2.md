@@ -37,7 +37,7 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 | `rust/gate/crates/measure_lane/src/measure/tier_counts.rs:2` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/measure/src/measure/tier_findings.rs:3` | (d) a module doc: figures for the GM and the reviewer |
 | `rust/gate/crates/reviews/src/reviews/tier_review.rs:881` | (d) a module doc: figures for the GM and the reviewer |
-| `rust/gate/crates/task/src/task_add/fold.rs:8` | RN-118 |
+| `rust/gate/crates/task_add/src/task_add/fold.rs:8` | RN-118 |
 | `rust/guard/shared/lane/src/tiers.rs:143` | (c) a code comment citing the GM's message as the source of the code beside it |
 | `scripts/container/builder-brief.md:82` | RN-119 |
 | `specs/449-rust-codebase/port-talk-handoff.md:122` | (f) a pointer to the notes |

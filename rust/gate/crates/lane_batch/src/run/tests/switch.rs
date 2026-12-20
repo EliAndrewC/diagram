@@ -31,7 +31,7 @@ fn ready(w: &World) {
     git(&w.clone, &["fetch", "-q", "origin"]);
     let land = w.land();
     git(&land, &["checkout", "-q", "--detach", "origin/main"]);
-    l7r_gate_land::land::branches::init(&w.clone).unwrap();
+    l7r_gate_land_base::branches::init(&w.clone).unwrap();
     check::tree(&w.common, "").unwrap();
     let by = tiers::By {
         why: "the test asks no tier review",

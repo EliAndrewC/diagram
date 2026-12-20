@@ -1,5 +1,5 @@
 // THE HAND-INS' STEPS (feature 462 T587): `make builder-done`'s seconds by phase over the window's hand-ins, read from the `Phase`
-// lines a hand-in writes (`src` `hand-in`, 462 T586, `rust/gate/crates/land/src/land/phase.rs`): each step's lines, their median,
+// lines a hand-in writes (`src` `hand-in`, 462 T586, `rust/gate/crates/land_run/src/phase.rs`): each step's lines, their median,
 // range and sum, the time inside a hand-in that no step's line covers, and the hand-in whole. WHY: T586 wrote the lines so the
 // hand-in's floor could be told apart (`make builder-done` held a builder 39 to 157 s in the six smallest tasks of 2026-11-28,
 // `docs/records/measurements/2026-11-28/small-task-floor/results.md`), and no table read them.

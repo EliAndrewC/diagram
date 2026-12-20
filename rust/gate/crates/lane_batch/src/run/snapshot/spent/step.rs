@@ -3,7 +3,7 @@
 // filed, its line written, its builder owed where the runner dispatches, and the batch's end line. Whether that end still holds
 // `develop`'s next snapshot is decided here too ([`last`], [`holds`]).
 
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 use l7r_gate_reviews::reviews::tier_review::Class;
 use serde_json::Value;
 

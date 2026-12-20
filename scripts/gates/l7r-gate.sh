@@ -74,7 +74,7 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
-# A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656; `rust/gate/crates/task/src/paperwork_tree.rs`): a tree `make
+# A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656; `rust/gate/crates/task_base/src/paperwork_tree.rs`): a tree `make
 # paperwork-tree` made - its own git directory holding the mark `l7r-paperwork` - has no build cache by design ("no cargo target,
 # seconds to make"), so its `l7r-gate` and `l7r-rust` are the coordinator's tree's own build, run as it stands and never built here
 # (a cold build is minutes); the tree's commands are filings and spec tools, which the coordinator's build runs there today. Where that

@@ -190,7 +190,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     put(&dir, "rust/gate/Cargo.toml", "[package]\n");
     put(&dir, "rust/gate/src/main.rs", "fn main() {}\n");
     put(&dir, "rust/gate/crates/land/Cargo.toml", "[package]\n");
-    put(&dir, "rust/gate/crates/land/src/land.rs", "fn l() {}\n");
+    put(&dir, "rust/gate/crates/land_run/src/lib.rs", "fn l() {}\n");
     put(&dir, "rust/mode_a/Cargo.toml", "[package]\n");
     put(&dir, "rust/mode_a/src/lib.rs", "fn m() {}\n");
     put(&dir, "rust/phases/src/lib.rs", "fn p() {}\n");
@@ -199,7 +199,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
-        "Makefile\nrust/Cargo.lock\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
+        "Makefile\nrust/Cargo.lock\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land_run/src/lib.rs\n\
          rust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
          rust/guard/src/guards/x_hooks.rs\n"
     );
@@ -221,13 +221,13 @@ fn a_batch_touching_only_rust_gate_runs_hooks_test() {
     // and T208 skipped hooks-test for it; the push owes the hooks stamp for it
     let dir = repo("hooks-gate");
     put(&dir, "Makefile", "land:\n");
-    put(&dir, "rust/gate/crates/land/src/land.rs", "fn l() {}\n");
+    put(&dir, "rust/gate/crates/land_run/src/lib.rs", "fn l() {}\n");
     commit(&dir);
     assert_eq!(call(&dir, &["--write", "hooks"]).code, 0);
     git(&dir, &["tag", "base"]);
     put(
         &dir,
-        "rust/gate/crates/land/src/land.rs",
+        "rust/gate/crates/land_run/src/lib.rs",
         "fn l() { let _ = 2; }\n",
     );
     let gate_only = call(&dir, &["--fresh", "hooks"]).code;
@@ -261,7 +261,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         "specs/468/tasks.md",
     ];
     let hooks = [
-        "rust/gate/crates/land/src/land.rs",
+        "rust/gate/crates/land_run/src/lib.rs",
         "rust/gate/Cargo.toml",
         "scripts/statusline-segment",
         "scripts/gates/room_table.json",

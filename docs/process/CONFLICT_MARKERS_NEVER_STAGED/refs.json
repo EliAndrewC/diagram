@@ -22,11 +22,11 @@
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
     },
     {
-      "file": "rust/gate/crates/land/src/land/hand_in/committed.rs",
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_done.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
     },
     {
@@ -90,9 +90,9 @@
     "rust/gate/crates/checks/src/checks/conflict.rs",
     "rust/gate/crates/checks/src/checks/conflict/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
-    "rust/gate/crates/land/src/land/hand_in/committed.rs",
-    "rust/gate/crates/task/src/builder_done.rs",
-    "rust/gate/crates/task/src/builder_done/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
+    "rust/gate/crates/task_brief/src/builder_done.rs",
+    "rust/gate/crates/task_brief/src/builder_done/tests.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests.rs",
     "rust/guard/shared/records/src/tree/written/acts.rs",
@@ -182,19 +182,19 @@
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/land/src/land/hand_in/committed.rs"
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs"
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_done.rs"
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests"
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests"
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
-      "name": "rust/gate/crates/task/src/builder_done/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests.rs"
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/ident.json",
@@ -255,15 +255,15 @@
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
     },
     {
-      "file": "rust/gate/crates/land/src/land/hand_in/committed.rs",
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_done.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_done/tests.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_done/tests.rs",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tool_commits"
     },
     {

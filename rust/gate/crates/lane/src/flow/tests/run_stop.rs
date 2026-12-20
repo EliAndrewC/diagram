@@ -123,7 +123,7 @@ fn a_builder_s_end_under_a_hold_frees_its_clean_tree_and_starts_none() {
     let f = Flow::new("flow-held-end", "#!/bin/sh\nexit 0\n");
     let w = &f.w;
     let why = "handed out too early";
-    let r = l7r_gate_task::pool_hold::run(&w.coordinator, "900 T01", why, false, &utc_now());
+    let r = l7r_gate_task_brief::pool_hold::run(&w.coordinator, "900 T01", why, false, &utc_now());
     let stop = "make run-stop T=T01 F=900 REASON=";
     assert!(r.code == 0 && r.stdout.contains(stop), "{r:?}");
     let until = std::time::Instant::now() + std::time::Duration::from_secs(20);

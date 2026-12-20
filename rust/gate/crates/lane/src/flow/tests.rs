@@ -1,9 +1,9 @@
 // The flow test's world (486 T01, plan D1): a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding
 // feature 900's spec.md, tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one
 // pool tree held by 900 T01, handed out at `staging`'s tip as a handout leaves it. The hand-in is `land --hand-in` itself
-// (`l7r_gate_land::land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step
+// (`l7r_gate_land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step
 // (`crate::snapshot::step`), its checks a stand-in that passes - the gate's long runs, the only stubs. 486 T02 adds the lane's tree
-// and the landing there (`l7r_gate_land::land::land_with`, the lane's `make land` with its variables, its gates and its push
+// and the landing there (`l7r_gate_land::land_with`, the lane's `make land` with its variables, its gates and its push
 // stand-ins), main merged back by the tier's next step, and the ejection (`eject_revert::eject`).
 
 use std::path::{Path, PathBuf};
@@ -161,7 +161,7 @@ impl World {
             "GUARD" => guard.to_owned(),
             _ => String::new(),
         };
-        l7r_gate_land::land::hand_in_with(&args, &self.tree, &var)
+        l7r_gate_land::hand_in_with(&args, &self.tree, &var)
     }
 
     // One step of the correctness tier, its checks passing and its wait none: the promotion of `staging` onto `develop`.
@@ -336,7 +336,7 @@ impl World {
             ("SYNC_BACKUP", "off"),
         ];
         let note = format!("{feature} {task}: the flow's work - landed by the lane, batch lane-1");
-        let said = l7r_gate_land::land::land_with(&args, &lane, &note, &vars, &self.tools());
+        let said = l7r_gate_land::land_with(&args, &lane, &note, &vars, &self.tools());
         let asked = std::fs::read_to_string(self.pushes()).unwrap_or_default();
         if asked.lines().any(|l| l == "done") {
             Self::push(&lane);

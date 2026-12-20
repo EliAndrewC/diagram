@@ -104,14 +104,14 @@ fn asked(
                 "lane: {change} is not a change of batch {id} ({})\n",
                 b.changes
                     .iter()
-                    .map(|c| l7r_gate_land::land::branches::short(c))
+                    .map(|c| l7r_gate_land_base::branches::short(c))
                     .collect::<Vec<_>>()
                     .join(", ")
             ),
             1,
         );
     };
-    let short = l7r_gate_land::land::branches::short(&sha);
+    let short = l7r_gate_land_base::branches::short(&sha);
     if l7r_lane::lane_log::less_ejected([sha.clone()].into(), &lane).is_empty() {
         return refuse(
             format!("lane: {short} is already ejected from batch {id}\n"),

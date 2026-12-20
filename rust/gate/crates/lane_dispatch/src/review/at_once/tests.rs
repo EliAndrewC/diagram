@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 use l7r_gate_core::Reply;
-use l7r_gate_task::task_add::wrote::Wrote;
+use l7r_gate_task_add::task_add::wrote::Wrote;
 
 const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
 
@@ -169,7 +169,7 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     put(&dir, "specs/461-x/tasks-done.md", "- [x] T00 archived\n");
     let wrote = Wrote {
         inserted: Vec::new(),
-        moved: vec![l7r_gate_task::task_add::wrote::Moved {
+        moved: vec![l7r_gate_task_add::task_add::wrote::Moved {
             path: done,
             before: None,
             after: Some("- [x] T00 archived\n".to_owned()),
@@ -229,7 +229,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
         &format!("- [ ] T01 a\n{boxed}- [ ] GM review\n"),
     );
     let moved =
-        |path: &str, before: Option<&str>, after: &str| l7r_gate_task::task_add::wrote::Moved {
+        |path: &str, before: Option<&str>, after: &str| l7r_gate_task_add::task_add::wrote::Moved {
             path: dir.join(path),
             before: before.map(str::to_owned),
             after: Some(after.to_owned()),
@@ -265,7 +265,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
 #[test]
 fn a_paperwork_tree_s_filing_names_its_tree() {
     let (dir, wrote, gate) = world("at-once-paperwork", 0);
-    l7r_gate_task::paperwork_tree::mark(&dir, "close-out-490-T02", "t").unwrap();
+    l7r_gate_task_base::paperwork_tree::mark(&dir, "close-out-490-T02", "t").unwrap();
     let said = super::filed(&dir, (kept(), wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(

@@ -49,8 +49,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_land::land::branches::{self, short, MAIN};
-use l7r_gate_land::land::pick_copy;
+use l7r_gate_land_base::branches::{self, short, MAIN};
+use l7r_gate_land_carry::pick_copy;
 use l7r_queue::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
@@ -189,7 +189,7 @@ pub(super) fn on_chain<'h>(
         .collect()
 }
 
-// `h` with only the tasks its commit's message completes (461 T247, `l7r_gate_land::land::hand_in_completed`): a measurement's
+// `h` with only the tasks its commit's message completes (461 T247, `l7r_gate_land_hand_in::completed`): a measurement's
 // `Leaves open:` task is never ticked from its done line; a message `dir` cannot read leaves the done line's tasks, as before. A
 // task the message builds inside it (`Built here: T<n>`, 451 T307's form, which `make builder-done ALSO=` writes, 468 T161) is
 // completed by it too, whatever its `Completes:` line names (477 T198: the promotion's tick adds such tasks to the hand-in's own).
@@ -200,7 +200,7 @@ pub(super) fn on_chain<'h>(
 pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
     let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
     let tasks = if read {
-        let kept = l7r_gate_land::land::hand_in_completed(&h.feature, &h.tasks, &message);
+        let kept = l7r_gate_land_hand_in::completed(&h.feature, &h.tasks, &message);
         let inside = on_main::inside(&h.feature, &message);
         let built = |t: &String| {
             let (f, id) = l7r_base::names::own(&h.feature, t);
@@ -268,7 +268,7 @@ fn split<'h>(
     .collect();
     let on = on_chain(common, &span, hand_ins);
     let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
-    let held = l7r_gate_task::builder_done::held_by(tree, main, &names);
+    let held = l7r_gate_task_base::held::held_by(tree, main, &names);
     let blocking: Vec<String> = blocking(tree, to, &span, hand_ins)
         .into_iter()
         .map(|(_, c)| c)

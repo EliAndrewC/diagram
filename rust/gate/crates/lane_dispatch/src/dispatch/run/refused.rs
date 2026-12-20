@@ -106,7 +106,7 @@ pub fn hands_out(common: &Path) -> Option<Run> {
 // stamped files that fresh, since a lock file stays for each task ever briefed (494 on 2026-12-20).
 #[must_use]
 pub fn briefing(common: &Path, now: f64, bound: f64) -> bool {
-    let any = l7r_gate_task::builder_brief::run_held::briefing_path(common, "", "");
+    let any = l7r_gate_task_base::run_held::briefing_path(common, "", "");
     let dir = any.parent().unwrap_or(common);
     std::fs::read_dir(dir)
         .into_iter()

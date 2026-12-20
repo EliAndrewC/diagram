@@ -8,7 +8,7 @@ __pycache__
 .coverage.*
 
 # A builder's scratch in its tree (497 T13): .scratch/ and a root *.out, which the hand-in also sets aside for its run
-# (rust/gate/crates/land/src/land/hand_in/scratch.rs), so none is committed (16 such files had reached staging).
+# (rust/gate/crates/land_hand_in/src/hand_in/scratch.rs), so none is committed (16 such files had reached staging).
 .scratch/
 /*.out
 

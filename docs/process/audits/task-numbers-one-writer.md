@@ -12,6 +12,6 @@ last-audited: 2026-11-25
 cadence-days: 30
 ---
 
-451 T255 (`rust/gate/crates/task/src/task_add.rs`): the id is one past the highest of this tree's files, the same files on `main`
+451 T255 (`rust/gate/crates/task_add/src/task_add.rs`): the id is one past the highest of this tree's files, the same files on `main`
 and `origin/main` as last fetched, and the reservation file `<git common dir>/task-ids.txt`, written under the filing lock (451
 T84) before the box goes in. A filing that `make quick` withdraws gives its id back.

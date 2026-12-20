@@ -6,30 +6,14 @@ edition = "2021"
 publish = false
 
 [dependencies]
-fancy-regex = { workspace = true }
-# a hand-in pends the round arbiter's tooling fix through the arbiter's own `fix done ... LANDING=` path (461 T144)
-l7r_gate_arbiter = { path = "../arbiter" }
-# `make file-staged` asks the process reviewer notes' check of a filing of the notes or their ledger (479 T03)
-l7r_gate_checks = { path = "../checks" }
-# the backup push reads the push credential as sync-with-main does (`l7r-gate github-token`, 464 T136)
-l7r_gate_ci = { path = "../ci" }
-l7r_gate_claims = { path = "../claims" }
-l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }
-# `make builder-done ALREADY_BUILT=` writes the feature report before it ticks a feature's last box (468 T143)
-# (its time half alone since 477 T703: land needs no more of measure)
-l7r_gate_measure_time = { path = "../measure_time" }
-# a carried plan-review.json is merged in process (451 T292)
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_task = { path = "../task" }
+l7r_gate_land_base = { path = "../land_base" }
+l7r_gate_land_carry = { path = "../land_carry" }
+l7r_gate_land_filing = { path = "../land_filing" }
+l7r_gate_land_hand_in = { path = "../land_hand_in" }
+l7r_gate_land_run = { path = "../land_run" }
+l7r_gate_task_base = { path = "../task_base" }
 l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_queue = { path = "../../../guard/shared/queue" }
-serde = { workspace = true }
-serde_json = { workspace = true }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
@@ -37,10 +21,10 @@ l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
+l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
 
 [lints]
 workspace = true
-
-# the take-tip tests run the script itself (461 T30, the take land-alone ran since 451 T88), and the bundle's the closing checks (451 T141); the append-only rows' merge rules the tree's .gitattributes (477 T565)
-[package.metadata.l7r]
-reads = ["scripts/take-tip.sh", "scripts/gates/closing-checks.sh", "docs/process/reviewer-notes/", ".gitattributes"]

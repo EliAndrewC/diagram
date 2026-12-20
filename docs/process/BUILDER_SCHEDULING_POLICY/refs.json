@@ -18,35 +18,35 @@
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
-    },
-    {
-      "file": "rust/gate/crates/task/src/builder_brief/close_out.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
-    },
-    {
-      "file": "rust/gate/crates/task/src/builder_brief/departure.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
-    },
-    {
-      "file": "rust/gate/crates/task/src/builder_queue.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
-      "file": "rust/gate/crates/task/src/pool_hold.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
-      "file": "rust/gate/crates/task/src/pool_hold/run.rs",
-      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind"
-    },
-    {
-      "file": "rust/gate/crates/task/src/task_add.rs",
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
-      "file": "rust/gate/crates/task/src/task_start.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/task_start.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
@@ -168,14 +168,14 @@
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
-    "rust/gate/crates/task/src/builder_brief.rs",
-    "rust/gate/crates/task/src/builder_brief/close_out.rs",
-    "rust/gate/crates/task/src/builder_brief/departure.rs",
-    "rust/gate/crates/task/src/builder_queue.rs",
-    "rust/gate/crates/task/src/pool_hold.rs",
-    "rust/gate/crates/task/src/pool_hold/run.rs",
-    "rust/gate/crates/task/src/task_add.rs",
-    "rust/gate/crates/task/src/task_start.rs",
+    "rust/gate/crates/task_add/src/task_add.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
+    "rust/gate/crates/task_brief/src/builder_queue.rs",
+    "rust/gate/crates/task_brief/src/pool_hold.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/run.rs",
+    "rust/gate/crates/task_tick/src/task_start.rs",
     "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane/src/pool_hold/detection.rs",
     "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -421,215 +421,215 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/departure.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/benefit.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/alive.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/cap.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/arbiter.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/checklist.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/built.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/close_out.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/close_out.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/closed.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/crate_checks.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/concurrent.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/departs.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/detection.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/develop.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/follow.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/featureless.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/in_flight.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/light.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/kind.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/offered.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/md_size.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/owed.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/one_writer.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/procedure.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/repairs.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/programs.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/runner.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/regresses.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/sources.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/released.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/taskless.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/waits.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/traced.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/wrote.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/departure.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/amend.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/elsewhere.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/owed_tick.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/arbiter.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/procedure.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/built.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/run_passed.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/close_out.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/said.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/staged_box.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/departs.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/builder_queue/tests/walk.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/pool_hold/run/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/featureless.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/pool_hold/run/tests/carried.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/pool_hold/run/tests/prioritize.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/pool_hold/run/tests/reset.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/owed.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/pool_hold/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/benefit.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/runner.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/cap.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/sources.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/checklist.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/taskless.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/close_out.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/traced.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/closed.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/concurrent.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/amend.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/detection.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/elsewhere.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/follow.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/in_flight.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/kind.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/run_passed.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/md_size.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/one_writer.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/procedure.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/programs.rs"
+      "name": "rust/gate/crates/task_brief/src/pool_hold/run/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/regresses.rs"
+      "name": "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/released.rs"
+      "name": "rust/gate/crates/task_brief/src/pool_hold/run/tests/prioritize.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/waits.rs"
+      "name": "rust/gate/crates/task_brief/src/pool_hold/run/tests/reset.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/wrote.rs"
+      "name": "rust/gate/crates/task_brief/src/pool_hold/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task/src/task_start/tests.rs"
+      "name": "rust/gate/crates/task_tick/src/task_start/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -866,35 +866,35 @@
       "rule": "BUILDER_SCHEDULING_POLICY.stopped_bugfix_blocking"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
-    },
-    {
-      "file": "rust/gate/crates/task/src/builder_brief/close_out.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
-    },
-    {
-      "file": "rust/gate/crates/task/src/builder_brief/departure.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
-    },
-    {
-      "file": "rust/gate/crates/task/src/builder_queue.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
-      "file": "rust/gate/crates/task/src/pool_hold.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
-    },
-    {
-      "file": "rust/gate/crates/task/src/pool_hold/run.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
-    },
-    {
-      "file": "rust/gate/crates/task/src/task_add.rs",
+      "file": "rust/gate/crates/task_add/src/task_add.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
-      "file": "rust/gate/crates/task/src/task_start.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/run.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/task_start.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {

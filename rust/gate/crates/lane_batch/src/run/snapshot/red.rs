@@ -32,10 +32,10 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::{short, STAGING};
-use l7r_gate_land::land::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
-use l7r_gate_land::land::take_main::base::{merge_onto, Based};
-use l7r_gate_land::land::take_main::copies;
+use l7r_gate_land_base::branches::{short, STAGING};
+use l7r_gate_land_carry::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
+use l7r_gate_land_carry::take_main::base::{merge_onto, Based};
+use l7r_gate_land_carry::take_main::copies;
 use l7r_lane::lane_log::OPEN_FIELD;
 use serde_json::{json, Value};
 
@@ -405,7 +405,7 @@ pub(in crate::run) fn onto_main(tree: &Path, tip: &str) -> bool {
         return true;
     }
     // a merge stopped on a feature's archive alone (two ticks' parts numbered alike) finished by the archive's rule (464 T133)
-    if l7r_gate_land::land::pull_archive::finish(tree).is_ok() {
+    if l7r_gate_land_carry::pull_archive::finish(tree).is_ok() {
         return true;
     }
     clean(tree);

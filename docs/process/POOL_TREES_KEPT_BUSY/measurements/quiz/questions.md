@@ -5,7 +5,7 @@ sources:
 - rust/gate/crates/lane/src/dispatch/run.rs
 - rust/gate/crates/lane/src/watchdog.rs
 - rust/gate/crates/lane/src/watchdog/find.rs
-- rust/gate/crates/task/src/builder_queue.rs
+- rust/gate/crates/task_brief/src/builder_queue.rs
 - rust/guard/shared/queue/src/builder_queue.rs
 - rust/guard/shared/queue/src/builder_queue/idle.rs
 - rust/guard/shared/queue/src/builder_queue/policy/run.rs

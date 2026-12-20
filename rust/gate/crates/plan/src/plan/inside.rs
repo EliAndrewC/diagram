@@ -4,7 +4,7 @@
 // for its carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide`
 // holds to an open box with an unfilled stub ([`lint`](super::lint)'s `BuiltHere`) and the host's plan review therefore reads and
 // rules on; and a landing of both (or of the task alone, its host already ticked) ticks it with ` built inside T<host>` appended to its
-// box, its stub removed - the tick's own work, `l7r_gate_task::tick`, which asks [`built_inside`] here.
+// box, its stub removed - the tick's own work, `l7r_gate_task_tick::tick`, which asks [`built_inside`] here.
 
 use std::path::Path;
 use std::sync::LazyLock;

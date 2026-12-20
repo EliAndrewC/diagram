@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task/src/builder_tree/hooks_path.rs sets core.hooksPath on each handout, as scripts/container/setup-dev-env.sh does"
+      "what": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs sets core.hooksPath on each handout, as scripts/container/setup-dev-env.sh does"
     },
     {
       "kind": "tool",

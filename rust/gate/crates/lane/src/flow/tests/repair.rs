@@ -10,7 +10,7 @@ use std::path::Path;
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
-use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
+use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, FEATURE, STAGING};
@@ -79,7 +79,7 @@ fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
         "MSG" => super::MSG.to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 // The file whose lack turns the crate `notes` red in CASE 8b.

@@ -20,7 +20,7 @@
 // nothing, nor does the GM-review box. NOR DOES IT HOLD A LANDING THAT RULED ITS OWN TASKS READY (feature 451 T101): with builders
 // rolling (T88) the mark names whichever task started last, so a finished task was refused "held by" a task started after it - T81,
 // T88 and T93, each CLEAR, at 18:32:27Z on 2026-11-21, the mark moved by hand to land them and back after. `make land` rules each of
-// its tasks started, its plan section CLEAR and its delta's files its own (`rust/gate/crates/land/src/land/ready.rs`) and names
+// its tasks started, its plan section CLEAR and its delta's files its own (`rust/gate/crates/land_run/src/ready.rs`) and names
 // those it ruled in `L7R_LAND_READY`; the push and the CI merge ask this hold again under that export, so it is asked here, once.
 // The ruling is the landed feature's alone (`SPECIFY_FEATURE`, exported beside it): another feature's hold stands (451 T432).
 //

@@ -130,7 +130,7 @@ fn a_brief_under_way_is_a_fresh_lock_held() {
     };
     // no brief ever made
     assert!(!briefing(&common, now(), 600.0));
-    let under = l7r_gate_task::builder_brief::run_held::briefing(&common, "497 T16", 7);
+    let under = l7r_gate_task_base::run_held::briefing(&common, "497 T16", 7);
     assert!(briefing(&common, now(), 600.0));
     // one taken longer ago than the bound hangs
     assert!(!briefing(&common, now() + 601.0, 600.0));

@@ -258,7 +258,7 @@ fn a_hand_in_spanning_two_features_lands_on_staging_with_both_boxes_ticked() {
         "MSG" => "900 T01, 901 T03: the repair\n\nDecisions: none".to_owned(),
         _ => String::new(),
     };
-    handed(&l7r_gate_land::land::hand_in_with(&args, &w.tree, &var));
+    handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
     let tip = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{tip}^")), was);
     assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
@@ -395,11 +395,11 @@ fn a_hand_in_that_ended_logs_its_task_s_usage_line_and_a_refused_one_none() {
         std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl")).unwrap_or_default()
     };
     let args = ["T01".to_owned(), "900".to_owned()];
-    let refused = l7r_gate_land::land::hand_in_with(&args, &w.tree, &|_| String::new());
+    let refused = l7r_gate_land::hand_in_with(&args, &w.tree, &|_| String::new());
     assert_ne!(refused.code, 0);
     put(&w.tree, WORK, "the flow's work\n");
     let bring = |n: &str| if n == "ONTO_STAGING" { "1" } else { "" }.to_owned();
-    let brought = l7r_gate_land::land::hand_in_with(&args, &w.tree, &bring);
+    let brought = l7r_gate_land::hand_in_with(&args, &w.tree, &bring);
     assert_eq!(brought.code, 0, "{}", brought.stderr);
     assert_eq!(log(), "");
     handed(&w.hand_in());
@@ -439,7 +439,7 @@ fn a_hand_in_s_usage_line_says_what_its_task_went_on() {
         _ => String::new(),
     };
     let args = ["T01".to_owned(), "900".to_owned()];
-    handed(&l7r_gate_land::land::hand_in_with(&args, &w.tree, &var));
+    handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
     let text = std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl")).unwrap();
     let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
     assert_eq!(line["tokens"]["total"], 5);
@@ -680,7 +680,7 @@ fn a_conversion_s_hand_in_out_of_its_scope_is_refused_by_name() {
             "MSG" => msg.to_owned(),
             _ => String::new(),
         };
-        l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+        l7r_gate_land::hand_in_with(&args, &w.tree, &var)
     };
     let stated = "// Asserts FLOW_RULE.bites.\n#[test]\nfn a_case() {}\n";
     put(&w.tree, tests, stated);
@@ -745,7 +745,7 @@ fn a_docs_task_briefed_and_never_started_hands_in() {
             "MSG" => super::MSG.to_owned(),
             _ => String::new(),
         };
-        l7r_gate_land::land::hand_in_with(&args, &w.tree, &msg)
+        l7r_gate_land::hand_in_with(&args, &w.tree, &msg)
     };
     // no brief and no start: refused, as before
     let said = hand_in();

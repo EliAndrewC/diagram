@@ -17,7 +17,7 @@ fn fix_up(w: &World) -> Reply {
         "MSG" => "900 T01: the fix-up\n\nDecisions: none".to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 #[test]

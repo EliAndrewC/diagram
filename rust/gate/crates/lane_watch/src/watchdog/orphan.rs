@@ -47,7 +47,7 @@ pub fn orphaned(
 
 // The watchdog's test of a live builder, its two halves: a process standing in the tree, a running agent's brief naming it -
 // the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
-pub use l7r_gate_task::builder_tree::occupied::{builders, named};
+pub use l7r_gate_task_tree::builder_tree::occupied::{builders, named};
 
 // The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
 // later (477 T617: once, then hourly - `after` an hour back, [`super::stall::AGAIN_S`]); a wake line with no time is read as said.

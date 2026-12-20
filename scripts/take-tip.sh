@@ -18,7 +18,7 @@
 #
 # `--owed <tip>` prints each such file, one a line (nothing: a plain pull serves). Exit 0 taken (or owed read); 1 nothing moved, or
 # a file written while it took conflicts (named, HEAD at the tip, that file as it was); 2 not a git checkout.
-# Its tests: the land crate's `take_tip` module (rust/gate/crates/land/src/land/take_tip.rs), and sync-in's case in
+# Its tests: the land crate's `take_tip` module (rust/gate/crates/land_run/src/take_tip.rs), and sync-in's case in
 # tests/hooks/test-sync-with-main.sh.
 set -u
 ROOT=$(git rev-parse --show-toplevel) || exit 2

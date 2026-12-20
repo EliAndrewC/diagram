@@ -5,7 +5,7 @@
 // (`docs/process/coverage.jsonl`, 479 T02), its coverage-check rulings (`docs/process/coverage-rulings.jsonl`, 479 T18) and
 // the review ledger's month files (`docs/records/review-ledger/<YYYY-MM>[-N].md`, 484 T04). The guard refuses the session's Edit of any other file of
 // the clone (`coordinator_hooks.rs`, which adds the git directory), and `make file-staged` commits only these and the paths its
-// FILES names (`l7r_gate_land`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
+// FILES names (`l7r_gate_land_filing`'s `file_staged.rs`): on 2026-12-01 its `git add -u` swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6. In the guard's library
 // because both read it and the guard reaches no gate crate.
 // GUARD_EDIT_OK: feature 462 T626 - a new operation, the coordinator's kept files the guard and file-staged share
 

@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_done::REFS;
+use l7r_gate_task_base::held::REFS;
 use l7r_lane::task_refs::TASK_BRANCHES;
 use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
 
@@ -205,21 +205,15 @@ fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> R
     }
 }
 
-// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::land::cli_held` from `cwd`,
+// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::cli_held` from `cwd`,
 // the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
 #[must_use]
 pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
-    held_by(
-        args,
-        cwd,
-        exe,
-        common_dir(cwd),
-        &l7r_gate_land::land::cli_held,
-    )
+    held_by(args, cwd, exe, common_dir(cwd), &l7r_gate_land::cli_held)
 }
 
-// A landing run under a hand hold: `l7r_gate_land::land::cli_held`'s shape.
-type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land::land::HandHold) -> Reply + 'a;
+// A landing run under a hand hold: `l7r_gate_land::cli_held`'s shape.
+type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land_run::HandHold) -> Reply + 'a;
 
 // [`land_held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's
 // in the binary, a stand-in in a test (a whole landing is no unit test's). A git that never answered starts no landing: run unheld,
@@ -418,7 +412,7 @@ impl Reading {
         let mut asked: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
         asked.extend(repairs_of.commits());
         let (held, subjects) =
-            l7r_gate_task::builder_done::held_and_subjects(cwd, "origin/main", &asked);
+            l7r_gate_task_base::held::held_and_subjects(cwd, "origin/main", &asked);
         // AN EJECTED HAND-IN ITS REPAIR LANDED IS HISTORY (468 T128): `state` reads it ejected before landed (461 T136), so it
         // read `ejected -> repair <r>` for good once its repair reached main (468 T93 / r179)
         let repaired = repairs_of.on(&held);
@@ -468,7 +462,7 @@ impl Reading {
             Ok(l7r_base::builder_pool::Base::Staged)
         );
         let promoted = staged.then(|| {
-            let held = l7r_gate_task::builder_done::held_by(cwd, "refs/heads/develop", &commits);
+            let held = l7r_gate_task_base::held::held_by(cwd, "refs/heads/develop", &commits);
             commits.iter().filter(|c| held.contains(*c)).count()
         });
         Queued {

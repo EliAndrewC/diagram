@@ -9,7 +9,7 @@ One binary, `l7r-gate`, called from the Makefile through `scripts/gates/l7r-gate
 **Reading the crates' rows in the develop branch layout** (feature 463, cut over 2026-12-02; `docs/process/worktrees.md`): a row written before
 it says "the clone" for the coordinating session's tree, now `/diagram/.worktrees/coordinator`; "the clone's `.git`" or "its git
 directory" for `/diagram/.git`, the common directory every tree under `/diagram/.worktrees/` shares; and "the mirror" for
-`/diagram`, the one checkout, clean on `main`. A hand-in's commit is kept on its task branch (the `task` crate's `builder_done.rs`); a done
+`/diagram`, the one checkout, clean on `main`. A hand-in's commit is kept on its task branch (the `task_brief` crate's `builder_done.rs`); a done
 ref a row names is the knob `hand-in-ref`'s `done-ref`, history since step 9's switch. A function or file name that keeps
 the old word and a message quoted as it prints are 463 step 11's to reword.
 
@@ -44,15 +44,25 @@ a new crate gets its row below and its own file.
 | [`measure_time`](crates/measure_time/CLAUDE.md) | the time half of `measure` (477 T703): `task-time`, `where-time`, `feature-report`, `sampler` and the event lines they read, re-exported by `measure` | core, tree, trials, reviews |
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires | core, plan, cohort, owed, bundle, claims, reviews, pool |
 | [`ci`](crates/ci/CLAUDE.md) | the route and a gated push's conditions, the switches, the push's credential | core, tree, arbiter |
-| [`task`](crates/task/CLAUDE.md) | the task gate (`l7r-gate tick`, `task-add`), the builder trees, the hand-in (`builder_done.rs`) | core, plan, reviews, trials, claims |
-| [`land`](crates/land/CLAUDE.md) | `l7r-gate land`: the landing, its carry | core, cohort, plan, reviews, claims, task, arbiter, checks |
-| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`: the landing lane's command line, status segment, hold, a batch ended by hand, the flow test | the six `lane_*`, core, land, reviews, task |
-| [`lane_base`](crates/lane_base/CLAUDE.md) | what every lane crate reads (494 T35): the log, the locks, a batch's lines, a red's attribution | core, land, rustc, task |
-| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, a repair's moot, the tier review's bundle | lane_base, core, checks, land, reviews, task |
-| [`lane_watch`](crates/lane_watch/CLAUDE.md) | the lane's wakes and its watchdog | lane_base, lane_dispatch, core, land, task |
-| [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier's snapshot of `staging`, the branches' knobs | lane_base, lane_dispatch, core, land, reviews, rustc, task |
-| [`lane_batch`](crates/lane_batch/CLAUDE.md) | the batch step: formed, gated, attributed, fixed up, landed | lane_base, lane_dispatch, lane_tier, core, land, reviews, rustc (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23), task, tree |
-| [`lane_runner`](crates/lane_runner/CLAUDE.md) | the two detached runners and their supervisor | lane_base, lane_batch, lane_dispatch, lane_tier, core, task |
+| [`task_base`](crates/task_base/CLAUDE.md) | what every crate of the task gate reads (497 T92): git and file helpers, the repository root, the open tasks, a carried commit's rule | core |
+| [`task_tree`](crates/task_tree/CLAUDE.md) | the builders' pool (497 T92): a tree taken, kept, released and listed, the done commits a handout builds on | core, reviews, task_base |
+| [`task_tick`](crates/task_tick/CLAUDE.md) | the task gate (`l7r-gate tick`, the starts, the wording-only check) | core, plan, reviews, trials, claims, task_base |
+| [`task_brief`](crates/task_brief/CLAUDE.md) | a builder's brief, the queue, the run list and the pool's hold, the hand-in's commit (`builder_done.rs`) | core, plan, reviews, task_base, task_tree |
+| [`task_add`](crates/task_add/CLAUDE.md) | the filings: `make task-add`, `task-move`, `task-tag`, `task-withdraw` | core, plan, reviews, task_base, task_tree, task_tick, task_brief |
+| [`task`](crates/task/CLAUDE.md) | the task gate's command line alone (`cli`, one arm a verb); what stood here is the five `task_*` crates (497 T92) | core, the five `task_*` |
+| [`land_base`](crates/land_base/CLAUDE.md) | what every crate of the landing reads (497 T92): git in a tree and what stands unfinished there, the two branches, a filing's ids | core, ci, plan |
+| [`land_carry`](crates/land_carry/CLAUDE.md) | a builder's commit carried, main taken into `staging`, a landed change taken back out | core, plan, reviews, claims, cohort, checks, land_base, task_base |
+| [`land_filing`](crates/land_filing/CLAUDE.md) | the filings onto `staging` and `develop`, the crates' row index rolled | core, reviews, claims, cohort, checks, arbiter, land_base, land_carry, task_base, task_tick |
+| [`land_run`](crates/land_run/CLAUDE.md) | `l7r-gate land`: the landing itself, its first pass, its long runs, its push | core, reviews, claims, cohort, land_base, land_carry, land_filing, task_base, task_tree, task_tick |
+| [`land_hand_in`](crates/land_hand_in/CLAUDE.md) | the hand-in, `make builder-done`'s, which asks the landing's first pass | core, plan, reviews, claims, cohort, checks, arbiter, measure_time, land_base, land_carry, land_filing, land_run, task_base, task_tree, task_tick, task_brief, task_add |
+| [`land`](crates/land/CLAUDE.md) | the landing's command line alone (`cli`, `verbs.rs`, the flow test's doors); what stood here is the five `land_*` crates (497 T92) | core, task_base, the five `land_*` |
+| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`: the landing lane's command line, status segment, hold, a batch ended by hand, the flow test | the six `lane_*`, core, land, land_run, reviews, task_base |
+| [`lane_base`](crates/lane_base/CLAUDE.md) | what every lane crate reads (494 T35): the log, the locks, a batch's lines, a red's attribution | core, land_base, rustc, task_base |
+| [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, a repair's moot, the tier review's bundle | lane_base, core, checks, land_base, land_carry, reviews, task_base, task_tree, task_brief, task_add |
+| [`lane_watch`](crates/lane_watch/CLAUDE.md) | the lane's wakes and its watchdog | lane_base, lane_dispatch, core, task_tree |
+| [`lane_tier`](crates/lane_tier/CLAUDE.md) | the correctness tier's snapshot of `staging`, the branches' knobs | lane_base, lane_dispatch, core, land_base, land_carry, land_filing, land_hand_in, reviews, rustc, task_base, task_tree |
+| [`lane_batch`](crates/lane_batch/CLAUDE.md) | the batch step: formed, gated, attributed, fixed up, landed | lane_base, lane_dispatch, lane_tier, core, land_base, land_carry, land_hand_in, land_run, reviews, rustc (`unit_tests_only`, the snapshot re-check's fold of a test into cover, 465 T23), task_base, task_tree, tree |
+| [`lane_runner`](crates/lane_runner/CLAUDE.md) | the two detached runners and their supervisor | lane_base, lane_batch, lane_dispatch, lane_tier, core, task_tree |
 | [`uncited`](crates/uncited/CLAUDE.md) | `record uncited <command>` | core, research, archive, downloads |
 | [`semantic`](crates/semantic/CLAUDE.md) | `record semantic build|find`, `record search` | core, research, archive |
 | [`record`](crates/record/CLAUDE.md) | `record <verb>`'s dispatch | core, downloads, bundle, owed, trials, pages, research, registry, archive, uncited, semantic |

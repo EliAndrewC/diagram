@@ -74,7 +74,8 @@ pub(super) fn lane_tree(
 // it ([`gate_left`]).
 pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
     gate_left(l, id, super::gate_lock::GIT_DIR_WAIT_S)?;
-    let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], &l.coordinator_tree());
+    let brought =
+        l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], &l.coordinator_tree());
     if brought.code != 0 {
         return Err(format!("lane: batch {id}: {}", brought.stderr.trim()));
     }

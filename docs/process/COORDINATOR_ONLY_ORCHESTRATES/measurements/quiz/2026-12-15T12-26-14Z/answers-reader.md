@@ -11,7 +11,7 @@ answer: No. `git merge` of a revision is a carry, held by the `carries` rule, an
 from: ident/CLAUDE.md, ident/why.md
 
 ## Q4
-answer: `git checkout -- docs/records/guard-messages.tsv` passes, as a `git_discards` case. It puts the committed text back, and the file is one that `other_writes` holds (a make target's stray rewrite). The checkout of `rust/gate/crates/task/src/builder_brief.rs` is refused. A discard of a code file is a git write that `code_writes` still holds, and the route is a builder (`make builder-brief`).
+answer: `git checkout -- docs/records/guard-messages.tsv` passes, as a `git_discards` case. It puts the committed text back, and the file is one that `other_writes` holds (a make target's stray rewrite). The checkout of `rust/gate/crates/task_brief/src/builder_brief.rs` is refused. A discard of a code file is a git write that `code_writes` still holds, and the route is a builder (`make builder-brief`).
 from: ident/CLAUDE.md, ident/why.md, ident/history.md
 
 ## Q5

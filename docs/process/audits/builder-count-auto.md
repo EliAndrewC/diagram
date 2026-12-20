@@ -14,7 +14,7 @@ covers: rust/gate/crates/measure_time/src/measure/sampler/adjust.rs
 covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/slots.rs
 covers: rust/guard/shared/lane/src/builder_auto.rs
 covers: rust/guard/shared/base/src/pids.rs
-covers: rust/gate/crates/task/src/builder_tree/pids.rs
+covers: rust/gate/crates/task_tree/src/builder_tree/pids.rs
 covers: rust/guard/shared/base/src/memuse.rs
 covers: rust/guard/shared/base/src/mem_limit.rs
 covers: rust/gate/crates/measure_time/src/measure/sampler/adjust/limit.rs

@@ -39,7 +39,7 @@ fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
         );
     }
     let lane = w.lane();
-    let introduced = l7r_gate_land::land::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
+    let introduced = l7r_gate_land_base::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
@@ -88,7 +88,7 @@ fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
         assert!(w.ticked_at(&tip, "T01"), "{branch}:\n{}", w.tasks_at(&tip));
     }
     let lane = w.lane();
-    let introduced = l7r_gate_land::land::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
+    let introduced = l7r_gate_land_base::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
@@ -110,7 +110,7 @@ fn main_merged_back_with_a_copy_of_a_change_built_on_since_files_no_repair() {
     let change = w.tip(STAGING);
     assert!(w.promote());
     git(&lane, &["checkout", "-q", "--detach", "origin/main"]);
-    assert!(l7r_gate_land::land::pick_copy(&lane, &change)
+    assert!(l7r_gate_land_carry::pick_copy(&lane, &change)
         .unwrap()
         .is_some());
     git(&lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);

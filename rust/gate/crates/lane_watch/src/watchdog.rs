@@ -380,7 +380,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 pub fn release(common: &Path, t: &l7r_base::builder_pool::Tree) -> Reply {
     let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
     let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
-    l7r_gate_task::builder_tree::cli(&args, &coordinator)
+    l7r_gate_task_tree::builder_tree::cli(&args, &coordinator)
 }
 
 // A watch's or a report's lines printed, exit 0; its error, exit 1.

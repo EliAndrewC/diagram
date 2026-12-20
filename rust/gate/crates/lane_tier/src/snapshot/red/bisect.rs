@@ -5,8 +5,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land::land::branches::{self, short, DEVELOP};
-use l7r_gate_land::land::fast_track::{promote, Unmoved};
+use l7r_gate_land_base::branches::{self, short, DEVELOP};
+use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
 use super::fixed::{self, Fixed};

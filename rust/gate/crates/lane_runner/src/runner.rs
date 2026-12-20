@@ -255,7 +255,7 @@ fn reset_stopped(common: &Path) -> (String, String) {
         (None, Some((tree, at, Some(id)))) => format!("lane: the lane's tree {} was at {at}, open batch {id}'s carry, off origin/main: brought to origin/main before the build, as the runner's resume brings it, so the runner starts on that tree's tool (461 T153)\n", tree.display()),
         (None, None) => return (String::new(), String::new()),
     };
-    let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], &home(common));
+    let brought = l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], &home(common));
     if brought.code != 0 {
         return (String::new(), brought.stderr);
     }
@@ -716,7 +716,7 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
 
 // Whether a hand-in that ended with `code` put work in the lane ([`on_hand_in`]).
 fn handed(code: i32) -> bool {
-    code == 0 || code == l7r_gate_task::builder_tree::stopped_merge::OWED
+    code == 0 || code == l7r_gate_task_tree::builder_tree::stopped_merge::OWED
 }
 
 // THE CORRECTNESS TIER'S RUNNER START AT HAND-IN (461 T133, plan D17 step 5, D20): at `staged` (`staged`, the caller's reading of

@@ -77,7 +77,7 @@ one for the questions that fit no kind), or, with no sections, by line.
 | RN-115 | `docs/process/process-decisions.md` | the tooling run before the process reviewer, under stop rules |
 | RN-116 | `docs/process/process-decisions.md` | HOOK_AND_GUARD_BRANCH, reopened by the reviewer's ruling |
 | RN-117 | `rust/gate/crates/ci/src/ci/gated.rs` | the expedite's uses, for the reviewer to watch |
-| RN-118 | `rust/gate/crates/task/src/task_add/fold.rs` | named in D2: when to require or default to folding is the reviewer's question |
+| RN-118 | `rust/gate/crates/task_add/src/task_add/fold.rs` | named in D2: when to require or default to folding is the reviewer's question |
 | RN-119 | `scripts/container/builder-brief.md` | the builder-reuse knob, for the reviewer to affect |
 | RN-120 | `specs/449-rust-codebase/port-talk-handoff.md` | the agenda of the reviewer talk: lane defects, the builder-priority drift, the builder count |
 | RN-121 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 1 |

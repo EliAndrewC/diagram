@@ -42,7 +42,7 @@
     {"tests": "rust/gate/crates/plan/src/plan/template.rs", "why": "the section template's stub known byte for byte and removed; plumbing of make task-add and the tick"},
     {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's verdicts, tick and push, PLAN_REVIEWED_BEFORE_TICK's, and its verbs' plumbing; a test of the lint cites its rule"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/", "why": "what the plan gate owes and records, PLAN_REVIEWED_BEFORE_TICK's, and the reading and printing of plan sections; no rule of this card"},
-    {"tests": "rust/gate/crates/task/src/task_add/tests.rs", "why": "how make task-add files a box and its section; a test of the red exit's warning cites its rule"},
-    {"tests": "rust/gate/crates/task/src/task_add/tests/", "why": "how make task-add files a box and its section; no rule of this card"}
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests.rs", "why": "how make task-add files a box and its section; a test of the red exit's warning cites its rule"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/", "why": "how make task-add files a box and its section; no rule of this card"}
   ]
 }

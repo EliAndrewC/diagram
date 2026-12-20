@@ -18,35 +18,35 @@
       "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool -->"
     },
     {
-      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "file": "rust/gate/crates/land_run/src/parity.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "file": "rust/gate/crates/land_run/src/parity.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/cold.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/shed.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
@@ -101,19 +101,19 @@
     "docs/records/review-ledger/2026-12-41.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
-    "rust/gate/crates/land/src/land/parity.rs",
+    "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/reviews/src/reviews/wait_reply/close_out_dry/drift.rs",
-    "rust/gate/crates/task/src/builder_brief.rs",
-    "rust/gate/crates/task/src/builder_tree.rs",
-    "rust/gate/crates/task/src/builder_tree/cold.rs",
-    "rust/gate/crates/task/src/builder_tree/shed.rs",
-    "rust/gate/crates/task/src/builder_tree/standing.rs",
-    "rust/gate/crates/task/src/builder_tree/tests.rs",
-    "rust/gate/crates/task/src/builder_tree/tests/check.rs",
-    "rust/gate/crates/task/src/builder_tree/tests/count.rs",
-    "rust/gate/crates/task/src/builder_tree/tests/lane.rs",
-    "rust/gate/crates/task/src/builder_tree/tests/light.rs",
-    "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_tree/src/builder_tree.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
@@ -208,147 +208,135 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/light.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/back.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/check.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/count.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/credentials.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/credentials.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/develop.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/filed.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/git_settings.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/git_settings.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/gone.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/gone.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/grow.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/grow.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/held_filing.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/lane.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/launched.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/launched.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/layout.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/layout.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/light.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/memuse.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/memuse.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/occupied.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/occupied.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/park.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/park.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/pause.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/pause.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/pids.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/pids.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/pin.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/pin.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/prewarm_built.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/prewarm_built.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/prewarm_cover.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/prewarm_cover.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/prewarm_idle.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/prewarm_idle.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/rehand.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/role.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/repair.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/role.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/turn.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/staging_start.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/turn.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/unstarted.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "rust/gate/crates/task/src/builder_tree/tests/world.rs"
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/unstarted.rs"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -361,10 +349,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/guard/shared/base/src/builder_pool.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "494 T82"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -413,67 +397,67 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "file": "rust/gate/crates/land_run/src/parity.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "file": "rust/gate/crates/land_run/src/parity.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/cold.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/cold.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/shed.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/shed.rs",
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/check.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/check.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/count.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/lane.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/light.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/tests/shed.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {

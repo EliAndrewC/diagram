@@ -29,15 +29,16 @@ l7r_gate_lane_tier = { path = "../lane_tier" }
 l7r_gate_lane_batch = { path = "../lane_batch" }
 l7r_gate_lane_runner = { path = "../lane_runner" }
 # the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)
-l7r_gate_land = { path = "../land" }
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_task = { path = "../task" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
+l7r_gate_land = { path = "../land" }
+l7r_gate_land_run = { path = "../land_run" }
+l7r_gate_task_base = { path = "../task_base" }
 
 [dev-dependencies]
 # the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
@@ -49,6 +50,15 @@ l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
+l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
+l7r_gate_land_carry = { path = "../land_carry" }
+l7r_gate_land_filing = { path = "../land_filing" }
+l7r_gate_task_add = { path = "../task_add" }
+l7r_gate_task_brief = { path = "../task_brief" }
+l7r_gate_task_tick = { path = "../task_tick" }
 
 [lints]
 workspace = true

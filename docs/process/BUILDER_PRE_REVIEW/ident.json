@@ -90,7 +90,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task/src/task_add/kind.rs, the Makefile's task-add and scripts/container/builder/common.md cite it: kind_tagged"
+      "what": "rust/gate/crates/task_add/src/task_add/kind.rs, the Makefile's task-add and scripts/container/builder/common.md cite it: kind_tagged"
     },
     {
       "kind": "tool",
@@ -117,7 +117,7 @@
       "why": "the tasks files read by id (plumbing); a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names asserts kind_tagged's carry - its rule comment waits on 485 T148"
     },
     {
-      "tests": "rust/gate/crates/task/src/task_add/tests/kind.rs",
+      "tests": "rust/gate/crates/task_add/src/task_add/tests/kind.rs",
       "why": "kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused and make_task_add_s_own_filing_asks_every_box_its_kind assert kind_tagged - their rule comments wait on 485 T148"
     },
     {

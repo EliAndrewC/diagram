@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 30
 covers: TAKE_TRIES
 ---
-The taking of main (`rust/gate/crates/land/src/land/take_main.rs`, feature 461 T131, plan D18) merges `origin/main` onto
+The taking of main (`rust/gate/crates/land_carry/src/take_main.rs`, feature 461 T131, plan D18) merges `origin/main` onto
 `staging`'s tip and moves `staging` by git's compare-and-swap (plan D16). A swap is lost only when another writer - a hand-in, a
 tier's ejection - moved `staging` during that one merge, which takes seconds; the taking then merges again on the tip that stands.
 `TAKE_TRIES` = 3 is a GUESS: no record states a number. Weighed: no bound (a writer in a loop would hold a handout forever, with

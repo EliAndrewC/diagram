@@ -221,7 +221,7 @@ fn walked(
     let mut specs = std::collections::BTreeMap::new();
     let refused = |p: &handout::Pick| {
         let built = |specs: &mut _| {
-            l7r_gate_task::builder_brief::offered::built(
+            l7r_gate_task_brief::builder_brief::offered::built(
                 &tree, common, &p.key, &p.tasks, staged, specs,
             )
         };

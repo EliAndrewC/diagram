@@ -21,7 +21,7 @@ Note what this is and is not for: actually WRITING in `/diagram` is already caug
 
 **`staging` and `develop` are the tools' branches, not a session's** (feature 461 plan D16 to D24; the switch 464 T05). `make
 tiers-init` makes both at `origin/main`; from then on only the tools move them, forward and by compare-and-swap
-(`rust/gate/crates/land/src/land/branches.rs`'s `advance`): a hand-in at `hand-in-base` `staged` commits onto `staging`'s tip,
+(`rust/gate/crates/land_base/src/branches.rs`'s `advance`): a hand-in at `hand-in-base` `staged` commits onto `staging`'s tip,
 PROMOTION moves `staging` onto `develop`: the correctness tier (`make lane-start` starts it beside the lane) takes main into
 `staging`, runs its checks (`check-tier-checks`) and moves `develop` on green; VALIDATION moves `develop` onto main: the lane
 freezes `develop`'s tip as one batch, runs its checks (the gate, the review) and lands it on main. "Land" and "check" stay generic

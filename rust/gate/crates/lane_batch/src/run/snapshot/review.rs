@@ -60,7 +60,7 @@ use crate::attribute;
 use crate::lines::{BESIDE, FIELD, FIXUP, TOOK};
 use crate::log::{self, Batch};
 use crate::place::Place;
-use l7r_gate_land::land::FIRST_PASS;
+use l7r_gate_land_run::FIRST_PASS;
 
 pub(in crate::run) mod gate;
 pub(in crate::run) mod step;
@@ -280,8 +280,8 @@ fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
     let line = format!(
         "lane: batch {} (develop's snapshot {}) waits - its fix-up {} is owed its check before it answers any tier review finding (464 T28, FR-004): {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
         s.id,
-        l7r_gate_land::land::branches::short(s.d),
-        l7r_gate_land::land::branches::short(commit),
+        l7r_gate_land_base::branches::short(s.d),
+        l7r_gate_land_base::branches::short(commit),
         crate::review::check_dispatch(l.common, &file, s.id, commit)
     );
     let at = file.to_string_lossy().into_owned();
@@ -321,7 +321,7 @@ pub(in crate::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     let line = format!(
         "lane: batch {} (develop's snapshot {}) waits - its tier review is owed (review-tier develop-to-main, FR-012), {count} change(s) bundled at {at}: {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
         s.id,
-        l7r_gate_land::land::branches::short(s.d),
+        l7r_gate_land_base::branches::short(s.d),
         crate::review::review_dispatch(l.common, &file, s.id)
     );
     let prompt = crate::review::review_prompt(l.common, &file, s.id);

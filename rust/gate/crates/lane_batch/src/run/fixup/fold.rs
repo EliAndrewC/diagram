@@ -9,7 +9,7 @@
 // So when the lane asks a fix-up ([`super::ask`]), every fix-up ended superseded since the last one it asked ([`pending`]) is
 // FOLDED into it ([`fold`]): its units amended into the new entry (`repairs::amend`), so the one builder mends them all, a review
 // finding of the superseded batch's too (no later gate shows that one again) - those a gate measures left to it (468 T84, below); a commit it already handed in PARKED off the done
-// refs a carry spends (`l7r_gate_land::land::folded::park`) and named in the `owed` line as that builder's head start; and one
+// refs a carry spends (`l7r_gate_land_carry::folded::park`) and named in the `owed` line as that builder's head start; and one
 // [`folded::EVENT`] line, which a hand-in of the superseded fix-up made after it reads to park its commit the same way (the land
 // crate's `hand_in/fixup/ended.rs`). A DECISION: fold into the next fix-up, not hand the superseded commit to the next batch's
 // ref, because its parent is the superseded batch as carried, not the new one, and the one-fix-up rule would spend the batch's
@@ -28,7 +28,7 @@
 
 use serde_json::{json, Value};
 
-use l7r_gate_land::land::folded;
+use l7r_gate_land_carry::folded;
 
 use super::{entry_of, stuck, KIND};
 use crate::log;

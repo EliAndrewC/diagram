@@ -16,7 +16,7 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::task_add::wrote::Wrote;
+use l7r_gate_task_add::task_add::wrote::Wrote;
 
 use super::own;
 
@@ -25,9 +25,9 @@ use super::own;
 #[must_use]
 pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let title = std::env::var("TASK_TITLE").unwrap_or_default();
-    let (said, wrote) = l7r_gate_task::task_add::cli_kind_wrote(args, cwd, &title);
-    let root = l7r_gate_task::tick::repo_root(cwd);
-    let staged = l7r_gate_task::task_add::coordinator::at_staged(&root);
+    let (said, wrote) = l7r_gate_task_add::task_add::cli_kind_wrote(args, cwd, &title);
+    let root = l7r_gate_task_base::place::repo_root(cwd);
+    let staged = l7r_gate_task_add::task_add::coordinator::at_staged(&root);
     let gate = std::env::current_exe().unwrap_or_default();
     filed(&root, (said, wrote), staged, &gate)
 }
@@ -52,7 +52,7 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
         .lines()
         .find_map(|l| l.strip_prefix("task-add: ")?.split_once(" filed in "))
         .map_or_else(|| "a task".to_owned(), |(id, _)| id.to_owned());
-    let tree = match l7r_gate_task::paperwork_tree::of(root) {
+    let tree = match l7r_gate_task_base::paperwork_tree::of(root) {
         Some(_) => "a paperwork tree",
         None => "the coordinator's tree",
     };

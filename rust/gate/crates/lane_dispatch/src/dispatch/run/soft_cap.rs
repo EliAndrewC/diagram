@@ -79,7 +79,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     if r.usage < cap || told {
         return Vec::new();
     }
-    let reason = l7r_gate_task::pool_hold::soft_cap_reason(&r, cap);
+    let reason = l7r_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);
     let z = Pause {
         reason: reason.clone(),
         utc: now.to_owned(),

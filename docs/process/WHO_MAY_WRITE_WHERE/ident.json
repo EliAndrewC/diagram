@@ -39,10 +39,10 @@
       "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests.rs",
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
     },
-    {"tests": "rust/gate/crates/task/src/builder_brief/tests/", "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/", "why": "the brief's own shape, picks and refusals; the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"},
     {
       "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::a_ledger_in_no_repository_or_with_no_head_is_refused",
       "why": "plumbing: the commit's refusal where git has no repository or no HEAD"
@@ -140,7 +140,7 @@
       "why": "asserts BUILDER_TREES_FROM_POOL's rules, to which this card's pointer rule points; it states none of its own"
     },
     {
-      "tests": "rust/gate/crates/task/src/builder_brief/tests/light.rs",
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
       "why": "the brief's line saying nothing compiles in a light tree (497 T07); the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
     }
   ]

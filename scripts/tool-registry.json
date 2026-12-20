@@ -147,7 +147,7 @@
     },
     "land": {
       "kind": "check",
-      "what": "rust/gate/crates/land/src/land.rs (`l7r-gate land`) - make land / make land-batch: refuses a landing with every cheap refusal named together, else runs what it owes and pushes (ticking nothing since 486 T07); each run recorded passed or refused"
+      "what": "rust/gate/crates/land_run/src/lib.rs (`l7r-gate land`) - make land / make land-batch: refuses a landing with every cheap refusal named together, else runs what it owes and pushes (ticking nothing since 486 T07); each run recorded passed or refused"
     },
     "rust_checks": {
       "kind": "check",
@@ -155,7 +155,7 @@
     },
     "phase_sources": {
       "kind": "check",
-      "what": "rust/gate/crates/task/src/phase_sources.rs (`l7r-gate phase-read`, feature 449 T131) - make phase-read: one of a started phase task's held old-code files let through the phase-source guard for ten minutes, the reason logged (feature 444, the GM 2026-10-30); each run recorded passed or refused"
+      "what": "rust/gate/crates/task_tick/src/phase_sources.rs (`l7r-gate phase-read`, feature 449 T131) - make phase-read: one of a started phase task's held old-code files let through the phase-source guard for ten minutes, the reason logged (feature 444, the GM 2026-10-30); each run recorded passed or refused"
     },
     "push_gates": {
       "kind": "check",

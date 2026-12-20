@@ -14,7 +14,7 @@ covers: HAND_IN_BASE
 covers: hand-in-base
 ---
 
-461 T07 (`rust/gate/crates/land/src/land/hand_in.rs`): the hand-in finds its base before it makes the scratch commit, so a
+461 T07 (`rust/gate/crates/land_hand_in/src/hand_in.rs`): the hand-in finds its base before it makes the scratch commit, so a
 failed fetch refuses with nothing done; any other value of the knob is refused naming both. Weighed in the plan (D3) and not
 taken: `origin/main` in phase 1 (it would build on a main without the staged work the tree was handed out on, and D13 would
 refuse every handout while a batch stood staged); the lane's tip (work the lane may yet eject).

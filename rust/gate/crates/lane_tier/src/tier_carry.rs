@@ -14,7 +14,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_gate_land::land::branches::{self, short, DEVELOP, STAGING};
+use l7r_gate_land_base::branches::{self, short, DEVELOP, STAGING};
 use serde_json::json;
 
 use crate::ruling::{names_batch, refuse, roots, ruling, trigger_of};

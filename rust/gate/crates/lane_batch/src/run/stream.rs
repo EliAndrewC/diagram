@@ -205,7 +205,7 @@ pub(super) fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> boo
         let _ = super::git(tree, &["fetch", "-q", "origin", "main"]);
     }
     let commits: Vec<String> = todo.iter().map(|h| h.commit.clone()).collect();
-    let held = l7r_gate_task::builder_done::held_by(&l.coordinator_tree(), "origin/main", &commits);
+    let held = l7r_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &commits);
     step::takes_all(&commits, &held)
 }
 

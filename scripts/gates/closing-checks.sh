@@ -72,7 +72,7 @@ done
 task=${CLOSING_TASK:-} caller=""
 if [ -n "$task" ]; then
   common=$(git rev-parse --path-format=absolute --git-common-dir)
-  # the split is the gate's (`rust/gate/crates/task/src/closing_split.rs`, 451 T311: the Python block it was, the repository's last, ported);
+  # the split is the gate's (`rust/gate/crates/task_tick/src/closing_split.rs`, 451 T311: the Python block it was, the repository's last, ported);
   # exit 0 split, 3 REFUSED, any other (git unreadable, or the gate not built) every file the caller's. CLOSING_SPLIT_GATE names the
   # program the split runs on (461 T218): the land crate's test answers it from a stub, where this tree's launcher rebuilt the tool
   # inside `make rust-test` after any gate edit (136 s, 15 rustc, 3.61 GiB, 461 T214's census); hooks-test's suite keeps the real one

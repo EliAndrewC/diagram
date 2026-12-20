@@ -59,7 +59,7 @@ fn compiles(tree: &Path, fix: &str) -> bool {
 // a `[package]`, once - also the ended batch's carry onto `staging` (468 T126).
 pub(crate) fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     let rust = |f: &&str| Path::new(f).extension().is_some_and(|e| e == "rs");
-    l7r_gate_land::land::hand_in_crates_of(tree, files.lines().filter(rust))
+    l7r_gate_land_hand_in::crates_of(tree, files.lines().filter(rust))
 }
 
 // `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start. Its

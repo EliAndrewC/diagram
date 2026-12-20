@@ -74,7 +74,7 @@ fn a_file_that_cannot_be_written_is_an_error_naming_it() {
 // land crate's `folded` writes and parks under, its copies held equal here, the one crate that builds on both.
 #[test]
 fn the_head_start_reader_s_names_are_the_fold_s() {
-    use l7r_gate_land::land::folded;
+    use l7r_gate_land_carry::folded;
     use l7r_queue::builder_queue::repairs::folded as read;
     assert_eq!((read::EVENT, read::KEPT), (folded::EVENT, folded::KEPT));
 }

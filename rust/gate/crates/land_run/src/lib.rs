@@ -1,0 +1,857 @@
+// `l7r-gate land <feature> "<T1 [T2 ...]>"` (`make land F=<feature> T="<T1 [T2 ...]>" NOTE="<what was verified>"`) - one command lands
+// one task or several, of one feature or of several (`make land F="461 462" T="461:T01 462:T01"`, 461 T101, [`groups`]: one gate and
+// one push, each feature's rows and hold its own) (feature 405 T33, D5; it grew from 385 T117's `land-batch`, which `make land-batch`
+// still names). IT TICKS NOTHING (486 T07, plan D3): a box ticks inside the hand-in that carries its work (486 T05), [`ticks`].
+// Ported from `scripts/land.py` by feature 449 T121 (`ask:449-T83-scope`, T83's fifth slice), every refusal, check and line as the Python
+// had them; `land.py` landed its own deletion, the commit that put this behind `make land`.
+//
+// WHY (the GM 2026-10-20, after 405's first claim: "It sounds like the landing being the biggest cost is something that we need to do
+// something about"). T12's fix took 5 minutes and its landing 15: six refusals met one at a time, each a session round trip, and `make
+// done` and `make cohort-landing` each started by hand only after a refusal named it - while the checks themselves take seconds
+// (`specs/405-engine-findings-from-385/landing-analysis.md`).
+//
+// First the done commits of the tasks it lands that HEAD lacks are carried ([`carry_done`], 451 T397), before the first pass. Its tree is
+// clean or refused (the first pass's uncommitted-work refusal, [`writers`]): the dirty-clone route, `land-alone.sh`, retired with 461 T30.
+// Pass 1 runs nothing long and prints EVERY refusal together ([`cheap`]): each task's tick refusals but "not landed yet" (none under a
+// lane batch, 486 T07), uncommitted work, owed ledger rows, the claims gate, what holds the landing (with the tasks named,
+// `L7R_LAND_TICKS`), the review gate and the plan gate. Pass 2 ([`long_runs`]): `make done` when the green-gate stamp does not cover
+// this content; `make cohort-landing` when the delta carries engine code and the cohort gate would refuse - BESIDE the gate when both
+// are owed (405 T48, D21); what those runs regenerate under `pool/` is committed; then the claims gate, waited on ([`claims_wait`]) -
+// its round runs beside the gate (405 T50); then the round arbiter's fixes it settles, committed, and ONE `scripts/sync-with-main.sh
+// done` with `L7R_LAND_TICKS` set carries the work (405 T51). A failed push reverts that commit, and nothing is left staged: another
+// writer's changes in the clone are refused in the first pass and again before the push, and a commit that fails is put back
+// ([`writers`], 451 T242).
+//
+// What the port asks in process, by the ruling: the review ledger's owed rows (`reviews ledger-owed`, T117), the holding box
+// (`open-features --holding`, T118) and the claims (`claims carry|known|rekey|report`, the scope split and the claims in flight, T82),
+// each through the same function its command runs, so its reply and its usage line are the command's; and the tick's checks,
+// the first pass's of every task (`l7r_gate_task_tick::tick`, feature 449 T131, `ask:449-phase3-remainder`, where this
+// ran `scripts/tick-task.py` by path). The make-targets page's check and write are asked in process too (`l7r_gate_cohort::make_docs`, feature 449 T135). What stays a process, as `land.py` ran it: `make`, `scripts/sync-with-main.sh`, the three `*-gate.sh`, and the gate's
+// other subcommands through `l7r-gate.sh` (the stamp, `coverage-exempt stale`, `arbiter gate-held`, `cohort counter-only|port|check|
+// rust-owed`); `python3 -m ruff`, which committed the gate's own lint, left with ruff (feature 449 T158, its step deleted by T247). `codeid.py` is no longer started: the engine paths are the cohort's one copy of `codeid.ENGINE`
+// ([`l7r_gate_cohort::cohort::is_landing_engine`]).
+
+mod carry_done;
+mod carry_filed;
+mod cheap;
+mod claims_wait;
+mod groups;
+mod inproc;
+mod long_runs;
+mod memory;
+mod named;
+mod parity;
+pub mod phase;
+mod pool_filed;
+mod ready;
+mod route;
+mod rows_filed;
+mod snapshot_box;
+mod stop;
+mod ticked;
+mod ticks;
+mod writers;
+
+pub use cheap::Pass;
+use groups::Group;
+pub use route::{HandHold, NoHold, HAND_HOLD};
+
+use l7r_base::env::Rooted;
+use std::cell::RefCell;
+use std::fmt::Write as _;
+use std::io::Write as _;
+use std::os::unix::process::ExitStatusExt as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::Duration;
+
+use l7r_base::py_text::strip;
+
+use l7r_gate_core::Reply;
+use l7r_gate_land_base::{
+    branches, common_dir, io, name_of, run_target, scratch_tree, unfinished, MARK,
+};
+use l7r_gate_land_carry::carry;
+use l7r_gate_land_filing::file_staged;
+
+// The variable that ends a landing after its first pass (464 T67, [`Land`]'s `first_pass_only`): the lane's gated attempt sets it.
+pub const FIRST_PASS: &str = "L7R_LAND_FIRST_PASS";
+// How the landing's stop on the claims round opens, in both its wordings (`claims_wait.rs`, `claims_stop_line`): the lane reads it
+// as no change's red (477 T239).
+pub const CLAIMS_STOPPED: &str = "land: the gates are green, but the claims round ";
+// How long the landing waits for the claims round after its gate, asking every `CLAIMS_POLL_S` (405 T50, D23).
+const CLAIMS_WAIT_S: f64 = 1200.0;
+const CLAIMS_POLL_S: f64 = 15.0;
+
+// The time and a sleep, as the claims wait reads them ([`Land`]'s `clock`).
+pub trait Clock {
+    fn now(&self) -> std::time::Instant;
+    fn sleep(&self, d: Duration);
+}
+
+// The real clock.
+struct RealClock;
+
+impl Clock for RealClock {
+    fn now(&self) -> std::time::Instant {
+        std::time::Instant::now()
+    }
+    fn sleep(&self, d: Duration) {
+        std::thread::sleep(d);
+    }
+}
+// `sync-with-main.sh done`'s exit when it PUSHED but the pull merged other sessions' edits into the files the push touched.
+const MERGED: i32 = 3;
+// The name a run is recorded under in the usage log (`usage_log.exited("land", ...)` in `land.py`; feature 406), which
+// `scripts/tool-registry.json` registers.
+const USAGE_LOG_TOOL: &str = "land";
+const USAGE: &str =
+    "usage: land.py <feature> \"<T1 [T2 ...]>\" (commas or spaces)   (make land F=405 T=T12 NOTE=\"what was verified\")";
+
+// One landing: the tree it lands, where its tools are, and what it has exported to the commands it runs.
+pub struct Land {
+    // The repository root, and the environment its guard reads see (feature 451 T38: a test's own, never a session's exports).
+    pub root: Rooted,
+    // The gate tree's `scripts/` (`L7R_GATE_TREE`, which `l7r-gate.sh` sets; the root's where unset): `land.py`'s own `HERE`.
+    pub scripts: PathBuf,
+    // `make`.
+    pub make: String,
+    // What the landing has put in its environment since it started (`os.environ[...] = ...` in the Python), handed to every
+    // command it runs after.
+    exported: RefCell<Vec<(String, String)>>,
+    // A test's capture of the two streams; `None` prints them, each line flushed as `print(..., flush=True)` did.
+    pub said: Option<RefCell<(String, String)>>,
+    // The claims wait's bound and its poll.
+    claims_wait: Duration,
+    claims_poll: Duration,
+    // The claims wait's clock: the time now, and a poll's sleep. Real but in a test of the wait running out, whose clock moves only when
+    // it sleeps (feature 449 T160: its bound was a real 400 ms, which a busy host's first round outran - three of 17 runs at a load of
+    // 28-37 failed before the wait had said it was waiting).
+    pub clock: std::rc::Rc<dyn Clock>,
+    // Where the container's memory is read (`/sys/fs/cgroup`, `~/.claude/memwatch`), and `/proc/meminfo`.
+    cgroup: PathBuf,
+    memwatch: PathBuf,
+    meminfo: PathBuf,
+    // The processors online (`os.cpu_count()`), or `None` where they cannot be read.
+    cpus: Option<i64>,
+    // `make land ... BOXES=1` (`LAND_BOXES`): the first pass asks a physical task's tick check with `--boxes`, as `make tick BOXES=1`
+    // does (410 T01 was refused with a pointer to BOXES=1, which `make land` did not pass on).
+    pub boxes: bool,
+    // `ARBITER_OK` set: the red-gate tripwire's hold not asked.
+    arbiter_ok: bool,
+    // `L7R_LAND_FIRST_PASS` set (464 T67): the landing ends after its first pass - clean, exit 0 with nothing gated, ticked or
+    // pushed; refused, its rows as ever. WHY: the lane's snapshot batch gates a candidate whose tier review is red with `make done`
+    // alone, so the first pass's refusals (an open arbiter fix, a `Built here` host, an audit entry) were first met at the attempt
+    // after its one fix-up, spent (batch lane-24, attempts 2 and 3, 2026-11-29); the lane asks this beside that gate.
+    first_pass_only: bool,
+    // What the landing asks in process ([`inproc`]).
+    inproc: Box<dyn inproc::Inproc>,
+    // `origin` fetched once this landing: the delta is read up to six times a landing, each read a fetch of ~10 ms, and only the first
+    // can move it - `origin/main...HEAD` diffs from the merge base, which a later push to origin cannot move, as the clone's own commits
+    // are on no other session's branch (feature 449 T167: a clean landing's test spent a quarter of its time in five repeated fetches).
+    fetched: std::cell::Cell<bool>,
+    // The make target the landing runs under, which its phase lines name (feature 451 T06, [`run_target`]).
+    make_target: String,
+    // The tasks being landed, which each phase line carries the first of, and the feature landed (`d`'s name), whose log every line
+    // is filed in (feature 451 T06: a task never started in the clone is still its feature's). In a landing of several features
+    // (461 T101, [`groups`]) the feature is the first group's - the filing feature, whose log the lane's attribution reads - and the
+    // tasks are its own by their plain ids, then each other group's as `T=` named them (`462:T01`).
+    pub landing_tasks: RefCell<Vec<String>>,
+    pub landing_feature: RefCell<String>,
+    // The push went out (exit 0, or 3 with other sessions' edits merged): the `end` line's `landed`, its code apart (feature 451 T06).
+    pub pushed: std::cell::Cell<bool>,
+    // When the landing's arguments were read (the `end` line's `t0`), and whether its `end` is written - at the push, or at its exit.
+    pub began: std::cell::Cell<Option<std::time::SystemTime>>,
+    pub ended: std::cell::Cell<bool>,
+    // The spec directories of the groups the first pass ruled ready beside the mark's task (451 T101, [`ready`]; a landing of one
+    // feature has one): the push is told each.
+    pub ready: RefCell<Vec<PathBuf>>,
+    // The group the push names (`SPECIFY_FEATURE`, `L7R_LAND_TICKS`, and by plain ids in `L7R_LAND_READY`; [`groups`]): the first
+    // one ruled ready, else the first.
+    primary: std::cell::Cell<usize>,
+    // The hand-in base while the first pass runs in its hand-in mode ([`Pass::HandIn`], 461 T06): the delta is the working tree
+    // against it, and the records the pass writes are left uncommitted in the tree. `None` outside that pass.
+    pub hand_in: RefCell<Option<String>>,
+    // The message the hand-in's commit will carry, told to the gates as `l7r_gate_core::pending_message::VAR` (461 T194: a commit
+    // `Occasion:` line in `MSG` answers the review gate before the commit exists). Empty outside a hand-in's first pass.
+    pub pending_message: RefCell<String>,
+    // The variables no command it runs inherits ([`Land::own_tools`]); empty but there.
+    pub unset: &'static [&'static str],
+}
+
+// The launcher's variables that send a call to another tree's tool build, never its own (477 T85): the shared build named fresh,
+// develop's tools asked by a runner, the binary there is run stale, and none built.
+pub const TOOL_PINS: [&str; 5] = [
+    "L7R_GATE_FRESH",
+    "L7R_GATE_PRINT_FRESH",
+    "L7R_GATE_TOOLS",
+    "L7R_GATE_STALE_OK",
+    "L7R_GATE_NO_BUILD",
+];
+
+impl Land {
+    // The landing of `root`, its tools under `scripts`, as the process runs it.
+    #[must_use]
+    pub fn new(root: &Path, scripts: &Path) -> Self {
+        Self::new_in(&Rooted::process(root), scripts)
+    }
+
+    // [`Land::new`] with the root's environment carried (feature 451 T38).
+    #[must_use]
+    pub fn new_in(root: &Rooted, scripts: &Path) -> Self {
+        Self {
+            root: root.clone(),
+            scripts: scripts.to_path_buf(),
+            make: "make".to_owned(),
+            exported: RefCell::new(Vec::new()),
+            said: None,
+            claims_wait: Duration::from_secs_f64(CLAIMS_WAIT_S),
+            claims_poll: Duration::from_secs_f64(CLAIMS_POLL_S),
+            clock: std::rc::Rc::new(RealClock),
+            cgroup: PathBuf::from("/sys/fs/cgroup"),
+            memwatch: PathBuf::from(root.var("HOME")).join(".claude/memwatch"),
+            meminfo: PathBuf::from("/proc/meminfo"),
+            cpus: memory::cpus_online(Path::new("/sys/devices/system/cpu/online")),
+            boxes: set(root, "LAND_BOXES"),
+            arbiter_ok: !root.var("ARBITER_OK").is_empty(),
+            first_pass_only: set(root, FIRST_PASS),
+            inproc: Box::new(inproc::Real),
+            fetched: std::cell::Cell::new(false),
+            make_target: run_target(Path::new("/proc"), std::process::id()),
+            landing_tasks: RefCell::new(Vec::new()),
+            landing_feature: RefCell::new(String::new()),
+            pushed: std::cell::Cell::new(false),
+            began: std::cell::Cell::new(None),
+            ended: std::cell::Cell::new(false),
+            ready: RefCell::new(Vec::new()),
+            primary: std::cell::Cell::new(0),
+            hand_in: RefCell::new(None),
+            pending_message: RefCell::new(String::new()),
+            unset: &[],
+        }
+    }
+
+    // THE TREE'S OWN TOOLS (477 T85): the landing of `tree` judged by `tree`'s own `scripts/` and its own tool build, none of
+    // [`TOOL_PINS`] inherited by what it runs. A batch's fix-up's first pass runs here: the hand-in process is the coordinator's
+    // (`L7R_GATE_TREE`, its launcher's `L7R_GATE_STALE_OK`), whose push table judged the batch by checks the batch does not carry -
+    // lane-265's fix-up r324 was refused by develop's `check-measurement-doc`, 241 problems, a check ejected from that batch.
+    #[must_use]
+    pub fn own_tools(tree: &Path) -> Self {
+        Self {
+            unset: &TOOL_PINS,
+            ..Self::new(tree, &tree.join("scripts"))
+        }
+    }
+
+    // A line on stdout.
+    fn say(&self, line: &str) {
+        if let Some(said) = &self.said {
+            let _ = writeln!(said.borrow_mut().0, "{line}");
+        } else {
+            println!("{line}");
+            let _ = std::io::stdout().flush();
+        }
+    }
+
+    // A line on stderr.
+    pub fn warn(&self, line: &str) {
+        if let Some(said) = &self.said {
+            let _ = writeln!(said.borrow_mut().1, "{line}");
+        } else {
+            eprintln!("{line}");
+        }
+    }
+
+    // A tool of the gate tree's `scripts/`.
+    fn script(&self, rel: &str) -> String {
+        self.scripts.join(rel).to_string_lossy().into_owned()
+    }
+
+    // `scripts/gates/l7r-gate.sh`.
+    pub fn gate(&self) -> String {
+        self.script("gates/l7r-gate.sh")
+    }
+
+    // A command from the clone, with what the landing has exported.
+    pub fn command(&self, cmd: &[&str]) -> Command {
+        let mut c = Command::new(cmd[0]);
+        c.args(&cmd[1..]).current_dir(&self.root);
+        for k in self.unset {
+            c.env_remove(k);
+        }
+        for (k, v) in self.exported.borrow().iter() {
+            c.env(k, v);
+        }
+        c
+    }
+
+    // `export K=V` for every command from here on.
+    pub fn export(&self, key: &str, value: &str) {
+        self.exported
+            .borrow_mut()
+            .push((key.to_owned(), value.to_owned()));
+    }
+
+    // `run(root, cmd, env)`: a command from the clone, its exit code and its output (stdout then stderr), each decoded as text strictly,
+    // as `subprocess.run(..., text=True)` raised on bytes it could not decode.
+    pub fn run(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<(i32, String), String> {
+        let out = self
+            .command(cmd)
+            .envs(env.iter().copied())
+            .stdin(Stdio::inherit())
+            .output()
+            .map_err(|e| spawn_error(cmd[0], &e))?;
+        Ok((
+            code_of(out.status),
+            decode(&out.stdout)? + &decode(&out.stderr)?,
+        ))
+    }
+
+    // `run(root, cmd, quiet=False)` and `subprocess.run(cmd, cwd=root)`: its output passed through, its exit code.
+    fn loud(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<i32, String> {
+        let status = self
+            .command(cmd)
+            .envs(env.iter().copied())
+            .status()
+            .map_err(|e| spawn_error(cmd[0], &e))?;
+        Ok(code_of(status))
+    }
+
+    // A make target from the clone, its output passed through.
+    fn make(&self, target: &str) -> Result<i32, String> {
+        self.loud(&[&self.make, "--no-print-directory", target], &[])
+    }
+
+    // `git status --porcelain`, stripped: what is dirty in the tree (its paths argument gone with its last caller, 486 T10).
+    fn dirty(&self) -> Result<String, String> {
+        Ok(strip(&self.run(&["git", "status", "--porcelain"], &[])?.1).to_owned())
+    }
+
+    // Every path the delta against origin/main changes - at hand-in, the working tree against the hand-in base (461 T06, D4).
+    fn delta_names(&self) -> Result<Vec<String>, String> {
+        if !self.fetched.replace(true) {
+            self.run(&["git", "fetch", "-q", "origin"], &[])?;
+        }
+        let range = self
+            .hand_in
+            .borrow()
+            .clone()
+            .unwrap_or_else(|| "origin/main...HEAD".to_owned());
+        let out = self.run(&["git", "diff", "--name-only", &range], &[])?.1;
+        Ok(l7r_base::py_text::split(&out)
+            .into_iter()
+            .map(str::to_owned)
+            .collect())
+    }
+
+    // Does the delta against origin/main carry engine code (`codeid.ENGINE`)?
+    fn engine_delta(&self) -> Result<bool, String> {
+        Ok(self
+            .delta_names()?
+            .iter()
+            .any(|n| l7r_gate_cohort::cohort::is_landing_engine(n)))
+    }
+
+    // The port switch's state (`l7r-gate cohort port`, feature 444 FR-023).
+    fn port(&self) -> Result<String, String> {
+        Ok(strip(&self.run(&[&self.gate(), "cohort", "port"], &[])?.1).to_owned())
+    }
+
+    // `git rev-parse --absolute-git-dir`, or the git common directory by the layout resolver (463 T047).
+    fn git_dir(&self) -> Result<PathBuf, String> {
+        let (rc, out) = self.run(&["git", "rev-parse", "--absolute-git-dir"], &[])?;
+        git_dir_of(rc, &out, &self.root)
+    }
+
+    // The landing of one feature's tasks: [`Land::land_groups`] over its one group.
+    #[cfg(test)]
+    fn land(&self, d: &Path, tasks: &[String], note: &str) -> Result<i32, String> {
+        self.land_groups(&[Group::one(d, tasks)], note)
+    }
+
+    // The landing, after its arguments: every pass and the push; the exit code. Each step writes its phase line at its end
+    // (feature 451 T06, [`phase`]): `cheap`, `gate`, `claims` and `push`, one after another, the cohort's nested in the gate's.
+    // `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
+    // their number, and for each group its own rows, records, hold and fixes.
+    fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
+        self.landing_tasks.replace(groups::asked(groups));
+        self.landing_feature.replace(name_of(&groups[0].d));
+        // AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292, [`unfinished`]): asked before the first pass, whose own commits would conclude
+        // a stopped pick (T270's landing, then sent alone from a dirty clone, pushed its HEAD without its staged code)
+        let unfinished = unfinished::refusals(&self.root)?;
+        if !unfinished.is_empty() {
+            self.warn(&format!(
+                "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {}",
+                rows(&unfinished)
+            ));
+            return Ok(2);
+        }
+        // THE TASKS' DONE COMMITS CARRIED FIRST (451 T397, [`carry_done`]): before the first pass and the gate,
+        // so each reads the carried HEAD and no write to the clone lands inside the gate's run
+        for g in groups {
+            let rc = self.carry_done(&g.d, &g.tasks)?;
+            if rc != 0 {
+                return Ok(rc);
+            }
+        }
+        // A TASK ALREADY TICKED IS DROPPED FROM THE TICK, NEVER REFUSED (461 T254, [`ticked`]): after the carry, which takes its done
+        // commit too, so its change lands with the rest
+        // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
+        // ...and where every task is ticked, as a hand-in ticks its own box (486 T05), the landing goes on tickless (477 f398, 486 T07)
+        let var = self.root.var("L7R_LANE_BATCH");
+        let batch = strip(&var);
+        // ...a box its promotion ticked read in the batch's snapshot too, the candidate maybe built on another base (477 T480)
+        let snap = ticked::snapshot_of(&self.root, batch);
+        let at = snap.as_deref().map(|s| (&*self.root, s));
+        let (kept, dropped) = ticked::drop_ticked(groups, at);
+        for line in &dropped {
+            self.say(line);
+        }
+        let groups = kept.as_slice();
+        if !dropped.is_empty() {
+            self.landing_tasks.replace(groups::asked(groups));
+        }
+        let mut claims: Vec<String> = Vec::new();
+        let mut stops: Vec<String> = Vec::new();
+        self.phase("cheap", || {
+            stops = self.cheap_groups(groups, note, Some(&mut claims))?;
+            Ok(if stops.is_empty() { 0 } else { 2 })
+        })?;
+        if !stops.is_empty() {
+            let every: Vec<String> = stops.into_iter().chain(claims).collect();
+            self.warn(&format!(
+                "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {}",
+                rows(&every)
+            ));
+            return Ok(2);
+        }
+        if self.first_pass_only {
+            self.say(&format!(
+                "land: the first pass is clean - {FIRST_PASS}=1 asks no more: nothing gated, ticked or pushed"
+            ));
+            return Ok(0);
+        }
+        if let Some(first) = claims.first() {
+            self.say(&format!(
+                "land: the claims round is owed ({}) - the gate runs beside it; the push waits for it",
+                head(first, 160)
+            ));
+        }
+        let (mut engine_landed, mut counter_landed) = (false, false);
+        let rc = self.phase("gate", || {
+            // the fresh block follows an engine landing, after its push (D5) - unless it only adds counter blocks (feature 446,
+            // FR-002), asked before the push moves the merge base
+            engine_landed = self.engine_delta()?;
+            counter_landed = engine_landed && self.counter_only()?;
+            self.long_runs()
+        })?;
+        if rc != 0 {
+            return Ok(rc);
+        }
+        let rc = self.phase("claims", || {
+            let dirs: Vec<&Path> = groups.iter().map(|g| g.d.as_path()).collect();
+            let why = self.wait_for_claims(&groups[self.primary.get()].tasks, &dirs)?;
+            if !why.is_empty() {
+                self.warn(&claims_wait::claims_stop_line(&why));
+                return Ok(2);
+            }
+            for g in groups {
+                // the passes the claims round made beside the gate (405 T52, D27), filed onto staging, never main (486 T09)
+                self.file_owed_rows(&g.d, &g.tasks)?;
+                // ...AND A PASS THAT WRITE COULD NOT TAKE IS REFUSED HERE, BEFORE THE PUSH (451 T413): the push's ledger row met it
+                // after the gate, on a check dispatched while the gate ran and traced to no task this landing lands
+                let owed = self.ledger_refusal(&g.d, &g.tasks);
+                if !owed.is_empty() {
+                    self.warn(&format!(
+                        "land: refused before the push - nothing pushed: {owed}"
+                    ));
+                    return Ok(2);
+                }
+            }
+            Ok(0)
+        })?;
+        if rc != 0 {
+            return Ok(rc);
+        }
+        let rc = self.phase("push", || self.push(groups))?;
+        // THE PUSH IS THE LANDING (T06's plan review, T06-stop-after-push): its `end` written the moment the push went out, so no
+        // later stop - `make land-stop` in the tail below - leaves a pushed landing reading unlanded
+        if self.pushed.get() {
+            self.end_now(rc);
+        }
+        if rc != 0 {
+            return Ok(rc);
+        }
+        self.phase("after-push", || {
+            self.after_push(engine_landed, counter_landed).map(|()| 0)
+        })
+    }
+
+    // The push's tail, after the landing's `end` (feature 451 T06's `after-push` step): the fresh block after an engine landing and
+    // the work budget's view.
+    fn after_push(&self, engine_landed: bool, counter_landed: bool) -> Result<(), String> {
+        let line = self.fresh_block_after(engine_landed, counter_landed)?;
+        if !line.is_empty() {
+            self.say(&line);
+        }
+        if engine_landed {
+            // the distance from the goal, at every engine landing (443 FR-007, plan D8)
+            let view = l7r_gate_cohort::open_features::work_budget_view::lines(&self.root)?;
+            self.say(&view.join("\n"));
+        }
+        Ok(())
+    }
+
+    // What the tick reads of the process: the root's environment (a real run's the process's, a test's its own map, so no test takes a
+    // session's `PLAN_REVIEW_OK`, 451 T94), but the gate tree its tools are run from, which is this landing's own (`scripts`' parent),
+    // as `tick-task.py` run by path from there had it.
+    fn tick_env(&self) -> impl Fn(&str) -> Option<String> + '_ {
+        move |k: &str| {
+            if k == "L7R_GATE_TREE" {
+                return Some(
+                    self.scripts
+                        .parent()
+                        .unwrap_or(&self.scripts)
+                        .to_string_lossy()
+                        .into_owned(),
+                );
+            }
+            self.root.opt(k)
+        }
+    }
+
+    // What an in-process step printed, written as it stands.
+    fn pass_through(&self, said: &Reply) {
+        if let Some(cap) = &self.said {
+            let mut cap = cap.borrow_mut();
+            cap.0 += &said.stdout;
+            cap.1 += &said.stderr;
+        } else {
+            print!("{}", said.stdout);
+            let _ = std::io::stdout().flush();
+            eprint!("{}", said.stderr);
+        }
+    }
+
+    // Does the delta against the merge base with origin/main only add counter blocks (`l7r-gate cohort counter-only`, feature 446)?
+    fn counter_only(&self) -> Result<bool, String> {
+        Ok(self.run(&[&self.gate(), "cohort", "counter-only"], &[])?.0 == 0)
+    }
+
+    // The fresh block after the push (feature 415 T03): started after an engine landing, never after a counter-only one (feature 446,
+    // FR-002) or a landing with no engine code; the line the landing prints, "" for none.
+    fn fresh_block_after(&self, engine: bool, counter: bool) -> Result<String, String> {
+        if engine && counter {
+            return Ok("land: the delta is counter-only (feature 446): no fresh block owed - a counter block changes no map".to_owned());
+        }
+        // no Python cohort to roll since the hamlet engine's deletion (feature 444 T41)
+        if engine && self.port()? == "rust-only" {
+            return Ok(String::new());
+        }
+        if engine {
+            let log = self.start_fresh_block()?;
+            return Ok(format!("land: the cohort's fresh block started after the push - a rate, never a refusal; its log {}", log.display()));
+        }
+        Ok(String::new())
+    }
+
+    // THE COHORT'S FRESH BLOCK, AFTER THE PUSH (feature 415 T03, D5; the GM 2026-10-24 - a rate, never a refusal, and T26's landing
+    // waited 1.4 min for it past the gate): `make cohort N=0 FRESH=48` in its own process group under a lock, so a later landing's
+    // block WAITS for a running one, never skipped; its record is committed by the cohort and goes out with the next push. Its log.
+    fn start_fresh_block(&self) -> Result<PathBuf, String> {
+        let gd = self.git_dir()?;
+        let log = gd.join("land-fresh.log");
+        let jobs = format!("JOBS={}", (self.cpus.unwrap_or(4) / 2).max(2));
+        let sink = std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(&log)
+            .map_err(io)?;
+        let lock = gd.join("land-fresh.lock").to_string_lossy().into_owned();
+        let err = sink.try_clone().map_err(io)?;
+        let cmd = [
+            "flock",
+            &lock,
+            &self.make,
+            "--no-print-directory",
+            "cohort",
+            "N=0",
+            "FRESH=48",
+            &jobs,
+        ];
+        std::os::unix::process::CommandExt::process_group(&mut self.command(&cmd), 0)
+            .stdout(sink)
+            .stderr(err)
+            .spawn()
+            .map_err(io)?;
+        Ok(log)
+    }
+}
+
+// What `git rev-parse --absolute-git-dir` said (stdout and stderr), stripped, where it answered - else the git common directory the
+// layout resolver reads from the files (463 T047): never `<root>/.git`, a FILE in every worktree and every tree of the develop branch
+// layout, and never a failed ask's words taken for a path.
+fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
+    let out = strip(said);
+    if rc == 0 && !out.is_empty() {
+        return Ok(PathBuf::from(out));
+    }
+    l7r_base::layout::common_dir(root)
+        .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
+}
+
+// process's in a test); `ARBITER_OK` was read with no strip, so a blank value counts there.
+fn set(root: &Rooted, key: &str) -> bool {
+    !strip(&root.var(key)).is_empty()
+}
+
+// The exit code `subprocess` reports: the process's own, or minus the signal that ended it.
+fn code_of(status: std::process::ExitStatus) -> i32 {
+    status
+        .code()
+        .unwrap_or_else(|| -status.signal().unwrap_or(0))
+}
+
+// Bytes as `text=True` reads them: UTF-8, strictly.
+fn decode(bytes: &[u8]) -> Result<String, String> {
+    String::from_utf8(bytes.to_vec())
+        .map_err(|e| format!("UnicodeDecodeError: 'utf-8' codec can't decode the output: {e}"))
+}
+
+// What `subprocess` raised on a program it could not start.
+fn spawn_error(program: &str, e: &std::io::Error) -> String {
+    format!("FileNotFoundError: {e}: '{program}'")
+}
+
+// The first pass's refusals, a row each, joined for `Every refusal:` - each row's own further lines indented four spaces deeper than
+// the rows, so a reader tells a row from the lines of the one above it (461 T76): the lane's attribution reads a row a refusal
+// (`lane_base/src/attribute.rs`), and a tick's refusal over five lines, every line two spaces in, read as five rows, four naming no change
+// (batch 462-2's first pass, 2026-11-28), so the runner stopped with the batch open where the refusal named T278.
+fn rows(rows: &[String]) -> String {
+    rows.iter()
+        .map(|r| r.replace('\n', "\n    "))
+        .collect::<Vec<_>>()
+        .join("\n  ")
+}
+
+// The first `n` characters (Python's `s[:n]`).
+fn head(text: &str, n: usize) -> String {
+    text.chars().take(n).collect()
+}
+
+// `d.relative_to(root)`, as text.
+fn rel_of(root: &Path, d: &Path) -> String {
+    d.strip_prefix(root)
+        .unwrap_or(d)
+        .to_string_lossy()
+        .into_owned()
+}
+
+// Feature directory `d`'s open tasks as [`py_read`] reads tasks.md, its rolled-over `tasks/` parts read in their place (477 T330,
+// `l7r_records`'s `archive::tasks_parts`).
+fn tasks_read(d: &Path) -> Result<String, String> {
+    let text = py_read(&d.join("tasks.md"))?;
+    if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {
+        return Ok(text);
+    }
+    Ok(l7r_records::features::archive::tasks_parts::full(d))
+}
+
+// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal.
+fn py_read(path: &Path) -> Result<String, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let text = String::from_utf8(bytes)
+        .map_err(|e| format!("UnicodeDecodeError: {}: {e}", path.display()))?;
+    Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
+}
+
+// The run recorded in the working directory's repository (`usage_log.exited("land", code)`), by the one writer (feature 449 T129).
+fn record(cwd: &Path, code: i32) {
+    l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
+}
+
+fn reply(code: i32) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr: String::new(),
+        code,
+    }
+}
+
+// A raise: what `land.py` printed before it, its message after a `Traceback` line, exit 1, no run recorded.
+fn raised(why: &str) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr: format!("Traceback (most recent call last):\n  l7r-gate land\n{why}\n"),
+        code: 1,
+    }
+}
+
+// The gate tree's `scripts/`: `L7R_GATE_TREE`'s, which `l7r-gate.sh` sets, else the root's.
+fn scripts_of(root: &Path) -> PathBuf {
+    std::env::var_os("L7R_GATE_TREE")
+        .map_or(root.to_path_buf(), PathBuf::from)
+        .join("scripts")
+}
+
+// A line on stdout, as `print` wrote it.
+fn print_line(line: &str) {
+    println!("{line}");
+}
+
+// The reply of a run: its exit code recorded, or a raise's place.
+pub fn finish(done: Result<i32, String>, cwd: &Path) -> Reply {
+    match done {
+        Ok(code) => {
+            record(cwd, code);
+            reply(code)
+        }
+        Err(why) => raised(&why),
+    }
+}
+
+// `l7r-gate land <feature> "<T1 [T2 ...]>"` (the note from `$LAND_NOTE`) and `l7r-gate land --stop`: the landing prints as it goes,
+// so the reply carries only its exit code - or, on a raise, the traceback's place.
+// Run from `cwd`, the process's working directory, where the run is recorded.
+#[must_use]
+pub fn cli(args: &[String], cwd: &Path) -> Reply {
+    cli_held(args, cwd, &NoHold)
+}
+
+// [`cli`], a hand landing placing and lifting the lane's hold through `hold` (461 T160, [`route`]'s doc): the binary's.
+#[must_use]
+pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
+    let done = if args == ["--stop"] {
+        stop::stop(
+            &l7r_gate_task_base::place::repo_root(cwd),
+            Path::new("/proc"),
+            &mut print_line,
+            hold,
+        )
+    } else {
+        main_held(
+            args,
+            cwd,
+            &std::env::var("LAND_NOTE").unwrap_or_default(),
+            (&scripts_of, &stop::catch_term),
+            &Rooted::process(cwd),
+            hold,
+        )
+    };
+    finish(done, cwd)
+}
+
+// `T=`'s task ids, split on commas and whitespace (feature 451 T18, D16: `T="T1,T2"` was one unknown task `T1,T2`), the one reading
+// every use of the list takes - the first pass, the `end` line's `tasks` and `L7R_LAND_TICKS`.
+fn task_ids(t: &str) -> Vec<String> {
+    l7r_base::py_text::split(&t.replace(',', " "))
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+}
+
+// [`main_held`] with no hold to place: a test's.
+#[cfg(test)]
+fn main(
+    args: &[String],
+    cwd: &Path,
+    note: &str,
+    scripts: &dyn Fn(&Path) -> PathBuf,
+    catch_term: &dyn Fn(),
+    base: &Rooted,
+) -> Result<i32, String> {
+    main_held(args, cwd, note, (scripts, catch_term), base, &NoHold)
+}
+
+// The landing's two doors: where a tree's scripts are, and the TERM handler's install.
+type Doors<'a> = (&'a dyn Fn(&Path) -> PathBuf, &'a dyn Fn());
+
+// `main`: the arguments, the note and the feature checked, then the landing - a hand landing's under its own hold (461 T160).
+pub fn main_held(
+    args: &[String],
+    cwd: &Path,
+    note: &str,
+    (scripts, catch_term): Doors<'_>,
+    base: &Rooted,
+    hold: &dyn HandHold,
+) -> Result<i32, String> {
+    let tasks = args.get(1).map_or_else(Vec::new, |t| task_ids(t));
+    // A TICKLESS LANDING (461 T262): an empty `T=` is a lane batch's whose every hand-in completes nothing - its work lands, nothing
+    // is ticked - taken under `L7R_LANE_BATCH` in the lane's tree alone (the route below); anywhere else, the usage refusal
+    let tickless = tasks.is_empty() && !strip(&base.var("L7R_LANE_BATCH")).is_empty();
+    if args.len() != 2 || (tasks.is_empty() && !tickless) {
+        eprintln!("{USAGE}");
+        return Ok(2);
+    }
+    // A STOPPED LANDING STOPS ITS RUNS (405 T79), from here on, as `land.py` installed its handler past the usage check
+    catch_term();
+    // THE LANDING'S `end` LINE (feature 451 T06): from here every exit is a landing's, refused or not, and writes one
+    let began = std::time::SystemTime::now();
+    let root = base.at(l7r_gate_task_base::place::repo_root(cwd));
+    let refused = |code: i32| {
+        let make = run_target(Path::new("/proc"), std::process::id());
+        // filed in the first feature `F=` names (461 T101: `F=` may name several)
+        let filing = task_ids(&args[0]).into_iter().next().unwrap_or_default();
+        phase::end(&root, &filing, &tasks, began, &Ok(code), &make);
+        Ok(code)
+    };
+    let note = strip(note).to_owned();
+    if note.is_empty() {
+        eprintln!("land: refused - NOTE= is empty; say what was verified, as make tick asks");
+        return refused(2);
+    }
+    let parsed = match groups::parse(&args[0], &tasks) {
+        Ok(parsed) => parsed,
+        Err(why) => {
+            eprintln!("{why}");
+            return refused(2);
+        }
+    };
+    let mut found = Vec::new();
+    for (feature, own) in parsed {
+        let Some(d) = l7r_gate_task_base::place::spec_dir(&root, &feature)
+            .filter(|d| d.join("tasks.md").is_file())
+        else {
+            eprintln!(
+                "land: no single specs/{feature}* directory with a tasks.md under {}",
+                root.display()
+            );
+            return refused(2);
+        };
+        found.push((feature, own, d));
+    }
+    // THE ONE ROUTE (461 T29, [`route`]): only the lane's tree lands, but by the recorded escape
+    match route::rule(&root, &found[0].0, &tasks) {
+        route::Route::Lane => {}
+        route::Route::Escaped(_) if tickless => {
+            eprintln!("{USAGE}");
+            return refused(2);
+        }
+        route::Route::Escaped(line) => {
+            eprintln!("{line}");
+            // A HAND LANDING HOLDS THE LANE ITSELF (461 T160): placed here where none stands, lifted at its end, red or green
+            hold.place(&format!(
+                "{}{} {}",
+                route::HAND_HOLD,
+                found[0].0,
+                tasks.join(" ")
+            ));
+            let done =
+                Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began);
+            hold.lift();
+            return done;
+        }
+        route::Route::Refused(why) => {
+            eprintln!("{why}");
+            return refused(2);
+        }
+    }
+    Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began)
+}
+
+#[cfg(test)]
+mod take_tip;
+#[cfg(any(test, feature = "testkit"))]
+pub mod testkit;
+#[cfg(test)]
+mod tests;

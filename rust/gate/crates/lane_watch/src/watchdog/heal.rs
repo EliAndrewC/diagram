@@ -174,7 +174,7 @@ pub fn free_closed(
 // fix-up's stopped merge into `staging`, which its release puts back (497 T48); a tree git cannot read carries work.
 #[must_use]
 pub fn clean(tree: &Path) -> bool {
-    if l7r_gate_task::builder_tree::stopped_merge::stands(tree) {
+    if l7r_gate_task_tree::builder_tree::stopped_merge::stands(tree) {
         return true;
     }
     crate::git::git(tree, &["status", "--porcelain"]).is_some_and(|s| s.trim().is_empty())

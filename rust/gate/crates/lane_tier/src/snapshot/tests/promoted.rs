@@ -74,7 +74,7 @@ fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
         "- [ ] T02 [bugfix] an ordinary fix\n- [ ] T08 nobody's yet",
         "fix.txt",
     );
-    let name = format!("{}77-T02", l7r_gate_task::builder_done::REFS);
+    let name = format!("{}77-T02", l7r_gate_task_base::held::REFS);
     git(&w.root, &["update-ref", &name, &s]);
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     let d = w.tip(DEVELOP);

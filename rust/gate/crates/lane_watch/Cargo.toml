@@ -9,11 +9,11 @@ publish = false
 l7r_gate_core = { path = "../core" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
-l7r_gate_task = { path = "../task" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
+l7r_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
@@ -21,6 +21,10 @@ l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
+l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
 
 [lints]
 workspace = true

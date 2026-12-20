@@ -16,7 +16,7 @@ covers: L7R_BUILDERS
 covers: rule of scripts/container/builder-brief.md: the queue is a file (queue.txt) and make builder-next names the next READY entry, its make builder-brief command pasted whole
 ---
 
-451 T313, with T395 and the first half of T297 (`rust/guard/shared/queue/src/builder_queue.rs`, `rust/gate/crates/task/src/builder_queue.rs`,
+451 T313, with T395 and the first half of T297 (`rust/guard/shared/queue/src/builder_queue.rs`, `rust/gate/crates/task_brief/src/builder_queue.rs`,
 `rust/guard/session/src/guards/pool_idle_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is
 `specs/<feature>/queue.txt`, one entry a line (a dispatch: its tasks, its kind, its crates and files, what it waits on); `make queue`
 lists it with each state computed - landed, built, in flight, waiting, READY; `make builder-next` and `make builder-done`'s first

@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 30
 covers: HAND_IN_TRIES
 ---
-The hand-in onto `staging` (`rust/gate/crates/land/src/land/hand_in/staged.rs`, feature 461 T133, plan D17 step 4) commits the
+The hand-in onto `staging` (`rust/gate/crates/land_hand_in/src/hand_in/staged.rs`, feature 461 T133, plan D17 step 4) commits the
 work on `staging`'s tip and moves `staging` by git's compare-and-swap (plan D16). A swap is lost only when another writer - a
 hand-in, the taking of main, a tier's ejection - moved `staging` in the span between that commit and its swap, seconds; the commit
 is then carried onto the tip that stands and the swap tried again. `HAND_IN_TRIES` = 3 is a GUESS: no record states a number, and

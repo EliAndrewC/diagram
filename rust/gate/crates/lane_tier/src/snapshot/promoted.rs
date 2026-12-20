@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::{self, DEVELOP, MAIN};
+use l7r_gate_land_base::branches::{self, DEVELOP, MAIN};
 use serde_json::json;
 
 use super::{chain, direct, Tier};
@@ -30,7 +30,7 @@ fn promoted(t: &Tier, tree: &Path, (from, to): (&str, &str)) -> Result<bool, Str
     let on = direct::on_chain(t.common, &chain(tree, from, to), &hand_ins);
     let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
     let held = match branches::tip(tree, MAIN)? {
-        Some(main) => l7r_gate_task::builder_done::held_by(tree, &main, &names),
+        Some(main) => l7r_gate_task_base::held::held_by(tree, &main, &names),
         None => std::collections::BTreeSet::new(),
     };
     let owns = |h: &log::HandIn| {

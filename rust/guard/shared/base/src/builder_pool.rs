@@ -10,7 +10,7 @@
 // `<clone>-b<N>`, but the three trees of 2026-11-26 were adopted under their own names, because renaming a tree chills its cache
 // (measured 2026-11-26: `git worktree move` and the cache directory moved with it, the tool build went from 0.11 s to 66.5 s and the
 // guard's test build from 0.08 s to 41.7 s - cargo's fingerprints hold the workspace's absolute path; moved back, 68.3 s and
-// 41.7 s again). The gate's `builder-tree` writes it (`rust/gate/crates/task/src/builder_tree.rs`); the guard reads it
+// 41.7 s again). The gate's `builder-tree` writes it (`rust/gate/crates/task_tree/src/builder_tree.rs`); the guard reads it
 // (`rust/guard/run_state/src/guards/builder_pool_hooks.rs`).
 //
 // A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`).

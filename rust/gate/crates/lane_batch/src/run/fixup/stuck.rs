@@ -103,7 +103,7 @@ pub(in crate::run) fn superseded_after(
     if changes.is_empty() {
         return Ok(false);
     }
-    let on = l7r_gate_task::builder_done::held_by(&l.coordinator_tree(), "origin/main", &changes);
+    let on = l7r_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &changes);
     if changes.iter().any(|c| !on.contains(c)) {
         return Ok(false);
     }

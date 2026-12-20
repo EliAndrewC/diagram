@@ -16,7 +16,7 @@
 // of it that stopped - carrying it would bring that back), a setting other than `staged` (no `staging` to carry onto), no
 // `staging`, a merge that stops in conflict (its paths named), or past the tries. A conflict in a feature's `tasks.md` is no stop
 // (468 T174: lane-172's r229 and lane-174's r231 were each kept for a hand carry on one): it is two sides adding, ticking or
-// archiving task lines, merged as their union by the hand-in's own rules (`l7r_gate_land::land::tasks_union`) - only a tasks.md
+// archiving task lines, merged as their union by the hand-in's own rules (`l7r_gate_land_carry::tasks_union`) - only a tasks.md
 // those rules leave to a hand (two edits of one box) stops, named with why. A carry onto `staging` that was TRIED and stopped is
 // no hand step since 477 T29 ([`kept_or_filed`]): its delta filed as an integrate repair, `why` `ended`, for a builder. A decision: the easier route, no done line
 // written - the commit reaches `staging` as `make file-staged`'s filings do, so no landing ticks the batch's tasks for it.
@@ -38,7 +38,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::builder_pool::Base;
-use l7r_gate_land::land::branches::{self, Swap, STAGING};
+use l7r_gate_land_base::branches::{self, Swap, STAGING};
 
 use crate::run::fixup::{of_ended, Ended};
 
@@ -142,7 +142,7 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     if held(&clone, "origin/main", &fix.commit) {
         return String::new();
     }
-    let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
+    let landed = l7r_gate_task_base::held::held_by(&clone, "origin/main", &changes);
     let ejected = lines.iter().any(|x| x["event"] == "eject");
     let mend = || {
         let files = ejected_files(&clone, lines);
@@ -404,7 +404,7 @@ fn put(
         "lane-end: batch {id}'s fix-up {} {} - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
         fix.repair,
         // 477 T40: the mark a hand-in's listing and the routine moot read the carry by
-        l7r_gate_task::builder_done::carried::mark(&fix.commit),
+        l7r_gate_task_base::carried::mark(&fix.commit),
         subject.trim()
     );
     let base = format!("--merge-base={delta}^");
@@ -483,7 +483,7 @@ fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
 }
 
 // Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) resolved: a feature's
-// tasks.md as the UNION of its sides by the carry's own rules (`l7r_gate_land::land::tasks_union`, 468 T174), whatever `hunks`
+// tasks.md as the UNION of its sides by the carry's own rules (`l7r_gate_land_carry::tasks_union`, 468 T174), whatever `hunks`
 // says; with `hunks`, any other path - and a tasks.md the union cannot settle or with a side missing (468 T177) - taken hunk by
 // hunk: `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent. The tree
 // and whether a path was taken hunk by hunk (owing [`builds`]), or the paths left to a hand: without `hunks`, each tasks.md the
@@ -521,11 +521,11 @@ fn resolve(
     for &p in &paths {
         let side = |n: &str| stops.iter().find(|s| s.3 == p && s.2 == n);
         let blob = |n: &str| side(n).map(|s| s.1.as_str());
-        if l7r_gate_land::land::tasks_md(p) {
+        if l7r_gate_land_carry::tasks_md(p) {
             let text = |n: &str| blob(n).map(|b| git(clone, &["cat-file", "blob", b]).1);
             let union = match (text("1"), text("2"), text("3"), side("2")) {
                 (Some(base), Some(ours), Some(theirs), Some(mine)) => {
-                    l7r_gate_land::land::tasks_union(clone, &base, &ours, &theirs)
+                    l7r_gate_land_carry::tasks_union(clone, &base, &ours, &theirs)
                         .map(|union| (union, mine))
                         .map_err(|why| format!("{p} ({why})"))
                 }

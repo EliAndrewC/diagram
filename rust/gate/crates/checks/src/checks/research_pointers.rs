@@ -65,7 +65,7 @@ const FIXTURES: [&str; 22] = [
     "rust/guard/tree_rules/src/guards/record_edit_hooks/",
     "rust/guard/shared/records/src/checks/", // the check state's tests name fixture records
     // the pages tree filing's tests commit a fixture page in a scratch repository (feature 477 T88)
-    "rust/gate/crates/land/src/land/file_staged/tests/pages.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 

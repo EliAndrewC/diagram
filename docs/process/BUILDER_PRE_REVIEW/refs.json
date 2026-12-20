@@ -30,7 +30,7 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "rust/gate/crates/task/src/task_add/kind.rs",
+      "file": "rust/gate/crates/task_add/src/task_add/kind.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.kind_tagged"
     },
     {
@@ -77,7 +77,7 @@
     "rust/gate/crates/measure_session/CLAUDE.md",
     "rust/gate/crates/measure_session/src/measure/pre_review.rs",
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
-    "rust/gate/crates/task/src/task_add/kind.rs",
+    "rust/gate/crates/task_add/src/task_add/kind.rs",
     "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "scripts/container/builder/common.md",
@@ -158,11 +158,11 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/kind.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/kind.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/gate/crates/task/src/task_add/tests/kind.rs"
+      "name": "rust/gate/crates/task_add/src/task_add/tests/kind.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -251,7 +251,7 @@
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "rust/gate/crates/task/src/task_add/kind.rs",
+      "file": "rust/gate/crates/task_add/src/task_add/kind.rs",
       "rule": "BUILDER_PRE_REVIEW.kind_tagged"
     },
     {

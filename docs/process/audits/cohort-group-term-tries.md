@@ -14,7 +14,7 @@ cadence-days: 30
 covers: GROUP_TRIES
 covers: GROUP_PAUSE
 ---
-A landing stops its cohort (`rust/gate/crates/land/src/land/long_runs.rs`, `stop_cohort`, 477 T239) by a TERM to the cohort's
+A landing stops its cohort (`rust/gate/crates/land_run/src/long_runs.rs`, `stop_cohort`, 477 T239) by a TERM to the cohort's
 process group, waits on the leader, and sends the group TERM again where the first was sent. One TERM there could land on a
 member still between its fork and its exec, the shell's trap still its handler, and be swallowed (check-2048's red, repair r413).
 `end_group` (477 T241, restored by 477 T263 after the eject 026e6863aa) sends it again `GROUP_PAUSE` = 10 ms apart until the group

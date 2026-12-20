@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::short;
-use l7r_gate_land::land::eject_revert::of_record;
-use l7r_gate_land::land::pick_copy;
+use l7r_gate_land_base::branches::short;
+use l7r_gate_land_carry::eject_revert::of_record;
+use l7r_gate_land_carry::pick_copy;
 use serde_json::Value;
 
 use super::super::super::{git, Lane};

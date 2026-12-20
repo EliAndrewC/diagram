@@ -39,7 +39,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 
 use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
@@ -164,7 +164,7 @@ fn act(on: &On, a: Do) -> Outcome {
     match a {
         // a box main already holds is not laid again where git's merge would append it (477 T183, `land`'s `pick_copy`)
         Do::Pick(c) => {
-            if let Ok(Some(_)) = l7r_gate_land::land::pick_copy(tree, &c) {
+            if let Ok(Some(_)) = l7r_gate_land_carry::pick_copy(tree, &c) {
                 Outcome::Picked(head(tree))
             } else {
                 let _ = git(tree, &["cherry-pick", "--abort"]);

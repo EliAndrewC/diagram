@@ -15,7 +15,7 @@ covers: STAGE_BACKUP_S
 covers: STAGE_BACKUP_COMMITS
 covers: LOCK_WAIT_S
 ---
-The backup push (`rust/gate/crates/land/src/land/backup.rs`, feature 461 T145, plan D16's "The backup push"): after each swap of
+The backup push (`rust/gate/crates/land_base/src/backup.rs`, feature 461 T145, plan D16's "The backup push"): after each swap of
 `staging` or `develop`, the branch is pushed to origin by a detached `l7r-gate backup-push <branch>` only where it has stood ahead
 of `origin/main` past a bound - its oldest commit main lacks older than `STAGE_BACKUP_S`, or more than `STAGE_BACKUP_COMMITS`
 commits main lacks - and again only after another bound's worth since that push.

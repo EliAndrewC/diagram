@@ -1,7 +1,7 @@
 // THE BUILDER BRIEF'S MARKER (feature 451 T334; the GM, 2026-11-26: "is this also part of our checklist-based process for kicking
 // off and managing builders? Or do we not have such a checklist? ... I just want to make sure that we're putting the instructions in
 // the right place"). The standing part of a builder's brief is printed by `make builder-brief`
-// (`rust/gate/crates/task/src/builder_brief.rs`), which sizes the brief and takes the pool tree, and its first line is this marker:
+// (`rust/gate/crates/task_brief/src/builder_brief.rs`), which sizes the brief and takes the pool tree, and its first line is this marker:
 //
 // `BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>`
 //
@@ -309,7 +309,7 @@ pub fn defined_check(tree: &Path, kind: &str) -> bool {
             .is_file()
 }
 
-// The first words of the block's STOP POINT line, which every kind's block holds (`rust/gate/crates/task/src/builder_brief.rs`).
+// The first words of the block's STOP POINT line, which every kind's block holds (`rust/gate/crates/task_brief/src/builder_brief.rs`).
 pub const STOP: &str = "STOP POINT";
 
 // Whether `prompt` holds a line opening [`STOP`] - a builder's brief, as `context_cap_hooks/split.rs` knows a code builder and

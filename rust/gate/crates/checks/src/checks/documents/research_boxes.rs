@@ -90,16 +90,23 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
     bad
 }
 
-// 477 T121: the `task` crate's tests read nothing under `specs/` of the live tree (this module's test, which does, moved here), so its
-// manifest declares no read there and a tick or `make task-add` leaves its kept result standing.
+// 477 T121: the task gate's tests read nothing under `specs/` of the live tree (this module's test, which does, moved here), so no
+// manifest of its crates declares a read there and a tick or `make task-add` leaves their kept results standing. Since 497 T92 the
+// gate is six crates, `task_brief` the one whose tests read the Makefile.
 #[test]
 fn the_task_crate_declares_no_read_of_specs() {
-    let manifest = read(&root().join("rust/gate/crates/task/Cargo.toml"));
-    let reads = manifest
-        .lines()
-        .find(|l| l.starts_with("reads = "))
-        .unwrap_or_default();
-    assert_eq!(reads, r#"reads = ["Makefile"]"#);
+    let reads = |dir: &str| {
+        let manifest = read(&root().join(format!("rust/gate/crates/{dir}/Cargo.toml")));
+        manifest
+            .lines()
+            .find(|l| l.starts_with("reads = "))
+            .unwrap_or_default()
+            .to_owned()
+    };
+    assert_eq!(reads("task_brief"), r#"reads = ["Makefile"]"#);
+    for dir in ["task", "task_base", "task_tree", "task_tick", "task_add"] {
+        assert_eq!(reads(dir), "", "{dir}");
+    }
 }
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): the live tree's every `specs/*/tasks.md`, each ticked physical task read for its

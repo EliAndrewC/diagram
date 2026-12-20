@@ -881,7 +881,7 @@ land:           ## [project] land one task or several (it ticks nothing since 48
 # PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 # THE BUILDER POOL (feature 451 T285, the GM 2026-11-26: "whatever tooling we use to create worktrees automatically enforces and
 # performs the correct behavior"): a builder's worktree is one of the repository's standing pool (.worktrees/b1..b6), so its build cache is warm (a cold
-# tree's first closing checks: 14-30 minutes against about one, 2026-11-26). `rust/gate/crates/task/src/builder_tree.rs`; a hand
+# tree's first closing checks: 14-30 minutes against about one, 2026-11-26). `rust/gate/crates/task_tree/src/builder_tree.rs`; a hand
 # `git worktree add` under the main checkout's .worktrees/ (or the old shape's clones directory), and the removal of a pool tree or its cache, are refused by `builder_pool_hooks`.
 .PHONY: builder-tree builder-trees builder-tree-release builder-tree-adopt builder-tree-drop
 builder-tree: export DISCARD := $(DISCARD)
@@ -938,7 +938,7 @@ sampler-report: ## [project] the samples of a window as a table, a row for each 
 
 # THE STANDING PART OF A BUILDER'S BRIEF COMES FROM THE TOOLING (feature 451 T334, the GM 2026-11-26: "I just want to make sure that
 # we're putting the instructions in the right place"): the sizing rules of scripts/container/builder-brief.md were broken five times
-# on 2026-11-26 with nothing refusing. `rust/gate/crates/task/src/builder_brief.rs` sizes the brief, takes the pool tree and prints the
+# on 2026-11-26 with nothing refusing. `rust/gate/crates/task_brief/src/builder_brief.rs` sizes the brief, takes the pool tree and prints the
 # block; `builder_brief_hooks` refuses a builder's dispatch without the block's marker.
 .PHONY: builder-brief
 builder-brief: export SIZING_OK := $(SIZING_OK)
@@ -961,7 +961,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 # indicates that we have spent over 2 hours blocking on the second tier then that's a HUGE problem"): the three warm trees stood
 # idle 23% of an eight-hour window with the queue never short, the session working a builder's end as commit, carry, resolve,
 # check, land and only then the next brief (docs/records/measurements/2026-11-27/tree-idle/results.md). MSG and GUARD are free text: the
-# binary reads them from the environment, never from the recipe. `rust/gate/crates/task/src/builder_done.rs`.
+# binary reads them from the environment, never from the recipe. `rust/gate/crates/task_brief/src/builder_done.rs`.
 # A MULTI-LINE MSG ARRIVES WHOLE AS AN ARGUMENT OR EXPORTED (464 T122): 461 T194's builder ran `MSG="$(printf ...)" make
 # builder-done ... MSG="$MSG"`, the shell expanding $MSG before its prefix assignment held, so make was handed an EMPTY MSG= that
 # masked the environment's and refused "MSG required"; the refusal names that trap (an empty MSG= in MAKEOVERRIDES) and the export.
@@ -979,7 +979,7 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # THE BUILDERS' QUEUE IS A FILE CODE READS, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297; the GM, 2026-11-26: "what
 # you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to
 # keep our tasks in flight"): specs/<feature>/queue.txt, one entry a line, each state computed and never typed. The format, the
-# states and the overlap rule: rust/guard/shared/queue/src/builder_queue.rs; the commands: rust/gate/crates/task/src/builder_queue.rs;
+# states and the overlap rule: rust/guard/shared/queue/src/builder_queue.rs; the commands: rust/gate/crates/task_brief/src/builder_queue.rs;
 # the Stop refusal over them: rust/guard/session/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
 # lists: the binary reads NOTE from the environment, and the lists reach the recipe as "$$NAME".
 .PHONY: queue queue-add builder-next
@@ -1100,7 +1100,7 @@ coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from
 
 
 # THE TWO BRANCHES OF THE TOOLS (461 T131, plan D16): refs/heads/staging and refs/heads/develop, never checked out, moved only forward
-# and only by the tools' compare-and-swap (rust/gate/crates/land/src/land/branches.rs); the local refs are the truth.
+# and only by the tools' compare-and-swap (rust/gate/crates/land_base/src/branches.rs); the local refs are the truth.
 tiers-init:      ## [project] make the two branches of the tools, refs/heads/staging and refs/heads/develop, at origin/main after a fetch - a no-op where they stand, one line a ref saying which (feature 461 T131, FR-012); refused where the fetch fails or origin holds no main
 	@$(LAND_RUN) --tiers-init
 
@@ -1844,7 +1844,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # batch (358 T05 left 3, T01 11; observed 2026-12-01, method: the lane's push-check output). It lints the WHOLE of each spec file the
 # tree touches, against the tree's own base (develop's merge base: another task's red in a file this tree leaves alone is not its),
 # not --delta, which subtracts a figure the base already held - 358 T03's tree ran it clean over 11. Seconds, run STALE_OK;
-# BUILDER_SPEC_LINT=0 skips it. make builder-done asks the same at staged (rust/gate/crates/land/src/land/hand_in/spec_lint.rs).
+# BUILDER_SPEC_LINT=0 skips it. make builder-done asks the same at staged (rust/gate/crates/land_hand_in/src/hand_in/spec_lint.rs).
 # PROCESS CITATIONS TOO (477 T292): a new setting with no PROCESS: citation, a citation without its ident's summary or the stale
 # baseline row a removal leaves met only the lane's gate - on 2026-12-09 it ejected 477 T241, T249 and T273 and left T283's for T291.
 # check process-idents --delta judges the whole tree (about 4 s measured, 2026-12-09) and refuses only the problems naming a file of

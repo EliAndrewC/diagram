@@ -9,7 +9,7 @@
 // cache after the landing, against the reused-worktrees rule it had recorded that morning, so every builder's first closing checks
 // compiled everything: 14-30 minutes against about one (`docs/process/process-decisions.md`, "Two code builders at once").
 //
-// Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task/src/builder_tree.rs`):
+// Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task_tree/src/builder_tree.rs`):
 // - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
 //   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
 //   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by

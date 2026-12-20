@@ -21,7 +21,7 @@ pub type FileTask<'a> = &'a dyn Fn(&Path, &str, &str, &[String]) -> Result<Filed
 #[derive(Debug)]
 pub struct Refused {
     pub(crate) why: String,
-    pub(crate) moved: Vec<l7r_gate_task::task_add::wrote::Moved>,
+    pub(crate) moved: Vec<l7r_gate_task_add::task_add::wrote::Moved>,
 }
 
 impl From<&str> for Refused {
@@ -39,7 +39,7 @@ impl From<&str> for Refused {
 #[derive(Debug)]
 pub struct Filed {
     pub(crate) id: String,
-    pub(crate) wrote: l7r_gate_task::task_add::wrote::Wrote,
+    pub(crate) wrote: l7r_gate_task_add::task_add::wrote::Wrote,
 }
 
 // `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
@@ -52,7 +52,7 @@ pub(super) fn file_task(
 ) -> Result<Filed, Refused> {
     let title = kinded(tree, title);
     let (said, wrote) =
-        l7r_gate_task::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
+        l7r_gate_task_add::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
     filing_of(&said, wrote)
 }
 
@@ -86,7 +86,7 @@ fn parents_of(l: &serde_json::Value) -> Vec<String> {
 // the records `wrote` says its archive step moved (484 T64).
 pub(super) fn filing_of(
     said: &l7r_gate_core::Reply,
-    wrote: l7r_gate_task::task_add::wrote::Wrote,
+    wrote: l7r_gate_task_add::task_add::wrote::Wrote,
 ) -> Result<Filed, Refused> {
     match filed_id(&said.stdout) {
         Some(id) => Ok(Filed { id, wrote }),
@@ -310,14 +310,14 @@ fn file_one(
     said: &mut String,
 ) -> (Option<String>, i32) {
     // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
-    if let Some(task) = l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id) {
+    if let Some(task) = l7r_gate_task_add::task_add::carried::line(Some(common), tree, batch, &id) {
         let _ = writeln!(
             said,
             "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
         );
         return (None, deferred((common, now), batch, &id, &task, said));
     }
-    if let Some(word) = l7r_gate_task::task_add::trivial::class(&title) {
+    if let Some(word) = l7r_gate_task_add::task_add::trivial::class(&title) {
         // a trivial one (468 T152: a prose finding, a lint) is no task: folded into the next fix-up's list to mend
         let Err(why) = tier_review::fold::fold(common, now, batch, &id) else {
             let _ = writeln!(said, "  folded: {id} (trivial: `{word}`) into the next fix-up's list to mend - no task (468 T152)");
@@ -476,7 +476,7 @@ impl Filed {
     pub fn bare(id: &str) -> Self {
         Self {
             id: id.to_owned(),
-            wrote: l7r_gate_task::task_add::wrote::Wrote::default(),
+            wrote: l7r_gate_task_add::task_add::wrote::Wrote::default(),
         }
     }
 }

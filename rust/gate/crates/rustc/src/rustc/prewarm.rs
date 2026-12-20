@@ -1,6 +1,6 @@
 // THE PRE-WARM (feature 451 T316; the GM 2026-11-26: "would it make sense to begin compiling immediately within a work tree
 // builder?"): `l7r-gate rust prewarm --since <commit>`, started detached by `make builder-tree` when it hands a pool tree out
-// (`task/src/builder_tree.rs`). A pool tree's build cache is warm for what the tree last built; the commits others landed since are
+// (`task_tree/src/builder_tree.rs`). A pool tree's build cache is warm for what the tree last built; the commits others landed since are
 // compiled by the builder's first test run, and a builder reads for a median 4.6 to 5.7 minutes before its first source edit
 // (`docs/records/measurements/2026-11-26/split-reproduction`). So the test builds of the crates whose build moved are asked while it reads.
 //

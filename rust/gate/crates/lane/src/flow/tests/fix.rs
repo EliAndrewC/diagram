@@ -44,7 +44,7 @@ fn hand_in_fix(w: &World) -> Reply {
         "TEST" => TEST.to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn a_fix_s_hand_in_puts_its_work_and_its_done_row_on_staging_in_one_commit() {
 // landing's row).
 #[test]
 fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
-    use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
+    use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
     use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
 
     let w = World::new("flow-fix-state");

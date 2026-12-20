@@ -28,7 +28,7 @@ use super::HandIn;
 // Each change of `todo` whose ticks wait on a fix pending outside the batch, by its index, and one row a change - the candidate in
 // `tree`, its HEAD the one rule of what the batch carries (`builder_done::holds`).
 pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
-    let dir = |f: &str| l7r_gate_task::tick::spec_dir(tree, f);
+    let dir = |f: &str| l7r_gate_task_base::place::spec_dir(tree, f);
     let name = |d: &Path| {
         d.file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned())

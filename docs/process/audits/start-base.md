@@ -15,7 +15,7 @@ covers: tiers-staged
 covers: tiers-origin
 ---
 
-461 T134 (`rust/gate/crates/task/src/builder_tree/env.rs`) reads the knob where a tree is handed out. `develop` and not
+461 T134 (`rust/gate/crates/task_tree/src/builder_tree/env.rs`) reads the knob where a tree is handed out. `develop` and not
 `staging`: `develop` holds only what the correctness tier ran green, so a tree never starts on a change the tier may yet eject
 (plan D18); weighed and not taken, `staging`'s tip (fresher, but a red there would sit under every tree handed out after it).
 `origin` stays a value for the way back. The switch (`rust/gate/crates/lane_tier/src/tiers/switch.rs`, 464 T05) moves this knob

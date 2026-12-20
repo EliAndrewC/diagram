@@ -3,7 +3,7 @@
 // no report and briefed it again at 01:47:13Z, twelve seconds before the tree's hand release, so a builder worked in a tree the
 // registry read as free.
 
-use l7r_gate_task::builder_brief::run_held::{briefing, briefing_path, SETS_ASIDE};
+use l7r_gate_task_base::run_held::{briefing, briefing_path, SETS_ASIDE};
 use l7r_lane::pool_hold;
 
 use super::super::git;

@@ -20,7 +20,7 @@ fn done(w: &World, vars: &[(&str, &str)]) -> Reply {
         let given = vars.iter().find(|(k, _)| *k == name);
         given.map_or_else(String::new, |(_, v)| (*v).to_owned())
     };
-    l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 fn brought(w: &World) -> Reply {

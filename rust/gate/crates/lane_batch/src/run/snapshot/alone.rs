@@ -32,7 +32,7 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use l7r_base::layout::log_path_in;
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 use l7r_gate_reviews::reviews::tier_review;
 use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};

@@ -20,7 +20,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 use serde_json::{json, Value};
 
 use super::{git, hand_in, Snap, Tier, RED};
@@ -147,7 +147,7 @@ pub(super) fn first(
     );
     let tree = (t.tree)("")?;
     let spec = h
-        .and_then(|h| l7r_gate_task::tick::spec_dir(&tree, &h.feature))
+        .and_then(|h| l7r_gate_task_base::place::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
     let whose = h.map_or_else(

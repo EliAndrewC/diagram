@@ -1,0 +1,25 @@
+// A finished task's line of the usage log (494 T86, `measure_time`'s `usage_log.rs`): the weekly percentage, its account and the task's
+// own turns and tokens, written once its hand-in ended 0 - a commit handed in, a fix-up, a repair, a task found already built. Work
+// only brought onto `staging` (`ONTO_STAGING=1`) finishes nothing. It is written past the reply, so it can refuse no hand-in.
+
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+use l7r_gate_measure_time::measure::usage_log::{finished, Homes};
+use l7r_gate_task_tree::builder_tree::{feature_key, task_list};
+
+use super::{common_of, onto_staging};
+
+// The line of the hand-in `args` (its tasks and feature) that ended `done`, its variables read from `var`.
+pub fn logged(args: &[String], cwd: &Path, var: &dyn Fn(&str) -> String, done: &Reply) {
+    let ([tasks, feature, ..], 0, false) = (args, done.code, onto_staging::given(var)) else {
+        return;
+    };
+    if let Ok(common) = common_of(cwd) {
+        let now = std::time::SystemTime::UNIX_EPOCH
+            .elapsed()
+            .map_or(0, |d| d.as_secs());
+        let task = (&*feature_key(feature), &*task_list(tasks));
+        finished(&common, task, &Homes::of(var), now);
+    }
+}

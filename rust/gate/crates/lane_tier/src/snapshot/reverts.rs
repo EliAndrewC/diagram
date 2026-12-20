@@ -21,7 +21,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 
 // A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
 pub const REVERTS: &str = "reverts-develop";

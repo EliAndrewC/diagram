@@ -46,7 +46,7 @@ Part 2 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | E38 | 236 | `findings` | HOLDS | event_log/phase.rs:21,116-117 | |
 | E39 | 236 | `crates` | HOLDS | rust/gate/crates/rustc/src/rustc/phase.rs:139,197 | |
 | E40 | 237 | the checks' wrapper writes them | HOLDS | scripts/gates/closing-checks.sh:111 | |
-| E41 | 237 | make land writes them | HOLDS | rust/gate/crates/land/src/land/phase.rs:31-56 | |
+| E41 | 237 | make land writes them | HOLDS | rust/gate/crates/land_run/src/phase.rs:31-56 | |
 | E42 | 237 | make hooks-test, one a suite | HOLDS | Makefile:433-434 | |
 | E43 | 237 | other recipes write them | HOLDS | Makefile:591; scripts/gates/static-run.sh:91 | |
 | E44 | 237-239 | wake-calls-hooks is wake_calls_hooks.rs | HOLDS | rust/guard/session/src/guards/wake_calls_hooks.rs | |

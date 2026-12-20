@@ -14,7 +14,7 @@ fn a_round(w: &World, rel: &str, [was, task]: [&str; 2]) -> String {
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", &format!("900: {rel}")]);
     w.file_tasks(&|text| text.replace(was, task));
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     said.stdout
 }
@@ -65,7 +65,7 @@ fn a_task_filing_staging_already_holds_is_skipped_and_the_tree_moved_onto_stagin
         format!("{head}{t04}{t03}")
     });
     let tip = w.tip(STAGING);
-    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert_eq!(w.tip(STAGING), tip);

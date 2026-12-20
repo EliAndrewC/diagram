@@ -23,7 +23,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task/src/builder_done.rs and rust/gate/crates/land/src/land/hand_in/committed.rs refuse to commit one"
+      "what": "rust/gate/crates/task_brief/src/builder_done.rs and rust/gate/crates/land_hand_in/src/hand_in/committed.rs refuse to commit one"
     },
     {
       "kind": "tool",
@@ -37,8 +37,8 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/task/src/builder_done/tests.rs", "why": "the done command's other steps (its commit, refs, queue, holds and refusals); tool_commits is one refusal among them, asserted by builder_done/tests.rs::each_refusal_leaves_the_tree_held_and_nothing_committed"},
-    {"tests": "rust/gate/crates/task/src/builder_done/tests/", "why": "the done command's other steps (its commit, refs, queue, holds and refusals); tool_commits is one refusal among them, asserted by builder_done/tests.rs::each_refusal_leaves_the_tree_held_and_nothing_committed"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests.rs", "why": "the done command's other steps (its commit, refs, queue, holds and refusals); tool_commits is one refusal among them, asserted by builder_done/tests.rs::each_refusal_leaves_the_tree_held_and_nothing_committed"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests/", "why": "the done command's other steps (its commit, refs, queue, holds and refusals); tool_commits is one refusal among them, asserted by builder_done/tests.rs::each_refusal_leaves_the_tree_held_and_nothing_committed"},
     {
       "tests": "rust/gate/crates/cohort/src/push/tests.rs",
       "why": "the push table's runner, its gates and other rows; the conflict row's scan is asserted by checks/conflict/tests.rs"

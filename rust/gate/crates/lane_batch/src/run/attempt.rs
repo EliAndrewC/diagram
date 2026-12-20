@@ -346,7 +346,7 @@ pub(super) fn read_refusal(
     if let Some(line) = output
         .lines()
         .map(str::trim)
-        .find(|x| x.starts_with(l7r_gate_land::land::CLAIMS_STOPPED))
+        .find(|x| x.starts_with(l7r_gate_land_run::CLAIMS_STOPPED))
     {
         return again::claims_stopped(l, id, n, line, &at);
     }

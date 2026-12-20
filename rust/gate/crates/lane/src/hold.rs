@@ -192,7 +192,7 @@ pub struct Hand<'a> {
     pub placed: RefCell<Option<Hold>>,
 }
 
-impl l7r_gate_land::land::HandHold for Hand<'_> {
+impl l7r_gate_land_run::HandHold for Hand<'_> {
     fn place(&self, reason: &str) {
         let Some(common) = &self.common else {
             return;
@@ -233,7 +233,7 @@ impl l7r_gate_land::land::HandHold for Hand<'_> {
             return;
         };
         match standing(common) {
-            Some(h) if h.reason.starts_with(l7r_gate_land::land::HAND_HOLD) && h.who == tree_of(&self.cwd) => {
+            Some(h) if h.reason.starts_with(l7r_gate_land_run::HAND_HOLD) && h.who == tree_of(&self.cwd) => {
                 let r = release(common, self.serve, self.start);
                 (self.say)(&(r.stdout + &r.stderr));
             }

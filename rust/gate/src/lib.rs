@@ -10,7 +10,7 @@ pub use l7r_gate_ci::ci;
 pub use l7r_gate_claims::claims;
 pub use l7r_gate_cohort::{close_check, cohort, make_docs, open_features, push};
 pub use l7r_gate_core::{codeid, difflib, logs, Reply};
-pub use l7r_gate_land::land;
+pub use l7r_gate_land as land;
 pub use l7r_gate_measure::{measure, preflight};
 pub use l7r_gate_pages as pages;
 pub use l7r_gate_plan::plan;
@@ -156,12 +156,12 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     // the land crate's reading of the base the hand-in goes to (461 T22; the clone's switch record since T130; a tree started at
     // `develop` onto `staging` whatever the knob says, 464 T40), read before the hand-in releases the tree, so the hand-in and its
     // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
-    let base = land::hand_in_followed_base(args, &here());
+    let base = l7r_gate_land_hand_in::followed_base(args, &here());
     // a hand landing places and lifts the lane's hold itself (461 T160)
     let done = l7r_gate_lane::lane::land_held(args, &here(), &exe());
     // 494 T56: a tree only brought onto `staging` handed nothing in, so no runner starts
     let var = |k: &str| std::env::var(k).unwrap_or_default();
-    let handed = !land::hand_in_onto_staging_asked(args, &var);
+    let handed = !l7r_gate_land_hand_in::onto_staging_asked(args, &var);
     let serves = handed && l7r_lane::lane_wake::serves_hand_ins(&base);
     let staged = handed && matches!(base, Ok(l7r_base::builder_pool::Base::Staged));
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
@@ -170,7 +170,7 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     // 461 T133, plan D17 step 5: at `staged` the correctness tier's runner too (461 T135)
     let reply =
         l7r_gate_lane_runner::runner::on_hand_in_check_tier(args, reply, staged, &here(), &exe());
-    land::hand_in_lane_started(args, &here(), began, started);
+    l7r_gate_land_hand_in::lane_started(args, &here(), began, started);
     reply
 }
 
@@ -291,7 +291,7 @@ fn dispatch(args: &[String]) -> Reply {
         Some("tick") => land_or_hand_in(&[vec!["--tick".to_owned()], args[1..].to_vec()].concat()),
         Some("land") => land_or_hand_in(&args[1..]),
         // the detached backup push of staging or develop (461 T145, plan D16), started by the swap of either ref
-        Some("backup-push") => land::backup::cli(&args[1..], &here()),
+        Some("backup-push") => l7r_gate_land_base::backup::cli(&args[1..], &here()),
         Some("lane") => l7r_gate_lane::cli(&args[1..], &here(), &exe(), &|k| std::env::var(k).ok()),
         Some("tunables") => claims::tunables_cli(&args[1..]),
         Some("research-backlog") => claims::backlog::backlog_cli(&args[1..]),

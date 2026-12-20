@@ -29,7 +29,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::{self, short};
+use l7r_gate_land_base::branches::{self, short};
 use l7r_queue::builder_queue::repairs::{open, staged::CLOSES_ON_DEVELOP, Repair, RUNNER_OWNS};
 use serde_json::{json, Value};
 
@@ -113,7 +113,7 @@ fn spell(
 }
 
 // The repair the tier's taking of main `main` filed for its conflict: the last `take-main` line of `lane` with that `main`, a
-// `conflict` and a `repair` (`l7r_gate_land::land::take_main`).
+// `conflict` and a `repair` (`l7r_gate_land_carry::take_main`).
 fn conflict_of(lane: &[Value], main: &str) -> Option<String> {
     lane.iter()
         .rev()

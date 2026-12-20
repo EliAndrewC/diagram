@@ -35,7 +35,7 @@
 //    with it (468 T44's taken-first prefix, red for an earlier change's own red). Where the first red prefix ran with a cure, it is
 //    run once more WITHOUT it (`check-<n>-p<k>-alone.log`): green alone, the red is the blocking change's own with that prefix, and
 //    the blocking change is the one ejected - so a blocking hand-in that is itself red is still charged, not the change before it.
-// 3. THE EJECTION is `l7r_gate_land::land::eject_revert::eject` on `staging` in the tier's tree (a revert commit, the fix repair
+// 3. THE EJECTION is `l7r_gate_land_carry::eject_revert::eject` on `staging` in the tier's tree (a revert commit, the fix repair
 //    filed before its `eject` line - a pin, `crate::tripwire`'s count by task, the `eject` line's `batch` the snapshot's id), and
 //    ONE `owed` line an ejection. A merge that took main found red by the bisection is no change to eject: ONE `integrate` entry
 //    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix; the snapshot's reds
@@ -66,8 +66,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land::land::branches::{short, STAGING};
-use l7r_gate_land::land::eject_revert::{eject, stop_list, Ejected, Ejection};
+use l7r_gate_land_base::branches::{short, STAGING};
+use l7r_gate_land_carry::eject_revert::{eject, stop_list, Ejected, Ejection};
 use l7r_lane::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
@@ -480,7 +480,7 @@ pub(super) fn one(
     let tasks = h.map_or(Vec::new(), |h| h.tasks.clone());
     let tree = (t.tree)("")?;
     let feature = h
-        .and_then(|h| l7r_gate_task::tick::spec_dir(&tree, &h.feature))
+        .and_then(|h| l7r_gate_task_base::place::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
     // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again

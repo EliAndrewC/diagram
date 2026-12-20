@@ -723,7 +723,7 @@ fn a_tip_that_built_on_a_change_main_holds_as_a_copy_is_brought_onto_main() {
     let change = commit("code.rs", "two\n", "T2: landed");
     let tip = commit("code.rs", "three\n", "T3: built on it");
     git(&root, &["checkout", "-q", "--detach", &base]);
-    assert!(l7r_gate_land::land::pick_copy(&root, &change)
+    assert!(l7r_gate_land_carry::pick_copy(&root, &change)
         .unwrap()
         .is_some());
     let main = git(&root, &["rev-parse", "HEAD"]);

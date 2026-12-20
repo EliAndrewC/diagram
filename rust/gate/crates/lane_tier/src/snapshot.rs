@@ -28,7 +28,7 @@
 //    task's box is ticked inside the hand-in that carries its work (486 T05), so `develop` holds the tick with the work.
 //
 // 3a. Beside the checks, the snapshot is asked for a task id on a second task line that `develop` did not have (464 T131,
-//    `l7r_gate_land::land::taken_ids`: spec-lint's check 7, which only the landing gate asked under the tiers): one is red (the
+//    `l7r_gate_land_base::taken_ids`: spec-lint's check 7, which only the landing gate asked under the tiers): one is red (the
 //    unit [`TAKEN`] on the `run` line) with ONE `owed` line naming each id, `develop` unmoved and nothing ejected - an ejection's
 //    revert keeps `specs/`, so it could not take the line out; the snapshot is not run again until `staging` moves (the fix filed).
 //
@@ -60,9 +60,9 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_gate_land::land::branches::{self, DEVELOP, STAGING};
-use l7r_gate_land::land::fast_track::{promote, Unmoved};
-use l7r_gate_land::land::take_main::{take_main, Took};
+use l7r_gate_land_base::branches::{self, DEVELOP, STAGING};
+use l7r_gate_land_carry::take_main::{take_main, Took};
+use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
@@ -335,7 +335,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
     }
     // a task id on a second task line that `develop` did not have (464 T131): no check's red, so placed on no change and ejected by
     // no revert (an ejection keeps `specs/`) - the snapshot held red, one owed line naming each id
-    let taken = l7r_gate_land::land::taken_ids::introduced(&tree, d, s)?;
+    let taken = l7r_gate_land_base::taken_ids::introduced(&tree, d, s)?;
     if !taken.is_empty() {
         append_to(&attempt, &format!("== {TAKEN} ==\n{}\n", taken.join("\n")))?;
         red.push(TAKEN.to_owned());
@@ -552,7 +552,7 @@ pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
     if !commit.is_empty() {
         args.push(commit.to_owned());
     }
-    let said = l7r_gate_task::builder_tree::cli(&args, clone);
+    let said = l7r_gate_task_tree::builder_tree::cli(&args, clone);
     if said.code != 0 {
         return Err(said.stderr.trim_end().to_owned());
     }

@@ -14,11 +14,11 @@
       "citation": "<!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.filings_own_files`"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
     {
@@ -275,13 +275,13 @@
     "rust/gate/crates/checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/checks/src/checks/decision_quiz/trace.rs",
-    "rust/gate/crates/land/src/land/file_staged.rs",
-    "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/committed.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/paperwork.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/tick.rs",
-    "rust/gate/crates/land/src/land/file_staged/tests/uncommitted.rs",
+    "rust/gate/crates/land_filing/src/file_staged.rs",
+    "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
     "rust/guard/session/src/guards/coordinator_hooks.rs",
@@ -460,75 +460,75 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/archive_stop.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/archive_stop.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/by_ref.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/coverage.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/develop.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/guides.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/guides.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/held.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/locked.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/one_writer.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/one_writer.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/pages.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/plan.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/refs.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/refs.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/register.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/register.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/replay.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/replay.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/request.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/request.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/settled_alone.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/settled_alone.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/tick.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
-      "name": "rust/gate/crates/land/src/land/file_staged/tests/verified.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -1012,7 +1012,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
-      "name": "rust/gate/crates/task/src/builder_brief.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
@@ -1040,7 +1040,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
-      "name": "rust/gate/crates/task/src/builder_brief.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
@@ -1080,15 +1080,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/land/src/land/file_staged.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs"
+      "name": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "rust/gate/crates/task/src/builder_brief.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
@@ -1360,15 +1360,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
-      "name": "rust/gate/crates/land/src/land/keep.rs"
+      "name": "rust/gate/crates/land_carry/src/keep.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
-      "name": "rust/gate/crates/task/src/builder_brief.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
-      "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
@@ -1485,31 +1485,31 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/archive_stop.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/committed.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/committed.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/paperwork.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/tick.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "rust/gate/crates/land/src/land/file_staged/tests/uncommitted.rs",
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {

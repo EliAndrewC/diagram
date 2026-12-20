@@ -10,31 +10,13 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (feature 449 T93): the Makefile, whose `crate-checks` recipe a test runs (468 T230). A
-# change there runs them again. No `specs/`: the research boxes' test over every `specs/*/tasks.md` moved to `checks` (477 T121), so a
-# tick or `make task-add` leaves this crate's kept result standing.
-[package.metadata.l7r]
-reads = ["Makefile"]
-# The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only the Makefile moved, it alone
-# runs - 1 of 537 tests, 0.08 s against 54.7 s whole (2026-12-09). A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel())
-# outside it is refused by `make rust-test` until it is named here.
-readers = [
-  "builder_brief::tests::crate_checks::",
-]
-
 [dependencies]
-fancy-regex = { workspace = true }
-l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core" }
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_trials = { path = "../trials" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_queue = { path = "../../../guard/shared/queue" }
-serde_json = { workspace = true }
+l7r_gate_task_add = { path = "../task_add" }
+l7r_gate_task_base = { path = "../task_base" }
+l7r_gate_task_brief = { path = "../task_brief" }
+l7r_gate_task_tick = { path = "../task_tick" }
+l7r_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
@@ -42,6 +24,8 @@ l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 
 [lints]
 workspace = true

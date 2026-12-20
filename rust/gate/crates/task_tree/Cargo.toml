@@ -1,0 +1,34 @@
+# The builders' pool (497 T92, split from `l7r_gate_task`): a tree taken, kept, released and listed, and the done commits a handout builds
+# on. It builds on `task_base` alone of the task crates.
+[package]
+name = "l7r_gate_task_tree"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+testkit = []
+
+[dependencies]
+fancy-regex = { workspace = true }
+l7r_gate_core = { path = "../core" }
+l7r_gate_reviews = { path = "../reviews" }
+l7r_gate_task_base = { path = "../task_base" }
+l7r_base = { path = "../../../guard/shared/base" }
+l7r_records = { path = "../../../guard/shared/records" }
+l7r_hooks = { path = "../../../guard/shared/hooks" }
+l7r_lane = { path = "../../../guard/shared/lane" }
+l7r_queue = { path = "../../../guard/shared/queue" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
+l7r_gate_owed = { path = "../owed", features = ["testkit"] }
+l7r_gate_registry = { path = "../registry", features = ["testkit"] }
+l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+l7r_gate_task_tree = { path = ".", features = ["testkit"] }
+
+[lints]
+workspace = true

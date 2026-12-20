@@ -17,7 +17,7 @@ fn tick(tree: &Path, task: &str) -> Reply {
         task.to_owned(),
         "the flow's tick".to_owned(),
     ];
-    l7r_gate_land::land::file_staged::tick::tick_with(&words, tree, &|_| None)
+    l7r_gate_land_filing::file_staged::tick::tick_with(&words, tree, &|_| None)
 }
 
 #[test]

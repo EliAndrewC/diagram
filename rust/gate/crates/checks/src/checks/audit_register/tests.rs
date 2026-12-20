@@ -364,7 +364,7 @@ fn a_landing_step_newly_named_is_refused() {
     );
     put(
         &dir,
-        "rust/gate/crates/land/src/land/cheap.rs",
+        "rust/gate/crates/land_run/src/cheap.rs",
         "const GATES: [&str; 1] = [\"a-gate.sh\"];\n",
     );
     commit(&dir);
@@ -376,12 +376,12 @@ fn a_landing_step_newly_named_is_refused() {
     );
     put(
         &dir,
-        "rust/gate/crates/land/src/land.rs",
+        "rust/gate/crates/land_run/src/lib.rs",
         "        self.phase(\"after\", || {\n",
     );
     put(
         &dir,
-        "rust/gate/crates/land/src/land/cheap.rs",
+        "rust/gate/crates/land_run/src/cheap.rs",
         "const GATES: [&str; 2] = [\"a-gate.sh\", \"b-gate.sh\"];\n",
     );
     let said = judged(&dir);
@@ -398,7 +398,7 @@ fn a_landing_step_newly_named_is_refused() {
 #[test]
 fn a_landing_refusal_added_is_refused_by_its_number() {
     let dir = base("refusals");
-    let cheap = "rust/gate/crates/land/src/land/cheap.rs";
+    let cheap = "rust/gate/crates/land_run/src/cheap.rs";
     put(&dir, cheap, "stops.push(a);\n");
     commit(&dir);
     assert_eq!(judged(&dir).code, 0);
@@ -414,15 +414,52 @@ fn a_landing_refusal_added_is_refused_by_its_number() {
     assert!(super::detect::refusal_items("land/cheap.rs", "stops.push(a);", "").is_empty());
 }
 
+// 497 T92 moved the landing's files out of the one `land` crate: a base from before the move is read at the old paths, so the
+// steps and refusals it already held are not new, and one added after the move still is.
+#[test]
+fn a_landing_file_moved_out_of_the_one_land_crate_is_read_at_its_old_path_in_the_base() {
+    let dir = base("refusals-moved");
+    let (was, now) = (
+        "rust/gate/crates/land_run/src/cheap.rs",
+        "rust/gate/crates/land_run/src/cheap.rs",
+    );
+    let (lib_was, lib_now) = (
+        "rust/gate/crates/land_run/src/lib.rs",
+        "rust/gate/crates/land_run/src/lib.rs",
+    );
+    put(&dir, was, "stops.push(a);\n");
+    put(&dir, lib_was, "        self.phase(\"first\", || {\n");
+    commit(&dir);
+    std::fs::remove_file(dir.join(was)).unwrap();
+    std::fs::remove_file(dir.join(lib_was)).unwrap();
+    put(&dir, now, "stops.push(a);\n");
+    put(&dir, lib_now, "        self.phase(\"first\", || {\n");
+    let moved = judged(&dir);
+    assert_eq!(moved.code, 0, "{}", moved.stderr);
+    put(&dir, now, "stops.push(a);\nstops.push(b);\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr.contains("`landing refusal land/cheap.rs #2`"),
+        "{}",
+        said.stderr
+    );
+    assert!(
+        !said.stderr.contains("#1`") && !said.stderr.contains("landing phase first"),
+        "{}",
+        said.stderr
+    );
+}
+
 #[test]
 fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {
     // RED FIRST (2026-11-26, 451 T292): the landing's refusal of an unfinished carry-over stands in `land/unfinished.rs`, before the
     // first pass, and the check read `land/cheap.rs` alone - this delta answered 0 mechanisms, exit 0
     let dir = base("refusals-unfinished");
-    let unfinished = "rust/gate/crates/land/src/land/unfinished.rs";
+    let unfinished = "rust/gate/crates/land_base/src/unfinished.rs";
     put(
         &dir,
-        "rust/gate/crates/land/src/land/cheap.rs",
+        "rust/gate/crates/land_run/src/cheap.rs",
         "stops.push(a);\n",
     );
     commit(&dir);

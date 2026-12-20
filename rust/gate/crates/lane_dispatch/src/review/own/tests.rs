@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
-use l7r_gate_task::task_add::wrote::{Moved, Wrote};
+use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 const TASKS: &str = "- [ ] T01 a\n- [ ] T02 b\n- [ ] GM review\n";
 

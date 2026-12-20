@@ -19,7 +19,7 @@
 // A WHOLE SET'S RED SO ENDED (497 T84, [`super::foreign`]): its [`Stop`] is a red's, its [`STALE`] line carries `red`, and the batch's
 // end names what its green parts landed.
 
-use l7r_gate_land::land::branches::{self, short, DEVELOP};
+use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use serde_json::{json, Value};
 
 use super::super::{ended_batch, fixup, git, Lane};

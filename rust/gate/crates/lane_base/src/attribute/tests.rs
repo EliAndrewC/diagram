@@ -638,7 +638,7 @@ fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_g
         ])
     );
     // lane-42's own: no change of the set carries the guard
-    let lane_42 = [change(&["rust/gate/crates/land/src/land.rs"], &["T69"])];
+    let lane_42 = [change(&["rust/gate/crates/land_run/src/lib.rs"], &["T69"])];
     assert_eq!(attribute(&read[..1], &lane_42), Verdict::Unplaced);
     // a line of another form is no unit
     assert!(units(&[], "GUARD MESSAGE: nothing\nGUARD MESSAGE X: y z\n").is_empty());

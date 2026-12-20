@@ -261,7 +261,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat >/dev/null\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
-    let lock = l7r_gate_task::builder_brief::run_held::briefing_path(&common, "485", "T126");
+    let lock = l7r_gate_task_base::run_held::briefing_path(&common, "485", "T126");
     // the brief fails where it can take the lock itself, so it ran under the runner's
     let brief = format!(
         "flock -n {} true && exit 3; printf 'BUILDER-BRIEF 485 T126 KIND=fix JOBS=1 TREE={}\\n'",
@@ -289,7 +289,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_pick_whose_briefing_lock_a_hand_brief_holds_is_not_briefed() {
-    use l7r_gate_task::builder_brief::run_held::{briefing_within, BRIEFED};
+    use l7r_gate_task_base::run_held::{briefing_within, BRIEFED};
     let (t, common) = repo("t72-hand-brief");
     run_list(&common, &["495 T55"], "2026-12-20T08:00:00Z");
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());

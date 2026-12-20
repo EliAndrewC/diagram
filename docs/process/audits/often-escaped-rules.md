@@ -24,7 +24,7 @@ covers: escape COVER_OK
 source). The mechanisms are each covered by their own entry: the plan gate's escape by `plan-gate-escape.md` (its rule:
 `tick_gate` and `bypass_record` in `rust/gate/crates/plan/src/plan.rs`, `scripts/gates/plan-gate.sh`); the pool's idle check and
 its two escapes by `pool-idle-queue.md` (`rust/guard/session/src/guards/pool_idle_hooks.rs`); the scheduling policy's pick by
-`perf-over-bugfix-line.md` (`rust/gate/crates/task/src/task_start.rs`, where `PERF_LATER_OK` is `SCHED_OK`'s older name, 461 T104);
+`perf-over-bugfix-line.md` (`rust/gate/crates/task_tick/src/task_start.rs`, where `PERF_LATER_OK` is `SCHED_OK`'s older name, 461 T104);
 the claims gate by `landing-phases-and-steps.md` (`scripts/gates/claims-gate.sh`; the claims switch is at `report`). make's `FRESH=1`
 (`FRESH_ESCAPE` in the Makefile: `make static`, `make rust-test` or `make counters-inert` with the build's reuse off) had no entry,
 so this one is its; `COVER_OK` is read by no code today (the Makefile's export list alone names it), its 38 rows history, so its

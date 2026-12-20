@@ -10,11 +10,11 @@ threshold: builder places left empty with a READY entry 10% or more of the build
 cost: one command at each builder's end, in place of the hand git add and git commit (about ten git calls, and one read of the base's history since the oldest done commit still waiting); one task branch a handout, task/<feature>-<tasks>, until its commit is carried (463 D5; a done ref a task before the switch of 463 T159); make builder-trees reading those branches and any done ref still standing
 last-audited: 2026-12-02
 cadence-days: 7
-covers: rust/gate/crates/task/src/builder_done.rs
+covers: rust/gate/crates/task_brief/src/builder_done.rs
 covers: rule of scripts/container/builder-brief.md: at a builder's end the hand-in, then the next dispatch, the carry never before it
 ---
 
-451 T394 (`rust/gate/crates/task/src/builder_done.rs`). The GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the
+451 T394 (`rust/gate/crates/task_brief/src/builder_done.rs`). The GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the
 second tier, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-27: a pool tree is handed on as soon as its builder's work is committed (451 T394)". `make builder-done T= F= MSG=`
 commits the builder's pool tree, keeps the commit on the task branch its handout made, `task/<feature>-<tasks>` (463 D5, the
 switch's `hand-in-ref` at `branch` since 463 T159; one done ref a task, `<feature>-<task>`, before it), releases the tree and
@@ -29,6 +29,6 @@ guard files to `l7r_shared` so the commit's guard-file rule reads it (an edit of
 copy, named as one). Not built by this entry: `make land` carrying what is staged by commit, and the Stop hook's refusal of a
 turn's end while a tree is free (451 T313).
 
-472 T17 restated the falsifier (a claim restated, `docs/process/feature-work/part-2.md`: the warm trees' 12.2% on 2026-12-01 was a builder placed on b1 to b3, not a place left empty) and weighed whether `make builder-tree` should hand out a free t269 to t271 before b1 to b3. Not taken: the warm/overflow split is gone - 463's cutover replaced both sets with `.worktrees/b1` to `b6`, made together, and a handout takes the first free tree in the registry's order (`take` in `rust/gate/crates/task/src/builder_tree.rs`), already the lowest-numbered - and under the restated falsifier which tree a builder stands on counts for nothing; the one cost a preference would save, a colder cache, is the pre-warm's (470 T08). What would reopen it: trees of unlike warmth in one pool again, measured as a slower first check on the colder.
+472 T17 restated the falsifier (a claim restated, `docs/process/feature-work/part-2.md`: the warm trees' 12.2% on 2026-12-01 was a builder placed on b1 to b3, not a place left empty) and weighed whether `make builder-tree` should hand out a free t269 to t271 before b1 to b3. Not taken: the warm/overflow split is gone - 463's cutover replaced both sets with `.worktrees/b1` to `b6`, made together, and a handout takes the first free tree in the registry's order (`take` in `rust/gate/crates/task_tree/src/builder_tree.rs`), already the lowest-numbered - and under the restated falsifier which tree a builder stands on counts for nothing; the one cost a preference would save, a colder cache, is the pre-warm's (470 T08). What would reopen it: trees of unlike warmth in one pool again, measured as a slower first check on the colder.
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

@@ -50,7 +50,7 @@ pub fn pool(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
 #[must_use]
 pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let held = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
+    let held = l7r_gate_task_base::held::held_by(dir, rev, &commits);
     let mut texts = l7r_records::features::tasks::TextsAt::new(dir, rev);
     landed_given(&held, &mut texts, hand_ins, log)
 }

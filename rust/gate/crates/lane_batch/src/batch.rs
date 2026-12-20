@@ -7,7 +7,7 @@
 // `run/held.rs`): it cannot land while its hold stands. Until T101 a
 // batch was one feature's, cut at another feature's hand-in, because `make land` took one `F=`: an interleaved queue landed in
 // batches of one (2026-11-28T06:17Z: 462, 461, 462 x7, 461 formed five), and `make land` now takes several features' tasks
-// (`land/src/land/groups.rs`). Label: the literal order (D5); the cut at a held hand-in the easier route.
+// (`land_run/src/groups.rs`). Label: the literal order (D5); the cut at a held hand-in the easier route.
 //
 // WHAT BOUNDS A LANDING IS THE FREEZE, NOT A SIZE (the GM 2026-11-28: "if we have other tasks completed while we are iterating on
 // fixing the set of things to land which we already began, then we probably want to complete those before pulling in the next thing.

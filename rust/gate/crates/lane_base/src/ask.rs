@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use l7r_gate_land::land::branches;
+use l7r_gate_land_base::branches;
 
 use crate::tripwire;
 

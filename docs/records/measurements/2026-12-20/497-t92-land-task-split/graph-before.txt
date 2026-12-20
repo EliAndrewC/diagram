@@ -1,0 +1,67 @@
+== land cycles [['backup', 'branches'], ['carry', 'folded', 'hand_in', 'keep', 'process_refs', 'take_main'], ['long_runs', 'stop']]
+  5749  9116 hand_in: (root)(16) branches(7) carry(5) closing_report(2) folded(1) keep(2) phase(2) process_refs(1) take_main(2) unfinished(17)   | tests: tests(22)
+  4651  6003 carry: (root)(20) ended_fixup(1) folded(2) hand_in(1) phase(1) unfinished(11)   | tests: tests(9)
+  3021  5379 file_staged: (root)(1) branches(9) carry(2) fast_track(4) hand_in(1) lay(1) process_refs(3) scratch_tree(2) take_main(4) taken_ids(1) unfinished(11)   | tests: tests(3)
+  1456  2288 eject_revert: branches(4) carry(2) take_main(1) unfinished(3)   | tests: hand_in(1)
+  1149  1994 fast_track: (root)(1) branches(1) carry(4) take_main(2) taken_ids(3) unfinished(5)   | tests: file_staged(1) tests(1)
+     0  2146 tests:    | tests: (root)(29) groups(2) inproc(1) route(3) unfinished(1)
+   716  1359 take_main: (root)(1) branches(2) carry(1) unfinished(2)   | tests: hand_in(1)
+   665  1241 cheap: (root)(5) claims_wait(1) groups(2) named(2)   | tests: inproc(1) process_refs(1) tests(4)
+   440   564 backup: branches(2) unfinished(1)   | tests: tests(1)
+   905     0 (root):    | tests: 
+   253   494 phase: (root)(3)   | tests: tests(3)
+   283   425 ready: (root)(2) carry(1)   | tests: tests(1)
+   318   333 long_runs: (root)(3) branches(1) stop(1)   | tests: tests(2)
+   306   338 unfinished: (root)(1)   | tests: tests(1)
+   169   372 keep: branches(1) carry(2) unfinished(1)   | tests: (root)(1)
+   193   324 stop: (root)(1) long_runs(1)   | tests: 
+     0   515 take_tip:    | tests: tests(1)
+   229   284 rows_filed: (root)(1) file_staged(1) hand_in(1) scratch_tree(1) take_main(1)   | tests: tests(1)
+   122   342 pull_archive: (root)(1) carry(2) unfinished(1)   | tests: 
+   155   294 route:    | tests: (root)(3) tests(1)
+   130   248 carry_done: (root)(1) carry(1)   | tests: tests(2)
+   225   150 named: (root)(1) unfinished(1)   | tests: tests(1)
+   177   186 writers: (root)(1)   | tests: tests(1)
+   210   142 memory: (root)(1)   | tests: tests(1)
+   175   146 carry_filed: (root)(1) file_staged(1) scratch_tree(1)   | tests: tests(1)
+   161   148 branches: backup(1) unfinished(1)   | tests: 
+   164   102 claims_wait: (root)(3)   | tests: tests(1)
+   169    87 groups: (root)(1)   | tests: 
+   119   124 pool_filed: (root)(1) file_staged(1) scratch_tree(1)   | tests: tests(2)
+   127    85 lay: unfinished(1)   | tests: 
+    67   125 inproc: (root)(1)   | tests: tests(1)
+   102    66 taken_ids: branches(1) unfinished(1)   | tests: 
+   144    10 process_refs: (root)(1) branches(2) hand_in(1) scratch_tree(1) take_main(1) unfinished(1)   | tests: 
+    76    67 ended_fixup:    | tests: 
+    67    64 folded: carry(1) unfinished(1)   | tests: 
+    61    60 closing_report:    | tests: 
+   121     0 parity: (root)(1)   | tests: 
+    90     0 ticked: (root)(2) carry_done(1)   | tests: 
+    74     0 ticks: groups(1)   | tests: 
+    55     0 snapshot_box: (root)(2) carry_done(1) unfinished(1)   | tests: 
+    48     0 verbs: (root)(1) branches(1)   | tests: 
+    39     0 doors: (root)(1) route(1)   | tests: 
+    23     0 scratch_tree: unfinished(1)   | tests: 
+== task cycles [['builder_brief', 'builder_done', 'builder_queue', 'builder_tree', 'pool_hold'], ['task_add', 'tick', 'wording']]
+  8487  9179 builder_tree: (root)(45) builder_brief(1) builder_done(16) builder_queue(1) lacked(1) pool_hold(4)   | tests: tests(4)
+  4128  4578 task_add: (root)(41) builder_brief(5) builder_done(1) builder_queue(1) builder_tree(4) paperwork_tree(1) tick(22)   | tests: pool_hold(1) tests(35)
+  3202  4320 builder_brief: (root)(6) builder_done(2) builder_tree(8)   | tests: builder_queue(2) tests(3)
+  2553  3608 builder_done: (root)(4) builder_queue(1) builder_tree(23)   | tests: builder_brief(3)
+  1709  2191 tick: (root)(10) builder_tree(2) open_tasks(3) task_add(1) wording(1)   | tests: tests(46)
+  1281  1799 builder_queue: (root)(3) builder_brief(5) builder_tree(8) pool_hold(2)   | tests: task_start(1) tests(1)
+  1287  1324 pool_hold: (root)(4) builder_brief(2) builder_done(1) builder_queue(1) builder_tree(9)   | tests: 
+   447   643 task_start: (root)(13) open_tasks(1) phase_sources(3) plan_hold(2) tick(5)   | tests: tests(8)
+   434   464 set_down: (root)(7) open_tasks(1) phase_sources(1)   | tests: task_start(1) tests(3)
+   384   415 task_withdraw: (root)(10) open_tasks(2) task_add(1) task_start(1) tick(5)   | tests: tests(3)
+   503   266 phase_sources: (root)(9) tick(2)   | tests: tests(2)
+   390   339 closing_split: (root)(4)   | tests: tests(2)
+   257   316 wording: (root)(3) tick(2)   | tests: tests(3)
+   270   258 paperwork_tree: (root)(4) lacked(1)   | tests: 
+   126   280 task_unstart: (root)(7) phase_sources(1) tick(1)   | tests: task_start(1) tests(3) wording(1)
+   175   193 task_tag: (root)(5) task_add(1) tick(5)   | tests: open_tasks(1) tests(3)
+   213   139 plan_hold: tick(4)   | tests: tests(2)
+   207   109 lacked: (root)(2)   | tests: 
+     0   235 tests:    | tests: (root)(11) builder_tree(1) phase_sources(1) tick(3)
+   223     7 (root):    | tests: 
+   108   120 own_split: (root)(2) closing_split(5)   | tests: tests(2)
+   125    64 open_tasks: (root)(2)   | tests: 

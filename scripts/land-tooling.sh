@@ -16,7 +16,7 @@
 # Test seams (tests/hooks/test-land-tooling.sh): LAND_TOOLING_CHECKS, LAND_TOOLING_LEDGER, LAND_TOOLING_LINT, LAND_TOOLING_TEST (how one landed test file runs) and
 # LAND_TOOLING_PUSH replace the checks, the landed tests' runner and the push.
 # LAND_TOOLING_COMMIT=<sha> is no seam but a mode (468 T46): it lands that one commit's change to FILES, not the clone's, and leaves
-# the clone untouched - a [blocking] tooling hand-in's route (`rust/gate/crates/land/src/land/hand_in/direct.rs`).
+# the clone untouched - a [blocking] tooling hand-in's route (`rust/gate/crates/land_hand_in/src/hand_in/direct.rs`).
 set -uo pipefail
 
 die() { LT_OUTCOME="failed: ${1:0:160}"; printf 'land-tooling: %s\n' "$*" >&2; exit "${2:-1}"; }
@@ -77,7 +77,7 @@ base=$(git -C "$ROOT" merge-base HEAD origin/main) || die "no merge base with or
 # GUARD_EDIT_OK: feature 468 T46 - ONE COMMIT LANDED, NOT THE CLONE (the GM 2026-12-02, port-talk's forty-seventh entry: "Why did you
 # not fix it directly through the bypass overide the frist time"): LAND_TOOLING_COMMIT=<sha> lands that commit's own change to FILES
 # (its parent to it) - a [blocking] hand-in's on staging, which the clone's HEAD does not hold (`make builder-done` asks it,
-# `rust/gate/crates/land/src/land/hand_in/direct.rs`). Every check below runs as before; what reads or writes the CLONE is left out:
+# `rust/gate/crates/land_hand_in/src/hand_in/direct.rs`). Every check below runs as before; what reads or writes the CLONE is left out:
 # its plan rows' commit, the uncommitted check, the merge of main on a failed apply (a commit that does not apply onto main is
 # refused - the correctness tier lands it) and the merge back. Its message never opens "Tooling from <clone>,", so merge_main
 # never takes the clone's side of a file this landing changed.

@@ -321,7 +321,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
 #[test]
 fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
     use l7r_gate_core::ci::fixtures::{commit, git, repo};
-    use l7r_gate_task::builder_tree::stopped_merge::{mark, Owed};
+    use l7r_gate_task_tree::builder_tree::stopped_merge::{mark, Owed};
     let dir = repo("lane-watchdog-heal-merge");
     let p = dir.path();
     commit(p, "a.rs", "one\n");

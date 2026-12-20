@@ -6,7 +6,7 @@
 // in it that the chain holds after the cut; a cut already run red is not run again; and `make tier-carry` carries the tier past a
 // commit on the round arbiter's ruling (ask:tier-dcd61d460b-no-carry: no command did).
 
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 use serde_json::json;
 
 use super::direct::handed_in;

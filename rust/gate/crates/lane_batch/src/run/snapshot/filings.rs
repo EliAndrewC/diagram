@@ -14,7 +14,7 @@
 //    [`HOLD_WAIT_S`] has passed since the last - loud, never each poll.
 // 3. HELD FOR THE TIER (468 T194): D no correctness tier's `moved` line names as the tip it ran green and moved `develop` to
 //    ([`ran`]) is not fast-forwarded - since 468 T192 a spec-only `make file-staged` filing goes onto `develop` at once with no tier
-//    run (`l7r_gate_land::land::fast_track`), so its spec files met no check (spec-lint among them). Nothing is written: the tier owes
+//    run (`l7r_gate_land_filing::fast_track`), so its spec files met no check (spec-lint among them). Nothing is written: the tier owes
 //    the run (the filing's merge put `staging` ahead of `develop`, so its next snapshot holds D), and THE STEP ANSWERS TRUE, holding
 //    the runner's idle clock until it has moved `develop` to a tip of its own.
 // 4. Else a FILINGS BATCH: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the commits' count), main
@@ -26,7 +26,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::short;
+use l7r_gate_land_base::branches::short;
 use serde_json::{json, Value};
 
 use super::{git, holds, rev_list, review_only, Lane, FILINGS, HOLD_WAIT_S, MODE};

@@ -66,7 +66,7 @@ fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_stag
         let tip = w.tip(STAGING);
         file("T03");
         let to = w.tip(STAGING);
-        let track = l7r_gate_land::land::fast_track::filed(&w.root, &tip, &to).unwrap();
+        let track = l7r_gate_land_filing::fast_track::filed(&w.root, &tip, &to).unwrap();
         assert!(
             track.said().contains("put onto develop at once"),
             "{track:?}"
@@ -118,7 +118,7 @@ fn a_task_filed_with_its_queue_line_is_on_develop_at_once_and_the_promotion_take
         w.file_tasks(&|text| format!("{text}- [ ] T03 filed\n      research: rendering\n"));
         queued("# the queue\nT02 fix\nT03 fix\n");
         let to = w.tip(STAGING);
-        let track = l7r_gate_land::land::fast_track::filed(&w.root, &tip, &to).unwrap();
+        let track = l7r_gate_land_filing::fast_track::filed(&w.root, &tip, &to).unwrap();
         assert!(
             track.said().contains("put onto develop at once"),
             "{track:?}"

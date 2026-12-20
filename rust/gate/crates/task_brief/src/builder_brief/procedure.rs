@@ -1,0 +1,442 @@
+// THE TASK'S PROCEDURE IN ITS BRIEF (485 T03; plan D3, D4; spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006):
+// a task line's `[procedure: <name>]` names `docs/process/procedures/<name>.md`, whose three parts - its opening check, its
+// working checklist and its close-out - the brief carries in place of the default's opening steps where the opening check's
+// `replaces: plan review` line says so (the plan section, `make decide` and the plan review; US1 scenario 4: a procedure naming
+// none keeps the plan review). A name with no file runs the default (US3's kinds, each until its amendment).
+//
+// THE OPENING CHECK runs before the tree is taken, so before any edit (D4); a refusal names the task and the default, with no
+// escape (the spec gives none). For `process-decision-conversion`: the task line names exactly one ident in backticks that is a
+// `docs/process/<IDENT>/` directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN (490 T72): that directory, each file citing
+// `PROCESS: <IDENT>` and those files' tests (`l7r_gate_core::ident_scope`), beside the conversion's own records (485 T10, T15:
+// `l7r_records::procedure::conversion_records`) - never taken from the queue entry's `files=`, a list written at filing that a later
+// change made stale, so 490 T02's and T03's first briefs were refused over it (2026-12-18). An entry's path outside the scope is
+// refused as a wider task's, but one the scope held when it was listed ([`once_held`]) is stale: said on stderr, held to nothing. A diff reaching past the scope is the close-out's record's to refuse (D6), which builds the same
+// one at the diff's commit (`procedure/close/scope.rs`). A lane repair's brief does not run
+// it again (485 T155): it mends the change the first brief checked.
+//
+// The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
+// `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the file's ~6,000 whole.
+//
+// THE ONE READER (485 T07): the tag and the file are read by 485 T02's `l7r_records::procedure`, as `make task-add` and `make
+// quick` read them, so a tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file
+// `make quick` refuses are refused here too. The file is read at the tree's base (`staging`'s at `staged`), so by
+// [`procedure::parse`] over that text rather than [`procedure::find`], which reads the clone's own.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_core::ident_scope;
+use l7r_queue::builder_queue;
+use l7r_records::checks::arbiter::iso_seconds;
+use l7r_records::features::lookup;
+use l7r_records::procedure;
+
+use super::STAGING;
+
+// The conversion kind's name (485 T01's file).
+pub const CONVERSION: &str = "process-decision-conversion";
+
+// The verdict-apply kind's name (485 T132): a step the close-out cycle dispatches, never a task filed or briefed.
+pub const APPLY: &str = "verdict-apply";
+
+// Why a line tagged [`APPLY`] is no task, said alike by `make task-add`'s refusal of its filing and the brief's of a line
+// written by hand (485 T142).
+pub fn apply_is_no_task() -> String {
+    format!("procedure {APPLY} is no task's: the close-out cycle dispatches the {APPLY} agent on a process-format verdict (docs/process/procedures/{APPLY}.md), nothing filed or briefed")
+}
+
+// A task's procedure as its brief carries it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Procedure {
+    pub(super) name: String,
+    // Its opening check names the close-out that replaces the plan review.
+    pub(super) replaces: bool,
+    // The top-level items of each part, in [`procedure::PARTS`]' order.
+    counts: [usize; 3],
+    // What its opening check found, said in the block (the ident checked and the file to read).
+    found: String,
+    // Its opening check was not run again, the brief a lane repair's (485 T155).
+    repaired: bool,
+}
+
+impl Procedure {
+    // The file's path under the tree's base.
+    fn path(&self) -> String {
+        format!("{}/{}.md", procedure::DIR, self.name)
+    }
+
+    // The block's line carrying the procedure (D3).
+    pub fn line(&self) -> String {
+        let [open, work, close] = self.counts;
+        if self.replaces {
+            let at = if self.repaired {
+                "the task's first brief, not run again at a repair's"
+            } else {
+                "this brief"
+            };
+            format!("PROCEDURE {} ({}, read it whole first; it replaces the plan review): its Opening check ({}) passed at {at}{}; its Working checklist ({}, each with its pitfall) is your SHAPE; its Close-out ({}) is the session's, after your hand-in.\n",self.name, self.path(), counted(open, "item"), self.found, counted(work, "step"), counted(close, "step"))
+        } else {
+            format!("PROCEDURE {} ({}, read it whole first): it keeps the plan review as its opening check; its Working checklist ({}) is yours; its Close-out ({}) is the session's.\n", self.name, self.path(), counted(work, "step"), counted(close, "step"))
+        }
+    }
+
+    // The STOP POINT of a procedure replacing the plan review: no plan section, `make decide` or plan review asked.
+    pub(super) fn stop(&self) -> String {
+        format!("STOP POINT (fix, procedure {}): its Working checklist, then hand in; the close-out is the session's - no plan section, `make decide`, plan review or claims step.", self.name)
+    }
+}
+
+// The text of `rel` at the tree's base: `staging`'s where `staged`, else the clone's own file.
+fn text_at(clone: &Path, staged: bool, rel: &str) -> Option<String> {
+    if !staged {
+        return std::fs::read_to_string(clone.join(rel)).ok();
+    }
+    let out = crate::git_out(clone, &["show", &format!("{STAGING}:{rel}")]).ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+// Whether `rel` is a directory at the tree's base.
+fn dir_at(clone: &Path, staged: bool, rel: &str) -> bool {
+    if !staged {
+        return clone.join(rel).is_dir();
+    }
+    crate::git_out(clone, &["cat-file", "-t", &format!("{STAGING}:{rel}")])
+        .is_ok_and(|o| o.status.success() && o.stdout.starts_with(b"tree"))
+}
+
+// Procedure `name`, its file `text` (at `path`) read by [`procedure::parse`], the reader `make quick` checks every file by
+// (485 T07); the refusal where that reader refuses it.
+fn parts(name: &str, path: &str, text: &str) -> Result<Procedure, String> {
+    let read = procedure::parse(name, text)
+        .map_err(|why| format!("builder-brief: refused - {path}: {why}\n"))?;
+    Ok(Procedure {
+        name: name.to_owned(),
+        replaces: read.replaces == procedure::Replaces::PlanReview,
+        counts: read
+            .parts
+            .map(|part| part.lines().filter(|l| l.starts_with("- ")).count()),
+        found: String::new(),
+        repaired: false,
+    })
+}
+
+// The idents `line` names in backticks, sorted and once each: the conversion's opening check's reading, `make task-add`'s at
+// filing too (485 T17).
+pub fn backticked(line: &str) -> Vec<&str> {
+    let mut ids: Vec<&str> = line
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .filter(|w| ident(w))
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
+// An ident: a capital, then capitals, digits and underscores.
+pub fn ident(word: &str) -> bool {
+    let mut chars = word.chars();
+    chars.next().is_some_and(|c| c.is_ascii_uppercase())
+        && word.len() > 1
+        && chars.all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+}
+
+// What a brief asks of its procedure: the clone, its tree's base, the feature and the tasks with their lines.
+pub struct Of<'a> {
+    pub(super) clone: &'a Path,
+    pub(super) staged: bool,
+    pub(super) key: &'a str,
+    // The feature directory's name, `specs/<name>/`.
+    pub(super) name: &'a str,
+    pub(super) kind: &'a str,
+    pub(super) task: &'a str,
+    // The git common directory, where `l7r-process-format/<run>/` holds the process-format runs (485 T44).
+    pub(super) common: &'a Path,
+    // The task's first brief: no lane repair, and no source notes written by an earlier one (a fix round's, 477 T410).
+    pub(super) first: bool,
+    // A lane repair's brief (485 T155): the conversion's opening check is not run again.
+    pub(super) repair: bool,
+}
+
+// The procedure the brief's tasks run, after its opening check, and the notes it says on stderr; none for the default. The
+// refusal, before any tree is taken, where the bundle mixes procedures, a replacing one is briefed as another kind than a fix,
+// its file lacks a part, its opening check fails, or a task's tag is [`APPLY`], a step no builder is briefed (485 T142).
+pub fn of(
+    o: &Of,
+    lines: &[(&String, String)],
+    notes: &mut String,
+) -> Result<Option<Procedure>, String> {
+    let mut tags: Vec<(&str, Option<String>)> = Vec::new();
+    for (t, l) in lines {
+        let name = procedure::of(l)
+            .transpose()
+            .map_err(|why| refiled(o, t, &why))?;
+        // 485 T142: a verdict-apply line written by hand is refused as its filing is, whether or not its file stands
+        if name.as_deref() == Some(APPLY) {
+            return Err(format!("builder-brief: refused - {} {t}'s procedure tag: {}; re-file a fix the step sets aside without the tag\n", o.key, apply_is_no_task()));
+        }
+        tags.push((t.as_str(), name));
+    }
+    let Some(name) = tags.first().and_then(|(_, n)| n.as_deref()) else {
+        if tags.iter().any(|(_, n)| n.is_some()) {
+            return Err(mixed(o, &tags));
+        }
+        return Ok(None);
+    };
+    if tags.iter().any(|(_, n)| n.as_deref() != Some(name)) {
+        return Err(mixed(o, &tags));
+    }
+    let path = format!("{}/{name}.md", procedure::DIR);
+    let Some(text) = text_at(o.clone, o.staged, &path) else {
+        // `procedure::find`'s rule, read at the tree's base: a listed kind with no file runs the default, any other name is refused
+        if !procedure::LISTED.contains(&name) {
+            let why = format!("`{name}` has no procedure file ({path}) and is none of the kinds that run the default until theirs is written ({})", procedure::LISTED.join(", "));
+            return Err(refiled(o, tags[0].0, &why));
+        }
+        let _ = writeln!(
+            notes,
+            "builder-brief: {} {}'s [procedure: {name}] has no {path}: it runs the default",
+            o.key, o.task
+        );
+        return Ok(None);
+    };
+    let mut p = parts(name, &path, &text)?;
+    if p.replaces && o.kind != "fix" {
+        return Err(format!("builder-brief: refused - {} {} runs procedure {name}, which replaces the plan review: brief it KIND=fix\n  make builder-brief T={} F={} KIND=fix\n", o.key, o.task, o.task, o.key));
+    }
+    // 485 T155: a repair mends the task's own handed-in change, whose scope its first brief checked - and that change may have
+    // un-cited the very files its queue entry names (r570 of 485 T136, refused for the citations T136 moved or removed)
+    p.repaired = name == CONVERSION && o.repair;
+    if name == CONVERSION && !o.repair {
+        for (t, line) in lines {
+            p.found = conversion(o, t, line, notes)
+                .map_err(|why| format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}. A conversion reaches no further than one decision's directory and the comment lines citing it (spec US2 scenario 5), so it runs the default: re-file it without the tag, or split it into a conversion task and a default task\n", o.key))?;
+            if let Some(why) = unformatted(o, line) {
+                return Err(format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}, then brief {t} again\n", o.key));
+            }
+        }
+    }
+    Ok(Some(p))
+}
+
+// The refusal of a bundle whose tasks run different procedures.
+fn mixed(o: &Of, tags: &[(&str, Option<String>)]) -> String {
+    let each: Vec<String> = tags
+        .iter()
+        .map(|(t, n)| format!("{t} {}", n.as_deref().unwrap_or("the default")))
+        .collect();
+    format!(
+        "builder-brief: refused - {} {} mixes procedures ({}): a bundle runs one; brief each alone\n",
+        o.key,
+        o.task,
+        each.join(", ")
+    )
+}
+
+// The refusal of task `task`'s tag, `why` the shared reader's (485 T07): the task is re-filed, its tag naming a procedure or gone.
+fn refiled(o: &Of, task: &str, why: &str) -> String {
+    format!("builder-brief: refused - {} {task}'s procedure tag: {why}: re-file it naming a procedure, or without the tag to run the default\n", o.key)
+}
+
+// The conversion's opening check of `task` and its `line` (D4): what the block says it found, or why it refuses; a stale path
+// of its queue entries is said in `notes`.
+fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<String, String> {
+    let ids = backticked(line);
+    let [id] = ids[..] else {
+        let named: Vec<String> = ids.iter().map(|i| format!("`{i}`")).collect();
+        return Err(format!(
+            "its line names {} idents in backticks ({}), not exactly one",
+            ids.len(),
+            named.join(", ")
+        ));
+    };
+    let dir = format!("docs/process/{id}");
+    if !dir_at(o.clone, o.staged, &dir) {
+        return Err(format!("{dir}/ is no directory at the tree's base"));
+    }
+    let queue = lookup::dir_named(o.clone, o.name)
+        .and_then(|d| std::fs::read_to_string(d.join(l7r_base::names::QUEUE_FILE)).ok());
+    let entries = builder_queue::parse(&queue.unwrap_or_default()).unwrap_or_default();
+    let base = if o.staged { STAGING } else { "HEAD" };
+    let scope = ident_scope::files(o.clone, base, id);
+    let within = |f: &str| f == dir || f.starts_with(&format!("{dir}/"));
+    for f in entries
+        .iter()
+        .filter(|e| e.tasks.iter().any(|t| t == task))
+        .flat_map(|e| &e.files)
+        .map(|f| f.trim_end_matches('/'))
+        .filter(|f| !within(f) && !procedure::is_conversion_record(o.name, f))
+        .filter(|f| !scope.iter().any(|s| s == f))
+    {
+        if !once_held(o.clone, base, id, f) {
+            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(o.name).join(", ")));
+        }
+        let _ = writeln!(notes, "builder-brief: {} {task}'s queue entry lists {f}, in `{id}`'s scope when it was listed and no longer: a change there is not this conversion's", o.key);
+    }
+    Ok(format!(
+        " for `{id}`, its scope built now - {dir}/ and the comments of {} (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit",
+        counted(scope.len(), "file")
+    ))
+}
+
+// Whether `file` was in `id`'s scope when a queue entry listed it: at any commit of `base`'s history that wrote or took out the path
+// in a feature's queue file (a task moved to another feature keeps its first listing's). Such a path went stale; any other was put
+// there as a wider scope, which the opening check refuses (485 FR-006, SC-001).
+fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> bool {
+    let pick = format!("-S{file}");
+    let queues = lookup::pathspecs(l7r_base::names::QUEUE_FILE);
+    let mut args = vec!["log", "--format=%H", &pick, base, "--"];
+    args.extend(queues.iter().map(String::as_str));
+    crate::git_out(clone, &args).is_ok_and(|out| {
+        String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .any(|c| ident_scope::files(clone, c, id).iter().any(|s| s == file))
+    })
+}
+
+// The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s
+// `close.rs`, 485 T29).
+const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
+
+// THE FORMAT FIRST (485 T44; the procedure's "Before the brief", 485 T32): a first brief of a task on an ident already converted -
+// its directory at the tree's base holding `CLAUDE.md` and `why.md` and no `decision.md`, so a citation run or a re-conversion -
+// whose ident has no passing process-format verdict, why it is refused; none where one has passed, the ident is in the old layout
+// (its conversion's close-out runs process-format), or the brief is a later one (a fix round or a lane repair, whose close-out
+// has not yet run). A verdict passes as `make procedure-close` takes it (`close.rs`): the agent's reply counting `0 finding(s)`
+// for the ident with no rule ruled BROKEN, a third run's whose every finding is new ground, its fix committed ([`new_ground_stands`],
+// 490 T51), or a round arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside
+// that ident's bundle in a run directory under `l7r-process-format/`. WHY: 485 T39's opening check passed
+// `COORDINATOR_KEPT_AWAKE` with no bundle ever written for it, so its close-out's three runs judged the earlier conversion's text
+// beside the citations (T42's findings).
+fn unformatted(o: &Of, line: &str) -> Option<String> {
+    // the one ident `conversion` has already held the line to
+    let id = *backticked(line).first()?;
+    let dir = format!("docs/process/{id}");
+    let at = |f: &str| text_at(o.clone, o.staged, &format!("{dir}/{f}")).is_some();
+    if !o.first || !at("CLAUDE.md") || !at("why.md") || at("decision.md") {
+        return None;
+    }
+    let runs = o.common.join("l7r-process-format");
+    let passed = std::fs::read_dir(&runs)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|run| run.join(format!("{id}.md")).is_file())
+        .filter_map(|run| std::fs::read_to_string(run.join(format!("{id}-verdict.md"))).ok())
+        .any(|text| passes(&text, id) || new_ground_stands(o, &text, id))
+        || closed_out(o, id);
+    (!passed).then(|| format!("`{id}` is converted ({dir}/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS={id}, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/{id}-verdict.md", runs.join("<run>").display()))
+}
+
+// Where the close-out cycle saves each run's reply, `<FEATURE>-<TASK>-format<run>.md` (`.claude/workflows/close-out.js`, step 1,
+// 485 T94), the mirror guard refusing a copy beside the bundle.
+const CLOSE_OUT: &str = "l7r-close-out";
+
+// Whether a file of the close-out's replies ([`CLOSE_OUT`]) is a process-format reply passing for `id` (485 T128): its count line
+// names the ident with no finding and no rule is ruled BROKEN, or its new-ground findings' fix stands ([`new_ground_stands`]). A round arbiter's ruling saved there names no ident, so it is none here; a
+// ruling counts beside its bundle under `l7r-process-format/`.
+fn closed_out(o: &Of, id: &str) -> bool {
+    std::fs::read_dir(o.common.join(CLOSE_OUT))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| std::fs::read_to_string(e.path()).ok())
+        .filter(|text| serde_json::from_str::<serde_json::Value>(text).is_err())
+        .any(|text| passes(&text, id) || new_ground_stands(o, &text, id))
+}
+
+// Whether `text` is a process-format reply on `id` that the stopping rule ends by `new_ground_fixed` with its fix standing (490
+// T51): a third run or later on the ident's newest bundle, every finding new ground (`l7r_gate_plan::plan::new_ground_run`, the
+// class `make procedure-close` passes), and each finding's file changed at the tree's base by a commit authored after that bundle
+// was written. The author's time, which a cherry-pick or a merge keeps, so an earlier round's fix filed late is none. A commit is
+// held to its file, never to the words found: a fix that adds a missing bullet leaves them standing (490 T01's run 3).
+// WHY: that ending has no further run, so no 0-finding reply is ever written, and 490 T01's brief needed an arbiter ask.
+fn new_ground_stands(o: &Of, text: &str, id: &str) -> bool {
+    let Some((run, files)) = l7r_gate_plan::plan::new_ground_run(o.common, id, text) else {
+        return false;
+    };
+    let Some(bundled) = run_seconds(&run) else {
+        return false;
+    };
+    let base = if o.staged { STAGING } else { "HEAD" };
+    files.iter().all(|file| {
+        let args = ["log", "--format=%aI", base, "--", file];
+        crate::git_out(o.clone, &args).is_ok_and(|out| {
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .filter_map(iso_seconds)
+                .any(|at| at > bundled)
+        })
+    })
+}
+
+// A run directory's UTC time, `20261218T130415Z`, as epoch seconds; None where its name is none.
+fn run_seconds(run: &str) -> Option<f64> {
+    let part = |from: usize, to: usize| run.get(from..to);
+    iso_seconds(&format!(
+        "{}-{}-{}T{}:{}:{}+00:00",
+        part(0, 4)?,
+        part(4, 6)?,
+        part(6, 8)?,
+        part(9, 11)?,
+        part(11, 13)?,
+        part(13, 15)?
+    ))
+}
+
+// Whether the saved verdict `text` passes for `id`: a round arbiter's ruling, or the agent's reply counting no finding and
+// ruling no rule BROKEN.
+fn passes(text: &str, id: &str) -> bool {
+    if serde_json::from_str::<serde_json::Value>(text)
+        .is_ok_and(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
+    {
+        return true;
+    }
+    let mut lines = text.lines().map(str::trim);
+    let zero = format!("process-format: {id} - 0 finding(s)");
+    lines.clone().any(|l| l == zero) && !lines.any(|l| l.ends_with(": BROKEN"))
+}
+
+// `count` of `word`, its plural an `s` past one.
+fn counted(count: usize, word: &str) -> String {
+    if count == 1 {
+        format!("1 {word}")
+    } else {
+        format!("{count} {word}s")
+    }
+}
+
+// A BATCH'S FIX-UP OF TAGGED TASKS (the plan review's round 2, FR-003): one line a procedure with a file that any of the batch's
+// `tasks` (`<feature>:<task>` or this feature's bare id, their lines read at the tree's base) runs - `PROCEDURE <name>: <tasks>.`,
+// what it asks said once in `common.md`'s THE PROCEDURE, since the fix-up's block stood at 1,986 of its 2,000 with it (2026-12-12) -
+// so its builder fixes those tasks' reds by the file's checklist; none where no task runs one. No opening check runs: a fix-up mends the
+// batch's reds in the files its tasks already changed, so it declares no scope of its own, and refusing it would stall the batch
+// the lane owes; the procedures' close-outs stay the session's. Its block already asks none of the steps a procedure replaces.
+pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
+    let mut runs: Vec<(String, Vec<String>)> = Vec::new();
+    for t in tasks {
+        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+        let Ok((_, text)) = super::spec_of(clone, f, false, staged) else {
+            continue;
+        };
+        let line = super::task_line(&text, id).unwrap_or_default();
+        let Some(Ok(name)) = procedure::of(&line) else {
+            continue;
+        };
+        if text_at(clone, staged, &format!("{}/{name}.md", procedure::DIR)).is_none() {
+            continue;
+        }
+        match runs.iter_mut().find(|(n, _)| *n == name) {
+            Some((_, ts)) => ts.push(t.clone()),
+            None => runs.push((name, vec![t.clone()])),
+        }
+    }
+    runs.iter().fold(String::new(), |mut out, (name, ts)| {
+        let _ = writeln!(out, "PROCEDURE {name}: {}.", ts.join(","));
+        out
+    })
+}

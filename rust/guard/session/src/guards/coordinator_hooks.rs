@@ -12,7 +12,7 @@
 // - `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `code`: a write of a file under `rust/` or `scripts/` in its clone is refused ("the coordinator's own code changes go to a
 //   builder", plan D13 - stated, unenforced until here), naming `make builder-brief`;
 // - `COORDINATOR_ONLY_ORCHESTRATES.carries`, `carry`: `make carry` run in its clone needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane
-//   needs `LAND_HERE_OK` (`rust/gate/crates/land/src/land/route.rs`). WHY here and not in the gate: only a hook's payload says
+//   needs `LAND_HERE_OK` (`rust/gate/crates/land_run/src/route.rs`). WHY here and not in the gate: only a hook's payload says
 //   whether a call is the main session's.
 //
 // WHO IS THE COORDINATOR (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`):

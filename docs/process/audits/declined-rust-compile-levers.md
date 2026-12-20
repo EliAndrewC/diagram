@@ -51,6 +51,11 @@ The lane's and measure's splits, measured by 494 T35 (`docs/records/measurements
 largest test build peaks at 0.59 GB against 1.20, and measure's at 0.38 against 0.64. A commit recompiles 51.9k lines of them on
 average against 83.5k. The `l7r_gate` binary's own peak stays at 0.69 GB.
 
+The land's and task's splits, measured by 497 T92 (`docs/records/measurements/2026-12-20/497-t92-land-task-split/results.md`,
+2026-12-20): l7r_gate_land (59.0k lines) and l7r_gate_task (57.4k) into six crates each, cut by their module graphs. Over 242 commits of
+a week, a commit's own crates recompile 26.1k lines on average against 72.2k, and with the lane and the binary built on them 133.8k
+against 186.9k. Compile memory and seconds were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

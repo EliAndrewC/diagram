@@ -94,7 +94,7 @@ use std::process::Command;
 use std::time::SystemTime;
 
 use l7r_base::layout::log_path_in;
-use l7r_gate_task::builder_done::held_by;
+use l7r_gate_task_base::held::held_by;
 use l7r_queue::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
@@ -298,7 +298,7 @@ fn short(sha: &str) -> String {
 
 // The feature's spec directory's name in `tree`, as a repair entry names its feature.
 fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
-    l7r_gate_task::tick::spec_dir(tree, feature)
+    l7r_gate_task_base::place::spec_dir(tree, feature)
         .and_then(|d| Some(d.file_name()?.to_string_lossy().into_owned()))
         .ok_or_else(|| {
             format!(

@@ -41,12 +41,12 @@
 | `OURS` | ["GUESS", "UNRESEARCHED", "CON | rust/gate/crates/claims/src/claims/tunables.rs:18 | no | NO |
 | `OWN_LINE` | 240 | rust/gate/crates/cohort/src/push.rs:473 | no | NO |
 | `OWN_FIRST` | 3 | rust/gate/crates/cohort/src/push.rs:475 | no | NO |
-| `STAGE_BACKUP_S` | 3600 | rust/gate/crates/land/src/land/backup.rs:40 | no | NO |
-| `STAGE_BACKUP_COMMITS` | 20 | rust/gate/crates/land/src/land/backup.rs:44 | no | NO |
-| `LOCK_WAIT_S` | 1.0 | rust/gate/crates/land/src/land/backup.rs:54 | no | NO |
-| `HAND_IN_TRIES` | 3 | rust/gate/crates/land/src/land/hand_in/staged.rs:32 | no | NO |
-| `STOP_WAIT` | std::time::Duration::from_secs | rust/gate/crates/land/src/land/stop.rs:116 | no | NO |
-| `TAKE_TRIES` | 3 | rust/gate/crates/land/src/land/take_main.rs:43 | no | NO |
+| `STAGE_BACKUP_S` | 3600 | rust/gate/crates/land_base/src/backup.rs:40 | no | NO |
+| `STAGE_BACKUP_COMMITS` | 20 | rust/gate/crates/land_base/src/backup.rs:44 | no | NO |
+| `LOCK_WAIT_S` | 1.0 | rust/gate/crates/land_base/src/backup.rs:54 | no | NO |
+| `HAND_IN_TRIES` | 3 | rust/gate/crates/land_hand_in/src/hand_in/staged.rs:32 | no | NO |
+| `STOP_WAIT` | std::time::Duration::from_secs | rust/gate/crates/land_run/src/stop.rs:116 | no | NO |
+| `TAKE_TRIES` | 3 | rust/gate/crates/land_carry/src/take_main.rs:43 | no | NO |
 | `LANE_MAX` | usize::MAX | rust/gate/crates/lane/src/batch.rs:46 | no | NO |
 | `TRIES` | 3 | rust/gate/crates/lane/src/end/carry.rs:41 | no | NO |
 | `LANE_RETRY` | 0 | rust/gate/crates/lane/src/halve.rs:39 | no | NO |
@@ -118,11 +118,11 @@
 | `SIZE` | "size=2g,mode=1777" | rust/gate/crates/rustc/src/rustc/tmpfs.rs:48 | no | NO |
 | `PER_CORE` | 3 | rust/gate/crates/rustc/src/rustc/under_load.rs:46 | no | NO |
 | `GRACE_S` | 10.0 | rust/gate/crates/rustc/src/rustc/under_load.rs:48 | no | NO |
-| `REDS` | 4 | rust/gate/crates/task/src/builder_brief.rs:493 | no | NO |
-| `MOST` | 3 | rust/gate/crates/task/src/builder_brief/tools.rs:14 | no | NO |
-| `WINDOW` | 7.0 * 86_400.0 | rust/gate/crates/task/src/closing_split.rs:30 | no | NO |
-| `LOCK_WAIT_S` | 120.0 | rust/gate/crates/task/src/task_add.rs:488 | no | NO |
-| `WAIT_S` | 900.0 | rust/gate/crates/task/src/task_add/in_flight.rs:29 | no | NO |
+| `REDS` | 4 | rust/gate/crates/task_brief/src/builder_brief.rs:493 | no | NO |
+| `MOST` | 3 | rust/gate/crates/task_brief/src/builder_brief/tools.rs:14 | no | NO |
+| `WINDOW` | 7.0 * 86_400.0 | rust/gate/crates/task_tick/src/closing_split.rs:30 | no | NO |
+| `LOCK_WAIT_S` | 120.0 | rust/gate/crates/task_add/src/task_add.rs:488 | no | NO |
+| `WAIT_S` | 900.0 | rust/gate/crates/task_add/src/task_add/in_flight.rs:29 | no | NO |
 | `REFERENCE_PER_HOUSE` | 4000.0 | rust/gate/crates/trials/src/measure/budget_change/rules.rs:21 | no | NO |
 | `REFERENCE_PER_THING` | 4000.0 | rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs:79 | no | NO |
 | `JOBS_MAX` | 3 | rust/guard/shared/src/builder_brief.rs:26 | no | NO |

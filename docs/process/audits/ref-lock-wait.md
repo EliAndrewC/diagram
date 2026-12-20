@@ -14,7 +14,7 @@ cadence-days: 30
 covers: REF_LOCK_WAIT_MS
 covers: WAITED_MS
 ---
-The one function that moves either ref (`rust/gate/crates/land/src/land/branches.rs`, `advance`) gives its `git update-ref` this
+The one function that moves either ref (`rust/gate/crates/land_base/src/branches.rs`, `advance`) gives its `git update-ref` this
 wait as `core.filesRefLockTimeout`, git's own bounded retry, 0.1 s where unset. `REF_LOCK_WAIT_MS` = 10,000 is a GUESS: a ref's
 lock is held for one write, so ten seconds outlasts a writer slowed by a busy disk. Past it the hand-in leaves its work as a stop
 that the same command resumes, and git's words name the lock file to remove where a process died holding it.

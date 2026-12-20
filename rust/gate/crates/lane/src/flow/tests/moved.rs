@@ -83,7 +83,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
     git(&moving, &["add", "-A"]);
     git(&moving, &["commit", "-qm", "900 and 901 as they stood"]);
     let said =
-        l7r_gate_task::task_add::task_move::cli(&["900".to_owned(), "901".to_owned()], &moving);
+        l7r_gate_task_add::task_add::task_move::cli(&["900".to_owned(), "901".to_owned()], &moving);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     if removed {
         std::fs::remove_dir_all(moving.join(SPEC)).unwrap();
@@ -139,7 +139,7 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     taken(&w, &feature, &task);
     // started by its old reference
     let (f, t) = by_old(&w.tree);
-    let started = l7r_gate_task::task_start::cli(&[f.clone(), t.clone()], &w.tree);
+    let started = l7r_gate_task_tick::task_start::cli(&[f.clone(), t.clone()], &w.tree);
     assert_eq!(started.code, 0, "{}\n{}", started.stdout, started.stderr);
     // the review's pass, logged before the move under the old slug
     let pass = serde_json::json!({"date": "2026-12-18", "check": "spec-fidelity", "agent": "flow-moved",
@@ -156,7 +156,7 @@ fn by_its_old_reference(tag: &str, removed: bool) {
             String::new()
         }
     };
-    handed(&l7r_gate_land::land::hand_in_with(
+    handed(&l7r_gate_land::hand_in_with(
         &[t.clone(), f.clone()],
         &w.tree,
         &var,

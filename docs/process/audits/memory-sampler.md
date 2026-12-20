@@ -21,7 +21,7 @@ covers: rule of scripts/container/builder-brief.md: the memory sampler starts wi
 ---
 
 451 T274 (`rust/gate/crates/measure_time/src/measure/sampler.rs`, its report `sampler/report.rs`; asked for by every handout in
-`rust/gate/crates/task/src/builder_tree.rs`). `docs/process/process-decisions.md`, "Two code builders at once": the count of builders
+`rust/gate/crates/task_tree/src/builder_tree.rs`). `docs/process/process-decisions.md`, "Two code builders at once": the count of builders
 is the largest that still shortens total time with peak memory under a margin, and on 2026-11-26 the memory half was a shell
 loop the coordinating session started by hand - the two- and three-builder code runs were sampled, the three- and four-at-once
 comment batches were not. `make builder-tree` now asks `l7r-gate measure sampler start` at every handout, which starts the

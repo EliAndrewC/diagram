@@ -34,17 +34,17 @@ sources:
 - specs/477-lane-builder-followups/arbiter.jsonl
 - specs/485-task-procedures-by-kind/arbiter.jsonl
 - Makefile
-- rust/gate/crates/land/src/land.rs
-- rust/gate/crates/land/src/land/ticks.rs
-- rust/gate/crates/land/src/land/ticked.rs
-- rust/gate/crates/land/src/land/eject_revert/untick.rs
-- rust/gate/crates/land/src/land/file_staged/tick.rs
-- rust/gate/crates/land/src/land/hand_in/own_tick.rs
+- rust/gate/crates/land_run/src/lib.rs
+- rust/gate/crates/land_run/src/ticks.rs
+- rust/gate/crates/land_run/src/ticked.rs
+- rust/gate/crates/land_carry/src/eject_revert/untick.rs
+- rust/gate/crates/land_filing/src/file_staged/tick.rs
+- rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs
 - rust/gate/crates/lane/src/runner/run/snapshot/pending.rs
 - rust/gate/crates/lane/src/snapshot/direct.rs
 - rust/gate/crates/lane/src/snapshot/promoted.rs
 - rust/gate/crates/measure/src/measure/task_time/ticked.rs
-- rust/gate/crates/task/src/builder_queue.rs
+- rust/gate/crates/task_brief/src/builder_queue.rs
 - rust/guard/shared/queue/src/builder_queue/facts.rs
 - rust/guard/shared/queue/src/builder_queue/policy.rs
 - rust/guard/shared/queue/src/builder_queue/policy/on_main.rs
@@ -53,19 +53,19 @@ sources:
 kind: scenario
 question: A builder, working in its pool tree, finishes its task and runs `make tick F=486 T=T20 NOTE="..."` to mark it done before handing in. What happens, and what should it do instead?
 answer: The tick is refused before anything is read, with nothing ticked (exit 2): the tree is a builder's pool tree, and a builder's tick belongs to its hand-in. The builder runs `make builder-done T=<task> F=<feature> MSG="<subject>"`, which commits the work and its ticked box onto staging together in one commit. `make tick` is for the coordinator's tree alone (a session's own task, a research box), where it files the tick onto staging.
-source: rust/gate/crates/land/src/land/file_staged/tick.rs, pool_tree's refusal at line 117 (returned at line 69); 486 T03 (plan D5, and D2 for why a builder's tick is its hand-in's)
+source: rust/gate/crates/land_filing/src/file_staged/tick.rs, pool_tree's refusal at line 117 (returned at line 69); 486 T03 (plan D5, and D2 for why a builder's tick is its hand-in's)
 
 ## Q2
 kind: scenario
 question: `make builder-done` hands in a task, the apply verifies, but the tick run inside the hand-in refuses (for example, a plan section is still owed). What state is left behind, and what does the builder do?
 answer: A refused tick refuses the whole hand-in: nothing is committed, no branch moves (staging is unchanged), the work stays applied onto the tree's base uncommitted, the scratch refs are gone and the tick's own writes are put back. The tick's words are printed; the builder answers them and runs the hand-in again. The work never reaches staging without its tick. (A box already ticked in the tree is passed over, not refused.)
-source: rust/gate/crates/land/src/land/hand_in/own_tick.rs, the refusal at line 65 (module doc lines 10-14); 486 T05 (plan D2; spec FR-002, SC-005)
+source: rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs, the refusal at line 65 (module doc lines 10-14); 486 T05 (plan D2; spec FR-002, SC-005)
 
 ## Q3
 kind: scenario
 question: A lane batch's `make land` is landing a hand-in made before 486 T05, and its task's box is still open. Does the landing tick it? What is owed, and by whom?
 answer: No. A landing ticks nothing. It prints that the task is "not ticked - a landing ticks nothing (486 T07, plan D3)", because a box ticks inside the hand-in that carries its work. A task handed in before that is owed its tick, which the session makes with `make tick F= T= NOTE=`. In the clone that tick is committed and filed onto staging, never onto main or develop. `make builder-next` lists such a task as owed its tick and does not offer it to a builder.
-source: rust/gate/crates/land/src/land/ticks.rs, the not-ticked message at line 34 (citation line 32); 486 T07 (plan D3), 486 T13; rust/guard/shared/queue/src/builder_queue/policy/on_main.rs lines 28-31
+source: rust/gate/crates/land_run/src/ticks.rs, the not-ticked message at line 34 (citation line 32); 486 T07 (plan D3), 486 T13; rust/guard/shared/queue/src/builder_queue/policy/on_main.rs lines 28-31
 
 ## Q4
 kind: scenario
@@ -77,7 +77,7 @@ source: rust/guard/shared/queue/src/builder_queue/facts.rs, `promoted` at line 4
 kind: scenario
 question: The lane ejects a hand-in whose own commit carries its task's tick and a `pending` arbiter-fix row naming that task. What does the eject's revert do to the task's state?
 answer: In the same single revert commit it unticks the task: the box goes back open where the tick took it from (tasks.md or its part, in task order), and it is taken out of the archive (`archive::take_out`; an emptied part is removed and the index rewritten). The plan section goes back to the open plan. The arbiter.jsonl rows the tick added for that task, the hand-in's own done or pending row, are taken out, so the fix reads open again until the repair's own hand-in carries it. Other record paths are kept as the tip has them. A task whose tick or block cannot be found is left ticked and named `ticked`.
-source: rust/gate/crates/land/src/land/eject_revert/untick.rs, `untick` at line 259 (citation line 20, doc lines 1-18); 486 T08 (plan D4), 486 T16 (plan D8), originally 477 T354
+source: rust/gate/crates/land_carry/src/eject_revert/untick.rs, `untick` at line 259 (citation line 20, doc lines 1-18); 486 T08 (plan D4), 486 T16 (plan D8), originally 477 T354
 
 ## Q6
 kind: scenario

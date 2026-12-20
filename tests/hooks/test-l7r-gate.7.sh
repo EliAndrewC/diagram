@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-l7r-gate.7.sh - the seventh shard of l7r-gate.sh's suite: A PAPERWORK DISPATCH'S TREE RUNS THE COORDINATOR'S BUILD (477 T656;
-# `rust/gate/crates/task/src/paperwork_tree.rs`). A scratch checkout in the new shape - the coordinator's tree under its `.worktrees/`,
+# `rust/gate/crates/task_base/src/paperwork_tree.rs`). A scratch checkout in the new shape - the coordinator's tree under its `.worktrees/`,
 # the registry naming it - with a paperwork tree beside it (its own git directory holding the mark `l7r-paperwork`) and a hand tree
 # with no mark: the marked tree's `l7r-gate` is the coordinator's build, run unbuilt with the tree as its own; the unmarked tree, and
 # the marked one once the coordinator's build is gone, run their own.

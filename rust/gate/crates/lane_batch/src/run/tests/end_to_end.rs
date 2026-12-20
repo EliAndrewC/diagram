@@ -37,7 +37,7 @@ fn new_shape(w: &World) -> PathBuf {
     let land = layout.role_tree("land");
     assert_eq!(land, w.land());
     git(&land, &["checkout", "-q", "--detach", "origin/main"]);
-    l7r_gate_land::land::branches::init(&coordinator).unwrap();
+    l7r_gate_land_base::branches::init(&coordinator).unwrap();
     let made = check::tree(&w.common, "").unwrap();
     assert_eq!(made, w.checkout.join(WORKTREES).join(builder_pool::CHECK));
     let by = tiers::By {
@@ -94,7 +94,7 @@ fn taken(w: &World, task: &str) -> (PathBuf, String) {
     builder_pool::set_started(&w.common, &tree, &started).unwrap();
     let tasks = [task.to_owned()];
     let said =
-        l7r_gate_task::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461", None);
+        l7r_gate_task_tree::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461", None);
     (tree, said)
 }
 

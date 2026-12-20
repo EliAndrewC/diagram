@@ -15,8 +15,8 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_brief::run_held;
-use l7r_gate_task::builder_tree::occupied;
+use l7r_gate_task_base::run_held;
+use l7r_gate_task_tree::builder_tree::occupied;
 use l7r_lane::lane_wake::{agent, INFO};
 use serde_json::{json, Value};
 

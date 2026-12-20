@@ -4,7 +4,7 @@
 // both paths briefed ran twice: on 2026-12-15 lane-486's fix-up r530 ran as two `claude -p` on b6 at once, the batch step's
 // (pid 4127475, started 05:27:30Z) and the run list's (pid 4177026, briefed from 05:26:53Z, started 05:27:44Z), both working one
 // tree; r531 again at ~06:30Z, and r526 was briefed again with a builder on it. Each launch now takes the pool's turn
-// (`l7r_gate_task::builder_tree::lock`) and, holding it, reads the launches recorded in [`FILE`]: where one into the same tree
+// (`l7r_gate_task_tree::builder_tree::lock`) and, holding it, reads the launches recorded in [`FILE`]: where one into the same tree
 // still lives ([`agent::lives`]: its pid, its marker in its environment) it is refused, saying which; else the builder is started
 // and recorded before the turn is given back, so the second of two launches always reads the first.
 //
@@ -52,7 +52,7 @@ pub fn start(
     cmd: &[String],
     prompt: &str,
 ) -> Result<Sent, Unstarted> {
-    let _turn = l7r_gate_task::builder_tree::lock(common, TRIES);
+    let _turn = l7r_gate_task_tree::builder_tree::lock(common, TRIES);
     let file = launched::path(common);
     if let Some((w, at)) = working(&file, Path::new("/proc"), tree) {
         return Err(Unstarted::Worked(w, at));

@@ -26,7 +26,7 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
     {
-      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "file": "rust/gate/crates/land_run/src/parity.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
@@ -34,15 +34,15 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
@@ -126,11 +126,11 @@
     "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/checks/src/checks/process_idents/tests/later_run.rs",
-    "rust/gate/crates/land/src/land/parity.rs",
+    "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
     "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs",
-    "rust/gate/crates/task/src/builder_brief.rs",
-    "rust/gate/crates/task/src/builder_tree/standing.rs",
+    "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/run_state/src/guards/make_only_hooks.rs",
     "rust/guard/session/src/guards/builder_confine_hooks.rs",
@@ -221,15 +221,15 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "name": "rust/gate/crates/task/src/builder_brief/tests/light.rs"
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -370,7 +370,7 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/gate/crates/land/src/land/parity.rs",
+      "file": "rust/gate/crates/land_run/src/parity.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
@@ -382,15 +382,15 @@
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_brief.rs",
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "rust/gate/crates/task/src/builder_tree/standing.rs",
+      "file": "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {

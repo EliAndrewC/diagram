@@ -6,7 +6,7 @@
 // `scripts/container/builder-brief.md`, a file the coordinating session was to load and remember; on 2026-11-26 it broke them five
 // times with nothing refusing (T285, T298, T316, T308: several jobs, or a measurement and a build, in one brief, each reaching the
 // 300k cap; T315: "one job" that was seven crates and eight levers, ended at 308k). `make builder-brief`
-// (`rust/gate/crates/task/src/builder_brief.rs`) now sizes the brief, takes the pool tree and prints the standing block, whose first
+// (`rust/gate/crates/task_brief/src/builder_brief.rs`) now sizes the brief, takes the pool tree and prints the standing block, whose first
 // line is the marker (`l7r_lane::builder_brief`); this guard holds a dispatch to it.
 //
 // A BUILDER DISPATCH: an `Agent` call of an ad-hoc type that can build (`BUILDERS`: none named, `general-purpose`, `claude`) whose

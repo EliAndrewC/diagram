@@ -14,7 +14,7 @@ cadence-days: 30
 covers: TASK_CAP
 ---
 
-489 T02 (`rust/guard/shared/records/src/features.rs`'s `TASK_CAP`, read by `rust/gate/crates/task/src/task_add/cap.rs`): `make task-add`
+489 T02 (`rust/guard/shared/records/src/features.rs`'s `TASK_CAP`, read by `rust/gate/crates/task_add/src/task_add/cap.rs`): `make task-add`
 refuses the filing that would be a feature's 100th task, counting every id it holds (open, done or withdrawn), and refuses any
 task in a Closed feature, naming its successors from the spec's `**Successors**:` line or, with none, the claim of one. A feature at
 its cap is left open and only stops taking tasks: its successor takes the new ones, it closes when its own are done, and nothing is

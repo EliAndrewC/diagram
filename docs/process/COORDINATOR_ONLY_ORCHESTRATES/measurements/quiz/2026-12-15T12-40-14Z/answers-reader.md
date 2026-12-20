@@ -11,7 +11,7 @@ answer: No. `git merge origin/main` naming a revision is a carry under `carries`
 from: ident/CLAUDE.md, ident/why.md
 
 ## Q4
-answer: `git checkout -- docs/records/guard-messages.tsv` is let through as a git discard (`git_discards`), because the file is one `other_writes` holds. `git checkout -- rust/gate/crates/task/src/builder_brief.rs` is refused: a discard of a code file is a git write that `code_writes` still holds. The route is a builder (`make builder-brief`).
+answer: `git checkout -- docs/records/guard-messages.tsv` is let through as a git discard (`git_discards`), because the file is one `other_writes` holds. `git checkout -- rust/gate/crates/task_brief/src/builder_brief.rs` is refused: a discard of a code file is a git write that `code_writes` still holds. The route is a builder (`make builder-brief`).
 from: ident/CLAUDE.md, ident/why.md
 
 ## Q5

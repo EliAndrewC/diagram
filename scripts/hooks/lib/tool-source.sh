@@ -607,7 +607,7 @@ tools_older() {
   [ "$(git -C "$tree" show "$sha:Makefile" 2>/dev/null | grep -E -e "$calls" | grep -vF "## [")" = "$(grep -E -e "$calls" "$tree/Makefile" 2>/dev/null | grep -vF "## [")" ] || return 1
   if [ "$key" = --file-staged ]; then
     git -C "$tree" diff --quiet "$sha" HEAD -- rust/gate/crates/checks/src/checks/process_idents.rs \
-      rust/gate/crates/checks/src/checks/process_idents rust/gate/crates/land/src/land/process_refs.rs 2>/dev/null || return 1
+      rust/gate/crates/checks/src/checks/process_idents rust/gate/crates/land_filing/src/process_refs.rs 2>/dev/null || return 1
   fi
   TOOLS_BIN=$TOOLS/good.$sha/$name
 }

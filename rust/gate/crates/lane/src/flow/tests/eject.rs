@@ -8,7 +8,7 @@
 // of `staging` reverts what `develop` holds, and the correctness tier is never held red in `reverts-develop`.
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
+use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 

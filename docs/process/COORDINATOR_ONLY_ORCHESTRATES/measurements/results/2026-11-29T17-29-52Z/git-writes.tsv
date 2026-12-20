@@ -12,8 +12,8 @@
 2026-11-28T23:51:40	KkpuwT	-	/diagram/.clones/diagram-backlog	merge	--no-edit $c > .git/merge-x.log 2>
 2026-11-28T23:52:09	9JBcz4	-	/diagram/.clones/diagram-backlog	merge	--no-edit f17510767b > .git/merge-x.log 2>
 2026-11-28T23:56:46	3GBgnU	-	/diagram/.clones/diagram-backlog	merge	--no-edit 2f8c0d71db > .git/merge-x.log 2>
-2026-11-29T00:02:56	wYtLM8	-	/diagram/.clones/diagram-backlog	checkout	-- rust/gate/crates/task/src/builder_brief.rs 2>
-2026-11-29T00:03:00	UjPrAo	-	/diagram/.clones/diagram-backlog	checkout	-- rust/gate/crates/task/src/builder_brief.rs  # DISCARD_OK: my own four-line edit of this turn, which broke three pinne
+2026-11-29T00:02:56	wYtLM8	-	/diagram/.clones/diagram-backlog	checkout	-- rust/gate/crates/task_brief/src/builder_brief.rs 2>
+2026-11-29T00:03:00	UjPrAo	-	/diagram/.clones/diagram-backlog	checkout	-- rust/gate/crates/task_brief/src/builder_brief.rs  # DISCARD_OK: my own four-line edit of this turn, which broke three pinne
 2026-11-29T00:07:02	1yTjyS	-	/diagram/.clones/diagram-backlog	merge	--no-edit 2830fcc708 > .git/merge-x.log 2>
 2026-11-29T00:38:27	UPch2f	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
 2026-11-29T00:55:23	qDkd7P	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach 1d31e4e3c1
@@ -55,7 +55,7 @@
 2026-11-29T07:00:53	i4ALZu	-	/diagram/.clones/diagram-backlog-t269	checkout	--theirs docs/make-targets.html 2>/dev/null
 2026-11-29T07:01:46	L2JTuj	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach origin/main
 2026-11-29T07:01:51	U6QQiU	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "464-T03 job 3 (build half, base start) onto staging, carried by the session: the review runs at develop
-2026-11-29T07:02:01	o7odNZ	-	/diagram/.clones/diagram-backlog-t269	checkout	--theirs rust/gate/crates/land/src/land/keep.rs rust/gate/crates/task/src/builder_brief/tests.rs
+2026-11-29T07:02:01	o7odNZ	-	/diagram/.clones/diagram-backlog-t269	checkout	--theirs rust/gate/crates/land_carry/src/keep.rs rust/gate/crates/task_brief/src/builder_brief/tests.rs
 2026-11-29T07:02:50	v1PS8c	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach origin/main
 2026-11-29T07:03:14	PKXXPH	-	/diagram/.clones/diagram-backlog	checkout	staging -- specs/464-develop-to-main-tier/tasks.md specs/464-develop-to-main-tier/plan.md
 2026-11-29T07:19:31	V5Xe8p	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach staging

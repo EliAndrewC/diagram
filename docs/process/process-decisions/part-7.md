@@ -16,7 +16,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 - `docs/records/measurements/2026-11-26/feature-unify/` - 451 T325: one feature set per library, 58 rustc runs for 58 targets where 75 ran.
   **Adopted** (the manifests and `guard_deps/feature_sets.rs`).
 - `docs/records/measurements/2026-11-26/file-overlap/` - the m15 file-overlap measurement, kept with 451 T298-T301's filing. **No decision**
-  recorded against this file beyond its being kept; `rust/gate/crates/land/src/land/carry/overlap.rs` cites it.
+  recorded against this file beyond its being kept; `rust/gate/crates/land_carry/src/carry/overlap.rs` cites it.
 - `docs/records/measurements/2026-11-26/tmp-clutter/` - 451 T365: TempDir::new lists the whole temp directory (5.3 s against 2.1 s).
   **Left for more data**: ten levers and findings filed; the tempdir change later built cites it (`rust/guard/shared/base/src/tempdir.rs`).
 
@@ -93,7 +93,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 - `docs/records/measurements/2026-11-28/long-task-minutes/` - where nine long tasks' minutes went, six ranked changes. **No decision** recorded
   against this file: which of its six changes were taken is not tied to it in the record (its change 5 names 462 T586 as building it).
 - `docs/records/measurements/2026-11-28/small-task-floor/` - the floor of a small task, six ranked cuts. Cuts 3 and 5 **adopted** (cited by
-  `rust/gate/crates/land/src/land/phase.rs`, `rust/gate/crates/checks/src/checks/file_scale.rs`, `rust/gate/crates/rustc/src/rustc/fmtfile.rs`);
+  `rust/gate/crates/land_run/src/phase.rs`, `rust/gate/crates/checks/src/checks/file_scale.rs`, `rust/gate/crates/rustc/src/rustc/fmtfile.rs`);
   the other cuts' decisions are not recorded against this file (cut 4, the advisor call, it names as the GM's word).
 - `docs/records/measurements/2026-11-28/t562-io-contention/` - 462 T562: IO contention, the levers priced. **Left for more data**: git fsync in
   test fixtures filed as 462 T563.
