@@ -231,3 +231,23 @@ fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
     let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
     assert!(files.lines().any(|f| f == "rust/filed.rs"), "{files}");
 }
+
+// 494 T70: a filing's scratch tree takes its cargo target directory with it - what a make or an engine built there under the tree's
+// name in the machine's build cache, which no later command uses.
+#[test]
+fn a_filing_s_scratch_tree_takes_its_build_directory_with_it() {
+    let w = World::new("file-staged-target", STAGED);
+    put(&w.root, super::TASKS_MD, &super::with_task("T10"));
+    let aside = w
+        .root
+        .join(".git")
+        .join(format!("l7r-file-staged-{}", std::process::id()));
+    let bin =
+        l7r_base::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None).unwrap();
+    let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
+    let left = target.clone();
+    let between = move || put(&left, "tool/l7r-gate", "built");
+    let said = super::super::file(&w.root, "451: T10 filed", &[], Some(&between));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!aside.exists() && !target.exists());
+}

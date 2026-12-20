@@ -1031,6 +1031,81 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T70": {
+   "section_sha256": "d52646d1b5f6ee215a12e24be7baee380414149648b3bec2385a44927cdbb0a3",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:494-lane-builder-followups-5#T70@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T70's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "3eb48caaad678a1e18a399aff94a189a0f4875981189a3ca186edea85dc1fd2f",
+    "reviewed": "2026-12-19",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1",
+      "summary": "The trees covered are those named l7r-* under a git directory, the common one or a worktree's own.",
+      "class": "within",
+      "why": "The task names l7r-file-staged-* and any other l7r-* tree under the git common directory; a worktree's own git directory adds to that and drops none."
+     },
+     {
+      "id": "D1-elsewhere",
+      "summary": "A tree of that name anywhere else, and every builder, check and lane tree, builds its own as before.",
+      "class": "within",
+      "why": "The request is the scratch tree's compile only; a working tree whose tools were edited has to run its own build, and nothing asked changes that."
+     },
+     {
+      "id": "D2",
+      "summary": "A scratch tree runs the build that started the command, else the kept good build, passed down as L7R_GATE_STARTED and read only there.",
+      "class": "within",
+      "why": "The two sources and the order the task states."
+     },
+     {
+      "id": "D2-coordinator",
+      "summary": "A third source, the coordinator's own build, when neither of the first two exists.",
+      "class": "within",
+      "why": "It still never compiles, and makes the refusal of D3 rarer; it takes nothing from what was asked."
+     },
+     {
+      "id": "D2-reach",
+      "summary": "The same rule answers l7r-rust and a call asking which build is fresh.",
+      "class": "within",
+      "why": "Both go through the same launcher and would otherwise compile in the scratch tree, which the task forbids."
+     },
+     {
+      "id": "D2-engines",
+      "summary": "The engines, such as the hamlet driver, are left as they were.",
+      "class": "within",
+      "why": "The task is the gate build the merge driver starts; no engine is named in it or in the GM's words, and D4 removes the directory such a build would leave."
+     },
+     {
+      "id": "D3",
+      "summary": "With none of the three builds the call is refused with the command that builds the coordinator's; plan-review.json stays in conflict and the filing stops.",
+      "class": "within",
+      "why": "'Never compiles' leaves only a refusal when no build exists, and the refusal names its remedy."
+     },
+     {
+      "id": "D3-query",
+      "summary": "A hook's query in a scratch tree skips when no build exists.",
+      "class": "within",
+      "why": "The GM's words of 2026-12-17: 'skip the hook if it's not compiled'. Read as starting no build in the scratch tree itself."
+     },
+     {
+      "id": "D4",
+      "summary": "A scratch tree's build directory is removed with it, at each place the land crate removes one.",
+      "class": "within",
+      "why": "The task: the scratch target directory goes with its tree. Read as covering every tree D1 lists (filing, closing check, regenerations, landing)."
+     }
+    ],
+    "verdict": "CLEAR"
+   }
   }
  },
  "blocks": {
@@ -1478,6 +1553,18 @@
   },
   "### T67 Approach (checklist part A)": {
    "sha256": "ebce14eeba5cbd46c73447b48e15ff0e12e45208fec6a6cc1f7e08755b0454b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T70 (the 13-minute filing of 2026-12-19: a scratch tree's merge driver compiled the whole gate)": {
+   "sha256": "6741ce3210a2b496a0ed75424a7a3b9c070e31066ea4c7f72b7bebd3a3411960",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "round-arbiter"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "ca14cb2738a0d15e0130ca475e44d8ac84063a3eda4f92261fc066f084292b55",
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
@@ -4528,6 +4615,155 @@
      "class": "within",
      "why": "The line asks that the reason be said, not that the overlap rule change."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T70 (the 13-minute filing of 2026-12-19: a scratch tree's merge driver compiled the whole gate)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The trees covered are those named l7r-* under a git directory, the common one or a worktree's own.",
+     "class": "within",
+     "why": "The task names l7r-file-staged-* and any other l7r-* tree under the git common directory; a worktree's own git directory adds to that and drops none."
+    },
+    {
+     "id": "D1-elsewhere",
+     "summary": "A tree of that name anywhere else, and every builder, check and lane tree, builds its own as before.",
+     "class": "within",
+     "why": "The request is the scratch tree's compile only; a working tree whose tools were edited has to run its own build, and nothing asked changes that."
+    },
+    {
+     "id": "D2",
+     "summary": "A scratch tree runs the build that started the command, else the kept good build, passed down as L7R_GATE_STARTED and read only there.",
+     "class": "within",
+     "why": "The two sources and the order the task states."
+    },
+    {
+     "id": "D2-coordinator",
+     "summary": "A third source, the coordinator's own build, when neither of the first two exists.",
+     "class": "within",
+     "why": "It still never compiles, and makes the refusal of D3 rarer; it takes nothing from what was asked."
+    },
+    {
+     "id": "D2-reach",
+     "summary": "The same rule answers l7r-rust and a call asking which build is fresh.",
+     "class": "within",
+     "why": "Both go through the same launcher and would otherwise compile in the scratch tree, which the task forbids."
+    },
+    {
+     "id": "D2-engines",
+     "summary": "The engines, such as the hamlet driver, are left as they were.",
+     "class": "within",
+     "why": "The task is the gate build the merge driver starts; no engine is named in it or in the GM's words, and D4 removes the directory such a build would leave."
+    },
+    {
+     "id": "D3",
+     "summary": "With none of the three builds the call is refused with the command that builds the coordinator's; plan-review.json stays in conflict and the filing stops.",
+     "class": "within",
+     "why": "'Never compiles' leaves only a refusal when no build exists, and the refusal names its remedy."
+    },
+    {
+     "id": "D3-query",
+     "summary": "A hook's query in a scratch tree skips when no build exists.",
+     "class": "within",
+     "why": "The GM's words of 2026-12-17: 'skip the hook if it's not compiled'. Read as starting no build in the scratch tree itself."
+    },
+    {
+     "id": "D4",
+     "summary": "A scratch tree's build directory is removed with it, at each place the land crate removes one.",
+     "class": "within",
+     "why": "The task: the scratch target directory goes with its tree. Read as covering every tree D1 lists (filing, closing check, regenerations, landing)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T70 (the 13-minute filing of 2026-12-19: a scratch tree's merge driver compiled the whole gate)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70 approach",
+     "summary": "One arm of the launcher answers for a scratch tree and never compiles; red first by a real git merge-tree with a fake cargo",
+     "class": "within",
+     "why": "The task's own fix and its own red-first case; the figures carry a date and method"
+    },
+    {
+     "id": "T70 D1",
+     "summary": "The trees are those named l7r-* under a git directory, common or a worktree's own; one elsewhere builds as before",
+     "class": "within",
+     "why": "The task names l7r-file-staged-* and any other l7r-* tree under the git common directory; a worktree's own git directory lies under the common one"
+    },
+    {
+     "id": "T70 D2a",
+     "summary": "Runs the build that started the command, else the kept good build, else the coordinator's own",
+     "class": "within",
+     "why": "The task's two sources in its order; the third is a last resort that still never compiles"
+    },
+    {
+     "id": "T70 D2b",
+     "summary": "The same holds for l7r-rust and for a query of which build is fresh; only a scratch tree reads L7R_GATE_STARTED",
+     "class": "within",
+     "why": "Other ways into the same launcher, needed for it never to compile there"
+    },
+    {
+     "id": "T70 D2c",
+     "summary": "The engines, such as the hamlet driver, are left as they were",
+     "class": "within",
+     "why": "The task is about the gate's build for the tools' merge driver, not the engines"
+    },
+    {
+     "id": "T70 D3",
+     "summary": "With none of the three the call is refused with the command that builds one, and the filing stops on the conflict; a hook's query skips",
+     "class": "within",
+     "why": "The task says never compiles, so a refusal is what is left; the hook's skip is the GM's words of 2026-12-17 (a hook never compiles the gate)"
+    },
+    {
+     "id": "T70 D4",
+     "summary": "A scratch tree's build directory is removed with it, at each place the gate removes one (before: the land crate)",
+     "class": "within",
+     "why": "The task says the scratch target directory goes with its tree; the changed words widen the reach from one crate to every removal in the gate, which is nearer the task, not narrower"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T70 (the 13-minute filing of 2026-12-19: a scratch tree's merge driver compiled the whole gate)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:494-lane-builder-followups-5#T70@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T70's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T70"
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:494-lane-builder-followups-5#T70@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T70's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T70"
    ]
   }
  ]

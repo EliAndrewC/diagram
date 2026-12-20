@@ -91,6 +91,30 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
     fi
   fi
 fi
+# A SCRATCH TREE OF THE TOOLS NEVER COMPILES (494 T70): a tree named `l7r-*` under a git directory (a filing's
+# `.git/l7r-file-staged-<pid>`, a landing's `<its git directory>/l7r-rows-filed`) is made and removed inside one command, so it has no
+# build and is owed none. Its `l7r-gate` and `l7r-rust` are the build that started the command (`L7R_GATE_STARTED`, named at every exec
+# below), else the kept good build, else the coordinator's own, run as they stand; with none the call is refused, and a merge driver
+# so refused leaves git its conflict. WHY: on 2026-12-19 a filing's `git merge-tree` ran plan-review.json's merge driver there, which
+# built the whole gate from nothing: 08:17Z to 08:31Z, a 2 GB target, a build slot six builders waited for.
+case $TREE in */.git/*) case ${TREE##*/}:${BIN#"$TARGET/tool/"} in l7r-*:l7r-gate|l7r-*:l7r-rust)
+  . "$HERE/../hooks/lib/tool-source.sh"
+  name=${BIN##*/} from=
+  tools_at "$real"; tools_clone_of "$TREE"; tools_use "$TOOLS_CLONE" "$name"
+  for b in "${L7R_GATE_STARTED:+${L7R_GATE_STARTED%/*}/$name}" "$TOOLS_BIN" \
+    "${L7R_GATE_TARGETS:-$real/.cache/l7r-cargo-target}/${TOOLS_CLONE##*/}/tool/$name"; do
+    [ -x "$b" ] && { from=$b; break; }
+  done
+  if [ -z "$from" ]; then
+    echo "l7r-gate: no build of $name to run in the scratch tree $TREE, which never compiles one (494 T70): build the coordinator's, $TOOLS_CLONE/scripts/gates/l7r-gate.sh --version, and run the command again" >&2
+    [ -n "$HOOK" ] && exit 75
+    exit 1
+  fi
+  [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$from"; exit 0; }
+  L7R_GATE_BUILD=; [ -r "$from.build.json" ] && L7R_GATE_BUILD=$(< "$from.build.json")
+  export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$from"
+  exec "$from" "$@" ;;
+esac ;; esac
 # THE TOOLS FROM DEVELOP (feature 464 T62;`../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
 # them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
@@ -123,6 +147,7 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
         "$TARGET/tool/.own-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "${TOOLS_PATHS[@]}"; then
         L7R_GATE_BUILD=$(< "$BIN.build.json")
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
+        export L7R_GATE_STARTED="$BIN"
         exec "$BIN" "$@"
       fi
     fi
@@ -132,6 +157,7 @@ if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" 
       [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
       L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
       export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
+      export L7R_GATE_STARTED="$TOOLS_BIN"
       exec "$TOOLS_BIN" "$@"
     fi
   fi
@@ -275,12 +301,14 @@ elif stale; then
       if [ "$how" = mine ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
+        export L7R_GATE_STARTED="$TOOLS_BIN"
         exec "$TOOLS_BIN" "$@"
       elif [ "$how" = beside ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         L7R_GATE_KEPT="l7r-gate: ${kept[0]} develop's kept build, ${sha:0:10}, without this tree's edits of ${kept[1]}; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own (489 ${kept[2]})"
         [ -n "${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
+        export L7R_GATE_STARTED="$TOOLS_BIN"
         exec "$TOOLS_BIN" "$@"
       fi
       tools_first "$TOOLS/on"
@@ -289,6 +317,7 @@ elif stale; then
         [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
         L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
+        export L7R_GATE_STARTED="$TOOLS_BIN"
         exec "$TOOLS_BIN" "$@"
       fi
     fi
@@ -431,4 +460,5 @@ export L7R_GATE_BUILD  # empty for a binary built before T197: it records no bui
 # (exit 1 where it is not: a failed build, or STALE_OK's stale binary), for `make hooks-test` to export as L7R_GATE_FRESH
 if [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
 export L7R_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
+export L7R_GATE_STARTED="$RUN"
 exec "$RUN" "$@"

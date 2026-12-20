@@ -264,3 +264,89 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
     let on = git(&w.root, &["show", &format!("{DEVELOP}:{figures}")]);
     assert_eq!(on, "48.2 min");
 }
+
+// The launcher and what it sources, as the repository holds them.
+const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/l7r-gate.sh");
+const LIBS: [(&str, &str); 3] = [
+    (
+        "scripts/hooks/lib/tool-source.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/tool-source.sh"),
+    ),
+    (
+        "scripts/hooks/lib/lld-path.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/lld-path.sh"),
+    ),
+    (
+        "scripts/hooks/lib/build-slot.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/build-slot.sh"),
+    ),
+];
+
+// CASE: A FILING WHOSE TWO SIDES BOTH CHANGE plan-review.json STARTS NO CARGO (494 T70). git runs the record's merge driver, the
+// launcher, in the filing's scratch tree, which has no build: the build that started the filing merges it. Red on b2db410a63's code:
+// the launcher asked cargo for the whole gate there (13 minutes on 2026-12-19). The launcher stands beside the world's stand-in,
+// under a name of its own, and its cargo is a fake that says it was called.
+#[test]
+fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
+    let w = World::new("flow-filing-merge");
+    let c = &w.coordinator;
+    let by = l7r_lane::tiers::By {
+        why: "the flow test starts trees at develop",
+        who: "t",
+        utc: "2026-12-19T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
+    let out = w.root.with_file_name("tools");
+    let at = |name: &str| out.join(name).to_string_lossy().into_owned();
+    std::fs::create_dir_all(out.join("started")).unwrap();
+    l7r_gate_core::write_executable(
+        &out.join("started/l7r-gate"),
+        &format!(
+            "#!/bin/sh\necho \"$2\" >> '{}'\necho '{{\"tasks\": {{}}}}' > \"$4\"\n",
+            at("merged")
+        ),
+    );
+    l7r_gate_core::write_executable(
+        &out.join("cargo"),
+        &format!("#!/bin/sh\necho \"$*\" >> '{}'\nexit 101\n", at("called")),
+    );
+    let launcher = "scripts/gates/launcher.sh";
+    for (path, text) in LIBS {
+        put(c, path, text);
+    }
+    l7r_gate_core::write_executable(&c.join(launcher), LAUNCHER);
+    put(
+        c,
+        ".gitattributes",
+        "specs/*/plan-review.json merge=plan-review\n",
+    );
+    let driver = format!(
+        "L7R_GATE_STALE_OK=1 L7R_GATE_STARTED='{}' L7R_GATE_CARGO='{}' L7R_GATE_TARGET='{}' {launcher} plan merge-record %O %A %B",
+        at("started/l7r-gate"),
+        at("cargo"),
+        at("target")
+    );
+    git(
+        &w.root,
+        &["config", "merge.plan-review.driver", driver.as_str()],
+    );
+    let record = format!("{SPEC}/plan-review.json");
+    let commit = |row: &str| {
+        put(c, &record, &format!("{{\"tasks\": {{{row}}}}}\n"));
+        git(c, &["add", "-A"]);
+        git(c, &["commit", "-qm", "a review recorded"]);
+        git(c, &["rev-parse", "HEAD"])
+    };
+    let base = commit("");
+    // `staging` holds a row `develop` lacks and the filing adds one, so its lay onto `develop` merges two sides of the record
+    let staged = commit("\"T08\": {\"verdict\": \"CLEAR\"}");
+    git(&w.root, &["update-ref", STAGING, &staged]);
+    git(&w.root, &["update-ref", DEVELOP, &base]);
+    commit("\"T08\": {\"verdict\": \"CLEAR\"}, \"T09\": {\"verdict\": \"CLEAR\"}");
+    let said = l7r_gate_land::land::file_staged::file_committed(c, None);
+    assert!(!out.join("called").exists(), "{}", said.stderr);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let merged = std::fs::read_to_string(out.join("merged")).unwrap_or_default();
+    assert!(merged.contains("merge-record"), "{}", said.stdout);
+}

@@ -544,7 +544,15 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
         &root,
         &["commit", "-qm", "375 T06: X_Y converted", "--", refs],
     );
+    // what a command built in the checkout, under its name in the build cache, goes with it (494 T70)
+    let aside = format!(
+        "/l7r-close-refs-{}/scripts/gates/l7r-gate.sh",
+        std::process::id()
+    );
+    let built = l7r_base::tool::gate_binary_in(std::path::Path::new(&aside), None).unwrap();
+    std::fs::create_dir_all(&built).unwrap();
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    assert!(!built.exists());
     std::fs::write(root.join(refs), "a hand edit\n").unwrap();
     git(
         &root,

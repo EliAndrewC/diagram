@@ -61,6 +61,7 @@ impl Land {
             &["git", "worktree", "remove", "--force", &path(&scratch)],
             &[],
         );
+        super::scratch_tree::target_gone(&scratch);
         let which = format!("{feature} {}", earlier.join(","));
         match filed? {
             Filing::Nothing => {}

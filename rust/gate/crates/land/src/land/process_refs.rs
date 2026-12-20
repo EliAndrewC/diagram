@@ -19,7 +19,7 @@ use l7r_gate_core::Reply;
 
 use super::hand_in::must;
 use super::take_main::common_dir;
-use super::unfinished::{git, lines};
+use super::unfinished::lines;
 
 // What changed between `base` and `tree`'s HEAD (`base...HEAD`, a rename as its two paths), each new-layout ident it touches given
 // its `refs.json` again where it differs - an ident `checks` held for the tree's uncommitted or untracked change written from a clean
@@ -75,7 +75,7 @@ fn from_head(tree: &Path, held: &[String]) -> Result<Vec<String>, String> {
         }
         Ok(written)
     });
-    let _ = git(tree, &["worktree", "remove", "--force", &place]);
+    super::scratch_tree::gone(tree, &aside);
     done
 }
 

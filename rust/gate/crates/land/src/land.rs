@@ -68,6 +68,7 @@ pub mod pull_archive;
 mod ready;
 mod route;
 mod rows_filed;
+mod scratch_tree;
 mod snapshot_box;
 mod stop;
 pub mod take_main;

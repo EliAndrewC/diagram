@@ -17,7 +17,6 @@ use l7r_gate_cohort::close_check::closing_owed;
 use l7r_records::features::state_given_vocabulary;
 
 use super::super::super::take_main::common_dir;
-use super::super::super::unfinished::git;
 use super::super::must;
 use super::Held;
 
@@ -46,7 +45,7 @@ pub(super) fn held(
         &closed.iter().map(|d| at.join(d)).collect::<Vec<PathBuf>>(),
         l7r_gate_claims::claims::impl_check::missing_each,
     );
-    let _ = git(tree, &["worktree", "remove", "--force", &place]);
+    super::super::super::scratch_tree::gone(tree, &at);
     Ok(found?
         .into_iter()
         .map(|(d, reasons)| Held {

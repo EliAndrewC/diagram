@@ -58,6 +58,7 @@ impl Land {
             let filed = self.filed_records(&scratch, tip.trim(), &rows, message);
             let at = scratch.to_string_lossy().into_owned();
             let _ = self.run(&["git", "worktree", "remove", "--force", &at], &[]);
+            super::scratch_tree::target_gone(&scratch);
             filed?
         } else {
             Some("no staging to file onto".to_owned())

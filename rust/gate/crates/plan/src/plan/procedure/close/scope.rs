@@ -557,6 +557,11 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
         .map(|(_, path, _)| path)
         .collect();
     let _ = git(root, &["worktree", "remove", "--force", &place]);
+    // and what a command built in it, under its name in the build cache (494 T70, as the land crate's `scratch_tree.rs`)
+    let built = l7r_base::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None);
+    if let Some(target) = built.as_deref().and_then(|b| b.ancestors().nth(2)) {
+        let _ = std::fs::remove_dir_all(target);
+    }
     Some(same)
 }
 

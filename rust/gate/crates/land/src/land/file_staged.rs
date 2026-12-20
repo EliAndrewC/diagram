@@ -422,7 +422,7 @@ fn filed_aside(
         Ok(None) => filed(&aside, head, between),
         Ok(Some(why)) | Err(why) => Err(why),
     };
-    let _ = git(tree, &["worktree", "remove", "--force", &place]);
+    super::scratch_tree::gone(tree, &aside);
     let done = done?;
     if door == Door::Clone {
         return Ok((done, None));
