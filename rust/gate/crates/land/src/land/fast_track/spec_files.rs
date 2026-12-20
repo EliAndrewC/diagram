@@ -64,11 +64,23 @@ fn ruled(
     sides_at: (&str, &str),
     lay: bool,
 ) -> Result<(String, Vec<sections::Carried>), String> {
+    let text = |blob: &str| git(tree, &["cat-file", "blob", blob]).map(|(_, text)| text);
+    let read = |blob: Option<&str>| blob.map(text).transpose();
+    let [was, ours, theirs] = [read(blobs[0])?, read(blobs[1])?, read(blobs[2])?];
+    // a plan's base read against every real merge base and each side's other plan files, but for a filing's lay (499 T06)
+    let was = match (&was, &ours, &theirs) {
+        (Some(was), Some(o), Some(t)) if !lay && plan_file(path) => Some(known::base(
+            tree,
+            path,
+            was,
+            [(sides_at.0, o), (sides_at.1, t)],
+        )?),
+        _ => was,
+    };
     // what one side only added put into the other's; a filing's lay asks `additions.rs` itself (497 T45, 498 T16 takes it out)
-    if let ([base, Some(ours), Some(theirs)], false) = (blobs, lay) {
-        let text = |blob: &str| git(tree, &["cat-file", "blob", blob]).map(|(_, text)| text);
-        let was = base.map_or(Ok(String::new()), text)?;
-        if let Some(text) = additions::both(path, [&was, &text(ours)?, &text(theirs)?]) {
+    if let (Some(o), Some(t), false) = (&ours, &theirs, lay) {
+        let base = was.as_deref().unwrap_or_default();
+        if let Some(text) = additions::both(path, [base, o, t]) {
             return Ok((text, Vec::new()));
         }
     }
@@ -78,20 +90,45 @@ fn ruled(
     if !tasks && !plan_file(path) {
         return Err("no rule merges it".to_owned());
     }
-    let mut sides = Vec::new();
-    for blob in blobs {
-        let blob = blob.ok_or("a side lacks it")?;
-        sides.push(git(tree, &["cat-file", "blob", blob])?.1);
-    }
+    let (Some(was), Some(ours), Some(theirs)) = (was, ours, theirs) else {
+        return Err("a side lacks it".to_owned());
+    };
     if tasks {
         Ok((
-            tasks_union(tree, &sides[0], &sides[1], &sides[2])?,
+            union(tree, path, sides_at, lay, [&was, &ours, &theirs])?,
             Vec::new(),
         ))
     } else {
         // the commit taken in stands as the rule's clone
-        let texts = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
+        let texts = [was.as_str(), theirs.as_str(), ours.as_str()];
         sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
+    }
+}
+
+// A tasks.md's union (`carry`'s `tasks_union`), asked of each real merge base where the two commits have more than one and this is
+// no filing's lay (499 T06): git's virtual base holds the bases' own conflict as lines, which the union reads as added lines
+// (check-3379's "an added line that is no list line: ======="). Where the unions of the real bases that resolve all agree, that one
+// is taken - a base refusing where another reads a block as one side's change alone, as the plan's sections are read
+// (`carry/sections/known.rs`); else git's base is asked as before.
+fn union(
+    tree: &Path,
+    path: &str,
+    sides_at: (&str, &str),
+    lay: bool,
+    [was, ours, theirs]: [&str; 3],
+) -> Result<String, String> {
+    let bases = if lay {
+        Vec::new()
+    } else {
+        known::real_bases(tree, path, [sides_at.0, sides_at.1])?
+    };
+    // a base that refuses gives no answer: it lacks what the other shows one side alone changed (check-3379's T90 box)
+    let mut answers = bases
+        .iter()
+        .filter_map(|b| tasks_union(tree, b, ours, theirs).ok());
+    match answers.next() {
+        Some(first) if answers.all(|a| a == first) => Ok(first),
+        _ => tasks_union(tree, was, ours, theirs),
     }
 }
 
@@ -283,3 +320,4 @@ fn settled(
 }
 
 mod archive_index;
+mod known;

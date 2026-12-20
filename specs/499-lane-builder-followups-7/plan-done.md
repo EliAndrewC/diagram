@@ -84,3 +84,31 @@ Decisions (the task line did not dictate them):
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-20 -->
+### T06 (check-3379, 49fee2e962, green, kept off develop e0f94303e9 on 2026-12-20: "the builder changed the section T89 Approach, which the clone removed")
+
+- **Approach**: found on check-3379's commits by `git merge-tree --write-tree 49fee2e962 e0f94303e9` and the blobs it names (observed 2026-12-20, method: that merge-tree and `git cat-file blob`). The promotion's merge (`fast_track.rs`'s `promote`, no base given) has two merge bases (eb7eda6d3b, 807f5fd48f), so git's stage 1 is the VIRTUAL base, their own merge, which holds their conflict as lines: its `### T89 Approach` section ends in a `<<<<<<<<< Temporary merge branch 1` line, so `same_words` failed against green's copy (the same bytes at both real bases). `archived()` failed too: develop had not archived T89 but ROLLED it over into `plan/28-t87-to-t88.md`, a plan part, which the archive count (`archive/plan-done`, `plan-done.md`) never reads. The fix, `carry/sections/known.rs` (pure) and `fast_track/spec_files/known.rs` (git): before the section rule, and before `additions::both`, which read the same base, a conflicted plan's base is rebuilt section by section - a side's words where they equal a KNOWN copy (any real merge base's text of the file, or the copy in another plan file - roll-over part or archive part - of the side lacking the heading); git's where both sides' words are known and differ, or neither's is; git's base untouched where nothing moves. Not asked on a filing's lay, whose base is given. tasks.md conflicts in the same merge and did NOT settle: after the plan fix the real commits stopped on `an added line that is no list line: =======`, the same virtual base. Its union is now asked of each real base (the carry's 477 T147 rule, `carry/crossed.rs`), the answer of the bases that resolve taken where they agree: 807f5fd48f refuses (it lacks T90's box, which green holds as eb7eda6d3b did and develop edited), eb7eda6d3b resolves. Measured: a scratch test running `spec_files::merged` on 49fee2e962 and e0f94303e9 (deleted before the hand-in) wrote a tree with no conflict line in either file, T90's box develop's edited copy, plan.md develop's sections.
+
+### T06 Approach (checklist part A)
+
+1. **The goal, in the world.** A green snapshot reaches develop when nobody changed the plan section the merge stopped on.
+2. **The constraints.** The section rule's own stops still stand where a side really changed a section (`carry/sections.rs`); a filing's lay keeps its given base (477 T235).
+3. **Where each comes from.** O: check-3379's commits (observed 2026-12-20, method: `git merge-tree`); G: the task line.
+4. **Do they describe the world here?** The red test `fast_track/tests/crossed.rs` reproduces the shape (the same commits merged twice, develop rolling sections into a part; observed 2026-12-20, method: `make rust-test ONLY=` on the old code) and stopped on old code with "the builder changed the section `### T9 (a)`, which the clone removed"; the real commits merge after the fix.
+5. **The order.** None.
+6. **The exits.** Green: the tests and the real commits' merge. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `fast_track/tests/crossed.rs` (plan and tasks.md), `carry/sections/known/tests.rs`, `fast_track/spec_files/known/tests.rs`; the scratch run on 49fee2e962 and e0f94303e9.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A green promotion was thrown away (42 minutes of checks, observed 2026-12-20, method: the task line's check-3379 record) and develop kept from moving; after it the promotion merges.
+
+**Found and left?**
+- develop e0f94303e9's 497 plan.md holds `### T88` and `### T88 Approach` and so does its part `plan/28-t87-to-t88.md` - one heading in two plan files, which the merge reproduces as develop has it (observed 2026-12-20, method: `git show` of both files at e0f94303e9). Not fixed here: a record's content, not this merge's rule. Filed as T12; lands before T07.
+- A tasks.md union a real base refuses gives no answer: a base whose refusal and another's resolution differ only in a box the refusing base lacks is taken by the resolving one, as the plan reads a section unchanged at any one base. Fixed here.
+
+**Performance work?** No.
+
+**Decided by a measurement?** No.
+

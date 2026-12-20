@@ -23,7 +23,7 @@ type Shape = (
 );
 
 // A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
-fn tiers(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+pub(super) fn tiers(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = repo(tag);
     put(
         &root,
@@ -41,7 +41,7 @@ fn tiers(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
 }
 
 // `files` committed on `at`, the commit's id; the tree left there.
-fn on(root: &Path, at: &str, files: &[(&str, &str)]) -> String {
+pub(super) fn on(root: &Path, at: &str, files: &[(&str, &str)]) -> String {
     git(root, &["checkout", "-q", "--detach", at]);
     for (rel, text) in files {
         put(root, rel, text);
@@ -885,5 +885,7 @@ mod additions;
 // 477 T362: the archive index and note under `staging`.
 mod archive;
 mod archived_section;
+// 499 T06: a criss-cross's plan read against its real bases.
+mod crossed;
 mod record;
 mod refs;

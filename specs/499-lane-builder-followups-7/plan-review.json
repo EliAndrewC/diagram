@@ -18,6 +18,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T06 (check-3379, 49fee2e962, green, kept off develop e0f94303e9 on 2026-12-20: \"the builder changed the section T89 Approach, which the clone removed\")": {
+   "sha256": "f2de0ea77f69a51c8b2b97058fd6505569fbe9fb55ee9a54a4e8eeab86ff3ad5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "4285306cbe3ea036a905441e6507689c2ab3c317cec525169260aaeb4b1972a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -91,6 +103,64 @@
      "summary": "The pause lifts itself as 477 T401's does, once the cap is raised above the figure; soft_cap_reason moved to l7r_gate_task::pool_hold so both writers share it.",
      "class": "within",
      "why": "Reuses the existing lift and reason; the request does not address lifting and this narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T06 (check-3379, 49fee2e962, green, kept off develop e0f94303e9 on 2026-12-20: \"the builder changed the section T89 Approach, which the clone removed\")",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 diagnosis",
+     "summary": "Both same_words and archived() failed: the promotion merge's two merge bases give a virtual base whose T89 Approach holds conflict-marker lines, and develop rolled T89 into plan part plan/28-t87-to-t88.md, which the archive count never reads.",
+     "class": "within",
+     "why": "The task line asks first to find which of same_words and archived() failed on those two commits; this is that finding, observed by git merge-tree on the named commits."
+    },
+    {
+     "id": "D2 known-copy base rebuild",
+     "summary": "Before the section rule, a conflicted plan's base is rebuilt section by section: a side's words where they equal a known copy (any real merge base's text, or the copy in another plan file - roll-over part or archive part - of the side lacking the heading).",
+     "class": "within",
+     "why": "The task line's own rule: a section whose words equal any one merge base's, or the archive part's own copy, was not changed. The task line itself names plan/28-t87-to-t88.md, the roll-over part, as the archive part, so counting roll-over parts is the case asked for, not an extension."
+    },
+    {
+     "id": "D3 git's base kept where a side really changed",
+     "summary": "Where both sides' words are known and differ, or neither's is known, git's base is kept; the section rule's stops still stand where a side really changed a section.",
+     "class": "within",
+     "why": "The task asks that an unchanged section not stop the merge; it does not ask that a really changed section stop being caught. Keeping those stops is the rule's purpose intact."
+    },
+    {
+     "id": "D4 also before additions::both",
+     "summary": "The rebuilt base is also used ahead of additions::both, which reads the same base.",
+     "class": "within",
+     "why": "Same virtual-base defect on the same merge; needed for the goal that the green promotion reaches develop."
+    },
+    {
+     "id": "D5 filing's lay untouched",
+     "summary": "The rebuild is not applied on a filing's lay, whose base is given (477 T235).",
+     "class": "within",
+     "why": "The task concerns the promotion merge with no base given; a lay with a given base has no virtual base, so the defect does not arise there. Nothing asked is left out."
+    },
+    {
+     "id": "D6 tasks.md union per real base",
+     "summary": "tasks.md did not settle; its union is asked of each real base (477 T147 rule), the answer of the bases that resolve taken where they agree (807f5fd48f refuses for lacking T90's box, eb7eda6d3b resolves).",
+     "class": "within",
+     "why": "The task line asks to look whether tasks.md settles as well in the same merge; it did not, and fixing it on the same any-one-base principle serves the stated goal that the green promotion merges."
+    },
+    {
+     "id": "D7 duplicate T88 heading left, filed T12",
+     "summary": "develop's 497 plan.md and its part plan/28 both hold ### T88 and ### T88 Approach; the merge reproduces develop's state; not fixed here, filed as T12, landing before T07.",
+     "class": "within",
+     "why": "A record's content on develop, not the merge rule T06 asks about; T06's ask is not narrowed. It is filed as its own task and ordered to land before T07, so the known defect is not carried forward unfiled."
+    },
+    {
+     "id": "D8 verification and exits",
+     "summary": "Red-first test fast_track/tests/crossed.rs on the criss-cross shape, unit tests for the two known modules, a scratch run on the real commits; red exit through make arbiter-ask.",
+     "class": "within",
+     "why": "The task line asks red-first on a criss-cross of that shape; the tests enforce what was asked."
     }
    ]
   }

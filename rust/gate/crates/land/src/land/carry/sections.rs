@@ -407,6 +407,7 @@ pub(in crate::land) fn merged_with(
 }
 
 pub(in crate::land) mod archived;
+pub(in crate::land) mod known;
 mod opening;
 
 #[cfg(test)]
