@@ -53,3 +53,19 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 > And then as for the builders spending a lot of their time waiting for build slots, then I agree that that is a problem. And, uh, in general, I guess in queuing theory, this is a well-known problem where if you have some things that are very slow and some things that are expected to be very fast, then you can have a queue really, really build up because the queue is just constantly waiting on the slow things, and then the general solution is to have, like, two queues. You know, this is like the express lane at the grocery store. And so is that kind of what you were proposing when you mentioned making it so that a 0.1-second test does not need to wait nine minutes on a really slow compile? Because if so, then yeah, that sounds good.
 
 (the GM, 2026-12-17T15:41Z, answering the session's proposal; filed as 477 T749, moved to 489 T47)
+
+## 2026-12-19: a feature at its task cap is left open, not closed
+
+On the session's plan to close 490 at its cap of 100 tasks and move its open tasks to 495:
+
+> Hold on. When we reach a 100 task limit, I didn't think that we had to close the previous task. I thought that we just had to stop adding tasks to it and then open a new task in order to file the overflow features there. But it sounds like we actually close out the existing task. That seems unnecessarily complicated.
+
+(the GM, 2026-12-19, at about 16:10Z)
+
+> We did have a step where we manually closed out one very large feature that had over 700 tasks in it, but that was meant to be a one-time thing, not the general process going forward.
+
+(the GM, 2026-12-19, minutes later)
+
+Read by the session as: a full feature takes no more tasks, its successor takes the new ones, and it closes when its own tasks are done; nothing is moved. This takes the second of the two routes of his words of 2026-12-16 ("or by filing a new one and leaving the old one") as the ordinary one, in place of the close-out he then preferred.
+
+(His words as 494's request/03-2026-12-17-a-hook-never-compiles-the.md holds them, copied here by the session on 2026-12-20 so 489's own reviewers read them: 499 T18 amends FR-013 to them)
