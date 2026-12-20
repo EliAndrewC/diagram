@@ -49,6 +49,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T46 [bugfix] [kind: local/tooling] short builds are sent to the wide queue and nothing says why: from 2026-12-19T18:21Z to 12-20T03:00Z 706 of the builders' builds and checks that compiled one crate were told not alone (rust/gate/crates/rustc/src/rustc/kept/alone.rs), took a wide place and waited 291 min in it, where the express lane's wait is 3 to 5 s (docs/records/measurements/2026-12-20/slot-waits-after-express-lane/causes.md). First the Phase line says why a build was told wide (which dependency's key did not stand, a file time, no record, a tool build), then the reasons that cover most of those minutes are mended, each with its count from a day's log
       research: rendering
+- [ ] T47 [bugfix] [kind: local/tooling] the week-used column of make task-time-turns-and-tokens jumps between two weeks: over 2026-12-19T20:00Z to 12-20T02:00Z it reads 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, since some usage lines carry a reading of 88% that resets 2026-12-21T04:00Z, unchanged all evening, and others the live one, 70 to 81%, that resets 2026-12-24T03:00Z (the lane's fix-up builder's lines at 01:13Z and 01:28Z carry the first). Find where the 88% comes from (a stale file, or another account's reading given Eli's name - say which), log each line with its own account's live reading, and have the column show one account's one week, a second account in a column of its own
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
