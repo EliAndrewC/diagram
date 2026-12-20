@@ -32,6 +32,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T55 [bugfix] [kind: local/tooling] a cut hand-in asked again in the same words can be refused as 'asked in other words': the hand-in's own apply onto staging replaces scripts/gates/last-run.sh in the tree, and where the new version builds its key differently (497 T38 dropped the L7R_GATE_* names from it) the same words no longer match the run under way; met 2026-12-20 about 04:53Z by 497 T09's hand-in, which had gone on and ended 0, its result read from <git dir>/last-run/live/<run>/rc and part. Met again at about 05:21Z by 497 T31 and at 05:28Z by 497 T41, the same cause. It comes back whenever that script's key changes under a hand-in. Two ways: compare a live hand-in by its make words alone (T, F, MSG, GUARD), or have the refusal name the run's pid and output file
       research: rendering
+- [ ] T59 [bugfix] [kind: local/tooling] a hand-in that owes a claims check tells the session only in its report, and validation then refuses the whole batch for it: 496 T12 (3663bb8b34) was handed in owing impl-drift on 2 claims, the session put the round off to the landing, and lane-621's first attempt ended after 14.3 minutes at claims-gate.sh with 11 changes in it, one held out (2026-12-20T05:54Z). make builder-done writes the claims owed as a line due at once (the lane's owed line, as a repair's is), and a batch passes over a change whose claims are still owed before its gate runs rather than at it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
