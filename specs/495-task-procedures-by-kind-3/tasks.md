@@ -38,6 +38,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T94 [kind: mechanism/tooling] make builder-checks' file-scale, spec-lint and comment-form steps (Makefile) still run l7r-gate with L7R_GATE_STALE_OK=1 and take a stale binary's green, the fault 495 T88 mended for process-idents alone: a builder that edits one of those checks reads the old code's answer; where the delta touches GATE_SOURCES ask the fresh build first there too, its failure to build said once and not once a step (found by reading in T88, no false green of theirs seen, 2026-12-20)
       research: rendering
+- [ ] T95 [kind: local/tooling] mend what 495 T88 (56d35cbd3b) broke: check-3380 (7abea35156, 2026-12-20) red in rust/gate/crates/task, builder_brief::tests::crate_checks::builder_checks_runs_the_tests_the_change_reaches - left [] where right was the reaching and dependents test calls (output /diagram/.git/l7r-events/rust-failed/1797777487-rust-gate-crates-task-767210.txt; develop's probe of the crate green). T88 made make builder-checks ask a fresh l7r-gate first where the tree's work touches GATE_SOURCES (untracked files counted); the test's throwaway repository holds untracked rust/ files, so the stub's process-idents answer is read as 'no answer' and the run ends red before any test. Mend the fixture (commit its files, or a stub that answers as a fresh build does) or the Makefile's reading, whichever keeps T88's rule; run the task crate's crate_checks tests. If promotion ejects T88 first, its repair takes this and the task is withdrawn
+      research: rendering
 - [ ] GM review (make gm-reviewed F=495) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
