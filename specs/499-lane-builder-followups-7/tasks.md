@@ -45,3 +45,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T29 [kind: local/tooling] the tool store (497 T90) fails its asks from the landing tree: ~/.cache/l7r-tools/store/asks.log holds 13 'failed' rows on 2026-12-20, 10 of them /diagram/.worktrees/land between 20:49Z and 21:04Z (l7r-guard and l7r-gate, five each), 2 in b4 at 17:20Z and 17:27Z; each failure is a build the store should have served or made. Find why (the log names no reason - add one), fix it with a test red first
       research: rendering
+- [ ] T30 [kind: local/tooling] whether the quick-build token (497 T96, ~/.cache/l7r-build-slots/token-quick) was ever taken cannot be read: holds.jsonl names only the slot class, so the 2026-12-20 after-measure could not say if any quick build ran on the ninth token. Each hold records which token it took (token-quick or a numbered one), a test red first
+      research: rendering
