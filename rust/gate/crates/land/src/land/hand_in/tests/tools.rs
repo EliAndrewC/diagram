@@ -36,7 +36,7 @@ fn dropped(land: &crate::land::Land) -> Vec<String> {
 #[test]
 fn a_fix_up_s_first_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
     let tree = Path::new("/batch/tree");
-    let land = land_for(&asked(tree, repairs::FIXUP));
+    let land = land_for(&asked(tree, repairs::FIXUP), "/coordinator");
     assert_eq!(land.scripts, tree.join("scripts"));
     assert_eq!(dropped(&land), pins());
     // the push's table run through the tree's own launcher
@@ -49,8 +49,11 @@ fn a_fix_up_s_first_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
 #[test]
 fn a_task_s_first_pass_keeps_the_hand_in_s_tools() {
     let tree = Path::new("/batch/tree");
-    let land = land_for(&asked(tree, ""));
-    assert_eq!(land.scripts, super::super::super::scripts_of(tree));
+    let land = land_for(&asked(tree, ""), "/coordinator");
+    assert_eq!(land.scripts, Path::new("/coordinator/scripts"));
+    // run by hand with no launcher: the tree's own
+    let bare = land_for(&asked(tree, ""), "");
+    assert_eq!(bare.scripts, tree.join("scripts"));
     assert!(dropped(&land).is_empty());
     // an export still reaches a command of the tree's own tools
     let own = crate::land::Land::own_tools(tree);

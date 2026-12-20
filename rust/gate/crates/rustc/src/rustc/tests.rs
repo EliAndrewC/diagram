@@ -44,6 +44,7 @@ mod lint_wide;
 mod map_work;
 mod named;
 mod only;
+mod orphan;
 mod overflow;
 mod own_writes;
 mod part;

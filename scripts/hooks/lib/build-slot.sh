@@ -199,8 +199,12 @@ _build_slot_live() {
     [[ $line =~ \(pid\ ([0-9]+) ]] || continue
     [ "${BASH_REMATCH[1]}" = "$$" ] || pids+=("${BASH_REMATCH[1]}")
   done
-  [ "${#pids[@]}" -gt 0 ] || return 1
-  ps -e -o pid=,ppid=,comm= 2>/dev/null | awk -v roots="${pids[*]}" '
+  [ "${#pids[@]}" -gt 0 ] && _build_slot_compiling "${pids[@]}"
+}
+
+# _build_slot_compiling <pid>...: true where a cargo, rustc or clippy-driver runs as, or under, one of them
+_build_slot_compiling() {
+  ps -e -o pid=,ppid=,comm= 2>/dev/null | awk -v roots="$*" '
     BEGIN { n = split(roots, r, " "); for (i = 1; i <= n; i++) live[r[i]] = 1 }
     { pid[NR] = $1; pp[NR] = $2; c[NR] = $3 }
     END {
@@ -208,6 +212,36 @@ _build_slot_live() {
       for (i = 1; i <= NR; i++) if ((pid[i] in live) && (c[i] == "cargo" || c[i] == "rustc" || c[i] == "clippy-driver")) exit 0
       exit 1
     }'
+}
+
+# _build_slot_orphans <dir> <pid at the last look>...: A TOKEN NOBODY BUILDS ON IS TAKEN BACK (497 T12; `slot/orphan.rs` has the rule
+# and its why, this the same for the shell's waiters) - one look: each process holding the lock on a token file there, its working
+# directory deleted and no compiler under it, nor under any process above it that holds a token too, is in _BUILD_SLOT_ORPHANS; one
+# that was so at the last look is ended by SIGTERM and said
+_build_slot_orphans() {
+  local dir=$1 fd pid at holders=" " parent found=() last; shift
+  last=" $* "
+  while IFS= read -r fd; do
+    pid=${fd#/proc/} pid=${pid%%/*}
+    case ${fd##*/}:$(readlink "$fd" 2>/dev/null) in *:"$dir"/token-*[!0-9]*) continue ;; esac
+    grep -q 'FLOCK.*WRITE' "/proc/$pid/fdinfo/${fd##*/}" 2>/dev/null || continue
+    case $holders in *" $pid "*) ;; *) holders+="$pid " ;; esac
+  done < <(find /proc/[0-9]*/fd -maxdepth 1 -lname "$dir/token-*" 2>/dev/null)
+  _BUILD_SLOT_ORPHANS=()
+  for pid in $holders; do
+    [ "$pid" -gt 1 ] && [ "$pid" != "$$" ] && [ "$pid" != "$BASHPID" ] || continue
+    at=$(readlink "/proc/$pid/cwd" 2>/dev/null)
+    [[ $at == *" (deleted)" ]] && [ ! -e "$at" ] || continue
+    found=() parent=$pid
+    while [[ $holders == *" ${parent:-none} "* ]]; do
+      found+=("$parent"); parent=$(ps -o ppid= -p "$parent" 2>/dev/null); parent=${parent//[[:space:]]/}
+    done
+    _build_slot_compiling "${found[@]}" && continue
+    _BUILD_SLOT_ORPHANS+=("$pid")
+    case $last in *" $pid "*) kill "$pid" 2>/dev/null \
+      && echo "l7r-tools: a compiler token taken back: pid $pid ended, its directory deleted and no compiler under it (497 T12)" >&2 ;; esac
+  done
+  return 0
 }
 
 # _build_slot_ahead_held <dir>: true where a build waits ahead (477 T358) - `ahead` held by a waiter's exclusive lock at this look (the
@@ -283,7 +317,10 @@ _build_slot_set() {
 # broker started. Nothing at `L7R_BUILD_TOKENS=0`; -j 1 on no token where the token files cannot be opened, or on the first token where
 # the fifo cannot be made (`jobs.rs`' `ALONE`).
 _build_slot_join() {
-  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now next=60000000 wfd= fifo me=$BASHPID
+  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now wfd= fifo me=$BASHPID _BUILD_SLOT_ORPHANS=()
+  # the wait's notice, a minute (`L7R_BUILD_SLOT_NOTICE`, in microseconds, is a suite's alone)
+  # PROCESS: GUESS - `slot.rs`'s notice, a minute
+  local notice=${L7R_BUILD_SLOT_NOTICE:-60000000}; local next=$notice
   count=${count//[[:space:]]/} reserved=${reserved//[[:space:]]/} express=${express//[[:space:]]/}
   # PROCESS: GUESS - the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`
   case $count in ''|*[!0-9]*) count=8 ;; esac
@@ -306,7 +343,8 @@ _build_slot_join() {
       now=${EPOCHREALTIME/[.,]/}
       if [ $((now - began)) -ge "$next" ]; then
         echo "l7r-tools: waiting on a compiler token, $(((now - began) / 1000000)) s so far (477 T707: all $((count - own)) held)" >&2
-        next=$((next + 60000000))
+        next=$((next + notice))
+        _build_slot_orphans "$dir" "${_BUILD_SLOT_ORPHANS[@]}"
       fi
       sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
     done
@@ -401,9 +439,13 @@ _build_slot_wanted() {
 # byte in the fifo read back and its token freed (one offered and left unread, or one cargo gave back); a byte offered while no call
 # waits for its first token, one token taken for it; an offer a quiet away after a byte came back, or none was free. It ends once
 # the drop removes the fifo or the launcher is gone (a launcher killed leaves no broker holding tokens), every token it holds freed.
+# IT NEVER BLOCKS (497 T12): bash's timed read looks, then reads, and a byte cargo takes between the two leaves that read waiting past
+# its timeout - for good where the cargo is then killed, its launcher waiting on the broker at the drop with its first token held
+# (2026-12-19, three of them, about 58 minutes). So the fifo is looked at (`read -t 0` reads nothing) and emptied by a `dd` that cannot
+# wait, started only where a byte stands.
 # The tick sleeps on a fifo of its own (`<fifo>.tick`, which no one writes), so a tick starts no process.
 _build_slot_broker() {
-  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 efd sfd held=() back got fd now next=0
+  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 efd sfd held=() back got bytes fd now next=0
   # PROCESS: GUESS - `pool.rs`' `TICK` and `QUIET`
   local tick=0.025 quiet=250000
   [ -n "${BUILD_SLOT_FD:-}" ] && exec {BUILD_SLOT_FD}>&-
@@ -411,9 +453,9 @@ _build_slot_broker() {
   { exec {efd}<> "$fifo" && exec {sfd}<> "$fifo.tick"; } 2>/dev/null || return 0
   while [ -p "$fifo" ] && [ -d "/proc/$parent" ]; do
     read -r -t "$tick" -u "$sfd" _
-    back=0
-    while read -r -N 1 -t 0.001 -u "$efd" _; do back=$((back + 1)); done
-    got=$back
+    bytes=
+    read -r -t 0 -u "$efd" _ && bytes=$(dd if="$fifo" iflag=nonblock bs=64 count=1 2>/dev/null)
+    back=${#bytes} got=${#bytes}
     while [ "$back" -gt 0 ] && [ "${#held[@]}" -gt 0 ]; do
       fd=${held[-1]}; exec {fd}>&-; unset 'held[-1]'; back=$((back - 1))
     done

@@ -39,45 +39,7 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T28 to T30 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
-### T12 (a tool launcher left holding a compiler token)
-
-- **The cause, proved**: the shell's token broker (`scripts/hooks/lib/build-slot.sh`, `_build_slot_broker`) empties its jobserver fifo with `read -t 0.001`. Bash looks at the fifo, then reads it; a byte cargo takes between the two leaves the read waiting past its timeout (measured 2026-12-19, bash 5.3.9, a preloaded `pselect` that takes the byte at that instant: the read stood until killed at 5 s, against an immediate return without it). Where the cargo is then killed, as a flow run ended by hand kills it, the byte never returns, the broker never sees its fifo removed, and the launcher stands in `build_slot_drop` waiting on it, its first token held. That is the state the task line describes. That the three launchers of that day met this very interleaving is an inference: they were gone before this was read.
-- **The broker never blocks**: it looks with `read -t 0`, which reads nothing, and empties the fifo with one `dd iflag=nonblock`, started only where a byte stands. The Rust broker already opens its fifo non-blocking, so it is unchanged.
-- **The token is taken back**: a call waiting for its first token looks at each notice (a minute) for a holder whose working directory is deleted and which has no cargo, rustc or clippy-driver under it, and ends it at the second look running (`rust/gate/crates/rustc/src/rustc/slot/orphan.rs`; `_build_slot_orphans` for the shell's waiters).
-- **The test starts nothing it can leave**: the flow test's hand-in ran `$L7R_GATE_TREE/scripts/gates/l7r-gate.sh`, the real launcher, where its process named a tree. The hand-in now reads that variable through the `var` it reads its others by, so a flow test's hand-in runs its world's stand-in, and a real hand-in runs what it ran before.
-- **Decided here, each not dictated by the line**:
-  - A flock ends only with its holder, so taking a token back is ending the holder, by SIGTERM.
-  - The holder is found by the lock its own descriptor shows in `/proc/<pid>/fdinfo`, not by a name written in the token file, so a process that only looks at the file is never taken for one and no file changes its form.
-  - A holder is spared while any holder above it compiles: a launcher's broker has no compiler under it, and neither has a linker that inherited its cargo's token (seen in a listing of the machine's holders, 2026-12-19).
-  - Two looks, so a holder between its take and its cargo is not ended by one.
-  - A holder whose directory stands is never ended, whatever it does: the wait is said, as before.
-  - The slots are left as they are: a slot's waiter already passes a hung holder at the ceiling (`slot/hung.rs`), and ending the launcher frees its slot with its token.
-  - The shell holds a second copy of the rule, as it does of the pool's: it builds the program that holds the first.
-- **497 T10** (the lane's test binary past its bound) is not shown to be this: a hand-in run by that binary waits on such a launcher, which would hold it past any bound, but no run of T10's was read.
-- **Red-first**: on the old code 3 of the 5 shell cases' first answers failed (`tests/hooks/test-l7r-gate.5.sh`, 149 passed and 3 failed: the launcher never came back from its drop, and the waiter waited past 10 s and said nothing), the waiter's case of `rustc::tests::orphan` failed, and the new flow case (`flow/tests/hand_in.rs`) failed with the hand-in's `spec-lint` and `audit-register` asked of the launcher the process named (measured 2026-12-19). `rustc::tests::orphan`'s second case, the holders left alone, has no old code to run on.
-
-### T12 Approach (checklist part A)
-
-1. **The goal, in the world.** A build is never kept waiting by a token nobody builds on, and a flow test leaves nothing running.
-2. **The constraints.** Never a compile outside the pool's count (477 T700); no signal to a pid that is not above 1 (468 T190); a live build is never ended.
-3. **Where each comes from.** O: the three launchers of 2026-12-19, 18:24Z to 19:22Z, in the task line.
-4. **Do they describe the world here?** Yes: the blocked read was reproduced on this machine's bash, above.
-5. **The order.** None: it waits on no other task.
-6. **The exits.** Green: the tests of `rustc`, `land` and `lane` and the launcher's suite pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** The tests above green.
-10. **Before moving a constant.** n/a: none moved.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The finding it answers: 3 of 4 tokens held for about 58 minutes by processes building nothing (observed 2026-12-19, method: the process listing in the task line).
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T28 to T12 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
 ### T31 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

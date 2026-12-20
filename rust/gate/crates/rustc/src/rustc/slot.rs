@@ -117,6 +117,7 @@ pub(super) mod critical;
 pub(super) mod hung;
 pub(super) mod jobs;
 pub(super) mod mark;
+pub(super) mod orphan;
 pub(super) mod pool;
 pub(super) mod room;
 

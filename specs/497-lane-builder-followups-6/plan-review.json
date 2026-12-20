@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T12 repair r654 (snapshot check-3342 red in rust/gate/crates/rustc: a test took tokens another test's child still held)": {
+   "sha256": "b23ec3c4cce520fe22b43bb8c6bf4e11805078a896dad74f3ab4e75ab63088bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T12 repair r654 Approach (checklist part A)": {
+   "sha256": "acd49dd53fec81d31cfedfd45e6186f55f9c6a488e778268fb23bff2ef06b4fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1062,6 +1074,46 @@
      "summary": "Seven days of waits measured, and the red-first test on a tree two commits past its kept build.",
      "class": "within",
      "why": "Both are what the task line asks for, briefs and filings counted apart."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T12 repair r654 (snapshot check-3342 red in rust/gate/crates/rustc: a test took tokens another test's child still held)",
+    "### T12 repair r654 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R654-D1",
+     "summary": "The red is mended in the test alone: it waits, within the existing test bound, for the tokens the old line took at one instant, and no pool code changes",
+     "class": "within",
+     "why": "T12's line asks that a dead holder's token be taken back and that the test end what it started; neither is reduced. The wait is bounded, so a pool that gives the long builds too few tokens still fails."
+    },
+    {
+     "id": "R654-D2",
+     "summary": "After the wait the test still asserts that one more token is refused, so the long builds get three and no more and the lane's own is left",
+     "class": "within",
+     "why": "The count the test holds the pool to is kept on both sides; only the demand that all three be free at a single instant goes, and that was never the behavior asked for."
+    },
+    {
+     "id": "R654-D3",
+     "summary": "The moment is made on purpose: the test holds a common token itself and lets it go a moment later",
+     "class": "within",
+     "why": "It makes the failure reproducible and red-first (2 against 3); verification of the repair, with no new behavior."
+    },
+    {
+     "id": "R654-D4",
+     "summary": "The cause in check-3342 (a forked child's copy of the lock) is stated as an inference, the log showing the count and not the holder",
+     "class": "within",
+     "why": "The plan says what was observed and what was not, and the repair covers any brief holder; it leaves out nothing that was asked."
+    },
+    {
+     "id": "R654-D5",
+     "summary": "T12's own work is applied again unchanged after the eject",
+     "class": "within",
+     "why": "Both ends T12 asks for land as already reviewed CLEAR in round 1; nothing is dropped to get the snapshot green."
     }
    ]
   }

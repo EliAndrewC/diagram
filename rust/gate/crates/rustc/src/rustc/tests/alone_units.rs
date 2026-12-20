@@ -2,8 +2,9 @@
 // build with nothing to compile takes no slot and no token; `check --dependents` is told as a test build is.
 
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
+use l7r_base::poll::until;
 use l7r_base::tempdir::TempDir;
 
 use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
@@ -165,8 +166,24 @@ fn a_lane_build_starts_on_a_token_no_long_build_takes() {
     assert!(comes_to(&dir, 8, 0));
     let first = small.take_first(None).0;
     assert!(first.is_some());
-    let rest: Vec<_> = std::iter::from_fn(|| wide.take_free()).collect();
-    assert_eq!(rest.len(), 3);
+    // a common token held a moment more, as a child another test forks holds a copy of a look's lock until its exec, let go 50 ms
+    // on: the long builds have their three only then (the correctness tier's check-3342 red, repair r654)
+    let copy = wide.take_free();
+    assert!(copy.is_some());
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(50));
+        drop(copy);
+    });
+    let mut rest = Vec::new();
+    assert!(until(
+        Duration::from_secs(5),
+        Duration::from_millis(5),
+        || {
+            rest.extend(wide.take_free());
+            rest.len() == 3
+        }
+    ));
+    assert!(wide.take_free().is_none());
     assert!(small.take_first(None).0.is_some());
 }
 
