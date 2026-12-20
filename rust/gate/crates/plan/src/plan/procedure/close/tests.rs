@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::super::super::tick_gate;
-use super::{ident_of, new_ground_run, recorded, refusals, Evidence, Runs};
+use super::{ident_of, new_ground_run, recorded, refusals, scope_at_hand_in, Evidence, Runs};
 
 // A verdict naming the bundle at `path` saved beside it, as a run's reply is.
 fn judged(path: &std::path::Path) {
@@ -587,6 +587,45 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let row = &review["tasks"]["T06"];
     assert_eq!(row["evidence"]["ruled"], "ask:t06-close");
     assert_eq!(row["evidence"]["waived"], json!(["docs/e.md", "rust/d.rs"]));
+}
+
+// 495 T60: the hand-in's reading of the same scope, over the base and the tree about to be committed: each file out of it named but one
+// an accept of the task names by path; another ident's `refs.json`, the hand-in's to write, stands; a base git cannot read, or a
+// line naming no one ident, is a refusal.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn the_scope_at_the_hand_in_is_the_close_out_s() {
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let tasks =
+        "- [ ] T06 [procedure: conv] convert `XX_FIXTURE`\n- [ ] T07 [procedure: conv] convert\n";
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    commit_out_of_scope(&root);
+    std::fs::create_dir_all(root.join("docs/process/Z")).unwrap();
+    std::fs::write(root.join("docs/process/Z/refs.json"), "{}\n").unwrap();
+    git(&root, &["add", "-A"]);
+    let work = git(&root, &["write-tree"]);
+    let at = |base: &str, task: &str| scope_at_hand_in(&root, &dir, (base, work.trim()), task);
+    let both = at("HEAD^", "T06");
+    let ok = both.len() == 2
+        && both[0].starts_with("docs/e.md is outside")
+        && both[1].starts_with("rust/d.rs is outside");
+    assert!(ok, "{both:?}");
+    let row = json!({"trigger": "ask:t06-close", "kind": "ask", "asked": "375 T06's close-out", "ruling": "accept", "what": "the waiver covers rust/d.rs alone"});
+    std::fs::write(dir.join("arbiter.jsonl"), format!("{row}\n")).unwrap();
+    let one = at("HEAD^", "T06");
+    let ok = one.len() == 1 && one[0].starts_with("docs/e.md is outside");
+    assert!(ok, "{one:?}");
+    let unread = at("no-such-base", "T06");
+    assert_eq!(
+        unread,
+        ["the work's diff could not be read (git diff no-such-base)"]
+    );
+    let unnamed = at("HEAD^", "T07");
+    assert_eq!(
+        unnamed,
+        ["T07's line names no one ident in backticks (plan D4)"]
+    );
 }
 
 // 485 T31: a waiver names its task as a whole word - `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.

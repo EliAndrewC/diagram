@@ -22,11 +22,13 @@ the default, re-filing it without the tag, with no escape.
 
 - The task line names exactly one ident in backticks, and `docs/process/<IDENT>/` is a directory at the tree's base.
 - The scope is built at the brief, at the tree's base (490 T72): that directory, the comment lines of each file citing `PROCESS:
-  <IDENT>` and of its tests, and the conversion's own records under `specs/<feature>/`. A path the queue entry's `files=` lists
+  <IDENT>` and of its tests, those of each file stating its
+  rule in an `Asserts` line (495 T60), and the conversion's own records under `specs/<feature>/`. A path the queue entry's `files=` lists
   outside it is refused; one the scope held when it was listed has gone stale and is only named on stderr.
   - A change reaching past the directory and the comment lines citing it (a guard's behavior, a check's code) is not of this
     kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). The close-out's record
-    refuses a diff that reaches past the scope, built again at the task's commits (`make procedure-close`, plan D6).
+    refuses a diff that reaches past the scope, built again at the task's commits (`make procedure-close`, plan D6), and
+    `make builder-done` asks the same of the work first, naming each file out of scope (495 T60).
   - `make task-add PROCEDURE=process-decision-conversion` queues the task when it files it (485 T18), `files=` the ident's directory
     alone; filed outside the coordinator's tree, it prints the `make queue-add` to run there.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping

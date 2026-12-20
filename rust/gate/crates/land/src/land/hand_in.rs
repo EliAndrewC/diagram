@@ -738,7 +738,7 @@ fn handed(f: &Found, base: Base, first: FirstPass, named: Named) -> Result<Reply
     } else if named.bring {
         f.unfit()
     } else {
-        f.unready()
+        f.unready().or_else(|| procedure::refused(f, &hand.tree))
     };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
@@ -883,6 +883,9 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     };
     if !matches!(end, Applied::Verified { .. }) {
         return outcome(hand, end, first);
+    }
+    if let Some(why) = procedure::refused(hand.f, &hand.tree) {
+        return Ok(said(why, 2));
     }
     // 461 T146: the work stands resolved and verified on the base this hand-in stopped on - and a commit there is stale on arrival
     // where the base moved while the builder resolved. Asked only here, so a run that still stops asks no fetch.

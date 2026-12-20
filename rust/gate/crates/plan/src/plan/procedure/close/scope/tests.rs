@@ -695,6 +695,40 @@ fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() 
     assert!(code && far, "{got:?}");
 }
 
+// RED FIRST, 495 T60 (ask:495-T52-close-scope): a test that states the decision's rule in an `Asserts` line alone - no `PROCESS:` line,
+// no citing file's test - is the conversion's where its comments alone change, the line added or taken out; a code line beside it, or
+// another decision's `Asserts` line, is refused. Trial 8 (7b101b4415) was refused over one such line after every review had passed.
+#[test]
+fn a_test_citing_the_ident_in_an_asserts_line_is_in_scope_by_its_comments_alone() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    let base = [
+        ("docs/process/X_Y/why.md", "a\n"),
+        ("rust/a/tests.rs", "// Asserts Z.one.\nfn t() {}\n"),
+        ("rust/b/tests.rs", "// Asserts X_Y.old.\nfn t() {}\n"),
+    ];
+    commit(&root, "base", &base);
+    git(&root, &["branch", "develop"]);
+    let both = "// Asserts Z.one and X_Y.two.\nfn t() {}\n";
+    let work = [
+        ("rust/a/tests.rs", both),
+        ("rust/b/tests.rs", "fn t() {}\n"),
+    ];
+    commit(&root, "375 T06: X_Y converted", &work);
+    assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
+    let code = both.replace("{}", "{ 1; }");
+    commit(&root, "375 T07: converted", &[("rust/a/tests.rs", &code)]);
+    let got = refusals(&root, &dir, "T07", "X_Y");
+    let ok =
+        got.len() == 1 && got[0].starts_with("rust/a/tests.rs changes more than comment lines");
+    assert!(ok, "{got:?}");
+    let other = "// Asserts Z.one and X_Y_TOO.two.\nfn t() {}\n";
+    commit(&root, "375 T08: converted", &[("rust/c/tests.rs", other)]);
+    let got = refusals(&root, &dir, "T08", "X_Y");
+    let ok = got.len() == 1 && got[0].starts_with("rust/c/tests.rs is outside");
+    assert!(ok, "{got:?}");
+}
+
 // A ledger row as the tools write it, about task `task` (4721a9cbe7's, 489 T86's plan review).
 fn ledger_row(task: &str) -> String {
     format!("| 2026-12-18 | spec-fidelity | MODE 4: PLAN REVIEW - task {task} | BLOCKED | BLOCKED, recorded | judgment | - | applied or filed as the plan-verdict record (make plan-verdict) records | 176 s | 147k in (101k cached) / 6.6k out |")

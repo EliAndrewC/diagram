@@ -46,7 +46,7 @@ use l7r_base::{escape, sha256};
 use serde_json::{json, Value};
 
 use history::History;
-pub use procedure::{gate_in as procedure_gate_in, new_ground_run, HAND_IN_MARK};
+pub use procedure::{gate_in as procedure_gate_in, new_ground_run, scope_at_hand_in, HAND_IN_MARK};
 use record::Stop;
 use sections::{blocks, digest, task_sections};
 use status::{owed, RECORD};

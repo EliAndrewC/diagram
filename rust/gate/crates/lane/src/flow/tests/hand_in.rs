@@ -639,3 +639,63 @@ fn a_hand_in_whose_generated_list_staging_has_already_changed_the_same_way_is_ha
         now.trim_end()
     );
 }
+
+// 495 T60: a conversion's hand-in is asked the scope its close-out asks (`make procedure-close`): a code change outside the decision's
+// comments is refused by name, nothing committed, while its builder can still take it out; the rest - a test's
+// `Asserts` line - goes on to `staging`, its box left open for the close-out. Red on the old code: trials 7 and 8 were each refused
+// after 30 to 45 review agents had run.
+#[test]
+fn a_conversion_s_hand_in_out_of_its_scope_is_refused_by_name() {
+    let w = World::new("flow-hand-in-scope");
+    let procedure = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
+    let tests = "rust/a/src/q/tests.rs";
+    let code = "rust/a/src/far.rs";
+    let tagged = format!("{SPEC}/tasks.md");
+    let tasks = w.tasks_at(STAGING).replace(
+        "- [ ] T01 ",
+        "- [ ] T01 [procedure: conv] `FLOW_RULE` converted: ",
+    );
+    put(&w.root, "docs/process/procedures/conv.md", procedure);
+    let card = "the summary\n\n- `bites`: it bites.\n";
+    put(&w.root, "docs/process/FLOW_RULE/CLAUDE.md", card);
+    put(&w.root, "docs/process/FLOW_RULE/why.md", "Why.\n");
+    put(&w.root, "docs/process/FLOW_RULE/ident.json", "{}\n");
+    put(&w.root, tests, "// a case\n#[test]\nfn a_case() {}\n");
+    l7r_gate_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"]).unwrap();
+    put(&w.root, code, "fn far() {}\n");
+    put(&w.root, &tagged, &format!("{tasks}\n"));
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the conversion filed"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let was = w.tip(STAGING);
+    let hand_in = || {
+        let args = ["T01".to_owned(), "900".to_owned()];
+        let msg = "900 T01: FLOW_RULE converted\n\nLeaves open: T01\n\nDecisions: none";
+        let var = |name: &str| match name {
+            "MSG" => msg.to_owned(),
+            _ => String::new(),
+        };
+        l7r_gate_land::land::hand_in_with(&args, &w.tree, &var)
+    };
+    let stated = "// Asserts FLOW_RULE.bites.\n#[test]\nfn a_case() {}\n";
+    put(&w.tree, tests, stated);
+    put(&w.tree, code, "fn far() { 1; }\n");
+    let said = hand_in();
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    assert!(
+        said.stderr.contains(&format!("{code} is outside")),
+        "{}",
+        said.stderr
+    );
+    assert!(!said.stderr.contains(tests), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    // answered: the code change taken out
+    put(&w.tree, code, "fn far() {}\n");
+    handed(&hand_in());
+    let tip = w.tip(STAGING);
+    let changed = w.changed(&tip);
+    assert!(changed.contains(&tests.to_owned()), "{changed:?}");
+    assert!(!changed.contains(&code.to_owned()), "{changed:?}");
+    assert!(!w.ticked_at(&tip, "T01"));
+}

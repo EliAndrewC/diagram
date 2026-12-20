@@ -15,11 +15,15 @@
 // path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
 //
 // ANY OTHER FILE is refused unless it cites `PROCESS: <IDENT>` at the commit or its parent (a citation taken out is the conversion's
-// too), is a test file of one that does, or is in the queue entry's declared `files=` - built from the two commits as the opening
+// too), is a test file of one that does, states a rule of it in an `Asserts` line (495 T60), or is in the queue entry's declared `files=` - built from the two commits as the opening
 // check builds it at the tree's base (`l7r_gate_core::ident_scope`, 490 T72), the entry naming the ident's directory alone - AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file,
 // `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
 // binary change, or a file of any other kind, is no comment-only change.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+
+// ASKED AT THE HAND-IN TOO (495 T60, [`at_hand_in`]): the same reading of the work before it is committed, so a file out of scope is
+// named to the builder who can still change it. WHY: trials 7 and 8 were each refused here after 30 to 45 review agents had run, their
+// commits on `develop` and beyond change, and each took a round arbiter (ask:495-T46-close-scope, ask:495-T52-close-scope).
 
 // WHAT THE CONVERSION'S OWN CHECKS WRITE (485 T51, T87, T89; ask:t64-procedure-close's tooling fix, after 485 T47, T67 and T64 each
 // cost an arbiter ask for it) is in scope by what it changes, never by a ruling:
@@ -301,7 +305,7 @@ fn out_of_scope_at(
         let allowed =
             scope.declared(&f.path) || text_of(&f.path).is_some_and(|t| cites(&t, scope.ident));
         if !allowed {
-            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
+            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does, states no rule of it in an `Asserts` line and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
         let comment = opener(&f.path).filter(|_| !f.binary).is_some_and(|o| {
@@ -424,6 +428,89 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
     Ok(commits)
 }
 
+// The paths `task`'s queue entries in feature directory `dir` declare (`files=`).
+fn listed(dir: &Path, task: &str) -> Vec<String> {
+    let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
+    builder_queue::parse(&queue)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.tasks.iter().any(|t| t == task))
+        .flat_map(|e| e.files)
+        .collect()
+}
+
+// One change of a conversion's, read for its scope: the two revisions it lies between, its ident, its feature directory's name and
+// the paths its queue entries declare ([`listed`]).
+struct Work<'a> {
+    revs: (&'a str, &'a str),
+    ident: &'a str,
+    feature: &'a str,
+    listed: &'a [String],
+}
+
+impl Work<'_> {
+    // Each file out of scope with its refusal ([`out_of_scope_at`]), the citing files and their tests read at both revisions; none
+    // where git gives no diff. `commit` is the commit another ident's `refs.json` is regenerated at ([`regenerated`]); with none, at a
+    // hand-in, each stands.
+    fn refused(
+        &self,
+        root: &Path,
+        commit: Option<&str>,
+        session: bool,
+    ) -> Option<Vec<(String, String)>> {
+        let (was, now) = self.revs;
+        let args = ["diff", "-U0", "--no-color", "--no-renames", was, now];
+        let diff = git(root, &args)?;
+        let mut declared = self.listed.to_vec();
+        for rev in [now, was] {
+            declared.extend(ident_scope::files(root, rev, self.ident));
+        }
+        let scope = Scope {
+            ident: self.ident,
+            feature: self.feature,
+            declared: &declared,
+        };
+        let same = commit.map(|c| regenerated(root, c, &diff, &scope).unwrap_or_default());
+        Some(out_of_scope_at(
+            &diff,
+            &scope,
+            &|p| git(root, &["show", &format!("{now}:{p}")]),
+            &|p| same.as_ref().is_none_or(|s| s.iter().any(|x| x == p)),
+            session,
+        ))
+    }
+}
+
+// THE SCOPE AT THE HAND-IN (495 T60): the files out of `task`'s scope, each its refusal, where its work changes `base` into `work` (the
+// tree the hand-in is about to commit) under `root`, `dir` its feature directory; those `waived` names left out, as the close-out's
+// `RULED=` leaves them. Another ident's `refs.json` is not regenerated again: the hand-in writes each one the work touches into its commit
+// (`land`'s `hand_in/generated.rs`), and the close-out still compares it.
+pub(super) fn at_hand_in(
+    root: &Path,
+    dir: &Path,
+    (base, work): (&str, &str),
+    (task, ident): (&str, &str),
+    waived: &dyn Fn(&str) -> bool,
+) -> Vec<String> {
+    let work = Work {
+        revs: (base, work),
+        ident,
+        feature: &dir.file_name().unwrap_or_default().to_string_lossy(),
+        listed: &listed(dir, task),
+    };
+    work.refused(root, None, false).map_or_else(
+        || {
+            vec![format!(
+                "the work's diff could not be read (git diff {base})"
+            )]
+        },
+        |out| {
+            let left = out.into_iter().filter(|(path, _)| !waived(path));
+            left.map(|(_, w)| w).collect()
+        },
+    )
+}
+
 // The refusals of the diffs of the commits carrying the task under `root` ([`commits_of`]), `dir` its feature directory, nothing
 // waived (the close-out itself asks [`waived_refusals`]).
 #[cfg(test)]
@@ -453,50 +540,24 @@ pub(super) fn waived_refusals(
     if commits.is_empty() {
         return (vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
     }
-    let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
-    let declared: Vec<String> = builder_queue::parse(&queue)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|e| e.tasks.iter().any(|t| t == task))
-        .flat_map(|e| e.files)
-        .collect();
+    let declared = listed(dir, task);
     let mut why = Vec::new();
     let mut gone: Vec<String> = Vec::new();
     for (c, session) in commits {
-        let Some(diff) = git(
-            root,
-            &[
-                "diff",
-                "-U0",
-                "--no-color",
-                "--no-renames",
-                &format!("{c}^"),
-                &c,
-            ],
-        ) else {
+        let was = format!("{c}^");
+        let work = Work {
+            revs: (&was, &c),
+            ident,
+            feature: &feature,
+            listed: &declared,
+        };
+        let Some(out) = work.refused(root, Some(&c), session) else {
             why.push(format!(
                 "the diff of commit {c}, carrying {name}, could not be read (git diff {c}^ {c})"
             ));
             continue;
         };
-        let mut declared = declared.clone();
-        for rev in [c.clone(), format!("{c}^")] {
-            declared.extend(ident_scope::files(root, &rev, ident));
-        }
-        let scope = Scope {
-            ident,
-            feature: &feature,
-            declared: &declared,
-        };
-        let same = regenerated(root, &c, &diff, &scope).unwrap_or_default();
-        let text_of = |p: &str| git(root, &["show", &format!("{c}:{p}")]);
-        for (path, w) in out_of_scope_at(
-            &diff,
-            &scope,
-            &text_of,
-            &|p| same.iter().any(|s| s == p),
-            session,
-        ) {
+        for (path, w) in out {
             if waived(&path) {
                 gone.push(path);
             } else {

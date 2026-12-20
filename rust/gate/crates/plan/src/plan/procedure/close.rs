@@ -543,6 +543,43 @@ pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: 
     review
 }
 
+// `task`'s line in feature directory `dir`, open or archived (485 T174): a close-out lost from the record is written again after the
+// tick archived the line.
+fn line_of(dir: &Path, task: &str) -> String {
+    let tasks = l7r_records::features::tasks::joined(
+        &l7r_records::features::tasks::open_text(dir).unwrap_or_default(),
+        &l7r_records::features::tasks::done_text(dir).unwrap_or_default(),
+    );
+    tasks
+        .lines()
+        .find(|l| {
+            l.trim_start().starts_with(&format!("- [ ] {task} "))
+                || l.trim_start().starts_with(&format!("- [x] {task} "))
+        })
+        .unwrap_or_default()
+        .to_owned()
+}
+
+// What `task` of feature directory `dir`, whose procedure replaces the plan review, changes out of its scope between `revs` (the base
+// its hand-in is applied onto and the tree it is about to commit), each refusal as the close-out says it ([`scope::at_hand_in`], 495
+// T60). A file a round arbiter's accept of the task names ([`waiver`]) is passed over: a repair handing the ruled work in again has no
+// `RULED=` of `make procedure-close` to give here.
+pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str) -> Vec<String> {
+    let Some(ident) = ident_of(&line_of(dir, task)) else {
+        return vec![format!(
+            "{task}'s line names no one ident in backticks (plan D4)"
+        )];
+    };
+    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
+    let number = feature.split('-').next().unwrap_or_default();
+    let waivers: Vec<Waiver> = l7r_records::checks::arbiter::rulings_at(root, dir)
+        .keys()
+        .filter_map(|trigger| waiver(root, dir, trigger, number, task).ok())
+        .collect();
+    let waived = |p: &str| waivers.iter().any(|w| w.names(p));
+    scope::at_hand_in(root, dir, revs, (task, &ident), &waived)
+}
+
 // `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
 pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     let (feature, task, format, triage, ruled) = match words {
@@ -560,20 +597,7 @@ pub(in super::super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, S
     let Some(name) = found.tasks.get(task) else {
         return (2, format!("procedure-close: refused - {task}'s line tags no procedure that replaces the plan review; its plan review is make decide's\n"));
     };
-    // its line open or archived (485 T174): a close-out lost from the record is written again after the tick archived the line
-    let tasks = l7r_records::features::tasks::joined(
-        &l7r_records::features::tasks::open_text(&dir).unwrap_or_default(),
-        &l7r_records::features::tasks::done_text(&dir).unwrap_or_default(),
-    );
-    let line = tasks
-        .lines()
-        .find(|l| {
-            l.trim_start().starts_with(&format!("- [ ] {task} "))
-                || l.trim_start().starts_with(&format!("- [x] {task} "))
-        })
-        .unwrap_or_default()
-        .to_owned();
-    let Some(ident) = ident_of(&line) else {
+    let Some(ident) = ident_of(&line_of(&dir, task)) else {
         return (2, format!("procedure-close: refused - {task}'s line names no one ident in backticks (plan D4)\n"));
     };
     let evidence = Evidence { format, triage };

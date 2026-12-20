@@ -39,6 +39,10 @@
     },
     {
       "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/land/src/land/hand_in/procedure.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
