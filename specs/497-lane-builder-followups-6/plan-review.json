@@ -246,6 +246,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T36 (a function too long, known only after the builds)": {
+   "sha256": "63d1dc664e39bcb61d65a318b96c00a062ca88a5bb257c8c463240ba6ab6b26d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "b34a8d429756130a066d0e1a996039e03fae46e12ffd6c4bf0d8249f5e6b38ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1748,6 +1760,77 @@
      "summary": "One landing carrying all four mends, done when make builder-checks is green over the changed crates; nothing found and left",
      "class": "within",
      "why": "Lands T38 whole with the defects that reddened it fixed; nothing is put off or dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T36 (a function too long, known only after the builds)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36-approach",
+     "summary": "every check that compiles nothing runs before the tests and the dependents' compile, all of them whatever each says, and a red ends the run with exit 1 and a line saying no test has run",
+     "class": "within",
+     "why": "This is the GM's 'Shouldn't it be before, since that check is presumably very fast to run, and thus should come first?' and the task line's 'where any is red print them all and end there'."
+    },
+    {
+     "id": "T36-format-first",
+     "summary": "the format runs ahead of the other quick checks and alone, and its red ends the run too",
+     "class": "within",
+     "why": "It still comes before any compile; it rewrites the files the others read, so they must read its result."
+    },
+    {
+     "id": "T36-serial",
+     "summary": "the quick checks run one after another, not side by side",
+     "class": "within",
+     "why": "The request is about order against the compile. 'Together' in the task line is met by one group whose reds are all printed."
+    },
+    {
+     "id": "T36-group-members",
+     "summary": "file-scale, spec-lint, the comment form and, where its knob asks, the audit register are in the group",
+     "class": "within",
+     "why": "The GM's reason, a fast check comes first, covers each; all ran already, so no check is added to a builder's run."
+    },
+    {
+     "id": "T36-red-hides-tests",
+     "summary": "a red quick check leaves the tests unrun until it is mended",
+     "class": "within",
+     "why": "It is the direct consequence of stopping on the red before compiling, which the line asks for; the tests still run after the mend."
+    },
+    {
+     "id": "T36-tool-builds",
+     "summary": "the launcher still builds l7r-rust where the tree's own is stale, and T28's second asking of a fresh l7r-gate stands, so a compile of the checking tool can precede a quick check's answer",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two cases, each judged alone. The launcher: a check cannot run without the program that runs it, so a stale launcher's build cannot come after the check. The second asking: the task line keeps it in words, and without it a stale binary's answer could end a run on a false red or pass a real one, which defeats the purpose of a trustworthy early red. Neither puts the builder's tests or dependents' compile ahead of a quick check, which is what the GM objected to."
+    },
+    {
+     "id": "T36-usage-exit",
+     "summary": "a usage exit of an older binary is skipped as before and stops nothing",
+     "class": "within",
+     "why": "A usage exit is a binary that does not know the check, not a red on the work; the behavior is unchanged and the request does not reach it."
+    },
+    {
+     "id": "T36-comment-only",
+     "summary": "a comment-only delta compiles nothing, as before, and its red carries no word of a stopped build",
+     "class": "within",
+     "why": "There is no compile to come before; only the wording of the message is decided."
+    },
+    {
+     "id": "T36-test-cases",
+     "summary": "11 new cases in test-makefile-layout.sh case 9 hold the order and the stop",
+     "class": "within",
+     "why": "They only enforce the order asked for and the comment-only run left as it is."
+    },
+    {
+     "id": "T36-A-constraints",
+     "summary": "the checks a builder runs stay the same, none moved from validation; T36 lands before T37",
+     "class": "within",
+     "why": "The task line's own words; the GM's second ask, splitting a function too long, is T37's and is not dropped here."
     }
    ]
   }

@@ -7,6 +7,7 @@
 #   answer it is refused naming the fix, where it once fell back to the common directory's parent (the old shape's switch home).
 # And make tiers (495 T35): a read of the knobs is asked unbuilt of the tools' kept build, a set of one as before.
 # And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one.
+# And its order (497 T36): the checks that compile nothing first, all of them, and any red there ends it before a build.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
 #
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /diagram does while its live entries wait for
@@ -131,6 +132,48 @@ checks 0 '-1 day' 1
 ok "a stale binary's green stands, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old'
 checks 2 '-1 day' 1
 ok "a usage exit is skipped as before" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && case $OUT in *"process-idents --delta skipped"*) true ;; *) false ;; esac'
+
+echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a length red known after 20 min of builds)"
+# a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line
+Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"
+cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
+#!/usr/bin/env bash
+[ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
+case \$1 in rust | check) ;; *) exit 0 ;; esac
+step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; esac
+[ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
+echo "\$step" >> "$T/steps"
+while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
+EOF
+chmod +x "$Q/scripts/gates/l7r-gate.sh"
+g init -q "$Q" && g -C "$Q" add -A && g -C "$Q" commit -qm base
+steps() { # <the delta's kind> <the exits> [a knob]
+  echo "$1" > "$T/kind"; printf '%s\n' "$2" > "$T/exits"; rm -f "$T/steps"
+  run "$Q" builder-checks CRATE=rust/gate ${3:+"$3"}
+  ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
+}
+QUICK="rust format,rust fn-length,check file-scale,check spec-lint,check process-idents,check comment-form"
+BUILT="rust test,rust check --dependents,rust test --dependents"
+stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
+steps code ''
+ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
+steps code $'1 rust fn-length\n1 check process-idents'
+ok "two quick reds: both printed, every quick check asked, nothing compiled" \
+   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the rust fn-length red"*"the check process-idents red"*) true ;; *) false ;; esac'
+for red in "rust format" "check file-scale" "check spec-lint" "check comment-form"; do
+  steps code "1 $red"
+  ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
+done
+steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
+ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
+steps code $'2 check process-idents\n2 check comment-form'
+ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
+steps code '1 rust test'
+ok "a test's red: the steps after it still run" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
+steps comments ''
+ok "a comment-only delta: the quick checks but the function length, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust fn-length,/}" ]'
+steps comments '1 check file-scale'
+ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "${QUICK/rust fn-length,/}" ] && ! stops'
 
 echo
 echo "$PASS passed, $FAIL failed"
