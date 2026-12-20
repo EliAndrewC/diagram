@@ -66,6 +66,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T23 (the GM 2026-12-20: \"Do any of our stop hooks need to be updated to not fire on every stop when the soft cap is active?\")": {
+   "sha256": "ad69ee811a16235f3d4a92ffdcd3bc02fa9330b964662bd4b87e67172b95a0a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T23 Approach (checklist part A)": {
+   "sha256": "fadd1f1a09bf857dcc6faf18fc010729eff97efe5f9a825fdd4e008ddcaf2ff1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -442,6 +454,58 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "This is a real defect (a tool stopping wrongly) and is the mechanism of the line's named symptom, so its deferral is ruled, not waved through. Adjudicated as its own class: it is the bisection's rule for transient history faults (lane_batch unowned.rs, step::Prefix), a separate mechanism from the pick fault that caused this lane's halving. T27's purpose for lane-628 is met without it (no halving once the candidate builds, plus D4's re-form), and it is not left: it is filed and ordered before T13. Relied on: T28 exists and carries that order (not visible in this bundle); if it does not, this ruling does not hold."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T23 (the GM 2026-12-20: \"Do any of our stop hooks need to be updated to not fire on every stop when the soft cap is active?\")",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 pool-idle quiet under the soft cap's pause",
+     "summary": "pool-idle's decide takes Lane::Quiet for the whole lane rule (open batch, stall, owed dispatch, unwoken owed list, heartbeat) while a soft_cap pause stands; no watchdog ask, no LANE_WAIT_OK; the lane hold's once-said reminder kept; the rule returns when the pause lifts",
+     "class": "within",
+     "why": "The GM asked whether Stop hooks should stop firing on every stop while the soft cap is active; the incident the task line records is pool-idle asking a watchdog and naming the stalled lane at each stop. Silencing the per-stop lane rule is the plain answer. The five sub-rules were checked separately: the open-batch/watchdog ask and the stalled-lane naming are the ones the incident shows firing each stop; the other three are silenced on the plan's assertion that LANE_WAIT_OK already admitted the soft cap's set-down for each, which the bundle does not show but which is the same per-stop firing the question targets. None silences running work itself, so the T10 amendment (existing builders complete) is not narrowed: the builders still run, only the coordinator's per-stop prompt about them is quiet. The once-said lane-hold reminder fires once, not on every stop, so keeping it is inside the request."
+    },
+    {
+     "id": "D2 owed list named once per pause",
+     "summary": "the owed list's remind (Stop) marks a due row it names under the pause with the pause's utc and skips it while that pause stands; a lifted or new pause names it again",
+     "class": "within",
+     "why": "'Not fire on every stop' is met by naming once; keeping one naming rather than zero preserves the owed rule as far as the question allows. Keying on the pause's utc means a re-issued pause re-names, consistent with 'until the pause lifts'."
+    },
+    {
+     "id": "D3 the prompt-time note shares the mark",
+     "summary": "note at the prompt uses the same cap_named mark, so a row named at the Stop is not named again at the prompt and vice versa",
+     "class": "within",
+     "why": "The GM's words name Stop hooks; the prompt is a reach past them, not a narrowing. The task line's incident records the same rows named at each prompt, and the shared mark is what makes 'named once' true across the two surfaces the one owed list speaks through. Expansion of the same mechanism, recorded here, no ruling owed."
+    },
+    {
+     "id": "D4 only the soft cap's pause, the GM's own pause unchanged",
+     "summary": "a pause without soft_cap keeps 477 T400's rule, its test unchanged",
+     "class": "within",
+     "why": "The GM's question is conditioned on 'when the soft cap is active'; leaving the GM's own pause as it was is the literal scope."
+    },
+    {
+     "id": "D5 scope is two hooks",
+     "summary": "pool-idle and the owed list are changed; no other Stop hook is named",
+     "class": "within",
+     "why": "The GM asked about 'any of our stop hooks'. The plan states no census of the remaining Stop hooks, but the task line's incident (each stop from 16:48Z under the soft cap's pause) observed which hooks fired at every stop, and those are the two changed; that observation answers the question for this state. Not a narrowing on the bundle's evidence; the plan would read better naming the Stop hooks it looked at."
+    },
+    {
+     "id": "D6 no red-first run",
+     "summary": "the task line says 'A test each, red first'; the plan writes the tests with the code, citing the defect seen happen",
+     "class": "within",
+     "why": "request.md (the GM's words) says nothing on tests; the task line is the session's build of them (MANIFEST), and FR-001 has each task worked as its own line AND plan section say. The plan departs from its own task line, not from the GM's request; a test each is still written. Not a fidelity narrowing."
+    },
+    {
+     "id": "D7 COORDINATOR_KEPT_AWAKE card amended",
+     "summary": "pause_holds_wake amended (rule line, why bullet, history entry, refs.json regenerated) to say a soft cap's pause silences its Stop rules, the GM's own pause still does not",
+     "class": "within",
+     "why": "Follows from D1: the card stated the pause silenced none of the Stop rules, which the change the GM's question asks for makes false. The card's text is not in the bundle (spec-cited.md is empty), so its prior wording is taken from the plan."
     }
    ]
   }

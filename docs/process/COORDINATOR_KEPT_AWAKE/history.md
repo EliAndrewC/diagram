@@ -208,3 +208,14 @@
   (477 T440).
 - **Taken**: the ref kept whole, each form its message names tested.
 - **Reopens**: a form the message names that the waiter refuses.
+
+## The soft cap's pause: every Stop held, or the turn ended quietly (2026-12-20, 499 T23)
+
+- **Weighed**: the Stop rules and the owed list's line holding under a soft cap's pause as under the GM's own, against both
+  quiet while it stands.
+- **Rejected**: holding: on 2026-12-20 from 16:48Z, `make pool-pause SOFT_CAP=1` standing and the session told to wind down,
+  each Stop asked for `make watchdog` over an open batch and named the stalled lane (a `LANE_WAIT_OK` line each turn), and the
+  owed list named the same due rows at each Stop and each prompt.
+- **Taken**: under a soft cap's pause the lane rule is not asked, and a due item is named once, marked with the pause's time;
+  both return when it lifts. The GM's own pause holds as before.
+- **Reopens**: work owed under a soft cap's pause that no layer woke the session for once it lifted.

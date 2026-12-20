@@ -23,3 +23,9 @@ are done; nothing is moved.
 > I want existing promotions and validations and builders to complete, but no new tasks to start
 
 (the GM, 2026-12-20, as 499 T10's task line quotes it)
+
+## 2026-12-20: the Stop hooks under the soft cap's pause (499 T23)
+
+> Do any of our stop hooks need to be updated to not fire on every stop when the soft cap is active?
+
+(the GM, 2026-12-20, as 499 T23's task line quotes it)

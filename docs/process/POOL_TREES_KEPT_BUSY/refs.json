@@ -63,6 +63,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
     },
     {

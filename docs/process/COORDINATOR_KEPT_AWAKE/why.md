@@ -96,7 +96,10 @@ Stop rule judges only at the end of a turn and only what it was written for, and
   leave the running one.
 - **`pause_holds_wake`: the pool's pause stops handouts, not the duty to stay woken.** The pause is for a run the GM stopped,
   but a session under it may still work his asks and owe the lane. A session the GM stopped with nothing owed and the lane quiet
-  is not held; one he stopped with work standing passes by `LANE_WAIT_OK` naming his stop, recorded. The pause's own mechanics,
+  is not held; one he stopped with work standing passes by `LANE_WAIT_OK` naming his stop, recorded. A soft cap's pause is the
+  one set-down the Stop can read: the session is told to wind down, so the Stop ends its turns quietly, asking no watchdog and
+  no `LANE_WAIT_OK`, and a due owed item is named once, at a Stop or a prompt, until it lifts (the GM, 2026-12-20: "Do
+  any of our stop hooks need to be updated to not fire on every stop when the soft cap is active?"). The pause's own mechanics,
   the soft cap's lift among them, are `POOL_TREES_KEPT_BUSY`'s. The watchdog reads no pause: it
   checks and wakes under one, for the same reason.
 - **`deliberate_stop`: a hold someone placed is not a stall.** A `make lane-hold` is recorded with its reason and time, and it

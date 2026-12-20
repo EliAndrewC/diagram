@@ -423,3 +423,52 @@ fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     assert!(said.contains("ask:489-T78-route"), "{said}");
     assert!(!said.contains("t78-third"), "{said}");
 }
+
+// 499 T23 (the GM 2026-12-20): under the soft cap's pause a due item is named once, at a prompt or a Stop, and not again until the
+// pause lifts - on 2026-12-20 from 16:48Z the same rows were named at each stop and each prompt; a new pause names it once more.
+#[test]
+fn the_soft_cap_s_pause_names_a_due_item_once() {
+    use super::{note, remind};
+    let d = world("soft-cap");
+    let row = |note: &str| json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": "1970-01-01T00:00", "state": "open", "reminded": 0});
+    std::fs::write(
+        d.join(".git/l7r-owed.jsonl"),
+        format!("{}\n{}\n", row("first"), row("second")),
+    )
+    .unwrap();
+    let caps = d.join("usage-cap");
+    std::fs::create_dir_all(&caps).unwrap();
+    // the cap in force at the figure the pause was made at, so it stands
+    let at = json!({"acct": {"cap": 60}}).to_string();
+    std::fs::write(caps.join("caps.json"), at).unwrap();
+    l7r_base::env::set("USAGE_CAP_DIR", &caps);
+    let pause = |utc: &str| l7r_lane::pool_hold::Pause {
+        reason: "the weekly soft cap (60%) is reached".to_owned(),
+        utc: utc.to_owned(),
+        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+            account: "acct".to_owned(),
+            usage: 61.0,
+            cap: 60.0,
+        }),
+    };
+    let common = d.join(".git");
+    l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-20T16:48:00Z")).unwrap();
+    let first = note(&d, "").unwrap_or_default();
+    let both = first.contains("#1 first") && first.contains("#2 second");
+    assert!(both, "{first}");
+    assert_eq!(
+        note(&d, "").unwrap_or_default(),
+        "owed: 2 open, none due - `make owed`"
+    );
+    assert!(remind(&d, 86_400 * 30, "").is_empty());
+    // the pause lifted, both are named as before
+    l7r_lane::pool_hold::resume(&common).unwrap();
+    assert_eq!(remind(&d, 86_400 * 30, "").len(), 2);
+    assert!(note(&d, "").unwrap_or_default().contains("#1 first"));
+    // a new pause: named once more, at the Stop this time, and then not at the prompt
+    l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
+    assert_eq!(remind(&d, 86_400 * 60, "").len(), 2);
+    assert!(remind(&d, 86_400 * 90, "").is_empty());
+    assert!(!note(&d, "").unwrap_or_default().contains("#1"));
+    l7r_base::env::unset("USAGE_CAP_DIR");
+}

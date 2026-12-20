@@ -29,6 +29,11 @@
 // GUARD_EDIT_OK: feature 477 T401 - the module's doc: a soft cap's pause lifted at the Stop once its cap passes its usage
 // A soft cap's pause (`make pool-pause SOFT_CAP=1`) whose account's cap is raised above the figure it was made at stands no more,
 // and the Stop takes it out of the file, said once (`paused`, 477 T401); the GM's own pause never lifts itself.
+// GUARD_EDIT_OK: feature 499 T23 - the module's doc: a soft cap's pause silences the lane rule too
+// While a soft cap's pause stands the lane rule is not asked either (499 T23; the GM 2026-12-20: "Do any of our stop hooks need
+// to be updated to not fire on every stop when the soft cap is active?"): the Stop ends the turn quietly, asking no watchdog and
+// no `LANE_WAIT_OK`, and both return once it lifts; the GM's own pause leaves the lane rule standing. WHY: on 2026-12-20 from
+// 16:48Z, the session told to wind down, each Stop named the open batch's watchdog and the stalled lane, a LANE_WAIT_OK a turn.
 //
 // THE LANE'S HOLD (461 T152; `l7r_lane::lane_hold`), A DELIBERATE STOP (477 T750, `deliberate`): a standing `make lane-hold` is a
 // stop someone chose, and it stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`,
@@ -185,15 +190,22 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let held = part("hold", || {
         deliberate::read(&event.input, clone, read.as_ref(), now)
     });
-    let lane = part("lane", || {
-        judge_lane_in(
-            &event.input,
-            clone,
-            Path::new(&proc),
-            read.as_ref(),
-            held.is_some(),
-        )
-    });
+    // GUARD_EDIT_OK: feature 499 T23 - the soft cap's pause ends the turn quietly: the lane rule not asked while it stands
+    // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
+    let capped = paused.as_ref().is_some_and(|z| z.soft_cap.is_some());
+    let lane = if capped {
+        Lane::Quiet
+    } else {
+        part("lane", || {
+            judge_lane_in(
+                &event.input,
+                clone,
+                Path::new(&proc),
+                read.as_ref(),
+                held.is_some(),
+            )
+        })
+    };
     match &lane {
         Lane::Quiet => {}
         Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),

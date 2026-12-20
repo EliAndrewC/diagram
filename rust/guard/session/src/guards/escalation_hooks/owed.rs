@@ -177,6 +177,8 @@ fn running(transcript: &str) -> Vec<String> {
 pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     let mut items = list(clone);
     let hold = hold_minutes() * 60;
+    // GUARD_EDIT_OK: feature 499 T23 - a due item named once under the soft cap's pause
+    let capped = capped(clone);
     let mut late = Vec::new();
     let mut briefs: Option<Vec<String>> = None;
     for (i, row) in items.iter_mut().enumerate() {
@@ -184,6 +186,7 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
         // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due, the condition read last (a git run)
         if field(row, "state") != "open"
             || now < last + hold
+            || named_under(row, capped.as_deref())
             || due_or_held(&dir(clone), row, now).is_none()
         {
             continue;
@@ -193,11 +196,43 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
         }
         late.push(shown(i + 1, row));
         row["reminded"] = json!(now);
+        if let Some(utc) = &capped {
+            row[CAP_NAMED] = json!(utc);
+        }
     }
     if !late.is_empty() {
         write_rows(&owed_file(clone), &items);
     }
     late
+}
+
+// GUARD_EDIT_OK: feature 499 T23 - adding an operation: the soft cap's pause names a due item once
+// THE SOFT CAP'S PAUSE (499 T23; the GM 2026-12-20: "Do any of our stop hooks need to be updated to not fire on every stop when
+// the soft cap is active?"): while `make pool-pause SOFT_CAP=1` stands, a due item is named once - at a Stop or a prompt, whichever
+// comes first - its row marked `cap_named` with the pause's `utc`, and not again until that pause lifts; a new pause names it once
+// more. WHY: on 2026-12-20 from 16:48Z, the session told to wind down, the same due rows were named at each stop and each prompt.
+const CAP_NAMED: &str = "cap_named";
+
+// The `utc` of the soft cap's pause standing over the clone's git directory, none under no pause or the GM's own.
+fn capped(clone: &Path) -> Option<String> {
+    let pause = l7r_lane::pool_hold::paused(&dir(clone))?;
+    pause.soft_cap.map(|_| pause.utc)
+}
+
+// Whether `row` was already named under the soft cap's pause made at `capped`.
+fn named_under(row: &Value, capped: Option<&str>) -> bool {
+    capped.is_some_and(|utc| field(row, CAP_NAMED) == utc)
+}
+
+// The rows `ids` marked named under the soft cap's pause made at `utc` (499 T23).
+fn mark_named(clone: &Path, ids: &[usize], utc: &str) {
+    let mut items = list(clone);
+    for id in ids {
+        if let Some(row) = items.get_mut(id - 1) {
+            row[CAP_NAMED] = json!(utc);
+        }
+    }
+    write_rows(&owed_file(clone), &items);
 }
 
 fn open_rows(clone: &Path) -> Vec<(usize, Value)> {
@@ -360,9 +395,12 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
         return None;
     }
     let now = now();
+    let capped = capped(clone);
     // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due
+    // GUARD_EDIT_OK: feature 499 T23 - one named under the soft cap's pause is not named again while it stands
     let dated: Vec<&(usize, Value)> = open
         .iter()
+        .filter(|(_, r)| !named_under(r, capped.as_deref()))
         .filter(|(_, r)| due_or_held(&dir(clone), r, now).is_some())
         .collect();
     let briefs = if dated.is_empty() {
@@ -370,11 +408,15 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     } else {
         running(transcript)
     };
-    let due: Vec<String> = dated
+    let dated: Vec<&(usize, Value)> = dated
         .into_iter()
         .filter(|(id, _)| !in_hand(&briefs, *id))
-        .map(|(id, r)| shown(*id, r))
         .collect();
+    if let Some(utc) = capped.as_deref().filter(|_| !dated.is_empty()) {
+        let ids: Vec<usize> = dated.iter().map(|(id, _)| *id).collect();
+        mark_named(clone, &ids, utc);
+    }
+    let due: Vec<String> = dated.into_iter().map(|(id, r)| shown(*id, r)).collect();
     let n = open.len();
     if due.is_empty() {
         return Some(format!("owed: {n} open, none due - `make owed`"));
