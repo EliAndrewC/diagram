@@ -2,9 +2,9 @@
 // this task, the task it is filed as and the open task it lands before, and a fix of a class of defect says how every instance was
 // found. Two of the window's first-round plan-review blocks were deferrals with no order (the spec's User Story 5).
 //
-// An item passes untouched when it says it is fixed in the task (`fixed here`, `fixed in this task`, `before its tick`, `before T<own>
-// lands`) or that it is no defect (`not a defect`, `no wrong outcome`: constitution XIV), and the whole answer when it opens with
-// `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts.
+// An item passes untouched when it says `fixed here` or `not a defect` (constitution XIV), and the whole answer when it opens with
+// `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts: one that
+// says when it is mended ("before its tick", "before T<own> lands") is no exception (495 T57).
 //
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
 
@@ -28,13 +28,8 @@ static ITEM12: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|\z)"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] (T\d+[a-z]?)\b"));
 // An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
-static FIXED: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)(?<!not )(?<!n't )\bfixed (?:here|in this task)\b|\bbefore (?:its|this task's) (?:tick|landing)\b",
-    )
-});
-static NO_DEFECT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\bnot a defect\b|\bno wrong outcome\b"));
+static FIXED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?<!not )(?<!n't )\bfixed here\b"));
+static NO_DEFECT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnot a defect\b"));
 // Why it is not fixed here: the words, then a colon, a dash, a parenthesis or a "because", and two words more.
 static REASON: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -57,17 +52,17 @@ static ORDER: LazyLock<Regex> = LazyLock::new(|| {
 static ID: LazyLock<Regex> = LazyLock::new(|| re(TASK));
 // A feature-qualified id's two halves: `489 T16`.
 static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+(T\d+[a-z]?)$"));
-// A class of defect (D15: "every writer", "every form", "every file of a kind", "each of the ...", "all ..."): the nouns a defect's
-// class is named by. "every crate", "every test" and "every suite" name what a tool or a run covers, not a defect's reach - the
-// throwaway replay read T14's "`make format` formats every crate" as a class fix (measured 2026-11-20), so they are left out.
+// A class of defect (D15: "every writer", "each of the forms", "all the files"): the nouns a defect's class is named by, after each of
+// the three openings ("each of the tests" names none, 495 T57). "every crate", "every test" and "every suite" name what a tool or a
+// run covers, not a defect's reach - the throwaway replay read T14's "`make format` formats every crate" as a class fix (measured
+// 2026-11-20), so they are left out.
 static CLASS: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?i)\bevery\s+(?:\w+\s+)?(?:writers?|readers?|forms?|files?|callers?|instances?|cop(?:y|ies)|sites?|guards?)\b|\beach of the\b|\ball (?:of )?the\s+(?:\w+\s+)?(?:writers|readers|forms|files|callers|instances|copies|sites|guards)\b",
+        r"(?i)\bevery\s+(?:\w+\s+)?(?:writers?|readers?|forms?|files?|callers?|instances?|cop(?:y|ies)|sites?|guards?)\b|\b(?:each of|all(?: of)?) the\s+(?:\w+\s+)?(?:writers|readers|forms|files|callers|instances|copies|sites|guards)\b",
     )
 });
 static OBSERVED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d\s*,\s*method:"));
-static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s+(T\d+[a-z]?)\b"));
 
 // The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds; and its
 // directory, whose number makes `477 T16` its own `T16` and whose siblings hold another feature's boxes (489 T22).
@@ -206,23 +201,11 @@ fn items(section: &str) -> Vec<(usize, usize, &str)> {
     out
 }
 
-// The task id `section`'s first heading opens with, or "".
-fn own_id(section: &str) -> String {
-    HEADING
-        .captures(section)
-        .ok()
-        .flatten()
-        .map_or_else(String::new, |c| c[1].to_owned())
-}
-
 // Whether an item says it is fixed in the task, or no defect.
-fn not_deferred(item: &str, own: &str) -> bool {
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
+fn not_deferred(item: &str) -> bool {
     let hit = |p: &Regex| p.is_match(item).unwrap_or(false);
-    let own_landing = !own.is_empty()
-        && item
-            .to_lowercase()
-            .contains(&format!("before {} lands", own.to_lowercase()));
-    hit(&FIXED) || hit(&NO_DEFECT) || own_landing
+    hit(&FIXED) || hit(&NO_DEFECT)
 }
 
 // A deferral's ids: the ones it is filed as, and the ones it lands before.
@@ -249,7 +232,6 @@ fn ids(item: &str) -> (Vec<String>, Vec<String>) {
 type Deferral<'s> = ((usize, usize), &'s str, Vec<String>, Vec<String>);
 
 fn deferrals<'s>(section: &'s str, boxes: &Boxes) -> Vec<Deferral<'s>> {
-    let own = own_id(section);
     let canon = |ids: Vec<String>| ids.iter().map(|id| boxes.canon(id)).collect::<Vec<_>>();
     items(section)
         .into_iter()
@@ -260,7 +242,7 @@ fn deferrals<'s>(section: &'s str, boxes: &Boxes) -> Vec<Deferral<'s>> {
         // an item naming a task it is filed as or lands before defers, whatever else it says: a paragraph holding a deferral and a
         // note of no defect is judged as the deferral (449's T226 and T234 read so, measured 2026-11-20, the throwaway replay)
         .filter(|(_, text, filed, order)| {
-            !filed.is_empty() || !order.is_empty() || !not_deferred(text, &own)
+            !filed.is_empty() || !order.is_empty() || !not_deferred(text)
         })
         .collect()
 }

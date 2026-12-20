@@ -48,10 +48,8 @@ fn a_formed_deferral_none_and_a_fixed_item_pass() {
         "- The wells stage draws a well in a road. Not fixed here: it is in the wells stage, outside this task's files. Filed as T123; lands before T124.",
         "\n- The wells stage draws a well in a road. Not fixed here because the stage is outside T17's files; filed as `T123`, which lands before T124 and T22.",
         "- A comment in the reader was stale; fixed here.",
-        "- T17's own, written before its tick: the `docs/guards.md` row.",
-        "Each of (a) to (b) is fixed by the session before T17 lands: (a) the help line; (b) the word list.",
+        "- T17's own, fixed here before its tick: the `docs/guards.md` row.",
         "`dist()` calls a software `hypot`: not a defect (no output is wrong) and moot under the rebuild.",
-        "- The ditch reads as a road: no wrong outcome of this task.",
     ] {
         let s = sec(found);
         assert_eq!(words(&unformed(&s, &b)), Vec::<String>::new(), "{found}");
@@ -77,6 +75,26 @@ fn a_deferral_missing_its_reason_id_or_order_is_refused_naming_what_it_lacks() {
             "no order",
         ),
         ("- The wells break.", "no reason, no task id, no order"),
+        (
+            "- The wells break; fixed before its landing.",
+            "no reason, no task id, no order",
+        ),
+        (
+            "- The wells break before this task's tick.",
+            "no reason, no task id, no order",
+        ),
+        (
+            "- The wells stage is mended by the session before T17 lands.",
+            "no reason, no task id, no order",
+        ),
+        (
+            "- The wells break; fixed in this task.",
+            "no reason, no task id, no order",
+        ),
+        (
+            "- The wells read as ponds: no wrong outcome of this task.",
+            "no reason, no task id, no order",
+        ),
         (
             "- `POLL_CHECK_S` goes into D14's knob table with T22, which lands before the close (T22 is the close).",
             "no reason, no task id, no order",
@@ -126,7 +144,7 @@ fn each_item_of_a_list_is_judged_alone_and_placed_by_its_offset() {
         "- The wells break. Not fixed here: outside the files. Filed as T123; lands before T124.";
     let bad = "- The roads break. Filed as T123.";
     let s = sec(&format!(
-        "\n{ok}\n{bad}\n  its second line.\n- T17's own, written before its tick."
+        "\n{ok}\n{bad}\n  its second line.\n- T17's own, fixed here."
     ));
     let got = unformed(&s, &b);
     assert_eq!(got.len(), 1, "{got:?}");
@@ -158,11 +176,12 @@ fn a_deferral_to_a_task_no_longer_open_is_refused_at_the_decision_alone() {
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
 #[test]
-fn the_real_t14_block_passes_and_t16s_is_refused() {
+fn the_real_t14_blocks_deferrals_pass_and_its_unfixed_item_and_t16s_are_refused() {
     let (_dir, b) = fixture();
     let t14 = "\n- T14's own, written before its tick (the session wrote them, 2026-11-20): the `docs/guards.md` row, the `STATIC_RUNS_A_TASK` row of its knob\n  table (D14), the `rust/guard/CLAUDE.md` mention.\n- The guard crate's tests read the process's environment: with `L7R_FEATURE_DIRECTORY` exported (a page session exports it), 17 to\n  20 tests of other guards fail, measured 2026-11-20 (`make rust-test CRATE=rust/guard FRESH=1` with it exported).\n  Not fixed here: it is in six other guards' tests, outside T14's files. How every instance was found: the crate's whole test run under\n  the export. Filed as T32; lands before T22 (SC-005 is measured on work that runs these tests).\n- `guard_file_hooks` refused this builder's `sed -i` on a guard file but let a Python heredoc write the same files. Not fixed here: `guard_file_hooks` is outside T14's files. Filed as T33; lands\n  before T22.\n- No make target formats one file. Not fixed here (a Makefile change, outside T14's files). Filed as T34; lands before T22.";
     let s = sec(t14).replace("T17", "T14");
-    assert!(unformed(&s, &b).is_empty(), "{:?}", unformed(&s, &b));
+    let got = words(&unformed(&s, &b));
+    assert!(got.len() == 1 && got[0].contains("T14's own"), "{got:?}");
     assert!(closed(&s, &b).is_empty());
     assert!(class_unlabeled(&s).is_empty(), "{:?}", class_unlabeled(&s));
     let t16 = sec("\n- `POLL_CHECK_S` goes into D14's knob table with T22, which lands before the close (T22 is the close).");
@@ -173,6 +192,13 @@ fn the_real_t14_block_passes_and_t16s_is_refused() {
 #[test]
 fn a_class_fix_carries_its_labeled_line() {
     for (text, refused) in [
+        (sec("- Each of the tests slept; fixed here."), false),
+        (sec("- Each of the six guards slept; fixed here."), true),
+        (sec("- Each of the copies drifted; fixed here."), true),
+        (
+            "### T17 Approach\n\n12. **Before any fix.** Each of the steps reads the variable.\n\n**Found and left?** none\n".to_owned(),
+            false,
+        ),
         (sec("- Every writer of the log dropped its newline; fixed here."), true),
         (
             sec("- Every writer of the log dropped its newline; fixed here (observed 2026-11-20, method: a grep for the log's writers)."),

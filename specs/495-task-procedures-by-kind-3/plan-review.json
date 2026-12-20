@@ -208,6 +208,32 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T57": {
+   "section_sha256": "cfeef380f0b80e2aab933193085761d3e4baa3e2c4a9d90bd5e0e6141f1e59a9",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T57-D1",
+     "summary": "deferral_formed passes an item only by 'fixed here' or 'not a defect'; the 'before its tick / its landing / T<own> lands' forms go",
+     "class": "within",
+     "why": "It is finding (1) of the task's line, whose fix is the code and whose text stands: the decision passes none of those forms and any other item defers."
+    },
+    {
+     "id": "T57-D1-synonyms",
+     "summary": "'fixed in this task' and 'no wrong outcome' are dropped too; own_id and its heading pattern are removed as dead code",
+     "class": "within",
+     "why": "The task line names only the 'before' forms, but the text it says stands passes two forms and says any other item defers, so the same sentence decides the synonyms. The plan declares the extension and the refusal prints the two forms to write."
+    },
+    {
+     "id": "T57-D2",
+     "summary": "'each of the' names a class only before the nouns the text lists, with at most one word between, as 'all the' already reads; the refusal shows both",
+     "class": "within",
+     "why": "It is finding (2) of the task's line. The one word allowed between follows the sibling phrase's existing reading, keeps 'each of the six guards' owing its method line, and frees 'each of the tests', the good work refused."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -381,6 +407,18 @@
   },
   "### T56 Approach (checklist part A)": {
    "sha256": "7e1bb9e7f2d4f17198dae17c79c75241698cf93483cd0dfb2df0797e8406732a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T57 (process-drift in T52's close-out: two places the deferral lint falls short of its decision's text)": {
+   "sha256": "546491312ce1c08953d11679623b19293f48088d5c8455a93d10c987a5792cd6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "2e45ccb09b7f91077d7a930f9e8ba615650467f9bbe3121824b5bfc4ae6cfca7",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -1493,6 +1531,34 @@
      "summary": "T56 lands before T59, which mends four further faults of the same file.",
      "class": "within",
      "why": "Sequencing only: the further faults are on a filed task, and none of T56's five is put off to it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T57 (process-drift in T52's close-out: two places the deferral lint falls short of its decision's text)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T57-D1",
+     "summary": "deferral_formed passes an item only by 'fixed here' or 'not a defect'; the 'before its tick / its landing / T<own> lands' forms go",
+     "class": "within",
+     "why": "It is finding (1) of the task's line, whose fix is the code and whose text stands: the decision passes none of those forms and any other item defers."
+    },
+    {
+     "id": "T57-D1-synonyms",
+     "summary": "'fixed in this task' and 'no wrong outcome' are dropped too; own_id and its heading pattern are removed as dead code",
+     "class": "within",
+     "why": "The task line names only the 'before' forms, but the text it says stands passes two forms and says any other item defers, so the same sentence decides the synonyms. The plan declares the extension and the refusal prints the two forms to write."
+    },
+    {
+     "id": "T57-D2",
+     "summary": "'each of the' names a class only before the nouns the text lists, with at most one word between, as 'all the' already reads; the refusal shows both",
+     "class": "within",
+     "why": "It is finding (2) of the task's line. The one word allowed between follows the sibling phrase's existing reading, keeps 'each of the six guards' owing its method line, and frees 'each of the tests', the good work refused."
     }
    ]
   }

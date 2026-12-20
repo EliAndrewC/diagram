@@ -139,6 +139,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint/deferral.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/deferral.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_open`"
     },
     {
