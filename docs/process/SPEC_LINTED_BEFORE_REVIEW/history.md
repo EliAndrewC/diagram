@@ -103,5 +103,6 @@
 
 - **Weighed**: naming as rules here the lint's checks for a task id taken twice, a plan section standing twice, a missing archive file and an
   unread wait, or leaving them for a ruling. They judge a feature's working files, not what a spec review would find.
-- **Taken**: left unnamed, their code citing this decision alone, until 495 T78 says whose they are.
+- **Taken**: left unnamed, their code cited `PROCESS: GUESS`, until 495 T78 says whose they are. A citation of this decision would say it
+  rules them (495 T83).
 - **Reopens**: 495 T78's ruling. 495 T79 is the known fault `why.md` gives under `withdrawn_gone`.

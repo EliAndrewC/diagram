@@ -21,7 +21,7 @@ pub(super) const TWICE: &str = "- a hand merge or re-file laid it again (477 T47
 // written sections of one task in one file are left alone: an unsplit plan of the old layout wrote a task's sub-sections apart
 // (417's ticked T31, its conversions C2 and C1 at lines 131 and 491; observed 2026-12-13, method: this check run over every
 // feature's plan).
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
+// PROCESS: GUESS - no process decision owns this check yet (495 T78).
 pub(super) fn check_plan_twice(spec_dir: &Path) -> Vec<String> {
     let mut first: BTreeMap<String, (String, String, bool)> = BTreeMap::new();
     let mut bad = Vec::new();

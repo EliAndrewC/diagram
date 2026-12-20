@@ -387,7 +387,7 @@ const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it a
 // Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
 // 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Ids of two widths are one id
 // (474 T23: 463 held both `T076` and `T76`), the first line's id named where it is written otherwise. Each file comes with its text.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
+// PROCESS: GUESS - no process decision owns this check yet (495 T78).
 fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     let mut seen: BTreeMap<String, (String, String, String)> = BTreeMap::new();
     let mut bad = Vec::new();
@@ -434,7 +434,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
 }
 
 // Check 10 (494 T60): an open task line whose `(waits: ...)` clause no tool reads (`l7r_records::features::waits`), which holds nothing.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
+// PROCESS: GUESS - no process decision owns this check yet (495 T78).
 fn check_waits(tasks: &Path, text: &str) -> Vec<String> {
     py_lines(text)
         .enumerate()
@@ -459,7 +459,7 @@ const NO_PART: &str = "- a merge kept a part one side had renamed or removed (47
 // `archive/`. WHY: on 2026-12-10 merges 1c5a609aa4 and b7f5055353 kept four entries of 477's index (`plan-done/097-T343-T343.md`
 // among them) for parts one side had renumbered, and a reader of a task's parts met no file; nothing said so until 477 T363's
 // repair r450 counted 119 listed against 118 on disk. Each name is said once, at its first line in the index.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW
+// PROCESS: GUESS - no process decision owns this check yet (495 T78).
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
     let at = spec_dir.join(l7r_records::features::archive::INDEX);
     let text = read(&at);

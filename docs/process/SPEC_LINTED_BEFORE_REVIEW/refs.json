@@ -39,18 +39,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_pointed"
     },
     {
@@ -84,10 +72,6 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
@@ -124,7 +108,6 @@
     "rust/gate/crates/checks/src/checks/spec_figures.rs",
     "rust/gate/crates/checks/src/checks/spec_figures/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
-    "rust/gate/crates/checks/src/checks/spec_lint/plan_twice.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land/src/land/hand_in/spec_lint.rs",
@@ -202,6 +185,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "495 T79"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "495 T83"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
