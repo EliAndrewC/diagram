@@ -42,6 +42,9 @@
       ],
       "T42": [
         "plan-done/015-T42-T42.md"
+      ],
+      "T49": [
+        "plan-done/020-T49-T49.md"
       ]
     },
     "tasks-done.md": {
@@ -103,7 +106,8 @@
       "plan-done/012-T24-T30.md",
       "plan-done/013-T34-T34.md",
       "plan-done/014-T14-T14.md",
-      "plan-done/015-T42-T42.md"
+      "plan-done/015-T42-T42.md",
+      "plan-done/020-T49-T49.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T02-T11.md",
