@@ -24,3 +24,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T72 [kind: local/tooling] builder-confine misses a write whose path is built from shell variables in a loop: 495 T68's builder wrote four files under /tmp by such a loop on 2026-12-20 unrefused, and was then refused their deletion by plain path; judge the loop's write as the plain one is, or say in the refusal of the deletion where such a file goes
       research: rendering
+- [ ] T73 [kind: local/tooling] a procedure task cannot close a task it absorbs: make builder-done refused ALSO=T05 from 495 T68 on 2026-12-20, its tick wanting a 'Built here:' line in a plan section that a procedure task does not have, so the session closed T05 by hand as withdrawn; take the line from the procedure task's report or hand-in message, and name the way in the working checklist
+      research: rendering
