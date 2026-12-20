@@ -56,6 +56,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T76 [kind: local/tooling] check --dependents, the step of make builder-checks before the dependents' tests, still makes one cargo call a crate (compiled in rust/gate/crates/rustc/src/rustc/dependents.rs), each with its own wait for a token; 497 T67 joined the tests' step alone. Size it first from the Phase lines of a day's checks (its wall seconds, the waits in them): a joined call where that says it pays, else closed with the figures
       research: rendering
+- [ ] T78 [kind: local/tooling] promotion's bisection does not end where the red's fix reaches staging, though its owed line says the fix handed in ends the wait sooner: bisect in rust/gate/crates/lane_tier/src/snapshot/red.rs never reads staging between prefixes. Seen 2026-12-20: check-3370 (18 changes) red at 09:25Z, its first prefix run took 13.9 min, 497 T74's fix of all three reds was on staging by 09:43Z (6064ee770e), and the next prefix ran on until the session stopped and started the lane by hand; left alone it would have gone on to eject a change the fix stands on. Between prefixes, and during one where that is cheap, a hand-in on staging that the snapshot lacks and that names the red snapshot or its units (as red/stands.rs reads a repair) ends the search, nothing ejected, and the next snapshot judges it; a filing alone does not. Red-first on that case
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
