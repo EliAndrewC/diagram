@@ -1,4 +1,5 @@
-// 472 T30: a handout held past the memory line booked as blocking of its task, from the refusal to its next handout.
+// 472 T30: a handout held past the memory line booked as blocking of its task, from the refusal to its next handout;
+// 494 T89: one never handed out is held to its last refusal, never to the window's end.
 
 use serde_json::json;
 
@@ -27,8 +28,15 @@ fn log() -> String {
         // a fix-up bundle, its first task of its own number read plain, ended by a `make` of one of its tasks
         row("08:10:00", "memory-refused", "463 463:T79,467:T57"),
         row("08:12:30", "make", "463 467:T57"),
-        // a yield, never handed out
+        // a yield retried, never handed out; another task's refusal after it
         row("08:20:00", "memory-refused", "474 T47"),
+        row("08:22:00", "memory-refused", "474 T47"),
+        row("08:23:00", "memory-refused", "474 T46"),
+        // handed in with no handout logged, then taken again in another feature's bundle
+        row("08:24:00", "memory-refused", "486 T17"),
+        row("08:24:30", "done", "486 T17"),
+        row("08:26:00", "memory-refused", "486 T17"),
+        row("08:27:00", "take", "477 477:T546,486:T17"),
         "not json".to_owned(),
         row("bad", "memory-refused", "474 T48"),
         row("08:30:00", "memory-refused", ""),
@@ -44,11 +52,14 @@ fn each_refusal_holds_its_task_to_that_task_s_next_handout() {
             .find(|h| h.feature == f && (h.from - t(from)).abs() < 1e-6)
             .map(|h| h.until)
     };
-    assert_eq!(held.len(), 4, "{held:?}");
+    assert_eq!(held.len(), 8, "{held:?}");
     assert_eq!(span("472", "08:00:00"), Some(t("08:04:00")));
     assert_eq!(span("472", "08:01:00"), Some(t("08:04:00")));
     assert_eq!(span("463", "08:10:00"), Some(t("08:12:30")));
-    assert_eq!(span("474", "08:20:00"), Some(f64::INFINITY));
+    assert_eq!(span("474", "08:20:00"), Some(t("08:22:00")));
+    assert_eq!(span("474", "08:23:00"), Some(t("08:23:00")));
+    assert_eq!(span("486", "08:24:00"), Some(t("08:24:30")));
+    assert_eq!(span("486", "08:26:00"), Some(t("08:27:00")));
 }
 
 #[test]
@@ -72,8 +83,13 @@ fn a_task_s_holds_book_once_as_blocking_cut_to_the_window() {
     assert!((t23.block - 210.0).abs() < 1e-6, "{}", t23.block);
     assert!(t23.min.abs() < f64::EPSILON);
     assert!((cell("463-x", "T79").block - 150.0).abs() < 1e-6);
-    // no feature named: the number itself; no handout: held to the window's end
-    assert!((cell("474", "T47").block - 300.0).abs() < 1e-6);
+    // no feature named: the number itself; no handout: held to the last refusal, so one refused once books nothing
+    assert!((cell("474", "T47").block - 120.0).abs() < 1e-6);
+    assert!(cell("474", "T46").block.abs() < f64::EPSILON);
+    // a window after every refusal books nothing for a task never handed out (the 8 x 720 min of 2026-12-19)
+    let mut after = Ledger::default();
+    book(&mut after, &held, &features, (t("09:00:00"), t("21:00:00")));
+    assert!(after.cells.is_empty());
     // a hold wholly outside the window books nothing
     let mut none = Ledger::default();
     let early = [Held {

@@ -68,6 +68,22 @@ fn a_lane_logs_run_lines_are_read_their_span_back_from_their_end() {
     assert_eq!(runs[0].tree, "clone-land");
 }
 
+// 494 T89: in the worktree layout the lane's tree is `.worktrees/land`, and its lines are its runs'.
+#[test]
+fn the_lanes_tree_is_the_layouts_and_its_lines_are_tagged() {
+    let d = crate::checks::scratch("t89-lane");
+    let root = d.join("diagram");
+    std::fs::create_dir_all(root.join(".git/l7r-lane")).unwrap();
+    crate::layout_world::coordinator_of(&root);
+    let line = json!({"utc": "2026-11-29T09:10:00Z", "event": "run", "batch": "lane-13", "n": 1, "minutes": 10.0});
+    std::fs::write(root.join(".git/l7r-lane/lane.jsonl"), line.to_string()).unwrap();
+    let runs = of(&[root]);
+    assert_eq!(runs[0].tree, "land");
+    let mut aside = [phase("land", "09:01:00", "09:02:00")];
+    tag(&mut aside, &runs);
+    assert_eq!(aside[0][TAG], json!("lane-13 1"));
+}
+
 #[test]
 fn the_lanes_lines_are_tagged_by_tree_and_span_and_booked_as_minutes_of_their_batch() {
     let runs = [
