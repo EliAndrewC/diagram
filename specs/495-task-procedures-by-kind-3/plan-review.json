@@ -243,6 +243,15 @@
     "format": "/diagram/.git/l7r-close-out/495-T62-format2.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T68": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-20T08:08:19Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/495-T68-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {

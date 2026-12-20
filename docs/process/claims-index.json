@@ -12447,6 +12447,64 @@
   "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
+ "rust/guard/run_state/src/guards/clone_sync_hooks.rs::(file)#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`",
+  "code": "7cec146420b2daf8",
+  "note": "same defect as `prompt`'s: `claimed` (lines 493-494) answers `l.coordinator()` for any session id in the develop branch layout, where CLAUDE.md says \"Each reads the coordinator's session alone\"; fix: code; effect: another session of the checkout is told at its prompt of a hold that is not its to lift",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/clone_sync_hooks.rs::prompt#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`",
+  "code": "2ae9af1fb25cb3f1",
+  "note": "the hold line is gated on `agent_id` being empty alone (line 565), and `claimed` gives every session the coordinator's tree in the develop branch layout, where CLAUDE.md says \"the coordinator's next prompt names it\" and \"Each reads the coordinator's session alone\"; fix: code; effect: a second, non-coordinator session is told of the hold and given its release command (once-keying, compaction and release are in step)",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/run_state/src/guards/finished_run_hooks.rs::Ctx.stale#WAIT_BOUNDED_BY_PRODUCER": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`",
@@ -17466,6 +17524,35 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::(file)#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
+  "code": "1a91447edcf72973",
+  "note": "same defect as `decide`'s (any session's Stop is read as the coordinator's); also the module doc, lines 24-25, says that under `make pool-pause` the Stop \"is not held by the hold rule\", where CLAUDE.md's `standing_bound` holds it \"paused or not\", as the code does; fix: code; effect: another session's Stop can use up the one reminder; the doc line's own effect is none",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -17606,6 +17693,35 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
+  "code": "df95270d26c5aab5",
+  "note": "the reminder is judged on `session.clone_dir()` (line 155), which by the file's own comment (lines 127-128) \"answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session\"; only runner-started sessions and subagents are excluded, where CLAUDE.md holds \"the first Stop of the coordinator\" and \"reads the coordinator's session alone\"; fix: code; effect: another session's Stop under a due hold is held, and since the reminder is recorded once a hold for the whole checkout, the coordinator is then never held for it",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "DRIFTED"
+ },
  "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -17668,6 +17784,35 @@
   },
   "research": "2395f3ff0a47bf38",
   "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/pool_idle_hooks.rs::stale_s#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
+  "code": "0d042d0728c7e021",
+  "note": "the knob, else the 1800 s default",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
@@ -17773,6 +17918,64 @@
    }
   },
   "research": "f565478b0552dfbb",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
+  "code": "3e3ae8e56bb830c5",
+  "note": "subagents excluded, both bounds read, reminded once, no escape",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs::remind#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
+  "code": "36766954444f69fd",
+  "note": "due by either bound, said once",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
   "verdict": "IN-STEP"
  },
  "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
@@ -19378,6 +19581,267 @@
    }
   },
   "research": "04f6ebd78d0e0a64",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
+  "code": "678477f2f7783be7",
+  "note": "bounds, once-record and wording as decided",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/deliberate.rs::REMIND_S#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.standing_bound`",
+  "code": "2253b32d71f3f70b",
+  "note": "7200 s, the decided 2 hours",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/deliberate.rs::bound#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.standing_bound`",
+  "code": "b42a89ea91ef4ab0",
+  "note": "the knob, else 7200 s",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/deliberate.rs::due#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
+  "code": "b32826addc3d10c6",
+  "note": "stale bound needs a waiting hand-in, unread under a pause",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/deliberate.rs::due#LANE_HOLD_RELEASED@2": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.standing_bound`",
+  "code": "b32826addc3d10c6",
+  "note": "whatever waits, paused or not; unreadable age is due",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/deliberate.rs::remind_once#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
+  "code": "ebcc5daafcdd9c77",
+  "note": "keyed on placing time; an unwritable record still reminds",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/lane_hold.rs::STALE_S#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
+  "code": "443231d09c47e496",
+  "note": "1800 s, the decided 30 minutes",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/lane_hold.rs::Standing.line#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`",
+  "code": "bb41635d26ea2ef0",
+  "note": "one line with the hold's words, waiting count and release command",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/lane/src/lane_hold.rs::Standing.stale#LANE_HOLD_RELEASED": {
+  "checked": "2026-12-20",
+  "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
+  "code": "c5e4846ef3ac5f2a",
+  "note": "waiting hand-in and age at the bound, or no readable age",
+  "pages": {
+   "LANE_HOLD_RELEASED": {
+    "blocks": [
+     "72bcc3f296c4e6ba",
+     "a2ce966e2a77f8c7",
+     "203c1dbd2be43d0d",
+     "69771c11f0556d35",
+     "134ee61961046e0e",
+     "1361a7372598730c",
+     "98f23b6048f10829",
+     "53d13b9fa959decf",
+     "cafde28dc9853f59",
+     "aa250b3b0b5f652a",
+     "8af3bdca8aec94f0",
+     "8f6f0899aa01846e",
+     "420d202afbcecc11",
+     "29dbcdece65cfc3f"
+    ],
+    "ident": "2070f1ccf60d52ab"
+   }
+  },
+  "research": "07a7069a4b9fc1c0",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/lane/src/lane_wake.rs::WATCHDOG_LOCK#COORDINATOR_KEPT_AWAKE": {

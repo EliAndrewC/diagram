@@ -39,7 +39,11 @@ for one comment line (13.6 min, 1.1M tokens, T34), tools built for a read of the
 
 Trial 9 (495 T62, RUST_FORMATTED_ON_COMMIT; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - **adopted**: trial 10 runs
 next. It took 43.5 working min, 96 turns and 6.6M tokens. Its close-out found no code fault and no drift in 12 claims, but its
-builder met two faults (495 T65, T66), so it is not a success. The count of three starts at trial 10.
+builder met two faults (495 T65, T66), so it is not a success.
+
+Trial 10 (495 T68, LANE_HOLD_RELEASED; figures: the same folder) - **adopted**: trial 11 runs after 495 T71. It took 35.3 working min,
+109 turns and 6.9M tokens, the first built by a light builder. Not a success: a light tree refused the conversion's `measurements.jsonl`
+(T71), and the drift check found the code reading any session as the coordinator's (T74, T75). The count of three starts at trial 11.
 
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
