@@ -2,8 +2,11 @@ The hook is for the GM's ask that the formatter run on every commit with nothing
 no make target formats; it is not for lane time.
 
 - **`staged_formatted`: the commit is the one step every change passes.** The edition comes from the nearest `Cargo.toml` above the
-  file that holds a `[package]`; one that names no edition is 2015, cargo's default. A `.rs` file with no such manifest above it
-  (a measurement's loose file, `rust/parked/`) is owned by no crate and left; the sources give no reason for that boundary.
+  file that holds a `[package]`; one that names no edition is 2015, cargo's default. An edition that is no literal is
+  one the manifest mentions but does not give as `edition = "<n>"`, such as one inherited by `edition.workspace = true`; the hook
+  leaves that crate's files as staged. Why it does not resolve such an edition is unexplained: the sources give no reason.
+  A `.rs` file with no such manifest above it (a measurement's loose file, `rust/parked/`) is owned by no crate and left; the
+  sources give no reason for that boundary.
   The rustfmt is the one installed in the account's `~/.cargo/bin`, and the PATH's only where there is none: neither the agents'
   shells nor the lane's processes hold that directory on their PATH. The account's home is read from its passwd entry, and
   rustfmt is run with it as `HOME`, since a caller may have set `HOME` elsewhere and the installed rustfmt finds its toolchain there.
@@ -24,5 +27,7 @@ no make target formats; it is not for lane time.
   value differs; a write that fails at a handout is left to the next handout.
 - **`gate_check_kept`: a hook can be skipped, and the gate cannot.** `--no-verify` or a tree without the setting commits unformatted
   text, as the carry's copies of a commit do, and the gate is where every change meets one check. It reads whole crates, whoever
-  wrote them, but for those of `rust/mode_a` and `rust/phases` while the switch `map-work` is off. Its price is 19.2 s a gate run
-  (the mean of 160 runs, measured).
+  wrote them, but for those of `rust/mode_a` and `rust/phases` while the switch `map-work` is off. Those two
+  hold map code alone, and the GM asked for the mapping code's compilation, tests and static checks to be off while the process
+  work runs, so every Rust check leaves them out, the format's among them (`docs/settings/switches.json`). Its price is
+  19.2 s a gate run (the mean of 160 runs, measured).

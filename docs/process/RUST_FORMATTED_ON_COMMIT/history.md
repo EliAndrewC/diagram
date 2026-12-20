@@ -7,9 +7,11 @@
 - **Taken**: 477 T665's git pre-commit hook, as `staged_formatted`, `staged_text_only`, `never_refuses` and `set_in_every_tree` state
   it; `why.md` gives each rule's reason.
 - **Rejected**: a hook that refuses a commit it cannot format. It would stop the lane's commits and the replays of `make file-staged`
-  (477 T665).
-- **Rejected**: dropping the gate's `rust format --check` once the hook stands (477 T658, `gate_check_kept`). The one escape
-  measured was a commit made by hand, the kind a skipped hook lets through again, and the check costs 19.2 s a gate run.
+  (477 T665's plan, `specs/477-lane-builder-followups/archive/plan-done/462-T665-T665.md`).
+- **Rejected**: dropping the gate's `rust format --check` once the hook stands (477 T665 and
+  `docs/process/audits/format-check-kept.md`; `gate_check_kept`). The one escape measured was a commit made by hand, the kind a
+  skipped hook lets through again. The check costs 19.2 s a gate run, the mean of 160 runs
+  (`docs/records/measurements/2026-12-16/477-t658-format-reds/record.md`).
 - **Reopens**: for the gate's check, 0 of the last 50 landed tasks with a format red, the hook in force in every tree over that
   window (a GUESS), and no commit made with the hook skipped in it (the audit entry is `docs/process/audits/format-check-kept.md`).
 - **Measurements**: `docs/records/measurements/2026-12-16/477-t658-format-reds/record.md`.
