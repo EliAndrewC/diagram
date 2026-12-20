@@ -130,3 +130,9 @@ The session proposed: features kept for work with a real goal and an end; genera
 > Why fewer build slots than simultaneous compiler runs? Is that because a single build can invoke many simultaneous compiler calls?  And if that is what keeps us safe then why do build slots at all?!
 
 (the GM, 2026-12-19, at about 22:27 EST)
+
+## 2026-12-19: the batch's branch merged into staging at the fix (497#1, T48)
+
+> yes please make that change you proposed to address our merge conflicts, thanks
+
+(the GM, 2026-12-19, answering 497#1: merge a repaired batch into staging as soon as its fix is written)
