@@ -32,6 +32,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T35 [bugfix] [kind: local/tooling] make task-time ties only part of the build slot waits to a task: from 2026-12-19T18:21Z to 2026-12-20T02:35Z 964 of 1,845 min of slot-wait lines were tied to no run, so it booked 9% of task minutes as waiting where the usage log has 30% for the same tasks (docs/records/measurements/2026-12-20/slot-waits-after-express-lane/results.md) - find why those lines have no run and book them, or have make task-time read the waits as the usage log does
       research: rendering
+- [ ] T40 [bugfix] [kind: local/tooling] a repair the run list's runner started counts as one of the six builders: on 2026-12-20 from 02:41Z the status line read 7 / 6 builders active and make builder-brief refused 497 T34 and the repair r656 a tree ('7 builders trees are held'), with b9 held by 497 T29 for repair r655. The runner wrote a run-dispatch move for it (marker run-497-r655) and no moved owed line, and runner_owned_in (rust/guard/shared/queue/src/builder_queue/repairs/runner.rs) knows a runner's repair from a moved owed line, a brief under way or a fix-up alone, so once the brief ended the tree counted. 497 T08 covered the brief only. A repair whose last run-dispatch move names it is the runner's until its hand-in, for every reader of runner_held: the status line reads 6 + 1CR / 6, and the handout, builder-next and the pool-idle Stop leave it out of the count. Test: that world, read by each
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
