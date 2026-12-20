@@ -1,0 +1,13 @@
+[package]
+name = "l7r_t32_land"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "t32-land"
+path = "src/main.rs"
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_land = { path = "../land" }

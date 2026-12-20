@@ -69,3 +69,11 @@ calls into the lane cut saves 2,060 to 3,726 s. As those verbs are wired today i
 builder task. Only 2 of 26 known builder builds would have been served whole: every area's closure holds 25% to 89% of the binary.
 The shared copy's builds get 71 to 143 s slower, one link per program. Not decided: the split is filed only if the GM approves (499 T31's
 line), and the link it assumes (6 s) is measured by 499 T32.
+
+The link 499 T31 assumed was measured by 499 T32 (`docs/records/measurements/2026-12-20/499-t32-gate-link/results.md`, 2026-12-20,
+`-j 4`, load 21 to 65): the whole binary and the land and checks programs alone, each in its own target, built three times after a
+one-line body edit of core, checks and land_hand_in. The binary's unit (`main.rs` and the link) took a median 1.12 s (whole), 1.13 s
+(land) and 0.71 s (checks), not 6 s. T31's line-scaled program seconds held within 1% summed over the edits (land 51.0 s measured
+against 50.6 s, checks 23.8 s against 23.9 s). Its day re-priced at the measured link: 2,191 to 3,868 s saved (`cut`), 1,314 to
+2,317 s (`wired`), the shared copy no longer slower. 499 T37 and T38 stand. The gap between a one-line rebuild (5.2 to 56.4 s) and
+the builder trees' median 172 s is filed as 499 T50.

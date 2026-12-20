@@ -1,0 +1,9 @@
+// 499 T32 scratch: the land area's program alone (T31's cut)
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    let reply = l7r_gate_core::own_tool::run(|| l7r_gate_land::cli(&args, &cwd));
+    print!("{}", reply.stdout);
+    eprint!("{}", reply.stderr);
+    std::process::exit(reply.code);
+}

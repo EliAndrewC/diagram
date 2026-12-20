@@ -1,0 +1,15 @@
+bin unit whole: n=9 median=1.12 min=0.82 max=8.49
+bin unit land: n=9 median=1.13 min=0.57 max=3.91
+bin unit checks: n=6 median=0.71 min=0.48 max=1.80
+core          whole  wall mean   51.1  rustc-sum mean  170.7  bin 2.31  T31 est mean   51.1  walls ['56.4', '43.5', '53.5']
+core          land   wall mean   35.1  rustc-sum mean  108.6  bin 1.30  T31 est mean   34.3  walls ['26.5', '36.5', '42.4']
+core          checks wall mean   13.8  rustc-sum mean   26.9  bin 0.63  T31 est mean   17.7  walls ['14.2', '12.7', '14.4']
+checks        whole  wall mean   20.4  rustc-sum mean   33.0  bin 3.61  T31 est mean   20.4  walls ['29.7', '16.8', '14.8']
+checks        land   wall mean   10.9  rustc-sum mean   14.9  bin 1.80  T31 est mean   11.9  walls ['9.4', '9.9', '13.3']
+checks        checks wall mean    9.7  rustc-sum mean    8.2  bin 1.09  T31 est mean    6.2  walls ['7.3', '11.3', '10.4']
+land_hand_in  whole  wall mean    6.0  rustc-sum mean    9.8  bin 0.97  T31 est mean    6.5  walls ['7.4', '5.4', '5.2']
+land_hand_in  land   wall mean    5.0  rustc-sum mean    4.0  bin 1.72  T31 est mean    4.4  walls ['10.4', '2.2', '2.4']
+land_hand_in  checks wall mean    0.3  rustc-sum mean    0.0  bin 0.00  T31 est mean    0.0  walls ['0.8', '0.1', '0.1']
+sum of the three edits' means, whole: measured 77.6 s, T31 estimate 78.0 s
+sum of the three edits' means, land: measured 51.0 s, T31 estimate 50.6 s
+sum of the three edits' means, checks: measured 23.8 s, T31 estimate 23.9 s

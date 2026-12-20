@@ -1,0 +1,6 @@
+link 6.00 s  builder builds  44  before    8310 s  saved cut   2131 s  saved wired   1278 s
+link 6.00 s  src     builds  17  before    2070 s  saved cut    -71 s  saved wired   -143 s
+link 6.00 s  all     builds  61  before   10380 s  saved cut   2060 s  saved wired   1135 s
+link 1.12 s  builder builds  44  before    8310 s  saved cut   2146 s  saved wired   1283 s
+link 1.12 s  src     builds  17  before    2070 s  saved cut     44 s  saved wired     31 s
+link 1.12 s  all     builds  61  before   10380 s  saved cut   2191 s  saved wired   1314 s

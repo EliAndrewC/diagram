@@ -1,0 +1,31 @@
+label	program	wall_s	units	rustc_s	bin_unit_s	load0	load1	T31_est_s
+prep	whole	43.4	47	135.8	3.29	22.57	31.58	
+prep	land	50.3	27	139.5	1.90	31.58	27.04	
+prep	checks	53.1	10	92.8	2.53	27.04	35.13	
+core-add	whole	56.4	47	175.6	4.30	35.13	64.63	56.4
+core-add	land	26.5	27	78.6	0.57	64.63	58.45	37.8
+core-add	checks	14.2	10	26.3	0.48	58.45	54.34	19.5
+core-val	whole	43.5	47	153.2	1.12	54.34	38.34	43.5
+core-val	land	36.5	27	119.2	2.19	38.34	33.93	29.2
+core-val	checks	12.7	10	22.9	0.73	33.93	30.73	15.2
+core-rm	whole	53.5	47	183.2	1.52	30.73	29.47	53.5
+core-rm	land	42.4	27	128.0	1.13	29.47	30.65	35.8
+core-rm	checks	14.4	10	31.6	0.68	30.65	28.41	18.5
+checks-add	whole	29.7	13	42.3	8.49	28.41	33.43	29.7
+checks-add	land	9.4	6	12.6	1.22	33.43	31.72	16.8
+checks-add	checks	7.3	1	6.6	0.56	31.72	30.78	8.4
+checks-val	whole	16.8	13	32.1	0.89	30.78	27.64	16.8
+checks-val	land	9.9	6	14.6	1.12	27.64	28.01	10.0
+checks-val	checks	11.3	1	9.7	0.90	28.01	26.71	5.3
+checks-rm	whole	14.8	13	24.7	1.44	26.71	25.15	14.8
+checks-rm	land	13.3	6	17.5	3.07	25.15	23.35	9.0
+checks-rm	checks	10.4	1	8.3	1.80	23.35	23.06	4.8
+land_hand_in-add	whole	7.4	7	9.2	1.11	23.06	22.89	7.4
+land_hand_in-add	land	10.4	2	8.6	3.91	22.89	22.47	4.6
+land_hand_in-add	checks	0.8	0	0.0	0.00	22.47	21.87	0.0
+land_hand_in-val	whole	5.4	7	13.4	0.98	21.87	21.24	6.0
+land_hand_in-val	land	2.2	2	1.5	0.66	21.24	21.24	4.3
+land_hand_in-val	checks	0.1	0	0.0	0.00	21.24	21.24	0.0
+land_hand_in-rm	whole	5.2	7	6.8	0.82	21.24	20.98	6.0
+land_hand_in-rm	land	2.4	2	1.8	0.60	20.98	21.06	4.3
+land_hand_in-rm	checks	0.1	0	0.0	0.00	21.06	21.06	0.0
