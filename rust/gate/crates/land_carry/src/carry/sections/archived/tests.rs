@@ -155,6 +155,40 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
     );
 }
 
+// The commits' route (`of_commits`, the promotion's merge-tree): the side whose commit archived the section is asked of the two
+// commits, the plan handed back with the section carried for the caller to write, nothing written here.
+#[test]
+fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let (_dir, root) = l7r_gate_land_base::testkit::repo("sections-archived-commits");
+    let before = git(&root, &["rev-parse", "HEAD"]);
+    let part = "specs/451-x/archive/plan-done/001-T2-T2.md";
+    put(&root, part, &format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n"));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T2 archived"]);
+    let base = "# Plan\n\n### T1 (a)\n\none\n\n### T2 (b)\n\ntwo\n";
+    let gone = "# Plan\n\n### T1 (a)\n\none\n\n";
+    let edited = base.replace("two", "two, edited");
+    let (text, carried_back) = super::of_commits(
+        &root,
+        "specs/451-x/plan.md",
+        "HEAD",
+        &before,
+        [base, gone, &edited],
+    )
+    .unwrap();
+    assert_eq!(text, gone);
+    assert_eq!(
+        carried_back,
+        [carried(
+            "### T2 (b)",
+            Some("### T2 (b)\n\ntwo\n"),
+            "### T2 (b)\n\ntwo, edited\n"
+        )]
+    );
+    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+}
+
 // The tree route's own walk (477 T501): two sections carried into one part, the second read from the first's change; one the part
 // already says left; and an archive file holding the heading only as a longer heading's start passed over for the part that holds it.
 #[test]

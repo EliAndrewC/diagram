@@ -772,3 +772,23 @@ fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
         (&json!("r9"), &json!("fixed by 9b15"), &Value::Null)
     );
 }
+
+// The two command lines this crate owns, reached from their own crate (the `task` crate's dispatch test reaches them only through
+// its `cli`): `builder-done` with no tasks says its usage, `queue-add` with no entry is refused.
+#[test]
+fn the_hand_in_s_and_the_queue_s_command_lines_answer_bare() {
+    let dir = l7r_gate_task_base::testkit::repo("brief-clis");
+    let root = crate::world::into_layout(&l7r_gate_task_base::testkit::root_of(&dir));
+    let done = super::cli(&[], &root);
+    assert!(
+        done.stderr.starts_with("usage: make builder-done"),
+        "{}",
+        done.stderr
+    );
+    let queue = crate::builder_queue::cli("queue-add", &[], &root);
+    assert!(
+        queue.stderr.starts_with("queue-add: refused - "),
+        "{}",
+        queue.stderr
+    );
+}

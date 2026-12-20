@@ -117,3 +117,5 @@ fn inside_a_repository_its_top_level_is_git_s_answer() {
     assert_eq!(top.canonicalize().unwrap(), dir.canonicalize().unwrap());
     assert!(crate::re(r"\bT\d+\b").is_match("- [ ] T05 x").unwrap());
 }
+
+mod pieces;

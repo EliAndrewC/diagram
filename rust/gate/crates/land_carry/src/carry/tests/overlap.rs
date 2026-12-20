@@ -197,3 +197,28 @@ fn a_clean_apply_writes_its_line() {
         (&json!("no-commit"), &json!("clean"), &json!(0))
     );
 }
+
+// Catches a landing held by other tasks' edits that writes no `held` line, or one where nothing holds it.
+#[test]
+fn a_held_landing_writes_one_held_line_naming_each_file() {
+    let (_dir, root) = l7r_gate_land_base::testkit::repo("overlap-held");
+    let rooted = l7r_base::env::Rooted::with(&root, &[]);
+    let tasks = ["T1".to_owned()];
+    super::super::overlap::held(&rooted, ("451", &tasks), &std::collections::BTreeMap::new());
+    assert!(lines(&root).is_empty());
+    let held = std::collections::BTreeMap::from([(
+        "src/t2.rs".to_owned(),
+        ("T2".to_owned(), "2099-01-01T00:00:00Z".to_owned()),
+    )]);
+    super::super::overlap::held(&rooted, ("451", &tasks), &held);
+    let said = lines(&root);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!(
+        (&said[0]["step"], &said[0]["task"]),
+        (&json!("held"), &json!("T1"))
+    );
+    assert_eq!(
+        said[0]["held"]["src/t2.rs"],
+        json!({"task": "T2", "at": "2099-01-01T00:00:00Z"})
+    );
+}

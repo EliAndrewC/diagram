@@ -113,3 +113,23 @@ fn at_staged_a_feature_directory_staging_alone_holds_is_queued_and_listed() {
     );
     assert!(err.contains(want), "{err}");
 }
+
+// At `staged` with no `staging` to read, the feature's place is the clone's own, and a box the clone lacks is still refused.
+// Asserts POOL_TREES_KEPT_BUSY.queue_file.
+#[test]
+fn at_staged_with_no_staging_the_clone_s_place_is_read() {
+    let (_dir, root) = layout_world("queue-add-staged-none");
+    put(
+        &root,
+        "docs/settings/switches.json",
+        r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
+    );
+    let said = ask("queue-add", &["T11", "9001", "fix"], &root);
+    assert_eq!(said.code, 2);
+    assert!(
+        said.stderr
+            .contains("T11 has no box in specs/9001-x/tasks.md"),
+        "{}",
+        said.stderr
+    );
+}

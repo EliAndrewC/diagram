@@ -71,3 +71,6 @@ pub fn common_dir(tree: &Path) -> Result<PathBuf, String> {
     }
     Ok(PathBuf::from(out.trim()))
 }
+
+#[cfg(test)]
+mod tests;

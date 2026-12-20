@@ -116,3 +116,45 @@ fn a_tree_s_own_file_is_left_as_it_stands() {
         &dir.join("repo")
     ));
 }
+
+// Catches a directory with no `.git` of its own read as a tree because git names the checkout above it (476 T49).
+#[test]
+fn a_directory_with_no_git_of_its_own_names_no_git_directory() {
+    let (_dir, root) = layout_world("pool-git-dir-none");
+    let inner = root.join("scripts");
+    std::fs::create_dir_all(&inner).unwrap();
+    let why = tree_git_dir(&inner).unwrap_err();
+    assert!(why.contains("has no .git of its own - git names "), "{why}");
+}
+
+// Catches a brief's crates not kept on its tree's registry entry, or kept with their trailing slash and empty words.
+#[test]
+fn a_brief_s_crates_are_kept_on_its_held_tree_s_entry() {
+    let (dir, root) = layout_world("pool-record-crates");
+    let e = env(&dir);
+    let took = run(&words(&["take", "T01", "9001"]), &root, &e);
+    let tree = std::path::PathBuf::from(took.stdout.trim());
+    let common = common_of(&root);
+    let said = crate::builder_tree::record_crates(&common, &e, &tree, "rust/a/, docs");
+    assert_eq!(said, "");
+    assert_eq!(
+        l7r_base::builder_pool::crates_of(&common, &tree),
+        ["rust/a", "docs"]
+    );
+}
+
+// Catches a brief's crates that could not be kept (no registry entry for the tree) said as kept.
+#[test]
+fn a_brief_s_crates_for_a_tree_the_registry_lacks_are_said_unrecorded() {
+    let (dir, root) = layout_world("pool-record-crates-none");
+    let said = crate::builder_tree::record_crates(
+        &common_of(&root),
+        &env(&dir),
+        Path::new("/not/held"),
+        "docs",
+    );
+    assert!(
+        said.starts_with("builder-brief: the brief's crates are not recorded: "),
+        "{said}"
+    );
+}

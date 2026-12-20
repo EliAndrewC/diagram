@@ -160,3 +160,13 @@ pub fn applied(
     };
     Some(Ok(format!("{said}, IN CONFLICT - left unmerged for the builder: {} (resolve each, `git add` it)\n{rest}", left.join(" "))))
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a task already named with its feature prefixed a second time.
+    #[test]
+    fn a_task_named_with_its_feature_is_kept_whole() {
+        assert_eq!(super::whole("9001", "T01"), "9001:T01");
+        assert_eq!(super::whole("9001", "9002:T01"), "9002:T01");
+    }
+}

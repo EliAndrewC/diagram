@@ -711,6 +711,7 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
 }
 
 mod back;
+mod branch;
 mod check;
 mod count;
 mod credentials;
@@ -719,6 +720,7 @@ mod filed;
 mod git_settings;
 mod gone;
 mod grow;
+mod grown;
 mod held_filing;
 mod hooks_path;
 mod lane;
@@ -726,6 +728,7 @@ mod launched;
 mod layout;
 mod memuse;
 mod occupied;
+mod overlapping;
 mod park;
 mod pause;
 mod pids;
@@ -733,6 +736,8 @@ mod pin;
 mod prewarm_built;
 mod prewarm_cover;
 mod prewarm_idle;
+mod rehanded;
+mod repaired;
 mod role;
 mod shed;
 mod staging_start;

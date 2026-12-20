@@ -48,3 +48,16 @@ fn a_base_nothing_moves_is_handed_back_untouched() {
         "# Plan, old\n\n### T1 (a)\n\none\n\n"
     );
 }
+
+// A section only one side added, whose words no real base or copy holds, has no base text: it is left out of the base.
+#[test]
+fn a_section_one_side_added_unknown_has_no_base_text() {
+    let base = "# Plan\n\n### T1 (a)\n\none\n";
+    let real = ["# Plan\n\n### T1 (a)\n\none, ours\n".to_owned()];
+    let ours = "# Plan\n\n### T1 (a)\n\none, ours\n";
+    let theirs = "# Plan\n\n### T1 (a)\n\none\n\n### T2 (b)\n\ntwo\n";
+    assert_eq!(
+        based(base, &real, &[], ours, theirs),
+        "# Plan\n\n### T1 (a)\n\none, ours\n"
+    );
+}

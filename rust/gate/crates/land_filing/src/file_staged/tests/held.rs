@@ -557,3 +557,20 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
         "{stop}"
     );
 }
+
+// A landing's filing that one of the filing's stops refuses (a task id put on a second task line) is that stop's words, `staging`
+// unmoved - never `None`, which says the rows filed.
+#[test]
+fn a_landing_s_filing_a_stop_refuses_says_the_stop() {
+    let w = World::new("file-rows-stop", STAGED);
+    let tip = w.rev(STAGING);
+    put(&w.root, TASKS_MD, &with_task("T9"));
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "T9 filed again"]);
+    let head = w.rev("HEAD");
+    let stop = super::super::file_rows(&w.root, &head)
+        .unwrap()
+        .unwrap_or_default();
+    assert!(stop.contains("task id T9"), "{stop}");
+    assert_eq!(w.rev(STAGING), tip);
+}

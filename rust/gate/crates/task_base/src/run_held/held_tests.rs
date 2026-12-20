@@ -1,0 +1,193 @@
+// The hand brief's turn asked of this crate's own tests (497 T92 r672): a run-list builder at work, a launch record's builder, a
+// lock another command holds, the runner's own brief of a tree a hand brief handed out, and a release's or a hold's turn.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use l7r_base::builder_pool::{self, Tree};
+use l7r_base::tempdir::TempDir;
+use serde_json::json;
+
+use super::{briefing_path, briefing_within, enter, turn, unended, BRIEFS, HOLDS, STOPS};
+
+// A held pid no test process has.
+const OTHER: u32 = 999_999;
+
+// A world: the git common directory and a `/proc` of its own.
+fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+    let t = TempDir::new(tag);
+    let common = t.path().join(".git");
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&common).unwrap();
+    std::fs::create_dir_all(&proc).unwrap();
+    (t, common, proc)
+}
+
+// The process `pid` under `proc`, its parent `parent`, alive with the lane's agent marker `marker` in its environment.
+fn process(proc: &Path, pid: u64, parent: u64, marker: &str) {
+    let at = proc.join(pid.to_string());
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("stat"), format!("{pid} (p) S {parent} 0 0")).unwrap();
+    std::fs::write(at.join("environ"), format!("L7R_LANE_AGENT={marker}\0")).unwrap();
+}
+
+// `lines` appended to the file at `path`, one JSON line each.
+fn logged(path: &Path, lines: &[serde_json::Value]) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let text: String = lines.iter().fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    });
+    std::fs::write(path, text).unwrap();
+}
+
+// The pool registry holding `tree` for 9001's T01.
+fn held(common: &Path, tree: &Path) {
+    let entry = Tree {
+        tree: tree.to_path_buf(),
+        feature: "9001".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(common, &[entry]).unwrap();
+}
+
+// `hay` holds `needle`, else the test fails saying what it held (one line, so cover never names the message).
+fn has(hay: &str, needle: &str) {
+    assert!(hay.contains(needle), "{needle:?} is not in:\n{hay}");
+}
+
+fn t01() -> Vec<String> {
+    vec!["T01".to_owned()]
+}
+
+// Catches a hand brief let through beside a run-list builder that lives, or held back by one that ended or is gone.
+#[test]
+fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
+    let (_t, common, proc) = world("run-held-dispatch");
+    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let dispatch = |task: &str, pid: u64, marker: &str, out: &str| json!({"event": "move", "move": super::DISPATCHED, "task": task, "pid": pid, "marker": marker, "agent_log": out, "builder": "b1", "utc": "2026-12-20T00:00:00Z"});
+    logged(
+        &lane,
+        &[
+            dispatch("9001 T01", 4242, "m1", "o1"),
+            dispatch("9001 T01", 4343, "m2", "o2"),
+            json!({"event": "move", "move": super::ENDED, "agent_log": "o2"}),
+            dispatch("9001 T05", 4444, "m3", "o3"),
+        ],
+    );
+    let open = unended(&common, "9001", &t01());
+    assert_eq!(open.len(), 1);
+    assert_eq!(open[0]["agent_log"], "o1");
+    // its builder gone: nothing holds the task
+    let (lock, runs) = enter(&common, &proc, "9001", &t01()).unwrap();
+    assert!(!runs && !lock.missed());
+    drop(lock);
+    process(&proc, 4242, 1, "m1");
+    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    has(&why, "9001 T01 is the lane's runner's: its run-list builder m1 (pid 4242, output o1) works it in b1");
+}
+
+// Catches a hand brief let through while the runner's launch record names a living builder in the task's tree.
+#[test]
+fn a_hand_brief_is_refused_where_the_launch_record_names_a_living_builder() {
+    let (t, common, proc) = world("run-held-launched");
+    let tree = t.path().join("b1");
+    held(&common, &tree);
+    logged(
+        &l7r_lane::lane_wake::launched::path(&common),
+        &[json!({"tree": tree, "pid": 4242, "marker": "m1", "utc": "u1", "agent_log": "o1"})],
+    );
+    assert!(enter(&common, &proc, "9001", &t01()).is_ok());
+    process(&proc, 4242, 1, "m1");
+    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    has(&why, "is held for 9001 T01 and the lane's runner's builder m1 (pid 4242, launched u1, output o1)");
+}
+
+// Catches a briefing lock another command holds read as free, the runner's own brief refused, or the runner's brief let into a
+// tree a hand brief handed out with no report of its builder since.
+#[test]
+fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_brief_s_tree() {
+    let (t, common, proc) = world("run-held-locked");
+    let me = u64::from(std::process::id());
+    // the runner's lock, held by a process this one is not under
+    let runner = briefing_within(&common, "9001 T01", (OTHER, BRIEFS), 0.0);
+    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    has(
+        &why,
+        &format!("9001 T01 is being briefed by the lane's runner (pid {OTHER})"),
+    );
+    drop(runner);
+    let hold = briefing_within(&common, "9001 T01", (OTHER, HOLDS), 0.0);
+    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    has(
+        &why,
+        &format!("9001 T01's briefing lock is taken by {HOLDS} (pid {OTHER}) now"),
+    );
+    drop(hold);
+    // this process under the runner that holds the lock: the run list's own brief
+    process(&proc, me, u64::from(OTHER), "");
+    process(&proc, u64::from(OTHER), 1, "");
+    let _runner = briefing_within(&common, "9001 T01", (OTHER, BRIEFS), 0.0);
+    let (_, runs) = enter(&common, &proc, "9001", &t01()).unwrap();
+    assert!(runs);
+    // ...refused where a hand brief handed the task's held tree out last, until a report of its builder is written since
+    let tree = t.path().join("b1");
+    held(&common, &tree);
+    let pool_log = common.join(l7r_base::names::POOL_LOG);
+    let brief = |hand: bool| json!({"event": "brief", "tree": tree, "utc": "2020-01-01T00:00:00Z", "hand": hand});
+    logged(&pool_log, &[brief(false)]);
+    assert!(enter(&common, &proc, "9001", &t01()).is_ok());
+    logged(&pool_log, &[brief(true)]);
+    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    has(
+        &why,
+        "was handed out for 9001 T01 by a hand brief at 2020-01-01T00:00:00Z",
+    );
+    std::fs::create_dir_all(common.join("l7r-handoffs")).unwrap();
+    std::fs::write(common.join("l7r-handoffs/9001-T01-notes.md"), "").unwrap();
+    std::fs::write(common.join("l7r-handoffs/9001-T012.md"), "").unwrap();
+    assert!(enter(&common, &proc, "9001", &t01()).is_err());
+    std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
+    std::fs::write(common.join("l7r-reports/9001-T01-r1.md"), "").unwrap();
+    assert!(enter(&common, &proc, "9001", &t01()).is_ok());
+}
+
+// Catches a release's or a hold's turn that waits on its own lock, takes one another holds, or names the wrong holder.
+#[test]
+fn a_turn_passes_its_own_lock_and_names_another_s() {
+    let (_t, common, proc) = world("run-held-turn");
+    let me = std::process::id();
+    let tasks = t01();
+    let own = briefing_within(&common, "9001 T01", (me, BRIEFS), 0.0);
+    let got = turn(&common, &proc, ("9001", &tasks), (STOPS, 0.0)).unwrap();
+    assert!(got.0.is_empty());
+    drop(own);
+    let other = briefing_within(&common, "9001 T01", (OTHER, HOLDS), 0.0);
+    // a second ask of a lock held is missed
+    assert!(briefing_within(&common, "9001 T01", (me, BRIEFS), 0.0).missed());
+    let why = turn(&common, &proc, ("9001", &tasks), (STOPS, 0.0)).unwrap_err();
+    assert_eq!(why, format!("9001 T01's briefing lock is taken by {HOLDS} (pid {OTHER}): run this again once it ends"));
+    // a lock stamped with its pid alone (before 494 T78)
+    std::fs::write(briefing_path(&common, "9001", "T01"), "123").unwrap();
+    let why = turn(&common, &proc, ("9001", &tasks), (STOPS, 0.0)).unwrap_err();
+    has(&why, "taken by another command (pid 123)");
+    drop(other);
+    let got = turn(&common, &proc, ("9001", &tasks), (STOPS, 0.0)).unwrap();
+    assert_eq!(got.0.len(), 1);
+    let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T01")).unwrap();
+    assert_eq!(stamp, format!("{me} {STOPS}"));
+}
+
+// Catches a lock that cannot be made read as one another holds: under a git directory that is a file, a turn and a brief hold
+// nothing and pass.
+#[test]
+fn a_lock_that_cannot_be_made_holds_no_one() {
+    let (t, _, proc) = world("run-held-blocked");
+    let blocked = t.path().join("blocked");
+    std::fs::write(&blocked, "").unwrap();
+    let got = turn(&blocked, &proc, ("9001", &t01()), (STOPS, 0.0)).unwrap();
+    assert!(got.0.is_empty());
+    let (got, runs) = enter(&blocked, &proc, "9001", &t01()).unwrap();
+    assert!(got.0.is_empty() && !runs);
+}

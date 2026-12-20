@@ -80,12 +80,16 @@ fn the_landing_door_runs_the_landing_s_own_checks() {
     let land = |vars: &[(&str, &str)]| crate::land_with(&args, &dir, "n", vars, &dir).code;
     assert_eq!(land(&[]), 2);
     assert_eq!(land(&[("L7R_LANE_BATCH", "lane-1")]), 2);
-    // on a landing's fixture, its tools the caller's: the tasks.md unreadable, so it ends red
+    // on a landing's fixture, its tools the caller's, reached by the recorded escape (no lane tree here, so the route would
+    // refuse before the landing asked them): the tasks.md unreadable, so it ends red
     let fx = fx("land-door-tools");
     std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
     let args = ["449".to_owned(), "T1".to_owned()];
     let tools = fx.dir.join("tree/scripts");
-    let vars = [("L7R_LAND_ALONE", "1")];
+    let vars = [
+        ("L7R_LAND_ALONE", "1"),
+        ("LAND_HERE_OK", "the door's own test, no lane tree here"),
+    ];
     assert_ne!(
         crate::land_with(&args, &fx.root, NOTE, &vars, &tools).code,
         0

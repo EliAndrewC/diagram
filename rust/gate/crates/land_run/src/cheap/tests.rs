@@ -703,3 +703,33 @@ fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
     assert_eq!(landing_s, 0);
     assert!(fx.land.hand_in.borrow().is_none());
 }
+
+// Catches a fix-up's first pass that drops one of its delta-wide refusals: a stale exempt entry and the push's table are each
+// said, and a tree on a history main no longer shares is said alone.
+#[test]
+fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
+    let fx = fx("cheap-fixup-wide");
+    let d = fx.root.join("specs/449-x");
+    let base = git(&fx.root, &["rev-parse", "HEAD"]);
+    let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
+    fx.answer(&stale, "out", "a.py\n");
+    let push = format!(
+        "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
+        tool("gates/l7r-gate.sh"),
+        fx.root.display()
+    );
+    fx.answer(&push, "rc", "1");
+    fx.answer(&push, "err", "file-scale: a file past the bar\n");
+    let said = fx.land.fixup_refusals(&d, &base).unwrap();
+    let both = [
+        "docs/settings/coverage-exempt.json names 1 stale entry (a.py) - make coverage-exempt PRUNE=1"
+            .to_owned(),
+        "push-checks: file-scale: a file past the bar".to_owned(),
+    ];
+    assert_eq!(said, both);
+    git(&fx.root, &["checkout", "-q", "--orphan", "old"]);
+    git(&fx.root, &["commit", "-qm", "the old history"]);
+    let said = fx.land.fixup_refusals(&d, &base).unwrap();
+    assert_eq!(said.len(), 1);
+    has(&said[0], "this tree's history shares no commit with main's");
+}

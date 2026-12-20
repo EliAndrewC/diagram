@@ -288,3 +288,11 @@ fn in_the_layout_the_lane_s_worktree_passes_and_another_tree_is_refused_naming_i
     let other = refusal(rule(&rooted(&coordinator, &logs, &[]), "463", &tasks()));
     has(&other, &format!("its tree is {}", lane.display()));
 }
+
+// The seam's own answer where no lane is reached (`NoHold`, a landing asked of the land crates alone): refused, naming the command.
+#[test]
+fn no_lane_answers_a_moot_through_no_hold() {
+    let said = super::NoHold.moot("r9", "already built - x y");
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "make repair-moot R=r9 REASON=");
+}

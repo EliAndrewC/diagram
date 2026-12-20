@@ -122,3 +122,52 @@
 
 
 <!-- plan-archive: T85 to T85 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
+
+### T92 repair r672 (the batch gate's rust cover red on the split's crates)
+
+- **Approach**: lane-628-2's `static: rust cover` was red on `land`, `land_base`, `land_carry`, `land_filing`, `land_run`,
+  `task_base`, `task_brief` and `task_tree`, observed 2026-12-20, method: the batch's attempt log `lane-628-2.log` read.
+  The split kept each line's code but left many of its tests in a crate above it, while a crate owes every line by its own tests
+  (`rust/gate/CLAUDE.md`). Nothing was reverted: the fix stands on `staging`'s tip as tests, no code changed but one dead guard.
+  - **Tests copied down, not moved.** `task_brief/src/tree_tests/{grow,rehand,repair}.rs` and the overlap cases of
+    `task_brief/src/builder_queue/tests.rs` drive `task_tree` through the brief. Their copies in `task_tree/src/builder_tree/tests/`
+    (`grown.rs`, `rehanded.rs`, `repaired.rs`, `overlapping.rs`) ask `builder_tree::run` with the take words the brief sends
+    (`builder_brief.rs`'s `take`: `at=refs/heads/staging keep=pick:<changes>`, or `conflict-kept`). The originals stay, since they
+    also cover `task_brief`'s own lines. A hand-in a case needs is made by git alone (`dones/tests/build_on.rs`'s `handed`:
+    committed, kept under its done ref, its `done` line logged, the tree released).
+  - **Direct tests** where a caller above was the only route: `task_branch::made` with the knob at `branch` (`tests/branch.rs`,
+    a fix-up's entry named by its repair), `dones/tests/pieces.rs` (`whole::kind`, `pool_log`'s readers, `lost::kept_again`,
+    `rest::unapplied`, a done read that did not start, by `with_git`), `go.rs`, `tasks_of.rs`, `back.rs`'s `whole`.
+  - **The earlier run's work, kept**: the other crates' gaps tested (`land_base/src/tests.rs`, `carry/tests/pick.rs`,
+    `taken/filed/tests.rs`, `task_base/src/tests/pieces.rs`, `run_held/held_tests.rs` and the rest of the diff), `NoHold`'s moot
+    test moved from `land_hand_in` to `land_run`, where it is defined, and `off_staging`'s tests moved from `task_brief` to
+    `task_tree/src/dones/tests/whole.rs`. `land_filing`'s `file_staged/sections.rs` drops an `is_empty` guard the feature lookup
+    never reaches (it names no feature with an empty name), the line no test could reach.
+  - **The process card.** The new `builder_tree/tests/` files test the handout's own steps and assert none of
+    `BUILDER_TREES_FROM_POOL`'s rules (made, removed, shed): each is listed in its `ident.json`'s `untested_by_design` beside its
+    neighbors, `refs.json` rewritten by `make process-refs`. `staged_box.rs`'s new case states `POOL_TREES_KEPT_BUSY.queue_file`
+    as the file's other cases do.
+  - **Checked**: `make crate-checks CRATE=rust/gate/crates/task_tree` cover clean, observed 2026-12-20, method: its output read
+    (the earlier run of this repair recorded the other crates clean under `make crate-checks` in its notes); `make builder-checks`
+    over every crate the tree changes green, observed 2026-12-20, method: its output read.
+
+### T92 Approach
+
+1. **The goal, in the world.** The batch gate's coverage green again over the split crates, so lane-628 lands.
+2. **The constraints.** Each crate's lines by its own tests; no behavior change; nothing reverted (the REPAIR line).
+3. **Where each comes from.** `rust/gate/CLAUDE.md` (a crate owes its own lines), the repair's brief.
+4. **Do they describe the world here?** Yes: the gate's log names the lines, `make crate-checks` reads the same.
+5. **The order.** After T92's hand-in, before the batch lands.
+6. **The exits.** Green: cover clean on each crate. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: each line read and tested.
+8. **The budget.** One repair.
+9. **Done, measured.** Cover clean, read from `make crate-checks`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The one code change, a dead guard removed, changes no outcome: the lookup never names an empty feature.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

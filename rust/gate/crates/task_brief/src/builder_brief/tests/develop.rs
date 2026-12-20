@@ -234,3 +234,17 @@ fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stderr.contains("new mechanism"), "{}", said.stderr);
 }
+
+// A task `develop` lacks, its feature on no `staging` (none here): the block's line names where today's layout puts it, the
+// feature's place read in the clone.
+#[test]
+fn an_unpromoted_task_s_line_names_the_clone_s_place_where_staging_holds_no_feature() {
+    let (_dir, root) = world("brief-unpromoted-no-staging");
+    let id = "T50".to_owned();
+    let lines = [(&id, String::new())];
+    let said = super::super::unpromoted(&root, "9001", "9001-x", &lines);
+    assert_eq!(
+        said,
+        "T50's line is filed on staging, not yet in your tree: `git show refs/heads/staging:specs/9001-x/tasks.md`.\n"
+    );
+}

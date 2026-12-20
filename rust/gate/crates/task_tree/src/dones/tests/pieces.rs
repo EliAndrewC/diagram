@@ -1,0 +1,219 @@
+// The done commits' smaller readers, asked directly (497 T92 r672: the split left them reached only through `task_brief`'s hand-in
+// and brief): the kind a hand-in is read as, the lane's line, the pool log's readings of a hold, a build half's commit kept again,
+// an integrate repair's rest, and a done read that failed.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use serde_json::json;
+
+use crate::builder_tree::{self, Pool};
+use crate::dones::{lost, pool_log, rest, whole};
+use crate::world::{common_of, env, layout_world, words};
+
+fn pool(root: &Path) -> Pool {
+    builder_tree::pool(root).ok().unwrap()
+}
+
+fn log(root: &Path, line: &serde_json::Value) {
+    builder_tree::log_in(&common_of(root), line);
+}
+
+// Catches a build half claiming its whole task (rule 1) still read as a build half, or another kind changed.
+#[test]
+fn a_build_half_that_completes_its_task_is_read_as_a_fix() {
+    let half = || Some("build-half".to_owned());
+    assert_eq!(
+        whole::kind(half(), "x\nCompletes: T01\n"),
+        Some("fix".to_owned())
+    );
+    assert_eq!(
+        whole::kind(half(), "No closing half: x"),
+        Some("fix".to_owned())
+    );
+    assert_eq!(whole::kind(half(), "x"), half());
+    assert_eq!(whole::kind(None, "Completes: T01"), None);
+    let line = whole::lane_line(Some("start"), "9001", &["T01".to_owned()], &[]);
+    assert!(
+        line.starts_with(
+            "NOT on refs/heads/staging: a build half's commit waits on its closing half"
+        ),
+        "{line}"
+    );
+    let failed = whole::off_staging_of(Path::new("/x"), Err("git did not start".to_owned()));
+    assert_eq!(failed, "builder-done: git did not start\n");
+}
+
+// Catches a hold's reading that loses a task handed in before a grow, counts one from an earlier hold, or names the wrong entry or
+// kind; and a carry named from a tree other than the one its done line names.
+#[test]
+fn a_hold_s_hand_ins_entry_and_kind_are_read_from_the_pool_s_log() {
+    let (_dir, root) = layout_world("pool-log-hold");
+    let p = pool(&root);
+    let (a, b) = (Path::new("/trees/b1"), Path::new("/trees/b2"));
+    let holder = "9001 T01,T02,T03";
+    let at = |tree: &Path, event: &str, extra: serde_json::Value| {
+        let mut line = json!({"event": event, "tree": tree, "detail": holder});
+        line.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        log(&root, &line);
+    };
+    // b1: a done of an earlier hold, then T01 handed in, the hold grown, T02 and T03 handed in
+    at(a, "done", json!({"detail": "9001 T09", "commit": "c0"}));
+    at(a, "take", json!({}));
+    at(a, "done", json!({"detail": "9001 T01", "commit": "c1"}));
+    at(a, "take", json!({"grown": true}));
+    at(a, "done", json!({"detail": "9001 T02,T03", "commit": "c2"}));
+    assert_eq!(pool_log::handed(&p, a), ["T01", "T02", "T03"]);
+    at(a, "take", json!({}));
+    assert!(pool_log::handed(&p, a).is_empty());
+    // b2: briefed twice under its hold, the last entry and kind named
+    at(b, "brief", json!({"entry": 2, "kind": "fix"}));
+    at(b, "take", json!({}));
+    assert_eq!(pool_log::entry_of(&p, b, holder), None);
+    assert_eq!(pool_log::kind_of(&p, b, holder), None);
+    at(b, "brief", json!({"entry": 3, "kind": "fix"}));
+    at(b, "brief", json!({"kind": "build-half"}));
+    assert_eq!(pool_log::entry_of(&p, b, holder), Some(3));
+    assert_eq!(
+        pool_log::kind_of(&p, b, holder),
+        Some("build-half".to_owned())
+    );
+    assert_eq!(
+        pool_log::carry_command(&p, "c1"),
+        "make carry FROM=/trees/b1 COMMIT=c1"
+    );
+    assert_eq!(
+        pool_log::carry_command(&p, "c9"),
+        format!("make carry FROM={} COMMIT=c9", p.clone.display())
+    );
+}
+
+// Catches a hand-in's `built_on` listing commits `origin/main` holds, a merge, or something where no start is recorded or the chain
+// cannot be read.
+#[test]
+fn what_a_hand_in_was_built_on_is_its_base_s_chain_main_lacks() {
+    let (dir, root) = layout_world("pool-log-base");
+    let e = env(&dir);
+    let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    let tree = std::path::PathBuf::from(took.stdout.trim());
+    let p = pool(&root);
+    let common = common_of(&root);
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    commit(&root, "scripts/b.py", "b = 1\n");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let at = |base: &str| l7r_base::builder_pool::Started {
+        start: "origin".to_owned(),
+        base: base.to_owned(),
+    };
+    l7r_base::builder_pool::set_started(&common, &tree, &at(&base)).unwrap();
+    assert_eq!(pool_log::base_held(&p, &tree), [base]);
+    l7r_base::builder_pool::set_started(&common, &tree, &at("no-such-commit")).unwrap();
+    assert!(pool_log::base_held(&p, &tree).is_empty());
+    assert!(pool_log::base_held(&p, Path::new("/not/held")).is_empty());
+}
+
+// A world whose 9001 T01 handed in as `kind` (its brief and done lines logged), its commit on no ref: the root and the commit.
+fn lost_half(tag: &str, kind: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+    let (dir, root) = layout_world(tag);
+    commit(&root, "scripts/n.py", "n = 1\n");
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
+    let tree = "/trees/b1";
+    log(
+        &root,
+        &json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": kind}),
+    );
+    log(
+        &root,
+        &json!({"utc": "2026-12-20T10:00:00Z", "event": "done", "tree": tree, "detail": "9001 T01", "commit": sha, "handed_in": true}),
+    );
+    (dir, root, sha)
+}
+
+const ONE: &str = "refs/heads/task/9001-T01";
+
+// Catches a build half's commit left on no ref (494 T81), a branch that stands moved, or a commit kept that HEAD, a done ref or a
+// closing half already holds.
+#[test]
+fn a_build_half_s_commit_on_no_ref_is_kept_again_at_its_branch() {
+    let t01 = ["T01".to_owned()];
+    let (_dir, root, sha) = lost_half("lost-again", "build-half");
+    let p = pool(&root);
+    let said = lost::kept_again(&p, &t01, "9001");
+    assert_eq!(
+        said,
+        format!(
+            "builder-tree: the build half's {} was on no ref: kept again at {ONE} (494 T81)\n",
+            &sha[..10]
+        )
+    );
+    assert_eq!(git(&root, &["rev-parse", ONE]), sha);
+    // standing: left as it is
+    assert_eq!(lost::kept_again(&p, &t01, "9001"), "");
+    // kept under its done ref instead: nothing lost
+    git(&root, &["update-ref", "-d", ONE]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
+    assert_eq!(lost::kept_again(&p, &t01, "9001"), "");
+    // another task: nothing of its own
+    assert_eq!(lost::kept_again(&p, &["T02".to_owned()], "9001"), "");
+    // a closing half's: not lost
+    let (_dir, root, _) = lost_half("lost-closed", "closing-half");
+    assert_eq!(lost::kept_again(&pool(&root), &t01, "9001"), "");
+    // a commit the store no longer holds: said, nothing to build on
+    let (_dir, root, sha) = lost_half("lost-gone", "build-half");
+    let path = common_of(&root).join("builder-pool.log");
+    let was = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, was.replace(&sha, &"d".repeat(40))).unwrap();
+    let said = lost::kept_again(&pool(&root), &t01, "9001");
+    assert!(said.contains(&format!("is on no ref and could NOT be put back at {ONE}: this handout starts without its work (494 T81)")), "{said}");
+}
+
+// Catches a hand-in let through while its rest names a change the tree does not hold (461 T193), one refused for a change it holds
+// or for a `specs/` file alone, and a rest that cannot be written said as written.
+#[test]
+fn a_rest_whose_change_the_tree_lacks_refuses_the_hand_in() {
+    let (_dir, root) = layout_world("rest-unapplied");
+    assert_eq!(rest::unapplied(&root, &[]), None);
+    put(&root, "specs/9001-x/plan.md", "a plan\n");
+    commit(&root, "scripts/r.py", "r = 1\n");
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let said = rest::write(&root, &[sha.clone()]);
+    assert!(
+        said.contains("not applied yet, to apply stacked once the conflict is resolved"),
+        "{said}"
+    );
+    let refused = rest::unapplied(&root, &[]).unwrap();
+    assert!(
+        refused.contains(&format!(
+            "its change {} is not in the tree (scripts/r.py unchanged)",
+            &sha[..10]
+        )),
+        "{refused}"
+    );
+    let changed = [("M".to_owned(), "scripts/r.py".to_owned())];
+    assert_eq!(rest::unapplied(&root, &changed), None);
+    rest::clear(&root);
+    assert_eq!(rest::unapplied(&root, &[]), None);
+    let nowhere = rest::write(Path::new("/no/such/tree"), &[sha]);
+    assert!(
+        nowhere.contains("not applied yet, and not written ("),
+        "{nowhere}"
+    );
+    assert!(nowhere.contains("make carry-stacked COMMIT="), "{nowhere}");
+}
+
+// Catches a done read that did not start listed as no done commit waiting.
+#[test]
+fn a_listing_whose_done_read_failed_says_why() {
+    let (dir, root) = layout_world("listing-unread");
+    let p = pool(&root);
+    let e = env(&dir);
+    let said = l7r_gate_task_base::with_git("/no/such/git", || crate::dones::listed(&p, &e));
+    assert!(
+        said.starts_with("builder-trees: the done commits ("),
+        "{said}"
+    );
+    assert!(!said.contains("no done commit waits"), "{said}");
+}

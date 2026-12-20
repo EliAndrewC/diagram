@@ -594,15 +594,6 @@ fn a_swap_lost_every_time_stops_with_the_tree_held() {
     assert!(held(&root));
 }
 
-// The seam's own answer where no lane is reached (`NoHold`, a landing asked of the land crate alone): refused, naming the command.
-#[test]
-fn no_lane_answers_a_moot_through_no_hold() {
-    use crate::HandHold as _;
-    let said = crate::NoHold.moot("r9", "already built - x y");
-    assert_eq!(said.code, 2);
-    has(&said.stderr, "make repair-moot R=r9 REASON=");
-}
-
 // The process's report is `make feature-report F= WRITE=1`'s, written into the tree; a feature with no directory is its refusal.
 #[test]
 fn the_process_s_report_is_the_feature_report_written_into_the_tree() {

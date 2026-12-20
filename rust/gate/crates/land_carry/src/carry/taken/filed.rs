@@ -116,3 +116,6 @@ pub fn held(root: &Path, sha: &str, rev: &str) -> Result<bool, String> {
     }
     Ok(boxed)
 }
+
+#[cfg(test)]
+mod tests;

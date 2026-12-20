@@ -353,6 +353,9 @@ fn names(name: &str, key: &str, tasks: &[String]) -> bool {
 }
 
 #[cfg(test)]
+mod held_tests;
+
+#[cfg(test)]
 mod tests {
     use super::names;
 
