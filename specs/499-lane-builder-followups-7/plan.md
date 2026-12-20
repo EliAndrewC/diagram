@@ -89,14 +89,15 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T09 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T09 to T09 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
+### T10 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T09 Approach (checklist part A)
+### T10 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -117,21 +118,14 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-### T09 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** 3 step-downs on 2026-12-20 at 1080, 1025 and 1163 of 2048 processes
-2. **The population and the share sampled.** every step line of make sampler-report since 2026-12-17
-3. **What it must run before.** 6 -> 5 three times on 2026-12-20, line 0.5 of pids.max
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
-
-### T10 (<why: the finding or measurement that files it>)
+### T11 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T10 Approach (checklist part A)
+### T11 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
