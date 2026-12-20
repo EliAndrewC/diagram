@@ -18,7 +18,9 @@ of "this feature"); and the move's fill (the session's ruling of 2026-12-16, res
 moved tasks): moved-in tasks count toward the cap, the move fills a successor to at most 50 tasks, leaving it room to grow, and
 claims a further successor while open tasks remain, and the cap holds at the move as at `make task-add`. 489 owns the move tool
 and both moves; 490 and the further successors only receive open tasks, and each one's own spec is a separate dispatch, drafted
-as 490's is.
+as 490's is. FR-013, amended 2026-12-20, rests as well on 494's request, `specs/494-lane-builder-followups-5/request.md` (an
+index; the section stands in its part `request/03-2026-12-17-a-hook-never-compiles-the.md`), "2026-12-19: a feature at its task
+cap is left open, not closed" (cited here as "the ruling of 2026-12-19"), whole.
 
 ## Why
 
@@ -34,8 +36,8 @@ question is handed to the process reviewer as RN-199 (already filed).
 
 In: the cap in `make task-add` and at the move (US1, US2); the move tool, its fill of at most 50 a successor and the further
 successors it claims, and the task map it writes, read by every reader of task references (US2); 477's open tasks moved into 489
-and further successors and 485's into 490 and further successors, and both closed (US3); the GM's preferred route at the cap and
-his exception to it, stated in the refusal (FR-013).
+and further successors and 485's into 490 and further successors, and both closed (US3); a feature at the cap left open, taking
+no more tasks and closing when its own are done, stated in the refusal (FR-013).
 
 Out: the process reviewer's ruling on the number and on the general question (RN-199's); the megabyte files, round histories and
 archives themselves (they stay in the closed directories, read by no live work, FR-008); tasks.md's size and tasks as individual
@@ -51,18 +53,18 @@ question for the process reviewer).
 
 `make task-add` refuses a feature's 100th task and names the successor features the task belongs in. The GM: "once it hits its
 99th task, then by the time it files the 100th task, it does so in a new feature, either by closing out that feature and moving
-things over or by filing a new one and leaving the old one" (the request). The number is a single setting, 100, the GM's ("100
-tasks or something"), held until the process reviewer rules on it (RN-199).
+things over or by filing a new one and leaving the old one" (the request); since the ruling of 2026-12-19, the second (FR-013).
+The number is a single setting, 100, the GM's ("100 tasks or something"), held until the process reviewer rules on it (RN-199).
 
 **Acceptance Scenarios**:
 
 1. **Given** a feature that holds 99 tasks, **When** `make task-add` files another in it, **Then** it refuses, files nothing,
    and names the feature's successors where any are recorded (477's 489 and the further ones claimed at its move, 485's 490
-   and its further ones); naming every one, and leaving the choice among them to the filer, is this spec's choice.
-2. **Given** a feature at the cap with no successor recorded, **When** `make task-add` is refused, **Then** the refusal names the
-   GM's two routes - close the feature and move its open tasks (US2), the preferred one, or file a new feature and leave the old
-   one to close on its own, which applies when every open task is being worked or is on the lane's run list - and that a successor
-   feature must be filed first (FR-013).
+   and its further ones); naming every one, and leaving the choice among them to the filer, is this spec's choice. The refusal
+   says too that the feature stays open, takes no more tasks and closes when its own are done (FR-013).
+2. **Given** a feature at the cap with no successor recorded, **When** `make task-add` is refused, **Then** the refusal says
+   that a successor feature must be claimed and recorded first and the task filed there, and that the feature stays open, takes
+   no more tasks and closes when its own are done; it names no close-and-move route (FR-013).
 3. **Given** a feature holding 98 tasks, **When** `make task-add` files one, **Then** it is filed as today.
 4. **Given** the setting changed to another number, **When** `make task-add` runs, **Then** the cap is the new number, with no
    other change.
@@ -122,14 +124,16 @@ GM: "I think that we should close out the feature entirely as a preference" (the
 
 ### Edge Cases
 
-- **Exception (for `spec-fidelity` to rule on)**: the GM: "if the remaining tasks are in progress in the sense of all either
+- A feature at the cap whose open tasks are not all in flight or on the lane's run list is left open as any other is (FR-013):
+  the condition the request put on leaving a feature open ("if the remaining tasks are in progress in the sense of all either
   being worked or still being, like, scheduled ... then there's no need to preemptively close it out and move the tasks because we
-  can instead just let the feature close on its own" (the request). Read here as: every open task is in flight or on the lane's
-  run list. Such a feature at the cap need not be closed and moved; its new tasks may go to its successor (the "filing a new one
-  and leaving the old one" route, US1) while it finishes (FR-013). 477 and 485 are moved anyway, on the GM's preference and the
-  session's dispatch (Input).
+  can instead just let the feature close on its own") was the exception to a close-out the ruling of 2026-12-19 no longer makes the
+  route, and is dropped with it. 477 and 485 were closed and their open tasks moved before that ruling, on the GM's preference of
+  2026-12-16 and the session's dispatch (Input); the GM of that close-out: "that was meant to be a one-time thing, not the general
+  process going forward" (the ruling of 2026-12-19).
 - 489 itself, after the move, holds its own tasks and the ones moved in - at most 50 unless its own already exceed that, when it
-  receives none - and files new tasks until its 99th; its 100th is refused as any feature's is (US1). A further successor claimed
+  receives none - and files new tasks until its 99th; its 100th is refused as any feature's is (US1), and it stays open until its
+  own tasks are done (FR-013). A further successor claimed
   at the move holds no more than the fill and grows the same way.
 - A bare reference or a wait in moved material whose task went to a different successor than the one holding it resolves through
   the map to where that task is (FR-005). How is the plan's.
@@ -150,8 +154,8 @@ GM: "I think that we should close out the feature entirely as a preference" (the
 - **FR-001**: `make task-add` refuses a feature's 100th task, counting every task the feature holds - filed in it or moved into
   it, open, done or withdrawn; a task moved out no longer counts - so 477, with 600+, is past the cap. That moved-in tasks count is
   the session's (Input); counting done and withdrawn ones is this spec's choice; neither is the GM's (US1).
-- **FR-002**: The refusal names the successors recorded for the feature, or, with none, the GM's two routes as FR-013 ranks them
-  and that one must be filed (US1 scenarios 1-2).
+- **FR-002**: The refusal names the successors recorded for the feature, or, with none, that one must be claimed and recorded
+  first, and says the feature stays open as FR-013 has it (US1 scenarios 1-2).
 - **FR-003**: The cap's number is one setting, 100, changed in one place when the process reviewer rules (US1 scenario 4).
 - **FR-004**: The move tool carries a closing feature's open tasks into its successors with each task's line, plan section,
   plan-review record, queue entry, run-list place and holds, each task once however many part files hold its box, and writes the
@@ -174,17 +178,27 @@ GM: "I think that we should close out the feature entirely as a preference" (the
   number is one setting, 50, the session's, a GUESS, changed in one place (US2 scenarios 6-7; Input).
 - **FR-012**: The cap holds at the move as at `make task-add`: the move stops filling a successor short of FR-001's cap whatever
   the fill setting says, and carries the rest to a further successor (US2 scenario 8; Input).
-- **FR-013**: At the cap, closing the feature and moving its open tasks (US2) is the preferred route, the GM's "I think that we
-  should close out the feature entirely as a preference"; filing a new feature and leaving the old one to close on its own applies
-  when every open task is being worked or is on the lane's run list, his "if ... every task is either currently being worked or is
-  scheduled to be worked, then there's no need to preemptively close it out" (the request). The refusal at the cap says both
-  (FR-002, US1 scenario 2).
+- **FR-013** (amended 2026-12-20): A feature at the cap is left open, not closed: it takes no more tasks, its successor takes the
+  new ones, it closes when its own tasks are done, and nothing is moved. The GM: "When we reach a 100 task limit, I didn't think
+  that we had to close the previous task. I thought that we just had to stop adding tasks to it and then open a new task in order
+  to file the overflow features there. But it sounds like we actually close out the existing task. That seems unnecessarily
+  complicated", and minutes later: "We did have a step where we manually closed out one very large feature that had over 700 tasks
+  in it, but that was meant to be a one-time thing, not the general process going forward" (the ruling of 2026-12-19). Where he
+  says "task" of what is closed or opened, this spec reads the feature, and his "overflow features" as its tasks - a reading, not
+  his words. That it closes when its own tasks are done rests on his "filing a new one and leaving the old one" and "let the
+  feature close on its own" (the request). This sets aside the route this requirement ranked first until 2026-12-20 - closing the
+  feature and moving its open tasks (US2), on his "I think that we should close out the feature entirely as a preference" (the
+  request) - and the condition, every open task being worked or scheduled, under which leaving it open applied. **Exception (for
+  `spec-fidelity` to rule on)**: the move tool (US2) stays, for a feature the GM asks to close; that is this spec's choice, as 494
+  T99 wrote it in `make task-move`'s help, not his words. The refusal at the cap says the feature stays open (FR-002, US1
+  scenarios 1-2).
 
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002, FR-003, FR-013): a test feature of 99 tasks is refused its 100th by `make task-add` with its
-  successors named, one of 98 files its 99th, and one at the cap with no successor is refused with the two routes named, closing
-  and moving as the preferred one and the other with its condition.
+  successors named, one of 98 files its 99th, and one at the cap with no successor is refused with the claim of a successor named;
+  each refusal at the cap says the feature stays open, takes no more tasks and closes when its own are done, and none names
+  `make task-move` or a close-out.
 - **SC-002** (FR-004, FR-005, FR-006): in a test feature moved into a test successor, a task named by its old reference is started,
   handed in, ticked and pushed by its make targets with its plan review found and no hold or guard refusing it for the reference.
 - **SC-003** (FR-007, FR-008, FR-010): `make task-add` in 477 or 485 is refused with its successors named; after the moves, the
