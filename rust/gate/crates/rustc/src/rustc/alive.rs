@@ -19,9 +19,11 @@
 // (`land/stop.rs`); a group of its own would leave a stopped landing's test binary running. A process that left the tree before the
 // kill (reparented) is the leak pin's (`left.rs`), which ends what holds the run's `TMPDIR`. Label: the algorithmically easier route.
 
+mod unended;
+
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc;
+use std::sync::{mpsc, Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use l7r_base::layout::log_path_in;
@@ -105,8 +107,13 @@ impl Bound {
         }
     }
 
-    // The watch on a run just started, `pid` its program: its record past the bound, and past the ceiling its kill.
-    pub(super) fn watch(&self, pid: u32, program: &str) -> Watch {
+    // The watch on a run just started, `pid` its program and `seen` its output as read so far: its record past the bound, and past
+    // the ceiling its kill.
+    pub(super) fn watch(&self, pid: u32, program: &str, seen: Seen) -> Watch {
+        let said = move || {
+            String::from_utf8_lossy(&seen.lock().unwrap_or_else(PoisonError::into_inner))
+                .into_owned()
+        };
         let (stop, stopped) = mpsc::channel::<()>();
         let (after, ceiling) = (self.after.min(self.ceiling), self.ceiling);
         let (dir, name, program) = (self.dir.clone(), self.name.clone(), program.to_owned());
@@ -124,10 +131,13 @@ impl Bound {
             }
             let head = format!("{program} past {} ms", after.as_millis());
             let record = write(&dir, &name, pid, &head);
+            let at = Path::new("/proc");
+            let slow = Some(slow(at, (pid, &program, &said()), after, record.as_deref()));
             if !waited(ceiling.saturating_sub(after)) {
                 return Caught {
                     record,
                     ceiling: None,
+                    slow,
                 };
             }
             let head = format!(
@@ -135,10 +145,11 @@ impl Bound {
                 ceiling.as_millis()
             );
             let last = write(&dir, &name, pid, &head);
-            let said = killed(Path::new("/proc"), pid, ceiling, last.as_deref());
+            let line = killed(at, (pid, &program, &said()), ceiling, last.as_deref());
             Caught {
                 record: record.or(last),
-                ceiling: Some(said),
+                ceiling: Some(line),
+                slow,
             }
         });
         Watch { stop, caught }
@@ -160,11 +171,78 @@ fn opened(gate: Option<&Path>, stopped: &mpsc::Receiver<()>) -> bool {
     true
 }
 
-// What a watch caught: the record of a run past its bound, and the red line of one killed at its ceiling.
+// What a watch caught: the record of a run past its bound and its `SLOW` line, and the red line of one killed at its ceiling.
 #[derive(Default)]
 pub(super) struct Caught {
     pub(super) record: Option<PathBuf>,
     pub(super) ceiling: Option<String>,
+    pub(super) slow: Option<String>,
+}
+
+// THE RUN PAST ITS BOUND NAMED IN THE CHECK'S OUTPUT (497 T10): the lane crate's test binary ran past 100 s three times by hand on
+// 2026-12-19 against 15 to 20 s, the stuck test unknown - the record went to `alive/` alone, its threads named nowhere the run's
+// reader looked, and no later run of 39 caught it again. So the check's output names it: this line, written at the bound, on the
+// end of the run's stderr, which `rustc.rs`'s `ended` shows on a green crate too. A user-space stack cannot be had here - ptrace is
+// refused in this container, `sudo gdb -p` too (measured 2026-12-20: "ptrace: Inappropriate ioctl for device"), and
+// `/proc/<tid>/syscall` and `/proc/<pid>/stack` are refused - so the step each test waits in is its thread's kernel wait channel
+// (`pipe_read` a child's output, `do_wait` a child's end, `futex_wait_queue` a lock or a channel, `do_poll`, `hrtimer_nanosleep` a
+// sleep) beside the processes under the binary, each with its own; `slowest` adds the tests' full names once the run has ended.
+pub(super) const SLOW: &str = "rust-checks: SLOW";
+
+// A run's output as its reader has read it so far (`drain.rs`'s `Reader`).
+pub(super) type Seen = Arc<Mutex<Vec<u8>>>;
+
+// A run read at its bound or its ceiling: its program's pid, the program and its output so far.
+type Run<'a> = (u32, &'a str, &'a str);
+
+// The `SLOW` line of the run of `root`, read from `proc` at its bound `after`: the tests still running by their full names
+// (`unended.rs`), then each thread and process with its wait.
+pub(super) fn slow(
+    proc: &Path,
+    (root, program, said): Run,
+    after: Duration,
+    record: Option<&Path>,
+) -> String {
+    let pids = tree(proc, root);
+    let (threads, procs) = running(proc, &pids);
+    let tests = unended::unended(proc, &pids, program, said);
+    let none = || "none named".to_owned();
+    format!(
+        "{SLOW}: a test program still ran past its bound of {} s ({KNOB}): tests still running {}; test threads {} (cut to 15 \
+         characters by the kernel), each in the wait it stood in; processes {}; its record: {}\n",
+        after.as_secs_f64(),
+        if tests.is_empty() { none() } else { tests.join(", ") },
+        if threads.is_empty() { none() } else { threads.join(", ") },
+        if procs.is_empty() { none() } else { procs.join("; ") },
+        record.map_or("none written".to_owned(), |p| p.display().to_string())
+    )
+}
+
+// How many tests `slowest` names: a GUESS knob - the hung test of a run past its bound is its slowest, and two more show what
+// ran slow beside it.
+// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`
+const SLOWEST: usize = 3;
+
+// The `SLOW` line naming the slowest of a run's per-test `lines` (`split`) in full, slowest first; none where it printed none.
+pub(super) fn slowest(lines: &[String]) -> String {
+    let mut timed: Vec<(f64, &str)> = lines
+        .iter()
+        .filter_map(|l| {
+            let (head, time) = l.rsplit_once(" <")?;
+            let name = head.strip_prefix("test ")?.split(" ... ").next()?;
+            Some((time.strip_suffix("s>")?.parse().ok()?, name))
+        })
+        .collect();
+    if timed.is_empty() {
+        return String::new();
+    }
+    timed.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let named: Vec<String> = timed
+        .iter()
+        .take(SLOWEST)
+        .map(|(t, n)| format!("{n} {t:.3} s"))
+        .collect();
+    format!("{SLOW}: its slowest tests: {}\n", named.join(", "))
 }
 
 // A run's watch, ended with the run.
@@ -183,9 +261,16 @@ impl Watch {
 
 // The run of `root` killed at its `ceiling`, every process under it read from `proc` first: the red line naming the test threads
 // still running, the processes and the `record` (461 T107).
-fn killed(proc: &Path, root: u32, ceiling: Duration, record: Option<&Path>) -> String {
+fn killed(
+    proc: &Path,
+    (root, program, said): Run,
+    ceiling: Duration,
+    record: Option<&Path>,
+) -> String {
     let pids = tree(proc, root);
     let (threads, procs) = running(proc, &pids);
+    // the tests by their full names, read before the kill ends the programs that list them (497 T10)
+    let tests = unended::unended(proc, &pids, program, said);
     for pid in &pids {
         // the run's own program, or one under it this instant, through `l7r_base::signal`: never pid 0 or 1 (468 T190)
         l7r_base::signal::send(l7r_base::signal::Target::Process(*pid), SIGKILL);
@@ -193,21 +278,27 @@ fn killed(proc: &Path, root: u32, ceiling: Duration, record: Option<&Path>) -> S
     let none = || "none named".to_owned();
     format!(
         "rust-checks: the test run ran past its ceiling of {} s ({CEILING_KNOB}) and was killed with its {} process(es); still \
-         running: test threads {} (cut to 15 characters by the kernel); processes {}; its record: {}\n  fix: a test that never \
-         ends - find it by these names, bound what it waits on (a child killed and waited, a pipe read with a deadline), run the \
-         crate again\n",
+         running: tests {}; test threads {} (cut to 15 characters by the kernel); processes {}; its record: {}\n  fix: a test \
+         that never ends - find it by these names, bound what it waits on (a child killed and waited, a pipe read with a deadline), \
+         run the crate again\n",
         ceiling.as_secs_f64(),
         pids.len(),
+        if tests.is_empty() { none() } else { tests.join(", ") },
         if threads.is_empty() { none() } else { threads.join(", ") },
         procs.join("; "),
         record.map_or("none written".to_owned(), |p| p.display().to_string())
     )
 }
 
-// The test threads of `pids` read from `proc` - every thread but a process's first, which libtest names after its test - each name
-// once, and each process as `<pid> <command line>`, cut at 80 characters.
+// The test threads of `pids` read from `proc` - every thread but a process's first, which libtest names after its test - each
+// once, and each process as `<pid> <command line>`, cut at 80 characters; each with the kernel wait it stands in, ` in <wchan>`, where
+// it stands in one (497 T10).
 pub(super) fn running(proc: &Path, pids: &[u32]) -> (Vec<String>, Vec<String>) {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    let waits = |p: &Path| match read(&p.join("wchan")).trim() {
+        "" | "0" => String::new(),
+        w => format!(" in {w}"),
+    };
     let mut threads: Vec<String> = Vec::new();
     let mut procs = Vec::new();
     for pid in pids {
@@ -218,12 +309,17 @@ pub(super) fn running(proc: &Path, pids: &[u32]) -> (Vec<String>, Vec<String>) {
             .collect::<Vec<_>>()
             .join(" ")
             .chars()
+            // a `sh -c` script's newlines kept would cut the one line that names it (497 T10)
+            .map(|c| if c.is_control() { ' ' } else { c })
             .take(80)
             .collect();
-        procs.push(format!("{pid} {args}"));
+        // one gone since the tree was read, or a zombie, has no command line and nothing to say (497 T10)
+        if !args.is_empty() {
+            procs.push(format!("{pid} {args}{}", waits(&at)));
+        }
         for task in entries(&at.join("task")).into_iter().filter(|t| t != pid) {
-            let name = read(&at.join("task").join(task.to_string()).join("comm"));
-            let name = name.trim_end().to_owned();
+            let t = at.join("task").join(task.to_string());
+            let name = format!("{}{}", read(&t.join("comm")).trim_end(), waits(&t));
             if !threads.contains(&name) {
                 threads.push(name);
             }

@@ -684,6 +684,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T10 (the lane crate's test binary ran past its bound 4 times by hand on 2026-12-19, the stuck test unknown: main r646's report)": {
+   "sha256": "a8dc4b4982e91d2b0a6a6ab20a57bc072e4ccbb76a411a8438c0d51d93fe0ea1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "20fb47973ffb379dfbc7d5b6a01d265e0e753853ccbc16f0885ee654b53050b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4845,6 +4857,111 @@
      "summary": "Done when git ls-tree -r staging | grep -c '^.scratch/' reads 0 after the hand-in and the tests' hand-in leaves .scratch/ out; exits: green on the hand-in tests and builder-checks, red recorded and set down.",
      "class": "within",
      "why": "Measures the task line's goal and nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T10 (the lane crate's test binary ran past its bound 4 times by hand on 2026-12-19, the stuck test unknown: main r646's report)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Name the kernel wait channel (the step), not a user-space stack: ptrace and /proc syscall/stack refused here (observed 2026-12-20).",
+     "class": "within",
+     "why": "The task line asks for 'the stack or the step it waits in'; the step is one of the two named options. The request.md holds no GM words on T10, so the yardstick is the task line via FR-001."
+    },
+    {
+     "id": "D2",
+     "summary": "AFTER bound kept as a GUESS knob; the SLOW line is one line, never red, printed on a green crate too.",
+     "class": "within",
+     "why": "The task asks that a test running past a bound be named in the check's output; it does not ask that it turn the check red. Keeping alive.rs's record, ceiling and kill is the plan's constraint, not a narrowing."
+    },
+    {
+     "id": "D3",
+     "summary": "Full test names only from libtest --report-time on a built binary's run; a cargo test run (FRESH=1, or a crate with no named binary) names the still-running tests only by their kernel-cut 15-byte thread names.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task's purpose is stated in its first clause: 'which one is not known'; 'FIRST make a hang name itself: a test ... still running past a bound is named'. D3 names the running test only by a kernel-truncated prefix on the cargo-test path, and per-test times list FINISHED tests, so a test that never finishes is never named in full on either path. Not physically impossible: D3's stated reason is that TIMES exist only on a built binary's run, but naming a still-running test needs no times - libtest's own stdout lists each test as it finishes, so the running ones are the listed tests not yet reported (or libtest's own 'has been running for over 60 seconds' line), with no ptrace. The plan's own result shows the purpose defeated: the hunt ran in exactly this mode, four binaries ran to 60.0-60.9 s against 19.4-43.1 s for the rest, and the Found-and-left says they were 'not reproduced with test names'. Fix: name each test still running at the bound by its full name on every path the check runs (cargo test included), or show by measurement that the cut names identify a single test of the lane crate."
+    },
+    {
+     "id": "D4",
+     "summary": "The task sets the run count at 40 whole loaded runs (plus 15 direct runs); no hang showed, so the naming lands alone and the box closes.",
+     "class": "within",
+     "why": "The task line says the number of runs is 'said in the task' and closes on naming alone if not shown. 0 red and 0 cut of 40, and the 100 s+ whole runs are attributed by Phase spans to build-lock waits."
+    },
+    {
+     "id": "D5",
+     "summary": "Second SLOW line naming the slowest tests in full with times, SLOWEST a new GUESS knob; ceiling's red line also names waits; a command line's newline read as a space; a process gone since the tree was read left out.",
+     "class": "within",
+     "why": "Each serves naming the running test and its wait in the check's output; none reaches beyond the task."
+    },
+    {
+     "id": "F1",
+     "summary": "Found and left: four test binaries at 60.0-60.9 s unexplained, filed as 499 T22, not fixed here.",
+     "class": "within",
+     "why": "Nothing was cut or red (0 of 40), load alone reaches 68.6-69.0 s on the direct runs at load 150 with all tests slowed alike, and the hunt peaked at load 191.9, so no wrong outcome is shown: a difference left, not a defect, and D4's exit applies. Against it: nothing between 43.1 and 60.0 s, a tight 60 s cluster the block calls unexplained, and it went unnamed because of D3 - which is why D3 is the finding, not this."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T10 (the lane crate's test binary ran past its bound 4 times by hand on 2026-12-19, the stuck test unknown: main r646's report)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10 D1",
+     "summary": "The kernel wait channel (the step) is named, not a user-space stack: ptrace, /proc/<tid>/syscall and /proc/<pid>/stack are refused in this container (observed 2026-12-20).",
+     "class": "within",
+     "why": "The task line asks for a hang to be named 'with the stack or the step it waits in'; the step is one of the two forms it names."
+    },
+    {
+     "id": "T10 D2",
+     "summary": "The bound AFTER is kept as a GUESS knob; passing it gives one SLOW line, never a red.",
+     "class": "within",
+     "why": "The task asks that a test running past a bound be named in the check's output, not that the check turn red or the bound move; the constraint keeps alive.rs's record, ceiling and kill as they are."
+    },
+    {
+     "id": "T10 D3",
+     "summary": "The tests still running are named in full on every path (built binary, cargo test with FRESH=1 or no named binary, the ceiling's kill): each process under the run whose program is the run's own or a cargo deps/ test binary is asked --list --format terse with its own filters; a listed test is running where a running thread's 15-byte cut name begins it and libtest's pretty output has not reported it ended; cargo test runs now ask --format pretty after '--', the lines removed from what the checks read.",
+     "class": "within",
+     "why": "Closes round 1's NOT LEGITIMATE D3: a cargo test run no longer names only cut thread names. Its seams, each within: (a) only the run's own program or a deps/ test binary is asked for a list - cargo and the sh -c wrap hold no tests, so nothing the request names is lost; (b) a queued-not-started test sharing a running thread's cut prefix is named beside the running one - an over-inclusive candidate set still names the stuck test, the reverse of a narrowing; (c) the wait is read per thread and so attaches to the cut name, which the full names beside it resolve - the task asks for the test named with its step, and both are on the line. Shown on a real cargo test run of the lane crate (observed 2026-12-20)."
+    },
+    {
+     "id": "T10 D3 note",
+     "summary": "On the 8 s demonstration run two flow tests went red because they quote the check command, which carried L7R_RUST_ALIVE_MS=8000; disclosed in D3, not carried into Found and left.",
+     "class": "within",
+     "why": "Not a decision narrowing T10's ask (naming a hang); it bites only under a hand-set knob. Worth a follow-up line so it is not lost, but no ruling owed."
+    },
+    {
+     "id": "T10 D4",
+     "summary": "The task line sets no run count, so the task set it at 40 whole loaded runs (load to 191.9 on 22 cores) plus 15 direct runs; no hang showed, so the naming lands alone and the box closes.",
+     "class": "within",
+     "why": "The task line itself gives this exit: 'Not shown in a set number of runs, said in the task, the naming lands alone and the box closes'; the count is stated in the task as it asks. Round 1 passed the same text."
+    },
+    {
+     "id": "T10 SLOWEST",
+     "summary": "A built binary's run adds a second SLOW line naming its slowest tests in full with their times, how many set by a new GUESS knob SLOWEST.",
+     "class": "within",
+     "why": "Serves the request's naming of which test ran long; one output line, not new behavior that refuses or blocks work."
+    },
+    {
+     "id": "T10 found-and-left",
+     "summary": "Four of 40 test binaries took 60.04 to 60.85 s against 19.4 to 43.1 s, left unexplained and filed as 499 T22; the box closes on the 'not shown' exit.",
+     "class": "within",
+     "why": "No hang showed: 0 red and 0 cut of 40, and the direct runs at load 150 took 68.6 to 69.0 s with every slow test slowed alike, so 60 s at peak load up to 191.9 fits load, not a stuck test; the report's own symptoms (whole runs past 100 s, flow tests past 25 s) were reproduced and traced to the build-lock wait and to load. The order 'FIRST name, then hunt' holds in substance: the hunt ran with the SLOW line already naming each thread (cut name) and its wait (14 SLOW lines of 40), and D3's full names change what a showing hang would be called, not whether one showed. A difference not shown to be a wrong outcome is not a defect left, and it is filed. The Found-and-left sentence that only a built-binary run names a test in full is now stale after D3 (cargo runs name still-running tests in full too); a wording point, not a fidelity one."
+    },
+    {
+     "id": "T10 Approach checklist",
+     "summary": "Constraints keep alive.rs's record, ceiling and kill; one landing; done measured by the SLOW line on a real loaded run and the hunt; exits by make arbiter-ask.",
+     "class": "within",
+     "why": "Restates the task's goal and exit; decides nothing that narrows it."
     }
    ]
   }

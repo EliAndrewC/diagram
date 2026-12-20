@@ -73,11 +73,15 @@ pub(super) fn run_seen(
                 drain::Reader::start(child.stdout.take().unwrap_or_else(|| unreachable!("piped")));
             let err =
                 drain::Reader::start(child.stderr.take().unwrap_or_else(|| unreachable!("piped")));
-            let watch = bound.map(|b| b.watch(child.id(), program));
+            let watch = bound.map(|b| b.watch(child.id(), program, out.seen()));
             let status = child.wait();
             let caught = watch.map(alive::Watch::ended).unwrap_or_default();
             let (stdout, mut stderr) = drain::ended(program, &out, &err);
             let mut code = status.ok().and_then(|s| s.code()).unwrap_or(1);
+            // a run past its bound names what it stood in, in the check's output (497 T10)
+            if let Some(line) = caught.slow {
+                stderr.push_str(&line);
+            }
             // a run killed at its ceiling is red, its line last, where a shown tail keeps it (461 T107)
             if let Some(line) = caught.ceiling {
                 code = 1;
@@ -205,10 +209,13 @@ pub(super) fn tested(
     words.insert(1, "--tests".to_owned());
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     // a filtered run's words after cargo's `--`, to every test binary (`only.rs`, feature 451 T435)
-    let only: Vec<&str> = world.only_of(manifest).iter().map(String::as_str).collect();
+    // and libtest's pretty lines, a test's as it ends, so a run past its bound names the tests still running in full (497 T10,
+    // `alive/unended.rs`): stable words, unlike the per-test times', and taken back out of the output the checks read
+    let mut only: Vec<&str> = world.only_of(manifest).iter().map(String::as_str).collect();
+    only.extend(PRETTY);
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
-    let ran = leak_checked(&world.tmpfs, manifest, |tmp| {
+    let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
         let (ran, got) = cargo_seen(
             world,
             &args,
@@ -221,8 +228,12 @@ pub(super) fn tested(
         caught = got;
         ran
     });
+    ran.stdout = alive::split(&ran.stdout).0;
     (ran, caught)
 }
+
+// libtest's pretty format, after cargo's `--quiet` (which hands the harness `-q`): the last format named stands.
+const PRETTY: [&str; 2] = ["--format", "pretty"];
 
 // `cargo`, for a test build or a lint pass told to compile its crate alone (feature 451 T347 and T355, `kept/alone.rs`): the small
 // lane, or a wide slot free at that instant where the lane is held (feature 451 T425, `slot.rs`'s `around_small`), never a place

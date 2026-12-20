@@ -164,7 +164,11 @@ fn a_fresh_filtered_run_hands_the_words_to_cargo_and_keeps_nothing() {
         .filter(|c| c.starts_with("test --tests --quiet"))
         .collect();
     assert_eq!(run.len(), 1, "{run:?}");
-    assert!(run[0].ends_with("rust/b/Cargo.toml -- carry phase"));
+    // then libtest's pretty lines, which a run past its bound names its tests still running by (497 T10)
+    assert!(
+        run[0].ends_with("rust/b/Cargo.toml -- carry phase --format pretty"),
+        "{run:?}"
+    );
     assert!(!kept(&root, "test-b") && !kept(&root, "binary-b"));
 }
 

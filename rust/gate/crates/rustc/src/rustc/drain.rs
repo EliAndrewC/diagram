@@ -71,6 +71,11 @@ impl Reader {
         )
     }
 
+    // The pipe's text as it is read, shared: a watch reads what a run has said by its bound (497 T10, `alive.rs`'s `Seen`).
+    pub(super) fn seen(&self) -> Arc<Mutex<Vec<u8>>> {
+        Arc::clone(&self.got)
+    }
+
     // What the pipe held when asked.
     fn text(&self) -> String {
         String::from_utf8_lossy(&self.got.lock().unwrap_or_else(PoisonError::into_inner))

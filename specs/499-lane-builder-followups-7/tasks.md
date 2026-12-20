@@ -31,3 +31,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T21 [kind: docs/tooling] re-measure the whole-read refusal (499 T20, knob builder-read-bar, 8,000 bytes) after a week live: 499 T15's measure.py and T16's estimate.py over the week's builder sessions, the capped share against T15's 97 of 502 and the part reads that follow each refusal (make guard-log GUARD=builder-confine), the knob moved or kept by docs/process/audits/builder-read-bar.md's falsifier
       research: rendering
+- [ ] T22 [kind: local/tooling] the lane crate's test binary (rust/gate/crates/lane) took 60.04 to 60.85 s in 4 of 40 loaded cargo-test runs on 2026-12-20 (the rest 19.4 to 43.1 s, load up to 192 on 22 cores; 497 T10's hunt): name the test from the next built-binary run's 'rust-checks: SLOW: its slowest tests' line (alive.rs, 497 T10) or by per-test times under load, and mend it if one test waits out a 60 s limit
+      research: rendering

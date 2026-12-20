@@ -1,6 +1,8 @@
 // A test run past its bound has its program's live state recorded once beside its `test` Phase line (feature 451 T463, `alive.rs`):
 // a stand-in test binary starts a child and stays until the record appears, so the record catches both alive whatever the load.
 
+use std::time::Duration;
+
 use serde_json::Value;
 
 use super::super::alive::GATE_KNOB;
@@ -102,6 +104,22 @@ fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
     assert_eq!(done.code, 0, "{}", done.stderr);
     let lines = phases(&root);
     caught(&root, test_line(&lines, "rust/a"), &root.join("rust/a"));
+    // 497 T10: the green crate's output names the run past its bound, what it stood in and its record; a stand-in printing no
+    // per-test times has no slowest tests to name
+    let out = &done.stdout;
+    let named = test_line(&lines, "rust/a")["alive"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let said = "rust-checks: SLOW: a test program still ran past its bound of 0.001 s (L7R_RUST_ALIVE_MS): tests still running ";
+    assert!(
+        out.contains(said) && out.contains(&format!("its record: {named}\n")),
+        "{out}"
+    );
+    assert!(
+        out.contains("; processes ") && !out.contains("its slowest tests"),
+        "{out}"
+    );
 }
 
 // 451 T470: a built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
@@ -125,12 +143,19 @@ fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
         &done.stdout,
         "rust-checks: test on rust/a: test result: ok. 1 passed",
     );
-    assert!(out.contains(summary) && !out.contains("t::fast"), "{out}");
+    assert!(
+        out.contains(summary) && !out.contains("test t::fast"),
+        "{out}"
+    );
     let lines = phases(&root);
     let named = PathBuf::from(test_line(&lines, "rust/a")["alive"].as_str().unwrap());
     let text = std::fs::read_to_string(&named).unwrap();
     let times = "=== per-test times, slowest first (libtest --report-time)\ntest t::slow ... ok <31.250s>\ntest t::fast ... ok <0.001s>\ntest t::off ... ignored\n";
     assert!(text.ends_with(times), "{text}");
+    // 497 T10: the slowest tests named in full on the check's output, after the bound's line, an ignored test never
+    let slowest = "rust-checks: SLOW: its slowest tests: t::slow 31.250 s, t::fast 0.001 s\n";
+    assert!(out.contains(slowest), "{out}");
+    assert!(super::super::alive::slowest(&["test t::off ... ignored".to_owned()]).is_empty());
     assert!(text.contains("sleep 46.3"), "{text}");
 }
 
@@ -293,9 +318,36 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
         )
         .unwrap();
     }
+    // 497 T10: each with the wait it stands in, where it stands in one (a thread with no `wchan`, or `0`, says none)
+    std::fs::write(proc.join("10/task/17/wchan"), "pipe_read").unwrap();
+    std::fs::write(proc.join("10/task/16/wchan"), "0").unwrap();
+    // a command line's newline (a `sh -c` script's) read as a space, so the one line naming it is not cut
+    std::fs::write(proc.join("11/cmdline"), "prog\0--11\nx\0").unwrap();
     let (threads, procs) = super::super::alive::running(&proc, &[10, 11]);
-    assert_eq!(threads, ["batch::tests::a", "run::tests::b"]);
-    assert_eq!(procs, ["10 prog --10", "11 prog --11"]);
+    assert_eq!(threads, ["batch::tests::a", "run::tests::b in pipe_read"]);
+    let procs_in = [
+        "10 prog --10 in hrtimer_nanosleep",
+        "11 prog --11 x in hrtimer_nanosleep",
+    ];
+    assert_eq!(procs, procs_in);
+    // the bound's `SLOW` line (497 T10) names them, the bound and the record
+    let said = super::super::alive::slow(
+        &proc,
+        (10, "prog", ""),
+        Duration::from_millis(1500),
+        Some(Path::new("/r.txt")),
+    );
+    let want = "rust-checks: SLOW: a test program still ran past its bound of 1.5 s (L7R_RUST_ALIVE_MS): tests still running \
+                none named; test threads batch::tests::a, run::tests::b in pipe_read (cut to 15 characters by the kernel), each in the wait it stood in; \
+                processes 10 prog --10 in hrtimer_nanosleep; 11 prog --11 x in hrtimer_nanosleep; its record: /r.txt\n";
+    assert_eq!(said, want);
+    let gone = super::super::alive::slow(&proc, (12, "prog", ""), Duration::from_secs(30), None);
+    assert!(
+        gone.contains("test threads none named (")
+            && gone.contains("; processes none named;")
+            && gone.ends_with("its record: none written\n"),
+        "{gone}"
+    );
     // a root already gone is its head line alone
     assert_eq!(record(&proc, 12, "y"), "=== y: pid 12, load 1.5 2.5 3.5\n");
     assert_eq!(bounded("short".to_owned(), 10), "short");
@@ -303,4 +355,56 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
         bounded("ab\u{e9}cd".to_owned(), 3),
         "ab\n... cut at 2 of 6 bytes\n"
     );
+}
+
+// 497 T10's plan review: the bound's line names the tests still running in full - a test binary's own list (its program under
+// `deps/`, run from its directory with its filters and none of its output's words) kept to the names a running thread's cut name
+// begins, less those the output so far reports ended; one started but not ended (one test thread's `test <name> ... `) still runs.
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
+#[test]
+fn the_bound_s_line_names_the_tests_still_running_in_full() {
+    let dir = scratch("alive-unended");
+    let proc = dir.join("proc");
+    let at = fake(&proc, "30", 1, 5000);
+    for (tid, comm) in [
+        ("31", "x::tests::slow_"),
+        ("32", "x::tests::done"),
+        ("33", "x::tests::one_a"),
+    ] {
+        std::fs::create_dir_all(at.join(format!("task/{tid}"))).unwrap();
+        std::fs::write(at.join(format!("task/{tid}/comm")), format!("{comm}\n")).unwrap();
+    }
+    let exe = dir.join("target/debug/deps/x-1");
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    crate::write_executable(
+        &exe,
+        "#!/bin/sh\necho \"$*\" > \"$PWD/words\"\n\
+         printf 'x::tests::slow_one: test\\nx::tests::done: test\\nx::tests::one_alone: test\\nx::other: test\\n'\n",
+    );
+    std::os::unix::fs::symlink(&exe, at.join("exe")).unwrap();
+    let words = "x-1\0-q\0--format\0pretty\0--test-threads=2\0-Z\0unstable-options\0--report-time\0x::tests\0--exact\0";
+    std::fs::write(at.join("cmdline"), words).unwrap();
+    let said = "\nrunning 4 tests\ntest x::tests::done ... ok\ntest x::tests::one_alone ... ";
+    let line = super::super::alive::slow(&proc, (30, "other", said), Duration::from_secs(30), None);
+    let named = "tests still running x::tests::slow_one, x::tests::one_alone; test threads ";
+    assert!(line.contains(named), "{line}");
+    let asked = std::fs::read_to_string(proc.join("words")).unwrap();
+    assert_eq!(asked, "x::tests --exact --list --format terse\n");
+    // a process whose program is neither the run's nor under `deps/` (a cargo, a shell) is never asked for a list
+    std::fs::remove_file(at.join("exe")).unwrap();
+    std::os::unix::fs::symlink("/bin/sh", at.join("exe")).unwrap();
+    let line = super::super::alive::slow(&proc, (30, "other", said), Duration::from_secs(30), None);
+    assert!(line.contains("tests still running none named;"), "{line}");
+    // the run's own program is asked wherever it stands
+    std::fs::remove_file(at.join("exe")).unwrap();
+    let own = dir.join("a-lib");
+    std::fs::copy(&exe, &own).unwrap();
+    std::os::unix::fs::symlink(&own, at.join("exe")).unwrap();
+    let line = super::super::alive::slow(
+        &proc,
+        (30, &own.display().to_string(), said),
+        Duration::from_secs(30),
+        None,
+    );
+    assert!(line.contains(named), "{line}");
 }

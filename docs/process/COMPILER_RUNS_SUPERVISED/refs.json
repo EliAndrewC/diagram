@@ -19,6 +19,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.slow_runs_recorded`"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
       "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED`"
     },
     {

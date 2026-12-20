@@ -101,12 +101,14 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
         for exe in exes {
             let (ran, got) = run_seen(Some(dir), exe, &words, &env, Some(&bound));
             let (stdout, tests) = alive::split(&ran.stdout);
+            all.stderr.push_str(&ran.stderr);
+            // a run past its bound names its slowest tests in full after its `SLOW` line (497 T10)
             if let Some(at) = &got {
                 alive::times(at, &tests);
+                all.stderr.push_str(&alive::slowest(&tests));
             }
             caught = caught.take().or(got);
             all.stdout.push_str(&stdout);
-            all.stderr.push_str(&ran.stderr);
             if ran.code != 0 {
                 all.code = ran.code;
                 return all;

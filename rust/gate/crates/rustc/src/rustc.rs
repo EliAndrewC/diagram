@@ -543,6 +543,10 @@ impl Said {
         let only = world.only_of(manifest);
         test_line(only, cmd, shown, &mut done, &mut self.stdout);
         if done.code == 0 {
+            // a run past its bound says what it stood in on a green crate too (497 T10, `alive.rs`'s `SLOW`)
+            for line in done.stderr.lines().filter(|l| l.starts_with(alive::SLOW)) {
+                let _ = writeln!(self.stdout, "{line}");
+            }
             // since 451 T363 a run that left a holder of its pipe is red, its HELD line shown with its red output below, so a green
             // crate carries none to say
             keep_green(world, cmd, manifest, verdict, inputs, formatting_check);
