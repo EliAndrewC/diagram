@@ -201,3 +201,5 @@ one-crate builds told wide, which the express lane above now takes. Joined they 
 against 158.2 over six pairs, and stand in the wide queue again: the replay has the runs 85 minutes longer over 12 hours and the
 other builds waiting 190 minutes more. Break-even is a joined build about 1.1 times as fast. What would move it: the express lane
 withdrawn, or a joined build measured past that speed, both arms under one slot hold.
+
+Measured after (2026-12-20, `docs/records/measurements/2026-12-20/slot-waits-after-express-lane/`): the express lane of 489 T47 has not cut the builders' waits for a build slot, 30.2% of task minutes before and 30.3% after. Left for more data: feature 497's measurement task finds which builds still wait; the lane is kept meanwhile.
