@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::super::fn_length::{counted, found, long_fns, run, Long, BAR};
+use super::super::fn_length::{counted, found, functions, run, BAR};
 
 fn git(root: &Path, words: &[&str]) {
     let done = Command::new("git")
@@ -25,8 +25,13 @@ fn sized(name: &str, n: usize) -> String {
     )
 }
 
-fn every(_: usize, _: usize) -> bool {
-    true
+// The functions of `text` past the bar: each one's name, its `fn` line (from 1) and its counted lines.
+fn long_fns(text: &str) -> Vec<(String, usize, usize)> {
+    functions(text)
+        .into_iter()
+        .filter(|f| f.lines > BAR)
+        .map(|f| (f.name, f.span.0 + 1, f.lines))
+        .collect()
 }
 
 #[test]
@@ -51,20 +56,7 @@ fn each_named_function_with_a_body_is_found_and_judged_past_the_bar() {
         sized("past", BAR + 1),
         "trait T {\n    fn declared(&self);\n}\nstruct S { f: fn(u8) -> u8 }\nfn refn() {}\n"
     );
-    let long = long_fns("a.rs", &text, &every);
-    assert_eq!(
-        long,
-        [Long {
-            path: "a.rs".to_owned(),
-            line: 3 * BAR + 3,
-            name: "past".to_owned(),
-            lines: BAR + 1,
-        }]
-    );
-    // a function holding no judged line is left alone
-    assert!(long_fns("a.rs", &text, &|_, _| false).is_empty());
-    let judged = |first: usize, last: usize| (first..=last).contains(&(3 * BAR + 10));
-    assert_eq!(long_fns("a.rs", &text, &judged).len(), 1);
+    assert_eq!(long_fns(&text), [("past".to_owned(), 3 * BAR + 3, BAR + 1)]);
 }
 
 #[test]
@@ -74,8 +66,8 @@ fn a_nested_function_counts_in_both_and_a_closure_is_its_outer_one_s() {
         "pub(crate) async fn outer() {{\n{inner}    let c = || {{\n{}    }};\n}}\n",
         "        x();\n".repeat(5)
     );
-    let long = long_fns("b.rs", &text, &every);
-    let named: Vec<(&str, usize)> = long.iter().map(|l| (l.name.as_str(), l.lines)).collect();
+    let long = long_fns(&text);
+    let named: Vec<(&str, usize)> = long.iter().map(|l| (l.0.as_str(), l.2)).collect();
     // the outer: the inner's signature, its lines and its brace, then the closure's opening, five lines and its close
     assert_eq!(named, [("outer", BAR + 1 + 2 + 7), ("inner", BAR + 1)]);
 }
@@ -86,12 +78,12 @@ fn strings_chars_and_comments_hold_no_function() {
     let text = format!(
         "fn f() {{\n    let s = \"fn g() {{\";\n    let c = '{{';\n    // fn h() {{\n{body}}}\n"
     );
-    let long = long_fns("c.rs", &text, &every);
+    let long = long_fns(&text);
     assert_eq!(long.len(), 1);
-    assert_eq!((long[0].name.as_str(), long[0].lines), ("f", BAR + 3));
+    assert_eq!((long[0].0.as_str(), long[0].2), ("f", BAR + 3));
     // a body never closed and a lone `fn` at the end are no function
-    assert!(long_fns("d.rs", &format!("fn open() {{\n{body}"), &every).is_empty());
-    assert!(long_fns("d.rs", "x fn", &every).is_empty());
+    assert!(long_fns(&format!("fn open() {{\n{body}")).is_empty());
+    assert!(long_fns("x fn").is_empty());
 }
 
 #[test]
@@ -107,7 +99,7 @@ fn an_allowance_on_the_function_or_the_file_leaves_it() {
     let listed =
         format!("#[expect(clippy::similar_names, clippy::too_many_lines)]\n// why\n{long}");
     for text in [one, spread, file, listed] {
-        assert!(long_fns("e.rs", &text, &every).is_empty(), "{text:.120}");
+        assert!(long_fns(&text).is_empty(), "{text:.120}");
     }
     // another lint's allowance, or one past a blank line, is not this one's
     let other = format!("#[expect(clippy::similar_names)]\n{long}");
@@ -115,7 +107,7 @@ fn an_allowance_on_the_function_or_the_file_leaves_it() {
     // an attribute in a string is a fixture's text, no allowance
     let quoted = format!("const S: &str = \"#![expect(clippy::too_many_lines)]\";\n{long}");
     for text in [other, apart, quoted] {
-        assert_eq!(long_fns("e.rs", &text, &every).len(), 1);
+        assert_eq!(long_fns(&text).len(), 1);
     }
 }
 
@@ -186,7 +178,7 @@ fn the_verb_judges_the_functions_the_delta_changed() {
     );
 
     // `--all` judges every tracked file under rust/, the untracked one not
-    let (long, files) = found(&root, "", true);
+    let (long, files) = found(&root, "", None);
     let names: Vec<&str> = long.iter().map(|l| l.name.as_str()).collect();
     assert_eq!((names, files), (vec!["old_long", "short"], 2));
     assert_eq!(run(&root, &["--all".to_owned()]).code, 1);

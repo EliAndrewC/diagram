@@ -405,6 +405,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     let linted = at(&["rust/x lint", "rust/y format"], "");
     assert!(linted.contains(&lint), "{linted}");
     assert!(!linted.contains("crate-checks"), "{linted}");
+    assert!(linted.contains("long functions split by step"));
     assert!(real_length(&linted, &dir) < 2000);
     for mixed in [
         at(&["rust/x lint", "rust/x/src/f1.rs cover-run"], ""),

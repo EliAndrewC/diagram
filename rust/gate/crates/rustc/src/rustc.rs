@@ -881,7 +881,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n       l7r-gate rust comments --base REV\n       l7r-gate rust fn-length --base REV | --all\n",
+                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n       l7r-gate rust comments --base REV\n       l7r-gate rust fn-length --base REV | --held | --all\n",
                 COMMANDS.join(",")
             )),
             code: 2,

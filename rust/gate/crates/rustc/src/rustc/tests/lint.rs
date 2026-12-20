@@ -293,6 +293,26 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
     let hard = "error[E0308]: mismatched types\nerror: could not compile `a` (lib) due to 1 previous error\n";
     std::fs::write(world.target.join("said"), hard).unwrap();
     assert_eq!(line("two"), (1, serde_json::json!({})));
+    // a function too long is told how it is mended, which clippy's words do not say (497 T37), and no other lint is
+    std::fs::write(
+        world.target.join("said"),
+        "= help: for further information visit https://x/index.html#too_many_lines\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("rust/a/src/lib.rs"),
+        "pub const N: &str = \"long\";\n",
+    )
+    .unwrap();
+    let said = answer(&world, "lint", &["rust/a".to_owned()], false);
+    let said = format!("{}{}", said.stdout, said.stderr);
+    assert!(
+        said.contains("too_many_lines: 1 function(s) too long: name its steps"),
+        "{said}"
+    );
+    std::fs::write(world.target.join("said"), RED).unwrap();
+    let said = answer(&world, "lint", &["rust/a".to_owned()], false);
+    assert!(!said.stderr.contains("too long"), "{}", said.stderr);
     // a green lint's line carries no list
     let green = world_with(&root, "exit 0");
     assert_eq!(lint(&green, &root, "three").0, 0);

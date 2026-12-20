@@ -82,6 +82,8 @@ fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_fir
     let root = dir.path();
     let crates = "--crate rust/a --crate rust/b";
     let all = [
+        // 497 T37: a function the batch holds too long is asked of first, with no compile
+        "rust fn-length --held".to_owned(),
         format!("rust lint --fix {crates}"),
         // 489 T61: the coverage step behind it runs every test of a crate this one leaves to it
         format!("rust test --cover-next {crates}"),
@@ -90,8 +92,26 @@ fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_fir
     // every step green: each once, in order
     assert_eq!(checks(root, ""), (Some(0), all.to_vec()));
     // a lint or format red the fixes leave: no test or coverage run
-    assert_eq!(checks(root, "lint"), (Some(2), all[..1].to_vec()));
+    assert_eq!(checks(root, "lint"), (Some(2), all[..2].to_vec()));
     // a test red: no coverage build
-    assert_eq!(checks(root, "test"), (Some(2), all[..2].to_vec()));
+    assert_eq!(checks(root, "test"), (Some(2), all[..3].to_vec()));
     assert_eq!(checks(root, "rust cover"), (Some(2), all.to_vec()));
+    // a function still too long: nothing compiled
+    assert_eq!(checks(root, "fn-length"), (Some(2), all[..1].to_vec()));
+}
+
+// `make lint-fix` asks it too (497 T37), red where it is, and runs clippy's machine fixes whatever it says.
+#[test]
+fn lint_fix_asks_of_a_function_too_long_and_fixes_the_rest_all_the_same() {
+    let dir = with_makefile("lint-fix-fn-length");
+    let both = [
+        "rust fn-length --held",
+        "rust lint --fix --crate rust/a --crate rust/b",
+    ]
+    .map(str::to_owned)
+    .to_vec();
+    let asked = |red: &str| made(dir.path(), red, &["lint-fix"]);
+    assert_eq!(asked(""), (Some(0), both.clone()));
+    assert_eq!(asked("fn-length"), (Some(2), both.clone()));
+    assert_eq!(asked("lint"), (Some(2), both));
 }

@@ -70,6 +70,9 @@ kind that changes source stops at the FIRST TIER's checks.
 
 - An assertion's failure MESSAGE stays on the assertion's own line or is left out: on a line of its own it is never reached while
   the assertion holds, and the batch gate's coverage refuses it (451 T343).
+- A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, not trimmed to just under the bar (497 T37, the GM 2026-12-19): name its steps,
+  give each its own function. Once refused, it and each function split from it pass only at 70 lines or fewer, or under `// ONE STEP:
+  <reason>` directly above it where it is truly one step; a function no check refused keeps 100.
 - TWO TIERS (`docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST tier only - `make
   builder-checks CRATE="<the crates it changed>"` (format applied, then every check that compiles nothing - function length, the 1,000-line bar, spec-lint,
   process citations, comment form -, a red there ending the run, 497 T36; then tests, then every crate built on a changed one compiled, 477 T281)

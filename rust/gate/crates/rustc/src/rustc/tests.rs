@@ -34,6 +34,7 @@ mod drain;
 mod failed;
 mod fmtfile;
 mod fn_length;
+mod fn_split;
 mod hold_mark;
 mod hung;
 mod kept;

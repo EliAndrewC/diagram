@@ -157,8 +157,9 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
 // head start left; the fix-up check reviews it (`tier_review::check_text`). What one pass cannot fix is said, with why, in the
 // Decisions list and filed by no builder: the check leaves it `OPEN` with that reason and `make tier-review DO=fixed` files it (a
 // builder's own `make task-add` would file it twice). Worded to the old line's length: the block stood at 1,990 of the prefix
-// guard's 2,000 characters (the fix-up test's, 2026-11-30).
-pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; a test per unreached line; each review finding, a small behavior fix too, with its test. A finding's task line may be restated to match the code. No plan section, decide, review, claims or task-start. One pass cannot: say why in Decisions, file nothing.";
+// guard's 2,000 characters (the fix-up test's, 2026-11-30). A function too long is split by its steps, not trimmed under the bar
+// (497 T37; `fixup.md` says the rest).
+pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; long functions split by step; a test per unreached line; each review finding, a small behavior fix too, with its test. Its task line may be restated to match the code. No plan section, decide, review, claims, task-start. One pass cannot: say why in Decisions, file nothing.";
 
 // The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
 // characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).

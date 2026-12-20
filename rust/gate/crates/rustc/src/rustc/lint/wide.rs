@@ -160,7 +160,9 @@ pub(in crate::rustc) fn linted_side_by_side(
                     }
                     let (start, outcomes) = std::mem::take(&mut all[c]);
                     drop(all);
-                    let (ran, count) = joined(outcomes.into_iter().flatten().flatten().collect());
+                    let (mut ran, count) =
+                        joined(outcomes.into_iter().flatten().flatten().collect());
+                    ran.stderr.push_str(&super::too_long(&ran));
                     // a red lint names its lints on its line (feature 462 T580, `lint::named`)
                     let lints = (ran.code != 0).then(|| named(&ran.stderr));
                     let span = (start.unwrap_or(began), ran.code);

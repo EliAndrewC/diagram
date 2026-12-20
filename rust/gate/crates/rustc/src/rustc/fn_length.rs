@@ -18,12 +18,20 @@
 // compiler's: what it can miss is an allow on an enclosing `impl` or `mod` (judged, so it errs toward refusing), and a function
 // written inside a `macro_rules!` with a literal name (counted, where clippy skips an expansion). `--all` judges every function of
 // every tracked `.rs` file under `rust/`: on develop of 2026-12-16 it found none past the bar, the workspace's lint green.
+//
+// ONCE REFUSED, A LOWER BAR (497 T37, `fn_length/split.rs`): the tree remembers each function refused here or past the bar where the
+// tree started, and it, and each one split from it, is refused again past [`split::LOWER`] unless a comment directly above it states
+// why it is one step ([`split::ONE_STEP`]). `--held` is the same ask for `make lint-fix` and `make crate-checks`, a fix-up builder's
+// checks: it reads the delta from the held tree's own start, and judges nothing in a tree no builder holds, so the lane's lint head
+// start, which runs `make lint-fix` in the lane's tree, is answered as before.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
 use super::kept::{blanked, changed_lines};
+
+pub(super) mod split;
 
 // The verb.
 pub(super) const STEP: &str = "fn-length";
@@ -42,13 +50,26 @@ fn allows(joined: &str, open: &str) -> bool {
     })
 }
 
-// One function past the bar: its file, its `fn` line (from 1), its name and its counted lines.
+// One function refused: its file, its `fn` line (from 1), its name, its counted lines, and the refused function it is or was split
+// from where it is past the lower bar alone.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Long {
     pub(super) path: String,
     pub(super) line: usize,
     pub(super) name: String,
     pub(super) lines: usize,
+    pub(super) of: Option<String>,
+}
+
+// One function of a file: its name, its first and last lines (from 0), its counted lines, its body's text, and whether a comment
+// directly above it states why it is one step.
+#[derive(Debug)]
+pub(super) struct Fun {
+    pub(super) name: String,
+    pub(super) span: (usize, usize),
+    pub(super) lines: usize,
+    pub(super) body: String,
+    pub(super) one_step: bool,
 }
 
 // Clippy's count of a body's text (its braces taken off): each line with code outside a comment, a block comment carried across
@@ -121,35 +142,45 @@ fn body(code: &[char], at: usize) -> Option<(usize, usize)> {
         .map(|close| (open, close))
 }
 
-// Is the function whose `fn` stands on line `at` (from 0) under an allowance: its attribute lines directly above it (`code`, its
-// strings and comments blanked), an attribute spread over lines read whole, a comment line passed over, up to a blank line of the
-// file (`raw`) or the end of the item before (`}`, `;` or `{`)?
-fn allowed(raw: &[&str], code: &[&str], at: usize) -> bool {
-    let mut above: Vec<&str> = (0..at)
+// The lines (from 0, the nearest first) directly above the function whose `fn` stands on line `at`: its attributes and comments, up to
+// a blank line of the file (`raw`) or the end of the item before (`}`, `;` or `{` closing a line of `code`, its strings and comments
+// blanked).
+fn above(raw: &[&str], code: &[&str], at: usize) -> Vec<usize> {
+    (0..at)
         .rev()
-        .take_while(|&i| !raw[i].trim().is_empty())
-        .map(|i| code[i].trim())
-        .filter(|t| !t.is_empty())
-        .take_while(|t| !t.ends_with(['}', ';', '{']))
-        .collect();
-    above.reverse();
-    let joined: String = above.concat().split_whitespace().collect();
-    allows(&joined, "#[")
+        .take_while(|&i| !raw[i].trim().is_empty() && !code[i].trim().ends_with(['}', ';', '{']))
+        .collect()
 }
 
-// Each function of `text` past the bar whose lines (from 0) `judged` lets through, in the file's order.
-pub(super) fn long_fns(path: &str, text: &str, judged: &dyn Fn(usize, usize) -> bool) -> Vec<Long> {
+// Is the function of the lines `above` under an allowance of the lint, an attribute spread over lines read whole?
+fn allowed(code: &[&str], above: &[usize]) -> bool {
+    let joined: String = above.iter().rev().map(|&i| code[i]).collect();
+    allows(&joined.split_whitespace().collect::<String>(), "#[")
+}
+
+// Does a comment of the lines `above` state why the function is one step (497 T37)?
+fn one_step(raw: &[&str], above: &[usize]) -> bool {
+    above
+        .iter()
+        .filter_map(|&i| raw[i].trim().strip_prefix(split::ONE_STEP))
+        .any(|why| l7r_base::escape::enough(why.trim()))
+}
+
+// Each function of `text` with a body, in the file's order, those under an allowance left out.
+pub(super) fn functions(text: &str) -> Vec<Fun> {
     let raw: Vec<char> = text.chars().collect();
     let code_text = blanked(text);
     let code: Vec<char> = code_text.chars().collect();
     let (raw_lines, lines): (Vec<&str>, Vec<&str>) =
         (text.lines().collect(), code_text.lines().collect());
-    let whole = allows(&code_text.split_whitespace().collect::<String>(), "#![");
+    if allows(&code_text.split_whitespace().collect::<String>(), "#![") {
+        return Vec::new();
+    }
     let line_of = |i: usize| code[..i].iter().filter(|c| **c == '\n').count();
     let mut out = Vec::new();
     for at in 0..code.len().saturating_sub(1) {
         let word = code[at] == 'f' && code[at + 1] == 'n';
-        if whole || !word || (at > 0 && ident(code[at - 1])) {
+        if !word || (at > 0 && ident(code[at - 1])) {
             continue;
         }
         let Some((name, after)) = name_at(&code, at + 2) else {
@@ -158,14 +189,16 @@ pub(super) fn long_fns(path: &str, text: &str, judged: &dyn Fn(usize, usize) -> 
         let Some((open, close)) = body(&code, after) else {
             continue;
         };
-        let (first, last) = (line_of(at), line_of(close));
-        let n = counted(&raw[open + 1..close].iter().collect::<String>());
-        if n > BAR && judged(first, last) && !allowed(&raw_lines, &lines, first) {
-            out.push(Long {
-                path: path.to_owned(),
-                line: first + 1,
+        let span = (line_of(at), line_of(close));
+        let above = above(&raw_lines, &lines, span.0);
+        if !allowed(&lines, &above) {
+            let body: String = raw[open + 1..close].iter().collect();
+            out.push(Fun {
                 name,
-                lines: n,
+                span,
+                lines: counted(&body),
+                body,
+                one_step: one_step(&raw_lines, &above),
             });
         }
     }
@@ -184,10 +217,33 @@ fn in_crate(root: &Path, path: &str) -> bool {
         .is_some_and(|text| text.lines().any(|l| l.trim() == "[package]"))
 }
 
-// The functions past the bar the tree's change judges: its changed `.rs` files' functions holding a changed line, every one of a
-// file new to git; with `all`, every tracked `.rs` file under `rust/`. Also how many files were read.
-pub(super) fn found(root: &Path, base: &str, all: bool) -> (Vec<Long>, usize) {
-    let files: Vec<(String, BTreeSet<usize>)> = if all {
+// `f` of `path` refused: past the bar, or past the lower one where `memory` holds it or the function it was split from and nothing
+// states why it is one step.
+fn refused(path: &str, f: &Fun, memory: Option<&split::Memory>) -> Option<Long> {
+    let of = if f.lines > BAR {
+        None
+    } else {
+        let lower = f.lines > split::LOWER && !f.one_step;
+        Some(memory.filter(|_| lower)?.origin(path, f)?.to_owned())
+    };
+    Some(Long {
+        path: path.to_owned(),
+        line: f.span.0 + 1,
+        name: f.name.clone(),
+        lines: f.lines,
+        of,
+    })
+}
+
+// The functions the tree's change judges and refuses: its changed `.rs` files' functions holding a changed line, every one of a file
+// new to git, each refusal kept in `memory`; with no memory (`--all`), every tracked `.rs` file's under `rust/`, by clippy's bar
+// alone. Also how many files were read.
+pub(super) fn found(
+    root: &Path,
+    base: &str,
+    mut memory: Option<&mut split::Memory>,
+) -> (Vec<Long>, usize) {
+    let files: Vec<(String, BTreeSet<usize>)> = if memory.is_none() {
         super::kept::git_z(root, &["ls-files", "-z", "--", "rust/*.rs"])
             .into_iter()
             .map(|p| (p, BTreeSet::from([usize::MAX])))
@@ -197,71 +253,124 @@ pub(super) fn found(root: &Path, base: &str, all: bool) -> (Vec<Long>, usize) {
             .into_iter()
             .collect()
     };
-    let mut out = Vec::new();
+    let mut out: Vec<(Long, Fun)> = Vec::new();
     for (path, lines) in &files {
-        let Some(text) = in_crate(root, path)
+        let text = in_crate(root, path)
             .then(|| std::fs::read_to_string(root.join(path)).ok())
             .flatten()
-        else {
-            continue;
-        };
-        let judged = |first: usize, last: usize| {
-            lines.contains(&usize::MAX) || lines.range(first..=last).next().is_some()
-        };
-        out.extend(long_fns(path, &text, &judged));
+            .unwrap_or_default();
+        for f in functions(&text) {
+            let judged =
+                lines.contains(&usize::MAX) || lines.range(f.span.0..=f.span.1).next().is_some();
+            let long = refused(path, &f, memory.as_deref()).filter(|_| judged);
+            out.extend(long.map(|l| (l, f)));
+        }
     }
-    (out, files.len())
+    for (long, f) in &out {
+        if let Some(m) = memory.as_mut() {
+            m.add(&long.path, f);
+        }
+    }
+    (out.into_iter().map(|(l, _)| l).collect(), files.len())
 }
 
-// `rust fn-length --base <rev> | --all`: green with one line where no judged function is past the bar, red naming each one and the
-// fix; a usage error, or a base with no merge base, exits 2.
-pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
+// What the verb is asked: every tracked file, or the delta since a merge base.
+enum Ask {
+    All,
+    Since(String),
+}
+
+// The ask `args` make, or the reply that ends it here: a usage error, a base with no merge base, or `--held` in a tree no builder
+// holds, which judges nothing.
+fn ask_of(root: &Path, args: &[String]) -> Result<Ask, crate::Reply> {
     let usage = |why: &str| {
         crate::Reply {
         stdout: String::new(),
-        stderr: format!("{why}usage: l7r-gate rust fn-length --base REV | --all - the functions the tree's delta against REV's merge base changed, past clippy's too_many_lines bar of {BAR} lines (477 T677)\n"),
+        stderr: format!("{why}usage: l7r-gate rust fn-length --base REV | --held | --all - the functions the tree's delta against REV's merge base, or a held tree's against its own start, changed, past clippy's too_many_lines bar of {BAR} lines (477 T677), or past {} once refused (497 T37)\n", split::LOWER),
         code: 2,
     }
     };
-    let all = matches!(args, [flag] if flag == "--all");
-    let base = match args {
-        _ if all => String::new(),
-        [flag, rev] if flag == "--base" && !rev.trim().is_empty() => {
-            let from = super::comments::own_start(root).unwrap_or_else(|| rev.clone());
-            let merge = l7r_gate_core::plan::git_line(root, &["merge-base", &from, "HEAD"]);
-            if merge.is_empty() {
-                return usage(&format!(
-                    "rust-checks: fn-length: {from} has no merge base with HEAD\n"
-                ));
-            }
-            merge
-        }
-        _ => return usage(""),
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let own = super::comments::own_start(root);
+    let from = match words[..] {
+        ["--all"] => return Ok(Ask::All),
+        ["--held"] => own.ok_or(crate::Reply {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: 0,
+        })?,
+        ["--base", rev] if !rev.trim().is_empty() => own.unwrap_or_else(|| rev.to_owned()),
+        _ => return Err(usage("")),
     };
-    let (long, files) = found(root, &base, all);
+    let merge = l7r_gate_core::plan::git_line(root, &["merge-base", &from, "HEAD"]);
+    if merge.is_empty() {
+        let why = format!("rust-checks: fn-length: {from} has no merge base with HEAD\n");
+        return Err(usage(&why));
+    }
+    Ok(Ask::Since(merge))
+}
+
+// A refusal's words: each function and its lines, then each bar passed with its fix.
+fn said(long: &[Long]) -> String {
+    let mut err = String::new();
+    for l in long {
+        let from = match &l.of {
+            Some(of) if *of == l.name => ", refused before".to_owned(),
+            Some(of) => format!(", split from fn {of}, refused before"),
+            None => String::new(),
+        };
+        let _ = writeln!(
+            err,
+            "  {}:{} fn {}: {} lines{from}",
+            l.path, l.line, l.name, l.lines
+        );
+    }
+    let lower = long.iter().filter(|l| l.of.is_some()).count();
+    let past = long.len() - lower;
+    let (how, step) = (split::HOW, split::ONE_STEP);
+    if past > 0 {
+        let _ = writeln!(
+            err,
+            "rust-checks: fn-length: {past} function(s) past clippy's too_many_lines bar of {BAR} lines (blank and comment-only lines not counted), each one the lane's lint refuses and `make lint-fix` cannot mend (477 T677). Fix: {how}. Once refused, it and each one split from it pass at {} lines or fewer (497 T37).",
+            split::LOWER
+        );
+    }
+    if lower > 0 {
+        let _ = writeln!(
+            err,
+            "rust-checks: fn-length: {lower} function(s) a check refused as too long, or split from one, still past {} lines (497 T37). Fix: {how}. One that is truly one step says why directly above it: `{step} <reason>`, two words or more.",
+            split::LOWER
+        );
+    }
+    err
+}
+
+// `rust fn-length --base <rev> | --held | --all`: green with one line where no judged function is refused, red naming each one and the
+// fix, the refusals kept for the next ask; a usage error, or a base with no merge base, exits 2.
+pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
+    let (base, mut memory) = match ask_of(root, args) {
+        Ok(Ask::All) => (String::new(), None),
+        Ok(Ask::Since(base)) => {
+            let memory = split::Memory::read(root, &base);
+            (base, Some(memory))
+        }
+        Err(reply) => return reply,
+    };
+    let (long, files) = found(root, &base, memory.as_mut());
     if long.is_empty() {
         return crate::Reply {
-            stdout: format!("rust-checks: fn-length: no function the change judges is past clippy's too_many_lines bar of {BAR} lines ({files} .rs file(s) read; 477 T677)\n"),
+            stdout: format!("rust-checks: fn-length: no function the change judges is past clippy's too_many_lines bar of {BAR} lines, nor one refused before past {} ({files} .rs file(s) read; 477 T677, 497 T37)\n", split::LOWER),
             stderr: String::new(),
             code: 0,
         };
     }
-    let mut err = String::new();
-    for l in &long {
-        let _ = writeln!(
-            err,
-            "  {}:{} fn {}: {} lines",
-            l.path, l.line, l.name, l.lines
-        );
+    let mut stderr = said(&long);
+    if let Some(Err(why)) = memory.map(|m| m.keep()) {
+        let _ = writeln!(stderr, "rust-checks: fn-length: the refusal could not be kept for this tree's next check: {why}");
     }
-    let _ = writeln!(
-        err,
-        "rust-checks: fn-length: {} function(s) past clippy's too_many_lines bar of {BAR} lines (blank and comment-only lines not counted), each one the lane's lint refuses and `make lint-fix` cannot mend (477 T677). Fix: split each into functions of its steps, then run this again.",
-        long.len()
-    );
     crate::Reply {
         stdout: String::new(),
-        stderr: err,
+        stderr,
         code: 1,
     }
 }

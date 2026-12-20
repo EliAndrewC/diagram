@@ -270,6 +270,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T37 (why: the GM, 2026-12-19: a function too long is split up, not cut to just under the limit)": {
+   "sha256": "56cdfb502334f76150df6328f2f5ddce4bbb2748c288f658af4f03d3d4f07671",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "524d5d4bbc48df9c6f4cf5a97a61793af4faa965d9bb6036ee821c6eacfd232e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1907,6 +1919,65 @@
      "summary": "builder-next names a light tree held by a runner's repair once, among the light ones",
      "class": "within",
      "why": "Serves the GM's complaint of a wrong builder count and T09's line, which names this mend."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T37 (why: the GM, 2026-12-19: a function too long is split up, not cut to just under the limit)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T37-lower-bar",
+     "summary": "A refused function, and each function split from it, passes again only at or under 70 lines (GUESS knob)",
+     "class": "within",
+     "why": "Makes the GM's words bite: a small edit to just under 100 no longer passes. The number is the session's, labeled a guess; a function no check refused keeps the GM's 100-line cap."
+    },
+    {
+     "id": "T37-memory",
+     "summary": "Refusals are remembered for the builder's hold, and functions past 100 lines under no allowance in the starting text count as refused",
+     "class": "within",
+     "why": "Reaches both the builder's own refusal and the fix-up builder handed a red tree. Ending with the hold loses nothing asked for: the same task's fix is what could be trimmed, and an over-long function that came with the tree is caught by its starting text."
+    },
+    {
+     "id": "T37-piece",
+     "summary": "A piece is a function new to its file, more than half of whose lines come from the refused body; rewritten pieces are missed and copies are caught",
+     "class": "within",
+     "why": "The GM asked that the function be split; holding the pieces to the bar is extra reach toward that. A missed piece still has the 100-line cap, and the refused function is still held to 70 under its own name."
+    },
+    {
+     "id": "T37-one-step",
+     "summary": "`// ONE STEP: <reason>` lifts the 70-line bar, never the 100-line one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request is to split a function up. One with no second step has nothing to split, and a true split whose largest step is 75 lines has already done what he asked; the session's own 70-line bar would refuse both, forcing cuts that are not steps. It lifts only that bar, not the GM's cap, and needs a stated reason in the diff. It covers one class only, a function that is one step; used on a trimmed multi-step function its reason is false, not an exception."
+    },
+    {
+     "id": "T37-held-only",
+     "summary": "`--held` judges nothing in a tree no builder holds, so the lane's head-start `make lint-fix` answers as before",
+     "class": "within",
+     "why": "Nobody edits a function to fit there: the lane only reports, and the repair is made in a builder's held tree, where the check runs. The 100-line lint still refuses in the lane, and the procedure is stated for everyone in rust-code.md."
+    },
+    {
+     "id": "T37-where-asked",
+     "summary": "Asked in `make builder-checks` as before, and first and with no compile in `make lint-fix` and `make crate-checks`",
+     "class": "within",
+     "why": "Serves both halves of his words: the quick check comes before the compile, and a fix-up builder is held to the split."
+    },
+    {
+     "id": "T37-where-said",
+     "summary": "Said in the refusal, the lint's red, common.md, fixup.md, the fix-up brief and rust-code.md",
+     "class": "within",
+     "why": "'Can we make that the new procedure?' is answered where builders and sessions read their procedure."
+    },
+    {
+     "id": "T37-order",
+     "summary": "T37 may land before or after T36, as it adds no step to `make builder-checks`",
+     "class": "within",
+     "why": "Order only; neither half of the request is dropped."
     }
    ]
   }

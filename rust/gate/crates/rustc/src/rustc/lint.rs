@@ -165,5 +165,18 @@ pub(super) fn linted(
         let (next, more) = pass(world, words, manifest, inputs);
         (ran, count) = (next, count.zip(more).map(|(a, b)| a + b));
     }
+    ran.stderr.push_str(&too_long(&ran));
     (ran, count)
+}
+
+// What a red pass that names a function too long adds (497 T37): how it is mended, which clippy's own words do not say, and the bar it
+// then passes at. Empty for any other.
+pub(super) fn too_long(ran: &Ran) -> String {
+    let lower = super::fn_length::split::LOWER;
+    let how = super::fn_length::split::HOW;
+    named(&ran.stderr)
+        .get("too_many_lines")
+        .map_or_else(String::new, |n| {
+            format!("rust-checks: too_many_lines: {n} function(s) too long: {how}. Once refused, it and each one split from it pass at {lower} lines or fewer (497 T37).\n")
+        })
 }
