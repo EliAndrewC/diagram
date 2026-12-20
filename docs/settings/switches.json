@@ -96,9 +96,9 @@
     "utc": "2026-12-18T03:41:32Z"
   },
   "session-restart": {
-    "state": "on",
-    "why": "the GM, 2026-12-20: 'please do the restart so we can make sure things come back up while I'm here to sanity check'",
+    "state": "off",
+    "why": "the GM, 2026-12-20, of a restart closing their terminal tab: 'I don't want that to happen in the future'",
     "who": "Eli Courtwright",
-    "utc": "2026-12-20T20:29:43Z"
+    "utc": "2026-12-20T20:35:23Z"
   }
 }
