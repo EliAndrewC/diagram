@@ -23,3 +23,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T15 [kind: docs/tooling] (494 T98's first half, split: its seven measures exceed a brief's six) what fills a builder's context and what a restart costs: on 2026-12-19 the first builders of 494 T83, T90 and T41, 489 T47 and repair r644 each ended on the 300,000-token cap with their task not done; those of T90, T41 and T47 held 863 to 892 kB of tool output in 87 to 107 results, the largest 25 to 29 kB each, and 494 T65 and 495 T35, which finished, 614 and 731 kB. Measure what fills the context by kind of result, the share that is a file read whole where a part would do, and what a restart costs in time, turns and tokens
       research: rendering
+- [ ] T16 [kind: docs/tooling] (waits: T15 lands) (494 T98's second half) which would cut builders' context use most, on T15's figures: a smaller return from a read, fewer rules and docs a builder is told to read, or smaller tasks - each one's saving estimated from the same transcripts, and the change that wins filed
+      research: rendering
