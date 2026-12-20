@@ -142,12 +142,16 @@ pub fn free_verdict_at(
     back: &dyn Fn(&handout::Pick) -> bool,
     lights: usize,
 ) -> Option<l7r_queue::builder_queue::Verdict> {
-    let mut walk = free_walk(common, Some(back), lights)?;
+    free_walk(common, Some(back), lights).map(on_ground)
+}
+
+// The verdict of the runner's `walk`, its pick [`grounded`] below the first pick it held back (a pass with no refusal), if any.
+fn on_ground(mut walk: Walk<Option<handout::Refusal>>) -> Verdict {
     let above = walk.passed.iter().find(|(_, why)| why.is_none());
     if let (Verdict::Idle(i), Some((name, _))) = (&mut walk.verdict, above) {
         grounded(i, name);
     }
-    Some(walk.verdict)
+    walk.verdict
 }
 
 // 497 T72: the pick of `i` named below `above`, a pick the runner holds back, briefed with its `SCHED_OK` (`handout::sched_ok`, as

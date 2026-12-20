@@ -11,7 +11,7 @@ fn validation_s_runner_is_stopped_while_a_promotion_runs_and_the_promotion_moves
     let hand_in = w.tip(STAGING);
     // a stand-in for each runner's process; the promotion itself runs here
     fake(&w.common, crate::locks::LOCK);
-    fake(&w.common, crate::check_lock::LOCK);
+    fake(&w.common, l7r_gate_lane_base::check_lock::LOCK);
     let moved = w.promote_during(&|| {
         // with none named, nothing stops and the check in flight is named
         let asked = ask(&["stop", "--now"], &w.root);
@@ -26,7 +26,7 @@ fn validation_s_runner_is_stopped_while_a_promotion_runs_and_the_promotion_moves
         let said = ask(&["stop", "--now", "--tier", "lane"], &w.root);
         assert_eq!(said.code, 0, "{}", said.stderr);
         assert!(!crate::locks::held(&w.common));
-        assert!(crate::check_lock::holder(&w.common).is_some());
+        assert!(l7r_gate_lane_base::check_lock::holder(&w.common).is_some());
     });
     let _ = ask(&["stop", "--now", "--tier", "check"], &w.root);
     assert!(moved);

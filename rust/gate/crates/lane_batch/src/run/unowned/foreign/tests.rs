@@ -56,3 +56,30 @@ fn a_bisection_is_of_such_a_red_till_a_change_is_held_out() {
     assert!(!is(&[]) && !is(&[&stop]) && !is(&[&mark, &held]));
     assert!(!halved(&[mark], "lane-2"));
 }
+
+// Would catch a red that names its units read as one on content no change wrote: only a red naming none is read so.
+#[test]
+fn a_red_naming_its_units_is_not_read_as_foreign() {
+    let t = l7r_base::tempdir::TempDir::new("lane-foreign-units");
+    let l = super::super::super::Lane {
+        common: t.path(),
+        now: &|| 0.0,
+        env: &|_| None,
+        moved: Box::leak(Box::default()),
+    };
+    let r = super::super::super::Redden {
+        n: 1,
+        attempt: String::new(),
+        units: vec!["rust/gate/crates/land lint".to_owned()],
+        one_pass: Vec::new(),
+        verdict: crate::attribute::Verdict::Unplaced,
+        review: Vec::new(),
+        own: Vec::new(),
+        stray: crate::attribute::Verdict::Unplaced,
+        lint: crate::run::fixup::head::Lint::default(),
+    };
+    let read = super::ended(&l, ("lane-1", "d"), t.path(), &r);
+    assert_eq!(read, Ok(None));
+    // the lane's seams as this test set them
+    assert_eq!(((l.now)(), (l.env)("X")), (0.0, None));
+}

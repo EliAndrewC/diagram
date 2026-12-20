@@ -875,3 +875,20 @@ fn a_ranking_lists_the_specs_directory_once() {
     assert_eq!(dir_of(Path::new("/nonexistent-477-t356"), "472"), None);
     assert_eq!(LISTED.get(), 3);
 }
+
+// Would catch a pass for another reason - a reviewer's note, a SCHED_OK - counted as held for the GM's go, or one he holds missed.
+#[test]
+fn only_the_pieces_the_gm_s_go_holds_are_counted_as_his() {
+    use super::passed::{gm_held, Passed};
+    let passed = |why: &str| Passed {
+        name: "489 T73".to_owned(),
+        why: why.to_owned(),
+    };
+    let all = [
+        passed("held for the GM's go, make pool-hold (a reason; make pool-hold CLEAR=1 lifts it)"),
+        passed("a reviewer's note holds it"),
+        passed("SCHED_OK passes it"),
+    ];
+    assert_eq!(gm_held(&all), 1);
+    assert_eq!(gm_held(&[]), 0);
+}

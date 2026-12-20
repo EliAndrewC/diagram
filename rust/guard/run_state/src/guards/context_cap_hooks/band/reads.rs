@@ -72,13 +72,15 @@ fn sed_reads(args: &[String]) -> bool {
     while let Some(a) = it.next() {
         let script = if let Some(long) = a.strip_prefix("--").filter(|l| !l.is_empty()) {
             match sed_long(long, &mut it) {
-                Some(script) => script,
-                None => return false,
+                Opt::Script(script) => Some(script),
+                Opt::Flag => None,
+                Opt::Unknown => return false,
             }
         } else if let Some(cluster) = short(a) {
             match sed_short(cluster, &mut it) {
-                Some(script) => script,
-                None => return false,
+                Opt::Script(script) => Some(script),
+                Opt::Flag => None,
+                Opt::Unknown => return false,
             }
         } else {
             bare.push(a.clone());
@@ -95,49 +97,56 @@ fn sed_reads(args: &[String]) -> bool {
     scripts.iter().all(|s| script_reads(s))
 }
 
-// A sed long option (`expression=x` past its `--`): Some(the script it gives, if any), None where it is no read's.
-fn sed_long(long: &str, it: &mut std::slice::Iter<String>) -> Option<Option<String>> {
+// A sed option as a read reads it: one giving a script, one giving none, or one that is no read's.
+enum Opt {
+    Script(String),
+    Flag,
+    Unknown,
+}
+
+// A sed long option (`expression=x` past its `--`): the script it gives, a flag, or unknown where it is no read's.
+fn sed_long(long: &str, it: &mut std::slice::Iter<String>) -> Opt {
     let (name, value) = long
         .split_once('=')
         .map_or((long, None), |(n, v)| (n, Some(v)));
     match name {
-        "expression" => Some(Some(
+        "expression" => Opt::Script(
             value
                 .map(str::to_owned)
                 .or_else(|| it.next().cloned())
                 .unwrap_or_default(),
-        )),
+        ),
         "line-length" => {
             if value.is_none() {
                 it.next();
             }
-            Some(None)
+            Opt::Flag
         }
         "quiet" | "silent" | "regexp-extended" | "separate" | "unbuffered" | "null-data"
-        | "posix" | "debug" | "sandbox" => Some(None),
-        _ => None,
+        | "posix" | "debug" | "sandbox" => Opt::Flag,
+        _ => Opt::Unknown,
     }
 }
 
-// A sed short option cluster (`ne` past its `-`): Some(the script its `e` gives, if any), None where a letter is no read's (`i`,
-// `f`, one this does not know).
-fn sed_short(cluster: &str, it: &mut std::slice::Iter<String>) -> Option<Option<String>> {
+// A sed short option cluster (`ne` past its `-`): the script its `e` gives, a flag where it gives none, unknown where a letter is
+// no read's (`i`, `f`, one this does not know).
+fn sed_short(cluster: &str, it: &mut std::slice::Iter<String>) -> Opt {
     for (i, c) in cluster.char_indices() {
         let rest = &cluster[i + 1..];
         match c {
             'n' | 'E' | 'r' | 's' | 'u' | 'z' => {}
-            'e' if rest.is_empty() => return Some(Some(it.next().cloned().unwrap_or_default())),
-            'e' => return Some(Some(rest.to_owned())),
+            'e' if rest.is_empty() => return Opt::Script(it.next().cloned().unwrap_or_default()),
+            'e' => return Opt::Script(rest.to_owned()),
             'l' => {
                 if rest.is_empty() {
                     it.next();
                 }
-                return Some(None);
+                return Opt::Flag;
             }
-            _ => return None,
+            _ => return Opt::Unknown,
         }
     }
-    Some(None)
+    Opt::Flag
 }
 
 // Whether a sed script only reads: each command one that prints, deletes, moves or holds, an `s` or `y` whose flags write nothing; a
@@ -149,7 +158,11 @@ fn script_reads(script: &str) -> bool {
         i = match c {
             // separators, addresses' numbers, steps and flags, negation
             c if c.is_whitespace() || c.is_ascii_digit() => i + 1,
-            ';' | '{' | '}' | '!' | ',' | '$' | '~' | '+' | 'I' | 'M' => i + 1,
+            // separators and flags; commands that print, delete, move or hold
+            ';' | '{' | '}' | '!' | ',' | '$' | '~' | '+' | 'I' | 'M' | 'p' | 'P' | 'd' | 'D'
+            | 'n' | 'N' | '=' | 'g' | 'G' | 'h' | 'H' | 'x' | 'z' | 'F' | 'q' | 'Q' | 'l' | 'L' => {
+                i + 1
+            }
             '/' => past(&b, i + 1, '/'),
             '\\' => b.get(i + 1).map_or(b.len(), |&d| past(&b, i + 2, d)),
             // text, a file read or a comment to the line's end; a label to `;` or the line's end
@@ -166,8 +179,6 @@ fn script_reads(script: &str) -> bool {
                 }
                 flags
             }
-            'p' | 'P' | 'd' | 'D' | 'n' | 'N' | '=' | 'g' | 'G' | 'h' | 'H' | 'x' | 'z' | 'F'
-            | 'q' | 'Q' | 'l' | 'L' => i + 1,
             _ => return false,
         };
     }

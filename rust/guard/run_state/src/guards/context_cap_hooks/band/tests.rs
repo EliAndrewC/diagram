@@ -9,11 +9,16 @@ use super::{At, Band, MAKE};
 // The handoff the cap's exit allows in these tests: outside /tmp, so a redirect to it passes as the handoff alone.
 const HANDOFF: &str = "/c/.git/l7r-handoffs/T1-build.md";
 
+// Whether `p` is the handoff the cap's exit allows.
+fn is_handoff(p: &str) -> bool {
+    p == HANDOFF
+}
+
 fn judge(tool: &str, ti: &Value) -> Band {
     let at = At {
         cwd: Some("/t"),
         home: "/home/b",
-        handoff: &|p: &str| p == HANDOFF,
+        handoff: &is_handoff,
         own: None,
     };
     super::judge(tool, ti, &at)
@@ -188,6 +193,13 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
         "sed -n '/x/I,+3p; \\,y,p; s,a,b,2p' /t/a.rs",
         "sed '/^#/ { :top; N; b top }; a after' /t/a.rs",
         "sed -nl 70 p /t/a",
+        // a long option's value as the next word, a script in its cluster, an escaped delimiter, an unclosed `s`, an unclosed quote
+        "sed --expression p /t/a",
+        "sed -ep /t/a",
+        "sed 's/a\\/b/c/' /t/a",
+        "sed 's/a' /t/a",
+        "sed -n '/a\\/b/p' /t/a",
+        "sed -n p \"/t/a",
         "awk '$2 > 100 { print $1, $2 }' /tmp/t82-a.log",
         "awk -F, -v n=3 '{ if ($1 > n || $2 < 0) printf \"%s>\\n\", $3 }' /t/a.csv",
         "awk -F: -vx=1 -- '{print}' /t/a",
@@ -267,7 +279,7 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
         let at = At {
             cwd: Some("/t"),
             home: "/home/b",
-            handoff: &|p: &str| p == HANDOFF,
+            handoff: &is_handoff,
             own: Some(&own),
         };
         let ti = json!({"file_path": file, "old_string": old, "new_string": "x"});
@@ -297,4 +309,12 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     }
     assert!(super::plan::Own::of("no marker\nSTOP POINT (fix): x").is_none());
     assert_eq!(own.tasks, ["T82", "T84"]);
+}
+
+// Would catch an escaped delimiter read as the end of a sed script's part: `s/a\/b/c/` reads, and its `w` flag past the escape still
+// writes.
+#[test]
+fn a_sed_part_is_read_past_an_escaped_delimiter() {
+    assert!(super::reads::reads("sed 's/a\\/b/c/' /t/a"));
+    assert!(!super::reads::reads("sed 's/a\\/b/c/w /t/x' /t/a"));
 }

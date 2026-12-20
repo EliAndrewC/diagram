@@ -3,6 +3,7 @@
 // (and laid the finding under develop's new box), one it conflicts on (the tick's rule refused the finding's loss).
 
 use l7r_gate_core::ci::fixtures::git;
+use std::fmt::Write as _;
 
 use super::{on, promote, tiers, DEVELOP, STAGING, TASKS_MD};
 
@@ -11,9 +12,10 @@ const NOTE: &str = "      folded in: a finding [t83]\n";
 
 // The open boxes `ids` as task-add writes them.
 fn boxes(ids: &[&str]) -> String {
-    ids.iter()
-        .map(|id| format!("- [ ] {id} filed\n      research: rendering\n"))
-        .collect()
+    ids.iter().fold(String::new(), |mut folded, id| {
+        let _ = writeln!(folded, "- [ ] {id} filed\n      research: rendering");
+        folded
+    })
 }
 
 // The tasks.md of 477 T220's shape holding `text`.
@@ -29,10 +31,12 @@ fn folded(ids: &[&str]) -> String {
     )
 }
 
+// (the base's boxes, the snapshot's, the boxes develop rolled, the box develop filed after the roll, git's merge-tree exit)
+type Shape<'a> = (&'a [&'a str], &'a [&'a str], &'a [&'a str], &'a str, i32);
+
 #[test]
 fn a_finding_folded_under_a_box_develop_rolled_into_a_part_is_promoted_into_the_part() {
-    // (the base's boxes, the snapshot's, the boxes develop rolled, the box develop filed after the roll, git's merge-tree exit)
-    let shapes: [(&[&str], &[&str], &[&str], &str, i32); 2] = [
+    let shapes: [Shape; 2] = [
         (
             &["T82", "T83"],
             &["T82", "T83", "T84"],

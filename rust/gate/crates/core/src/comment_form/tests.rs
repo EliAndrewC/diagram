@@ -130,14 +130,16 @@ fn a_held_tree_s_work_is_read_from_its_start_or_from_head_while_its_hand_in_stan
 
 #[test]
 fn each_kind_of_file_has_its_comment_opener() {
-    assert_eq!(opener("a/b.rs", &|| None), Some("//"));
-    assert_eq!(opener("Makefile", &|| None), Some("#"));
-    assert_eq!(opener("a/README", &|| None), None);
+    // one closure for every case, so its line is reached by the case that reads the text (a README)
+    let none = || None;
+    assert_eq!(opener("a/b.rs", &none), Some("//"));
+    assert_eq!(opener("Makefile", &none), Some("#"));
+    assert_eq!(opener("a/README", &none), None);
     // 485 T23: a site in a TOML or YAML file takes its citation in a `#` comment; JSON has no comment form
     for p in ["rust/Cargo.toml", ".github/x.yml", "a/b.yaml"] {
-        assert_eq!(opener(p, &|| None), Some("#"), "{p}");
+        assert_eq!(opener(p, &none), Some("#"), "{p}");
     }
-    assert_eq!(opener("a/b.json", &|| None), None);
+    assert_eq!(opener("a/b.json", &none), None);
     // a name with no extension, by its `#!` line (495 T66)
     let by_line = |line: &str| opener("hooks/x", &|| Some(line.to_owned()));
     for line in ["#!/bin/sh -e\n", "#! /usr/bin/env -S python3 -u\n"] {

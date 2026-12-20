@@ -20,6 +20,7 @@
 // under `staging` then.
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
@@ -238,7 +239,10 @@ fn size_rows(tree: &Path, tip: &str, to: &str, held: &[Held]) -> Option<String> 
     }
     let rows = was.lines().filter(|l| kept(l) || back(l));
     let added = now.lines().filter(|l| !was.lines().any(|w| w == *l));
-    Some(rows.chain(added).map(|l| format!("{l}\n")).collect())
+    Some(rows.chain(added).fold(String::new(), |mut folded, l| {
+        let _ = writeln!(folded, "{l}");
+        folded
+    }))
 }
 
 // Where the clone stands after a filing that held something back (477 T41): a commit of `merged`'s tree - what the filing would

@@ -198,3 +198,22 @@ fn a_regenerated_refs_json_takes_no_red_of_another_task_s() {
         out.stderr
     );
 }
+
+// Would catch an unstated test of an ident whose card names no rule told to name one of none: it is told to name a rule on the card.
+#[test]
+fn a_test_of_an_ident_whose_card_names_no_rule_is_told_to_name_one_there() {
+    let root = repo("pi-delta-no-rule");
+    at_base(&root, "fn q() {}\n", OLDER);
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/CLAUDE.md"),
+        "the rule's summary\n",
+    );
+    let cites = format!("fn q() {{}}\n{}", cite("//", "NEW_RULE"));
+    put(&root, CODE, &cites);
+    let out = run(&root, &["--delta"]);
+    let told = out
+        .stderr
+        .contains("its card names no rule - name the rule each states on ");
+    assert!(out.code == 1 && told, "{}{}", out.stdout, out.stderr);
+}

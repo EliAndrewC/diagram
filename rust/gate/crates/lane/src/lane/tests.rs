@@ -499,14 +499,14 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
     let refused = one("lane");
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
     assert!(refused.stderr.contains("the hand landing of T101"));
-    assert!(crate::check_lock::holder(&common).is_none());
+    assert!(l7r_gate_lane_base::check_lock::holder(&common).is_none());
     let alone = one("check");
-    let pid = crate::check_lock::holder(&common).unwrap();
+    let pid = l7r_gate_lane_base::check_lock::holder(&common).unwrap();
     let _ = crate::runner::check::stop(&common, true, 5.0);
     let started = format!("lane: the correctness tier's runner started (pid {pid})\n");
     assert_eq!((alone.code, alone.stdout), (0, started));
     let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
-    let tier = crate::check_lock::holder(&common);
+    let tier = l7r_gate_lane_base::check_lock::holder(&common);
     let _ = crate::runner::check::stop(&common, true, 5.0);
     let (code, out) = (said.code, said.stdout.as_str());
     assert_eq!((code, said.stderr.as_str()), (0, ""), "{out}");

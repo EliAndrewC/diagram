@@ -3,21 +3,24 @@
 // refused the lane's whole batch (lane-624, 2026-12-20T08:21Z). The gate's own answer is asked ([`l7r_gate_plan::plan::unreviewed`]),
 // so the notice says whether the batch would be held for it.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 // A line for each such feature the commit `sha` on `base` brings, "" where it brings none.
 pub(super) fn notice(tree: &Path, base: &str, sha: &str) -> String {
     let range = format!("{base}..{sha}");
-    l7r_gate_plan::plan::unreviewed(tree, &range, sha)
-        .into_iter()
-        .map(|(feature, held)| {
-            let number = feature.trim_start_matches("specs/");
-            let number = number.split('-').next().unwrap_or_default();
-            let what = match held {
-                Some(why) => format!("the plan gate will refuse the batch carrying it ({why}); its review's bundle: make plan-delta F={number}"),
-                None => "the plan gate asks none for this change, which ticks no task of it and changes no section of its plan".to_owned(),
-            };
-            format!("hand-in: NOTICE (a flag, not a refusal - the work is handed in): {feature} has no plan review and this work changes it; {what}\n")
-        })
-        .collect()
+    let mut out = String::new();
+    for (feature, held) in l7r_gate_plan::plan::unreviewed(tree, &range, sha) {
+        let number = feature.trim_start_matches("specs/");
+        let number = number.split('-').next().unwrap_or_default();
+        let what = match held {
+            Some(why) => format!("the plan gate will refuse the batch carrying it ({why}); its review's bundle: make plan-delta F={number}"),
+            None => "the plan gate asks none for this change, which ticks no task of it and changes no section of its plan".to_owned(),
+        };
+        let _ = writeln!(out, "hand-in: NOTICE (a flag, not a refusal - the work is handed in): {feature} has no plan review and this work changes it; {what}");
+    }
+    out
 }
+
+#[cfg(test)]
+mod tests;

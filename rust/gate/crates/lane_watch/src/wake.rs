@@ -639,6 +639,20 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
 }
 
+// The real clock's seconds since the epoch, the live wait's `now`: a function of its own, not a closure of the generic [`live`], so
+// one instance's call covers it.
+fn clock_now() -> f64 {
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs_f64()
+}
+
+// The real clock's sleep of `s` seconds (none below zero), the live wait's `sleep`, for the same reason.
+fn clock_sleep(s: f64) {
+    std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
+}
+
 // THE WAIT OVER THE LIVE CLONE (477 T548): `f` asked of the [`Wait`] `make lane-wait` waits by - its knobs read from `env`, the
 // standing seams over `common` - so the watchdog steps the same wait ([`step::Waiter`]). A knob that is no number is the error.
 //
@@ -676,13 +690,6 @@ pub fn live<R>(
         frozen_s,
         unheld_s,
     ) = knobs?;
-    let now = || {
-        SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs_f64()
-    };
-    let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     // 486 T12: a supervisor in its grace after its runner's death holds its own lock - no dead-runner line beside its restart
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
     let waiting = || waiting_on(common);
@@ -705,8 +712,8 @@ pub fn live<R>(
         hold_s,
         heartbeat_s,
         settle_s,
-        now: &now,
-        sleep: &sleep,
+        now: &clock_now,
+        sleep: &clock_sleep,
         alive: &alive,
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
         offer: Some(offer::Offer {
