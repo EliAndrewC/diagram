@@ -45,8 +45,12 @@ Trial 10 (495 T68, LANE_HOLD_RELEASED; figures: the same folder) - **adopted**: 
 109 turns and 6.9M tokens, the first built by a light builder. Not a success: a light tree refused the conversion's `measurements.jsonl`
 (T71), and the drift check found the code reading any session as the coordinator's (T74, T75). The count of three starts at trial 11.
 
-Trial 11 (495 T77, SPEC_LINTED_BEFORE_REVIEW; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - 122.0 working min,
-112 turns and 9,985,709 tokens, builder and close-out together; not yet judged by the session.
+Trial 11 (495 T77, SPEC_LINTED_BEFORE_REVIEW; figures: `docs/records/measurements/2026-12-20/citation-trials/`) - **adopted**: trial 12
+runs after 495 T87's dry run. It took about 101 working min, 219 turns and 13.5M tokens, of which the conversion alone 19.7, 36 and 7.1M
+(the record's 122.0 min is the wall clock, its tokens leave out the first close-out run). The rest is what went wrong: promotion ejected
+it over a test seed (repair r663, 495 T85), a light tree turned its fix round back (497 T73), so a second builder spent 35.4 min on the
+hand-in, and the close-out stopped twice (T84). Not a success: the checks' faults are T80, T84, T85 and 497 T85, and process-drift found
+the code beside its text in T81, T82 and T86. The count of three starts at trial 12.
 
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
 we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
