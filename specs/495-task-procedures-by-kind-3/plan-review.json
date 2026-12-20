@@ -568,6 +568,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T84 (a close-out that stops where a code fault it files quotes a requirement id)": {
+   "sha256": "ea54e087add84a9eb23f0f0269dacd3d45e79be132825f2cbb6426f1621a171b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "0adc5748a7ba48fd6d48c32d2e0780819830be94d0bf7ad1c4d7a0f450eefb05",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2086,6 +2098,88 @@
      "summary": "Done is measured by a search of scripts/, docs/, .claude/agents/, rust/ and tests/ for 'mechanical sweep' finding no live text offering it as a case for the escape.",
      "class": "within",
      "why": "It checks the same fault beyond the one file, with its search space stated, and leaves nothing known unfixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T84 (a close-out that stops where a code fault it files quotes a requirement id)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T84-filing-not-lint",
+     "summary": "The filing step rewrites the id; spec-lint is left as it stands.",
+     "class": "within",
+     "why": "The task's line offers either remedy; this is the first of the two."
+    },
+    {
+     "id": "T84-every-id",
+     "summary": "Every requirement id in a verdict's words is rewritten without its hyphen, a real one too.",
+     "class": "within",
+     "why": "The line asks for an id inside such a fault's words in a form the lint passes and sets no limit to made-up ones; the id stays readable and the verdict's file keeps the original."
+    },
+    {
+     "id": "T84-both-steps",
+     "summary": "fileCode and builderRound both use the rewrite.",
+     "class": "within",
+     "why": "Both put the verdict's words in a task's title, so both meet the stop the line names; it is the same remedy at the same mechanism."
+    },
+    {
+     "id": "T84-no-red-run",
+     "summary": "Tests: 'No red run first: the fault was seen in trial 11's close-out.'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task's line ends 'Red-first on that line', and FR-003 takes the tasks' own lines as what each task owes. A red run is possible here: the recorded verdict is on hand and the test is to be written on it. The reason given shows the fault happened, not that the new test fails without the fix, which is what a red run shows. Not listed under 'Decided here'. Fix: run the test red before the change and record it."
+    },
+    {
+     "id": "T84-withdrawn-reason",
+     "summary": "The line's clause 'the withdrawn filing's reason names the id' is answered nowhere in the blocks.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "It stands in the line's remedy sentence, after both alternatives, so it reads as owed whichever is taken: a filing withdrawn on an id says which id. The plan neither builds it nor says why it is not owed. Fix: build and test it, or state with evidence that the reason already names the id."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T84 (a close-out that stops where a code fault it files quotes a requirement id)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T84-filing-not-lint",
+     "summary": "The filing writes the id in a form the lint passes; spec-lint is left as it is.",
+     "class": "within",
+     "why": "The task's line offers either remedy; this is the first of the two."
+    },
+    {
+     "id": "T84-every-id",
+     "summary": "Every id in a verdict's words loses its hyphen, a real citation as well as an example.",
+     "class": "within",
+     "why": "The line says the filing writes an id inside such a fault's words in a form the lint passes, with no carve-out for real ones; the id stays readable and the verdict's file keeps the original."
+    },
+    {
+     "id": "T84-both-filing-steps",
+     "summary": "The rewrite applies to the code faults' filing and to a fix round's filing.",
+     "class": "within",
+     "why": "Both put a verdict's words in a task's title and meet the same refusal, so the close-out would otherwise still stop at the second."
+    },
+    {
+     "id": "T84-withdrawn-reason",
+     "summary": "The clause 'the withdrawn filing's reason names the id' owes no new code: task-add's refusal already lists the finding with the id, and an existing test asserts it.",
+     "class": "within",
+     "why": "Answers round 1's finding. Read as evidence or as a requirement, the clause is met by the behavior and test the block names; nothing is left out. The block's statement of that code was taken as written, the bundle being the whole reading."
+    },
+    {
+     "id": "T84-red-run",
+     "summary": "The test was run red with the fix taken out, on the recorded verdict's line, then green with it.",
+     "class": "within",
+     "why": "Answers round 1's finding: the line asks for red-first on that line, and the block now records the test failing on that line's words without the fix, dated and with its method and output file. The run was made after the fix was written, but it shows what red-first is for, that the test catches the fault."
     }
    ]
   }

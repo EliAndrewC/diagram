@@ -250,6 +250,9 @@ Where plan-delta owes no review, hand in yourself as your brief says.`
 // stood in its report alone, so the round stopped at its hand-in. The builder returns it as its GUARD: line, read before its DISPATCH.
 // Both its lines go into a shell's double quotes, so what would end or run something inside them is cut.
 const quotable = s => s.replace(/[`"$\\]/g, '').trim()
+// A VERDICT'S WORDS GO INTO A TASK LINE WITH NO REQUIREMENT ID (495 T84): spec-lint reads `FR-404` on a task line as one the feature's
+// spec must define, so 495 T77's close-out stopped at a fault that quoted a made-up one as its example. It is written `FR 404`.
+const fileable = s => quotable(s).replace(/\b(FR|SC)-(?=\d{3})/g, '$1 ')
 const builderRound = async (step, verdict, what, title = what) => {
   let block
   let tree = TREE
@@ -259,7 +262,7 @@ const builderRound = async (step, verdict, what, title = what) => {
   if (HELD) {
     block = `BUILDER-BRIEF ${F} ${T} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round resumed into the task's held tree\nResume ${F} ${T} in ${TREE} as its close-out's ${step}: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.`
   } else {
-    const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${quotable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+    const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${fileable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
     let filed = file.r
     home = filesIn
     const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*(T\d+)\b/) || [])[1])
@@ -478,7 +481,7 @@ const fileCode = async (pass, code) => {
   }
   for (const [i, faults] of [...files.values()].entries()) {
     const first = faults.some(c => WRONG_WRITE.test(c.note)) ? ' DETECTION=1' : ''
-    const items = faults.map((c, n) => `${faults.length > 1 ? `(${n + 1}) ` : ''}${quotable(c.key)} - ${quotable(c.note)}`).join('; ')
+    const items = faults.map((c, n) => `${faults.length > 1 ? `(${n + 1}) ` : ''}${fileable(c.key)} - ${fileable(c.note)}`).join('; ')
     const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${first} TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
     const id = !failed(r) && (r.line.match(/\bT\d+\b/) || [])[0]
     if (!id) {

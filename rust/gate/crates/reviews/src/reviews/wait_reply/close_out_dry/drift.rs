@@ -120,6 +120,34 @@ fn a_code_fault_alone_owes_a_round_that_names_its_task() {
     assert!(!prompt_of(&calls, "runner drift1 code 1 file").is_empty());
 }
 
+// 495 T84: 495 T77's fault as recorded, whose example quotes a made-up requirement id. Filed whole, spec-lint read the id as one the
+// feature's spec must define, task-add refused the line and the close-out stopped at `drift1 code 2 file`
+const STALE: &str = r#"DRIFTED - NAMED_ELSEWHERE (`\b\d{3}(?:'s)?\s+$`) also matches the digits of a preceding FR or SC id, where why.md passes only "an id written after another feature's number"; fix: code; effect: a wrong write passes, as in `FR-001 FR-404` the undefined FR-404 is taken for another feature's and not reported"#;
+
+#[test]
+fn a_verdict_s_requirement_ids_are_filed_in_a_form_spec_lint_passes() {
+    let found = json!([drifted(&[(UNSURE, STALE)])]);
+    let (_, calls) = drift_run(&found, &json!({}));
+    let filed = prompt_of(&calls, "runner drift1 code 1 file");
+    let said = "as in FR 001 FR 404 the undefined FR 404 is taken";
+    assert!(filed.contains(said) && !filed.contains("FR-"), "{filed}");
+
+    // a fix round's title, which carries a verdict's words too
+    let item = "process_drift at docs/process/X/why.md, SC-012a as in FR-404 (the card omits it)";
+    let text = "DRIFTED - the card omits it; fix: claim; effect: a reader is misled";
+    let scene = json!({
+        "format": [0], "drift": [drifted(&[(CARD, text)])], "apply": [1], "applied": [set_aside(&[item])],
+        "facts": [{"count": 0, "text": format!("process-format: X - 0 finding(s)\nLEFT: {item}")}],
+        "runner": {
+            "drift1 bundle": [{"line": "BUNDLE", "path": CLAIMS}],
+            "process-drift fix round file": [{"line": "T999", "prompt": BRIEF}],
+        },
+    });
+    let (_, calls) = scene_run(&json!({}), "", &scene);
+    let filed = prompt_of(&calls, "runner process-drift fix round file");
+    assert!(filed.contains("why.md, SC 012a as in FR 404\""), "{filed}");
+}
+
 #[test]
 fn a_code_fault_s_filing_refused_stops_at_that_step() {
     let code = "DRIFTED - x; fix: code; effect: none";
