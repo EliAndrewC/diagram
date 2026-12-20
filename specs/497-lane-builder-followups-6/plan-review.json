@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T46 (one-crate builds told wide; T34's third cause)": {
+   "sha256": "5c0048c4a9396fe6a0c7adc5fb63dba008e3b414610e7b1955969636f24ac821",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "0debceb65885b8ac3b7d21225d1a411db3087428ac5a983bcdfbecc2d59eeb1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1598,6 +1610,52 @@
      "summary": "repair_of moves from the lane's dispatch/run.rs to silent.rs",
      "class": "within",
      "why": "Where shared code lives; no behavior asked for changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T46 (one-crate builds told wide; T34's third cause)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-D1",
+     "summary": "A dependency's key stands when any build of its family compiled it, and a crate's own passing build also keeps its library's key; the rule no longer rests on the crate's own first key line.",
+     "class": "within",
+     "why": "Mends the reason short builds went to the regular line, which the GM asked to have figured out as super high priority (request, 2026-12-19, T46)."
+    },
+    {
+     "id": "T46-D2",
+     "summary": "A wide telling writes up to three keys that did not stand, each with how (no record, workspace file, sources, file time), plus a count.",
+     "class": "within",
+     "why": "Says why a short build was sent to the regular line, as the GM asked; the count keeps the three-key cut from hiding the rest."
+    },
+    {
+     "id": "T46-D3",
+     "summary": "A tool build's line says why it is wide; the guard's own build is still never told, and its line now says so.",
+     "class": "within",
+     "why": "The task line names a tool build as one of the reasons to be said, and mends only the reasons covering most of the minutes; the guard's build is left as it was, openly stated."
+    },
+    {
+     "id": "T46-D4",
+     "summary": "The mended reasons cover 907 of 939 one-crate builds (529 of 574 min) over one 8.65 h window; the remaining 32 stay wide with their reason written.",
+     "class": "within",
+     "why": "The task asks for the reasons that cover most of the minutes; this covers about 92% of them, and the window is the task line's own."
+    },
+    {
+     "id": "T46-D5",
+     "summary": "21 builds of 2 to 26 crates in the window would be told short wrongly, accepted at the cost of a lane place each.",
+     "class": "within",
+     "why": "Nothing the GM asked for is withheld: short builds still reach the express lane, and the error is stated with its count and bounded by the token count."
+    },
+    {
+     "id": "T46-D6",
+     "summary": "The waits after landing are left to T51 to measure; T46 is done on red-first cases and the replay.",
+     "class": "within",
+     "why": "The GM asked for the cause and its mending, not for an after-landing measurement in this task; the measurement is assigned, not dropped."
     }
    ]
   }

@@ -144,11 +144,17 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     put(&root, "rust/Cargo.lock", "x\n");
     assert!(!alone(&world, &a));
     std::fs::remove_file(root.join("rust/Cargo.lock")).unwrap();
-    // the crate's own manifest
+    // the crate's own manifest: a comment compiles nothing but the crate, an outside crate named anew does (497 T46)
     put(
         &root,
         "rust/a/Cargo.toml",
         &format!("{A_BUILDS_FROM_B}# c\n"),
+    );
+    assert!(alone(&world, &a));
+    put(
+        &root,
+        "rust/a/Cargo.toml",
+        &format!("{A_BUILDS_FROM_B}serde = \"1\"\n"),
     );
     assert!(!alone(&world, &a));
     put(&root, "rust/a/Cargo.toml", A_BUILDS_FROM_B);

@@ -130,8 +130,8 @@ fn a_dependent_s_check_takes_the_lane_once_another_s_compiled_what_moved() {
         assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
         since(&root, before)
     };
-    // the first time neither crate has a build behind it
-    assert_eq!(check(), ["slot-tell 1", "slot-tell 1"]);
+    // the first time neither crate has a build behind it: the first compiles `b` for both (497 T46)
+    assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
     edit_b(&root, "pub const M: u8 = 1;\n");
     assert_eq!(check(), ["slot-tell 1", "slot-tell 0", "slot-small 0"]);
     assert_eq!(
@@ -202,4 +202,140 @@ fn a_passing_build_whose_keys_were_dropped_under_it_keeps_none() {
     assert_eq!(done, "built");
     assert!(!keys.exists());
     assert!(!told(&world, &a).alone());
+}
+
+// The last telling's line: its code, and why it was told wide.
+fn last_tell(root: &Path) -> (i64, Vec<String>) {
+    let tell = phases(root)
+        .into_iter()
+        .rfind(|l| l["step"] == "slot-tell")
+        .unwrap();
+    let why = tell["wide"].as_array().map_or(Vec::new(), |w| {
+        w.iter().map(|v| v.as_str().unwrap().to_owned()).collect()
+    });
+    (tell["code"].as_i64().unwrap(), why)
+}
+
+// 497 T46: a crate with no build of its own behind it, or whose own key a workspace file's move left behind, is told by what the
+// family's builds compiled since.
+#[test]
+fn a_crate_with_no_standing_key_of_its_own_is_told_by_its_family_s_builds() {
+    let (root, a, c) = siblings();
+    let dir = scratch("units-no-record");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert_eq!(build(&world, &a), 0);
+    assert!(told(&world, &c).alone());
+    assert_eq!(build(&world, &c), 0);
+    // the lockfile moved: neither stands until one of the two is built
+    put(&root, "rust/Cargo.lock", "moved\n");
+    assert!(!told(&world, &a).alone() && !told(&world, &c).alone());
+    assert_eq!(build(&world, &a), 0);
+    assert!(told(&world, &c).alone());
+    // rewritten at the same content: the same
+    std::fs::write(root.join("rust/Cargo.lock"), "moved\n").unwrap();
+    assert!(!told(&world, &c).alone());
+    assert_eq!(build(&world, &a), 0);
+    assert!(told(&world, &c).alone());
+}
+
+// An outside crate no build of the family compiled is no crate alone; one a sibling named by the same words is.
+#[test]
+fn an_outside_crate_is_fresh_only_where_the_family_built_it_by_the_same_words() {
+    let (root, a, c) = siblings();
+    let dir = scratch("units-outside");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert_eq!(build(&world, &a), 0);
+    let named = |dir: &str, b: &str, outside: &str| {
+        let text = format!(
+            "[package]\n[dependencies]\nb = {{ path = \"{b}\" }}\n\n# its own\n{outside}\n"
+        );
+        put(&root, &format!("{dir}/Cargo.toml"), &text);
+    };
+    named("rust/a/c", "../../b", "serde = \"1\"");
+    assert!(!told(&world, &c).alone());
+    assert_eq!(
+        last_tell(&root),
+        (1, vec!["serde = \"1\": no record".to_owned()])
+    );
+    named("rust/a", "../b", "serde = \"1\"");
+    assert_eq!(build(&world, &a), 0);
+    assert!(told(&world, &c).alone());
+    // other features are another build of it
+    named(
+        "rust/a/c",
+        "../../b",
+        "serde = { version = \"1\", features = [\"rc\"] }",
+    );
+    assert!(!told(&world, &c).alone());
+    // a table of its own is its name and its words
+    named(
+        "rust/a/c",
+        "../../b",
+        "[dependencies.serde]\nversion = \"1\"",
+    );
+    assert!(!told(&world, &c).alone());
+}
+
+// A crate's own build compiles the library its dependents link, so the first of them after its edit is told alone.
+#[test]
+fn a_crate_s_own_build_compiles_its_library_for_its_dependents() {
+    let (root, a) = fixture();
+    let inner = beside(&root, "rust/a/inner", "[package]\n");
+    let from_inner = "[package]\n[dependencies]\ninner = { path = \"inner\" }\n";
+    put(&root, "rust/a/Cargo.toml", from_inner);
+    let dir = scratch("units-own-library");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert_eq!(build(&world, &a), 0);
+    std::fs::write(
+        root.join("rust/a/inner/src/lib.rs"),
+        "pub const M: u8 = 1;\n",
+    )
+    .unwrap();
+    assert!(!told(&world, &a).alone());
+    assert_eq!(build(&world, &inner), 0);
+    assert!(told(&world, &a).alone());
+}
+
+#[test]
+fn a_wide_telling_says_which_key_did_not_stand_and_how() {
+    let (root, a, _) = siblings();
+    let dir = scratch("units-why");
+    let world = lane_world(&root, "exit 0", &dir);
+    let says = |why: &str| {
+        assert!(!told(&world, &a).alone());
+        assert_eq!(last_tell(&root), (1, vec![format!("rust/b: {why}")]));
+    };
+    assert!(!told(&world, &a).alone());
+    let (code, why) = last_tell(&root);
+    assert_eq!(
+        (code, why[0].as_str(), why.len()),
+        (1, "rust/b: no record", 2)
+    );
+    assert_eq!(build(&world, &a), 0);
+    assert!(told(&world, &a).alone());
+    assert_eq!(last_tell(&root), (2, Vec::new()));
+    edit_b(&root, "pub const M: u8 = 1;\n");
+    says("its sources moved");
+    assert_eq!(build(&world, &a), 0);
+    edit_b(&root, "pub const M: u8 = 1;\n");
+    says("a file's time");
+    assert_eq!(build(&world, &a), 0);
+    put(&root, "rust/Cargo.lock", "x\n");
+    assert!(!told(&world, &a).alone());
+    let moved = "a workspace file, the compiler or the build's words moved";
+    assert_eq!(last_tell(&root).1[0], format!("rust/b: {moved}"));
+}
+
+// Past three, the line counts the rest.
+#[test]
+fn a_wide_telling_names_three_keys_and_counts_the_rest() {
+    let (root, a) = fixture();
+    let outside =
+        "[package]\n[dependencies]\nu = \"1\"\nv = \"1\"\nw = \"1\"\nx = \"1\"\ny = \"1\"\n";
+    put(&root, "rust/a/Cargo.toml", outside);
+    let dir = scratch("units-why-many");
+    let world = lane_world(&root, "exit 0", &dir);
+    assert!(!told(&world, &a).alone());
+    let (_, why) = last_tell(&root);
+    assert_eq!((why.len(), why[3].as_str()), (4, "2 more"));
 }

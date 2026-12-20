@@ -232,6 +232,7 @@ detached_build() {
   if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
     build_slot_ahead_of "$TREE"
     build_slot_critical_of "$TREE"  # GUARD_EDIT_OK: 494 T58 - a repair promotion waits for builds on the critical slot
+    BUILD_SLOT_WHY="the guard's build is never told"  # its Phase line's `wide` (497 T46)
     L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   left=$(left); rc=124

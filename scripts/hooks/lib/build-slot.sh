@@ -48,26 +48,32 @@
 
 # build_slot_tell <stamp> <tree> <own crate's sources, or none> <binary>...: BUILD_SLOT_TOLD - `none` where the binaries' build has
 # nothing to compile, `small` where only <own> moved, empty where neither can be told: no last green build's start (<stamp>,
-# `build_slot_began`), no list, a listed source gone, or a manifest, the lockfile, cargo's configuration or the toolchain newer
+# `build_slot_began`), no list, a listed source gone, or a manifest, the lockfile, cargo's configuration or the toolchain newer.
+# BUILD_SLOT_WHY says which where it is empty (497 T46), for the build's Phase line (`build_slot_phase`)
 build_slot_tell() {
   local stamp=$1 tree=$2 own=$3 bin line words files=() newer f; shift 3
-  BUILD_SLOT_TOLD=
+  BUILD_SLOT_TOLD= BUILD_SLOT_WHY="no record of a green build"
   [ -e "$stamp" ] || return 0
+  BUILD_SLOT_WHY="no list of its sources that can be read"
   for bin in "$@"; do
     [ -x "$bin" ] && read -r line 2>/dev/null < "$bin.d" || return 0
     # a path with a space is escaped in the list: not read
     case $line in *\\*) return 0 ;; esac
     read -ra words <<< "${line#*: }"; files+=("${words[@]}")
   done
-  [ "${#files[@]}" -gt 0 ] && newer=$(find "${files[@]}" -newer "$stamp" -print 2>/dev/null) || return 0
+  [ "${#files[@]}" -gt 0 ] || return 0
+  BUILD_SLOT_WHY="a listed source is gone"
+  newer=$(find "${files[@]}" -newer "$stamp" -print 2>/dev/null) || return 0
   for f in "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml" "${RUSTUP_HOME:-$HOME/.rustup}"/{settings.toml,update-hashes}; do
-    [ "$f" -nt "$stamp" ] && return 0
+    [ "$f" -nt "$stamp" ] && { BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0; }
   done
-  [ -z "$(find "$tree/rust" -name Cargo.toml -newer "$stamp" -print -quit 2>/dev/null)" ] || return 0
-  [ -n "$newer" ] || { BUILD_SLOT_TOLD=none; return 0; }
-  [ -n "$own" ] || return 0
-  while IFS= read -r f; do case $f in "$own"/*) ;; *) return 0 ;; esac; done <<< "$newer"
-  BUILD_SLOT_TOLD=small
+  f=$(find "$tree/rust" -name Cargo.toml -newer "$stamp" -print -quit 2>/dev/null)
+  [ -z "$f" ] || { BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0; }
+  [ -n "$newer" ] || { BUILD_SLOT_TOLD=none BUILD_SLOT_WHY=; return 0; }
+  while IFS= read -r f; do
+    case $f in "${own:-/dev/null}"/*) ;; *) BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0 ;; esac
+  done <<< "$newer"
+  BUILD_SLOT_TOLD=small BUILD_SLOT_WHY=
 }
 
 # build_slot_began <stamp>: a build's start written beside <stamp>, for build_slot_ended <stamp> <code> to keep where it passed; a
@@ -480,6 +486,8 @@ _build_slot_broker() {
 # rustc, 3.61 GiB, T214's census 2026-11-30), was booked as that test step and never showed as tool-build.
 # AN OWNER (470 T74): <feature> [<task>] as the sixth and seventh words file the lines there (`--feature`, `--task`) - a SHARED build's,
 # whose root's feature.json names whichever feature started last; a tree's own build passes none and is filed by the writer's chain.
+# WHY IT WAS TOLD WIDE (497 T46): BUILD_SLOT_WHY, where the build's telling left one, as the lines' `wide` field; a gate binary built
+# before the word refuses the call whole, writing nothing, and is asked again without it.
 build_slot_phase() {
   local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} step=${8:-tool-build} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
@@ -488,6 +496,8 @@ build_slot_phase() {
   [ -n "$owner" ] && [ -n "$task" ] && nested+=(--task "$task")
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
   spans+=("$step:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
+  [ -n "${BUILD_SLOT_WHY:-}" ] \
+    && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" --wide "$BUILD_SLOT_WHY" < /dev/null > /dev/null 2>&1 && return 0
   "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
 }
 

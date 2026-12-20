@@ -257,3 +257,24 @@ fn findings_ride_on_each_span_of_the_call_and_on_none_without_them() {
     );
     assert_eq!(r.code, 2);
 }
+
+// 497 T46: `--wide` says on each line why a tool build was told to take a wide slot; a line without it carries no such key.
+#[test]
+fn wide_says_why_on_each_line() {
+    let d = crate::checks::scratch("measure-phase-door-wide");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let base = ["--root", &root, "--src", "rust", "--make", "x"];
+    let why = [
+        &base[..],
+        &["tool-build:1:2:0:l7r-gate", "--wide", "newer: a b"],
+    ]
+    .concat();
+    let plain = [&base[..], &["tool-build:3:4:0:l7r-gate"]].concat();
+    assert_eq!(super::cli(&args(&why), env.reader()).code, 0);
+    assert_eq!(super::cli(&args(&plain), env.reader()).code, 0);
+    let mut got: Vec<Value> = lines(&d).iter().map(|l| l["wide"].clone()).collect();
+    got.sort_by_key(Value::is_null);
+    assert_eq!(got, [Value::from("newer: a b"), Value::Null]);
+}

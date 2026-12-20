@@ -175,7 +175,7 @@ fn a_changed_dependency_tells_the_lint_wide_and_a_red_pass_told_alone_keeps_its_
     put(
         &root,
         "rust/a/Cargo.toml",
-        &format!("{A_BUILDS_FROM_B}# c\n"),
+        &format!("{A_BUILDS_FROM_B}serde = \"1\"\n"),
     );
     std::fs::write(world.target.join("fail"), "").unwrap();
     assert_eq!(lint(&world, &root, "eight"), (1, passes_of(1, TOLD_WIDE)));
@@ -205,9 +205,15 @@ fn all_three_passes_of_a_crate_that_names_itself_take_the_lane_each_by_its_own_k
     assert!(said[5].starts_with(
         "clippy --quiet --lib --message-format=json-render-diagnostics --manifest-path"
     ));
-    // each pass by its own key: with the third's gone, the first two are told alone and the third wide
-    let third = world.target.join(DIR).join("rust_a-lint--lib");
+    // each pass by its own keys: with the third's gone, the first two are told alone and the third wide
+    let keys = world.target.join(DIR);
+    let third = keys.join("rust_a-lint--lib");
     std::fs::remove_file(&third).unwrap();
+    for key in std::fs::read_dir(keys.join("units")).unwrap().flatten() {
+        if key.path().display().to_string().ends_with("-lint--lib") {
+            std::fs::remove_file(key.path()).unwrap();
+        }
+    }
     let mixed = [passes_of(2, SMALL), passes_of(1, TOLD_WIDE)].concat();
     assert_eq!(lint(&world, &root, "three"), (0, mixed));
     assert!(third.is_file());

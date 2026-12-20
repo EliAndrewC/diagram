@@ -20,9 +20,9 @@ telling, as no slot at all would not: at the worst three large builds at once, 3
 
 **The telling** (`rust/gate/crates/rustc/src/rustc/kept/alone.rs`), asked once a crate a run beside the binary key's build:
 a KEY - the content ids of every file of the crates it builds from by path and of the files those compile in, the workspace's
-manifests, lockfile and `.cargo/config.toml`, its own `Cargo.toml`, the compiler, the build's words and the `RUSTFLAGS` and
+manifests, lockfile and `.cargo/config.toml`, the compiler, the build's words and the `RUSTFLAGS` and
 `CARGO_ENCODED_RUSTFLAGS` it inherits; not its own sources - kept in the target directory the build writes
-(`<target>/l7r-alone/<crate>-<check>`), TOGETHER WITH the times: every such file older than the key's file, whose time is the
+(`<target>/l7r-alone/units/`), one a dependency and one a line of a manifest's dependency sections (497 T46), TOGETHER WITH the times: every such file older than the key's file, whose time is the
 start of the build that kept it. Content alone is not enough: cargo judges a path crate by its files' times (a dependency's
 file put back by `git checkout` at its committed content recompiled it, the record's run `w`). The same answer stands at both
 slotted calls of a test run: the binary key's build (`kept.rs`) and a red build's second asking (`stepped`, through
@@ -31,8 +31,15 @@ run after a red build is told alone again; a wide build keeps its key only where
 in a target directory, a fresh run (`FRESH=1`), a run outside a repository, `test-no-counters`, the pre-warm's builds, the
 doctests' `cargo test --doc`, `make test-times`.
 
+**An outside crate any build of the family compiled (497 T46, adopted 2026-12-20).** A crate's own key alone said its outside crates
+were built: 880 of 939 one-crate builds told wide in 8.65 h had every dependency's key standing. Now each line of a manifest's
+dependency sections has a key any build of the family keeps, and a crate's own build keeps its library's. Replayed, 907 of the 939 are
+told short, and 21 larger builds wrongly so (`docs/records/measurements/2026-12-20/497-t46-wide-telling/results.md`). Reopened where
+over 5% (a GUESS) of the builds told alone compile more than one crate.
+
 **What is counted.** `slot-tell`: one `Phase` line a telling, its span the telling's cost, its code 0 where the build was told
-alone and 1 where not. `slot-small`: one line a build that took the lane, its span its wait for the lane, its code 1 where it
+alone, 1 where not and 2 where nothing is left to compile. A line of code 1, and a `tool-build` line told wide, says why in its `wide`
+field (497 T46): which key did not stand and how, or the source newer than the last build. `slot-small`: one line a build that took the lane, its span its wait for the lane, its code 1 where it
 ran without (no `flock`, the ceiling). A wait in the lane is a `slot-wait` line like a wide wait - so `make task-time` books it
 as `waiting on a build slot` - and is told from one by the `slot-small` line of the same span and tree that follows it. The
 readers book `slot-tell` and `slot-small` to no category.

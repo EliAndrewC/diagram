@@ -3,12 +3,12 @@
 // test build whose dependencies are all fresh compiles the crate's library and its tests and nothing else - two rustc at once,
 // 0.19-0.64 GiB anonymous after a body edit, 1.42 GiB at the most - where the builds the slot is for run a dozen.
 //
-// THE TELLING, two tests, both needed:
+// THE TELLING, two tests of each key, both needed:
 //
 // 1. THE KEY: the content id of every file of the crates this one builds from by path (and the files those compile in), the
-//    workspace's manifests, lockfile and `.cargo/config.toml`, the crate's own `Cargo.toml`, the compiler, the build's words (its
-//    features) and the `RUSTFLAGS` it inherits - NOT what its tests read at run time. It is kept in the target directory the build
-//    writes (`<target>/l7r-alone/<crate>-<check>`), so a new or wiped one holds none and a cold build is never told small.
+//    workspace's manifests, lockfile and `.cargo/config.toml`, the compiler, the build's words (its features) and the
+//    `RUSTFLAGS` it inherits - NOT what its tests read at run time. It is kept in the target directory the build
+//    writes (`<target>/l7r-alone/`), so a new or wiped one holds none and a cold build is never told small.
 // 2. THE TIMES: every one of those files is older than the key's file, whose time is the START of the build that kept it (it is
 //    written beside itself before the build and moved into place when the build passes; a rename keeps the time). Content alone
 //    is not enough: cargo judges a path crate by its files' times, and a dependency's file put back by `git checkout` at its
@@ -24,7 +24,14 @@
 // same tree whose dependencies covered theirs, and they waited 332 min (`docs/records/measurements/2026-12-19/489-t47-express-lane/`).
 // So a passing build also keeps a key for each crate it builds from (`l7r-alone/units/`: that crate's files and its
 // own dependencies', by the same two tests), and a crate is told alone where each dependency's key stands, whichever build kept it.
-// Its own key's first line (its manifest, the workspace, the words) must stand still: it is what says its outside crates are built.
+// Its own library's key is kept too: a test build compiles it for the doctests, a check as one of its targets (497 T46).
+//
+// AND AN OUTSIDE CRATE IT COMPILED (497 T46). What said a crate's outside crates are built was the first line of its own key, which
+// only its own build renews: 880 of the 939 one-crate builds and checks told wide from 2026-12-19 18:21Z to 12-20 03:00Z had every
+// dependency's key standing and no key of their own (374), one a workspace file had moved past (281) or was newer than (225), and
+// waited 501 min (`docs/records/measurements/2026-12-20/497-t46-wide-telling/`). So each line of a manifest's dependency sections,
+// its path left out, has a key as a dependency does, kept by any build of the family: the same words at the same workspace files
+// are the same build.
 //
 // A KEY SERVES ONE FAMILY, the crates under one directory of `rust/` (`units/<family>+<crate>-<check>`): a library is one unit for every
 // dependent only where its features are one set, which holds within a family (451 T325, `checks`' `guard_deps/feature_sets.rs`) and not
@@ -33,8 +40,8 @@
 // gate's roots until `rust/Cargo.toml` named them, and 8 crates compiled under a telling of one. Such a build takes a lane place and the
 // pool's tokens, so a wrong telling costs a place, never a compile past the count; its sign is a `slot-tell` 0 before `compiled` over 1.
 //
-// NOTHING TO COMPILE (489 T47). The own key's last line is the crate's own sources: where it stands too, cargo compiles nothing and
-// the call takes no slot and no token, at -j 1 (`run.rs`'s `cargo_current`) - 115 such builds waited 18 min in the same window.
+// NOTHING TO COMPILE (489 T47). The crate's own key holds its own sources and its dependencies': where it stands too, cargo compiles
+// nothing and the call takes no slot and no token, at -j 1 (`run.rs`'s `cargo_current`) - 115 such builds waited 18 min in the same window.
 //
 // ONE TELLING A CRATE A RUN, asked beside the binary key's build (`Verdict::ask`) and kept on the verdict, so the second asking
 // of a red build (`stepped`) runs in the same lane by construction. A build that passes keeps its keys; one that fails keeps none of
@@ -46,7 +53,8 @@
 // (`<crate>-lint--all-targets`) and is told alone only by what that pass last built - a checks' lint or the pre-warm's (451 T411).
 //
 // Each telling writes a `Phase` line, `slot-tell`: its span is the telling's cost (some milliseconds: one `stat` a dependency's
-// file), its code 0 where the build was told alone, 1 where not and 2 where it has nothing to compile. With no lane (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots)
+// file), its code 0 where the build was told alone, 1 where not and 2 where it has nothing to compile. A line of code 1 says why in
+// `wide` (497 T46): each key that did not stand, a crate or a manifest's line, and how ([`Record::fault`]), three and a count. With no lane (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots)
 // nothing is told and no key is kept.
 
 use std::cell::RefCell;
@@ -59,13 +67,20 @@ use l7r_base::sha256;
 
 use super::super::{cargo, cargo_current, cargo_small, phase, shown, Ran, World};
 use super::{built_from, rel_dir, relative, Kept, WORKSPACE};
+use serde_json::{json, Map};
 
 // The keys' directory, under the target directory a build writes.
 pub(in crate::rustc) const DIR: &str = "l7r-alone";
-// A dependency's keys, under the keys' directory.
+// The keys of dependencies and manifests' lines, under the keys' directory.
 const UNITS: &str = "units";
 // A telling's `Phase` step.
 pub(in crate::rustc) const STEP: &str = "slot-tell";
+
+// What a manifest's line naming its own crate holds.
+const ITSELF: &str = "path = \".\"";
+// How many keys a wide telling's line names before it counts the rest.
+// PROCESS: GUESS
+const NAMED: usize = 3;
 
 // What a build will compile, as told before it starts.
 #[derive(Clone, Copy, PartialEq)]
@@ -98,10 +113,34 @@ impl Part {
                 .unwrap_or(SystemTime::UNIX_EPOCH),
         }
     }
+}
 
-    // Does it stand by `line`, a key kept at `when`?
-    fn stands(&self, line: Option<&str>, when: SystemTime) -> bool {
-        line == Some(&self.key) && self.newest < when
+// A key and where it is kept: what every build of these words is keyed on, then its own.
+struct Record {
+    at: PathBuf,
+    base: Part,
+    part: Part,
+}
+
+impl Record {
+    // Why the kept key does not stand; none where it does.
+    fn fault(&self) -> Option<&'static str> {
+        let kept = std::fs::read_to_string(&self.at).ok();
+        let Some((text, when)) = kept.zip(modified(&self.at)) else {
+            return Some("no record");
+        };
+        let mut lines = text.lines();
+        if lines.next() != Some(&self.base.key) {
+            return Some("a workspace file, the compiler or the build's words moved");
+        }
+        if lines.next() != Some(&self.part.key) {
+            return Some("its sources moved");
+        }
+        (self.base.newest.max(self.part.newest) >= when).then_some("a file's time")
+    }
+
+    fn text(&self) -> String {
+        format!("{}\n{}\n", self.base.key, self.part.key)
     }
 }
 
@@ -110,7 +149,8 @@ pub(in crate::rustc) struct Told {
     // Where its key is kept; none for a build nothing told.
     at: Option<PathBuf>,
     key: String,
-    // The keys of the crates it builds from that do not stand: each one's file and text, kept where the build passes.
+    // The keys of what it compiles for others that do not stand - the crates it builds from, its own library, their manifests'
+    // lines - each one's file and text, kept where the build passes.
     units: Vec<(PathBuf, String)>,
     work: Work,
 }
@@ -203,6 +243,29 @@ impl<'a> Tree<'a> {
     }
 }
 
+// The lines of `manifest`'s dependency sections, the paths in them left out (they differ by the crate's own depth): what it asks of
+// each, its features with it; its line naming itself asks nothing of another. The dev-dependencies' where `dev`. A table of its own (`[dependencies.x]`) is its header and its lines.
+fn entries(manifest: &Path, dev: bool) -> BTreeSet<String> {
+    let text = std::fs::read_to_string(manifest).unwrap_or_default();
+    let (mut on, mut table) = (false, String::new());
+    let mut found = BTreeSet::new();
+    for line in text.lines().map(str::trim) {
+        if line.starts_with('[') {
+            on = line.contains("dependencies") && (dev || !line.contains("dev-dependencies"));
+            table = line
+                .split_once("dependencies.")
+                .map_or_else(String::new, |(_, name)| format!("[{name} "));
+        } else if on && !line.is_empty() && !line.starts_with('#') && !line.contains(ITSELF) {
+            let pathless = line
+                .split_once("path = \"")
+                .and_then(|(before, rest)| Some((before, rest.split_once('"')?.1)))
+                .map(|(before, after)| format!("{before}{}", after.trim_start_matches([',', ' '])));
+            found.insert(format!("{table}{}", pathless.as_deref().unwrap_or(line)));
+        }
+    }
+    found
+}
+
 fn modified(path: &Path) -> Option<SystemTime> {
     std::fs::metadata(path).and_then(|m| m.modified()).ok()
 }
@@ -256,55 +319,76 @@ impl Told {
         let at = dir.join(name(manifest));
         let tree = Tree::of(&world.root, kept);
         let base = base(world, &tree, args);
-        let parts = |of: &BTreeSet<PathBuf>| of.iter().map(|m| tree.own(m)).collect::<Vec<_>>();
+        let parts = |what: &str, of: &BTreeSet<PathBuf>| {
+            let parts: Vec<Part> = of.iter().map(|m| tree.own(m)).collect();
+            Part::of(what, &parts.iter().collect::<Vec<_>>())
+        };
         let path = relative(manifest, &world.root);
-        let id = kept.ids.get(&path).map_or("", String::as_str);
-        let head = Part::of("head", &[&base, &tree.part(&[(path.as_str(), id)])]);
-        let from = tree.closure(manifest, true);
-        let deps = parts(&from);
-        let deps = Part::of("deps", &deps.iter().collect::<Vec<_>>());
-        let own = tree.own(manifest);
         let family = path.split('/').nth(1).unwrap_or_default();
-        let units: Vec<(PathBuf, String)> = from
+        let record = |name: &str, part: Part| Record {
+            at: dir.join(UNITS).join(format!("{family}+{name}")),
+            base: base.clone(),
+            part,
+        };
+        let unit = |m: &Path| {
+            let mut below = tree.closure(m, false);
+            below.insert(m.to_path_buf());
+            record(&name(m), parts("unit", &below))
+        };
+        let entry = |line: &str| {
+            let id = sha256::hex(line.as_bytes());
+            record(&format!("{}-{cmd}", &id[..16]), Part::of(line, &[]))
+        };
+        let from = tree.closure(manifest, true);
+        // what must stand for the crate to be alone, then what its build compiles beside that
+        let asked = entries(manifest, true);
+        let needs = from
             .iter()
-            .map(|m| {
-                let mut below = tree.closure(m, false);
-                below.insert(m.clone());
-                let below = parts(&below);
-                let all: Vec<&Part> = std::iter::once(&base).chain(&below).collect();
-                (
-                    dir.join(UNITS).join(format!("{family}+{}", name(m))),
-                    Part::of("unit", &all),
-                )
-            })
-            .filter(|(at, unit)| {
-                let kept = std::fs::read_to_string(at).ok();
-                !modified(at).is_some_and(|when| unit.stands(kept.as_deref(), when))
-            })
-            .map(|(at, unit)| (at, unit.key))
-            .collect();
-        let text = std::fs::read_to_string(&at).unwrap_or_default();
-        let mut lines = text.lines();
-        let mut line = |part: &Part, when| part.stands(lines.next(), when);
-        let work = match modified(&at) {
-            Some(when) if line(&head, when) => match (line(&deps, when), line(&own, when)) {
-                (true, true) => Work::Nothing,
-                (true, false) => Work::Alone,
-                _ if units.is_empty() => Work::Alone,
-                _ => Work::More,
-            },
-            _ => Work::More,
+            .map(|m| (shown(world, m), unit(m)))
+            .chain(asked.iter().map(|line| (line.clone(), entry(line))));
+        let (mut units, mut wide) = (Vec::new(), Vec::new());
+        for (what, record) in needs {
+            if let Some(fault) = record.fault() {
+                wide.push(format!("{what}: {fault}"));
+                units.push(record);
+            }
+        }
+        let lines: BTreeSet<String> = from.iter().flat_map(|m| entries(m, false)).collect();
+        units.extend(
+            lines
+                .difference(&asked)
+                .map(|line| entry(line))
+                .chain([unit(manifest)])
+                .filter(|record| record.fault().is_some()),
+        );
+        let mut all = from;
+        all.insert(manifest.to_path_buf());
+        let own = Record {
+            at,
+            base: base.clone(),
+            part: parts("own", &all),
         };
-        let code = match work {
-            Work::Alone => 0,
-            Work::More => 1,
-            Work::Nothing => 2,
+        let (work, code) = match (wide.is_empty(), own.fault()) {
+            (true, None) => (Work::Nothing, 2),
+            (true, _) => (Work::Alone, 0),
+            _ => (Work::More, 1),
         };
-        phase::wrote(world, STEP, &[manifest], began, code);
+        let mut fields = Map::new();
+        fields.insert("crates".into(), json!([shown(world, manifest)]));
+        if !wide.is_empty() {
+            let more = wide.len().saturating_sub(NAMED);
+            wide.truncate(NAMED);
+            wide.extend((more > 0).then(|| format!("{more} more")));
+            fields.insert("wide".into(), json!(wide));
+        }
+        phase::wrote_with(world, STEP, (began, code), fields);
         Self {
-            at: Some(at),
-            key: format!("{}\n{}\n{}\n", head.key, deps.key, own.key),
-            units,
+            key: own.text(),
+            at: Some(own.at),
+            units: units
+                .into_iter()
+                .map(|r| (r.at.clone(), r.text()))
+                .collect(),
             work,
         }
     }

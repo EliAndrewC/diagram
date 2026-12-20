@@ -148,6 +148,7 @@ fresh; rm -rf "$G"
 echo '{}' | L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASES")"
+has "guard build: its line says it is never told" "--wide the guard's build is never told" "$(last "$PHASES")"
 has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(last "$SLOTS/holds.jsonl")"
 # every slot held: a call with a good binary waits its own limit (1 s), not the slot's, and the build carries on detached
 touch "$C/rust/guard/lib.rs"; sleep 1.1; touch "$C/rust/guard/lib.rs"
@@ -534,6 +535,8 @@ release
 fresh; mkdir -p "$C/rust/gate/src"; : > "$C/rust/gate/src/main.rs"
 gate x > /dev/null
 is "express: the first build is wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+# and its Phase line says why (497 T46)
+has "express: the first build's line says why it is wide" "--wide no record of a green build" "$(last "$PHASES")"
 printf '%s: %s %s\n' "$TMP/target/tool/l7r-gate" "$C/rust/gate/src/main.rs" "$C/rust/guard/lib.rs" > "$TMP/target/tool/l7r-gate.d"
 later() { touch -d '+2 seconds' "$@"; }  # past the last build's start, whatever the clock's grain
 later "$C/rust/guard/unlisted.rs"; hold slot-0 slot-1 small-0 small-1; : > "$CALLS"
@@ -543,6 +546,7 @@ release; rm -f "$C/rust/guard/unlisted.rs"; sleep 0.01
 later "$C/rust/gate/src/main.rs"
 gate x > /dev/null
 is "express: the binary's own crate alone: the lane" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
+case $(last "$PHASES") in *--wide*) is "express: a build told short says no why" none said ;; *) is "express: a build told short says no why" 1 1 ;; esac
 # every token a long build may take held: the lane's own (token-2) starts it at once; a wide build waits for one of theirs
 later "$C/rust/gate/src/main.rs"; hold token-3 token-4 token-5 token-6 token-7; : > "$JOBSLOG"
 L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
@@ -570,16 +574,28 @@ release
 later "$C/rust/guard/lib.rs"
 gate x > /dev/null
 is "express: a listed source of another crate: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+has "express: a listed source of another crate: named" "--wide newer: rust/guard/lib.rs" "$(last "$PHASES")"
+# a gate binary built before the word refuses the call: the line is written without it
+printf '#!/usr/bin/env bash\ncase "$*" in *--wide*) exit 2 ;; esac\necho "$*" >> "$PHASES"\n' > "$TMP/old-gate"; chmod +x "$TMP/old-gate"
+: > "$PHASES"; later "$C/rust/guard/lib.rs"
+L7R_TOOL_PHASE_GATE="$TMP/old-gate" gate x > /dev/null
+has "express: an older phase writer: the line still written" ":0:l7r-gate" "$(last "$PHASES")"
 touch -d '-1 hour' "$C/rust/guard/lib.rs" "$C/rust/gate/src/main.rs"; later "$C/rust/Cargo.lock"
 gate x > /dev/null
 is "express: a lockfile newer: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 touch -d '-1 hour' "$C/rust/Cargo.lock"
+has "express: a lockfile newer: named" "--wide newer: rust/Cargo.lock" "$(last "$PHASES")"
+later "$C/rust/Cargo.toml"; gate x > /dev/null
+has "express: a manifest newer: named" "--wide newer: rust/Cargo.toml" "$(last "$PHASES")"
+touch -d '-1 hour' "$C/rust/Cargo.toml"
 # a list that cannot be read whole tells nothing: a path with a space (escaped in it), a source that is gone
+whys=("no list of its sources that can be read" "a listed source is gone")
 for listed in "$C/rust/a\\ b.rs" "$C/rust/gone.rs"; do
   printf 'x: %s %s\n' "$C/rust/gate/src/main.rs" "$listed" > "$TMP/target/tool/l7r-gate.d"
   later "$C/rust/guard/unlisted.rs"
   gate x > /dev/null
   is "express: ${listed##*/} listed: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+  has "express: ${listed##*/} listed: said" "--wide ${whys[0]}" "$(last "$PHASES")"; whys=("${whys[@]:1}")
   rm -f "$C/rust/guard/unlisted.rs"
 done
 
