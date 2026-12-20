@@ -601,6 +601,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T85 (check-3375 red in test-sync-with-main.sh since 495 T77's conversion)": {
+   "sha256": "bc38575d3da43525e7e13f5a494ec90c6bfe9a2d1bb57c576d2e0ab530de4cd4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T85 Approach (checklist part A)": {
+   "sha256": "94c5ea5007d6f791dd2f45c320a490fb09b72b671dc2925815b847fb11bfc932",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2235,6 +2247,46 @@
      "summary": "T83 goes before T78; the six DRIFTED verdicts are left to T81 and T82",
      "class": "within",
      "why": "The task line names only the four checks; the other verdicts are stated as carried by named tasks, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T85 (check-3375 red in test-sync-with-main.sh since 495 T77's conversion)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T85-1",
+     "summary": "Mend the suite's fixture, not the check: the push's stale-refs.json refusal stays as strict",
+     "class": "within",
+     "why": "The task line asks for the seed to hold the directories; the refusal is neither relaxed nor given an exception."
+    },
+    {
+     "id": "T85-2",
+     "summary": "The seed holds docs/records/review-ledger/.gitkeep before cited_idents runs, a file rather than an empty directory",
+     "class": "within",
+     "why": "It is the task line's own mend and order; a tracked file is needed because the paths are read from git's files."
+    },
+    {
+     "id": "T85-3",
+     "summary": "The task line's second name (docs/records/review-ledger from count.sh) is held not to be a listed name; one directory covers both",
+     "class": "within",
+     "why": "It corrects the diagnosis only. The seed still holds both directories the task line names, so nothing asked is dropped."
+    },
+    {
+     "id": "T85-4",
+     "summary": "The one other suite sourcing cited-idents.sh, test-clone-sync-hooks.sh, was read for the order and is left unchanged",
+     "class": "within",
+     "why": "The task line asks for the other suites to be read, not changed; the reason given is that its fixture writes nothing under docs/ after cited_idents."
+    },
+    {
+     "id": "T85-5",
+     "summary": "Done is the suite at 0 failures, in one landing before the next promotion, with no second red run",
+     "class": "within",
+     "why": "It is the outcome the task line asks for, and the line itself says no second red run is owed."
     }
    ]
   }

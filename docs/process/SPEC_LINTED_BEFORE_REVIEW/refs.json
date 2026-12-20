@@ -118,7 +118,8 @@
     "rust/gate/crates/measure_time/src/measure/figures.rs",
     "rust/gate/crates/measure_time/src/measure/figures/tests.rs",
     "rust/gate/src/lib.rs",
-    "scripts/gates/static-run.sh"
+    "scripts/gates/static-run.sh",
+    "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
     {
