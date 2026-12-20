@@ -221,6 +221,7 @@ GM: "I think that we should close out the feature entirely as a preference" (the
 - 2026-12-16, round 2: CHANGES REQUIRED, 1 item (search misses hyphen-form records), applied.
 - 2026-12-16, round 3: FAITHFUL.
 - 2026-12-20, round 1: CHANGES REQUIRED, 2 items (plan line 12, D3 in line; stays-open said of open features only), applied.
+- 2026-12-20, round 2: FAITHFUL.
 
 ## Assumptions
 
