@@ -1,0 +1,22 @@
+## 502 builder sessions ended 2026-12-17 to 2026-12-20T15:00:00Z, 97 met the cap; tokens spent 2,911,807,695
+
+| cut | capped sessions kept under the cap | peak tokens cut, capped sessions | tokens spent cut, all sessions |
+|---|---:|---:|---:|
+| a read returns at most 20 kB | 34 of 97 | median 12,966, p10 2,915, p90 24,782 | 84,544,228 (2.9%) |
+| a read returns at most 20 kB, half the cut read back | 8 of 97 | median 6,483, p10 1,457, p90 12,391 | 42,272,114 (1.5%) |
+| a read returns at most 12 kB | 90 of 97 | median 56,134, p10 23,412, p90 90,733 | 358,772,360 (12.3%) |
+| a read returns at most 12 kB, half the cut read back | 71 of 97 | median 28,067, p10 11,706, p90 45,366 | 179,386,180 (6.2%) |
+| a read returns at most 8 kB | 97 of 97 | median 90,285, p10 54,032, p90 137,399 | 598,811,138 (20.6%) |
+| a read returns at most 8 kB, half the cut read back | 90 of 97 | median 45,142, p10 27,016, p90 68,699 | 299,405,569 (10.3%) |
+| a whole read returns at most 12 kB | 74 of 97 | median 30,617, p10 12,638, p90 54,749 | 243,527,167 (8.4%) |
+| a whole read returns at most 12 kB, half the cut read back | 43 of 97 | median 15,309, p10 6,319, p90 27,375 | 121,763,583 (4.2%) |
+| a whole read returns at most 8 kB | 90 of 97 | median 50,302, p10 24,744, p90 81,657 | 378,446,704 (13.0%) |
+| a whole read returns at most 8 kB, half the cut read back | 67 of 97 | median 25,151, p10 12,372, p90 40,829 | 189,223,352 (6.5%) |
+| the launch rules 50% shorter | 3 of 97 | median 5,176, p10 4,598, p90 5,614 | 93,623,120 (3.2%) |
+| the launch rules 100% shorter | 22 of 97 | median 10,352, p10 9,195, p90 11,228 | 187,246,241 (6.4%) |
+
+## Smaller tasks: a capped session's task in two halves
+
+- a first session's orientation (context at its first edit less its opening): median 85,341 tokens over 136 first sessions that edited; tokens spent to that edit, median 1,645,160
+- each half's peak: median 215,190, p10 210,812, p90 223,596; capped sessions kept under the cap: 97 of 97
+- the cost: one more session for each split task, about 1,645,160 tokens spent to orient it (159,580,520 over the 97, 5.5% of all spent), and a split decided before the task is built, where its size is not known
