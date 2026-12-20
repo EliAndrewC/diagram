@@ -18,10 +18,12 @@
 // crates once, and [`named_in`] widens a module path (`l7r_records::tree`: a crate by its directory's or package's name, else its
 // segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs` path (`tree/quoted.rs`, `bind.rs`: every crate
 // holding a file so ending) to the crates they name, at most [`MOST`] of them. A trailing `'s` or `:<line>` is no part of a path.
+// A line's bracketed labels (`[kind: docs/tooling]`) name no path ([`unlabeled`], 497 T41).
 // The shared crate is five since 494 T40: an older line's `shared::<m>` or `l7r_shared::<m>` names the piece that holds `<m>.rs`.
 //
 // A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
+// GUARD_EDIT_OK: feature 497 T41 - a line's bracketed labels read as no path, so two tasks of one kind do not overlap by it
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -232,6 +234,30 @@ fn bare(word: &str) -> &str {
     }
 }
 
+// `line` without its bracketed labels, `[<word>: <value>]` (497 T41): a kind (`docs/tooling`), a procedure's name or the record an
+// estimate cites is no file the task edits. A label opens at no letter or digit before it, its word lowercase letters and hyphens;
+// any other bracket (`[docs/a.md]`) stands, and so does one never closed.
+fn unlabeled(line: &str) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some((before, after)) = rest.split_once('[') {
+        out.push_str(before);
+        let label = after.split_once(']').filter(|(inside, _)| {
+            !out.ends_with(char::is_alphanumeric)
+                && inside.split_once(": ").is_some_and(|(word, _)| {
+                    !word.is_empty() && word.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
+                })
+        });
+        if let Some((_, past)) = label {
+            rest = past;
+        } else {
+            out.push('[');
+            rest = after;
+        }
+    }
+    out + rest
+}
+
 // THE PATHS A BOX LINE NAMES (the module's doc), in the line's order, each once - its repository paths alone.
 #[must_use]
 pub fn named(line: &str) -> Vec<String> {
@@ -242,7 +268,7 @@ pub fn named(line: &str) -> Vec<String> {
 #[must_use]
 pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for word in line.split_whitespace() {
+    for word in unlabeled(line).split_whitespace() {
         let word = bare(word);
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');

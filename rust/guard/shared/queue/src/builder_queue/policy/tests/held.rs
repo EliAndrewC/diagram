@@ -119,6 +119,52 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     assert!(named("- [ ] T5 shared::tree's walk, tree/quoted.rs").is_empty());
 }
 
+// 497 T41: on 2026-12-20 the run list's first task, 497 T34, was passed over for 496 T12's tree "at docs/tooling", each line's kind.
+#[test]
+fn a_line_s_bracketed_labels_name_no_path() {
+    for labels in [
+        "[kind: docs/tooling]",
+        "[bugfix] [kind: docs/map] [procedure: docs/x]",
+        "(moved from 477 T241) [benefit: 40 min/day, docs/records/measurements/2026-12-16/test-speed/]",
+        "a line quoting `[kind: docs/tooling]`, then",
+    ] {
+        assert_eq!(
+            named(&format!("- [ ] T1 {labels} scripts/x.sh")),
+            ["scripts/x.sh"],
+            "{labels}"
+        );
+    }
+    // a bracket that is no label, or never closes, keeps its paths
+    for kept in [
+        "[docs/a.md]",
+        "[see docs/a.md]",
+        "x[kind: docs/a.md]",
+        "[: docs/a.md]",
+        "[kind: docs/a.md",
+    ] {
+        assert_eq!(named(&format!("- [ ] T1 {kept}")), ["docs/a.md"], "{kept}");
+    }
+}
+
+#[test]
+fn two_tasks_of_one_kind_that_share_no_path_do_not_overlap() {
+    let (_dir, clone) = world("held-kind", "");
+    answered(&clone);
+    put(
+        &clone.join("specs/9101-open/spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    put(
+        &clone.join("specs/9101-open/tasks.md"),
+        "- [ ] T12 [kind: docs/tooling] a guide, docs/a.md\n- [ ] T34 [kind: docs/tooling] another, docs/b.md\n- [ ] T35 [kind: docs/tooling] the first again, docs/a.md\n",
+    );
+    let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
+    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    let all = names(&ranked(&clone, "").work);
+    assert!(all.contains(&"9101 T34".to_owned()), "{all:?}");
+    assert!(!all.contains(&"9101 T35".to_owned()), "{all:?}");
+}
+
 // A clone whose `rust/` holds the shared crate, the task crate, a workspace, four crates each called `c`, a build's `target/`
 // and a hidden directory.
 fn crates_world(tag: &str) -> (TempDir, PathBuf) {

@@ -294,6 +294,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "90440bfd864b4cdc6e13ea6f3f9e2aada95c51dc042f16244af235feaa9ccc59",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2043,6 +2049,46 @@
      "summary": "One critical slot kept, no constant moved, one landing, no dependency on another task.",
      "class": "within",
      "why": "Keeps the existing slot and adds only who may take it, as the task line asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T41 (497 T34, first on the run list, was passed over for a label both lines carry, 2026-12-20)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41 Approach",
+     "summary": "The fix goes in named_in, the one reader of a line's paths, so the ranking, the handout notice and the fold hint are all mended together.",
+     "class": "within",
+     "why": "T41's line asks that 'the reader of a line's paths leaves its bracketed labels out'; this is that reader, and the other two uses read the same paths from it."
+    },
+    {
+     "id": "T41 D1",
+     "summary": "A label is known by its form, [<word>: <value>], not by a list of names, so estimates and procedure names are left out as well as the kind.",
+     "class": "within",
+     "why": "T41's line says bracketed labels, not the kind label alone. A path cited inside a label is not a file the task edits, so the overlap rule loses nothing it exists to catch."
+    },
+    {
+     "id": "T41 D2",
+     "summary": "A bracket with no word and colon, one joined to the word before it, and one never closed are read as before.",
+     "class": "within",
+     "why": "The line asks for labels to be left out, not every bracket. These are not labels of the stated form, and reading them as before keeps the overlap rule for paths a line really names."
+    },
+    {
+     "id": "T41 D3",
+     "summary": "A label is left out wherever it stands on the line, not only at its front.",
+     "class": "within",
+     "why": "The line puts no position on the labels; a front-only reading would leave the same wrong pass-over on a moved task's line."
+    },
+    {
+     "id": "T41 Approach 2",
+     "summary": "The overlap rule itself stands: a task whose line shares a real path is still held back.",
+     "class": "within",
+     "why": "The line asks only that a label stop counting as a path, and its test is on lines that share no path. The second pinned test holds both halves."
     }
    ]
   }
