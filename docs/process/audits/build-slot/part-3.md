@@ -70,6 +70,30 @@ kept as a setting: `echo places > ~/.cache/l7r-build-slots/policy`. Falsifier: a
 nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h before it; or builders' waits not under 130 minutes an
 hour over the first 8 h live.
 
+## A critical build grows first (497 T91)
+
+Adopted 2026-12-20. Develop's tool refresh of cfbf9df60f, which promotion waits for, took 13.2 minutes (11:26:50Z to 11:40:04Z). It never
+waited to start: the `all 4 held` lines in the log between were staging's refresh of 807f5fd48f, an ordinary build, waiting for one of the
+four common tokens it may start on. The critical one was held back after its start. It grew as every other build did, whoever's broker
+looked first taking a freed token; its own, the shell's, looks every 250 ms after a miss, the checks' every 25. All eight were in use (8 rustc in 56 of the spell's 77 samples, 7 in 20).
+
+Now a critical build short of a further token holds `token-want-more`, and no ordinary or short build grows while it does. A build's FIRST
+token does not give way: critical builds ran for 830 of the 1,440 minutes to 2026-12-20T11:45Z, at most 13.3 unbroken, and ordinary
+builds would have stood still through them. A pre-warm, which nobody waits on, does give way. The wait's line says which tokens it means
+and, in a tool build's, whose build waits.
+
+What it does not do: take a token back. T22's entry above prices lending at one rustc's wait, and it can be longer. A real cargo with 12
+small crates ready and one token past its own gave it back only when all 12 were built (2026-12-20). So a critical build that starts while
+others hold every token still waits for one of them to run out of crates ready to build.
+
+NOT KNOWN: how many tokens that refresh held, which no record says. The race is read in the code and shown by a test (2 of 4 freed tokens
+lost to one rival, none after); that it made this refresh slow is inferred. It is the worst of 22 in the two days to 2026-12-20T11:45Z,
+median 1.0 minutes, 42 in all, the mark of the hold joined to its Phase line.
+
+Price: an ordinary build stays at the size it has while a critical one wants more. Falsifier: over the two days after it is live, a refresh
+of develop on the critical slot past 5.9 minutes, the second worst before it, with others building beside it; then the critical path's two
+tokens are better not lent at all.
+
 ## The dependents' tests in one run, their builds joined (497 T67)
 
 Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`; it replaces 494 T92's decline above

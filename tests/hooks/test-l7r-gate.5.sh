@@ -514,6 +514,26 @@ sleep 1
 is "short first: a long build takes no first token while a short one waits" "" "$(cat "$TMP/short-ended" 2>/dev/null)"
 kill "$wanting"; wait "$longw"
 is "short first: and goes on once none does" done "$(cat "$TMP/short-ended" 2>/dev/null)"
+release
+# A CRITICAL BUILD GROWS FIRST (497 T91): short of a token it holds `token-want-more`, no other build growing meanwhile; the first one
+# freed is its own. Catches develop's refresh left on its first token while builders' builds took each one freed
+fresh; : > "$JOBSLOG"; hold token-1 token-2 token-3 token-4 token-5 token-6 token-7
+( L7R_BUILD_CRITICAL=1 PROBE_GROW=1 PROBE_TOKEN=5 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & critw=$!
+more() { [ ! -e "$SLOTS/token-want-more" ] || flock -n "$SLOTS/token-want-more" true 2>/dev/null && echo free || echo held; }
+for _ in $(seq 60); do [ "$(more)" = held ] && break; sleep 0.05; done
+is "critical grows first: short of a token, it says so" held "$(more)"
+kill "$HELD_token_5"; wait "$critw"
+is "critical grows first: the token freed is its own" "grown=token-5:held" "$(jobs_of grown)"
+is "critical grows first: and says so no more once it ended" free "$(more)"
+release
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-more" & wanting=$!
+for _ in $(seq 100); do [ "$(more)" = held ] && break; sleep 0.05; done
+fresh; : > "$JOBSLOG"
+PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "critical grows first: an ordinary build starts, and does not grow" "mark=1 " "$(last "$CALLS" | cut -d' ' -f1) $(jobs_of grown)"
+release; fresh; hold token-4 token-5 token-6 token-7
+out=$(L7R_BUILD_SLOT_NOTICE=100000 timeout 2 env -u L7R_BUILD_TOKENS_EXPRESS "$C/scripts/gates/l7r-gate.sh" x 2>&1 > /dev/null)
+has "tokens: a waiter's line says which tokens it means" "all 4 of the 8 that it may start on held (477 T707): tree (pid " "$out"
 release; echo places > "$SLOTS/policy"; fresh; hold slot-0 slot-1 slot-2 slot-3
 L7R_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "policy places: the four places held, none taken" "mark=" "$(last "$CALLS" | cut -d' ' -f1)"

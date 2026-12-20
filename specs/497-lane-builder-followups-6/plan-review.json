@@ -546,6 +546,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T91 (develop's refresh, a critical build, raced every other build for each compiler token freed)": {
+   "sha256": "90599b4a169a69f6e36930fc2100f7857fc491d5b6603b8f832b5fee26e8f11b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "911671966b850ec9bfa7c5eac82a82ddef7db2c77478e5b27206fe42378b46bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3901,6 +3913,54 @@
      "summary": "Every message that named the command names the runner meant; the kill guard names both choices; the log's why is unchanged",
      "class": "within",
      "why": "The task line asks it of make lane-end; the other messages would otherwise send a reader to a command that now asks. The guard's reach is unchanged, only its wording."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T91 (develop's refresh, a critical build, raced every other build for each compiler token freed)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T91-grow-first",
+     "summary": "A critical build that finds no further token marks that it wants more, and no ordinary or short build grows past its first token, nor does a pre-warm start, until it is served",
+     "class": "within",
+     "why": "This is what the task line asks for (a critical build goes first for the next free token) and the GM's 494 T22 words of 2026-12-19, the compiler limits with the ability to designate priority compiles. Short builds keep their first token, so their priority into the pool stands; only their growth waits."
+    },
+    {
+     "id": "T91-first-token-exempt",
+     "summary": "Another build's FIRST token does not give way to a critical build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a critical build should go first for the next free token, and this excepts some of them. Applied literally the rule defeats its purpose: critical holds cover 830 of 1,440 minutes as measured, so ordinary and short builds could not start at all for long stretches, against the GM's words asking for short compiles to have priority and for higher throughput. The exception is bounded: a build takes one first token and then cannot grow while the critical build wants more."
+    },
+    {
+     "id": "T91-lent-token-not-recalled",
+     "summary": "A token already held by a growing build is not taken back for a critical build that starts while all eight are held; recorded and filed as T97, to land before T90",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line names a critical build asking while ordinary builds hold every token, and this leaves the wait until one comes free. It asks for the next FREE token, which is delivered; recalling a held one is not possible through cargo's jobserver, and the alternative, not lending the critical path's two, undoes part of the lending of 494 T22 that the GM asked to have evaluated. The remainder is stated openly and filed, not dropped."
+    },
+    {
+     "id": "T91-wait-line",
+     "summary": "The waiter's line says which tokens it means, and a tool build's names the build",
+     "class": "within",
+     "why": "Answers the task line's question of which 4 tokens the line means."
+    },
+    {
+     "id": "T91-pool-unchanged",
+     "summary": "The pool's eight, the lending and the critical slot stay, places is unchanged, and no constant moves",
+     "class": "within",
+     "why": "Keeps what 494 T22, 477 T700 and 497 T11 set; the task asks for the order among builds, not a different size."
+    },
+    {
+     "id": "T91-cause-inferred",
+     "summary": "How many tokens the refresh held is stated as not known and the race as the cause of its slowness as inferred; T97 reads the effect two days after it is live",
+     "class": "within",
+     "why": "States the limit of the evidence rather than claiming a cure; the ordering asked for is still built and tested red-first."
     }
    ]
   }

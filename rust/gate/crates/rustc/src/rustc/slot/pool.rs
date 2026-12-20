@@ -33,10 +33,17 @@
 //
 // IDLE TOKENS ARE LENT (494 T22, `policy.rs`): the tokens kept for the critical path and the lane stood idle while the long builds shared
 // four - 4.2 of the 8 in use while a build waited (497 T34). So a build GROWS by them too, after the common ones, while nobody entitled
-// to them waits. A build's FIRST token is never a lent one: it is held to the build's end, where one it grew by is held for a rustc.
+// to them waits. A build's FIRST token is never a lent one: it is held to the build's end. One it grew by is held while its cargo has
+// crates ready to compile, not for one rustc: cargo starts the next on it (497 T91: 12 crates ready, one token given back after the 12th).
 // The count stands, so the rustc at once are at most what they were.
 //
 // A SHORT BUILD FIRST (494 T22): a long build's first token is not taken while a lane or critical build waits for its own.
+//
+// A CRITICAL BUILD GROWS FIRST (497 T91): past its first token a critical build raced every other broker for each token freed, and
+// develop's refresh, which promotion waits for, compiled 13.2 min on 2026-12-20 while all eight were in use. So while it is short of a token
+// its broker holds a shared lock on `MORE`, from a look that finds none free to the first byte that comes back unread, and no other
+// build grows meanwhile. A FIRST token does not give way: critical builds ran for 830 of 1,440 min to 2026-12-20T11:45Z, and
+// ordinary ones would have stood still through them.
 //
 // THE WAITER FIRST: a call waiting for its first token holds a shared lock on each of `WANTS` whose tokens it may take, for the wait, and
 // no broker takes a further token of that kind meanwhile, so every call runs one rustc before any runs a second. (One mark for all
@@ -83,6 +90,9 @@ pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // (a lane or critical build's) and the critical path's. `build-slot.sh` names the same.
 // PROCESS: NONE
 const WANTS: [&str; 3] = ["token-want", "token-want-lane", "token-want-critical"];
+// The file a critical build that is building holds a shared lock on while it is short of a token (497 T91).
+// PROCESS: NONE
+const MORE: &str = "token-want-more";
 // A lane build's rank among them, and a critical one's; a long build's is 0.
 // PROCESS: NONE
 const LANE: usize = 1;
@@ -192,10 +202,14 @@ impl Pool {
 
     // A further token free at this instant for a build already running: a common one, else one lent - each kind only while no call
     // that may take it waits for its first.
+    // None for an ordinary build while a critical one is short of one (497 T91).
     fn grown(&self) -> Option<File> {
         let Some((own, common)) = self.lent else {
             return (!self.wanted()).then(|| self.take_free()).flatten();
         };
+        if self.rank() != CRITICAL && self.waited_on(MORE) {
+            return None;
+        }
         let count = self.counted();
         let common = common.min(count.saturating_sub(1));
         let own = own.min(common);
@@ -262,6 +276,18 @@ impl Pool {
         self.waited_on(WANTS[0])
     }
 
+    // The mark of a critical build short of a further token; none for any other build, or where nothing is lent.
+    fn short(&self) -> Option<File> {
+        (self.lent.is_some() && self.rank() == CRITICAL)
+            .then(|| self.open(MORE).filter(|f| locked(f, LOCK_SH)))
+            .flatten()
+    }
+
+    // Whether a build anyone waits for asks for a token: a call for its first, or a critical one that is building for a further one.
+    pub(in crate::rustc) fn asked(&self) -> bool {
+        self.wanted() || self.waited_on(MORE)
+    }
+
     fn waited_on(&self, want: &str) -> bool {
         self.open(want).is_some_and(|f| {
             let free = locked(&f, LOCK_EX | LOCK_NB);
@@ -300,9 +326,10 @@ impl Pool {
             if waited >= said + w.notice {
                 said = waited;
                 (w.say)(&format!(
-                    "rust-checks: waiting on a compiler token, {} s so far (477 T700: all {} held)\n",
+                    "rust-checks: waiting on a compiler token, {} s so far: all {} of the {} that it may start on held (477 T700)\n",
                     waited.as_secs(),
-                    self.range().len() + self.own().len()
+                    self.range().len() + self.own().len(),
+                    self.counted()
                 ));
                 idle = super::orphan::swept(Path::new("/proc"), &self.dir, &idle, w.say);
             }
@@ -421,7 +448,8 @@ fn drain(end: &mut File) -> usize {
 // THE BROKER: each `tick`, every byte in the fifo is read back and its token freed - a byte offered and left unread, or one cargo
 // returned; the bytes cargo holds are the tokens still held. A byte offered and gone is a reader's, so another is offered at the
 // next look; a byte back unread puts the next offer `quiet` away. An offer is a token free at that instant, taken only while no
-// call that may take it waits for its first (`Pool::grown`). Ends at `stop`, every token it holds freed.
+// call that may take it waits for its first (`Pool::grown`); a critical build's broker that finds none says so (`Pool::short`) until a
+// byte comes back, which is its cargo wanting no more. Ends at `stop`, every token it holds freed.
 pub(in crate::rustc) fn broke(
     pool: &Pool,
     mut end: File,
@@ -430,6 +458,7 @@ pub(in crate::rustc) fn broke(
     quiet: Duration,
 ) {
     let mut held: Vec<File> = Vec::new();
+    let mut short: Option<File> = None;
     let mut next = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         std::thread::sleep(tick);
@@ -437,12 +466,15 @@ pub(in crate::rustc) fn broke(
         held.truncate(held.len().saturating_sub(back));
         if back > 0 {
             next = Instant::now() + quiet;
+            short = None;
         }
         if Instant::now() >= next {
             if let Some(t) = pool.grown() {
                 if (&end).write_all(&[TOKEN]).is_ok() {
                     held.push(t);
                 }
+            } else if short.is_none() {
+                short = pool.short();
             }
         }
     }

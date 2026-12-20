@@ -272,9 +272,9 @@ impl Job {
 }
 
 // The machine has slots and none is free: the next compile to start would wait behind this one.
-// Where no place is waited for (494 T22), a call waiting for its first token is that wait.
+// Where no place is waited for (494 T22), a call waiting for its first token is that wait, and a critical build asking for a further one (497 T91).
 fn crowded(world: &World) -> bool {
-    let waiting = |p: &slot::pool::Pool| p.lent.is_some() && p.wanted();
+    let waiting = |p: &slot::pool::Pool| p.lent.is_some() && p.asked();
     world.slots.count > 0
         && (!slot::spare(&world.slots) || world.slots.pool.as_ref().is_some_and(waiting))
 }
@@ -903,9 +903,10 @@ fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Spare,
         Some(p) => Some(p.take_free().ok_or(())?),
         None => None,
     };
-    // where no place is waited for (494 T22) the spare one beside it is a token: the last a long build may start on is left
+    // where no place is waited for (494 T22) the spare one beside it is a token: the last a long build may start on is left, and
+    // every one while a critical build asks for a further (497 T91)
     if let Some(p) = world.slots.pool.as_ref().filter(|p| p.lent.is_some()) {
-        drop(p.take_free().filter(|_| !p.wanted()).ok_or(())?);
+        drop(p.take_free().filter(|_| !p.asked()).ok_or(())?);
     }
     let crates = [shown(world, manifest)];
     slot::mark::held(

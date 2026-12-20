@@ -4,7 +4,7 @@
 //
 // - `tokens`, the default: NO PLACES. A build waits for its first compiler token alone; the wide places stand at 16, past every
 //   first token the pool gives, so none is waited for. And IDLE TOKENS ARE LENT (`pool.rs`): a build grows by the critical path's and
-//   the lane's tokens while nobody entitled to them waits, and gives each back as the rustc on it ends.
+//   the lane's tokens while nobody entitled to them waits, and gives each back once it has no crate ready for it.
 // - `places`: as before it - four wide places, nothing lent. The back-out, and the other candidate kept:
 //   `echo places > ~/.cache/l7r-build-slots/policy`. Every build started after it follows.
 //

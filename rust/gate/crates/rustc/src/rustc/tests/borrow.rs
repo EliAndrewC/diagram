@@ -1,5 +1,5 @@
 // NO PLACES, AND IDLE TOKENS LENT (494 T22, `slot/pool.rs`, `slot/policy.rs`): a long build grows by the critical path's and the lane's
-// tokens while nobody entitled to them waits, gives each back as its rustc ends, and lets a short build's first token go before its own.
+// tokens while nobody entitled to them waits, gives each back, and lets a short build's first token go before its own and a critical build's further ones before its further ones.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -36,8 +36,13 @@ fn nothing(r: &mut File) -> bool {
     !r.read(&mut b).is_ok_and(|n| n == 1)
 }
 
+// How many bytes stand in `r` at this instant, one at the most, read.
+fn taken(r: &mut File) -> usize {
+    r.read(&mut [0u8; 1]).unwrap_or(0)
+}
+
 // `f` true within 5 s.
-fn soon(f: impl Fn() -> bool) -> bool {
+fn soon(f: impl FnMut() -> bool) -> bool {
     l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
 }
 
@@ -143,4 +148,68 @@ fn a_build_waits_for_no_place_and_one_word_brings_the_places_back() {
     // a run's own word over it
     let own = |k: &str| (k == "L7R_BUILD_POLICY").then(|| "tokens".to_owned());
     assert_eq!(slots(&own).room.unwrap().extra, 14);
+}
+
+// Whether a critical build that is building asks for more at this instant: the mark its broker holds.
+fn asks_more(dir: &Path) -> bool {
+    Pool::of(&none, dir, true).unwrap().asked() && !wide(dir).wanted()
+}
+
+// Two long builds and a critical one in `dir`, every token held: the critical on its first alone, the first long grown by five.
+fn crowd(dir: &Path) -> [(Joined, File); 3] {
+    let critical = Pool::of(&none, dir, true).unwrap();
+    let first = critical.take_free().unwrap();
+    let second = wide(dir).take_free().unwrap();
+    let mut long = joined(&wide(dir));
+    assert_eq!((0..5).filter_map(|_| one_byte(&mut long.1)).count(), 5);
+    let on = |p: &Pool, t: File| {
+        let mut env = BTreeMap::new();
+        let build = pool::join(p, t, &mut env).unwrap();
+        (build, reader(&fifo_of(&env)))
+    };
+    let critical = on(&critical, first);
+    // it asks for a second before the other long build does
+    soon(|| asks_more(dir));
+    [critical, long, on(&wide(dir), second)]
+}
+
+// Catches a critical build left on its first token while the long builds beside it take each one freed (develop's refresh of
+// cfbf9df60f, 13.2 min on 2026-12-20).
+#[test]
+fn a_critical_build_that_is_building_takes_each_token_freed_before_a_long_one_grows() {
+    let dir = scratch("borrow-critical-grows");
+    let [(critical, mut c), (long, mut l), (other, mut o)] = crowd(&dir);
+    // both read at once, as cargos with crates ready do; l gives back a token a round
+    let (mut ours, mut theirs) = (0, 0);
+    for round in 1..=4 {
+        l.write_all(b"+").unwrap();
+        soon(|| {
+            ours += taken(&mut c);
+            theirs += taken(&mut o);
+            ours + theirs == round
+        });
+    }
+    assert_eq!((ours, theirs), (4, 0));
+    drop((critical, long, other));
+    assert!(comes_to(&dir, 8, 0));
+}
+
+// Catches a critical build with nothing more to compile keeping the others from growing.
+#[test]
+fn a_critical_build_that_leaves_its_offer_unread_lets_the_long_ones_grow() {
+    let dir = scratch("borrow-critical-sated");
+    let [(critical, _c), (long, mut l), (other, mut o)] = crowd(&dir);
+    l.write_all(b"+").unwrap();
+    assert_eq!(one_byte(&mut o), Some(b'+'));
+    drop((critical, long, other));
+}
+
+// Catches a pre-warm, which nobody waits on, taking a token a critical build asks for.
+#[test]
+fn a_critical_build_asking_for_more_is_asked_for_until_it_ends() {
+    let dir = scratch("borrow-critical-asked");
+    let [(critical, _c), _long, _other] = crowd(&dir);
+    assert!(wide(&dir).asked());
+    drop(critical);
+    assert!(soon(|| !wide(&dir).asked()));
 }
