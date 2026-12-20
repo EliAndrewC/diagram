@@ -36,6 +36,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T96 [kind: mechanism/tooling] no check refuses a path to a file under docs/process/<IDENT>/ that does not exist (a deleted decision.md, a renamed why.md): 495 T91 swept 12 sites naming FILE_LINE_CAP, HISTORY_NEVER_REWRITTEN, MEASURED_MAX_BUILDERS, PUSH_NEEDS_GREEN_GATE and BUILDER_PRE_REVIEW decision.md by hand (BUILDER_PRE_REVIEW's already dead in rust/gate/crates/measure_session/src/measure/pre_review.rs); a check over code, comments and docs outside specs/ and docs/records/ that names each such dead path, fixtures in tempdir tests aside, would catch the next conversion's leftovers (495 T87's dry run, docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md)
       research: rendering
+- [ ] T97 [procedure: process-decision-conversion] [kind: local/tooling] conversion trial 12 of at most twenty: `HOUSE_STYLE_CORRECTED` (the GM, 2026-12-20: up to twenty trials, one at a time, the fixes in between; success is 2-3 clean in a row, and the count of three starts with this trial; his go before any rollout): its old-layout decision converted to the new format by the conversion procedure, its rule sites cited in the bare rule form; filed once trial 11's fixes 495 T80, T84, T85 and 497 T85 were on develop; measured as trial 11 (T77) was, with its context at the first write of CLAUDE.md and at the hand-in; successful if it leaves no obvious problem to fix and no obvious improvement to make
+      research: rendering
 - [ ] GM review (make gm-reviewed F=495) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
