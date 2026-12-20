@@ -202,7 +202,7 @@ fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
     // and again before each judgment: the run before it walked the fixture, and a process another test thread forks meanwhile holds
     // what that walk had open until it execs (feature 449 T167)
     only_held_by(&base, &[cwd.id(), fd.id()]);
-    assert_eq!(names(&plan(&c, now()), &c), gone);
+    assert_eq!(names(&plan(&c, now(), 0), &c), gone);
     assert!(dry.stdout.contains("would remove") && dry.stdout.contains("6 entries"));
     // a dry run removes and stamps nothing
     assert!(c.root.join("trials").exists() && !c.state.join("stamp").exists());
@@ -319,7 +319,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(touched.unwrap().success());
     c.root = base.join("empty-root");
     std::fs::create_dir_all(&c.root).unwrap();
-    assert!(plan(&c, now()).iter().any(|i| i.path == mark));
+    assert!(plan(&c, now(), 0).iter().any(|i| i.path == mark));
 }
 
 #[test]
@@ -331,12 +331,12 @@ fn nothing_is_swept_where_the_tree_or_the_process_table_cannot_be_read() {
     c.sessions = base.join("no-sessions");
     // no process another test thread forked still holding what the planting had open (feature 449 T167; see the test above)
     only_held_by(&base, &[]);
-    assert_eq!(names(&plan(&c, now()), &c), ["old.log"]);
+    assert_eq!(names(&plan(&c, now(), 0), &c), ["old.log"]);
     c.proc = base.join("no-proc");
-    assert!(plan(&c, now()).is_empty());
+    assert!(plan(&c, now(), 0).is_empty());
     c.proc = PathBuf::from("/proc");
     c.root = base.join("root/old.log");
-    assert!(plan(&c, now()).is_empty());
+    assert!(plan(&c, now(), 0).is_empty());
     let gone = Item {
         path: base.join("never"),
         bytes: 0,
@@ -433,7 +433,7 @@ fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_id
     std::fs::write(base.join("proc/1/comm"), "bash\n").unwrap();
     c.proc = base.join("proc");
     assert_eq!(
-        names(&plan(&c, now()), &c),
+        names(&plan(&c, now(), 0), &c),
         ["-proj/current/tasks/a.output"]
     );
     let swept = with(&args(&["now", "--keep", "current"]), &mut c, now());

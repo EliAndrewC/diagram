@@ -2,7 +2,7 @@
 // container specifically is leaving artifacts sitting around"). Measured 2026-11-25 (`du` of each build directory, `df`): the cache
 // held 190 GB against its 100 GB budget, and `make cache-clean DRY=1` freed 27 MB, because T158's rules take only a proven-dead build
 // directory and a crate's variants past its newest sixteen - a live tree's build directory was "never removed whole", and every tree
-// the cache held was live. The budget was a number nothing held.
+// the cache held was live. The budget was a number nothing held. (Those variants now go after these profiles, 497 T29, `variants.rs`.)
 //
 // The rule: past the budget (or, from the low-disk trigger, short of the free-space share), whole PROFILES of live trees' build
 // directories go - `debug/`, `cover-gate/`, `tool/`, each a child directory, never the build directory's own files (the guard's kept
@@ -10,7 +10,7 @@
 // - not of the mirror's build directory (the guard hook runs its kept binary), not of a KEPT builder pool tree's (451 T285: a free
 //   pool tree is idle, and its warm cache is what the pool keeps; narrowed by 451 T526, below), and not in a build directory in use
 //   (`cargo::in_use`: a live process holds a path under it, or its run record names a live member);
-// - idle past `L7R_CACHE_IDLE_HOURS` (12, the variants' knob): nothing in it changed since;
+// - idle past `L7R_CACHE_IDLE_HOURS` (12): nothing in it changed since;
 // - its tree's ranked: a tree IDLE first - none of its trees exists (a landing tree between landings, a name the suites build into), or
 //   each one's HEAD log (`.git/logs/HEAD`: a commit, a checkout, a reset) is older than the knob and no live process has its cwd in
 //   it - and only then an ACTIVE tree's idle profile (a coverage family no gate has run since), so a tree in use keeps its working set

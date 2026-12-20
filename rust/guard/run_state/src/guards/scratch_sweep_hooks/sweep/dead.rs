@@ -211,8 +211,8 @@ fn dead(units: &[Unit], prints: &HashMap<u64, usize>, lock: &Lock) -> BTreeSet<u
 
 // A `deps/` file: its path, its crate and whether it is a library's metadata or a linked file, the two that name a unit's
 // incremental directory.
-struct Built {
-    path: PathBuf,
+pub(super) struct Built {
+    pub(super) path: PathBuf,
     krate: String,
     kind: Kind,
 }
@@ -225,7 +225,7 @@ enum Kind {
 }
 
 // A profile's `deps/` files by their unit's hash.
-fn built(profile: &Path) -> HashMap<String, Vec<Built>> {
+pub(super) fn built(profile: &Path) -> HashMap<String, Vec<Built>> {
     let mut out: HashMap<String, Vec<Built>> = HashMap::new();
     for (path, name, _) in children(&profile.join("deps")) {
         let Some((stem, hash, rest)) = split(&name) else {
