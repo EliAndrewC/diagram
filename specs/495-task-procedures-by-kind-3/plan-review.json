@@ -818,6 +818,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T90 (495 T87's dry run: 7 old-layout decisions' hook suites, 175 cases, stand under no section heading, so no `Asserts` line could state them, measured 2026-12-20 (495 T87's dry run, results.md))": {
+   "sha256": "97e739ae15a69afff26c56d9068b0f0de2824493fd0d45735d33ec218bea85ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "67126053350db3ab3534ecc243ac33517096ea800a0921c9d24f2935861309f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2779,6 +2791,52 @@
      "summary": "One landing; red exit records the failure and sets the task down, a cannot-be-done claim ruled through make arbiter-ask; no performance figure taken for the base-commit git grep/git show path.",
      "class": "within",
      "why": "Process mechanics of an ordinary task; nothing the request or spec asks is narrowed, and no figure is stated that would need a measurement key."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T90 (495 T87's dry run: 7 old-layout decisions' hook suites, 175 cases, stand under no section heading, so no `Asserts` line could state them, measured 2026-12-20 (495 T87's dry run, results.md))",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T90-D1",
+     "summary": "Of the task line's two remedies (the check reads a comment directly above a case, or its refusal says to put a heading), take the first: suite.rs's cases reads, for a case under no section heading, the # comment run directly above it as that case's words.",
+     "class": "within",
+     "why": "The task line offers exactly these two alternatives joined by 'or'; choosing one of them narrows nothing. It also serves the trials' purpose in request.md (one at a time, the fixes in between): the 495 T87 dry run's 70 cases of test-main-tree-hooks.sh stop being refused for a line the conversion did write."
+    },
+    {
+     "id": "T90-D2",
+     "summary": "The comment run ends at a blank line, a heading or any other line; it states only the case directly below it, not the next case nor one past a blank line.",
+     "class": "within",
+     "why": "This is the literal meaning of 'a comment directly above a case' in the task line; nothing the request or task asks for is excluded."
+    },
+    {
+     "id": "T90-D3",
+     "summary": "Under a heading the section's comments remain its words as before, so every suite's headed cases read the same.",
+     "class": "within",
+     "why": "Keeps the existing behavior the task does not ask to change; the task concerns only cases under no heading (including UNCOMMITTED_WORK_NOT_DISCARDED's 6 cases above its first heading, which the rule covers)."
+    },
+    {
+     "id": "T90-D4",
+     "summary": "tested.rs's cite (the refusal of an unstated test) names the new place: a suite case's section or, under no heading, the comment directly above it.",
+     "class": "within",
+     "why": "The task's fault includes the refusal repeating 'with the same words', naming a place the case does not have; updating its words to the newly accepted place is part of the fix."
+    },
+    {
+     "id": "T90-D5",
+     "summary": "A test in tests/tested.rs fixes the behavior: two cases stated, the comment's next case and one past a blank line unstated; exits green on it plus the module's existing tests under make builder-checks, red recorded and ruled through make arbiter-ask.",
+     "class": "within",
+     "why": "Enforcement of what the task asks for (GM 2026-09-20); the exits are the standing process."
+    },
+    {
+     "id": "T90-D6",
+     "summary": "Order: before the next conversion trial, beside 495 T80 (the same refusal's bare-name half); budget one landing.",
+     "class": "within",
+     "why": "Matches request.md's 'the fixes in between' trials and the task line's pointer to T80; no scope is dropped."
     }
    ]
   }

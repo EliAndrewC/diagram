@@ -104,6 +104,39 @@ fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section
     );
 }
 
+// A suite case under no heading is stated by the comment run directly above it, and that comment states no other
+// case: a blank line or a case between ends the run (495 T90: 7 old-layout decisions' suites, 175 cases, stood under no heading).
+#[test]
+fn a_suite_case_under_no_heading_is_stated_by_the_comment_directly_above_it_and_no_other_case_by_it(
+) {
+    let root = repo("pf-tested-suite-above");
+    tested_ident(&root, "");
+    put(
+        &root,
+        "rust/guard/src/guards/x_hooks.rs",
+        &format!("fn f() {{}}\n{}", cite("//", ID)),
+    );
+    put(
+        &root,
+        "tests/hooks/test-x-hooks.sh",
+        &format!("#!/usr/bin/env bash\n# Asserts {ID}.bites.\ncheck \"a write\" blocked \"$(e)\"\ncheck \"a second write\" blocked \"$(e)\"\n# Asserts {ID}.bites.\n\ncheck \"a move\" blocked \"$(e)\"\necho \"1. WHAT PASSES\"\n# it reads\n# Asserts {ID}.bites.\ncheck \"a read\" ok \"$(e)\"\n"),
+    );
+    refs(&root);
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(
+        got[0].starts_with("tests/hooks/test-x-hooks.sh: 2 tests of the code citing NEW_RULE names no rule of its card: a second write, a move - "),
+        "{}",
+        got[0]
+    );
+    assert!(
+        got[0]
+            .contains("a suite case's section or, under no heading, the comment directly above it"),
+        "{}",
+        got[0]
+    );
+}
+
 // A guard that stands in a shared crate has its suite's cases read as the guard crate's own do (490 T96).
 #[test]
 fn a_shared_crate_s_guard_has_its_suite_s_cases_read() {

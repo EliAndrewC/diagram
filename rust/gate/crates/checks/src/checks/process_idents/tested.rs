@@ -2,7 +2,7 @@
 // 2026-12-16 as 485 tasks.md T131 records it: the process-format bundle's tests section was 62% of a bundle, 107 KB of 173 KB
 // for GUARD_MESSAGE_TERSE, for this one judged rule): each test of the code citing a new-layout ident names a rule of its card,
 // on a comment line opening `Asserts` (`// Asserts <IDENT>.<rule>.`) - a Rust `#[test]` in its doc comment or a body comment, a guard
-// suite's case (`tested/suite.rs`) in a `#` comment of its section - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
+// suite's case (`tested/suite.rs`) in a `#` comment of its section or, under none, directly above it - or the ident's `ident.json` lists it `untested_by_design` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
 // "why": ...}`, covering every test under it: `untested.rs`), or the baseline counts it. Else `check process-idents` refuses the test's file, naming each unstated test.
 //
 // THE BASELINE (`docs/settings/tested-behaviors-baseline.jsonl`): a row `{"ident", "file", "unstated": <n>}` for each file of
@@ -37,7 +37,7 @@ pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl
 pub(super) const DESIGN: &str = "untested_by_design";
 
 // One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read
-// from - a Rust test's doc and body comments, a suite case's section heading and that section's comments, a line each.
+// from - a Rust test's doc and body comments, a suite case's section heading and that section's comments, or under none the comment directly above it, a line each.
 pub(super) struct Listed {
     pub file: String,
     pub name: String,
@@ -234,7 +234,7 @@ pub(super) fn check(
             },
             |first| {
                 format!(
-                    "state the rule each asserts on a comment line of its own, {} (one of {}), in a Rust test's doc or body, a suite case's section",
+                    "state the rule each asserts on a comment line of its own, {} (one of {}), in a Rust test's doc or body, a suite case's section or, under no heading, the comment directly above it",
                     form(file, first),
                     rules.join(", ")
                 )

@@ -8,6 +8,8 @@
 // - a pass counted in place, by the words the line prints for it (`ok <label>`, else `FAIL: <label>`), else by the line;
 // - a line in the form `check "<label>" <outcome>`, its helper the suite's own or a sourced one's.
 // A helper's own body is no case, its callers are; a `case_<nn>` function is a part of the suite, its lines read as any others.
+// A case's words are its section's heading and comments, and under no heading the `#` comment run directly above it (495 T90:
+// 7 of the 88 old-layout decisions' suites have cases under no heading, 175 in all, and a comment put above one was not read).
 
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
@@ -150,37 +152,47 @@ fn case(line: &str, helpers: &BTreeSet<String>) -> Option<String> {
     })
 }
 
-// A guard suite's cases, each with its section's heading and that section's comments; the header above the first section is
-// no case's.
+// A guard suite's cases, each with its section's heading and that section's comments, or under no heading the comment run
+// directly above it; the header above the first section is no case's but where it stands directly above one.
 pub(super) fn cases(rel: &str, text: &str, out: &mut Vec<Listed>) {
     let lines: Vec<&str> = text.lines().collect();
     let functions = functions(&lines);
     let helpers = helpers(&lines, &functions);
     let mut section: Option<String> = None;
-    let mut open: Vec<String> = Vec::new();
-    let close = |section: &Option<String>, open: &mut Vec<String>, out: &mut Vec<Listed>| {
-        for name in open.drain(..) {
-            out.push(Listed {
-                file: rel.to_owned(),
-                name,
-                text: section.clone().unwrap_or_default(),
-            });
-        }
-    };
+    let mut open: Vec<(String, Vec<String>)> = Vec::new();
+    let mut above: Vec<String> = Vec::new();
+    let close =
+        |section: &Option<String>, open: &mut Vec<(String, Vec<String>)>, out: &mut Vec<Listed>| {
+            for (name, own) in open.drain(..) {
+                let words: Vec<String> = section.iter().cloned().chain(own).collect();
+                out.push(Listed {
+                    file: rel.to_owned(),
+                    name,
+                    text: words.join("\n"),
+                });
+            }
+        };
     for (at, line) in lines.iter().enumerate() {
         if let Some(heading) = group(&SECTION, line) {
             close(&section, &mut open, out);
             section = Some(heading);
+            above.clear();
         } else if let Some(said) = line.trim_start().strip_prefix('#') {
+            // under a heading the section holds the comment; under none, the case below it does
             if let Some(s) = section.as_mut() {
                 s.push('\n');
                 s.push_str(said.trim());
+            } else {
+                above.push(said.trim().to_owned());
             }
-        } else if !functions
-            .iter()
-            .any(|(name, from, to)| helpers.contains(name) && (*from..=*to).contains(&at))
-        {
-            open.extend(case(line, &helpers));
+        } else {
+            let directly = std::mem::take(&mut above);
+            if !functions
+                .iter()
+                .any(|(name, from, to)| helpers.contains(name) && (*from..=*to).contains(&at))
+            {
+                open.extend(case(line, &helpers).map(|name| (name, directly)));
+            }
         }
     }
     close(&section, &mut open, out);
