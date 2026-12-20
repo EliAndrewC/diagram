@@ -732,6 +732,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T06 (489 T47: two feature sets of aho-corasick built 36 libraries twice, unseen by any check)": {
+   "sha256": "6787bd2e1f82e1e30696c36121d9cd8742b505dcba06c2395c80ca47922f5a23",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "32f8cb8ecca067bd680eaf495b82afd5793b3a16b33b0230db9267d6bec7e131",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5108,6 +5120,58 @@
      "summary": "Goal: batch gate coverage green over the split crates so lane-628 lands; constraints: each crate's lines by its own tests, no behavior change, nothing reverted; order after T92's hand-in and before the batch lands; red exit records the failure and rules any cannot-be-done claim through make arbiter-ask; found and left: none.",
      "class": "within",
      "why": "Restates the repair inside the GM's ask to prioritize the remaining crate splitting; leaves no known defect, carves out nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T06 (489 T47: two feature sets of aho-corasick built 36 libraries twice, unseen by any check)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-D1 placement",
+     "summary": "A new test module guard_deps/outside_sets.rs beside 451 T325's feature_sets.rs, run over the real tree.",
+     "class": "within",
+     "why": "The task line asks for a check 'as 451 T325 holds our own' and names feature_sets.rs; a sibling module is that check's shape."
+    },
+    {
+     "id": "T06-D2 instrument",
+     "summary": "Reads cargo metadata (offline, locked, host platform filter) and models cargo's version 2 feature resolver (dev-deps for the root only, optional deps via dep:x / x/f, weak x?/f, build-deps and proc macros as host units, default only where declared), rather than cargo's unit graph as roots.py does.",
+     "class": "within",
+     "why": "How the split is detected is an implementation choice; the plan measured agreement with roots.py on today's tree (green), on the reverted aho-corasick line (red, naming 489 T47's finding), and on every root under rust/ (the same 12 libraries), so it catches what the task line asks it to catch."
+    },
+    {
+     "id": "T06-D3 scope: the gate's crates, test builds",
+     "summary": "Judges the test build of each crate of the gate (rust/gate, rust/gate/crates/*), outside libraries only, host and target units apart.",
+     "class": "within",
+     "why": "The task line scopes the check 'across the crates of the gate' to outside crates; 489 T47's finding was measured on test builds (roots.py 'test --no-run'), and host vs target units are distinct compiles in cargo, so treating them apart is accurate counting rather than a carve-out."
+    },
+    {
+     "id": "T06-D4 report and mend",
+     "summary": "Each split library told with its feature sets, up to three roots of each set, and the mend (name default's features as rust/Cargo.toml's aho-corasick line does, else a dev-dependency with the widest set).",
+     "class": "within",
+     "why": "Presentation of the failure; the full split is still reported, only the list of roots per set is capped, and the unit tests cover a split of more than three roots."
+    },
+    {
+     "id": "T06-D5 unit tests",
+     "summary": "Seeded-metadata unit tests: aho-corasick red and its mend green, dev-dependency, weak feature, build-dependency, proc macro, platform filter, more-than-three-roots split.",
+     "class": "within",
+     "why": "Enforcement of the requested check: each fails only if the check misses what it is meant to catch (GM 2026-09-20)."
+    },
+    {
+     "id": "T06-D6 embed and mode_a splits left",
+     "summary": "The 12 libraries split among embed's and mode_a's roots are not fixed or checked, as out of the task line's scope and not defects.",
+     "class": "within",
+     "why": "The task line's scope is the crates of the gate; embed and mode_a are other families that build their own binaries and share no build with a gate crate, and a doubled compile there is a cost outside the gate's lanes, not a wrong outcome under the GM's definition of a defect (2026-11-19), so leaving them is not a narrowing of what was asked."
+    },
+    {
+     "id": "T06-D7 order, exits, budget, done",
+     "summary": "After 489 T47's aho-corasick mend; one landing; done when the real-tree test is green today and red on the old aho-corasick line; a claim of impossibility goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and acceptance that test exactly the requested behavior; nothing narrowed."
     }
    ]
   }
