@@ -6,8 +6,8 @@
 // base took other tasks' staged work as its own):
 //
 // - `comments`: every change is a comment - a `.rs` file the same once its comments are taken out, doc comments (`///`, `//!`,
-//   `/** */`, `/*! */`) as well as plain ones (and the whitespace between tokens read as one space), a shell file's or a Makefile's
-//   changed lines each a `#` comment, a `.md` file's any line, a process decision's own `docs/process/<IDENT>/ident.json` or
+//   `/** */`, `/*! */`) as well as plain ones (and the whitespace between tokens read as one space), a shell, Makefile,
+//   Python, TOML or YAML file's changed lines each a `#` comment (core's `comment_form::opener`, the close-out's table too, 495 T92), a `.md` file's any line, a process decision's own `docs/process/<IDENT>/ident.json` or
 //   `refs.json` any line as its `.md` is (490 T67: check process-idents, which runs whatever this says, reads them; 490 T02's
 //   conversion of comment lines, .md and those two ran every test of two crates), its `measurements.jsonl` too, which the same check
 //   reads (495 T71: 495 T68's conversion in a light tree had to leave its line out), a saved measurement's data (`.txt`, `.tsv`, `.csv`,
@@ -24,9 +24,9 @@
 //
 // The `.rs` reading is a comparison of the file's two sides with the comments taken out, never a line's look: a line opening `//`
 // inside a string literal is the string's, so a lexer (core's `comment_form::strip`) tells strings, raw strings, byte strings and char literals from
-// comments and lifetimes. A shell file or Makefile is the same where its lines but its `#` comments are, in order; a `#` line after
-// a line ending `\` continues a command, so it is code. What it cannot tell: a `#` line inside a shell heredoc is the heredoc's
-// data, read as a comment - the promotion's checks run over it all the same.
+// comments and lifetimes. A file whose comments open `#` is the same where its lines but its `#` comments are, in order; a `#` line after
+// a line ending `\` continues a command, so it is code. What it cannot tell: a `#` line inside a shell heredoc or a
+// TOML, YAML or Python string of several lines is data, read as a comment - the promotion's checks run over it all the same.
 
 use std::path::Path;
 

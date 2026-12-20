@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use super::super::super::super::tests::{feature_at, git, repo};
-use super::{carries, cites, opener, out_of_scope, refusals, Scope};
+use super::{carries, cites, out_of_scope, refusals, Scope};
 
 // A `git diff -U0` section of `path` adding `added` and removing `removed`.
 fn section(path: &str, added: &[&str], removed: &[&str]) -> String {
@@ -154,18 +154,10 @@ fn the_feature_s_arbiter_rulings_are_in_scope_by_path() {
 }
 
 #[test]
-fn citations_and_openers() {
+fn citations_are_read_whole() {
     assert!(cites("x\n// PROCESS: `A_B`, `X_Y` - r\n", "X_Y"));
     assert!(!cites("// PROCESS: `X_Y_TOO`\n", "X_Y"));
     assert!(!cites("X_Y\n", "X_Y"));
-    assert_eq!(opener("a/b.rs", &|| None), Some("//"));
-    assert_eq!(opener("Makefile", &|| None), Some("#"));
-    assert_eq!(opener("a/README", &|| None), None);
-    // 485 T23: a site in a TOML or YAML file takes its citation in a `#` comment; JSON has no comment form
-    for p in ["rust/Cargo.toml", ".github/x.yml", "a/b.yaml"] {
-        assert_eq!(opener(p, &|| None), Some("#"), "{p}");
-    }
-    assert_eq!(opener("a/b.json", &|| None), None);
 }
 
 // End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.

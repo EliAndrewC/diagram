@@ -8,7 +8,9 @@
 use crate::codeid::{find, raw_open};
 
 pub mod only;
+mod opener;
 mod strip;
+pub use opener::opener;
 pub use strip::strip;
 
 // What a comment line says, its `//` and one space after it dropped, or None for a line that is not a comment.

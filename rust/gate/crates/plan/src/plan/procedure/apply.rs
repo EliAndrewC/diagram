@@ -19,9 +19,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::comment_form::opener;
 use l7r_gate_core::record::repo::git_out;
 
-use super::close::{findings, scope::opener};
+use super::close::findings;
 
 // `id` is written as an ident: a capital, then capitals, digits and underscores.
 fn is_ident(id: &str) -> bool {

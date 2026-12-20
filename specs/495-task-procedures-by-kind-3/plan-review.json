@@ -424,6 +424,44 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "21420cbdb9750d2ed075f233291a2362e7b9bfff3bfb479652949b6204abb312",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T92-table-in-core",
+     "summary": "The comment-opener table moves from plan's close/scope.rs into core as comment_form::opener; scope.rs, apply.rs's citable and only.rs all read it.",
+     "class": "within",
+     "why": "Where the one table lives is design; the task line asks that the two rules read one table, and placing it below both readers does exactly that without narrowing anything."
+    },
+    {
+     "id": "T92-hash-files-join",
+     "summary": "The comments-alone rule (rust comments, a light tree's hand-in) takes # lines of .toml, .yml, .yaml and .py files as comments, as the scope check's opener already did, alongside .sh, .mk, Makefiles and #! lines.",
+     "class": "within",
+     "why": "This is the task line itself: the hand-in reads a .toml # comment as code where the scope check takes it, and 'the two rules read one table'. Taking the scope table's whole # set (yml, yaml, py too) is what one table means; it widens nothing the line did not name (the line lists .yml, .yaml and .py as the opener's)."
+    },
+    {
+     "id": "T92-multiline-string-gap",
+     "summary": "A # line inside a multi-line Python/TOML/YAML string reads as a comment, the same line-by-line gap the shell heredoc already has; the promotion's checks run over such files regardless.",
+     "class": "within",
+     "why": "Not a carve-out from what was asked: it is the existing line-wise reading (485 D6 calls the comment test a GUESS) applied to the newly agreed kinds, with the promotion's checks still running over the file. The request asks the two rules to agree, not for a string-aware parser; no known wrong outcome is left."
+    },
+    {
+     "id": "T92-md-rs-own-arms",
+     "summary": "In comments_only a .md file keeps its any-line arm and a .rs file keeps the lexer, ahead of the table; only the table's # answer is read there.",
+     "class": "within",
+     "why": "A .md is taken whole as a document under the hand-in's documents-and-comments rule (497 T09), a different rule from the comment table; a .rs file's lexer reads the same // opener the table names, more exactly. The task line scopes the disagreement to the # kind (the one kind the two rules disagree on among the files the 88 name), and keeping these arms leaves no wrong outcome, so it is not a narrowing."
+    },
+    {
+     "id": "T92-tests-no-red",
+     "summary": "Core's comment_form/tests.rs gains the moved opener cases with #! cases and a case per # file kind (added/removed # PROCESS: line is comments alone; changed value or trailing comment is code); no red on old code owed since T87's dry run showed the fault.",
+     "class": "within",
+     "why": "Tests that enforce the requested agreement serve the request; the no-red choice follows the standing 494 T94 rule and narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -759,6 +797,18 @@
   },
   "### T81 Approach (checklist part A)": {
    "sha256": "95cfafa3cde322920680005a55d33a1552c255e3024bf11bb352f5079321d3e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T92 (a `#` comment in a .toml file: in scope for the close-out, code for a light tree's hand-in)": {
+   "sha256": "2210e60cf6fd124fdfbf6b536c611510722201b8ec1cc152e8b0ab8e2acfcee7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "55ef24a213a5f45ebd5df59a1d8bd06d53ff13f4b21c2acb4e68084517c65dd8",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -2625,6 +2675,46 @@
      "summary": "The plan lint's acceptance of `observed` and a date alone is not fixed here; filed as T93, to land after this and before T87",
      "class": "within",
      "why": "The task names SPEC_LINTED_BEFORE_REVIEW alone; the plan lint is another decision's rule, and the finding is filed with its order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T92 (a `#` comment in a .toml file: in scope for the close-out, code for a light tree's hand-in)",
+    "### T92 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T92-table-in-core",
+     "summary": "The comment-opener table moves from plan's close/scope.rs into core as comment_form::opener; scope.rs, apply.rs's citable and only.rs all read it.",
+     "class": "within",
+     "why": "Where the one table lives is design; the task line asks that the two rules read one table, and placing it below both readers does exactly that without narrowing anything."
+    },
+    {
+     "id": "T92-hash-files-join",
+     "summary": "The comments-alone rule (rust comments, a light tree's hand-in) takes # lines of .toml, .yml, .yaml and .py files as comments, as the scope check's opener already did, alongside .sh, .mk, Makefiles and #! lines.",
+     "class": "within",
+     "why": "This is the task line itself: the hand-in reads a .toml # comment as code where the scope check takes it, and 'the two rules read one table'. Taking the scope table's whole # set (yml, yaml, py too) is what one table means; it widens nothing the line did not name (the line lists .yml, .yaml and .py as the opener's)."
+    },
+    {
+     "id": "T92-multiline-string-gap",
+     "summary": "A # line inside a multi-line Python/TOML/YAML string reads as a comment, the same line-by-line gap the shell heredoc already has; the promotion's checks run over such files regardless.",
+     "class": "within",
+     "why": "Not a carve-out from what was asked: it is the existing line-wise reading (485 D6 calls the comment test a GUESS) applied to the newly agreed kinds, with the promotion's checks still running over the file. The request asks the two rules to agree, not for a string-aware parser; no known wrong outcome is left."
+    },
+    {
+     "id": "T92-md-rs-own-arms",
+     "summary": "In comments_only a .md file keeps its any-line arm and a .rs file keeps the lexer, ahead of the table; only the table's # answer is read there.",
+     "class": "within",
+     "why": "A .md is taken whole as a document under the hand-in's documents-and-comments rule (497 T09), a different rule from the comment table; a .rs file's lexer reads the same // opener the table names, more exactly. The task line scopes the disagreement to the # kind (the one kind the two rules disagree on among the files the 88 name), and keeping these arms leaves no wrong outcome, so it is not a narrowing."
+    },
+    {
+     "id": "T92-tests-no-red",
+     "summary": "Core's comment_form/tests.rs gains the moved opener cases with #! cases and a case per # file kind (added/removed # PROCESS: line is comments alone; changed value or trailing comment is code); no red on old code owed since T87's dry run showed the fault.",
+     "class": "within",
+     "why": "Tests that enforce the requested agreement serve the request; the no-red choice follows the standing 494 T94 rule and narrows nothing asked."
     }
    ]
   }

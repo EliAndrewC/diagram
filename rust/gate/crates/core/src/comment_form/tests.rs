@@ -1,7 +1,7 @@
 // The one comment form's readers and its rewrite (477 T576).
 
-use super::only::{work_base, HAND_IN_REFS};
-use super::{doc_marks, item_doc, module_header, plain, text};
+use super::only::{comments_only, work_base, HAND_IN_REFS};
+use super::{doc_marks, item_doc, module_header, opener, plain, text};
 use crate::ci::fixtures::{commit, git, repo};
 
 #[test]
@@ -126,4 +126,52 @@ fn a_held_tree_s_work_is_read_from_its_start_or_from_head_while_its_hand_in_stan
     // the stop is the holder's, no other tree's
     held(&root.join("other"));
     assert_eq!(work_base(&common, &root), None);
+}
+
+#[test]
+fn each_kind_of_file_has_its_comment_opener() {
+    assert_eq!(opener("a/b.rs", &|| None), Some("//"));
+    assert_eq!(opener("Makefile", &|| None), Some("#"));
+    assert_eq!(opener("a/README", &|| None), None);
+    // 485 T23: a site in a TOML or YAML file takes its citation in a `#` comment; JSON has no comment form
+    for p in ["rust/Cargo.toml", ".github/x.yml", "a/b.yaml"] {
+        assert_eq!(opener(p, &|| None), Some("#"), "{p}");
+    }
+    assert_eq!(opener("a/b.json", &|| None), None);
+    // a name with no extension, by its `#!` line (495 T66)
+    let by_line = |line: &str| opener("hooks/x", &|| Some(line.to_owned()));
+    for line in ["#!/bin/sh -e\n", "#! /usr/bin/env -S python3 -u\n"] {
+        assert_eq!(by_line(line), Some("#"), "{line}");
+    }
+    for line in ["#!/usr/bin/env node\n", "#!\n", "# a text\n", ""] {
+        assert_eq!(by_line(line), None, "{line}");
+    }
+}
+
+// Would catch a kind of file the scope takes a `#` comment in and a light tree's hand-in reads as code: 495 T87's dry run found
+// `.toml` such a kind.
+#[test]
+fn a_hash_comment_is_a_comment_in_every_file_the_table_opens_with_one() {
+    let (old, new) = ("a = 1\n", "# PROCESS: `X_Y`\na = 1\n");
+    for p in [
+        "rust/guard/Cargo.toml",
+        ".github/x.yml",
+        "a/b.yaml",
+        "a/b.py",
+        "a/b.sh",
+        "a/b.mk",
+        "Makefile",
+    ] {
+        assert!(comments_only(p, old, new), "{p}");
+        assert!(comments_only(p, new, old), "{p}");
+        // a value changed, and a comment set at a value's end, are code
+        assert!(!comments_only(p, old, "# c\na = 2\n"), "{p}");
+        assert!(!comments_only(p, old, "a = 1 # c\n"), "{p}");
+    }
+    assert!(comments_only(
+        "x/run",
+        "#!/bin/sh\na\n",
+        "#!/bin/sh\n# c\na\n"
+    ));
+    assert!(!comments_only("a/b.json", old, new));
 }

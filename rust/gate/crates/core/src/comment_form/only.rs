@@ -10,7 +10,7 @@ use l7r_base::names::own;
 use l7r_records::features::lookup;
 use l7r_records::procedure::is_conversion_record;
 
-use super::strip;
+use super::{opener, strip};
 use crate::plan::git_line;
 
 // Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it (the land crate's `hand_in.rs` writes it).
@@ -37,18 +37,13 @@ pub fn work_base(common: &Path, tree: &Path) -> Option<String> {
     builder_pool::started(common, tree).map(|at| at.base)
 }
 
-// Is `path` a shell file or a Makefile, read by its name or its first line?
-fn shell(path: &str, text: &str) -> bool {
-    let name = path.rsplit('/').next().unwrap_or(path);
-    let first = text.lines().next().unwrap_or("");
-    name == "Makefile"
-        || std::path::Path::new(name)
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("mk") || ext.eq_ignore_ascii_case("sh"))
-        || (first.starts_with("#!") && (first.contains("sh") || first.contains("bash")))
+// Is `path` a file whose comments open `#` - a shell file, a Makefile, a TOML or YAML file - by the table the close-out's scope reads
+// ([`opener`], 495 T92)?
+fn hashed(path: &str, text: &str) -> bool {
+    opener(path, &|| Some(text.to_owned())) == Some("#")
 }
 
-// The lines of a shell file or Makefile that are not a `#` comment, in order: a `#!` line, and a `#` line after one ending `\` (a
+// The lines of such a file that are not a `#` comment, in order: a `#!` line, and a `#` line after one ending `\` (a
 // command it continues), kept as code.
 fn uncommented(text: &str) -> Vec<&str> {
     let (mut before, mut out) = ("", Vec::new());
@@ -124,7 +119,7 @@ pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
         _ if path == BASELINE => pruned(old, new),
         Some("json" | "jsonl") => decision(path) || recorded(path),
         Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
-        _ => (shell(path, old) || shell(path, new)) && uncommented(old) == uncommented(new),
+        _ => (hashed(path, old) || hashed(path, new)) && uncommented(old) == uncommented(new),
     }
 }
 
