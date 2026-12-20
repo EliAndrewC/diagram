@@ -122,7 +122,8 @@ fn stopped(
         .into_iter()
         .flat_map(|i| i.split(',').map(str::to_owned))
         .collect();
-    let _turn = run_held::turn(common, proc, (feature, &ids), run_held::TURN_WAIT_S)?;
+    let by = (run_held::STOPS, run_held::TURN_WAIT_S);
+    let _turn = run_held::turn(common, proc, (feature, &ids), by)?;
     // read again under the lock: a resume may have ended the one read before it and started the next
     let lines = log::read(common);
     let d = dispatch(&lines, feature, task).ok_or_else(none)?;

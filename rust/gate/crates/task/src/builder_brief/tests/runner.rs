@@ -186,6 +186,33 @@ fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own
     drop(dir);
 }
 
+// 494 T78: a release, a hold, a stop and the runner's set-aside take the same lock, and the refusal said of each that the runner was
+// briefing the task. It names the command the lock file holds; a lock stamped with a pid alone (before T78) names none.
+#[test]
+fn a_hand_brief_refused_on_the_briefing_lock_names_the_command_that_holds_it() {
+    use crate::builder_brief::run_held::{
+        briefing_path, briefing_within, FREES, HOLDS, SETS_ASIDE, STOPS,
+    };
+    let (dir, root) = world("brief-lock-holder");
+    let e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let common = common_of(&root);
+    let refused = |who: &str| {
+        let hand = run(&ask, &root, &e, "");
+        assert_eq!(hand.code, 2, "{}", hand.stdout);
+        assert_eq!(hand.stderr, format!("builder-brief: refused - 9001 T01's briefing lock is taken by {who} (pid 4343) now: run this again once it ends\n"));
+    };
+    for command in [FREES, HOLDS, STOPS, SETS_ASIDE] {
+        let _lock = briefing_within(&common, "9001 T01", (4343, command), 0.0);
+        refused(command);
+    }
+    let _lock = briefing_within(&common, "9001 T01", (4343, HOLDS), 0.0);
+    std::fs::write(briefing_path(&common, "9001", "T01"), "4343").unwrap();
+    refused("another command");
+    assert!(pool_of(&root).is_empty());
+    drop(dir);
+}
+
 // 477 T611: a hand brief of a task whose held tree the runner's launch record names with its builder alive is refused naming it,
 // though no dispatch line is written yet; the builder gone, it passes.
 #[test]
@@ -222,11 +249,11 @@ fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_hol
     use crate::builder_brief::run_held::{briefing_path, briefing_within, turn};
     let dir = l7r_base::tempdir::TempDir::new("brief-missed");
     let common = dir.path();
-    let first = briefing_within(common, "9001 T01", 1, 0.0);
+    let first = briefing_within(common, "9001 T01", (1, "a"), 0.0);
     assert!(!first.missed());
-    assert!(briefing_within(common, "9001 T01,T02", 2, 0.0).missed());
+    assert!(briefing_within(common, "9001 T01,T02", (2, "b"), 0.0).missed());
     drop(first);
-    assert!(!briefing_within(common, "9001 T01,T02", 2, 0.0).missed());
+    assert!(!briefing_within(common, "9001 T01,T02", (2, "b"), 0.0).missed());
 
     let dir = l7r_base::tempdir::TempDir::new("brief-unasked");
     let locks = briefing_path(dir.path(), "9001", "T01");
@@ -235,6 +262,6 @@ fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_hol
     // the locks' directory a file: none can be opened
     std::fs::write(locks, "").unwrap();
     let proc = std::path::Path::new("/proc");
-    let taken = turn(dir.path(), proc, ("9001", &["T01".to_owned()]), 0.0);
+    let taken = turn(dir.path(), proc, ("9001", &["T01".to_owned()]), ("c", 0.0));
     assert!(!taken.unwrap().missed());
 }

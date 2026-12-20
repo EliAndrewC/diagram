@@ -211,7 +211,8 @@ const MISSED: &str =
 // briefing lock; none where the hold was lifted before this had the lock, so the task is briefed again as any.
 fn set_aside(common: &Path, env: &dyn Fn(&str) -> Option<String>, d: &Value) -> Option<String> {
     let name = d["task"].as_str().unwrap_or_default();
-    let briefing = run_held::briefing(common, name, std::process::id());
+    let by = (std::process::id(), run_held::SETS_ASIDE);
+    let briefing = run_held::briefing_within(common, name, by, run_held::BRIEFING_WAIT_S);
     if briefing.missed() {
         return hold(common, d).map(|why| format!("{why}; its tree still held - {MISSED}"));
     }

@@ -56,7 +56,7 @@ fn a_release_behind_a_long_turn_waits_for_it_and_is_kept() {
 // T21's tree was freed twelve seconds after the runner had briefed it again there (2026-12-19).
 #[test]
 fn a_release_waits_for_the_task_s_briefing_and_is_refused_where_it_does_not_end() {
-    use crate::builder_brief::run_held::briefing;
+    use crate::builder_brief::run_held::{briefing, briefing_path};
     let (dir, root) = layout_world("pool-release-briefing");
     let common = common_of(&root);
     let all = [coordinator_entry(&root), held(&dir.join("b1"), "T01")];
@@ -68,7 +68,7 @@ fn a_release_waits_for_the_task_s_briefing_and_is_refused_where_it_does_not_end(
         let r = run(&words(&args), &root, &env(&dir));
         assert!(
             r.stderr.contains(
-                "9001 T01 is being briefed, held, stopped or freed by another command (pid 4343)"
+                "9001 T01's briefing lock is taken by the lane's runner's brief of it (pid 4343)"
             ),
             "{args:?}: {} {}",
             r.stdout,
@@ -85,8 +85,17 @@ fn a_release_waits_for_the_task_s_briefing_and_is_refused_where_it_does_not_end(
     assert_eq!(holders(&common), [Vec::<String>::new()]);
     // a release the holder itself runs passes
     builder_pool::write(&common, &all).unwrap();
-    let _own = briefing(&common, "9001 T01", std::process::id());
+    let own = briefing(&common, "9001 T01", std::process::id());
     assert_eq!(release_beside(&dir, &root, "T01").join().unwrap(), 0);
+    drop(own);
+    // 494 T78: a release that takes the lock names itself in it
+    builder_pool::write(&common, &all).unwrap();
+    assert_eq!(release_beside(&dir, &root, "T01").join().unwrap(), 0);
+    let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T01")).unwrap();
+    assert_eq!(
+        stamp,
+        format!("{} a release of its tree", std::process::id())
+    );
 }
 
 #[test]

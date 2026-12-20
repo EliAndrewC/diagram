@@ -2249,6 +2249,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T78 (a hand brief refused during a release was told the lane's runner was briefing the task)": {
+   "sha256": "f035a0a4a1181f1e873bb04931472af4d71ad2d26fdf355807923cf6896a2818",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "4e6f5f6263afcb44ff632c2e97e1ba2dfd576926870ab6a3d4f46285e39cd0fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6586,6 +6598,64 @@
      "summary": "New tests on the T94 shape, one pinning the unchanged closing hold",
      "class": "within",
      "why": "The line's 'Red-first on the T94 shape'; enforcement of what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T78 (a hand brief refused during a release was told the lane's runner was briefing the task)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T78-lock-file",
+     "summary": "The lock file holds the pid and the command, stamped by all five takers",
+     "class": "within",
+     "why": "The task line asks for exactly this: the lock file holds the command too."
+    },
+    {
+     "id": "T78-refusals",
+     "summary": "briefing_refusal names the command; turn's refusal of a release or a stop names it too, in place of a list of four possibilities",
+     "class": "within",
+     "why": "The task line asks that the refusal name the holder; turn's refusal reads the same lock and reports the same holder. Who is refused and how long each waits are unchanged."
+    },
+    {
+     "id": "T78-red-first",
+     "summary": "The new test cases are written but not run against the old code",
+     "class": "within",
+     "why": "The cases still cover the refusal under each holder and what each command writes. The GM's words of 2026-12-19 contemplate writing tests without first running them red, and the block states openly that the red run was not done."
+    },
+    {
+     "id": "T78-choice-1",
+     "summary": "A holder other than the runner's brief gets the ending 'run this again once it ends'",
+     "class": "within",
+     "why": "Follows from naming the holder: such a holder starts no builder, so the old advice to wait would be wrong."
+    },
+    {
+     "id": "T78-choice-2",
+     "summary": "A release is named as a release, not by the command that asked for it",
+     "class": "within",
+     "why": "The task line itself names the holder as 'a release of its tree'; hand-ins, landings and the watchdog share that step."
+    },
+    {
+     "id": "T78-choice-3",
+     "summary": "A lock stamped with a pid alone is named 'another command'",
+     "class": "within",
+     "why": "Covers only locks written by a runner started before this lands, whose file records no command; it names no wrong holder."
+    },
+    {
+     "id": "T78-choice-4",
+     "summary": "The runner's own MISSED line in run/resume.rs is left",
+     "class": "within",
+     "why": "The task is about a refusal naming the wrong holder; the block states this line names no wrong holder."
+    },
+    {
+     "id": "T78-not-measured",
+     "summary": "A live refusal during a release is not measured",
+     "class": "within",
+     "why": "The task line asks for no live measurement, and the block discloses the gap."
     }
    ]
   }

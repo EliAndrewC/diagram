@@ -279,7 +279,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
     assert_eq!(made[0]["move"], DISPATCHED, "{made:?}");
     assert_eq!(
         std::fs::read_to_string(&lock).unwrap(),
-        std::process::id().to_string()
+        format!("{} the lane's runner's brief of it", std::process::id())
     );
     let f = std::fs::File::open(&lock).unwrap();
     assert!(l7r_base::tool::flock(&f, "-n"));

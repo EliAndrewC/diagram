@@ -3,7 +3,7 @@
 // no report and briefed it again at 01:47:13Z, twelve seconds before the tree's hand release, so a builder worked in a tree the
 // registry read as free.
 
-use l7r_gate_task::builder_brief::run_held::briefing;
+use l7r_gate_task::builder_brief::run_held::{briefing, briefing_path, SETS_ASIDE};
 use l7r_lane::pool_hold;
 
 use super::super::git;
@@ -141,6 +141,9 @@ fn a_held_task_s_clean_tree_is_freed_at_its_builder_s_end() {
             pool_hold::run::clear(&h.common).unwrap();
         }
         assert_eq!(swept_freeing(&h, answer), release, "{tag}");
+        // 494 T78: the set-aside names itself in the lock it takes, no brief
+        let stamp = std::fs::read_to_string(briefing_path(&h.common, "477", "T16")).unwrap();
+        assert_eq!(stamp, format!("{} {SETS_ASIDE}", std::process::id()));
         assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1, "{tag}");
         let w = woke(&h.common);
         assert!(w.len() == 1 && w[0].contains(said), "{tag}: {w:?}");

@@ -6,7 +6,7 @@ use std::os::unix::process::CommandExt as _;
 use std::process::{Child, Command};
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_brief::run_held::briefing;
+use l7r_gate_task::builder_brief::run_held::{briefing, briefing_path};
 use l7r_lane::pool_hold;
 
 use super::super::super::stop::{cli, STOPPED};
@@ -206,4 +206,7 @@ fn a_stop_waits_for_a_resume_under_way_and_ends_the_builder_it_started() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let s = moves_named(&h.common, STOPPED);
     assert_eq!(s[0]["agent_log"], "/a/2.log");
+    // 494 T78: the stop names itself in the lock it takes
+    let stamp = std::fs::read_to_string(briefing_path(&h.common, "477", "T16")).unwrap();
+    assert_eq!(stamp, format!("{} make run-stop", std::process::id()));
 }

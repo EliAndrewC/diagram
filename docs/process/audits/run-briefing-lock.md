@@ -20,3 +20,8 @@ tree was freed by hand twelve seconds after the runner had briefed it again ther
 no measurement of its own, is how long each waits for a brief under way: r621's two took 15 s and 12 s from brief to launch
 (2026-12-18). Past it a release and a stop refuse, nothing done; a hold is written all the same. What would show it wrong: a
 `nothing freed` or `not stopped` refusal naming a brief that then finished.
+
+494 T78 (`run_held::stamped`): each command that takes the lock writes its pid and its name in it, and both refusals (a hand brief's, a
+release's or a stop's) name that command. Before, a hand brief refused during a release said the lane's runner was briefing the task and
+that a builder of it would start, so its reader waited for a builder that never came. Only the runner's own brief keeps those words;
+any other holder is soon done, so the refusal says to run the command again once it ends.

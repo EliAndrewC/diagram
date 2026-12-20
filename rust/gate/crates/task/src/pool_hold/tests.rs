@@ -337,7 +337,7 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
 // 494 T49: a hold waits for a brief of its task under way, whose handout would lift it as the GM's go acted on.
 #[test]
 fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
-    use crate::builder_brief::run_held::briefing;
+    use crate::builder_brief::run_held::{briefing, briefing_path};
     let (_dir, root) = layout_world("pool-hold-briefing");
     let common = common_of(&root);
     // a task by its feature and id, a lane repair by its turn's own lock (`repair-r5.lock`)
@@ -353,6 +353,9 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
         });
         assert_eq!(pool_hold::clear(&common, &[]), [name.to_owned()]);
     }
+    // 494 T78: the hold names itself in the lock it takes
+    let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T01")).unwrap();
+    assert_eq!(stamp, format!("{} make pool-hold", std::process::id()));
 }
 
 // 494 T76: a hold of a task whose tree is held names that tree and what ends its builder: `make run-stop` for the runner's whose end

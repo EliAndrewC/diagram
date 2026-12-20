@@ -92,7 +92,14 @@ pub(super) fn briefing_turn(
     builder_pool::read(&p.common)
         .iter()
         .filter(|t| holds(t, tasks, feature))
-        .map(|t| run_held::turn(&p.common, &env.proc, (&t.feature, &t.tasks), wait))
+        .map(|t| {
+            run_held::turn(
+                &p.common,
+                &env.proc,
+                (&t.feature, &t.tasks),
+                (run_held::FREES, wait),
+            )
+        })
         .collect::<Result<_, _>>()
         .map_err(|why| {
             let said = format!("builder-tree: nothing freed - {why}\n");

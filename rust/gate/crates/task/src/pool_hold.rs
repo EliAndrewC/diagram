@@ -128,7 +128,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
                 &p.common,
                 Path::new("/proc"),
                 (key, &[id.to_owned()]),
-                run_held::TURN_WAIT_S,
+                (run_held::HOLDS, run_held::TURN_WAIT_S),
             )
         })
         .collect();

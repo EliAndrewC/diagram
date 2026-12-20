@@ -21,7 +21,9 @@
 // ONE LOCK FOR A TASK'S TREE (494 T49, [`turn`]): the same lock is taken by each command that changes what a brief of the task reads
 // - a release of its tree (`builder_tree::release`), a hold of it (`make pool-hold`) and the stop of its builder (`make run-stop`) -
 // and the runner's resume, under it, asks again whether the tree is its task's and the task unheld. WHY: 496 T21, held at 01:43:01Z
-// on 2026-12-19, was briefed again at 01:47:13Z and its tree freed by hand twelve seconds later, a builder at work in it.
+// on 2026-12-19, was briefed again at 01:47:13Z and its tree freed by hand twelve seconds later, a builder at work in it. Each writes
+// its command beside its pid ([`stamped`]), and a refusal names that command (494 T78): a hand brief refused during a release said the
+// runner was briefing the task and that a builder of it would start.
 
 use std::fs::File;
 use std::io::Write as _;
@@ -81,6 +83,17 @@ pub fn briefing_path(common: &Path, key: &str, task: &str) -> PathBuf {
         .join(format!("{key}-{task}.lock"))
 }
 
+// What the lane's runner writes in a lock it takes to brief the task, beside its pid ([`stamped`]).
+pub const BRIEFS: &str = "the lane's runner's brief of it";
+// ...and in one it takes to set a held task aside at its builder's end (494 T76).
+pub const SETS_ASIDE: &str = "the lane's runner, setting it aside as held";
+// What a release of the task's tree writes there, whichever command frees it (`make builder-tree-release`, a hand-in, a landing).
+pub const FREES: &str = "a release of its tree";
+// What `make pool-hold` writes there.
+pub const HOLDS: &str = "make pool-hold";
+// What `make run-stop` writes there.
+pub const STOPS: &str = "make run-stop";
+
 // The briefing locks a command holds (the module's doc), let go when dropped; whether one was another's past the wait.
 #[derive(Debug)]
 pub struct Briefing(Vec<File>, bool);
@@ -107,11 +120,12 @@ impl Drop for Briefing {
 // runner briefs as before.
 #[must_use]
 pub fn briefing(common: &Path, name: &str, pid: u32) -> Briefing {
-    briefing_within(common, name, pid, BRIEFING_WAIT_S)
+    briefing_within(common, name, (pid, BRIEFS), BRIEFING_WAIT_S)
 }
 
-// [`briefing`], each lock waited for `wait` seconds.
-pub(super) fn briefing_within(common: &Path, name: &str, pid: u32, wait: f64) -> Briefing {
+// [`briefing`], each lock waited for `wait` seconds and stamped `by` the process and the command that takes it.
+#[must_use]
+pub fn briefing_within(common: &Path, name: &str, by: (u32, &str), wait: f64) -> Briefing {
     let mut words = name.split_whitespace();
     let (Some(key), Some(ids)) = (words.next(), words.next()) else {
         return Briefing(Vec::new(), false);
@@ -119,7 +133,7 @@ pub(super) fn briefing_within(common: &Path, name: &str, pid: u32, wait: f64) ->
     let mut got = Briefing(Vec::new(), false);
     for t in ids.split(',') {
         match flock_within(&briefing_path(common, key, t), wait) {
-            Ok(Some(f)) => got.0.push(stamped(f, pid)),
+            Ok(Some(f)) => got.0.push(stamped(f, by)),
             Ok(None) => got.1 = true,
             // a lock that cannot be asked holds no one
             Err(_) => {}
@@ -128,11 +142,11 @@ pub(super) fn briefing_within(common: &Path, name: &str, pid: u32, wait: f64) ->
     got
 }
 
-// The lock file `f` just taken, its holder `pid` written in it.
-fn stamped(mut f: File, pid: u32) -> File {
+// The lock file `f` just taken, its holder written in it: its pid, a space and its `command`.
+fn stamped(mut f: File, (pid, command): (u32, &str)) -> File {
     let _ = f
         .set_len(0)
-        .and_then(|()| f.write_all(pid.to_string().as_bytes()));
+        .and_then(|()| f.write_all(format!("{pid} {command}").as_bytes()));
     f
 }
 
@@ -142,17 +156,17 @@ fn stamped(mut f: File, pid: u32) -> File {
 pub const TURN_WAIT_S: f64 = 120.0;
 
 // THE TASK'S TURN (the module's doc) of a command that frees, holds or stops `tasks` of feature `key` (a lane repair's key
-// `repair`, its own turn's lock): each one's briefing lock under `common`, waited for `wait` seconds and stamped with this process;
-// one that this process or one above it holds (`proc` read for the parents) is its own command's, and passes.
+// `repair`, its own turn's lock): each one's briefing lock under `common`, waited for `wait` seconds and stamped with this process
+// and its `command`; one that this process or one above it holds (`proc` read for the parents) is its own command's, and passes.
 //
 // # Errors
 //
-// Which task's lock another command still holds then, and its pid.
+// Which task's lock another command still holds then, that command and its pid.
 pub fn turn(
     common: &Path,
     proc: &Path,
     (key, tasks): (&str, &[String]),
-    wait: f64,
+    (command, wait): (&str, f64),
 ) -> Result<Briefing, String> {
     let me = std::process::id();
     let mut got = Briefing(Vec::new(), false);
@@ -160,14 +174,15 @@ pub fn turn(
         let path = briefing_path(common, key, t);
         let own = |pid: u64| pid == u64::from(me) || under(proc, u64::from(me), pid);
         let taken = match flock_within(&path, 0.0) {
-            Ok(None) if own(stamp(&path)) => continue,
+            Ok(None) if own(stamp(&path).0) => continue,
             Ok(None) => flock_within(&path, wait),
             first => first,
         };
         match taken {
-            Ok(Some(f)) => got.0.push(stamped(f, me)),
+            Ok(Some(f)) => got.0.push(stamped(f, (me, command))),
             Ok(None) => {
-                return Err(format!("{key} {t} is being briefed, held, stopped or freed by another command (pid {}): run this again once it ends", stamp(&path)))
+                let (pid, holder) = stamp(&path);
+                return Err(format!("{key} {t}'s briefing lock is taken by {holder} (pid {pid}): run this again once it ends"));
             }
             Err(_) => {}
         }
@@ -175,10 +190,14 @@ pub fn turn(
     Ok(got)
 }
 
-// The pid written in the lock file at `path`; 0 where none is read.
-fn stamp(path: &Path) -> u64 {
+// The pid and the command written in the lock file at `path`; 0 and `another command` where none is read (a lock stamped before 494
+// T78 holds its pid alone).
+fn stamp(path: &Path) -> (u64, String) {
     let text = std::fs::read_to_string(path).unwrap_or_default();
-    text.trim().parse().unwrap_or(0)
+    let (pid, command) = text
+        .split_once(' ')
+        .unwrap_or((text.trim(), "another command"));
+    (pid.parse().unwrap_or(0), command.to_owned())
 }
 
 // The process `pid`'s parent, read from `proc`'s `<pid>/stat` (the field after its state); none where it is not read.
@@ -198,7 +217,8 @@ fn under(proc: &Path, me: u64, holder: u64) -> bool {
 }
 
 // The refusal of a hand brief of `tasks` of feature `key` by the process `me`, where another process than one above it holds a
-// task's briefing lock under `common` (`proc` read for the parents); none where none does.
+// task's briefing lock under `common` (`proc` read for the parents), that command named; none where none does. The runner's brief alone
+// starts a builder; any other is soon done, so the refusal says to ask again.
 pub(super) fn briefing_refusal(
     common: &Path,
     proc: &Path,
@@ -213,8 +233,14 @@ pub(super) fn briefing_refusal(
             let _ = flock(&f, "-u");
             return None;
         }
-        let pid = stamp(&path);
-        (!under(proc, me, pid)).then(|| format!("builder-brief: refused - {key} {t} is being briefed by the lane's runner (pid {pid}) now: its run-list builder starts in the tree that brief takes, so a hand brief would start a second builder there (485 T126, 2026-12-16). Its report, or its end with none, wakes the session\n"))
+        let (pid, holder) = stamp(&path);
+        if under(proc, me, pid) {
+            return None;
+        }
+        if holder != BRIEFS {
+            return Some(format!("builder-brief: refused - {key} {t}'s briefing lock is taken by {holder} (pid {pid}) now: run this again once it ends\n"));
+        }
+        Some(format!("builder-brief: refused - {key} {t} is being briefed by the lane's runner (pid {pid}) now: its run-list builder starts in the tree that brief takes, so a hand brief would start a second builder there (485 T126, 2026-12-16). Its report, or its end with none, wakes the session\n"))
     })
 }
 
@@ -271,7 +297,10 @@ mod tests {
         assert_eq!(held.0.len(), 2);
         let path = briefing_path(&common, "477", "T02");
         assert!(path.ends_with("l7r-lane/agents/briefing/477-T02.lock"));
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), "7");
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("7 {}", super::BRIEFS)
+        );
         let taken = |p: &std::path::Path| {
             let f = std::fs::File::open(p).unwrap();
             let free = l7r_base::tool::flock(&f, "-n");
