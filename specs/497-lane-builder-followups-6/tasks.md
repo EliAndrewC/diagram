@@ -70,6 +70,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T88 [kind: local/tooling] a light tree's hand-in is turned back by a row taken out of docs/settings/md-size-baseline.jsonl: 496 T14, two .md files and that one removed row, was turned back on 2026-12-20 at 07:38Z (refs/l7r/keep/496-T14-light, dc83de6c83), as a document shortened under the size bar drops its row. comments_only in rust/gate/crates/core/src/comment_form/only.rs reads rows only taken out as a document for docs/settings/process-citation-baseline.jsonl alone (BASELINE, pruned); it takes the size baseline by the same rule, a row added or changed still code
       research: rendering
+- [ ] T90 [kind: speed/tooling] one build of a tool serves every tree that needs the same one: each tree builds l7r-gate, l7r-guard, l7r-rust and l7r-mode-a for itself, though promotion's snapshot, validation's and a builder's unedited base are commits whose tools the shared copies build too. A finished tool is kept by the content it was built from (the sources of its crate closure, the lock, the profile, the toolchain), and a launcher in any tree asks that store before it builds and waits on a build of the same content under way; first measure how many of a night's builds had the same content as an earlier one, and build this only if that is worth it. A tree whose tool sources are edited builds its own as today
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
