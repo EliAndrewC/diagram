@@ -830,6 +830,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T95 (check-3380, 7abea35156, 2026-12-20: red in rust/gate/crates/task, `builder_brief::tests::crate_checks::builder_checks_runs_the_tests_the_change_reaches`, left `[]`; output /diagram/.git/l7r-events/rust-failed/1797777487-rust-gate-crates-task-767210.txt)": {
+   "sha256": "fadc79d9ec4e411e2d4c7a199a7e3af2f46532996e9e21858307877fa9d25e5c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "ae43714590db1d7da7325bf3c64b2bba7be32bf5a44b56095bcd4c9134e5adff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2837,6 +2849,46 @@
      "summary": "Order: before the next conversion trial, beside 495 T80 (the same refusal's bare-name half); budget one landing.",
      "class": "within",
      "why": "Matches request.md's 'the fixes in between' trials and the task line's pointer to T80; no scope is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T95 (check-3380, 7abea35156, 2026-12-20: red in rust/gate/crates/task, `builder_brief::tests::crate_checks::builder_checks_runs_the_tests_the_change_reaches`, left `[]`; output /diagram/.git/l7r-events/rust-failed/1797777487-rust-gate-crates-task-767210.txt)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T95-route",
+     "summary": "Mend the fixture, not the Makefile: with_makefile in crate_checks.rs commits its Makefile so the throwaway repository has a HEAD, as every builder tree does.",
+     "class": "within",
+     "why": "The task line offers exactly two routes, 'Mend the fixture (commit its files, or a stub that answers as a fresh build does) or the Makefile's reading, whichever keeps T88's rule'; committing the fixture's files is the first named option, and it leaves T88's rule unchanged."
+    },
+    {
+     "id": "T95-T88-kept",
+     "summary": "495 T88's rule (a tree editing GATE_SOURCES asks a fresh l7r-gate first) and its cases in tests/hooks/test-makefile-layout.sh are left untouched.",
+     "class": "within",
+     "why": "The task line requires the mend to keep T88's rule; nothing of T88 is narrowed or excepted."
+    },
+    {
+     "id": "T95-done",
+     "summary": "Done when make builder-checks / make rust-test on rust/gate/crates/task runs the three crate_checks tests clean; no red-first owed since the test was red on the old code in check-3380's run.",
+     "class": "within",
+     "why": "The task line says 'run the task crate's crate_checks tests'; the exit is that run green, the original red is the recorded failure the task names."
+    },
+    {
+     "id": "T95-search",
+     "summary": "Search space: one fixture and the one test of it that runs builder-checks (read of crate_checks.rs); crate-checks and lint-fix tests do not reach T88's step.",
+     "class": "within",
+     "why": "The task names one red test in one file; the stated search is that file, which covers the fixture's every user. No scope is dropped."
+    },
+    {
+     "id": "T95-order",
+     "summary": "After T88 (56d35cbd3b, in the base), before the next promotion of staging; budget one landing.",
+     "class": "within",
+     "why": "Ordering and budget of a repair task; the task line's withdrawal clause (if promotion ejects T88 first) is not contradicted."
     }
    ]
   }
