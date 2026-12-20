@@ -244,6 +244,76 @@ fn place(run: &Run, w: &Work) -> Option<usize> {
         .min()
 }
 
+// GUARD_EDIT_OK: feature 494 T67 - adding an operation, the listed tasks passed over above the pick, each with its reason
+// Why a listed task is passed over where no reading of the ranking names a cause.
+pub const UNSAID: &str =
+    "not offered by the ranking: its box is on no branch read yet, or a ruling holds its feature";
+
+// THE LISTED TASKS PASSED OVER ABOVE THE PICK (494 T67): each task left of the run list `r` read that stands before `pick` (the work
+// handed out; where it is none, or a lane repair, the list's first task the ranking offers; where none is offered, the list's end),
+// that the ranking does not offer and no tree holds, by its place in the list (from 1), with why. WHY: on 2026-12-19 07:16Z to
+// 07:30Z the runner filled five trees from places 2, 5, 6 and 53 on while place 1 stood unoffered, and no reader said so.
+#[must_use]
+pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passed)> {
+    let Some(State { run, left }) = &r.run else {
+        return Vec::new();
+    };
+    let at = |w: &Work| match w.source {
+        Source::Repair(_) => None,
+        _ => place(run, w),
+    };
+    let end = pick
+        .and_then(at)
+        .or_else(|| r.work.iter().find_map(|w| at(&w.work)))
+        .unwrap_or(run.tasks.len());
+    let has = |key: &str, tasks: &[String], name: &str| {
+        tasks.iter().any(|t| name == format!("{key} {t}"))
+    };
+    let why = |name: &String| {
+        let said = r.passed.iter().find(|p| {
+            let (key, tasks) = p.name.split_once(' ').unwrap_or_default();
+            tasks.split(',').any(|t| *name == format!("{key} {t}"))
+        });
+        said.map(|p| p.why.clone())
+            .or_else(|| r.boards.iter().find_map(|b| entry_why(b, name)))
+            .unwrap_or_else(|| UNSAID.to_owned())
+    };
+    run.tasks
+        .iter()
+        .take(end)
+        .enumerate()
+        .filter(|(_, t)| left.contains(t))
+        .filter(|(_, t)| !r.held.iter().any(|h| has(&h.feature, &h.tasks, t)))
+        .filter(|(_, t)| !r.work.iter().any(|w| has(&w.work.key, &w.work.tasks, t)))
+        .map(|(n, t)| {
+            let (name, why) = (t.clone(), why(t));
+            (n + 1, Passed { name, why })
+        })
+        .collect()
+}
+
+// Why the queue `b` hands out no entry of the task `name`: what its first open entry waits on, the task in flight it overlaps, or
+// the sizing rule's refusal of its brief; none where no open entry names it.
+fn entry_why(b: &super::Board, name: &str) -> Option<String> {
+    use super::super::State as Entered;
+    let id = name.strip_prefix(&format!("{} ", b.key))?;
+    let mut ours = b.entries.iter().zip(&b.states).enumerate();
+    ours.find_map(|(i, (e, s))| match s {
+        _ if !e.tasks.iter().any(|t| t == id) => None,
+        Entered::Waiting(on) => Some(format!("its queue line waits on {on}")),
+        Entered::Ready => {
+            let clash = b.next.clashing.iter().find(|(n, _)| *n == i);
+            clash.map(|(_, why)| why.clone()).or_else(|| {
+                let why = super::refusal(e)?;
+                Some(format!(
+                    "its own brief is refused by the sizing rule: {why}"
+                ))
+            })
+        }
+        _ => None,
+    })
+}
+
 // GUARD_EDIT_OK: feature 477 T419 - adding an operation, the run list's picks the lane's runner takes passed over for the session
 // The `move` the lane's runner logs where its brief of a listed task was refused or its builder did not start (the lane crate's
 // `dispatch::run::REFUSED`, 477 T416): that task is the session's again under that run list ([`runners`]).

@@ -606,6 +606,10 @@ pub struct Next {
     // GUARD_EDIT_OK: feature 461 T81 - every READY entry free to hand out, which the policy's reader ranks (FR-011)
     // Every READY entry that overlaps nothing in flight (`alone` kept), in the queue's order: what [`policy::ranked`] ranks.
     pub free: Vec<usize>,
+    // GUARD_EDIT_OK: feature 494 T67 - every READY entry held back, wherever it stands, for the run list's passed-over lines
+    // Every READY entry a task in flight holds back, with why, those after the pick too.
+    #[serde(default)]
+    pub clashing: Vec<(usize, String)>,
 }
 
 // The next entry of `entries`, whose states are `states` (the module's overlap rule).
@@ -655,6 +659,8 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
             None => free.push(i),
         }
     }
+    // GUARD_EDIT_OK: feature 494 T67 - kept whole before the cut at the pick
+    let clashing = skipped.clone();
     // FR-013 under SC-006 (the GM 2026-11-20): an open performance task's entry first, then the queue's order - the GM's of
     // 2026-11-26 within each class
     let is_perf = |i: &&usize| entries[**i].tasks.iter().any(|t| f.perf.contains(t));
@@ -700,6 +706,7 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
         unchecked,
         none,
         free, // GUARD_EDIT_OK: feature 461 T81 - the free list the policy's reader ranks
+        clashing,
     }
 }
 

@@ -1580,6 +1580,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T67 repair r652 (check-3339 red: `builder_queue.rs` over the line bar)": {
+   "sha256": "4754a05c699482e0ab96655649ff7762fe184cc639f8a9d2d087be6f4a0518d7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T67 r652 Approach (checklist part A)": {
+   "sha256": "31df0b358103568894645716ed337f7e42415132c8e4167b2cf572e429ef2a0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4889,6 +4901,34 @@
      "summary": "Done is measured as a dry run a day after a crate split listing less dead than the register's threshold (GUESS, 20 GB over all trees)",
      "class": "within",
      "why": "A measure, not a limit on the removal: no decision leaves a proven-dead unit in place because the total is under 20 GB, and the task's falsifier (a dead unit standing a day after its Cargo.lock changed) still stands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T67 r652 Approach (checklist part A)",
+    "### T67 repair r652 (check-3339 red: `builder_queue.rs` over the line bar)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67 r652 D1",
+     "summary": "`overlapping` moves whole from builder_queue.rs to builder_queue/overlap.rs, re-exported, behavior unchanged",
+     "class": "within",
+     "why": "A repair of a red check that meets the existing 1,000-line bar by a move; no requested behavior is dropped or altered, the callers stand, and the bar is not moved."
+    },
+    {
+     "id": "T67 r652 scope",
+     "summary": "T67's archived work stands as it was judged; the repair is one move in one landing and nothing is found and left",
+     "class": "within",
+     "why": "T67's naming of passed-over tasks still reaches develop whole; no case of it is excepted or put off."
+    },
+    {
+     "id": "T67 r652 exits",
+     "summary": "Done is the live-tree test and both crates' tests passing, the overlap's own tests unchanged; on red the failure is recorded, the task set down, and a claim that it cannot be done is ruled by the arbiter",
+     "class": "within",
+     "why": "The check that failed is the one that must pass, and giving up needs an independent ruling, so nothing can be quietly dropped."
     }
    ]
   }

@@ -129,3 +129,29 @@
 
 **Decided by a measurement?** no
 
+
+### T67 repair r652 (check-3339 red: `builder_queue.rs` over the line bar)
+
+- **Approach**: T67's work stands as archived; its 12 lines took `rust/gate/crates/task/src/builder_queue.rs` to 1,007 lines, over the 1,000-line bar, and the checks crate's test of the live tree failed at the correctness tier (555 passed, 1 failed; observed 2026-12-19, method: the gate's output, check-3339.log). One unit moves out; nothing it does changes.
+- **D1. `overlapping`, the notice a tree's handout gives of the tasks in flight its paths meet, moves whole to `builder_queue/overlap.rs`**, re-exported so its callers stand. It is one concern, shares only `under` with the rest, and carries no process claim. The file comes to 911 lines (measured 2026-12-19 (wc -l)), so the next small change does not meet the bar again.
+
+### T67 r652 Approach (checklist part A)
+
+1. **The goal, in the world.** The correctness tier passes, and T67's naming of passed-over tasks reaches develop.
+2. **The constraints.** No behavior changes; the 1,000-line bar.
+3. **Where each comes from.** G: the repair line and the bar. O: which unit moves.
+4. **Do they describe the world here?** Yes: the gate's output names the file and its length.
+5. **The order.** Nothing waits on it.
+6. **The exits.** Green: the live-tree test and both crates' tests. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The live-tree test passes with the file under the bar; the overlap's own tests pass unchanged.
+10. **Before moving a constant.** n/a: the bar is not moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** It puts the file's size right at its cause, one file holding several concerns; nothing on a map changes.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
