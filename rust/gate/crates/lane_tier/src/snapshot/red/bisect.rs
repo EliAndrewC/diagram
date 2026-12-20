@@ -1,0 +1,368 @@
+// THE BISECTION OF A RED SNAPSHOT (feature 461 T137, plan D21 step 2; `red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop`
+// moved on each green one outside a span, and the first red change charged. The search ends with nothing ejected as soon as a
+// hand-in on `staging` mends the red (497 T78, `fixed.rs`): asked before each check of a prefix, and once more before the charge.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_land::land::branches::{self, short, DEVELOP};
+use l7r_gate_land::land::fast_track::{promote, Unmoved};
+use serde_json::{json, Value};
+
+use super::fixed::{self, Fixed};
+use super::{
+    ejectable, git, hand_ins, inside, is_merge, one, spans, stuck, Repair, Snap, Span, Tier,
+    REPORTED,
+};
+use crate::log;
+use crate::tier::line;
+
+// Why a search stopped short of its first red change: the red mended on `staging`, or an error.
+enum End {
+    Fixed(Fixed),
+    Failed(String),
+}
+
+impl From<String> for End {
+    fn from(e: String) -> Self {
+        Self::Failed(e)
+    }
+}
+
+// The repairs the prefix ending at chain index `last` lacks while holding their dependents (step 2b).
+fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
+    repairs
+        .iter()
+        .filter(|r| r.from <= last && last < r.to)
+        .collect()
+}
+
+// The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures, its dependents' repairs, and the red units a fix on
+// `staging` may name.
+struct With<'a> {
+    spans: &'a [Span],
+    cures: &'a [(usize, String)],
+    repairs: &'a [Repair],
+    units: &'a [String],
+}
+
+// `develop` as the search moves it: its tip, and the last green prefix it took, which a spec-only filing put onto develop may leave
+// behind that tip (468 T192).
+struct Develop {
+    tip: String,
+    base: String,
+}
+
+// Step 2 over the red `units`: true where `staging` moved by an ejection; false where a fix on `staging` ended the search, its line said.
+pub(super) fn bisect(
+    t: &Tier,
+    snap: &Snap,
+    lane: &[Value],
+    hand_ins: &[log::HandIn],
+    repairs: &[Repair],
+    units: &[String],
+) -> Result<bool, String> {
+    let spans = spans(snap.chain, lane);
+    let cures = cures(snap, lane, hand_ins);
+    let with = With {
+        spans: &spans,
+        cures: &cures,
+        repairs,
+        units,
+    };
+    let mut develop = Develop {
+        tip: snap.d.to_owned(),
+        base: snap.d.to_owned(),
+    };
+    let (found, instead) = match search(t, snap, &with, &mut develop) {
+        Ok(red) => red,
+        Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| false),
+        Err(End::Failed(e)) => return Err(e),
+    };
+    // 477 T79: main's own red filed as before, and the snapshot's reds its prefix lacks - the hand-ins' - their own repair
+    let d = develop.tip.as_str();
+    let sha = instead.as_ref().unwrap_or(&snap.chain[found]);
+    if is_merge(snap.tree, sha) {
+        return hand_ins::merge_red(t, snap, lane, hand_ins, (sha, found + 1, d)).map(|()| false);
+    }
+    if !ejectable(snap.tree, sha, lane) {
+        return stuck::first(t, snap, hand_ins, sha, d).map(|()| false);
+    }
+    one(t, snap, hand_ins, sha, snap.red, d)
+}
+
+// The chain index of the first red prefix's last commit, and the repair or cure charged in its place (steps 2b and 2a).
+fn search(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    develop: &mut Develop,
+) -> Result<(usize, Option<String>), End> {
+    // the repairs each prefix ran with, by its length: the first red one's read below (step 2b)
+    let mut repaired_at: HashMap<usize, Vec<String>> = HashMap::new();
+    let mut mended = None;
+    let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
+        let (green, tree, repaired) = match prefix(t, snap, with, k, false) {
+            Ok(ran) => ran,
+            Err(End::Failed(e)) => return Err(e),
+            Err(End::Fixed(f)) => {
+                mended = Some(f);
+                return Err(String::new());
+            }
+        };
+        repaired_at.insert(k, repaired);
+        // 483 T55: at staged-to-develop a prefix has no review, so it moves no develop - the bisection only finds the red change
+        if green
+            && !crate::snapshot::review::asked_here(t.common)
+            && inside(with.spans, k - 1).is_empty()
+            && lacking(with.cures, k).is_empty()
+            && wanting(with.repairs, k - 1).is_empty()
+        {
+            take(t, snap, &tree, k, develop)?;
+        }
+        Ok(green)
+    });
+    if let Some(f) = mended {
+        return Err(End::Fixed(f));
+    }
+    let found = found?;
+    // asked once more since the last prefix ended
+    if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
+        return Err(End::Fixed(f));
+    }
+    if let Some(repair) = red_repair(t, snap, with, found, &repaired_at)? {
+        return Ok((found, Some(repair.clone())));
+    }
+    // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it
+    if let Some((_, cure)) = lacking(with.cures, found + 1).first() {
+        let alone = With {
+            cures: &[],
+            ..*with
+        };
+        if prefix(t, snap, &alone, found + 1, true)?.0 {
+            return Ok((found, Some(cure.clone())));
+        }
+    }
+    Ok((found, None))
+}
+
+// `develop` moved to the green prefix of length `k`, run in `tree`; kept where it stands over a conflict (489 T99).
+fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> Result<(), String> {
+    let (p, d) = (&snap.chain[k - 1], develop.tip.clone());
+    let now = branches::tip(tree, DEVELOP)?.unwrap_or_else(|| d.clone());
+    let to = match promote(tree, p, &develop.base, &now)? {
+        Ok(to) => to,
+        // 489 T99: the prefix stays green, `develop` waits for a later one or the next snapshot, and the search goes on
+        Err(Unmoved::Conflict { stands, why }) => {
+            return line(
+                t.common,
+                crate::snapshot::kept::KEPT,
+                &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "stands": stands, "why": why}),
+            );
+        }
+        // 477 T433: develop where it stood - the prefix lacks develop's own code, no writer moved it
+        Err(Unmoved::Moved(stands)) if stands == d => {
+            return Err(format!(
+                "develop {} stands unmoved, but snapshot {}'s green prefix {k} ({}) lacks its code beyond spec-only filings: staging's first-parent line does not run through develop (a clone's merge of staging taken as staging's tip, 477 T433), so the bisection cannot move develop - the tier waits for staging to move",
+                short(&stands),
+                snap.id,
+                short(p)
+            ))
+        }
+        Err(Unmoved::Moved(stands)) => {
+            return Err(format!(
+                "develop was moved by another writer (to {}) while snapshot {} was bisected - the correctness tier is its one writer",
+                short(&stands),
+                snap.id
+            ))
+        }
+    };
+    line(
+        t.common,
+        "moved",
+        // `ran`, the prefix run green (468 T194): `to` differs where a filing's merge took it, which the filings batch reads
+        &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k, "ran": p}),
+    )?;
+    (t.refresh)(t.common);
+    crate::snapshot::direct::after(t, tree, snap.id, &d, &to)?;
+    crate::snapshot::promoted::said(t, tree, snap.id, (&d, &to))?;
+    develop.base.clone_from(p);
+    develop.tip = to;
+    Ok(())
+}
+
+// Step 2b's charge: the first red prefix, of length `found + 1`, ran with a dependency's repair - the red is the repair's where the
+// repair did not apply there (`repaired_at` its runs' repairs by length), or where the prefix just before its dependent (`develop`,
+// for the chain's first) is red with the repair alone (lane-115's tier review, f167): the dependent, held under 470 T36, is never
+// charged for its repair's red.
+fn red_repair<'a>(
+    t: &Tier,
+    snap: &Snap,
+    with: &With<'a>,
+    found: usize,
+    repaired_at: &HashMap<usize, Vec<String>>,
+) -> Result<Option<&'a String>, End> {
+    for r in wanting(with.repairs, found) {
+        let c = &r.commit;
+        let by_itself = [Repair {
+            from: 0,
+            to: usize::MAX,
+            ..r.clone()
+        }];
+        // an unreverted change's repair is written over that change: run with it, not before it (497 T61)
+        let k = if r.own { r.from + 1 } else { r.from };
+        let only = With {
+            cures: &[],
+            repairs: &by_itself,
+            ..*with
+        };
+        if !repaired_at.get(&(found + 1)).is_some_and(|r| r.contains(c))
+            || !prefix(t, snap, &only, k, true)?.0
+        {
+            return Ok(Some(c));
+        }
+    }
+    Ok(None)
+}
+
+// The chain's `[blocking]` hand-ins a prefix lacking one runs with (step 2a): each one's index and commit, oldest first.
+fn cures(snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Vec<(usize, String)> {
+    crate::snapshot::direct::blocking(snap.tree, snap.s, snap.chain, hand_ins)
+        .into_iter()
+        .filter_map(|(_, c)| {
+            let i = snap.chain.iter().position(|x| *x == c)?;
+            ejectable(snap.tree, &c, lane).then_some((i, c))
+        })
+        .collect()
+}
+
+// The cures the prefix of length `k` lacks: those after its last commit.
+fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
+    cures.iter().filter(|(i, _)| *i >= k).collect()
+}
+
+// One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a; `alone`, the
+// first red prefix's run again without them, or a repair's run alone, its attempt file `-alone`): whether it was green, the tier's
+// tree, left clean at the prefix, and the repairs applied. Length 0 is `develop`, run with every repair `with` holds.
+fn prefix(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    k: usize,
+    alone: bool,
+) -> Result<(bool, PathBuf, Vec<String>), End> {
+    let With {
+        spans,
+        cures,
+        repairs,
+        units,
+    } = *with;
+    let began = (t.now)();
+    let p = k.checked_sub(1).map_or(snap.d, |l| snap.chain[l].as_str());
+    let tree = (t.tree)(p)?;
+    let applied: Vec<String> = within(spans, k)
+        .iter()
+        .map(|(_, e, _, r)| apply_revert(&tree, e, r).map(|()| r.clone()))
+        .collect::<Result<_, _>>()?;
+    let mut repaired: Vec<String> = Vec::new();
+    let want = k
+        .checked_sub(1)
+        .map_or_else(|| repairs.iter().collect(), |l| wanting(repairs, l));
+    for Repair { commit: c, .. } in want {
+        if repaired.contains(c) {
+            continue;
+        }
+        if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
+            repaired.push(c.clone());
+            continue;
+        }
+        // a repair that does not apply here is left out, as a cure is: the tree back at the prefix, its reverts and repairs again
+        back(&tree, spans, k, &repaired)?;
+    }
+    let mut picked: Vec<String> = Vec::new();
+    for (_, c) in lacking(cures, k) {
+        // `-X theirs`: a hunk that conflicts takes the cure's side - hand-ins append to the same tasks.md, so a plain pick of
+        // the cure onto a prefix lacking an earlier box conflicts there (found by this task's test)
+        if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
+            picked.push(c.clone());
+            continue;
+        }
+        // a cure that does not apply here is left out: the tree back at the prefix, its reverts, repairs and earlier cures applied
+        // again
+        back(&tree, spans, k, &repaired)?;
+        for done in &picked {
+            let _ = git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
+        }
+    }
+    let name = if alone {
+        format!("{}-p{k}-alone.log", snap.id)
+    } else {
+        format!("{}-p{k}.log", snap.id)
+    };
+    let attempt = snap.attempt.with_file_name(name);
+    std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+    let mut red = Vec::new();
+    let mut code = 0;
+    for target in t.checks {
+        // 497 T78: the red mended on `staging` meanwhile ends the search, the tree left clean
+        if let Some(f) = fixed::on_staging(t.common, snap, units) {
+            let _ = git(&tree, &["reset", "-q", "--hard"]);
+            return Err(End::Fixed(f));
+        }
+        let c = (t.make)(&tree, target, &attempt);
+        // a reported check's red turns no prefix red (464 T150): the bisection would charge it to the first change that runs it
+        if c != 0 && !REPORTED.contains(&target.as_str()) {
+            red.push(target.clone());
+            if code == 0 {
+                code = c;
+            }
+        }
+    }
+    let _ = git(&tree, &["reset", "-q", "--hard"]);
+    let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+    line(
+        t.common,
+        "run",
+        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes,
+                "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked, "alone": alone}),
+    )?;
+    Ok((code == 0, tree, repaired))
+}
+
+// A pick that stopped undone: the tree back at the prefix of length `k`, its spans' reverts and the repairs `repaired` applied
+// again.
+fn back(tree: &Path, spans: &[Span], k: usize, repaired: &[String]) -> Result<(), String> {
+    let _ = git(tree, &["cherry-pick", "--abort"]);
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    for (_, e, _, r) in within(spans, k) {
+        apply_revert(tree, e, r)?;
+    }
+    for done in repaired {
+        let _ = git(tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
+    }
+    Ok(())
+}
+
+// The revert `r` of the ejected commit `e` applied uncommitted in `tree` (step 2): its own diff picked, else `e` reverted.
+pub(super) fn apply_revert(tree: &Path, e: &str, r: &str) -> Result<(), String> {
+    if git(tree, &["cherry-pick", "--no-commit", r]).is_some() {
+        return Ok(());
+    }
+    let _ = git(tree, &["cherry-pick", "--abort"]);
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    if git(tree, &["revert", "--no-commit", e]).is_some() {
+        return Ok(());
+    }
+    let _ = git(tree, &["revert", "--abort"]);
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    Err(format!(
+        "neither the revert {} nor a revert of {} applies at this prefix - the bisection cannot run it without that change's code",
+        short(r),
+        short(e)
+    ))
+}
+
+// The spans the prefix of length `k` lies inside: none for `develop` (length 0).
+fn within(spans: &[Span], k: usize) -> Vec<&Span> {
+    k.checked_sub(1).map_or_else(Vec::new, |l| inside(spans, l))
+}

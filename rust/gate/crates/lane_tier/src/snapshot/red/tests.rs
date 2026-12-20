@@ -3,7 +3,8 @@
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
-use super::{apply_revert, events};
+use super::bisect::apply_revert;
+use super::events;
 
 // `f.txt` written `x` by `e`, then `y`, then `z`; each of `r1` (made at `y`) and `r2` (made at `z`) its deletion, the revert's
 // stand-in: (the tree, e, the commit at y, r1, r2).

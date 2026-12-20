@@ -263,3 +263,42 @@ fn the_builder_of_main_s_conflict_is_on_the_critical_path_once_validation_stands
     write::append(&w.common, "2026-12-20T01:43:06Z", "declines", &line).unwrap();
     assert_eq!(awaited(&w.common, &w.tree), Some(repair));
 }
+
+// CASE: A RED MENDED ON `staging` WHILE IT IS BISECTED (497 T78; check-3370 and 497 T74, 2026-12-20): T01's repair of the red, its
+// subject naming the snapshot, is handed in during the first prefix; the search ends there, nothing ejected, and the next snapshot
+// holds both and moves `develop`.
+#[test]
+fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_snapshot_is_green() {
+    let w = World::new("flow-promotion-mended");
+    handed(&w.hand_in());
+    let lane = w.lane();
+    let put = |file: &str, subject: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        l7r_gate_core::ci::fixtures::put(&lane, file, "later\n");
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        git(&lane, &["rev-parse", "HEAD"])
+    };
+    put("notes/two.txt", "900: a second change");
+    put("notes/three.txt", "900: a third change");
+    let runs = std::cell::Cell::new(0);
+    let red = |tree: &Path, _: &str| {
+        runs.set(runs.get() + 1);
+        if runs.get() == 2 {
+            let fix = put("notes/fix.txt", "900 T02: check-1's red mended");
+            let done = serde_json::json!({"utc": "2026-12-20T09:42:53Z", "event": "done", "tree": "t", "detail": "900 T02",
+                "commit": fix, "handed_in": true, "base": "staged"});
+            let log = w.common.join(l7r_base::names::POOL_LOG);
+            let text = std::fs::read_to_string(&log).unwrap_or_default();
+            std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+        }
+        i32::from(tree.join(super::WORK).exists() && !tree.join("notes/fix.txt").exists())
+    };
+    assert!(w.promote_by(&red));
+    assert_eq!(runs.get(), 2, "the snapshot and one prefix");
+    assert!(w.ticked_at(STAGING, "T01"), "T01 not ejected");
+    assert!(w.promote_by(&red));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+}

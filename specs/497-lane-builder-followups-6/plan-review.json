@@ -504,6 +504,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T78 (a fix on staging did not end promotion's bisection)": {
+   "sha256": "93ac42202c378c9cbfb66979633f3eed692ea5a75fb8c2bd4c2d6f04a75029d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "7b0a50368f565f76004a768970027a49ac424ac0c474ce7832d43724d002be81",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3597,6 +3609,76 @@
      "why": "The work is done here under D5; nothing is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T78 (a fix on staging did not end promotion's bisection)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The search reads staging before each check of a prefix and once more before it charges a change; a naming hand-in the snapshot lacks ends it, nothing ejected, the next snapshot judging; one already there leaves nothing bisected.",
+     "class": "within",
+     "why": "The task line asks exactly this: a hand-in on staging that the snapshot lacks and that names the red ends the search, nothing ejected, the next snapshot judges it. The read before the charge serves its named harm, ejecting a change the fix stands on."
+    },
+    {
+     "id": "D2",
+     "summary": "What names the red: the snapshot id or a red unit as a whole word in the subject, or a repair filed for the snapshot, or an integrate repair sharing a unit.",
+     "class": "within",
+     "why": "The task line says 'names the red snapshot or its units (as red/stands.rs reads a repair)'; this spells that reading out."
+    },
+    {
+     "id": "D3",
+     "summary": "A fix repair that only shares a unit does not count, as it mends a change already reverted.",
+     "class": "within",
+     "why": "The task line defers to how red/stands.rs reads a repair, and the plan states this as that reading. Such a hand-in does not mend this red, and it still counts if its subject names the snapshot or unit."
+    },
+    {
+     "id": "D4",
+     "summary": "A filing, having no done line, never counts; nor does a hand-in ejected since.",
+     "class": "within",
+     "why": "The task line: 'a filing alone does not'. An ejected hand-in is no longer on staging for the next snapshot to judge."
+    },
+    {
+     "id": "D5",
+     "summary": "During a prefix, asked between its checks, never by stopping a running check; the wait left is at most one check's.",
+     "class": "within",
+     "why": "The task line asks for it during a prefix only 'where that is cheap'; between checks is the cheap place, and the reason a running check is not stopped is given (a stop of the lane must still end it)."
+    },
+    {
+     "id": "D6",
+     "summary": "A red the output places on a change still ejects that change.",
+     "class": "within",
+     "why": "The task is about the bisection ending; a placed red starts no bisection, so this is outside the ask and left as it was."
+    },
+    {
+     "id": "D7",
+     "summary": "A green prefix that moved develop before the fix came keeps its move.",
+     "class": "within",
+     "why": "The task line ends the search and ejects nothing; it asks for no undoing of changes already proven green."
+    },
+    {
+     "id": "D8",
+     "summary": "Accepted cost: a hand-in that names the red and does not mend it costs one more red snapshot, bisected under its own id.",
+     "class": "within",
+     "why": "The direct consequence of 'the next snapshot judges it'."
+    },
+    {
+     "id": "D9",
+     "summary": "The bisection moves from red.rs to red/bisect.rs, its long function split by its steps.",
+     "class": "within",
+     "why": "No behavior added; the GM's words of 2026-12-19 ask that a too-long function be split up rather than trimmed."
+    },
+    {
+     "id": "D10",
+     "summary": "Tests: the fix handed in during each of the six checks, the three cases that end no search, and the flow case.",
+     "class": "within",
+     "why": "Enforces the requested behavior; the task line asks for red-first on that case."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4284,6 +4366,74 @@
      "summary": "T70, the same fault as item (4), is carried by this task",
      "class": "within",
      "why": "The work is done here under D5; nothing is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "c65c75fc1660c8b2e3fbc38bcbd0380b6433a8284f48c473207838c409a4887b",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The search reads staging before each check of a prefix and once more before it charges a change; a naming hand-in the snapshot lacks ends it, nothing ejected, the next snapshot judging; one already there leaves nothing bisected.",
+     "class": "within",
+     "why": "The task line asks exactly this: a hand-in on staging that the snapshot lacks and that names the red ends the search, nothing ejected, the next snapshot judges it. The read before the charge serves its named harm, ejecting a change the fix stands on."
+    },
+    {
+     "id": "D2",
+     "summary": "What names the red: the snapshot id or a red unit as a whole word in the subject, or a repair filed for the snapshot, or an integrate repair sharing a unit.",
+     "class": "within",
+     "why": "The task line says 'names the red snapshot or its units (as red/stands.rs reads a repair)'; this spells that reading out."
+    },
+    {
+     "id": "D3",
+     "summary": "A fix repair that only shares a unit does not count, as it mends a change already reverted.",
+     "class": "within",
+     "why": "The task line defers to how red/stands.rs reads a repair, and the plan states this as that reading. Such a hand-in does not mend this red, and it still counts if its subject names the snapshot or unit."
+    },
+    {
+     "id": "D4",
+     "summary": "A filing, having no done line, never counts; nor does a hand-in ejected since.",
+     "class": "within",
+     "why": "The task line: 'a filing alone does not'. An ejected hand-in is no longer on staging for the next snapshot to judge."
+    },
+    {
+     "id": "D5",
+     "summary": "During a prefix, asked between its checks, never by stopping a running check; the wait left is at most one check's.",
+     "class": "within",
+     "why": "The task line asks for it during a prefix only 'where that is cheap'; between checks is the cheap place, and the reason a running check is not stopped is given (a stop of the lane must still end it)."
+    },
+    {
+     "id": "D6",
+     "summary": "A red the output places on a change still ejects that change.",
+     "class": "within",
+     "why": "The task is about the bisection ending; a placed red starts no bisection, so this is outside the ask and left as it was."
+    },
+    {
+     "id": "D7",
+     "summary": "A green prefix that moved develop before the fix came keeps its move.",
+     "class": "within",
+     "why": "The task line ends the search and ejects nothing; it asks for no undoing of changes already proven green."
+    },
+    {
+     "id": "D8",
+     "summary": "Accepted cost: a hand-in that names the red and does not mend it costs one more red snapshot, bisected under its own id.",
+     "class": "within",
+     "why": "The direct consequence of 'the next snapshot judges it'."
+    },
+    {
+     "id": "D9",
+     "summary": "The bisection moves from red.rs to red/bisect.rs, its long function split by its steps.",
+     "class": "within",
+     "why": "No behavior added; the GM's words of 2026-12-19 ask that a too-long function be split up rather than trimmed."
+    },
+    {
+     "id": "D10",
+     "summary": "Tests: the fix handed in during each of the six checks, the three cases that end no search, and the flow case.",
+     "class": "within",
+     "why": "Enforces the requested behavior; the task line asks for red-first on that case."
     }
    ],
    "verdict": "CLEAR"

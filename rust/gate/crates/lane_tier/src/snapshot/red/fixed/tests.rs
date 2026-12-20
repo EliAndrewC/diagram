@@ -1,0 +1,36 @@
+// What names a red (497 T78): a whole word of a subject, and the repair entries a hand-in may answer.
+
+use serde_json::json;
+
+use super::{answers, says};
+
+#[test]
+fn a_subject_names_an_id_or_a_unit_as_a_whole_word() {
+    let t74 = "497 T74: check-3370's three reds mended";
+    assert!(says(t74, "check-3370"));
+    assert!(!says(t74, "check-337"));
+    assert!(!says("recheck-3370", "check-3370"));
+    assert!(says(
+        "recheck-3370 and check-3370, both mended",
+        "check-3370"
+    ));
+    assert!(says(
+        "main r9: hooks l7r-gate.sh green",
+        "hooks l7r-gate.sh"
+    ));
+    assert!(!says("main r9: rust/gate tests", "rust/gate test"));
+}
+
+#[test]
+fn a_repair_answers_the_red_it_was_filed_for_and_one_it_mends_on_top_but_no_other_change_s() {
+    let entry = |id: &str, kind: &str, batch: &str, unit: &str| json!({"repair": id, "kind": kind, "batch": batch, "units": [unit]});
+    let entries = [
+        entry("r1", "integrate", "check-9", "hooks other.sh"),
+        entry("r2", "integrate", "check-8", "hooks l7r-gate.sh"),
+        entry("r3", "fix", "check-8", "hooks l7r-gate.sh"),
+        entry("r4", "integrate", "check-8", "hooks other.sh"),
+    ];
+    let units = ["hooks l7r-gate.sh".to_owned()];
+    let answered = ["r1", "r2", "r3", "r4", "r5"].map(|r| answers(&entries, r, "check-9", &units));
+    assert_eq!(answered, [true, true, false, false, false]);
+}
