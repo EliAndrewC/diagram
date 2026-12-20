@@ -102,3 +102,10 @@ They ask for the practice of others to be researched: Gas Town, OpenAI, and what
 How it stands: a batch's fix-up is committed on the batch, lands on main, and only then is main merged into staging and develop; validation forms no batch until that merge is in, promotion goes on. The figures, for the reviewer to test: of the last 30 takings of main in the lane's log (2026-12-17T01:27Z to 12-20T01:30Z) 8 met a conflict and owed a repair; r653, one `if` condition both sides changed, held 10 changes back from 01:30Z for an hour and more, most of it waiting for a build slot (497 T31). The session's view, no source behind it: copying the fix onto staging does not clear the conflict, since git still sees two different changes of one line; a real merge of the batch's branch, fix and all, into staging does, and could be made as soon as the fix is written, while the batch is checked again, by the builder who wrote it. For the reviewer: that against today's order, against a fix made on staging first, and against no second long-lived branch at all; what each costs where the batch fails again.
 
 Looked at sooner, at the GM's word of the same day: 497 T42 measures and researches it and puts a recommendation to them; the reviewer reads its record.
+
+New tasks and features straight onto develop, each a file of its own (the GM, 2026-12-19):
+
+<!-- item: RN-220 -->
+The GM's words: `specs/497-lane-builder-followups-6/request.md`, "2026-12-19: new tasks straight onto develop (T45, RN-220)", from "I know we've gone back and forth".
+
+A spec-only filing goes onto develop at once where its text merges (468 T192); five of that evening's did not, each adding to the end of the same files, and waited over an hour. T45 mends that, 498 gives each task its file. For the reviewer: how many filings still wait, and does any filing need staging?

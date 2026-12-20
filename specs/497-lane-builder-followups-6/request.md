@@ -105,3 +105,16 @@ The session proposed: features kept for work with a real goal and an end; genera
 > For the merge conflict note you filed as RN-219 can you file something to look at that sooner, since it seems like a pretty big deal.
 
 (the GM, 2026-12-19, at about 22:05 EST)
+
+## 2026-12-19: new tasks straight onto develop (T45, RN-220)
+
+> I know we've gone back and forth on new tasks going to staging vs going to develop.  I believe we changed them to go through staging to prevent merge conflicts, but now that all new tasks each get their own separate file, both for feature tasks and standalone tasks (if I remember correctly), I don't think that's an issue any longer.
+>
+> Updating an existing feature in some way other than adding a new task probably does need to go through staging, but I would expect that
+> -> new feature
+> -> new standalone task
+> -> new task on an existing feature which doesn't update the rest of the feature
+>
+> could all get merged directly onto the develop branch without any merge conflicts, since those cases are all entirely about new files.  Does that sound right to you?  If so, can we make that as a high-priority change, while also passing this off to the process reviewer?
+
+(the GM, 2026-12-19, at about 22:15 EST)

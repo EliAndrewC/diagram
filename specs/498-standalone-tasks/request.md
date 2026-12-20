@@ -80,3 +80,18 @@ The session's reading: in a header a bare number is refused as malformed; `S118`
 ## The session's proposal he answered
 
 What he was shown, in the session's words, so not his: a file opens with `---`, then `key: value` lines (id, title, type, waits-on, touches), then `---`, then the rest; a field no tool knows is ignored, while a malformed file is reported and never dropped from a list, and the filing tool warns of a likely misspelled field; tasks and features are referred to by id, never by path, since a path changes at closing; a standalone task has a prefix of its own (`S123`), apart from feature 123 and a feature's T123; `closed/standalone-tasks/` may be split into subfolders later. The order: the tools find a feature or a task by its number wherever it stands; a check refuses a new path reference; new general work is filed as standalone tasks; the open tasks of the follow-up and procedure features move over, those of a real feature left behind, labeled by the types of work once he has reviewed them (495 T43); everything moves once, by a script, at a quiet moment, references in living documents and code rewritten and historical records left as written; closing moves a file by itself. Measured 2026-12-19 on the coordinator's tree: 413 features, 39 open; about 18,500 mentions of a feature's path outside specs/ (10,817 in docs/records) and 13,145 inside; about 170 Rust files look spec folders up; 189 non-test Rust files name tasks.md, 308 to 311 open tasks to move.
+
+## 2026-12-19: a feature's task is a file of its own too
+
+> I know we've gone back and forth on new tasks going to staging vs going to develop.  I believe we changed them to go through staging to prevent merge conflicts, but now that all new tasks each get their own separate file, both for feature tasks and standalone tasks (if I remember correctly), I don't think that's an issue any longer.
+>
+> Updating an existing feature in some way other than adding a new task probably does need to go through staging, but I would expect that
+> -> new feature
+> -> new standalone task
+> -> new task on an existing feature which doesn't update the rest of the feature
+>
+> could all get merged directly onto the develop branch without any merge conflicts, since those cases are all entirely about new files.  Does that sound right to you?  If so, can we make that as a high-priority change, while also passing this off to the process reviewer?
+
+(the GM, 2026-12-19, at about 22:15 EST)
+
+The session's finding: a feature's tasks are lines of shared files today, and this spec gave a file of its own to standalone tasks alone; their words take both kinds as one file each.
