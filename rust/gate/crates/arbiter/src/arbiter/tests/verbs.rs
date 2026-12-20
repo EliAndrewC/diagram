@@ -241,7 +241,7 @@ fn fixes_are_settled_and_nits_answered() {
         .unwrap()
         .contains("Declined because"));
     let nofeature = clone_at("no-active");
-    std::fs::remove_file(nofeature.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(nofeature.join(".tooling/feature.json")).unwrap();
     assert!(run(&nofeature, &["fix", "done", "ask:none", "a note here"])
         .stderr
         .contains("the active feature (none)"));

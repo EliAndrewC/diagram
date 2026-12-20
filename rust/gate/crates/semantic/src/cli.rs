@@ -90,7 +90,7 @@ fn production() -> Reach<'static> {
         embed: &|root, home| {
             Box::new(crate::embed::Program::new(
                 &l7r_gate_archive::client::launcher(root),
-                &l7r_base::tooling_home::under(home, crate::CACHE),
+                &home.join(crate::CACHE),
             ))
         },
         say: &l7r_gate_archive::cli::print_now,

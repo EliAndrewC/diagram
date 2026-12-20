@@ -20,9 +20,9 @@ fn clone(tag: &str, starts: &[(&str, &str)], lines: &[Value]) -> TempDir {
     let d = TempDir::new(&format!("guard-static-{tag}"));
     std::fs::create_dir_all(d.join(".git/l7r-events")).unwrap();
     std::fs::create_dir_all(d.join("specs").join(F)).unwrap();
-    std::fs::create_dir_all(d.join(".specify")).unwrap();
+    std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
-        d.join(".specify/feature.json"),
+        d.join(".tooling/feature.json"),
         format!(r#"{{"feature_directory": "specs/{F}"}}"#),
     )
     .unwrap();

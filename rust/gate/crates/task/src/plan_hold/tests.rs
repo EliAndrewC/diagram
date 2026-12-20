@@ -133,7 +133,7 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     assert_eq!(holder(&d).unwrap(), None);
     // the holder's state unreadable raises
     put(&d, "spec.md", HELD);
-    put(&tree, ".specify/affects.json", "[");
+    put(&tree, ".tooling/affects.json", "[");
     assert!(holder(&d).is_err());
     assert!(refusal(&tree, &d, "T01", None, "").is_err());
 }

@@ -295,7 +295,7 @@ pub fn seen_path(home: &Path, key: &str) -> PathBuf {
             run = true;
         }
     }
-    l7r_base::tooling_home::under(home, SEEN_DIR).join(format!("{name}.json"))
+    home.join(SEEN_DIR).join(format!("{name}.json"))
 }
 
 // What a search found: the rows to print, how many sources in all, how many held back as already shown.

@@ -180,6 +180,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T20 (plan D7: the old paths end; spec SC-005)": {
+   "sha256": "e0411259acf0ae764c4fc80255c3055b4b04864b193a8cb7b042697c2d083a79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "e16c453c681f877989d636b7b3c17841870364bca2bfeeee42a29608f6136611",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1276,6 +1288,58 @@
      "summary": "The remaining uses of Spec Kit's name (quoted words, audit row A4, names for past logs, T29's messages, two test directory names) are listed and left to later tasks",
      "class": "within",
      "why": "T16 deletes files; the renaming and its final search are FR-011 and SC-007, carried by T24 and T29, where those exceptions are judged. This section claims no final exception."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T20 (plan D7: the old paths end; spec SC-005)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T20-1",
+     "summary": "One resolver over .tooling/ alone: the .specify/ fallback, under, relocate, conflict and the link go, and a name standing nowhere is made in .tooling/",
+     "class": "within",
+     "why": "D7's last item orders exactly this, and FR-009 moves the files with every reader and writer; the GM's approved proposal moves our files out of Spec Kit's folder."
+    },
+    {
+     "id": "T20-2",
+     "summary": "make tooling-home and l7r-gate tooling-home are deleted, after one last run on /diagram from a build that still has the command, with its row in measurement-ruled-out.jsonl",
+     "class": "within",
+     "why": "The command's only job was the move D7 describes; the last run D7 and the task line require still comes first, and the row named a target that no longer exists."
+    },
+    {
+     "id": "T20-3",
+     "summary": "Every tracked file under .specify/ goes, with the two-path reads, the use-feature link, the clone-sync second path, the scan and policy entries, and the old ignore lines, their reasons kept above the new names",
+     "class": "within",
+     "why": "These are the fallback, the links and the old ignore lines of D7's end and SC-005; the words T34 left are in the task line."
+    },
+    {
+     "id": "T20-4",
+     "summary": "The two-home tests of the claim, prefix and download id (SC-006's) are removed, and tests added that the old path is not read and no .specify/ is made",
+     "class": "within",
+     "why": "FR-010 and SC-006 bind while old and new code both run; with the old path's taker deleted the tests have no subject, and the added ones hold the new state."
+    },
+    {
+     "id": "T20-5",
+     "summary": "Recorded text keeps the old path: specs, docs/records, audits, hook corpora, attempts log, quoted sources, a past quiz question, a dated derivation sheet",
+     "class": "within",
+     "why": "FR-009 reaches the files and their readers and writers, not the history of what was written; none of these is read to find a file, and SC-005 asks only that no tool needs the directory."
+    },
+    {
+     "id": "T20-6",
+     "summary": "The hand-in waits on the last move, on two named worktrees being brought to T18's commit, and on the ignored feature.json links being removed; the mirror's links go once this is on main",
+     "class": "within",
+     "why": "It is D7's condition, that every tree holds T18's commit, kept and made concrete; the mirror's links have to outlive the landing for older code and are still removed."
+    },
+    {
+     "id": "T20-7",
+     "summary": "SC-005 is shown in a tree with no .specify/ by builder-checks, a peeked claim, the trial start's own test and a real archive search",
+     "class": "within",
+     "why": "All four tools SC-005 names are covered; the peek spends no real feature number and the added test covers a claim's and a task start's writes, so what SC-005 asks to be true is what is tested. SC-008's make done at the landing still stands and is not waived."
     }
    ]
   }

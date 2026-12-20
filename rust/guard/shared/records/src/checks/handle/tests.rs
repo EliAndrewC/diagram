@@ -628,7 +628,7 @@ fn a_record_round_follows_its_unit_across_features() {
     assert_eq!(record_round(&root, &prompt, "r2", 1001.0), "");
     std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
     std::fs::write(
-        root.join(".specify/feature.json"),
+        root.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/998-y"}"#,
     )
     .unwrap();

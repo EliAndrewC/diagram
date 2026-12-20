@@ -21,7 +21,7 @@ fn run(cwd: &Path, args: &[&str]) -> super::Reply {
 
 // A tree of features in each state, with its vocabulary.
 fn tree(root: &Path) {
-    put(root, ".specify/affects.json", VOCAB);
+    put(root, ".tooling/affects.json", VOCAB);
     put(
         root,
         "specs/1-filed/spec.md",
@@ -153,7 +153,7 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
         .ends_with("scripted kind too - hamlet, magistracy - if it is owed now.)\n"));
     put(
         &dir,
-        ".specify/affects.json",
+        ".tooling/affects.json",
         &VOCAB.replace("\"380-village\"", "5"),
     );
     assert!(run(&dir, &["--root", &root, "--check"])
@@ -220,7 +220,7 @@ fn the_single_answers_come_first_in_mains_order() {
     assert_eq!((given.code, given.stdout.as_str()), (0, "closed\n"));
     // a broken vocabulary fails each form that read it (feature 449 T118 D7): `--state`, `--each-state` above the directory, and
     // `--each-state --root` before any line
-    put(&dir, ".specify/affects.json", "not json");
+    put(&dir, ".tooling/affects.json", "not json");
     assert!(run(&dir, &["--state", &done])
         .stderr
         .starts_with("Traceback"));
@@ -502,7 +502,7 @@ fn owed_here(d: &Path) -> Result<Vec<String>, String> {
 fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
     l7r_records::features::ask_close_check(owed_here);
     let dir = repo("todo-close-owed");
-    put(&dir, ".specify/affects.json", VOCAB);
+    put(&dir, ".tooling/affects.json", VOCAB);
     for name in ["7-owes", "8-passes"] {
         put(
             &dir,

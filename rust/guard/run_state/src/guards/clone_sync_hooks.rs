@@ -536,10 +536,8 @@ fn prompt(cx: &Ctx) -> Vec<String> {
     }
     let mut lines = Vec::new();
     let notice = cx.mapdir().join(format!("{sid}.feature-json-notice"));
-    // GUARD_EDIT_OK: feature 496 T18 - adding an operation: the pointer's new path asked for beside its old one, now a link to it
-    // both in one call (494 T93): git names each that it tracks
-    let pointers = [".tooling/feature.json", ".specify/feature.json"];
-    let listed = git(&clone, &["ls-files", "--", pointers[0], pointers[1]]).out;
+    // GUARD_EDIT_OK: feature 496 T20 - removing an operation: the pointer's old path, which nothing reads or writes any more
+    let listed = git(&clone, &["ls-files", "--", ".tooling/feature.json"]).out;
     let tracked = listed.lines().next();
     if let Some(pointer) = tracked.filter(|_| !notice.exists()) {
         // GUARD_EDIT_OK: feature 476 T12 - fixing a guard: the once-marker's directory made, as `unnamed` makes it: no claim makes

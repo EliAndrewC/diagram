@@ -577,7 +577,7 @@ fn a_red_long_run_stops_before_the_push() {
 }
 
 // RED FIRST (461 T84): the gate is told the landing it runs for, so a second red names it and its ruling is filed there - the
-// ruling of red-gate@2026-11-28T03:47:58Z on 461's landing was filed under the clone's `.specify/feature.json` (462).
+// ruling of red-gate@2026-11-28T03:47:58Z on 461's landing was filed under the clone's `.tooling/feature.json` (462).
 #[test]
 fn the_gate_is_told_the_landing_it_runs_for() {
     let fx = fx("land-gate-told");

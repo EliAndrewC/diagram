@@ -33,7 +33,7 @@ use super::{boxes, dir_of, Board, Source, Tree, Work};
 use l7r_base::builder_pool::crates_of;
 
 // The repository's top directories a path in a line starts with.
-const TOPS: [&str; 12] = [
+const TOPS: [&str; 11] = [
     "rust/",
     "scripts/",
     "tests/",
@@ -44,7 +44,6 @@ const TOPS: [&str; 12] = [
     "pool/",
     "research/",
     ".claude/",
-    ".specify/",
     ".tooling/",
 ];
 

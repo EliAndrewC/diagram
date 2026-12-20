@@ -1,1 +1,0 @@
-../../.tooling/templates/spec-template.md

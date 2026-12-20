@@ -363,7 +363,7 @@ echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\"
 check "...and a clean change-scoped round of the edit ships it" r1 ok
 # GUARD_EDIT_OK: feature 374 batch 5 - the round arbiter's ACCEPT on a unit stands for its verdict while the sheet reads as ruled
 CK2="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
-( cd "$(tree r1)" && mkdir -p .specify specs/902-a && echo '{"feature_directory":"specs/902-a"}' > .specify/feature.json \
+( cd "$(tree r1)" && mkdir -p .tooling specs/902-a && echo '{"feature_directory":"specs/902-a"}' > .tooling/feature.json \
   && echo "{\"trigger\":\"round:glyph-check|glyph-check--well--m@3\",\"unit\":\"glyph-check--well--m\",\"ruling\":\"accept\",\"why\":\"fixed\",\"content_key\":\"$CK2\"}" > specs/902-a/arbiter.jsonl \
   && git add -A && git commit -qm ruled )
 echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"NEEDS-WORK","findings":[{"id":"E1"}]}' > "$T/r1/.git/$V"
@@ -374,10 +374,10 @@ mkrepo r2 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "reviewed 20
 mkdir -p "$G/review-verdicts"; echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
 check "...and a stale-key record with the notes touched is refused too (D5: no substitute on a map with a record)" r2 blocked
 # GUARD_EDIT_OK: feature 294 D2 - the rendering waiver is gone; drawing or placement code that moved must DECLARE its occasions
-mkrepo r3 withmap; mkdir -p .specify specs/901-r l7r
+mkrepo r3 withmap; mkdir -p .tooling specs/901-r l7r
 echo 'X = 1' > l7r/placer.py
 printf -- '- [x] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm placer
+echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm placer
 check "placement code moved with no Occasions section in the active feature: refused" r3 blocked
 # GUARD_EDIT_OK: feature 449 T238 round 2 - a section answers the delta only by a line naming the started task (`make task-start`)
 printf -- '## Occasions\n\n- none: T01 - a refactor, every element placed under rules already judged\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/901-r/tasks.md"
@@ -399,9 +399,9 @@ git update-ref refs/remotes/origin/main HEAD; printf '// the seat\nconst GAP_FT:
 check "...a comment on a Rust stage owes no declaration" r8 ok
 # GUARD_EDIT_OK: feature 449 T238 - RED FIRST: a declaration naming no element became the unit `glyph-check--`, on no map, which no
 # check can be dispatched for; it is refused with its form, with no code touched
-mkrepo r9 withmap; mkdir -p .specify specs/901-r
+mkrepo r9 withmap; mkdir -p .tooling specs/901-r
 printf -- '## Occasions\n\n- placement-changed: - on m\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm declared
+echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
 check "a declaration naming no element: refused" r9 blocked
 has "...with its form, never as an owed unit glyph-check--" r9 'o="$(said r9)"; grep -q "names no element - write it \`- placement-changed: <element>\`" <<<"$o" && ! grep -q "glyph-check-- is owed" <<<"$o"'
 printf -- '## Occasions\n\n- placement-changed: farmhouse on m\n\n- [ ] T01 the placer\n      research: rendering\n' > "$(tree r9)/specs/901-r/tasks.md"
@@ -410,10 +410,10 @@ printf -- '## Occasions\n\n- placement-changed: farmhouse on m\n\n- [ ] T01 the 
 check "...and shipped once it names the element and its review passed" r9 ok
 # GUARD_EDIT_OK: feature 449 T238 round 2 - RED FIRST: any `## Occasions` section silenced the refusal - one whose every line had landed,
 # another task's (T236's commit replayed undeclared, 444's and 451's sections in place); only a line naming the started task answers
-mkrepo r10 withmap; mkdir -p .specify specs/901-r specs/902-o rust/phases/src; printf 'const GAP_FT: f64 = 7.0;\n' > rust/phases/src/seat.rs
+mkrepo r10 withmap; mkdir -p .tooling specs/901-r specs/902-o rust/phases/src; printf 'const GAP_FT: f64 = 7.0;\n' > rust/phases/src/seat.rs
 printf -- '- [ ] T05 other work\n\n## Occasions\n\n- none: tooling only - no map feature, glyph or placement rule\n' > specs/902-o/tasks.md
 printf -- '- [x] T01 the old placer\n- [ ] T02 the seat\n      research: rendering\n\n## Occasions\n\n- none: T01 - a refactor\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm sections; git update-ref refs/remotes/origin/main HEAD
+echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm sections; git update-ref refs/remotes/origin/main HEAD
 printf 'const GAP_FT: f64 = 8.0;\n' > rust/phases/src/seat.rs; sed -i 's/^- \[ \] T05/- [x] T05/' specs/902-o/tasks.md
 printf '{"feature": "901-r", "task": "T02"}\n' > "$G/active-task"; git add -A; git commit -qm "the seat's gap"
 check "placement code under sections naming only other tasks, their lines landed: refused" r10 blocked
@@ -423,16 +423,16 @@ printf -- '- none: T02 - the gap a guess moved, no element re-placed\n' >> "$(tr
 check "...and shipped once a line names the started task" r10 ok
 # GUARD_EDIT_OK: feature 449 T238 round 2 - RED FIRST: a declaration naming no pool map (`farmhouse on mm`) became a unit on no map; a
 # map's name is checked with no redraw, and refused with its form, naming the pool's closest maps
-mkrepo r11 withmap; mkdir -p .specify specs/901-r
+mkrepo r11 withmap; mkdir -p .tooling specs/901-r
 printf -- '## Occasions\n\n- placement-changed: farmhouse on mm\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm declared
+echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
 check "a declaration naming no pool map: refused" r11 blocked
 has "...with its form and the pool's closest map, owing no unit" r11 'o="$(said r11)"; grep -q "names \`mm\`, no pool map or sheet - the closest: m" <<<"$o" && ! grep -q "glyph-check--farmhouse is owed" <<<"$o"'
 # GUARD_EDIT_OK: feature 449 T238 round 2 (the plan review's D9) - RED FIRST: a declared element the map's current drawing does not hold
 # (`farmhous on m`) became a unit on no map nobody can run; after the redraw the legend is known, and the line is refused with its form
-mkrepo r12 withmap; mkdir -p .specify specs/901-r
+mkrepo r12 withmap; mkdir -p .tooling specs/901-r
 printf -- '## Occasions\n\n- glyph-redrawn: farmhous on m - T01\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .specify/feature.json; git add -A; git commit -qm declared
+echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
 check "a declared element the map's drawing does not hold: refused" r12 blocked
 has "...with its form and the map's closest drawn kind, owing no unit" r12 'o="$(said r12)"; grep -q "names \`farmhous\`, which m.s drawing does not hold - its closest drawn kinds: farmhouse" <<<"$o" && ! grep -q "glyph-check--farmhous is owed" <<<"$o"'
 # GUARD_EDIT_OK: feature 449 T238 round 2 (the plan review's D9c) - RED FIRST: a commit `Occasion:` line naming an element its map does

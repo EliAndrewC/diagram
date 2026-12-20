@@ -221,7 +221,7 @@ fn an_ask_is_filed_under_its_feature_or_refused() {
     );
     // no feature resolves: refused at filing, never filed as feature ""
     let orphan = clone_at("home-ask-orphan");
-    std::fs::remove_file(orphan.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(orphan.join(".tooling/feature.json")).unwrap();
     let r = run(&orphan, &["ask", "foo", "why is this here"]);
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(
@@ -248,7 +248,7 @@ fn an_ask_is_filed_under_its_feature_or_refused() {
     );
 }
 
-// RED FIRST (477 T282): observed 2026-12-09, the coordinator's `.specify/feature.json` still named closed 484, so
+// RED FIRST (477 T282): observed 2026-12-09, the coordinator's `.tooling/feature.json` still named closed 484, so
 // `ask:staging-tip-does-not-compile` and its process-fault ruling went into 484's `arbiter.jsonl`, where its open fix held 484's folder
 // back from filing. An ask naming no feature is refused where the active one is closed, and a filed ask says the feature it went to.
 #[test]
@@ -398,14 +398,14 @@ fn the_named_feature_reads_each_form() {
         .unwrap_err()
         .contains("which 2 directories"));
     let orphan = clone_at("home-named-orphan");
-    std::fs::remove_file(orphan.join(".specify/feature.json")).unwrap();
+    std::fs::remove_file(orphan.join(".tooling/feature.json")).unwrap();
     assert!(resolve(&own(&orphan), "ask:x")
         .unwrap_err()
         .contains("no active feature"));
 }
 
 // RED FIRST (461 T84): the ruling of red-gate@2026-11-28T03:47:58Z on 461 T74/T63's landing was filed in 462's `arbiter.jsonl` -
-// the clone's `.specify/feature.json` - and charged 462 T22, a waiting task, a part B. The tripwire's row now names the landing
+// the clone's `.tooling/feature.json` - and charged 462 T22, a waiting task, a part B. The tripwire's row now names the landing
 // (`home`, `tasks`, `tree`'s `state::second_red_gate`): the ruling is filed there, and its part B owed by the landing's tasks
 // still open, never the pointer's active task.
 #[test]
@@ -528,9 +528,9 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     let (_held, m, coord) = checkout("layout-pop");
     let common = m.join(".git");
     std::fs::create_dir_all(coord.join("specs/999-x")).unwrap();
-    std::fs::create_dir_all(coord.join(".specify")).unwrap();
+    std::fs::create_dir_all(coord.join(".tooling")).unwrap();
     std::fs::write(
-        coord.join(".specify/feature.json"),
+        coord.join(".tooling/feature.json"),
         r#"{"feature_directory": "specs/999-x"}"#,
     )
     .unwrap();
@@ -557,7 +557,7 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
     );
 }
 
-// [`checkout`] with features 463 and 474 in the coordinator's tree, 474 active by `.specify/feature.json`, and the lane's tree
+// [`checkout`] with features 463 and 474 in the coordinator's tree, 474 active by `.tooling/feature.json`, and the lane's tree
 // `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
 pub(super) fn coordinator_and_check(
     tag: &str,
@@ -578,9 +578,9 @@ pub(super) fn coordinator_and_check(
             std::fs::write(d.join("request.md"), format!("{request}\n")).unwrap();
             std::fs::write(d.join("spec.md"), format!("# spec of {f}\n")).unwrap();
         }
-        std::fs::create_dir_all(tree.join(".specify")).unwrap();
+        std::fs::create_dir_all(tree.join(".tooling")).unwrap();
         std::fs::write(
-            tree.join(".specify/feature.json"),
+            tree.join(".tooling/feature.json"),
             r#"{"feature_directory": "specs/474-docs"}"#,
         )
         .unwrap();
@@ -590,7 +590,7 @@ pub(super) fn coordinator_and_check(
 
 // RED FIRST (468 T50), tonight's cases: `ask:lane-463-T069` asked and ruled in the lane's check tree went to that tree's untracked
 // `specs/463-*/arbiter.jsonl` (the bundle's "clone root"), wiped at the tree's next reset; `ask:lane-463-T043` and
-// `ask:spec-463-T028` went to 474's file, the feature `.specify/feature.json` named, and the bundle carried 474's request and spec.
+// `ask:spec-463-T028` went to 474's file, the feature `.tooling/feature.json` named, and the bundle carried 474's request and spec.
 // A subject naming its feature (`lane-<feature>-<task>`, `spec-<feature>-<task>`) is that feature's, and every ruling is recorded
 // in the coordinator's tree, where the lane's repair step reads it (`lane::runner::run::eject::file_ruled`).
 #[test]

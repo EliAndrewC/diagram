@@ -659,7 +659,7 @@ fn a_dirty_trees_run_behind_on_docs_alone_is_told_it_is_cheap() {
     assert!(make_in(&w, "make quick").is_empty());
 }
 
-// The spec-kit pointer tracked again is said once a session, by whichever of its two paths is tracked, in a tree mid-task or not.
+// The spec-kit pointer tracked again is said once a session, in a tree mid-task or not.
 #[test]
 fn a_tracked_pointer_is_named_once_a_session() {
     let w = World::new("pointer");
@@ -670,23 +670,20 @@ fn a_tracked_pointer_is_named_once_a_session() {
         assert!(git(&w.clone, &["add", "-f", &file]).ok());
         file
     };
-    let old = track(".specify");
+    let pointer = track(".tooling");
     let said = w.prompt("s", "");
     let opens = format!(
-        "clone-sync: {old} is TRACKED again in {}",
+        "clone-sync: {pointer} is TRACKED again in {}",
         w.clone.display()
     );
     assert!(said.starts_with(&opens), "{said}");
     let fix = "git commit -m 'chore: untrack spec-kit active-feature pointer'";
     assert!(said.ends_with(fix), "{said}");
     assert!(w.prompt("s", "").is_empty());
-    git(&w.clone, &["rm", "-q", "--cached", &old]);
-    // the pointer at its new path (496 T18), in a session not yet told
-    let new = track(".tooling");
-    let said = w.prompt("t", "");
-    let opens = format!("clone-sync: {new} is TRACKED again");
-    assert!(said.starts_with(&opens), "{said}");
-    git(&w.clone, &["rm", "-q", "--cached", &new]);
+    git(&w.clone, &["rm", "-q", "--cached", &pointer]);
+    assert!(w.prompt("t", "").is_empty());
+    // the old path is no pointer any more (496 T20)
+    track(".specify");
     assert!(w.prompt("u", "").is_empty());
 }
 

@@ -680,7 +680,7 @@ fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
 // main's mirror is the checkout that holds the common directory, read through the layout resolver - from the tree's top and from
 // a directory inside it, with the registry naming the coordinator's tree. The mirror's file read as the one-liner printed it (none
 // yet, then its rows, a row missing its keys printed with `?`), a file it cannot read raising, and outside any repository
-// `.specify` under the working directory (476 T39: the old-shape world of a session clone under `.clones/` removed, its readings
+// `.tooling` under the working directory (476 T39: the old-shape world of a session clone under `.clones/` removed, its readings
 // kept here).
 #[test]
 fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
@@ -721,12 +721,12 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
         .contains("(none yet - every claim made by make claim lands here)\n\n"));
     put(
         &main,
-        ".specify/feature-numbers.jsonl",
+        ".tooling/feature-numbers.jsonl",
         "{\"utc\": \"2026-11-01T00:00:00Z\", \"number\": 463, \"slug\": \"develop-branch-layout\", \"clone\": \"one\"}\n\n{}\n",
     );
     put(
         &tree,
-        ".specify/feature-numbers.jsonl",
+        ".tooling/feature-numbers.jsonl",
         "{\"number\": 1, \"slug\": \"the-tree-s-own\"}\n",
     );
     put(&tree, "rust/x", "");
@@ -748,12 +748,12 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     let bare = scratch("audit-claims-none");
     assert!(run(&["claims"], &bare, &none)
         .stdout
-        .contains("(.specify/feature-numbers.jsonl - make claim"));
-    put(&main, ".specify/feature-numbers.jsonl", "[1]\n");
+        .contains("(.tooling/feature-numbers.jsonl - make claim"));
+    put(&main, ".tooling/feature-numbers.jsonl", "[1]\n");
     assert_eq!(run(&["claims"], &tree, &none).code, 1);
-    put(&main, ".specify/feature-numbers.jsonl", "{\n");
+    put(&main, ".tooling/feature-numbers.jsonl", "{\n");
     assert_eq!(run(&["claims"], &tree, &none).code, 1);
-    std::fs::write(main.join(".specify/feature-numbers.jsonl"), [0xff]).unwrap();
+    std::fs::write(main.join(".tooling/feature-numbers.jsonl"), [0xff]).unwrap();
     assert_eq!(run(&["claims"], &tree, &none).code, 1);
 }
 

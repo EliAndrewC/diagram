@@ -40,8 +40,8 @@ fn a_task_started_is_marked_named_and_logged() {
         std::fs::read_to_string(root.join(".tooling/feature.json")).unwrap(),
         "{\n  \"feature_directory\": \"specs/9001-x\"\n}\n"
     );
-    // the old path reaches it (496 T18)
-    assert!(root.join(".specify/feature.json").is_symlink());
+    // the old home is not made (496 T20)
+    assert!(!root.join(".specify").exists());
     let starts = std::fs::read_to_string(root.join(".git/task-starts.jsonl")).unwrap();
     assert!(starts.starts_with("{\"feature\": \"9001-x\", \"task\": \"T01\", \"utc\": \"20"));
     let tail = format!("\"tree\": \"{tree}\"}}");
@@ -82,16 +82,16 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     // an unreadable plan raises before anything is written
     std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
-    // `.specify` a file: the mark written, then the raise
+    // `.tooling` a file: the mark written, then the raise
     std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
     put(&root, "specs/9001-x/spec.md", "**Status**: In progress\n");
-    std::fs::remove_dir_all(root.join(".specify")).ok();
-    put(&root, ".specify", "x");
+    std::fs::remove_dir_all(root.join(".tooling")).ok();
+    put(&root, ".tooling", "x");
     let raised = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(raised.code, 1);
     assert!(root.join(".git/task-marks").exists());
     // the start log not writable: the mark and the name written, then the raise
-    std::fs::remove_file(root.join(".specify")).unwrap();
+    std::fs::remove_file(root.join(".tooling")).unwrap();
     std::fs::rename(root.join(".git/task-starts.jsonl"), root.join(".git/kept")).ok();
     std::fs::create_dir_all(root.join(".git/task-starts.jsonl")).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
@@ -102,7 +102,7 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
         "specs/9001-x/spec.md",
         "**Status**: ON HOLD until feature 9003\n",
     );
-    put(&root, ".specify/affects.json", "[");
+    put(&root, ".tooling/affects.json", "[");
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
 }
 

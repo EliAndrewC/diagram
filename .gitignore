@@ -128,46 +128,32 @@ top_up-improvement.md
 # the plan's tools read this file and not SPECIFY_FEATURE, so a stale pointer silently sends their
 # writes into a peer's specs/NNN-*/. Each clone writes its own; nothing
 # shares it. See CLAUDE.md 'Concurrent sessions' and scripts/hooks/clone-sync-hooks.sh's re-track guard.
-# It stands at .tooling/feature.json (below) since 496 T18; this name is the link to it until 496 T20.
-.specify/feature.json
+.tooling/feature.json
 
 # Feature 197: the LEDGER of feature numbers `make claim` has handed out (its lock file is
-# covered by `*.lock` above). Both live under the MIRROR's .specify/ - the mirror root is the host
+# covered by `*.lock` above). Both live under the MIRROR's .tooling/ - the mirror root is the host
 # volume, so they survive a container rebuild and are seen by every session's clone - and both are
 # host state, never content: the ledger is derivable from the specs/ directories it records (spec 197
 # D2), so a missing one is recreated by the next claim rather than restored from git.
-.specify/feature-numbers.jsonl
+.tooling/feature-numbers.jsonl
 
 # feature 130: the GitHub credential a push reads (see development-secrets.ini.example)
 development-secrets.ini
 # the prefix reservation ledger (feature 265 FR-010): host state shared by every clone, never committed
-.specify/prefixes.jsonl
-# feature 288: the sources-consulted ledger and the page cache keyed by URL - host state under the MIRROR's .specify/,
-# shared by every clone and never committed (the lock is covered by `*.lock`)
-.specify/sources-consulted.jsonl
-.specify/page-cache
-# feature 447: the semantic index model's files (BGE-M3, about 0.6 GB) - host state under the MIRROR's .specify/
-.specify/model-cache
-# feature 309: the host's one working copy of the private source archive (its own repository, pushed to GitHub) and
-# its count of bytes committed and not yet pushed
-.specify/source-archive
-.specify/source-archive.unpushed
-# feature 313: the download list's number ledger (its lock covered by `*.lock`), and feature 447: the research search's
-# sources already shown, a day each - host state under the MIRROR's .specify/, shared by every clone, never committed
-# (463 T118: left untracked they read as a dirty /diagram tree)
-.specify/download-ids.jsonl
-.specify/search-seen
-
-# feature 496 T17: the same state in its new home, each name a link at its old path above until 496 T20. No line ends in a slash:
-# one that does matches a directory and no link, and the link would show as untracked. The locks are `*.lock`'s.
-.tooling/feature.json
-.tooling/feature-numbers.jsonl
 .tooling/prefixes.jsonl
+# feature 288: the sources-consulted ledger and the page cache keyed by URL - host state under the MIRROR's .tooling/,
+# shared by every clone and never committed (the lock is covered by `*.lock`)
 .tooling/sources-consulted.jsonl
 .tooling/page-cache
+# feature 447: the semantic index model's files (BGE-M3, about 0.6 GB) - host state under the MIRROR's .tooling/
 .tooling/model-cache
+# feature 309: the host's one working copy of the private source archive (its own repository, pushed to GitHub) and
+# its count of bytes committed and not yet pushed
 .tooling/source-archive
 .tooling/source-archive.unpushed
+# feature 313: the download list's number ledger (its lock covered by `*.lock`), and feature 447: the research search's
+# sources already shown, a day each - host state under the MIRROR's .tooling/, shared by every clone, never committed
+# (463 T118: left untracked they read as a dirty /diagram tree)
 .tooling/download-ids.jsonl
 .tooling/search-seen
 

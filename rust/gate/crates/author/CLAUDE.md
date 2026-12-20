@@ -10,4 +10,3 @@ so two tasks noting different entries edit different lines; add an entry as its 
 | crate | look here when | builds on |
 |---|---|---|
 | `author` | the authoring tools (T135, `ask:449-phase3-remainder`): `l7r-gate claim` (`claim.rs`, `make claim`; its lock and mirror `core`'s `record::repo`, shared with `make download-add`), `trial-start` and `trial-review` (`trial.rs`, the trial claiming in process), `patch` (`patch.rs`, the anchored-edit sweep); | core |
-|  | `tooling-home` (`tooling_home.rs`, `make tooling-home`, 496 T17): the mirror's ledgers, locks, archive and caches moved from `.specify/` to `.tooling/`, each by one exchange leaving a link; the paths themselves are `l7r_base::tooling_home`'s |  |

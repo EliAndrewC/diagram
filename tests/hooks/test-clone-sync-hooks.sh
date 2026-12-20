@@ -304,7 +304,7 @@ push5; check "the push after the settings are set succeeds" 0 "$RC"
 case $OUT in *"is missing on"*) echo "FAIL  a push that succeeded named a missing setting: $OUT"; FAILED=1 ;; *) echo "ok    ...and names none" ;; esac
 [ "$(git -C "$FMAIN5" log -1 --format=%s)" = c1 ] || { echo "FAIL  push-to-checkout did not land on main5: $OUT"; FAILED=1; }
 
-# ---- prompt-mode: the .specify/feature.json re-track guard -------------------------------------
+# ---- prompt-mode: the .tooling/feature.json re-track guard -------------------------------------
 # The pointer must stay gitignored. The arbiter's and the plan's tools read it and not
 # SPECIFY_FEATURE, so a TRACKED copy merges between concurrent sessions and silently sends their
 # writes into a PEER's specs/NNN-*/ (measured on features 115/116, 2026-08-16).
@@ -316,9 +316,9 @@ mkdir -p "$FMAIN4/.clones/.session-clones"
 git clone -q "$FMAIN4" "$FMAIN4/.clones/fjclone"
 FJC=$FMAIN4/.clones/fjclone
 git -C "$FJC" config user.email t@t; git -C "$FJC" config user.name t
-mkdir -p "$FJC/.specify"
-echo '{"feature_directory":"specs/999-peer"}' > "$FJC/.specify/feature.json"
-git -C "$FJC" add -f .specify/feature.json; git -C "$FJC" commit -qm "track the pointer"
+mkdir -p "$FJC/.tooling"
+echo '{"feature_directory":"specs/999-peer"}' > "$FJC/.tooling/feature.json"
+git -C "$FJC" add -f .tooling/feature.json; git -C "$FJC" commit -qm "track the pointer"
 printf '%s' "$FJC" > "$FMAIN4/.clones/.session-clones/sid-fj"
 
 OUT=$(printf '{"session_id":"sid-fj"}' \
@@ -381,7 +381,7 @@ case $OUT in *"feature.json is TRACKED"*) printf 'FAIL  warning repeated (should
              *) printf 'ok    warning is once per session\n' ;; esac
 
 # and it must stay SILENT once the pointer is properly untracked, or it is a permanent false alarm
-git -C "$FJC" rm -q --cached .specify/feature.json; git -C "$FJC" commit -qm untrack
+git -C "$FJC" rm -q --cached .tooling/feature.json; git -C "$FJC" commit -qm untrack
 rm -f "$FMAIN4/.clones/.session-clones/sid-fj.feature-json-notice"
 OUT=$(printf '{"session_id":"sid-fj"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)

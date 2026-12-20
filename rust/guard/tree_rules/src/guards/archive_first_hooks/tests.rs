@@ -133,11 +133,11 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
         json!({"path": "p", "captured": "2026-12-01T00:00:00+00:00"}).to_string(),
     )
     .unwrap();
-    let text = repo.join(".specify/source-archive/p");
+    let text = repo.join(".tooling/source-archive/p");
     std::fs::create_dir_all(&text).unwrap();
     std::fs::write(text.join("text.txt"), "t").unwrap();
     let found = held(URL, &coordinator, None).unwrap();
-    assert!(found.0.ends_with("repo/.specify/source-archive/p/text.txt"));
+    assert!(found.0.ends_with("repo/.tooling/source-archive/p/text.txt"));
     // the guard's own walk, from deep in the tree: the tree is the one whose `.git` is a file
     std::fs::create_dir_all(coordinator.join("rust/guard")).unwrap();
     let e = Event {
@@ -182,7 +182,7 @@ fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
         json!({"path": "p"}).to_string(),
     )
     .unwrap();
-    let text = d.join("m/.specify/source-archive/p");
+    let text = d.join("m/.tooling/source-archive/p");
     std::fs::create_dir_all(&text).unwrap();
     std::fs::write(text.join("text.txt"), "t").unwrap();
     assert!(held(URL, &clone, None).is_some());

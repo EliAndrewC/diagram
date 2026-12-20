@@ -16,7 +16,7 @@ use crate::record::testkit::put;
 fn feature(root: &Path) {
     put(
         root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/500-f\"}",
     );
     put(root, "specs/500-f/spec.md", "the spec");
@@ -360,7 +360,7 @@ fn the_rare_paths_of_the_arbiters_bundle() {
         .is_empty());
     assert_eq!(counted(&own(&plain), "u"), 0);
     assert_eq!(counted(&own(&root), "quote-check|q:0094"), 0);
-    put(&root, ".specify/feature.json", "{}");
+    put(&root, ".tooling/feature.json", "{}");
     assert_eq!(counted(&own(&root), "quote-check|q:0094"), 0);
     feature(&root);
     owed(
@@ -489,7 +489,7 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     no_owed();
     let root = scratch("arbiter-bundle-unit-feature");
     feature(&root);
-    put(&root, ".specify/feature.json", "{}");
+    put(&root, ".tooling/feature.json", "{}");
     put(&root, ".git/review-verdicts/500-f.json", "{}");
     owed(
         &root,

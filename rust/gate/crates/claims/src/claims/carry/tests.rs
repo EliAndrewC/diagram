@@ -21,7 +21,7 @@ fn feature(root: &Path) {
     put(root, "specs/406-other/tasks.md", "- [x] T01 done\n");
     put(
         root,
-        ".specify/feature.json",
+        ".tooling/feature.json",
         "{\"feature_directory\": \"specs/406-other\"}",
     );
 }
@@ -225,7 +225,7 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
     put(&root, "rust/phases/src/m.rs", "pub const GAP: u32 = 12;\n");
     put(&root, "rust/phases/src/added.rs", "pub fn x() {}\n");
     assert!(touches_engine(&root));
-    put(&root, ".specify/feature.json", "{}");
+    put(&root, ".tooling/feature.json", "{}");
     std::fs::remove_file(root.join("rust/phases/src/added.rs")).unwrap();
     put(&root, "rust/phases/src/new.rs", "pub fn x() {}\n");
     assert!(carry(&root, &target, "405", "", &["k".into()], "")
