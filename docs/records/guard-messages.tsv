@@ -477,7 +477,6 @@ e683b508f5ea6ebb	BASELINE	305	wakeup-hooks	refuse	unreviewed - stood before 451 
 e6dd99b13dc7ec31	BASELINE	524	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: `impl-drift` is not owed on this bundle. Its MANIFEST (<path>) owes:
 e71473e6fc3c6e8b	PASS	424	repo-safety-hooks	refuse	a85d9d798fafb5dbf		BLOCKED: a history rewrite (rebase, pull --rebase, merge --squash, or commit --amend).
 e77d44e0d21b8458	PASS	244	check-bundle-hooks	refuse	message-check a2a03b47944cb58bb		BLOCKED: `quote-check` is already in q:N's round and that round has a
-e8344ec7dfd385ef	PASS	374	builder-pool-hooks	refuse	message-check a03efa643feb992b5		BLOCKED (builder-pool): don't make a worktree under the clones directory by hand.
 e835f3aac5683208	PASS	1160	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 ea1dad7c47624b11	PASS	406	context-cap-hooks	refuse	a92ea34b3fbbcb36f		BLOCKED: a code builder does not dispatch impl-drift; the claims round is
 eb69b9ebd7872db2	PASS	389	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - the coordinating session's own code changes go to a
@@ -513,6 +512,7 @@ f93067dc1ca2a729	PASS	278	check-bundle-hooks	refuse	message-check a967a58e2393fc
 fa47b974b70236f0	PASS	325	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: <path> is already occupied by another live session (sid-live-other) - two
 faa322bcca2c4524	BASELINE	750	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over . prints lines of <path> - the old
 fade7c085b458528	PASS	660	download-copy-hooks	refuse	message-check a8494465dde333109		BLOCKED: writing the GM's copy of the download list. <path> is the
+fd216302d0fcf7fe	PASS	385	builder-pool-hooks	refuse	a7720401dee194cd2		BLOCKED (builder-pool): don't make a worktree by hand under the main checkout's
 fd479bd9fc0acc2f	PASS	169	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: BUILDER_TREE_OK with no reason given. Give one where the token is,
 fd6f4400a52f2c2a	PASS	602	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: <path> <path>
 fd8d98c5e44bcebd	PASS	265	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED: an agent() call of type `builder` names the model `opus`: agent('BUILDER-BRIEF

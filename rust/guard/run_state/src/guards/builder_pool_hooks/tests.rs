@@ -40,6 +40,16 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     (dir, main)
 }
 
+// 490 T83: the add refusal names the directory the layout refuses, `.worktrees/`, and sends a scratch tree outside both, so
+// one moved elsewhere under `.worktrees/` is not refused again; the old text named the clones directory alone.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+#[test]
+fn the_add_refusal_names_the_worktrees_directory_and_a_scratch_place_outside_both() {
+    assert!(ADD.contains("main checkout's .worktrees/"), "{ADD}");
+    assert!(ADD.contains("goes outside both, under /tmp"), "{ADD}");
+    assert!(!ADD.contains("outside the clones directory"), "{ADD}");
+}
+
 // The refusal `cmd` earns run from the coordinator's tree.
 fn ask(cmd: &str, main: &Path) -> Option<&'static str> {
     let at = main.join(".worktrees/coordinator");

@@ -462,6 +462,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T83 (process-drift in T81's close-out: BUILDER_TREES_FROM_POOL's add refusal names only the clones directory)": {
+   "sha256": "4841a35f945cd6eb267545d0152b5f1f0d1191da4b96ee7ac5c052b13e34b6fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "7468c3d3eb0203745aa331d4c0bbc702fd7d81570fff3ae743a15099e87184c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2503,6 +2515,46 @@
      "summary": "The push half (tier_review_owed_for holding an unrecorded procedure task) is already built by 485 T82's procedure::push_rows, confirmed by a named test and a grep read 2026-12-20; nothing changes there",
      "class": "within",
      "why": "D5 and the task line ask that the push hold an unrecorded procedure task; the plan confirms by measurement (named test, dated grep) that it does, rather than assuming it, and so leaves nothing asked undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T83 (process-drift in T81's close-out: BUILDER_TREES_FROM_POOL's add refusal names only the clones directory)",
+    "### T83 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T83-message",
+     "summary": "The ADD refusal text names the main checkout's .worktrees/ beside the clones directory, and the module header says the same",
+     "class": "within",
+     "why": "Exactly the fix the task line files from T81's process-drift verdict ('ADD should name .worktrees/'): the decision's text stands and the message is brought to it; a found defect (a session told the wrong directory) fixed as found."
+    },
+    {
+     "id": "T83-scratch-place",
+     "summary": "The message sends a scratch worktree 'outside both, under /tmp'",
+     "class": "within",
+     "why": "The decision's card says a worktree made anywhere outside the two directories passes; naming /tmp is an example place inside what passes and changes no check, so nothing the GM or the decision allows is narrowed."
+    },
+    {
+     "id": "T83-check-unchanged",
+     "summary": "refusal's by_hand check is left as it is; only the message changes",
+     "class": "within",
+     "why": "The task line records that the check already refuses both directories, matching the decision; leaving correct behavior unchanged narrows nothing."
+    },
+    {
+     "id": "T83-test",
+     "summary": "A test pins the new wording; written with the fix, not red first, because the fault was read in the source",
+     "class": "within",
+     "why": "A test whose only effect is to keep the requested fix in place is enforcement of the task, not added scope; the red-first ordering is a procedure choice, not a fidelity question."
+    },
+    {
+     "id": "T83-exits",
+     "summary": "Exits: builder-checks on rust/guard/run_state and guard-messages for builder-pool-hooks green; message-check judges the rendered text; red recorded and set down, impossibility ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Standard verification of the one change made; asks nothing beyond the task and drops nothing it carries."
     }
    ]
   }

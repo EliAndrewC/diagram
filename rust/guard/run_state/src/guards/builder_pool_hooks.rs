@@ -13,8 +13,9 @@
 // - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
 //   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
 //   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
-//   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes. In the
-//   develop branch layout (463 T013, the layout resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike.
+//   where the call is made, not by a name a hand command could take. In the develop branch layout (463 T013, the layout
+//   resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike, and the refusal names it first (490 T83); a
+//   scratch worktree outside both passes.
 // - `git worktree remove` or `move` of a pool tree, named by its path or by its last whole components, which git takes first
 //   wherever it runs (490 T89: `git worktree remove b1`) (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
 //   66.5 s), and an `rm` or a plain `mv` (490 T82) that takes away a pool tree, its build cache, a directory holding either, or
@@ -50,10 +51,10 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const ADD: &str = "BLOCKED (builder-pool): don't make a worktree under the clones directory by hand. A cold tree's first closing checks take 14-30 minutes, not about 1.
+const ADD: &str = "BLOCKED (builder-pool): don't make a worktree by hand under the main checkout's .worktrees/ or the clones directory. A cold tree's first closing checks take 14-30 minutes, not about 1.
 
-Run: make builder-tree T=<task> [F=<feature>] (prints the path; make land frees it).
-A scratch worktree for a measurement goes outside the clones directory. Otherwise append `# BUILDER_TREE_OK: <reason, two words or more>`.";
+Run: make builder-tree T=<task> [F=<feature>] (prints the path).
+A scratch worktree for a measurement goes outside both, under /tmp. Otherwise append `# BUILDER_TREE_OK: <reason, two words or more>`.";
 
 const REMOVE: &str = "BLOCKED (builder-pool): don't remove or move a pool tree or its build cache by hand; they keep the next builder's first closing checks warm (cold: 14-30 min, not about 1).
 
