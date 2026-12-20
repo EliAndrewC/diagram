@@ -44,6 +44,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T65 [kind: local/tooling] a joined repair's brief gives two opposite orders on its commits: its REPAIR line says 'handed in as ONE commit' (rust/gate/crates/task/src/builder_brief/repair_lines.rs line 133) and the joined entry's line 'hand in each task on its own' (rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs line 120, 468 T202), so r661's builder had to choose on 2026-12-20; make the REPAIR line follow 468 T202 where the entry is joined
       research: rendering
+- [ ] T66 [kind: local/tooling] a run-list builder's resume brief says 'left no report or handoff' and 'run no check again: hand in next' though the stopped builder left a handoff with work owed, as 494 T74's second builder reported on 2026-12-20: the handoff 877e6b34-2338-441b-b5cf-7ab15374e157.md is named by its session id, and the stopped run's own output ends with that path and 'STOP POINT NOT met'; followed as written, the brief hands in unfinished work (one code site, a flow case and the plan section were missing). Find the handoff by the path the stopped run's output ends with or by its session id, name it in the brief, and never say to hand in next where the last words say the stop point is not met
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
