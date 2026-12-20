@@ -299,6 +299,18 @@ stale() {
 # gate (test-l7r-gate.1.sh: 37 of 85 checks red under make hooks-test, 2026-11-30) - the one arm of the redirect without the seam
 # rule the two above carry. A real call names no seam, so it is not touched.
 RUN=$BIN
+# run_it <word>...: RUN, the build chosen, run - or, for a print-fresh call, named
+run_it() {
+  L7R_GATE_BUILD=
+  [ -r "$RUN.build.json" ] && L7R_GATE_BUILD=$(cat "$RUN.build.json")
+  export L7R_GATE_BUILD  # empty for a binary built before T197: it records no build
+  # GUARD_EDIT_OK: feature 449 T205 - L7R_GATE_PRINT_FRESH=1: the binary, built above when stale, printed where it is now fresh
+  # (exit 1 where it is not: a failed build, or STALE_OK's stale binary), for `make hooks-test` to export as L7R_GATE_FRESH
+  if [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
+  export L7R_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
+  export L7R_GATE_STARTED="$RUN"
+  exec "$RUN" "$@"
+}
 case ${L7R_GATE_FRESH:-} in
   "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
     { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -x "$L7R_GATE_FRESH" ] \
@@ -387,6 +399,14 @@ elif stale; then
       fi
     fi
   fi
+  # A BUILD OF THE SAME CONTENT, WHICHEVER TREE MADE IT (497 T90, `../hooks/lib/tool-store.sh`): any of the six programs, copied into this
+  # tree's own target, so it is this tree's build from here on. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store.
+  STORE_PLAIN=1  # PROCESS: NONE - the build below clears the compiler flags itself (`plain`)
+  . "$HERE/../hooks/lib/tool-store.sh"
+  if [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; then
+    tools_at "$real"; tool_store_open "$TREE" "${BIN%/*}" "${BIN##*/}"
+    tool_store_serve "${BIN##*/}" && { build_id; run_it "$@"; }
+  else tool_store_none "$TREE" "${BIN%/*}" "${BIN##*/}"; fi
   # A HOOK'S QUERY NEVER COMPILES (489 T01; the GM 2026-12-17: "skip the hook if it's not compiled while then checking to see if a
   # compile is in process, and then if it's not, then we can kick one off"): a fresh container's PreToolUse hook on an Agent call
   # built /diagram's l7r-gate in the foreground from 18:27:57Z until it was cancelled at 18:33:50Z. With no binary of its own and no
@@ -424,19 +444,27 @@ elif stale; then
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
   . "$HERE/../hooks/lib/build-slot.sh"
   build_slot_cargo "$cargo"
-  # the coordinator's own build waits AHEAD of every other taker (477 T358, `build_slot_ahead_of`): the GM's message waits on its call
-  if [ -n "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then
+  take_slot() {
+    # the coordinator's own build waits AHEAD of every other taker (477 T358, `build_slot_ahead_of`): the GM's message waits on its call
+    if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
     build_slot_ahead_of "$TREE"
     # a repair promotion waits for builds on the critical slot (494 T58)
-    build_slot_critical_of "$TREE" "${1:-}"
+    build_slot_critical_of "$TREE" "$COMMAND"
     # the express lane (489 T47): the crate whose edit alone is a short build; the engines' one crate is minutes, so never theirs
     case ${BIN##*/} in
       l7r-gate) own=$TREE/rust/gate/src ;; l7r-rust) own=$TREE/rust/gate/crates/rustc/src ;;
       l7r-browser) own=$TREE/rust/browser/src ;; l7r-embed) own=$TREE/rust/embed/src ;; *) own= ;;
     esac
-    HOME=$real build_slot_tell "$BIN.began" "$TREE" "$own" "$BIN"
+    # a binary the store served says nothing of how old cargo's own state here is, so its next build is told wide (497 T90)
+    if [ -e "$BIN.served" ]; then BUILD_SLOT_TOLD= BUILD_SLOT_WHY="the last build was another tree's"
+    else HOME=$real build_slot_tell "$BIN.began" "$TREE" "$own" "$BIN"; fi
     L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
-  else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
+  }
+  COMMAND=${1:-}
+  if tool_store_turn take_slot; then
+    tool_store_serve "${BIN##*/}" && { build_id; run_it "$@"; }
+    tool_store_turn take_slot  # kept, but not to be copied: the store is off now, and this call builds
+  fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$BIN.began"
   err=$(mktemp); build; rc=$?
@@ -480,6 +508,7 @@ elif stale; then
   build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
+    tool_store_fail
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is
     files=$(sed -n 's/^ *--> \([^:]*\):[0-9].*/\1/p' "$err" | awk '!seen[$0]++ { print (substr($0, 1, 1) == "/" ? $0 : "rust/" $0) }' | paste -sd, - | sed 's/,/, /g')
     rm -f "$err"
@@ -505,13 +534,6 @@ elif stale; then
   # START: stamped at its end, a source edited while it ran read older than the binary and was never built (489 T63)
   touch -r "$BIN.began" "$BIN" 2>/dev/null || touch "$BIN"
   build_id
+  tool_store_put "${BIN##*/}"
 fi
-L7R_GATE_BUILD=
-[ -r "$RUN.build.json" ] && L7R_GATE_BUILD=$(cat "$RUN.build.json")
-export L7R_GATE_BUILD  # empty for a binary built before T197: it records no build
-# GUARD_EDIT_OK: feature 449 T205 - L7R_GATE_PRINT_FRESH=1: the binary, built above when stale, printed where it is now fresh
-# (exit 1 where it is not: a failed build, or STALE_OK's stale binary), for `make hooks-test` to export as L7R_GATE_FRESH
-if [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
-export L7R_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
-export L7R_GATE_STARTED="$RUN"
-exec "$RUN" "$@"
+run_it "$@"

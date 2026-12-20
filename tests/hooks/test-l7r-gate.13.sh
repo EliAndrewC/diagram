@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# test-l7r-gate.13.sh - the thirteenth shard of l7r-gate.sh's suite: ONE BUILD OF A TOOL SERVES EVERY TREE THAT NEEDS THE SAME ONE (497
+# T90; scripts/hooks/lib/tool-store.sh). Two trees of equal sources, and the shared refresh, over a fake cargo that writes each binary
+# with its `.d` as cargo does: a second tree, an engine, the guard and the refresh take the kept build; a call waits for one compiling;
+# an edit, a source the key lacks, one edited and put back mid-build, a flag and a failed build each still cost a build of their own.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
+FAILED=0
+is() { # label wanted got
+  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
+}
+for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+
+cd "$TMP" || exit 1  # a path that comes out empty writes here, never in the tree
+A="$TMP/a" B="$TMP/b"; mkdir -p "$A/scripts/gates" "$A/scripts/hooks" "$A/scripts/container" "$A/.cargo"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$A/scripts/gates/"; cp "$ROOT/scripts/hooks/l7r-guard.sh" "$A/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$A/scripts/hooks/"
+mkdir -p "$A/rust"; : > "$A/rust/Cargo.toml"; : > "$A/rust/Cargo.lock"; : > "$A/.cargo/config.toml"; echo pin > "$A/scripts/container/onnxruntime.pin"
+for c in gate gate/crates/rustc guard phases embed mode_a browser; do
+  mkdir -p "$A/rust/$c/src/tests"; echo "$c" > "$A/rust/$c/src/main.rs"; : > "$A/rust/$c/Cargo.toml"; echo t > "$A/rust/$c/src/tests/one.rs"
+done
+git init -q "$A" && git -C "$A" add -A && git -C "$A" commit -qm base && git clone -q "$A" "$B"
+# the toolchain the key names, and an account with no cargo of its own
+H="$TMP/home"; mkdir -p "$H/.rustup/update-hashes"; echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"
+cat > "$TMP/cargo" <<'EOS'
+#!/usr/bin/env bash
+tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}; bins=
+case "$* " in *"-p l7r_guard "*) bins+=" l7r-guard:guard" ;; esac
+case "$* " in *"-p l7r_gate "*) bins+=" l7r-gate:gate" ;; esac
+case "$* " in *"-p l7r_gate_rustc "*) bins+=" l7r-rust:gate/crates/rustc" ;; esac
+case "$* " in *"--bin hamlet "*) bins+=" hamlet:phases" ;; *"--bin l7r-embed "*) bins+=" l7r-embed:embed" ;; esac
+for b in $bins; do echo "${tree##*/} ${b%%:*}" >> "$CALLS"; done
+[ -z "${HOLD:-}" ] || for _ in $(seq 600); do [ -e "$HOLD" ] && break; sleep 0.05; done
+[ -z "${MID:-}" ] || eval "$MID"
+[ -z "${BREAK:-}" ] || { echo "error: $BREAK" >&2; exit 101; }
+mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
+for b in $bins; do
+  n=${b%%:*}; also=; [ "$n" = l7r-embed ] && also=" $tree/rust/embed/src/../../../scripts/container/onnxruntime.pin"
+  printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "%s of %s"\n' "$n" "${tree##*/}" > "$n"; chmod +x "$n"
+  echo "$PWD/$n: $tree/rust/${b#*:}/src/main.rs$also${ALSO:+ $tree/$ALSO}" > "$n.d"
+done
+EOS
+chmod +x "$TMP/cargo"
+export CALLS="$TMP/calls" L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TMP/tools" L7R_GATE_CARGO="$TMP/cargo" L7R_GUARD_CARGO="$TMP/cargo" L7R_TOOLS_CARGO="$TMP/cargo" L7R_TOOL_PHASE_GATE=/bin/true
+run() { local t=$1; shift; L7R_GATE_TARGET="$TMP/t-${t##*/}" "$t/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/err"; }
+guard() { L7R_GUARD_TARGET="$TMP/t-${1##*/}" L7R_GUARD_BUILD_SECS=60 "$1/scripts/hooks/l7r-guard.sh" x 2> "$TMP/err" < /dev/null; }
+built() { tr '\n' ',' < "$CALLS" 2>/dev/null; : > "$CALLS"; }
+last() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f3,5 | tr '\t' ' '; }
+again() { rm -rf "$TMP/tools" "$TMP"/t-*; : > "$CALLS"; git -C "$A" checkout -q -- . ; git -C "$B" checkout -q -- .; }
+again
+
+# 1. the second tree runs the first's build, its own target holding it and its list naming its own files; then nothing is asked again
+is "the first tree builds" "l7r-gate of a" "$(run "$A" x)"
+is "the second runs that build" "l7r-gate of a" "$(run "$B" x)"
+is "one build" "a l7r-gate," "$(built)"
+is "the log says served" "l7r-gate served" "$(last)"
+is "its list names its own tree" "$TMP/b/rust/gate/src/main.rs" "$(cut -d' ' -f2 "$TMP/t-b/tool/l7r-gate.d")"
+is "its id names its own commit" "$(git -C "$B" rev-parse HEAD)" "$(sed 's/.*"commit": "\([0-9a-f]*\)".*/\1/' "$TMP/t-b/tool/l7r-gate.build.json")"
+n=$(wc -l < "$TMP/tools/store/asks.log"); run "$B" x > /dev/null
+is "fresh now: the store is not asked" "$n" "$(wc -l < "$TMP/tools/store/asks.log")"
+is "print-fresh names the tree's own binary" "$TMP/t-b/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 run "$B")"
+
+# 2. every program: an engine (with the file it compiles in from outside its crate), l7r-rust, the guard
+run "$A" hamlet x > /dev/null; run "$A" embed x > /dev/null; run "$A" rust x > /dev/null; guard "$A" > /dev/null; built > /dev/null
+is "the hamlet engine" "hamlet of a" "$(run "$B" hamlet x)"
+is "the embedder, its pin keyed" "l7r-embed of a" "$(run "$B" embed x)"
+is "l7r-rust" "l7r-rust of a" "$(run "$B" rust x)"
+is "the guard" "l7r-guard of a" "$(guard "$B")"
+is "none built" "" "$(built)"
+
+# 3. an edited source is built by its tree, and kept for the next that holds the same; an edit of a test alone is no new content
+echo edit >> "$B/rust/gate/src/main.rs"
+is "edited: its own build" "l7r-gate of b" "$(run "$B" x)"
+echo edit >> "$A/rust/gate/src/main.rs"
+is "the same edit elsewhere: that build" "l7r-gate of b" "$(run "$A" x)"
+git -C "$A" checkout -q -- .
+is "put back: the first build again" "l7r-gate of a" "$(run "$A" x)"
+is "one build of the edit" "b l7r-gate," "$(built)"
+echo t2 > "$A/rust/phases/src/tests/one.rs"; rm -rf "$TMP/t-a"
+is "a test edited: the kept build" "hamlet of a " "$(run "$A" hamlet x) $(built)"
+echo 1.88 > "$H/.rustup/settings.toml"; rm -rf "$TMP/t-a"; run "$A" hamlet x > /dev/null
+is "the toolchain moved: built" "a hamlet," "$(built)"
+echo 1.87 > "$H/.rustup/settings.toml"
+
+# 4. the shared refresh: the three from the store where they are kept; only the one missing is built
+again; run "$A" x > /dev/null; run "$A" rust x > /dev/null; built > /dev/null
+sha=$(git -C "$B" rev-parse HEAD)
+bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > "$TMP/refresh" 2>&1
+is "the refresh builds the guard alone" "src l7r-guard," "$(built)"
+is "and keeps all three" "l7r-gate of a,l7r-rust of a,l7r-guard of src" "$("$TMP/tools/good/l7r-gate"),$("$TMP/tools/good/l7r-rust"),$("$TMP/tools/good/l7r-guard")"
+is "a tree's guard is then the refresh's" "l7r-guard of src " "$(guard "$B") $(built)"
+
+again; mv "$B/scripts/hooks/lib/tool-store.sh" "$TMP/aside"
+timeout 30 bash "$B/scripts/hooks/lib/tool-source.sh" refresh "$B" "$sha" > "$TMP/refresh" 2>&1
+is "its library missing: the refresh fails and says so, never loops" "1 1 " "$? $(grep -c "is missing, so it is kept off" "$TMP/refresh") $(built)"
+mv "$TMP/aside" "$B/scripts/hooks/lib/tool-store.sh"
+
+# 5. a build under way is waited for, not built beside; where it fails, the waiting call builds and says its own error
+waits() { for _ in $(seq 400); do grep -q "waiting for" "$TMP/err-b" 2>/dev/null && return 0; sleep 0.05; done; return 1; }
+begun() { for _ in $(seq 400); do [ -s "$CALLS" ] && return 0; sleep 0.05; done; return 1; }
+again; HOLD="$TMP/go" run "$A" x > "$TMP/out-a" & a=$!; begun
+L7R_GATE_TARGET="$TMP/t-b" "$B/scripts/gates/l7r-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
+waits; is "the second call says it waits" 0 $?
+: > "$TMP/go"; wait $a $b
+is "both run the one build" "l7r-gate of a,l7r-gate of a,a l7r-gate," "$(cat "$TMP/out-a"),$(cat "$TMP/out-b"),$(built)"
+is "logged as waited" "l7r-gate waited" "$(last)"
+again; rm -f "$TMP/go" "$TMP/err-b"; BREAK=x HOLD="$TMP/go" run "$A" x > /dev/null & a=$!; begun
+L7R_GATE_TARGET="$TMP/t-b" "$B/scripts/gates/l7r-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
+waits; : > "$TMP/go"; wait $a $b
+is "the first failed: the second builds" "l7r-gate of b,a l7r-gate,b l7r-gate," "$(cat "$TMP/out-b"),$(built)"
+
+# 6. a call in line for a build slot leaves the line when another keeps its binary, its place marked by no Hold
+again; S="$TMP/slots"; mkdir -p "$S"
+bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$S/slot-0" & held=$!
+for _ in $(seq 200); do flock -n "$S/slot-0" true 2>/dev/null || break; sleep 0.05; done
+L7R_BUILD_SLOT_DIR="$S" L7R_BUILD_SLOTS=1 L7R_BUILD_SLOTS_ROOM=0 L7R_BUILD_TOKENS=0 L7R_BUILD_SLOT_POLL=0.05 L7R_GATE_TARGET="$TMP/t-b" \
+  "$B/scripts/gates/l7r-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
+for _ in $(seq 200); do [ -e "$TMP/t-b/tool/.store-look.l7r-gate" ] && break; sleep 0.05; done
+run "$A" x > /dev/null; wait $b; kill $held
+is "it ran the other's build, the slot still held" "l7r-gate of a,a l7r-gate," "$(cat "$TMP/out-b"),$(built)"
+is "and wrote no Hold mark" no "$([ -e "$S/holds.jsonl" ] && echo yes || echo no)"
+
+# 6b. a call in line for its compiler token holds no binary's lock: another tree builds the same meanwhile, and it takes that build
+again; S="$TMP/slots-token"; mkdir -p "$S"
+bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$S/token-0" & held=$!
+for _ in $(seq 200); do flock -n "$S/token-0" true 2>/dev/null || break; sleep 0.05; done
+L7R_BUILD_SLOT_DIR="$S" L7R_BUILD_SLOTS=1 L7R_BUILD_TOKENS=1 L7R_BUILD_TOKENS_RESERVED=0 L7R_BUILD_TOKENS_EXPRESS=0 L7R_BUILD_SLOT_POLL=0.05 \
+  L7R_GATE_TARGET="$TMP/t-b" timeout 40 "$B/scripts/gates/l7r-gate.sh" x > "$TMP/out-b" 2> "$TMP/err-b" & b=$!
+for _ in $(seq 200); do [ -e "$S/token-want" ] && break; sleep 0.05; done
+is "it stands in the token line" yes "$([ -e "$S/token-want" ] && echo yes || echo no)"
+L7R_BUILD_SLOTS=0 L7R_GATE_TARGET="$TMP/t-a" timeout 10 "$A/scripts/gates/l7r-gate.sh" x > "$TMP/out-a" 2> "$TMP/err"
+is "another tree builds at once, not behind it" "0,l7r-gate of a" "$?,$(cat "$TMP/out-a")"
+wait $b; kill $held 2>/dev/null
+is "and it runs that build, the token still held" "l7r-gate of a,a l7r-gate," "$(cat "$TMP/out-b"),$(built)"
+is "with no Hold mark, and its slot let go" "no,free" "$([ -e "$S/holds.jsonl" ] && echo yes || echo no),$(flock -n "$S/slot-0" echo free)"
+# its token free, the call builds as any: the mark written, the binary kept
+again; L7R_BUILD_SLOT_DIR="$S" L7R_BUILD_SLOTS=1 L7R_BUILD_TOKENS=1 L7R_BUILD_TOKENS_RESERVED=0 L7R_BUILD_TOKENS_EXPRESS=0 run "$B" x > "$TMP/out-b"
+is "a token taken: built, marked once and kept" "l7r-gate of b,1,l7r-gate built" "$(cat "$TMP/out-b"),$(grep -c '"ev":"Hold"' "$S/holds.jsonl"),$(last)"
+
+# 7. what is never kept: a source the key lacks, one edited and put back while it compiled, a build under a compiler flag (the guard's)
+again; echo x > "$A/outside.rs"; ALSO=outside.rs run "$A" x > /dev/null
+is "a source outside the key: run, not kept" "l7r-gate unkept" "$(last)"
+is "so the other tree builds" "l7r-gate of b" "$(run "$B" x)"
+again; M="$A/rust/gate/src/main.rs"; MID="cp '$M' '$TMP/m'; echo y >> '$M'; cat '$TMP/m' > '$M'" run "$A" x > /dev/null
+is "edited and put back mid-build: not kept" "l7r-gate unkept" "$(last)"
+again; RUSTFLAGS=-g guard "$A" > /dev/null
+is "the guard under a flag: the store is not asked" no "$([ -e "$TMP/tools/store/asks.log" ] && echo yes || echo no)"
+again; BREAK=x run "$A" x > /dev/null; is "a failed build: refused" "1 l7r-gate failed" "$? $(last)"
+
+# 8. a kept binary cut short (a container killed mid-write) is built again; past the count the least used go; a fixture asks no store
+again; run "$A" x > /dev/null; built > /dev/null; : > "$(ls -d "$TMP"/tools/store/l7r-gate.*/)l7r-gate"
+is "a kept binary cut short: built" "l7r-gate of b" "$(run "$B" x)"
+for i in 1 2 3; do echo "$i" >> "$A/rust/gate/src/main.rs"; L7R_TOOLS_STORE_KEEP=2 run "$A" x > /dev/null; done
+is "two kept" 2 "$(ls -d "$TMP"/tools/store/l7r-gate.*/ | wc -l)"
+again; (unset L7R_TOOLS_DIR; HOME="$H"; run "$A" x > /dev/null)
+is "a seam with no tools directory: no store" no "$([ -e "$H/.cache/l7r-tools/store" ] && echo yes || echo no)"
+
+# 9. THE KEY HOLDS WHAT THE REAL TREE'S TOOLS READ: every file compiled in by path (`include_str!`, `#[path]`) from outside its own crate's
+# closure is listed for each binary that compiles it, or that binary is built by every tree, unkept
+miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
+  for b in l7r-gate l7r-guard l7r-rust l7r-mode-a hamlet l7r-browser l7r-embed; do
+    tool_store_list "$ROOT" "$b" || { echo "$b: no list"; continue; }
+    (cd "$ROOT" && grep '\.rs$' <<< "$STORE_LIST" | xargs grep -oE '^[^/]*(include_(str|bytes)!\(|include!\(|#\[path = )"[^"]+"' /dev/null) | while IFS=: read -r f m; do
+      m=${m%\"}; p=$(realpath -ms --relative-to="$ROOT" "$ROOT/${f%/*}/${m##*\"}")
+      [ -e "$ROOT/$p" ] && ! grep -qxF "$p" <<< "$STORE_LIST" && echo "$b: $f reads $p"
+    done
+  done | grep -vE 'reads .*(/tests/|tests\.rs$|_tests\.rs$)')
+is "every file the tools compile in is in their key" "" "$miss"
+exit "$FAILED"

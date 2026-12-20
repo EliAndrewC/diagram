@@ -147,3 +147,16 @@ the next one freed. Without the ninth it answers a holder that was never the mai
 waits where the ninth is held to the build's end and 2 where it is given up after 30 s, so it is filed to follow (499 T02).
 
 Reopened by: T96's live figures, where quick waits past 30 s stay and a long lane build held the ninth.
+
+## One build of a tool for every tree that needs it (497 T90)
+
+Adopted 2026-12-20 (the GM: "we need to make it so that tool builds can be skipped when a binary matching that code already exists"). A
+finished tool is kept under the hash of what it was built from, and a launcher in any tree copies it in place of a build, or waits for the
+tree that is compiling it (`scripts/hooks/lib/tool-store.sh`, whose header holds the key and what is never kept). It covers all seven
+programs and the shared copies; until now only `l7r-gate` and `l7r-rust` were shared, and by commit. Measured: of 147 builds of a night
+in trees standing at a commit, 115 made content already built, and 18 of the shared copies' 65
+(`docs/records/measurements/2026-12-20/497-t90-tool-store/results.md`).
+
+Price: about 1.3 GB of disk, a fifth of a second to hash the sources before a build, and a panic's message naming the tree that built.
+Falsifier: a `built` line in `~/.cache/l7r-tools/store/asks.log` whose key an earlier line of the day has, or a tool that behaves
+otherwise than its own tree's build.

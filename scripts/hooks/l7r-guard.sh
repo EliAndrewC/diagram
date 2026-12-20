@@ -234,15 +234,27 @@ detached_build() {
   # (`build_slot_cargo`) takes one only where it names its own directory; a real one always does, though its target is named (497 T54)
   . "$HERE/lib/build-slot.sh"
   build_slot_cargo "$cargo"
-  # GUARD_EDIT_OK: 477 T358 - the coordinator's own build waits AHEAD of every other taker (`build_slot_ahead_of`); no guard weakened
-  if [ -n "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then
+  take_slot() {
+    # GUARD_EDIT_OK: 477 T358 - the coordinator's own build waits AHEAD of every other taker (`build_slot_ahead_of`); no guard weakened
+    if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
     build_slot_ahead_of "$TREE"
     build_slot_critical_of "$TREE"  # GUARD_EDIT_OK: 494 T58 - a repair promotion waits for builds on the critical slot
     BUILD_SLOT_WHY="the guard's build is never told"  # its Phase line's `wide` (497 T46)
     L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}" "$TREE" l7r-guard tool-build "$BUILD_SLOT_AHEAD"
-  else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
+  }
+  # GUARD_EDIT_OK: 497 T90 - A GUARD BUILT FROM THE SAME SOURCES BY ANOTHER TREE (`lib/tool-store.sh`) is copied in place of a build, and
+  # one being built is waited for inside this build's ceiling; it passes the self-check below as a build does. The same code, no guard
+  # weakened. A test's fixture (a seam and no `L7R_TOOLS_DIR`) asks no store
+  local served=
+  . "$HERE/lib/tool-store.sh"
+  tools_at "$BUILD_SLOT_HOME"; tool_store_none "$TREE" "$TARGET/tool" l7r-guard
+  if [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; then
+    L7R_TOOLS_WAIT_SECS=${secs%.*} tool_store_open "$TREE" "$TARGET/tool" l7r-guard
+  fi
+  if tool_store_turn take_slot; then tool_store_serve l7r-guard && served=1 || tool_store_turn take_slot; fi
   left=$(left); rc=124
-  if [ "$left" != 0 ]; then
+  if [ -n "$served" ]; then rc=0
+  elif [ "$left" != 0 ]; then
     CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
     rc=$?
   fi
@@ -280,13 +292,15 @@ detached_build() {
   if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
   fi
-  build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
+  [ -n "$served" ] || build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
+  [ "$rc" -eq 0 ] || tool_store_fail
   if [ "$rc" -eq 124 ]; then
     echo "l7r-guard: the build passed its $secs s limit; the next call carries it on" >&2
   elif [ "$rc" -ne 0 ]; then
     touch -r "$started" "$FAILED"
   elif "$TARGET/tool/l7r-guard" --self-check > /dev/null 9>&-; then
     cp "$TARGET/tool/l7r-guard" "$GOOD.tmp" && touch -r "$started" "$GOOD.tmp" && mv -f "$GOOD.tmp" "$GOOD" && rm -f "$FAILED" "$HEALED"
+    [ -n "$served" ] || tool_store_put l7r-guard  # kept past its self-check alone
   else
     echo "l7r-guard: the build compiled and failed its --self-check" >&2
     touch -r "$started" "$FAILED"

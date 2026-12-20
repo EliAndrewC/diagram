@@ -582,6 +582,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T90 (each tree built for itself the tools another had built from the same code)": {
+   "sha256": "f19fbeb3fe01b4f5cb32b40f0330d8e76f8534b47b73e5dcc3120845a30a8f63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "1717c4a14fe7be089ea87250bed984c4ea207ab8af9302f0ff68f9c4a8c7a7aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4113,6 +4125,153 @@
      "summary": "The sweep finds a holder of token-quick as of any token.",
      "class": "within",
      "why": "Keeps the added token usable after a holder dies."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T90 (each tree built for itself the tools another had built from the same code)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T90-store",
+     "summary": "A shared store of finished tools, asked before building by the three places that run cargo build --profile tool (gate launcher, guard's detached build, shared copies' refresh)",
+     "class": "within",
+     "why": "This is the request itself: a tool build is skipped when a binary matching that code already exists, whichever tree built it."
+    },
+    {
+     "id": "T90-key",
+     "summary": "The key is the crate closure, outside files compiled in, the profile, lockfile, cargo configuration and toolchain; test files, guide/ and *.md are left out",
+     "class": "within",
+     "why": "It defines 'matching that code'. Leaving out files no tool build reads makes more builds skippable, not fewer."
+    },
+    {
+     "id": "T90-keep-conditions",
+     "summary": "A build is kept only where cargo's source list names no tree file the key lacks and no keyed file was written while it compiled",
+     "class": "within",
+     "why": "A build failing either test cannot be said to match the code its key names, so no matching binary is known to exist; the request covers only a matching one."
+    },
+    {
+     "id": "T90-env-flags",
+     "summary": "A build with a compiler flag or a profile variable in the environment does not ask the store",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves a class of builds unskipped, but the key does not record those settings, so a kept binary under the same key was built differently and is not known to match. Serving it would defeat the request's own condition, a binary matching that code. The ordinary launches the GM described, a workspace that has not built the latest tooling yet, still ask the store."
+    },
+    {
+     "id": "T90-hit-copy",
+     "summary": "A hit is copied into the asking tree's target with its source list renamed and build id written; the guard still passes its self-check",
+     "class": "within",
+     "why": "How a skipped build is delivered so later readers do not rebuild; it serves the request."
+    },
+    {
+     "id": "T90-wait",
+     "summary": "A call waits for a build of the same content under way, its lock taken with the build slot; a call in line leaves when its binary is kept or starts compiling elsewhere; if that build fails the waiter builds itself",
+     "class": "within",
+     "why": "It extends the skip to a binary about to exist, for the same purpose, and never leaves a caller without its tool."
+    },
+    {
+     "id": "T90-edited-tree",
+     "summary": "A tree with edited tool sources builds its own, and that build is kept too",
+     "class": "within",
+     "why": "New content has no matching binary yet. The lookup is by content, so an edited tree whose content was already built is still served."
+    },
+    {
+     "id": "T90-retention",
+     "summary": "12 builds kept a binary, and a log size limit, both labeled GUESS",
+     "class": "within",
+     "why": "A disk bound on the store. A build dropped from it no longer exists, and the number is declared adjustable; the log of asks shows whether it is too small."
+    },
+    {
+     "id": "T90-after-count",
+     "summary": "The after count needs a night on develop and is handed to the session to file, since the feature is at its task cap",
+     "class": "within",
+     "why": "The GM asked for the skip, not for the count; the count is the task line's own. The log it is read from is built here, and the deferral is stated openly."
+    },
+    {
+     "id": "T90-tests",
+     "summary": "A new gate shard, with a case that every file a tool compiles in by path is in its key",
+     "class": "within",
+     "why": "Enforcement of the thing asked for: it only fails when a skipped build could serve a binary that does not match."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T90 (each tree built for itself the tools another had built from the same code)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T90-store",
+     "summary": "A store keeps each finished tool by the hash of what it was built from; the three places that build tools (the gate's launcher, the guard's detached build, the shared copies' refresh) ask it first",
+     "class": "within",
+     "why": "This is the GM's request: skip a tool build when a binary matching that code already exists. All the named build places are covered."
+    },
+    {
+     "id": "T90-key",
+     "summary": "The key is the crate closure, files compiled in from outside it, the profile, lockfile, cargo configuration and toolchain; tests, guide/ and *.md are left out",
+     "class": "within",
+     "why": "It defines 'matching that code'. Leaving out files no tool build reads gives more skips, not fewer."
+    },
+    {
+     "id": "T90-keep-true",
+     "summary": "A build is not kept where cargo's source list names a tree file the key lacks, or a keyed file was written while it compiled",
+     "class": "within",
+     "why": "Such a binary cannot be shown to match the keyed code, so the request's own condition is not met; the build itself still serves its tree."
+    },
+    {
+     "id": "T90-env-flags",
+     "summary": "A build with a compiler flag or a profile variable in the environment does not ask the store",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Unchanged since round 1. Such a build makes a different binary from the same sources, so a kept one does not match it; serving it would hand back the wrong binary. The GM's purpose, trees rebuilding only because their workspace lacks the latest tool, is untouched."
+    },
+    {
+     "id": "T90-hit-copy",
+     "summary": "A hit is copied into the asking tree's target with its source list renamed and its build id written; the guard still passes its self-check",
+     "class": "within",
+     "why": "How the skip is delivered so later readers do not build again."
+    },
+    {
+     "id": "T90-lock-at-token",
+     "summary": "The build's lock is taken with the compiler token, never before (it was with the build slot), so no call waits behind one standing in line for a slot or a token",
+     "class": "within",
+     "why": "It still waits on a build of the same content that is compiling, as the task line says, and removes a wait behind one that has not begun. Calls in line leave it when the binary is kept or starts to compile elsewhere, so the same content is still built once."
+    },
+    {
+     "id": "T90-failed-wait",
+     "summary": "Where the build waited for fails, the waiting call builds and prints its own errors",
+     "class": "within",
+     "why": "No matching binary exists then, so there is nothing to skip to."
+    },
+    {
+     "id": "T90-edited-tree",
+     "summary": "A tree with edited tool sources builds its own, and that build is kept too",
+     "class": "within",
+     "why": "New content has no matching binary; keeping it widens reuse to the hand-in's promotion."
+    },
+    {
+     "id": "T90-before",
+     "summary": "The before is counted by committed content; the builders' share is stated only as an upper bound",
+     "class": "within",
+     "why": "The count the task asks for, with its limit stated; it narrows no behavior."
+    },
+    {
+     "id": "T90-after-filed",
+     "summary": "The after is counted from the store's log after a night on develop, filed as 499 T03",
+     "class": "within",
+     "why": "A night's count cannot be had before the change runs a night; it is now a filed task rather than a note in a report, and the skip itself does not wait on it."
+    },
+    {
+     "id": "T90-tests",
+     "summary": "A new shard tests the store, with a case that was red first for a lock held while queued for a token, and one that reads the real tree for files compiled in by path",
+     "class": "within",
+     "why": "Tests that enforce the requested skip and the key's truth."
     }
    ]
   }

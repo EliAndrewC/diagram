@@ -9,3 +9,5 @@
       research: rendering
 - [ ] T05 [kind: local/tooling] run_state's the_credential_file_and_a_directory_holding_it_are_never_swept fails at times under load: 1 failure in 3 runs on 2026-12-20 (lane-626's fix-up r662, its 14-crate coverage run: the planned list was empty where t31 was expected; green in the same run's test step and alone on the same code), rust/guard/run_state/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs:495. Its cause is not found: find it first (a clock, an age read from the disk, a path shared between tests), then mend the test, or the sweep where the fault is its own
       research: rendering
+- [ ] T03 [kind: docs/tooling] how many tool builds still repeat content already built, once the store of 497 T90 is live: the built, served and waited lines of ~/.cache/l7r-tools/store/asks.log over a night of at least 8 h, a built line whose key an earlier line has being a repeat (12 kept builds a binary too few, if any), with each unkept line's cause; and the tool builds an hour
+      research: rendering

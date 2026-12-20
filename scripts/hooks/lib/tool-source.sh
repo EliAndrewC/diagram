@@ -632,59 +632,99 @@ tools_cargo() {
 # tools_kept <sha>: true where <sha>'s kept build stands whole (`clone` is written last)
 tools_kept() { [ -x "$TOOLS/good.$1/l7r-rust" ] && [ -e "$TOOLS/good.$1/clone" ]; }
 
+# tools_passes <directory>: the guard and the gate there run; TOOLS_WHY says which does not
+tools_passes() {
+  if ! "$1/l7r-guard" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-guard --self-check"
+  elif ! "$1/l7r-gate" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-gate --version"
+  fi
+}
+
+# tools_slot: the slot for the build of STORE_MINE, `tool_store_turn`'s <take>, in tools_build's names
+# A BUILD SLOT AND A PHASE LINE (feature 461 T207, `build-slot.sh`): the refresh was the largest build no slot bounded once T62
+# landed (T207's census); it takes a wide slot, and is booked as `tool-build` named `l7r-tools` - a test's
+# fake cargo takes the machine's slots only where it names its own directory
+# ON THE RESERVED TOKENS (477 T689, T707): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z
+# 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so develop's joins the token pool as a critical run does
+# AND IN THE CRITICAL SLOT (497 T11): `critical` takes it too, or the refresh waits in line with every builder; staging's build,
+# which no runner waits on, passes none and takes it only where a marked run itself waits for it in the foreground
+tools_slot() {
+  if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
+  # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
+  HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{l7r-guard,l7r-gate,l7r-rust}
+  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $branch's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" "$critical"
+}
+
+# tools_compile: STORE_MINE built in <tgt>, checked and each kept in the store; false, and TOOLS_WHY says why, where one is not
+tools_compile() {
+  local gate=${L7R_TOOL_PHASE_GATE:-} t0 rc b crates=() owner
+  for b in "${STORE_MINE[@]}"; do
+    case $b in l7r-guard) crates+=(-p l7r_guard) ;; l7r-gate) crates+=(-p l7r_gate) ;; l7r-rust) crates+=(-p l7r_gate_rustc) ;; esac
+  done
+  t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+  build_slot_began "$tgt/tool/.refresh-began"
+  # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
+  ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
+    -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
+    -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
+    CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" \
+    "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" "${crates[@]}" ) 9>&-
+  rc=$?
+  build_slot_ended "$tgt/tool/.refresh-began" "$rc"
+  # the stamp speaks for all three: after a build of some, the next is told wide
+  [ "${#STORE_MINE[@]}" -eq 3 ] || rm -f "$tgt/tool/.refresh-began"
+  build_slot_drop
+  if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then gate=$tgt/tool/l7r-gate; [ -x "$gate" ] || gate=$TOOLS/good/l7r-gate; fi
+  # ONE OWNER (470 T74): the refresh is 464 T62's shared build, filed there - by the mirror clone's fallback (its feature.json) its
+  # lines sat in 9 features' logs on 2026-12-02 (358: 95, 464: 252, 471: 109, 474: 34, 475: 28, ...), so a one-feature census missed
+  # dc7abca978's and `make task-time F=` booked it to whatever feature started last. `L7R_TOOLS_OWNER` ("<feature> <task>") moves it
+  owner=(${L7R_TOOLS_OWNER:-464 T62})
+  build_slot_phase "$gate" "$clone" "$t0" "$rc" l7r-tools "${owner[0]:-}" "${owner[1]:-}"
+  if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/build.log)"
+  else
+    for b in "${STORE_MINE[@]}"; do
+      if [ ! -x "$tgt/tool/$b" ]; then TOOLS_WHY="built no $b"
+      elif [ "$b" = l7r-guard ] && ! "$tgt/tool/$b" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-guard --self-check"
+      elif [ "$b" = l7r-gate ] && ! "$tgt/tool/$b" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-gate --version"
+      else tool_store_put "$b"; fi
+      [ -z "$TOOLS_WHY" ] || break
+    done
+  fi
+  [ -z "$TOOLS_WHY" ] || { tool_store_fail; return 1; }
+}
+
 # tools_build <clone> <sha> <branch> <dir> [critical]: <branch>'s <sha> checked out into <dir>/src, built in <dir>/target, checked and
 # kept as `good.<sha>`; TOOLS_WHY says why not, empty where it is kept. Run under the branch's lock.
 tools_build() {
-  local clone=$1 sha=$2 branch=$3 dir=$4 critical=${5:-} src="$4/src" tgt="$4/target" cargo rc new="$TOOLS/new.$3"
+  local clone=$1 sha=$2 branch=$3 dir=$4 critical=${5:-} src="$4/src" tgt="$4/target" cargo b at new="$TOOLS/new.$3"
   TOOLS_WHY=
   tools_cargo; cargo=$TOOLS_CARGO
   echo "l7r-tools: building $branch's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
   mkdir -p "$src"
   if ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     TOOLS_WHY="could not be checked out"
+  elif ! . "${BASH_SOURCE[0]%/*}/build-slot.sh" || ! . "${BASH_SOURCE[0]%/*}/tool-store.sh"; then
+    TOOLS_WHY="could not be built: a library beside ${BASH_SOURCE[0]} is missing"  # never the loop below with its turn undefined
   else
-    # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `build-slot.sh`): the refresh was the largest build no slot bounded once T62
-    # landed (T207's census); it takes a wide slot, and is booked as `tool-build` named `l7r-tools` - a test's
-    # fake cargo takes the machine's slots only where it names its own directory
-    # ON THE RESERVED TOKENS (477 T689, T707): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z
-    # 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so develop's joins the token pool as a critical run does
-    # AND IN THE CRITICAL SLOT (497 T11): `critical` takes it too, or the refresh waits in line with every builder; staging's build,
-    # which no runner waits on, passes none and takes it only where a marked run itself waits for it in the foreground
-    local gate=${L7R_TOOL_PHASE_GATE:-} t0
-    . "${BASH_SOURCE[0]%/*}/build-slot.sh"
     build_slot_cargo "$cargo"
-    if [ -n "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then
-      # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
-      HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{l7r-guard,l7r-gate,l7r-rust}
-      L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $branch's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" "$critical"
-    else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
-    t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-    build_slot_began "$tgt/tool/.refresh-began"
-    # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
-    ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
-      -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
-      -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
-      CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" \
-      "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" -p l7r_guard -p l7r_gate -p l7r_gate_rustc ) 9>&-
-    rc=$?
-    build_slot_ended "$tgt/tool/.refresh-began" "$rc"
-    build_slot_drop
-    if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then gate=$tgt/tool/l7r-gate; [ -x "$gate" ] || gate=$TOOLS/good/l7r-gate; fi
-    # ONE OWNER (470 T74): the refresh is 464 T62's shared build, filed there - by the mirror clone's fallback (its feature.json) its
-    # lines sat in 9 features' logs on 2026-12-02 (358: 95, 464: 252, 471: 109, 474: 34, 475: 28, ...), so a one-feature census missed
-    # dc7abca978's and `make task-time F=` booked it to whatever feature started last. `L7R_TOOLS_OWNER` ("<feature> <task>") moves it
-    local owner=(${L7R_TOOLS_OWNER:-464 T62})
-    build_slot_phase "$gate" "$clone" "$t0" "$rc" l7r-tools "${owner[0]:-}" "${owner[1]:-}"
-    if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/build.log)"
-    elif ! "$tgt/tool/l7r-guard" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-guard --self-check"
-    elif ! "$tgt/tool/l7r-gate" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-gate --version"
-    elif [ ! -x "$tgt/tool/l7r-rust" ]; then TOOLS_WHY="built no l7r-rust"
-    fi
+    # EACH OF THE THREE ASKED OF THE STORE FIRST (497 T90, `tool-store.sh`): the ones some tree built from the same code are copied, one
+    # compiling elsewhere is waited for, and cargo builds what is left
+    STORE_PLAIN=1  # PROCESS: NONE - `tools_compile` clears the compiler flags itself
+    tool_store_open "$src" "$tgt/tool" l7r-guard l7r-gate l7r-rust
+    until tool_store_turn tools_slot; do tools_compile || break; done
   fi
+  # from the store, or the target this call built in; checked where they are to be kept
+  [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir -p "$new"; } || TOOLS_WHY="could not be kept"
+  for b in l7r-guard l7r-gate l7r-rust; do
+    [ -z "$TOOLS_WHY" ] || break
+    at=$tgt/tool/$b
+    [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; at=$STORE_AT/$b; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
+    cp "$at" "$new/$b" || TOOLS_WHY="could not be kept"
+  done
+  [ -n "$TOOLS_WHY" ] || tools_passes "$new"
+  [ -z "$TOOLS_WHY" ] || rm -rf "$new"
   [ -z "$TOOLS_WHY" ] || return 1
   # made beside and renamed whole, so no call meets a part of one; the other branch's build of the same commit, kept first, stands
-  { rm -rf "$new" && mkdir -p "$new" && cp "$tgt/tool/l7r-guard" "$tgt/tool/l7r-gate" "$tgt/tool/l7r-rust" "$new/" \
-    && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json" \
+  { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json" \
     && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json" \
     && printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone"; } || { TOOLS_WHY="could not be kept"; return 1; }
   tools_kept "$sha" || rm -rf "$TOOLS/good.$sha"

@@ -1,0 +1,240 @@
+#!/usr/bin/env bash
+# tool-store.sh - ONE BUILD OF A TOOL SERVES EVERY TREE THAT NEEDS THE SAME ONE (feature 497 T90; the GM 2026-12-20: "we need to make
+# it so that tool builds can be skipped when a binary matching that code already exists"). Sourced by what runs `cargo build --profile
+# tool`: `scripts/gates/l7r-gate.sh` (its six programs), `scripts/hooks/l7r-guard.sh`'s detached build and `tool-source.sh`'s refresh.
+#
+# WHY: each tree built its own. Of 414 tool builds from 2026-12-20T04:00Z to 11:40Z, 147 stood in the promotion's, validation's,
+# review and coordinator's trees at a commit, and 115 of them built content an earlier build of that night had; so did 18 of the shared
+# copies' 65. `tools_same` (461 T213) shares the kept l7r-gate and l7r-rust by commit alone: never the guard or an engine, and never a
+# tree's build with another tree.
+#
+# THE KEY is the content a binary is built from: every file of its crate closure (`tools_closure`), the few compiled in from outside it, the workspace's manifest (the
+# profile), the lockfile, cargo's configuration and the toolchain. Files a tool build never reads - `tests/`, `tests.rs`, `*_tests.rs`,
+# `guide/`, `*.md` - are left out, so an edit of a test owes no build. WHAT HOLDS THAT TRUE: a build is kept only where cargo's own list
+# of its sources (`<binary>.d`) names no file of the tree the key lacks, and where no keyed file moved while it compiled; a build that
+# fails either is run by its tree and never kept, `unkept` in the log. An edited tree's build is kept as any other: its key is its edit's.
+#
+# THE STORE, under TOOLS (`tools_at`): `store/<binary>.<key>/` holds the binary, its `.d`, the tree it was built in and its size, made
+# beside and renamed whole; `<binary>.<key>.lock` is held by the launcher compiling it. A hit is COPIED into the asking tree's target,
+# so whatever reads `<target>/tool/<binary>` reads what that tree's cargo would have left; `<binary>.served` says cargo did not, since
+# cargo's state there is older (`build_slot_tell` must not call the next build short by it). A panic's message names the tree that built.
+#
+# A BUILD UNDER WAY IS WAITED FOR, AND ONLY ONE THAT COMPILES: the lock is taken with the compiler token, never before it, so no call
+# waits behind another that itself stands in line, for a slot or a token. A call in line leaves it when its binary is kept or begins to compile elsewhere
+# (`build_slot_take`'s BUILD_SLOT_STORE). Where that build fails, the waiting call builds and prints its own errors.
+#
+# `store/asks.log` has a line an ask: time, tree, binary, key and `served`, `waited`, `built`, `unkept` or `failed`.
+
+declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
+
+# tool_store_list <tree> <binary>: STORE_LIST, the keyed files from the tree's root, sorted; false for a binary with no crate here
+tool_store_list() {
+  local tree=$1 crate also=rust/gate/crates/record/src/record/html5_entities.tsv  # the guard's base crate compiles it in
+  case $2 in
+    l7r-gate) crate=rust/gate ;; l7r-rust) crate=rust/gate/crates/rustc ;; l7r-guard) crate=rust/guard ;;
+    l7r-mode-a) crate=rust/mode_a ;; hamlet) crate=rust/phases ;;
+    l7r-browser) crate=rust/browser also=scripts/container/chromium.pin ;; l7r-embed) crate=rust/embed also=scripts/container/onnxruntime.pin ;;
+    *) return 1 ;;
+  esac
+  [ -d "$tree/$crate" ] || return 1
+  tools_closure "$tree" "$crate"
+  STORE_LIST=$(cd "$tree" 2>/dev/null && find "${TOOLS_PATHS[@]#"$tree"/}" "$also" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml rust-toolchain \
+    rust-toolchain.toml \( -type d \( -name tests -o -name guide \) -prune \) -o -type f ! -name tests.rs ! -name '*_tests.rs' ! -name '*.md' -print 2>/dev/null \
+    | LC_ALL=C sort -u)
+  [ -n "$STORE_LIST" ]
+}
+
+# tool_store_hash <tree> <binary>: STORE_HASH, the key; empty where there is none: no crate, no toolchain to name, or a compiler flag,
+# wrapper or profile set in the environment, which the key does not hold (l7r-gate.sh and the refresh clear the first two themselves
+# and say so by STORE_PLAIN=1)
+tool_store_hash() {
+  local tree=$1 home sum
+  STORE_HASH=
+  [ -z "${!CARGO_PROFILE_TOOL@}" ] || return 1
+  [ -n "${STORE_PLAIN:-}" ] || [ -z "${RUSTFLAGS:-}${CARGO_ENCODED_RUSTFLAGS:-}${CARGO_BUILD_RUSTFLAGS:-}${RUSTC_WORKSPACE_WRAPPER:-}${RUSTC_WRAPPER:-}" ] || return 1
+  tools_cargo; home=$TOOLS_REAL
+  local rustup=${RUSTUP_HOME:-$home/.rustup} cargo=${CARGO_HOME:-$home/.cargo}
+  [ -r "$rustup/settings.toml" ] && tool_store_list "$tree" "$2" || return 1
+  sum=$(
+    set -o pipefail
+    { printf '%s\n' "$2" "${RUSTUP_TOOLCHAIN:-}"
+      cat "$rustup/settings.toml" "$rustup"/update-hashes/* "$cargo/config" "$cargo/config.toml" 2>/dev/null
+      cd "$tree" && printf '%s\n' "$STORE_LIST" | xargs -d '\n' sha256sum; } | sha256sum
+  ) || return 1
+  STORE_HASH=${sum%% *}
+}
+
+# tool_store_none <tree> <tool directory> <binary>...: no store asked (STORE_ON empty): the launcher builds each <binary> as it did before one
+tool_store_none() {
+  STORE_TREE=$1 STORE_OUT=$2 STORE_ON= STORE_WAITED= STORE_MINE=() STORE_LEFT=()
+  shift 2
+  STORE_BINS=("$@")
+  declare -gA STORE_KEYS=() STORE_FDS=() STORE_DONE=() STORE_LISTS=()
+}
+
+# tool_store_open <tree> <tool directory> <binary>...: the ask begun for <binary>s a launcher would build in <tree> into <tool directory>;
+# TOOLS set before. STORE_KEYS holds each one's key. With any unkeyed, none is asked.
+tool_store_open() {
+  local b us
+  tool_store_none "$@"
+  [ -n "${TOOLS:-}" ] || return 0
+  STORE=$TOOLS/store
+  shift 2
+  mkdir -p "$STORE" "$STORE_OUT" 2>/dev/null || return 0
+  # the look's time, a hundredth of a second early as a build's start is stamped, so a file written from here on reads newer
+  us=$((${EPOCHREALTIME/[.,]/} - 10000)); STORE_LOOK=$STORE_OUT/.store-look.${STORE_BINS[0]}
+  : > "$STORE_LOOK" && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$STORE_LOOK" || return 0
+  for b in "$@"; do
+    tool_store_hash "$STORE_TREE" "$b" || return 0
+    STORE_KEYS[$b]=$STORE_HASH STORE_LISTS[$b]=$STORE_LIST
+  done
+  # PROCESS: GUESS - how long a call waits on another's compile, the shared builds' own wait (`tools_develop_wait`)
+  STORE_ON=1 STORE_END=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+}
+
+# tool_store_at <binary>: STORE_AT, its place in the store; tool_store_kept <binary>: true where it stands there whole
+tool_store_at() { STORE_AT=$STORE/$1.${STORE_KEYS[$1]}; }
+tool_store_kept() {
+  local size
+  tool_store_at "$1"
+  { read -r size < "$STORE_AT/size"; } 2>/dev/null && [ -x "$STORE_AT/$1" ] && [ "$(stat -c %s "$STORE_AT/$1" 2>/dev/null)" = "$size" ]
+}
+
+# tool_store_log <binary> <outcome>: the ask's line; the file moved aside past 1 MiB
+tool_store_log() {
+  local f=$STORE/asks.log
+  # PROCESS: GUESS - the log's size, about a week of asks
+  [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" -lt 1048576 ] || mv -f "$f" "$f.1"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" >> "$f"
+} 2>/dev/null
+
+# tool_store_serve <binary>: the kept build copied into the tree's own target, its time the look's; false where it is not kept or cannot
+# be copied, and then the store is off for this call
+tool_store_serve() {
+  local b=$1 to=$STORE_OUT/$1 from
+  [ -n "$STORE_ON" ] && tool_store_kept "$b" || return 1
+  if { IFS= read -r from < "$STORE_AT/tree"; cp "$STORE_AT/$b" "$to.store.$$" && sed "s|$from/|$STORE_TREE/|g" "$STORE_AT/$b.d" > "$to.d.store.$$" \
+    && touch -r "$STORE_LOOK" "$to.store.$$" && : > "$to.served" && mv -f "$to.d.store.$$" "$to.d" && mv -f "$to.store.$$" "$to" \
+    && touch -r "$STORE_LOOK" "$to.began"; } 2>/dev/null; then
+    touch "$STORE_AT" 2>/dev/null  # the last use, by which `tool_store_prune` keeps
+    tool_store_log "$b" "${STORE_WAITED:-served}"
+    return 0
+  fi
+  rm -f "$to.store.$$" "$to.d.store.$$"; STORE_ON=
+  return 1
+}
+
+# tool_store_left: STORE_LEFT, the binaries neither kept nor built by this call
+tool_store_left() {
+  local b
+  STORE_LEFT=()
+  for b in "${STORE_BINS[@]}"; do [ -n "${STORE_DONE[$b]:-}" ] || { [ -n "$STORE_ON" ] && tool_store_kept "$b"; } || STORE_LEFT+=("$b"); done
+}
+
+# tool_store_settled: true where nothing is left for this call to build now: each one left is kept, or another launcher compiles it.
+# `build_slot_take` asks it at each look while it waits.
+tool_store_settled() {
+  local b
+  [ -n "$STORE_ON" ] || return 1
+  tool_store_left
+  for b in "${STORE_LEFT[@]}"; do
+    tool_store_at "$b"; [ -e "$STORE_AT.lock" ] && ! flock -n -s "$STORE_AT.lock" true 2>/dev/null || return 1
+  done
+}
+
+# tool_store_claim: STORE_MINE, the binaries left whose locks this call took - its own to build; false where it took none.
+# `build_slot_take` asks it once it holds its slot and its compiler token, before the slot's mark. With the store off, every one left is its own.
+tool_store_claim() {
+  local b fd
+  STORE_MINE=(); tool_store_left
+  for b in "${STORE_LEFT[@]}"; do
+    if [ -n "$STORE_ON" ]; then
+      tool_store_at "$b"
+      { exec {fd}<> "$STORE_AT.lock"; } 2>/dev/null || { STORE_MINE+=("$b"); continue; }
+      # kept between the look and the lock: not built again
+      if ! flock -n "$fd" 2>/dev/null || tool_store_kept "$b"; then exec {fd}>&-; continue; fi
+      STORE_FDS[$b]=$fd
+    fi
+    STORE_MINE+=("$b")
+  done
+  [ "${#STORE_MINE[@]}" -gt 0 ]
+}
+
+# tool_store_turn <take>: true once every binary is kept or built; false where STORE_MINE is this call's to build now, under the slot
+# <take>, the launcher's own function around `build_slot_take`, took
+tool_store_turn() {
+  local b
+  while :; do
+    tool_store_left; [ "${#STORE_LEFT[@]}" -gt 0 ] || return 0
+    if tool_store_settled; then
+      [ "${#STORE_LEFT[@]}" -gt 0 ] || return 0
+      [ -n "$STORE_WAITED" ] || echo "l7r-tools: waiting for ${STORE_LEFT[*]}, which another tree is building from the same code (497 T90)" >&2
+      STORE_WAITED=waited
+      for b in "${STORE_LEFT[@]}"; do
+        tool_store_at "$b"
+        [ "$SECONDS" -lt "$STORE_END" ] && flock -s -w "$((STORE_END - SECONDS))" "$STORE_AT.lock" true 2>/dev/null || { STORE_ON=; break; }
+      done
+      continue
+    fi
+    STORE_MINE=() BUILD_SLOT_OUT=
+    BUILD_SLOT_STORE=$STORE_ON "$1"
+    [ -z "$BUILD_SLOT_OUT" ] || { STORE_WAITED=waited; continue; }
+    # a call that needed no slot claims here
+    [ "${#STORE_MINE[@]}" -gt 0 ] || tool_store_claim || { build_slot_drop; continue; }
+    return 1
+  done
+}
+
+# tool_store_put <binary>: this call's green build of <binary> kept, where its sources are the key's own, and its lock let go; done either way
+tool_store_put() {
+  local b=$1 bin=$STORE_OUT/$1 new line listed
+  STORE_DONE[$b]=1; rm -f "$bin.served"
+  [ -n "$STORE_ON" ] || return 0
+  tool_store_at "$b"; new=$STORE/new.$b.$$
+  if { read -r line < "$bin.d"; } 2>/dev/null && [[ $line != *\\* ]] \
+    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n "s|^$STORE_TREE/||p" | LC_ALL=C sort -u) && [ -n "$listed" ] \
+    && [ -z "$(LC_ALL=C comm -23 <(printf '%s\n' "$listed") <(printf '%s\n' "${STORE_LISTS[$b]}"))" ] \
+    && [ -z "$(tool_store_newer "$b")" ] \
+    && tool_store_hash "$STORE_TREE" "$b" && [ "$STORE_HASH" = "${STORE_KEYS[$b]}" ] \
+    && { rm -rf "$new" && mkdir "$new" && cp "$bin" "$new/$b" && cp "$bin.d" "$new/$b.d" && printf '%s\n' "$STORE_TREE" > "$new/tree" \
+      && stat -c %s "$bin" > "$new/size"; } 2>/dev/null \
+    && { rm -rf "$STORE_AT"; mv -T "$new" "$STORE_AT"; } 2>/dev/null; then
+    tool_store_log "$b" built; tool_store_prune "$b"
+  else
+    rm -rf "$new"; tool_store_log "$b" unkept
+  fi
+  tool_store_free "$b"
+}
+
+# tool_store_newer <binary>: the first keyed file written since the look, if any: the key was read before the compile, and a file edited
+# and put back while it ran would hash the same
+tool_store_newer() {
+  local f
+  while IFS= read -r f; do [ "$STORE_TREE/$f" -nt "$STORE_LOOK" ] && { printf '%s\n' "$f"; return 0; }; done <<< "${STORE_LISTS[$1]}"
+  return 0
+}
+
+# tool_store_free <binary>: its lock let go
+tool_store_free() {
+  local fd=${STORE_FDS[$1]:-}
+  [ -z "$fd" ] || exec {fd}>&-
+  unset "STORE_FDS[$1]"
+}
+
+# tool_store_fail: this call's build failed: each lock it holds let go, so a waiting call builds and prints its own errors
+tool_store_fail() {
+  local b
+  for b in "${STORE_MINE[@]}"; do
+    [ -z "$STORE_ON" ] || [ -n "${STORE_DONE[$b]:-}" ] || tool_store_log "$b" failed
+    tool_store_free "$b"
+  done
+}
+
+# tool_store_prune <binary>: its kept builds past the newest L7R_TOOLS_STORE_KEEP by last use removed, and its locks unused for a day
+tool_store_prune() {
+  # PROCESS: GUESS - 12 a binary, about 1.3 GB over the seven (62 MB the largest, 2026-12-20)
+  local keep=${L7R_TOOLS_STORE_KEEP:-12} d n=0
+  while IFS= read -r d; do n=$((n + 1)); [ "$n" -le "$keep" ] || rm -rf "$d"; done < <(ls -1dt "$STORE/$1".*/ 2>/dev/null)
+  find "$STORE" -maxdepth 1 -name "$1.*.lock" -mtime +0 -delete 2>/dev/null
+  return 0
+}
