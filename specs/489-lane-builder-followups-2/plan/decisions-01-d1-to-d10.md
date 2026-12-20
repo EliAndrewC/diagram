@@ -10,7 +10,7 @@ carry files into the last one on the `**Successors**:` line whose spec is not Cl
 
 **D2 - the count and the cap (FR-001, FR-003, FR-010).** The count is the number of distinct ids in the text `next_id` gathers
 (D1's Technical Context) plus the shared reservation's ids for the feature, less the ids the map (D5) records as moved out of it.
-A box in two part files is one id (485's stale parts). One constant, `TASK_CAP = 100`, in the shared crate, read by `make task-add`
+A box in more than one part file is one id (485's stale parts). One constant, `TASK_CAP = 100`, in the shared crate, read by `make task-add`
 and `make task-move` (FR-012). A filing is refused, nothing written, when the count is `TASK_CAP - 1` or more (its 100th task), or
 when the spec's Status closes the feature (`speckit::closed_text`), whatever the count: `closed.rs`'s say becomes a refusal,
 reversing 470 T153's "said, not refused" (FR-010).
