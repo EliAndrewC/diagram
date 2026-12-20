@@ -402,6 +402,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T15 (485 T138's site list: the reviewer field's sites uncited)": {
+   "sha256": "f6c757240b975853fe8c0349a7760d00580e9ceffd4b7e5dd8c37a8a0f350504",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "03694b1ac5d5f85edfb45839a98f7257f538daef9cdb6a72988086d5fe47abc8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2236,6 +2248,40 @@
      "summary": "On failure, record it and set the task down; a claim it cannot be done goes to make arbiter-ask",
      "class": "within",
      "why": "Standard exit. It does not let the task ship with a rule uncited or the file over its baseline."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T15 (485 T138's site list: the reviewer field's sites uncited)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15-D1",
+     "summary": "Only .claude/agents/round-arbiter.md's 'A ROUND'S accept NAMES ITS REVIEWER' paragraph takes new citation lines; arbiter.rs's reviewer_of is left as it is because 490 T01 (25df1389b2) already cited it (read by git log -L, 2026-12-20).",
+     "class": "within",
+     "why": "The task line asks that both sites cite the owner then too_harsh. Skipping a site that a measured, dated read shows already cited still leaves both sites cited, so the task's outcome is unchanged and nothing is carved out. The premise carries its method and date."
+    },
+    {
+     "id": "T15-D2",
+     "summary": "Cite ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds first, then REVIEWER_CALIBRATION.too_harsh, one line each, as <!-- PROCESS: ... --> HTML comments in the form the other agent files use.",
+     "class": "within",
+     "why": "This is the task line's own order and one-line-each form. The comment syntax is the agent files' existing convention and decides nothing the task left open in a way that narrows it."
+    },
+    {
+     "id": "T15-D3",
+     "summary": "Regenerate both idents' refs.json with make process-refs; done is make builder-checks CRATE=rust/gate/crates/arbiter green with process-idents clean on the delta, and refs.json counting 43 (ROUND_ARBITER_RULES_AT_TRIPWIRE) and 19 (REVIEWER_CALIBRATION) citations, each measured 2026-12-20 from its own run's output.",
+     "class": "within",
+     "why": "These are the mechanical consequence and the verification of the requested citations, and they enforce what was asked. The figures carry a date and method."
+    },
+    {
+     "id": "T15-D4",
+     "summary": "Exits: red records what failed, sets the task down, and routes any claim that it cannot be done through make arbiter-ask. Classed as not a map change; one landing.",
+     "class": "within",
+     "why": "This is the standard procedure and leaves no part of the task uncarried."
     }
    ]
   }

@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->"
     },
     {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     },
@@ -172,6 +176,7 @@
   ],
   "named_by": [
     ".claude/agents/process-format.md",
+    ".claude/agents/round-arbiter.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -609,6 +614,10 @@
     },
     {
       "file": ".claude/agents/process-format.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
