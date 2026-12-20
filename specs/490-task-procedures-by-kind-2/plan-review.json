@@ -426,6 +426,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T49 (485 T67's fix round 1: the pre-warm's rules stood under no process ident)": {
+   "sha256": "2a14f8b155b3ebb432d125e5fb19ce3ba17f1b67ea74a0c4d2d3efed88f6390c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "3d6bc0dd303102a0c64708c05aeebbd0a9da1c1735cc44b24918054b13871d0d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2334,6 +2346,52 @@
      "summary": "The modules are read in rust/gate/crates/land_filing (file_staged/held.rs, held/closing.rs), where the task line named rust/gate/crates/land/src/land/file_staged/held.rs",
      "class": "within",
      "why": "The same hold-back at its current location; the closing arm is part of the same hold (its fourth reason), not an extension of scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T49 (485 T67's fix round 1: the pre-warm's rules stood under no process ident)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-own-ident",
+     "summary": "The pre-warm's rules get an ident of their own, POOL_TREE_PREWARMED, rather than being ruled part of COMPILER_RUNS_SUPERVISED or BUILDER_TREES_FROM_POOL",
+     "class": "within",
+     "why": "The task line asks to 'name its ident or rule it another's'; choosing the first of the two offered outcomes is inside what was asked, and the weighing of both existing idents is recorded."
+    },
+    {
+     "id": "T49-old-layout",
+     "summary": "The ident is written in the old layout (decision.md, ident.json, history.md); the new-layout format is left to the roll-out that converts the old-layout idents",
+     "class": "within",
+     "why": "The task asks only that the rules stand under an ident; 490's request has the conversion roll-out wait for the GM's go-ahead, so not converting this one ahead of it honors rather than narrows the request."
+    },
+    {
+     "id": "T49-rules-from-header",
+     "summary": "The ident states the rules as read from prewarm.rs's header at 6458799c74 (spare-slot start 451 T316, build never cut 451 T336 with exception 477 T706, hung bound 470 T18, failing nothing and booked apart) and its three GUESS knobs, pointing to the audit for measurements, falsifier and cost rather than copying them",
+     "class": "within",
+     "why": "The task line names the rules 451 T336 and T316 as the ident's content; taking the rules as they stand in the code includes those and the later ones, and pointing to the audit for evidence omits no rule."
+    },
+    {
+     "id": "T49-citations",
+     "summary": "prewarm.rs cites the ident at its rules and three knobs (four citations), the citation baseline's three rows for them pruned; the audit entry names the ident",
+     "class": "within",
+     "why": "The finding is that prewarm.rs cites no ident; citing it and removing the baseline rows that excused the missing citations is the fix itself."
+    },
+    {
+     "id": "T49-history-entry",
+     "summary": "COMPILER_RUNS_SUPERVISED's history entry for 451 T336 names the new ident where it said none owned the rule, refs.json regenerated",
+     "class": "within",
+     "why": "The task line names exactly this: the history could only point to the audit file for the cure 451 T336 took."
+    },
+    {
+     "id": "T49-exits",
+     "summary": "Green is check process-idents green (111 idents, no problem) and the first tier's checks of rust/gate/crates/rustc; red is recorded and set down, an impossibility claim ruled through make arbiter-ask; one landing",
+     "class": "within",
+     "why": "Checks that the requested ident exists and is cited; no scope beyond the task."
     }
    ]
   }

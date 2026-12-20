@@ -265,9 +265,6 @@
 {"file":"rust/gate/crates/rustc/src/rustc/failed.rs","name":"PANIC_LINES","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/rustc/src/rustc/left.rs","name":"SIGKILL","kind":"rust","init":"9"}
 {"file":"rust/gate/crates/rustc/src/rustc/lint/wide.rs","name":"WIDTH","kind":"rust","init":"0"}
-{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"CEILING_S","kind":"rust","init":"900"}
-{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"HUNG_S","kind":"rust","init":"900"}
-{"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"POLL","kind":"rust","init":"Duration::from_millis(500)"}
 {"file":"rust/gate/crates/rustc/src/rustc/prewarm.rs","name":"KILLED","kind":"rust","init":"137"}
 {"file":"rust/gate/crates/rustc/src/rustc/prewarm/hung.rs","name":"ARGS","kind":"rust","init":"80"}
 {"file":"rust/gate/crates/rustc/src/rustc/prewarm/stranded.rs","name":"TICKS","kind":"rust","init":"100.0"}

@@ -19,6 +19,7 @@
 //   handed on): clippy's check units are not the test build's, so without them a builder's first lint compiled 2.5 to 28.9 s in a
 //   wide slot (451 T355's record). A red pass is its crate's last, as in the lint, and keeps no key. `L7R_PREWARM_LINT=0` warms
 //   the test builds alone.
+// PROCESS: POOL_TREE_PREWARMED
 // - IT YIELDS BETWEEN CRATES. It is the one compile nobody waits on, so it STARTS a crate only while a slot is SPARE: it takes one
 //   only where one is free at that instant (`slot::free_now`) and a second is free beside it (`slot::spare`), and never waits in
 //   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::cmds`; the pre-warm
@@ -128,16 +129,19 @@ const CEILING: &str = "L7R_PREWARM_CEILING";
 // three crates, after 3.0 s of test builds, measured 2026-11-27 on `diagram-backlog-t271` - seconds nobody waits on, in a slot
 // taken only while another is spare; `docs/records/measurements/2026-11-27/prewarm-keys/`).
 const LINT: &str = "L7R_PREWARM_LINT";
+// PROCESS: POOL_TREE_PREWARMED
 // THE CEILING (GUESS, a knob: `L7R_PREWARM_CEILING` seconds): fifteen minutes, the build slot's own ceiling - past the 4.6 to 5.7
 // minutes a builder reads before its first edit, so a pre-warm nobody cut short is never left running under a tree for long.
 const CEILING_S: u64 = 900;
 // The seconds one build of a crate may run before it is taken for hung and killed (470 T18).
 const HUNG: &str = "L7R_PREWARM_HUNG";
+// PROCESS: POOL_TREE_PREWARMED
 // THE HUNG BOUND (GUESS, a knob: `L7R_PREWARM_HUNG` seconds): fifteen minutes, eleven times the longest crate pre-warmed on
 // 2026-11-26 (`rust/mode_a`, 82.7 s) and the slot's own ceiling. A build still running past it is no build: on 2026-12-01 a
 // pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one crate, holding a build slot and the tree's
 // `prewarm.lock` (the next handout's pre-warm started nothing) until the session killed it.
 const HUNG_S: u64 = 900;
+// PROCESS: POOL_TREE_PREWARMED
 // How often it looks whether its cargo is done, and for a spare slot before it starts a crate (GUESS: the slot's and the run lock's
 // own half second).
 const POLL: Duration = Duration::from_millis(500);
