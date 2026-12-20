@@ -63,6 +63,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T40 [kind: local/tooling] the soft-cap pause (499 T10) holds only builders that would run on the capped account (the GM, 2026-12-20, of builders on API keys while Julie's weekly subscription usage stood at 95%): where builder-account (499 T26) names a key with budget left, the pool is not paused and the runner dispatches on the key; at inherit, or with no key budget, T10 pauses as now; a test each way, red first (waits: T26 lands)
       research: rendering
+- [ ] T41 [kind: local/tooling] a prioritized task with no queue line still waits on its (waits: ...) (found 2026-12-20): make builder-next offered 499 T37 first though its line says (waits: T32 lands) and T32 was running, because 'no line names its files' - the wait was unchecked; builder-next and builder-brief refuse a task whose (waits: <task> lands) has not landed, queue line or none, naming the wait; a test red first
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
