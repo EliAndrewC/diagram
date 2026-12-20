@@ -30,6 +30,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T35 [bugfix] [kind: local/tooling] make task-time ties only part of the build slot waits to a task: from 2026-12-19T18:21Z to 2026-12-20T02:35Z 964 of 1,845 min of slot-wait lines were tied to no run, so it booked 9% of task minutes as waiting where the usage log has 30% for the same tasks (docs/records/measurements/2026-12-20/slot-waits-after-express-lane/results.md) - find why those lines have no run and book them, or have make task-time read the waits as the usage log does
       research: rendering
+- [ ] T36 [kind: mechanism/tooling] make builder-checks stops on a quick check's red before it compiles anything: 494 T63's first builder's third run failed on a function 6 lines past the length bar (its line printed early in the run) and on four missing process citations, known to it only at the end of over 20 min, and two more builders then spent 209 min on small edits and checks (/diagram/.git/l7r-reports/494-T63-ended-1.md). Run the checks that compile nothing (fn-length, process-idents, the formats) first and together, and where any is red print them all and end there, no build slot taken; the checks a builder runs stay the same, none moved to it from validation; the process-idents answer of a stale binary (497 T28) keeps its second asking
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
