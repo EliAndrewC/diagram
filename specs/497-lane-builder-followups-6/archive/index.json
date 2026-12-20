@@ -189,6 +189,9 @@
       ],
       "T66": [
         "tasks-done/033-T66-T66.md"
+      ],
+      "T70": [
+        "tasks-done/035-T70-T70.md"
       ]
     }
   },
@@ -254,7 +257,8 @@
       "tasks-done/030-T62-T62.md",
       "tasks-done/031-T63-T63.md",
       "tasks-done/032-T61-T61.md",
-      "tasks-done/033-T66-T66.md"
+      "tasks-done/033-T66-T66.md",
+      "tasks-done/035-T70-T70.md"
     ]
   },
   "bound": 20000
