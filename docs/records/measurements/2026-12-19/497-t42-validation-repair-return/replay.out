@@ -1,0 +1,201 @@
+
+## all: 429 takings, 60 stopped (14.0%)
+  from a fix-up: 247 takings, 48 stopped
+  no fix-up: 182 takings, 12 stopped
+  stopped, by what wrote the hunk on main (by hand): {"not the fix-up's: a tick, an eject or a change on main": 22, 'lint rewrite': 19, 'coverage test added': 9, 'comment, record, config or removal': 10}
+  stopped, by kinds of path: {'record or docs': 14, 'code + test code': 7, 'test code': 13, 'code': 12, 'code + config or other + record or docs': 1, 'code + record or docs': 4, 'code + config or other': 1, 'code + record or docs + test code': 2, 'config or other + record or docs': 1, 'record or docs + test code': 3, 'config or other + test code': 1, 'other': 1}
+  minutes until staging held main - stopped: n 60, median 9.6, mean 18.4, max 114.4, sum 1102
+  minutes until the next batch formed - stopped: n 60, median 13.9, mean 32.5, max 217.0, sum 1951
+  minutes until the next batch formed - clean:   n 369, median 5.5, mean 25.8, max 816.2, sum 9502
+  changes in the next batch - stopped: n 60, median 8.0, mean 10.7, max 43.0, sum 641
+  changes in the next batch - clean:   n 369, median 2.0, mean 5.7, max 46.0, sum 2087
+  repair agent minutes: n 25, median 13.6, mean 22.1, max 106.2, sum 553
+  repair tokens, M: n 25, median 2.1, mean 2.2, max 5.1, sum 56
+  repair output tokens, k: n 25, median 14.9, mean 15.6, max 28.9, sum 391
+  fix committed to main tried, minutes: n 48, median 14.4, mean 38.4, max 1076.9, sum 1842
+  control_stops: 48 of 48
+  merge_at_fix_stops: 34 of 48
+  fix_wrote_stops: 38 of 48
+  pick_stops: 28 of 48
+  take_after_pick_stops: 7 of 17
+  merged into staging at the fix: {'stops again': 7, 'resolved at the fix': 31, 'no conflict left': 10}
+  the fix put on staging first: {'spared': 10, 'the pick stops': 28, 'not replayed (the pick stops on another path)': 3, 'the pick is clean, the taking still stops': 7}
+  of the 48 the control reproduces: merged at the fix stops 34; picked at the fix stops 28
+  held today, those cases: n 48, median 13.0, mean 21.3, max 114.4, sum 1021
+  held if begun at the fix: n 48, median 0.0, mean 5.8, max 77.5, sum 279
+  minutes from the stop to the repair's dispatch: n 45, median 0.5, mean 3.0, max 17.6, sum 137
+  writers on main of the stopped paths: {'other': 5, 'tick': 5, 'fix-up': 31, 'fix-up + tick': 7, 'fix-up + other': 3, 'eject + fix-up': 1, 'eject': 5, 'eject + fix-up + other': 1, '': 1, 'fix-up + other + tick': 1} ; a commit naming lint or clippy: 38
+
+## since 2026-12-13: 96 takings, 21 stopped (21.9%)
+  from a fix-up: 73 takings, 15 stopped
+  no fix-up: 23 takings, 6 stopped
+  stopped, by what wrote the hunk on main (by hand): {"not the fix-up's: a tick, an eject or a change on main": 9, 'lint rewrite': 8, 'coverage test added': 2, 'comment, record, config or removal': 2}
+  stopped, by kinds of path: {'record or docs': 5, 'record or docs + test code': 3, 'test code': 4, 'code + test code': 1, 'code': 4, 'config or other + test code': 1, 'other': 1, 'code + record or docs + test code': 1, 'code + record or docs': 1}
+  minutes until staging held main - stopped: n 21, median 18.4, mean 28.5, max 114.4, sum 598
+  minutes until the next batch formed - stopped: n 21, median 33.1, mean 44.5, max 217.0, sum 934
+  minutes until the next batch formed - clean:   n 75, median 4.5, mean 12.7, max 146.0, sum 954
+  changes in the next batch - stopped: n 21, median 15.0, mean 14.8, max 43.0, sum 311
+  changes in the next batch - clean:   n 75, median 3.0, mean 6.5, max 43.0, sum 490
+  repair agent minutes: n 18, median 16.1, mean 26.3, max 106.2, sum 473
+  repair tokens, M: n 18, median 2.5, mean 2.7, max 5.1, sum 48
+  repair output tokens, k: n 18, median 19.5, mean 19.0, max 28.9, sum 341
+  fix committed to main tried, minutes: n 15, median 18.6, mean 19.7, max 36.7, sum 296
+  control_stops: 15 of 15
+  merge_at_fix_stops: 11 of 15
+  fix_wrote_stops: 12 of 15
+  pick_stops: 8 of 15
+  take_after_pick_stops: 4 of 7
+  merged into staging at the fix: {'stops again': 2, 'resolved at the fix': 11, 'no conflict left': 2}
+  the fix put on staging first: {'the pick is clean, the taking still stops': 4, 'spared': 3, 'the pick stops': 8}
+  of the 15 the control reproduces: merged at the fix stops 11; picked at the fix stops 8
+  held today, those cases: n 15, median 22.3, mean 36.3, max 114.4, sum 545
+  held if begun at the fix: n 15, median 5.9, mean 14.8, max 77.5, sum 221
+  minutes from the stop to the repair's dispatch: n 18, median 0.6, mean 3.5, max 17.6, sum 63
+  writers on main of the stopped paths: {'tick': 2, 'eject + fix-up + other': 1, 'fix-up + tick': 2, 'fix-up + other': 2, 'fix-up': 10, '': 1, 'eject': 1, 'fix-up + other + tick': 1, 'other': 1} ; a commit naming lint or clippy: 15
+
+## since 2026-12-17: 31 takings, 8 stopped (25.8%)
+  from a fix-up: 22 takings, 6 stopped
+  no fix-up: 9 takings, 2 stopped
+  stopped, by what wrote the hunk on main (by hand): {'lint rewrite': 5, "not the fix-up's: a tick, an eject or a change on main": 2, 'comment, record, config or removal': 1}
+  stopped, by kinds of path: {'test code': 1, 'record or docs': 2, 'code + record or docs + test code': 1, 'code + record or docs': 1, 'code': 3}
+  minutes until staging held main - stopped: n 8, median 39.7, mean 51.9, max 114.4, sum 415
+  minutes until the next batch formed - stopped: n 8, median 32.1, mean 39.7, max 113.2, sum 318
+  minutes until the next batch formed - clean:   n 23, median 4.7, mean 9.6, max 37.7, sum 220
+  changes in the next batch - stopped: n 8, median 15.5, mean 15.1, max 28.0, sum 121
+  changes in the next batch - clean:   n 23, median 6.0, mean 7.4, max 20.0, sum 171
+  repair agent minutes: n 8, median 33.0, mean 45.3, max 106.2, sum 362
+  repair tokens, M: n 8, median 2.8, mean 3.1, max 5.1, sum 24
+  repair output tokens, k: n 8, median 21.7, mean 21.8, max 28.9, sum 175
+  fix committed to main tried, minutes: n 6, median 18.6, mean 19.5, max 32.6, sum 117
+  control_stops: 6 of 6
+  merge_at_fix_stops: 5 of 6
+  fix_wrote_stops: 6 of 6
+  pick_stops: 4 of 6
+  take_after_pick_stops: 1 of 2
+  merged into staging at the fix: {'resolved at the fix': 5, 'no conflict left': 1}
+  the fix put on staging first: {'the pick stops': 4, 'the pick is clean, the taking still stops': 1, 'spared': 1}
+  of the 6 the control reproduces: merged at the fix stops 5; picked at the fix stops 4
+  held today, those cases: n 6, median 64.0, mean 64.2, max 114.4, sum 385
+  held if begun at the fix: n 6, median 12.0, mean 27.7, max 77.5, sum 166
+  minutes from the stop to the repair's dispatch: n 6, median 5.3, mean 7.0, max 17.6, sum 42
+  writers on main of the stopped paths: {'fix-up': 5, 'fix-up + other': 1, 'fix-up + other + tick': 1, 'other': 1} ; a commit naming lint or clippy: 6
+
+## the last 30: 30 takings, 8 stopped (26.7%)
+  from a fix-up: 21 takings, 6 stopped
+  no fix-up: 9 takings, 2 stopped
+  stopped, by what wrote the hunk on main (by hand): {'lint rewrite': 5, "not the fix-up's: a tick, an eject or a change on main": 2, 'comment, record, config or removal': 1}
+  stopped, by kinds of path: {'test code': 1, 'record or docs': 2, 'code + record or docs + test code': 1, 'code + record or docs': 1, 'code': 3}
+  minutes until staging held main - stopped: n 8, median 39.7, mean 51.9, max 114.4, sum 415
+  minutes until the next batch formed - stopped: n 8, median 32.1, mean 39.7, max 113.2, sum 318
+  minutes until the next batch formed - clean:   n 22, median 5.0, mean 9.9, max 37.7, sum 219
+  changes in the next batch - stopped: n 8, median 15.5, mean 15.1, max 28.0, sum 121
+  changes in the next batch - clean:   n 22, median 6.5, mean 7.7, max 20.0, sum 170
+  repair agent minutes: n 8, median 33.0, mean 45.3, max 106.2, sum 362
+  repair tokens, M: n 8, median 2.8, mean 3.1, max 5.1, sum 24
+  repair output tokens, k: n 8, median 21.7, mean 21.8, max 28.9, sum 175
+  fix committed to main tried, minutes: n 6, median 18.6, mean 19.5, max 32.6, sum 117
+  control_stops: 6 of 6
+  merge_at_fix_stops: 5 of 6
+  fix_wrote_stops: 6 of 6
+  pick_stops: 4 of 6
+  take_after_pick_stops: 1 of 2
+  merged into staging at the fix: {'resolved at the fix': 5, 'no conflict left': 1}
+  the fix put on staging first: {'the pick stops': 4, 'the pick is clean, the taking still stops': 1, 'spared': 1}
+  of the 6 the control reproduces: merged at the fix stops 5; picked at the fix stops 4
+  held today, those cases: n 6, median 64.0, mean 64.2, max 114.4, sum 385
+  held if begun at the fix: n 6, median 12.0, mean 27.7, max 77.5, sum 166
+  minutes from the stop to the repair's dispatch: n 6, median 5.3, mean 7.0, max 17.6, sum 42
+  writers on main of the stopped paths: {'fix-up': 5, 'fix-up + other': 1, 'fix-up + other + tick': 1, 'other': 1} ; a commit naming lint or clippy: 6
+
+pushed batches 368 with a fix-up 190 with two or more 0
+all: batches formed 656, with a fix committed 235; after that fix: a red run in 52, an ejection in 18, another fix-up asked in 0, landed 235
+since 2026-12-13: batches formed 186, with a fix committed 75; after that fix: a red run in 15, an ejection in 6, another fix-up asked in 0, landed 75
+since 2026-12-17: batches formed 59, with a fix committed 27; after that fix: a red run in 4, an ejection in 1, another fix-up asked in 0, landed 27
+integrate repairs, why main: 101 - not a stopped merge: 25
+   2026-11-29T07:31:45Z r32 rust-changed | /.clones/diagram-backlog/.git/l7r-lane/attempts/check-39.log
+   2026-11-29T10:52:49Z r37  | 
+   2026-11-29T11:57:31Z r39  | 
+   2026-11-29T16:41:14Z r44  | 
+   2026-11-30T02:02:11Z r60  | .clones/diagram-backlog/.git/l7r-lane/attempts/lane-26-2.log
+   2026-12-01T05:09:56Z r87 rust/gate lint|rust/gate/crates/rustc lint | .clones/diagram-backlog/.git/l7r-lane/attempts/lane-49-1.log
+   2026-12-01T06:37:01Z r93 rust/gate/crates/bundle/src/record/bundle/keys.rs cover-run|rust/gate/crates/checks/src/checks/audit_register/ | .clones/diagram-backlog/.git/l7r-lane/attempts/lane-52-2.log
+   2026-12-01T13:47:37Z r104 rust-changed | .clones/diagram-backlog/.git/l7r-lane/attempts/check-491.log
+   2026-12-01T14:08:42Z r106 rust-changed | .clones/diagram-backlog/.git/l7r-lane/attempts/check-498.log
+   2026-12-01T14:53:12Z r107 rust/gate lint|rust/gate/crates/cohort lint|rust/gate/crates/lane lint | .clones/diagram-backlog/.git/l7r-lane/attempts/lane-69-1.log
+   2026-12-02T03:27:58Z r122 rust-changed | .clones/diagram-backlog/.git/l7r-lane/attempts/check-593.log
+   2026-12-02T16:54:46Z r152 rust-changed | .clones/diagram-backlog/.git/l7r-lane/attempts/check-718.log
+   2026-12-02T20:44:51Z r160 rust-changed | /diagram/.git/l7r-lane/attempts/check-775.log
+   2026-12-03T09:57:38Z r182  | /diagram/.git/l7r-lane/attempts/lane-127-2.log
+   2026-12-03T15:56:30Z r197 rust-changed | /diagram/.git/l7r-lane/attempts/check-958.log
+   2026-12-03T15:56:48Z r198 rust/gate/crates/rustc cover-run|rust/gate/crates/rustc cover-run|rust/gate/crates/rustc/src/rustc/tests/room. | /diagram/.git/l7r-lane/attempts/lane-147-1.log
+   2026-12-03T15:57:36Z r199 rust-changed | /diagram/.git/l7r-lane/attempts/check-959.log
+   2026-12-06T08:39:16Z r278 rust/gate/crates/rustc cover-run|rust/gate/crates/rustc cover-run|rust/gate/crates/rustc/src/rustc/tests/prewa | /diagram/.git/l7r-lane/attempts/lane-227-1.log
+   2026-12-07T08:51:45Z r315 hooks-changed | /diagram/.git/l7r-lane/attempts/check-1591.log
+   2026-12-07T13:55:33Z r326  | /diagram/.git/l7r-lane/attempts/lane-266-5.log
+   2026-12-15T10:55:09Z r538 rust-changed | /diagram/.git/l7r-lane/attempts/check-2734.log
+   2026-12-17T12:44:23Z r599  | /diagram/.git/l7r-lane/attempts/lane-567-2.log
+   2026-12-17T14:44:48Z r601 hooks engine-freeze-hooks.sh | /diagram/.git/l7r-lane/attempts/lane-568-2.log
+   2026-12-19T09:55:33Z r640 rust-changed | /diagram/.git/l7r-lane/attempts/check-3240.log
+   2026-12-19T18:00:07Z r646 rust-changed | /diagram/.git/l7r-lane/attempts/check-3288.log
+
+## stopped takings
+2026-11-29T07:31:50Z ee55990732 r33 lane-10 - held 2.6 next 76.0 14 | record or docs | at-fix None pick None | 464: the tasks its builders filed (T07-T17), brought from staging so t
+2026-11-30T09:10:39Z 5d4de080dd r72 lane-20 fix held 1.8 next 4.3 2 | record or docs | at-fix [] pick [] | 464 T128, 461 T240, 461 T193, 464 T126, 464 T111 ticked (the lane, on 
+2026-12-01T05:57:25Z 55ca467426 r90 lane-46 - held 3.7 next 3.2 1 | record or docs | at-fix None pick None | 465 T05, 465 T07, 465 T06, 465 T04 ticked (the lane, on main by anothe
+2026-12-02T13:03:07Z 929aa30935 r145 lane-82 - held 1.9 next 18.7 2 | record or docs | at-fix None pick None | 463 T133, 470 T56 ticked (the lane, on main by another route: the step
+2026-12-03T02:42:04Z 8118c50b17 r170 lane-120 fix held 8.8 next 4.9 4 | code+test code | at-fix ['rust/gate/crates/lane/src/dispatch/builder.rs', 'rust/gate/crates/lane/src/dispatch/builder/tests.rs', 'rust/gate/crates/lane/src/runner/run/fixup.rs'] pick ['rust/gate/crates/lane/src/dispatch/builder.rs', 'rust/gate/crates/lane/src/dispatch/builder/tests.rs', 'rust/gate/crates/lane/src/runner/run/fixup.rs'] | 468 T87 fix-up r169 (lane-120): lane lint and coverage mended; tier re
+2026-12-04T06:36:15Z 20331648f3 r204 lane-153 fix held 3.9 next 1.6 6 | test code | at-fix ['rust/gate/crates/task/src/pool_hold/tests.rs'] pick ['rust/gate/crates/task/src/pool_hold/tests.rs'] | 468 lane-153 fix-up r203: the batch's lints, coverage and audit entry 
+2026-12-04T13:06:29Z 0eb5bd0af0 r213 lane-162 fix held 11.1 next 22.2 9 | code | at-fix ['rust/guard/shared/src/builder_queue/repairs.rs'] pick ['rust/guard/shared/src/builder_queue/repairs.rs'] | 470 T95 fix-up r211 (lane-162): repairs::open under clippy's 100-line  ; 470 T95: make lane 4.2-4.7 s -> 0.74 s (17.1 s -> 1.5 s at load 30): t
+2026-12-05T08:32:41Z c090164993 r235 lane-177 fix held 3.2 next 7.5 4 | test code | at-fix [] pick [] | 468 fix-up r234: batch lane-177's coverage gaps and shared lint mended ; 468 T170 repair r232: T170 re-handed with check-1074's reds mended - a ; 468 T174: a fix-up carry onto staging merges a tasks.md conflict as it
+2026-12-05T09:49:09Z f344a54699 r238 lane-182 fix held 2.2 next 4.4 3 | test code | at-fix ['rust/gate/crates/task/src/builder_done/tests/branch.rs'] pick ['rust/gate/crates/task/src/builder_done/tests/branch.rs'] | 463 T158 fix-up (r237): a test reaching task_branch.rs's failed-checko
+2026-12-05T20:10:18Z eae9f80ffe r257 lane-215 fix held 2.4 next 6.1 4 | code+test code | at-fix ['rust/gate/crates/tree/src/stamp.rs', 'rust/gate/crates/tree/src/stamp/tests.rs'] pick ['rust/gate/crates/tree/src/stamp.rs', 'rust/gate/crates/tree/src/stamp/tests.rs'] | 468 fix-up r256 (lane-215): lint and cover mended; f262 the head start
+2026-12-05T20:52:24Z cc13b9011f r260 lane-215 fix held 5.2 next 22.6 7 | code+test code | at-fix [] pick [] | lane-216 fix-up r258: lane segment tests' format_push_string lint; T13 ; 470 T131: the status segment reads a review ended at its reply, every 
+2026-12-06T01:08:48Z 5f7f3a2e2d r265 lane-220 fix held 12.8 next 25.3 18 | code | at-fix ['rust/gate/crates/rustc/src/rustc/prewarm.rs'] pick ['rust/gate/crates/rustc/src/rustc/prewarm.rs'] | 468 fix-up r264 (lane-220): lint and cover mended in lane, task, guard ; 468 T229: a fix-up's pre-warm warms the moved crates' coverage builds 
+2026-12-06T03:49:50Z 5c09b16c22 r271 lane-223 fix held 15.6 next 18.9 15 | test code | at-fix ['rust/gate/crates/task/src/builder_queue/tests.rs'] pick ['rust/gate/crates/task/src/builder_queue/tests.rs'] | lane-223 fix-up r270: guard doc lint, builder_queue test's unreached a
+2026-12-07T02:11:52Z e4fee1f744 r302 lane-255 fix held 12.6 next 14.6 10 | test code | at-fix ['rust/gate/crates/task/src/task_add/fold/tests.rs', 'rust/gate/crates/task/src/task_add/tests/released.rs', 'rust/guard/src/suite_tools/messages/tests.rs'] pick ['rust/gate/crates/task/src/task_add/fold/tests.rs', 'rust/gate/crates/task/src/task_add/tests/released.rs', 'rust/guard/src/suite_tools/messages/tests.rs'] | lane-255 fix-up r301: lint clean in lane, plan, task and guard; covera
+2026-12-07T02:14:48Z 288851aee1 r303 lane-255 fix held 9.7 next 11.7 10 | test code | at-fix ['rust/gate/crates/task/src/task_add/fold/tests.rs', 'rust/gate/crates/task/src/task_add/tests/released.rs', 'rust/guard/src/suite_tools/messages/tests.rs'] pick ['rust/gate/crates/task/src/task_add/fold/tests.rs', 'rust/gate/crates/task/src/task_add/tests/released.rs', 'rust/guard/src/suite_tools/messages/tests.rs'] | lane-255 fix-up r301: lint clean in lane, plan, task and guard; covera
+2026-12-07T03:28:04Z cc61d8a375 r305 lane-256 fix held 4.8 next 9.2 10 | test code | at-fix ['rust/guard/src/guards/spec_commit_hooks/swept/tests.rs'] pick ['rust/guard/src/guards/spec_commit_hooks/swept/tests.rs'] | lane-256 fix-up r304: lint clean in arbiter, claims, owed and task; co
+2026-12-07T05:12:11Z a0bf5eea44 r308 lane-258 fix held 17.4 next 29.1 8 | code | at-fix [] pick [] | 477 T54,T55 fix-up r307: rust/guard/shared lint and the batch's two co
+2026-12-07T07:42:48Z 03faa3c7a9 r313 lane-260 fix held 16.5 next 25.1 14 | test code | at-fix [] pick [] | lane-260 fix-up r311: a test reaches policy.rs's set-down fallback (47
+2026-12-07T10:34:48Z 0fc410e7f3 r317 lane-261 - held 13.2 next 12.3 7 | code+config or other+record or docs | at-fix None pick None | 479: T24 queued ; 479 T11: an ident's reviewer criteria kept in its criteria.md, checked ; 479 T08: the self-assessment checklist's form in check process-idents 
+2026-12-07T11:55:16Z 5d55b73d97 r320 lane-263 fix held 6.6 next 7.2 8 | code | at-fix [] pick [] | lane-263 fix-up r319: lint in checks, record and reviews, seed.rs's wr
+2026-12-07T18:26:05Z 06ee6ac80d r337 lane-281 fix held 13.2 next 6.3 7 | code+record or docs | at-fix ['rust/gate/crates/land/src/land/file_staged.rs'] pick ['rust/gate/crates/land/src/land/file_staged.rs'] | 481-guard-process-idents: T01 T11 T04 T02 ticked (make land) ; lane-281 fix-up r334: lint in land, lane, measure and reviews, cover g
+2026-12-07T18:32:54Z 7518ab69c0 r340 lane-281 fix held 6.4 next 33.4 13 | code+record or docs | at-fix ['rust/gate/crates/land/src/land/file_staged.rs'] pick ['rust/gate/crates/land/src/land/file_staged.rs'] | 481-guard-process-idents: T01 T11 T04 T02 ticked (make land) ; lane-281 fix-up r334: lint in land, lane, measure and reviews, cover g
+2026-12-07T19:45:55Z 921eb03cd2 r344 lane-283 fix held 4.2 next 9.6 3 | record or docs | at-fix ['dev/measurements/2026-12-07/481-t02-count/count.jsonl'] pick ['dev/measurements/2026-12-07/481-t02-count/count.jsonl'] | lane-283 fix-up r342: checks, task and shared lints, lane and shared c
+2026-12-07T21:51:54Z c72742d9b3 r348 lane-290 fix held 1.3 next 5.5 8 | record or docs | at-fix ['dev/process/MEASURED_MAX_BUILDERS/history.md'] pick ['dev/process/MEASURED_MAX_BUILDERS/history.md'] | 481 T15 fix-up (r347, f364): a dated 481 T15 history.md entry in each 
+2026-12-07T22:37:44Z c54c4fc6a8 r350 lane-291 fix held 28.4 next 8.3 3 | test code | at-fix [] pick [] | lane-291 fix-up r349: the batch's lint reds mended and plan.rs:127 cov
+2026-12-08T06:54:22Z 3dfd97465e r358 lane-309 fix held 3.2 next 5.5 3 | code+config or other | at-fix [] pick [] | lane-309 fix-up r357: drop 633f54c48c (make spent, out of 484's scope,
+2026-12-08T11:59:05Z 9cb1fc7f86 r372 lane-320 - held 5.1 next 8.2 2 | record or docs | at-fix None pick None | 484 T13: dev/ dissolved - the guidance .md to docs/guidance/{process,e
+2026-12-08T19:42:35Z cbadd88f4e r390 lane-331 fix held 26.6 next 43.6 25 | code+test code | at-fix ['rust/gate/crates/lane/src/runner/run/tests/snapshot/held_out.rs'] pick ['rust/gate/crates/lane/src/runner/run/tests/snapshot/held_out.rs'] | fix-up lane-331: five crates' lints, eight uncovered lines tested, and
+2026-12-08T19:51:55Z 08eaedb9bb r392 lane-331 fix held 17.6 next 34.2 25 | code+record or docs+test code | at-fix ['rust/gate/crates/lane/src/runner/run/tests/snapshot/held_out.rs'] pick ['rust/gate/crates/lane/src/runner/run/tests/snapshot/held_out.rs'] | 484 T14 ticked (the lane, owed its tick: built inside 484 T13's hand-i ; 484 T03 ticked (the lane, owed its tick: built inside 484 T13's hand-i ; 477 T178 ticked (the lane, owed its tick: built inside 477 T177's hand
+2026-12-09T07:24:04Z 427d841309 r420 lane-358 fix held 7.7 next 12.6 5 | code+test code | at-fix ['rust/gate/crates/rustc/src/rustc/tests/readers.rs', 'rust/guard/shared/src/spawn.rs'] pick ['rust/gate/crates/rustc/src/rustc/tests/readers.rs'] | 477 lane-358 fix-up r419: arbiter format_collect lint; fixes.rs and re ; eject: revert 477-lane-builder-followups T249 (4789881bd9) of snapshot
+2026-12-09T14:35:33Z c08b459c9a r430 lane-368 fix held 13.3 next 80.7 19 | code | at-fix ['rust/guard/src/guards/coordinator_hooks/doc.rs'] pick [] | eject: revert 477-lane-builder-followups T273 (f6fd10bb69) of snapshot
+2026-12-10T00:44:41Z 8aca08ecb1 r436 lane-371 fix held 22.2 next 37.1 17 | code | at-fix ['rust/guard/shared/src/coordinator.rs', 'rust/guard/shared/src/speckit/archive/plan_parts.rs'] pick ['rust/guard/shared/src/coordinator.rs', 'rust/guard/shared/src/speckit/archive/plan_parts.rs'] | fix-up r434 (lane-371): the batch's lint reds mended in 10 crates and 
+2026-12-10T01:36:34Z b18047f212 r439 lane-372 - held 1.0 next 2.5 14 | record or docs | at-fix None pick None | 477 T312: an ended builder's reversal rows - its own hand-in never cam
+2026-12-10T23:46:55Z ef5aaf40cb r455 lane-398 fix held 4.5 next 8.7 1 | record or docs | at-fix ['specs/477-lane-builder-followups/archive/index.json'] pick [] | 477 T373 ticked (promoted onto develop, check-2282) ; 477 T373 repair r451: T373's change applied again, its code unchanged  ; 477 T363 ticked (promoted onto develop, check-2279)
+2026-12-12T06:18:50Z 6cdf7edbdf r459 lane-411 fix held 5.5 next 10.8 3 | code | at-fix ['rust/gate/crates/checks/src/checks/history_quiz.rs'] pick ['rust/gate/crates/checks/src/checks/history_quiz.rs'] | lane-411 fix-up r458: rust/gate/crates/checks, rust/guard and rust/gua
+2026-12-12T14:04:44Z d8f06d982a r463 lane-422 fix held 13.2 next 16.3 9 | code+test code | at-fix ['rust/guard/src/guards/review_round_hooks.rs', 'rust/guard/src/guards/review_round_hooks/frozen_tests.rs'] pick ['rust/guard/src/guards/review_round_hooks.rs', 'rust/guard/src/guards/review_round_hooks/frozen_tests.rs'] | 477 fix-up r462: lane-422's rust/guard lint and the land and guard cov
+2026-12-12T18:46:28Z 7c5a4aadbf r470 lane-429 fix held 5.2 next 13.3 1 | config or other+record or docs | at-fix ['rust/guard/guide/02-shared.md', 'specs/477-lane-builder-followups/archive/tasks-done/184-T401-T401.md'] pick [] | eject: revert 477-lane-builder-followups T401 (4f10ca6fd7) of snapshot
+2026-12-12T21:40:09Z 3a105acb21 r476 lane-434 fix held 86.8 next 179.9 8 | code | at-fix [] pick [] | eject: revert 477-lane-builder-followups T417 (e3d1862acb) of snapshot
+2026-12-12T21:44:32Z 2c16efbc98 r477 lane-434 fix held 82.5 next 175.6 8 | code+record or docs | at-fix [] pick [] | eject: revert 477-lane-builder-followups T417 (e3d1862acb) of snapshot
+2026-12-13T04:08:51Z a7104f6867 r481 lane-436 fix held 5.9 next 33.1 16 | record or docs | at-fix [] pick [] | 477 T411, 477 T396, 485 T02, 477 T407, 477 T379 ticked (the lane, on m
+2026-12-13T04:12:09Z 42297cd573 r482 lane-436 fix held 2.7 next 29.8 16 | record or docs | at-fix [] pick [] | 477 T411, 477 T396, 485 T02, 477 T407, 477 T379 ticked (the lane, on m
+2026-12-13T16:38:06Z 17054e3ccb r504 lane-447 - held 9.6 next 217.0 27 | record or docs+test code | at-fix None pick None | r499 fix-up: blind.rs extension lint, cover blind.rs array arm and pro ; 483 T60: make preflight's help names the steps preflight.rs runs (GATE ; 483 T58: make decision-quiz refuses a writer's draft whose transcript 
+2026-12-13T20:36:17Z 3694ad2527 r505 lane-448 - held 5.0 next 11.2 30 | record or docs+test code | at-fix None pick None | lane-end: batch lane-446's fix-up r491 (dd6bb566bc) carried onto stagi ; 477 T450: an open box beside its archived tick is owed no tick (the la
+2026-12-13T20:41:16Z 470bf0a867 r506 lane-448 - held 0.8 next 6.2 30 | record or docs+test code | at-fix None pick None | lane-end: batch lane-446's fix-up r491 (dd6bb566bc) carried onto stagi ; 477 T450: an open box beside its archived tick is owed no tick (the la
+2026-12-14T01:32:00Z 889b5fb035 r511 lane-466 fix held 3.7 next 8.7 43 | test code | at-fix ['rust/gate/crates/plan/src/plan/procedure/close/tests.rs'] pick [] | lane-466 fix-up r510: the plan crate's close tests build their bundle  ; 485 T13: make procedure-close takes a third process-format run whose f
+2026-12-14T10:09:55Z 87384769cb r517 lane-469 fix held 36.0 next 57.1 3 | test code | at-fix ['rust/guard/src/guards/pool_idle_hooks/autostart/tests.rs'] pick ['rust/guard/src/guards/pool_idle_hooks/autostart/tests.rs'] | lane-469 fix-up r515: clippy in guard and shared, autostart.rs lines 7
+2026-12-14T10:25:40Z ea8469b884 r518 lane-469 fix held 20.3 next 41.4 3 | test code | at-fix ['rust/guard/src/guards/pool_idle_hooks/autostart/tests.rs'] pick ['rust/guard/src/guards/pool_idle_hooks/autostart/tests.rs'] | lane-469 fix-up r515: clippy in guard and shared, autostart.rs lines 7
+2026-12-15T03:50:43Z 35564c9a4b r528 lane-485 fix held 22.3 next 83.8 6 | code+test code | at-fix ['rust/gate/crates/lane/src/runner/check/revive/tests.rs', 'rust/gate/crates/lane/src/runner/supervise.rs', 'rust/gate/crates/lane/src/runner/supervise/tests.rs', 'rust/gate/crates/lane/src/wake.rs'] pick ['rust/gate/crates/lane/src/runner/check/revive/tests.rs', 'rust/gate/crates/lane/src/runner/supervise.rs', 'rust/gate/crates/lane/src/runner/supervise/tests.rs', 'rust/gate/crates/lane/src/wake.rs'] | 486 fix-up r527 (lane-485): land and lane lint, coverage and a flaky l
+2026-12-15T06:56:41Z f77a16de5b r532 lane-487 fix held 18.4 next 2.0 3 | code | at-fix [] pick [] | lane-487 fix-up r531: rust/gate/crates/lane lint - heal.rs next_back a
+2026-12-16T03:38:17Z 3f5af6b4d7 r560 lane-530 fix held 32.7 next 47.0 7 | config or other+test code | at-fix ['rust/Cargo.toml', 'rust/gate/crates/plan/src/plan/procedure/take/tests.rs', 'rust/guard/Cargo.toml', 'rust/guard/shared/Cargo.toml', 'rust/phases/Cargo.toml'] pick ['rust/Cargo.toml', 'rust/gate/crates/plan/src/plan/procedure/take/tests.rs', 'rust/guard/Cargo.toml', 'rust/guard/shared/Cargo.toml', 'rust/phases/Cargo.toml'] | fix-up r558: every crate lints clean under the one comment form - miss
+2026-12-16T08:13:32Z eba2c85e17 r566 lane-537 - held 7.6 next 4.6 1 | other | at-fix None pick None | 
+2026-12-16T17:10:14Z 19b2472aa2 r577 lane-554 fix held 17.8 next 74.2 5 | record or docs | at-fix ['specs/477-lane-builder-followups/tasks.md'] pick [] | eject: revert 477-lane-builder-followups T620 (aca331d919) of snapshot
+2026-12-17T08:50:00Z cdf061187c r597 lane-566 fix held 83.0 next 3.7 2 | test code | at-fix ['rust/gate/crates/rustc/src/rustc/tests/critical.rs'] pick ['rust/gate/crates/rustc/src/rustc/tests/critical.rs'] | lane-566 fix-up r594: the lane and rustc crates' clippy reds and lane'
+2026-12-17T19:49:27Z f01d6c6a9a r606 lane-567 - held 5.7 next 7.6 28 | record or docs | at-fix None pick None | chore: tiers builders=5 - b2 holds T656's finished work with no builde ; 491 T02: the first census and the tier's baseline split - lane runner: ; builders 4 after the second runner kill
+2026-12-18T06:10:27Z c09739063a r615 lane-572 fix held 13.8 next 17.8 15 | code+record or docs+test code | at-fix ['docs/settings/switches.json', 'rust/gate/crates/lane/src/moves.rs', 'rust/gate/crates/lane/src/runner/arena/tests.rs', 'rust/gate/crates/lane/src/runner/validation_tests.rs', 'rust/gate/crates/lane/src/runner/work_loop.rs', 'rust/guard/shared/src/builder_queue/elsewhere.rs', 'rust/guard/shared/src/speckit/moved.rs', 'rust/guard/shared/src/speckit/moved/tests.rs', 'specs/489-lane-builder-followups-2/plan/05-t14-to-t22.md', 'specs/489-lane-builder-followups-2/queue.txt', 'specs/489-lane-builder-followups-2/tasks.md'] pick [] | 489 fix-up r614: lint - an array for the arena test's pin, a Boxes ali ; 489 T19: 477 T732's A/B on the live lane runner - red: VmHWM 1,091,468 ; 489: T27 fold
+2026-12-18T16:59:44Z d765ab5d43 r624 lane-587 - held 24.2 next 46.4 12 | code+record or docs | at-fix None pick None | 489 T55: a Stop whose final message says the session's work is under w ; 490 T02: pool_idle_hooks.rs split out of its queue entry's files= into ; 490 T02: BUILDER_SCHEDULING_POLICY format fix round 1 applied (490-T02
+2026-12-19T03:43:54Z 8d00647842 r635 lane-603 fix held 114.4 next 6.6 16 | code | at-fix [] pick [] | lane-603's fix-up (r633): a test for each line the gate named uncovere
+2026-12-19T06:23:52Z 0f845c19f0 r637 lane-604 fix held 45.1 next 61.5 12 | code | at-fix ['rust/gate/crates/lane_batch/src/run/snapshot/spent.rs'] pick ['rust/gate/crates/lane_batch/src/run/snapshot/spent.rs'] | lane-604 fix-up (r636): lane_batch and shared lint clean, the uncovere
+2026-12-19T13:09:42Z 05d0a46f8a r643 lane-610 fix held 34.3 next 61.0 19 | record or docs | at-fix ['docs/process/TASK_TICK_BRANCH/ident.json'] pick ['docs/process/TASK_TICK_BRANCH/ident.json'] | lane-610 fix-up r642: tests for the seams the batch left unreached, an
+2026-12-20T01:30:48Z 5ae3ba2036 r653 lane-619 fix held 94.3 next 113.2 17 | code | at-fix ['rust/gate/crates/land/src/land/carry.rs'] pick ['rust/gate/crates/land/src/land/carry.rs'] | repair r651: batch lane-619's uncovered lines tested and its lints men
