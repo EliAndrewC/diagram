@@ -53,3 +53,19 @@ Load this file when: you need feature 489's request - the GM's words verbatim, t
 The words as the line of T93 in tasks.md quotes them, copied here by its builder; they came before "the prompt's tree sync goes", above.
 
 > running the user prompt submit hooks took about 10 seconds just now, which I thought we had fixed
+
+## 2026-12-19: why build slots at all, and the compiler limit alone (494 T22)
+
+His words as 497's request.md holds them, copied here by T22's builder.
+
+> Yeah, figuring out why the short builds went to the regular line does seem good and like a super high-priority task.  And adding another build slot does seem good too, since these short builds also use less RAM so it should be okay to have an overall higher number of build slots, so please do that ASAP.
+
+(the GM, 2026-12-19, at about 22:20 EST)
+
+> Why fewer build slots than simultaneous compiler runs? Is that because a single build can invoke many simultaneous compiler calls?  And if that is what keeps us safe then why do build slots at all?!
+
+(the GM, 2026-12-19, at about 22:27 EST)
+
+> Please make sure you evaluate those questions around whether we need "build slots" at all, vs just using the compiler limits, with the ability to designate priority (short) compiles, etc.  That sounds like the key to unlock a major performance improvement, and if we run another 5 hour task overnight that should only be 50 minutes then that will be quite disappoiting.
+
+(the GM, 2026-12-19, at about 23:06 EST)

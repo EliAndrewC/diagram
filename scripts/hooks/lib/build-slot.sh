@@ -101,15 +101,15 @@ build_slot_take() {
   local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${L7R_BUILD_SLOTS:-2}
   # PROCESS: GUESS - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
-  # PROCESS: GUESS - the room slots past the count, `slot/room.rs`'s `EXTRA_DEFAULT` (489 T74)
-  local room=${L7R_BUILD_SLOTS_ROOM:-2} place
+  local room=${L7R_BUILD_SLOTS_ROOM:-} place
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   case $wide in ''|*[!0-9]*) wide=2 ;; esac
   case $small in ''|*[!0-9]*) small=2 ;; esac
-  case $room in ''|*[!0-9]*) room=2 ;; esac
+  # PROCESS: GUESS - the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)
+  case $room in ''|*[!0-9]*) if _build_slot_lent "$dir"; then room=14; else room=2; fi ;; esac
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
   [ "$wide" -eq 0 ] && return 0
   # told it has nothing to compile (489 T47): no slot, no token; -j 1 bounds a wrong telling
@@ -315,15 +315,24 @@ _build_slot_set() {
   if [ $# -gt 1 ]; then export "$v=$2"; else unset "$v"; fi
 }
 
+# _build_slot_lent <dir>: THE POLICY (494 T22, `slot/policy.rs` says why): true at `tokens`, the default - a build waits for no place, only
+# for its first token, and grows by the lane's and the critical path's idle ones; false where `L7R_BUILD_POLICY`, or without it the file
+# `policy` beside the slots, says `places`: four wide places and nothing lent.
+_build_slot_lent() {
+  local word=${L7R_BUILD_POLICY:-}
+  [ -n "${word//[[:space:]]/}" ] || { [ -r "$1/policy" ] && read -r word < "$1/policy"; }
+  [ "${word//[[:space:]]/}" != places ]
+}
+
 # _build_slot_join <dir> [critical]: THE BUILD JOINS THE TOKEN POOL (477 T707) as `slot/pool.rs`'s `take_first` and `join` join a
 # cargo - its first token taken (`token-<from>` on; `from` 0 for a critical build, else past the reserve and the lane's own tokens,
 # which a build of the lane's class, `L7R_TOOL_BUILD_SLOT=small`, may take for its first alone, 489 T47), waited for while every
-# one is held (a shared lock on `token-want` held for the wait, said each minute, no ceiling, booked in BUILD_SLOT_T0/T1 as the slot's
+# one is held (a shared lock on each `token-want*` whose tokens it may take held for the wait, `pool.rs`' `WANTS`, said each minute, no ceiling, booked in BUILD_SLOT_T0/T1 as the slot's
 # wait), then a fifo `jobserver-<pid>-<n>` made, named to cargo by CARGO_MAKEFLAGS and MAKEFLAGS (CARGO_BUILD_JOBS unset), and its
 # broker started. Nothing at `L7R_BUILD_TOKENS=0`; -j 1 on no token where the token files cannot be opened, or on the first token where
 # the fifo cannot be made (`jobs.rs`' `ALONE`).
 _build_slot_join() {
-  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now wfd= fifo me=$BASHPID _BUILD_SLOT_ORPHANS=()
+  local dir=$1 critical=${2:-} count=${L7R_BUILD_TOKENS:-} reserved=${L7R_BUILD_TOKENS_RESERVED:-} express=${L7R_BUILD_TOKENS_EXPRESS:-} from own rc began now wfd wfds=() want fifo me=$BASHPID _BUILD_SLOT_ORPHANS=() common lent= wants=(token-want)
   # the wait's notice, a minute (`L7R_BUILD_SLOT_NOTICE`, in microseconds, is a suite's alone)
   # PROCESS: GUESS - `slot.rs`'s notice, a minute
   local notice=${L7R_BUILD_SLOT_NOTICE:-60000000}; local next=$notice
@@ -338,14 +347,22 @@ _build_slot_join() {
   [ -n "${L7R_BUILD_TOKENS:-}" ] || { _build_slot_limit "$dir"; count=$(_build_slot_tokens "$count"); }
   [ "$reserved" -gt $((count - 1)) ] && reserved=$((count - 1))
   [ "$express" -gt $((count - 1 - reserved)) ] && express=$((count - 1 - reserved))
-  from=$((reserved + express)) own=$from
+  from=$((reserved + express)) own=$from common=$((reserved + express))
+  _build_slot_lent "$dir" && lent=1
+  [ "${L7R_TOOL_BUILD_SLOT:-}" = small ] && wants+=(token-want-lane)
+  [ -n "$critical" ] && wants=(token-want token-want-lane token-want-critical)
   [ "${L7R_TOOL_BUILD_SLOT:-}" = small ] && own=$reserved
   [ -n "$critical" ] && from=0 own=0
-  _build_slot_first "$dir" "$own" "$from" "$count"; rc=$?
+  # a long build's first waits while a short or critical one waits for its own, where tokens are lent (`pool.rs`' `first_free`)
+  local after=; [ -n "$lent" ] && [ "${#wants[@]}" -eq 1 ] && after=token-want-lane
+  _build_slot_first "$dir" "$own" "$from" "$count" "$after"; rc=$?
   if [ "$rc" -eq 1 ]; then
     began=${EPOCHREALTIME/[.,]/}
-    { exec {wfd}<> "$dir/token-want"; } 2>/dev/null && { flock -s "$wfd" 2>/dev/null || { exec {wfd}>&-; wfd=; }; }
-    while _build_slot_first "$dir" "$own" "$from" "$count"; rc=$?; [ "$rc" -eq 1 ]; do
+    for want in "${wants[@]}"; do
+      { exec {wfd}<> "$dir/$want"; } 2>/dev/null || continue
+      if flock -s "$wfd" 2>/dev/null; then wfds+=("$wfd"); else exec {wfd}>&-; fi
+    done
+    while _build_slot_first "$dir" "$own" "$from" "$count" "$after"; rc=$?; [ "$rc" -eq 1 ]; do
       now=${EPOCHREALTIME/[.,]/}
       if [ $((now - began)) -ge "$next" ]; then
         echo "l7r-tools: waiting on a compiler token, $(((now - began) / 1000000)) s so far (477 T707: all $((count - own)) held)" >&2
@@ -354,7 +371,7 @@ _build_slot_join() {
       fi
       sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
     done
-    [ -n "$wfd" ] && exec {wfd}>&-
+    for wfd in "${wfds[@]}"; do exec {wfd}>&-; done
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
     BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   fi
@@ -382,7 +399,7 @@ _build_slot_join() {
   _build_slot_set MAKEFLAGS "-j --jobserver-auth=fifo:$fifo"
   # (its output nowhere, so a caller's `$(...)` never waits on it; the slot and the first token stay the launcher's alone; the
   # launcher's pid read before the fork: a background command's words are expanded in the child, where $BASHPID is its own)
-  _build_slot_broker "$dir" "$fifo" "$from" "$count" "$me" < /dev/null > /dev/null 2>&1 &
+  _build_slot_broker "$dir" "$fifo" "$from" "$count" "$me" ${lent:+"$reserved" "$common"} < /dev/null > /dev/null 2>&1 &
   BUILD_SLOT_BROKER=$! BUILD_SLOT_FIFO=$fifo
 }
 
@@ -425,23 +442,35 @@ _build_slot_token() {
   return 1
 }
 
-# _build_slot_first <dir> <own> <from> <count>: a build's first token, by _build_slot_token's codes - a common one, else one of the
-# lane's own, <own> to <from>
+# _build_slot_first <dir> <own> <from> <count> [<after>]: a build's first token, by _build_slot_token's codes - a common one, else one of
+# the lane's own, <own> to <from>; none while a call is marked waiting on <after>
 _build_slot_first() {
   local rc
+  [ -n "${5:-}" ] && _build_slot_wanted "$1" "$5" && return 1
   _build_slot_token "$1" "$3" "$4"; rc=$?
   [ "$rc" -eq 1 ] && [ "$2" -lt "$3" ] && { _build_slot_token "$1" "$2" "$3"; rc=$?; }
   return "$rc"
 }
 
-# _build_slot_wanted <dir>: true where a call waits for its first token - a waiter's shared lock on `token-want` stands (`pool.rs`'
-# `wanted`); no file is none
+# _build_slot_wanted <dir> [<mark>]: true where a call waits for its first token - a waiter's shared lock on <mark>, `token-want` where
+# none is named, stands (`pool.rs`' `waited_on`); no file is none
 _build_slot_wanted() {
-  [ -e "$1/token-want" ] || return 1
-  ! flock -n "$1/token-want" true 2>/dev/null
+  local f=$1/${2:-token-want}
+  [ -e "$f" ] || return 1
+  ! flock -n "$f" true 2>/dev/null
 }
 
-# _build_slot_broker <dir> <fifo> <from> <count> <launcher pid>: THE SHELL'S BROKER (477 T707), `pool.rs`' `broke` - each tick every
+# _build_slot_grown <dir> <from> <count> [<own> <common>]: a further token for a running build taken, its descriptor in
+# _BUILD_SLOT_TOKEN (`pool.rs`' `grown`): one it may start on while no call waits - or, <own> and <common> given, where idle ones are
+# lent, a common one, else the lane's, else the critical path's, each while no call that may take it waits for its first
+_build_slot_grown() {
+  if [ -z "${5:-}" ]; then ! _build_slot_wanted "$1" && _build_slot_token "$1" "$2" "$3"; return; fi
+  ! _build_slot_wanted "$1" && _build_slot_token "$1" "$5" "$3" && return 0
+  ! _build_slot_wanted "$1" token-want-lane && _build_slot_token "$1" "$4" "$5" && return 0
+  ! _build_slot_wanted "$1" token-want-critical && _build_slot_token "$1" 0 "$4"
+}
+
+# _build_slot_broker <dir> <fifo> <from> <count> <launcher pid> [<own> <common>]: THE SHELL'S BROKER (477 T707), `pool.rs`' `broke` - each tick every
 # byte in the fifo read back and its token freed (one offered and left unread, or one cargo gave back); a byte offered while no call
 # waits for its first token, one token taken for it; an offer a quiet away after a byte came back, or none was free. It ends once
 # the drop removes the fifo or the launcher is gone (a launcher killed leaves no broker holding tokens), every token it holds freed.
@@ -451,7 +480,7 @@ _build_slot_wanted() {
 # wait, started only where a byte stands.
 # The tick sleeps on a fifo of its own (`<fifo>.tick`, which no one writes), so a tick starts no process.
 _build_slot_broker() {
-  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 efd sfd held=() back got bytes fd now next=0
+  local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 own=${6:-} common=${7:-} efd sfd held=() back got bytes fd now next=0
   # PROCESS: GUESS - `pool.rs`' `TICK` and `QUIET`
   local tick=0.025 quiet=250000
   [ -n "${BUILD_SLOT_FD:-}" ] && exec {BUILD_SLOT_FD}>&-
@@ -468,7 +497,7 @@ _build_slot_broker() {
     now=${EPOCHREALTIME/[.,]/}
     [ "$got" -gt 0 ] && next=$((now + quiet))
     [ "$now" -ge "$next" ] || continue
-    if _build_slot_wanted "$dir" || ! _build_slot_token "$dir" "$from" "$count"; then next=$((now + quiet)); continue; fi
+    if ! _build_slot_grown "$dir" "$from" "$count" "$own" "$common"; then next=$((now + quiet)); continue; fi
     fd=$_BUILD_SLOT_TOKEN
     if printf + >&"$efd"; then held+=("$fd"); else exec {fd}>&-; fi
   done

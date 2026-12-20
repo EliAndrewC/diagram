@@ -24,3 +24,21 @@ cannot wait. Beside it, a call waiting for its first token ends a holder whose w
 under it, at two notices running, a minute apart (`rustc/slot/orphan.rs`; `build-slot.sh`'s `_build_slot_orphans`).
 Falsifier: one `a compiler token taken back` line naming a build somebody still waited for, or a token held past two notices by a
 process with no compiler and no directory.
+
+## No places, and the idle tokens lent (494 T22)
+
+Adopted 2026-12-20 as a live trial (the GM, 2026-12-19: "just using the compiler limits, with the ability to designate priority (short)
+compiles, etc."). `rustc/slot/policy.rs` and `build-slot.sh`'s `_build_slot_lent` read one word for the machine. At `tokens`, the default,
+the room slots are 14, so no build waits for a place. A running build grows by the lane's and the critical path's idle tokens, each
+while no call that may take it waits for its first (`token-want`, `token-want-lane`, `token-want-critical`); a first token is never a lent
+one, since it is held to the build's end. A long build's first waits while a short or critical build waits for its own. A pre-warm
+starts only with a second common token free. The pool stays at eight.
+
+Measured by a replay of 9 h (`docs/records/measurements/2026-12-20/494-t22-slots-or-tokens/results.md`): places retired alone gain nothing, a
+fifth place with a ninth token gains less than lending, and lending takes the long builds' time from asked to done down by 58 to 76%.
+The minutes are no forecast; the order of the policies held under every guess tried.
+
+Price: seven or eight rustc for more of the time, and a critical or short build may wait for one rustc to end. Back-out, the places
+kept as a setting: `echo places > ~/.cache/l7r-build-slots/policy`. Falsifier: a memguard kill or a sample over 9 GiB with 7 or 8 rustc live and
+nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h before it; or builders' waits not under 130 minutes an
+hour over the first 8 h live.

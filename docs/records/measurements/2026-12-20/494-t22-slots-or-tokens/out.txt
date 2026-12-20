@@ -1,0 +1,105 @@
+== memory.py
+rustc  samples  anon GiB p50/p90/max  slice used p50/p90/max  load p50
+  0       3   2.64/3.53/3.53   3.24/4.88/4.88   14
+  1     193   2.99/3.58/4.03   4.03/5.28/5.66   6
+  2     156   3.33/4.55/8.24   4.34/6.13/9.29   19
+  3     409   3.94/5.14/8.56   5.73/7.08/9.87   23
+  4     888   4.01/4.77/8.55   5.82/6.66/9.83   23
+  5     813   4.15/4.84/6.18   5.96/6.73/8.01   22
+  6     379   4.46/5.20/5.88   6.27/7.05/7.82   23
+  7     272   4.46/5.09/5.87   6.24/6.97/7.82   21
+  8     285   4.68/5.30/6.25   6.40/7.12/8.09   23
+  9       4   4.79/4.87/4.87   6.41/6.82/6.82   31
+ 11       2   6.37/6.37/6.37   8.35/8.35/8.35   35
+ 12+     31   5.79/7.83/8.57   7.37/9.74/9.85   33
+fit: anon = 3.35 + 0.175 x rustc
+highest, one a 10 minutes:
+20 03:52:52 rustc 3 anon 8.43 used 9.87 top python3 3.69 GiB: python3 /tmp/claude-1000/-diagram--worktrees-b2/3c61f8d9-e08a-4512-a978-3f41622fda89/scratchpad/497-t46-logs
+19 20:56:50 rustc 18 anon 7.83 used 9.85 top l7r-gate 2.06 GiB: /home/agent/.cache/l7r-tools/good.1c0a992f13a6499c0e7c8fd8dd96407a462ac38c/l7r-gate measure tool-yield --r
+19 20:04:21 rustc 8 anon 6.25 used 8.09 top l7r-gate 0.40 GiB: /home/agent/.cache/l7r-tools/good/l7r-gate lane --work --tier check /diagram/.git
+19 21:15:32 rustc 5 anon 6.18 used 8.01 top l7r-embed 0.81 GiB: /home/agent/.cache/l7r-cargo-target/land/tool/l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p19
+20 03:27:49 rustc 8 anon 5.88 used 7.91 top l7r-gate 0.94 GiB: /home/agent/.cache/l7r-tools/good.7badb78d8e0123e8cfe4df1be1fc415f8f588f46/l7r-gate measure task-time --roo
+20 00:19:21 rustc 4 anon 6.03 used 7.85 top l7r-gate 0.40 GiB: /home/agent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+19 22:09:35 rustc 5 anon 5.73 used 7.80 top l7r-gate 0.54 GiB: /home/agent/.cache/l7r-tools/good/l7r-gate lane --work /diagram/.git
+20 02:32:36 rustc 15 anon 6.15 used 7.62 top 2.1.352 0.40 GiB: /home/agent/.local/share/claude/versions/2.1.352 --session-id dee7e504-e8dc-424a-812b-0370fcfbf1fd --fork-s
+
+== policies.py, the telling as it was
+9.0 h; observed wait: wide 1609, lane 41, crit 151 min
+a build uses at most 2 rustc at once
+  today: 4 places, 2+2+4 tokens      wait wide  2946 lane    1 crit    0 min | arrival to done, wide  4613 min (p50   55 p90  403 s) lane  156 (p90   25) crit  244 | rustc mean 4.3, at 7+  8.3% of the time
+  no places, nothing else changed    wait wide  2985 lane    3 crit    2 min | arrival to done, wide  4657 min (p50   55 p90  404 s) lane  157 (p90   25) crit  303 | rustc mean 4.3, at 7+  6.9% of the time
+  5 places, 2+2+5 tokens             wait wide   274 lane    0 crit    0 min | arrival to done, wide  1654 min (p50   13 p90  139 s) lane  154 (p90   25) crit  230 | rustc mean 4.3, at 7+  8.9% of the time
+  4 places, 2+2+4, borrowing         wait wide   189 lane    0 crit    0 min | arrival to done, wide  1223 min (p50   12 p90   98 s) lane  154 (p90   25) crit  231 | rustc mean 4.3, at 7+ 25.1% of the time
+  3 places, 2+2+4, borrowing         wait wide   494 lane    1 crit    0 min | arrival to done, wide  1508 min (p50   18 p90  127 s) lane  155 (p90   25) crit  231 | rustc mean 4.3, at 7+ 18.7% of the time
+  no places, 2+2+4, borrowing        wait wide   189 lane    0 crit    0 min | arrival to done, wide  1222 min (p50   12 p90   98 s) lane  154 (p90   25) crit  231 | rustc mean 4.3, at 7+ 25.1% of the time
+  no places, 2+1+5, borrowing        wait wide    93 lane    0 crit    0 min | arrival to done, wide  1154 min (p50   11 p90   90 s) lane  155 (p90   25) crit  231 | rustc mean 4.3, at 7+ 25.0% of the time
+  no places, 1+2+5, borrowing        wait wide    94 lane    0 crit    0 min | arrival to done, wide  1155 min (p50   11 p90   90 s) lane  154 (p90   25) crit  231 | rustc mean 4.3, at 7+ 25.0% of the time
+  no places, 1+1+6, borrowing        wait wide    61 lane    0 crit    0 min | arrival to done, wide  1136 min (p50   11 p90   90 s) lane  154 (p90   25) crit  232 | rustc mean 4.3, at 7+ 24.9% of the time
+  no places, 2+2+5 (9), borrowing    wait wide    69 lane    0 crit    0 min | arrival to done, wide  1098 min (p50   11 p90   88 s) lane  154 (p90   25) crit  229 | rustc mean 4.3, at 7+ 23.3% of the time
+a build uses at most 4 rustc at once
+  today: 4 places, 2+2+4 tokens      wait wide  4282 lane    4 crit    1 min | arrival to done, wide  5979 min (p50   63 p90  586 s) lane  158 (p90   25) crit  190 | rustc mean 4.4, at 7+ 14.2% of the time
+  no places, nothing else changed    wait wide  4502 lane    6 crit    1 min | arrival to done, wide  6208 min (p50   71 p90  618 s) lane  160 (p90   26) crit  282 | rustc mean 4.4, at 7+ 10.7% of the time
+  5 places, 2+2+5 tokens             wait wide   307 lane    0 crit    0 min | arrival to done, wide  1605 min (p50   12 p90  129 s) lane  154 (p90   25) crit  165 | rustc mean 4.4, at 7+ 10.1% of the time
+  4 places, 2+2+4, borrowing         wait wide   153 lane    0 crit    0 min | arrival to done, wide   964 min (p50   10 p90   74 s) lane  154 (p90   25) crit  167 | rustc mean 4.4, at 7+ 36.5% of the time
+  3 places, 2+2+4, borrowing         wait wide   271 lane    1 crit    0 min | arrival to done, wide  1039 min (p50   12 p90   78 s) lane  155 (p90   25) crit  166 | rustc mean 4.4, at 7+ 36.0% of the time
+  no places, 2+2+4, borrowing        wait wide   153 lane    0 crit    0 min | arrival to done, wide   963 min (p50   10 p90   74 s) lane  154 (p90   25) crit  167 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 2+1+5, borrowing        wait wide    94 lane    0 crit    0 min | arrival to done, wide   927 min (p50   10 p90   69 s) lane  155 (p90   25) crit  168 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 1+2+5, borrowing        wait wide    95 lane    0 crit    0 min | arrival to done, wide   927 min (p50   10 p90   69 s) lane  154 (p90   25) crit  168 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 1+1+6, borrowing        wait wide    63 lane    0 crit    0 min | arrival to done, wide   904 min (p50   10 p90   68 s) lane  154 (p90   25) crit  169 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 2+2+5 (9), borrowing    wait wide    67 lane    0 crit    0 min | arrival to done, wide   833 min (p50    9 p90   63 s) lane  154 (p90   25) crit  163 | rustc mean 4.4, at 7+ 32.3% of the time
+a build uses at most 6 rustc at once
+  today: 4 places, 2+2+4 tokens      wait wide  4269 lane    4 crit    1 min | arrival to done, wide  5962 min (p50   63 p90  587 s) lane  159 (p90   25) crit  184 | rustc mean 4.4, at 7+ 15.0% of the time
+  no places, nothing else changed    wait wide  4552 lane    7 crit    2 min | arrival to done, wide  6255 min (p50   70 p90  614 s) lane  162 (p90   26) crit  274 | rustc mean 4.4, at 7+ 11.5% of the time
+  5 places, 2+2+5 tokens             wait wide   303 lane    0 crit    0 min | arrival to done, wide  1564 min (p50   12 p90  121 s) lane  154 (p90   25) crit  146 | rustc mean 4.4, at 7+ 11.0% of the time
+  4 places, 2+2+4, borrowing         wait wide   135 lane    0 crit    0 min | arrival to done, wide   885 min (p50   10 p90   67 s) lane  154 (p90   25) crit  148 | rustc mean 4.4, at 7+ 43.3% of the time
+  3 places, 2+2+4, borrowing         wait wide   250 lane    1 crit    0 min | arrival to done, wide   959 min (p50   11 p90   69 s) lane  155 (p90   25) crit  147 | rustc mean 4.4, at 7+ 43.2% of the time
+  no places, 2+2+4, borrowing        wait wide   134 lane    0 crit    0 min | arrival to done, wide   885 min (p50   10 p90   67 s) lane  154 (p90   25) crit  148 | rustc mean 4.4, at 7+ 43.3% of the time
+  no places, 2+1+5, borrowing        wait wide    80 lane    0 crit    0 min | arrival to done, wide   852 min (p50    9 p90   64 s) lane  154 (p90   25) crit  149 | rustc mean 4.4, at 7+ 43.4% of the time
+  no places, 1+2+5, borrowing        wait wide    81 lane    0 crit    0 min | arrival to done, wide   852 min (p50    9 p90   64 s) lane  154 (p90   25) crit  149 | rustc mean 4.4, at 7+ 43.3% of the time
+  no places, 1+1+6, borrowing        wait wide    50 lane    0 crit    0 min | arrival to done, wide   830 min (p50    9 p90   61 s) lane  154 (p90   25) crit  150 | rustc mean 4.4, at 7+ 43.4% of the time
+  no places, 2+2+5 (9), borrowing    wait wide    56 lane    0 crit    0 min | arrival to done, wide   754 min (p50    9 p90   57 s) lane  154 (p90   25) crit  141 | rustc mean 4.4, at 7+ 38.9% of the time
+
+== policies.py t46, 497 T46's telling
+9.0 h; observed wait: wide 1048, lane 602, crit 151 min
+a build uses at most 2 rustc at once
+  today: 4 places, 2+2+4 tokens          wait wide   879 lane   19 crit    0 min | arrival to done, wide  2302 min (p50   67 p90  408 s) lane  373 (p90   28) crit  237 | rustc mean 4.3, at 7+  7.9% of the time
+  no places, nothing else changed        wait wide   879 lane   21 crit    0 min | arrival to done, wide  2307 min (p50   68 p90  408 s) lane  375 (p90   28) crit  268 | rustc mean 4.3, at 7+  7.6% of the time
+  places, long and short alike, borrow   wait wide   122 lane    0 crit    0 min | arrival to done, wide   960 min (p50   27 p90  166 s) lane  355 (p90   26) crit  231 | rustc mean 4.3, at 7+ 25.1% of the time
+  5 places, 2+2+5 tokens                 wait wide   182 lane    5 crit    0 min | arrival to done, wide  1349 min (p50   38 p90  256 s) lane  359 (p90   26) crit  230 | rustc mean 4.3, at 7+  9.2% of the time
+  4 places, 2+2+4, borrowing             wait wide   122 lane    0 crit    0 min | arrival to done, wide   960 min (p50   27 p90  166 s) lane  355 (p90   26) crit  231 | rustc mean 4.3, at 7+ 25.1% of the time
+  3 places, 2+2+4, borrowing             wait wide   254 lane    6 crit    0 min | arrival to done, wide  1071 min (p50   31 p90  197 s) lane  360 (p90   26) crit  231 | rustc mean 4.3, at 7+ 21.9% of the time
+  no places, 2+2+4, borrowing            wait wide   121 lane    1 crit    0 min | arrival to done, wide   960 min (p50   27 p90  166 s) lane  355 (p90   26) crit  231 | rustc mean 4.3, at 7+ 25.1% of the time
+  no places, 2+1+5, borrowing            wait wide    67 lane    4 crit    0 min | arrival to done, wide   930 min (p50   26 p90  167 s) lane  358 (p90   26) crit  231 | rustc mean 4.3, at 7+ 25.0% of the time
+  the same, short not first              wait wide    66 lane    5 crit    0 min | arrival to done, wide   929 min (p50   26 p90  167 s) lane  359 (p90   26) crit  231 | rustc mean 4.3, at 7+ 25.0% of the time
+  no places, 2+0+6, borrowing            wait wide    52 lane   10 crit    0 min | arrival to done, wide   924 min (p50   26 p90  164 s) lane  364 (p90   26) crit  231 | rustc mean 4.3, at 7+ 24.9% of the time
+  no places, 1+2+5, borrowing            wait wide    66 lane    0 crit    0 min | arrival to done, wide   930 min (p50   26 p90  167 s) lane  354 (p90   26) crit  231 | rustc mean 4.3, at 7+ 24.9% of the time
+  no places, 1+1+6, borrowing            wait wide    49 lane    1 crit    0 min | arrival to done, wide   924 min (p50   26 p90  162 s) lane  355 (p90   26) crit  232 | rustc mean 4.3, at 7+ 24.9% of the time
+  no places, 2+2+5 (9), borrowing        wait wide    51 lane    0 crit    0 min | arrival to done, wide   881 min (p50   25 p90  158 s) lane  354 (p90   26) crit  229 | rustc mean 4.3, at 7+ 23.3% of the time
+a build uses at most 4 rustc at once
+  today: 4 places, 2+2+4 tokens          wait wide  1225 lane   20 crit    1 min | arrival to done, wide  2670 min (p50   75 p90  479 s) lane  375 (p90   28) crit  189 | rustc mean 4.4, at 7+ 13.6% of the time
+  no places, nothing else changed        wait wide  1236 lane   25 crit    1 min | arrival to done, wide  2687 min (p50   76 p90  481 s) lane  379 (p90   28) crit  240 | rustc mean 4.4, at 7+ 12.2% of the time
+  places, long and short alike, borrow   wait wide   105 lane    0 crit    0 min | arrival to done, wide   721 min (p50   19 p90  130 s) lane  354 (p90   26) crit  167 | rustc mean 4.4, at 7+ 36.5% of the time
+  5 places, 2+2+5 tokens                 wait wide   207 lane    4 crit    0 min | arrival to done, wide  1289 min (p50   32 p90  241 s) lane  359 (p90   26) crit  166 | rustc mean 4.4, at 7+ 10.8% of the time
+  4 places, 2+2+4, borrowing             wait wide   105 lane    0 crit    0 min | arrival to done, wide   721 min (p50   19 p90  130 s) lane  354 (p90   26) crit  167 | rustc mean 4.4, at 7+ 36.5% of the time
+  3 places, 2+2+4, borrowing             wait wide   161 lane    3 crit    0 min | arrival to done, wide   740 min (p50   20 p90  127 s) lane  357 (p90   26) crit  167 | rustc mean 4.4, at 7+ 36.4% of the time
+  no places, 2+2+4, borrowing            wait wide   104 lane    0 crit    0 min | arrival to done, wide   720 min (p50   19 p90  130 s) lane  354 (p90   26) crit  167 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 2+1+5, borrowing            wait wide    68 lane    2 crit    0 min | arrival to done, wide   702 min (p50   19 p90  121 s) lane  356 (p90   26) crit  168 | rustc mean 4.4, at 7+ 36.6% of the time
+  the same, short not first              wait wide    68 lane    2 crit    0 min | arrival to done, wide   702 min (p50   19 p90  121 s) lane  356 (p90   26) crit  168 | rustc mean 4.4, at 7+ 36.6% of the time
+  no places, 2+0+6, borrowing            wait wide    51 lane   11 crit    0 min | arrival to done, wide   690 min (p50   18 p90  121 s) lane  365 (p90   27) crit  169 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 1+2+5, borrowing            wait wide    68 lane    0 crit    0 min | arrival to done, wide   702 min (p50   19 p90  121 s) lane  354 (p90   26) crit  168 | rustc mean 4.4, at 7+ 36.6% of the time
+  no places, 1+1+6, borrowing            wait wide    49 lane    1 crit    0 min | arrival to done, wide   691 min (p50   18 p90  121 s) lane  355 (p90   26) crit  169 | rustc mean 4.4, at 7+ 36.5% of the time
+  no places, 2+2+5 (9), borrowing        wait wide    50 lane    0 crit    0 min | arrival to done, wide   617 min (p50   17 p90  112 s) lane  354 (p90   26) crit  163 | rustc mean 4.4, at 7+ 32.3% of the time
+a build uses at most 6 rustc at once
+  today: 4 places, 2+2+4 tokens          wait wide  1221 lane   20 crit    0 min | arrival to done, wide  2658 min (p50   71 p90  479 s) lane  375 (p90   28) crit  180 | rustc mean 4.4, at 7+ 14.5% of the time
+  no places, nothing else changed        wait wide  1226 lane   24 crit    0 min | arrival to done, wide  2667 min (p50   71 p90  480 s) lane  379 (p90   28) crit  228 | rustc mean 4.4, at 7+ 13.2% of the time
+  places, long and short alike, borrow   wait wide    91 lane    0 crit    0 min | arrival to done, wide   647 min (p50   16 p90  115 s) lane  354 (p90   26) crit  148 | rustc mean 4.4, at 7+ 43.3% of the time
+  5 places, 2+2+5 tokens                 wait wide   206 lane    4 crit    0 min | arrival to done, wide  1249 min (p50   31 p90  228 s) lane  359 (p90   26) crit  147 | rustc mean 4.4, at 7+ 11.9% of the time
+  4 places, 2+2+4, borrowing             wait wide    91 lane    0 crit    0 min | arrival to done, wide   647 min (p50   16 p90  115 s) lane  354 (p90   26) crit  148 | rustc mean 4.4, at 7+ 43.3% of the time
+  3 places, 2+2+4, borrowing             wait wide   150 lane    2 crit    0 min | arrival to done, wide   670 min (p50   17 p90  115 s) lane  356 (p90   26) crit  148 | rustc mean 4.4, at 7+ 43.2% of the time
+  no places, 2+2+4, borrowing            wait wide    91 lane    0 crit    0 min | arrival to done, wide   646 min (p50   16 p90  115 s) lane  354 (p90   26) crit  148 | rustc mean 4.4, at 7+ 43.3% of the time
+  no places, 2+1+5, borrowing            wait wide    58 lane    1 crit    0 min | arrival to done, wide   631 min (p50   16 p90  112 s) lane  355 (p90   26) crit  149 | rustc mean 4.4, at 7+ 43.4% of the time
+  the same, short not first              wait wide    58 lane    1 crit    0 min | arrival to done, wide   631 min (p50   16 p90  112 s) lane  355 (p90   26) crit  149 | rustc mean 4.4, at 7+ 43.4% of the time
+  no places, 2+0+6, borrowing            wait wide    43 lane    9 crit    0 min | arrival to done, wide   621 min (p50   15 p90  112 s) lane  363 (p90   26) crit  150 | rustc mean 4.4, at 7+ 43.4% of the time
+  no places, 1+2+5, borrowing            wait wide    59 lane    0 crit    0 min | arrival to done, wide   631 min (p50   16 p90  112 s) lane  354 (p90   26) crit  149 | rustc mean 4.4, at 7+ 43.4% of the time
+  no places, 1+1+6, borrowing            wait wide    39 lane    1 crit    0 min | arrival to done, wide   620 min (p50   15 p90  112 s) lane  355 (p90   26) crit  150 | rustc mean 4.4, at 7+ 43.4% of the time
+  no places, 2+2+5 (9), borrowing        wait wide    43 lane    0 crit    0 min | arrival to done, wide   542 min (p50   14 p90   96 s) lane  354 (p90   26) crit  141 | rustc mean 4.4, at 7+ 38.9% of the time

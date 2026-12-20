@@ -19,6 +19,7 @@ mod alive;
 mod alone;
 mod alone_units;
 mod assertline;
+mod borrow;
 mod caller;
 mod ceiling;
 mod changed;

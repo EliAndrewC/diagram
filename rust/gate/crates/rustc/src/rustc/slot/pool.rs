@@ -31,8 +31,16 @@
 // one each, since a common token is always left. WHY: lane builds that held their place waited about 120 min for a first
 // token over 12 h (`docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`).
 //
-// THE WAITER FIRST: a call waiting for its first token holds a shared lock on `token-want` for the wait, and no broker takes a
-// further token while any waiter holds it, so every call runs one rustc before any runs a second. A wait is the slot's: booked as
+// IDLE TOKENS ARE LENT (494 T22, `policy.rs`): the tokens kept for the critical path and the lane stood idle while the long builds shared
+// four - 4.2 of the 8 in use while a build waited (497 T34). So a build GROWS by them too, after the common ones, while nobody entitled
+// to them waits. A build's FIRST token is never a lent one: it is held to the build's end, where one it grew by is held for a rustc.
+// The count stands, so the rustc at once are at most what they were.
+//
+// A SHORT BUILD FIRST (494 T22): a long build's first token is not taken while a lane or critical build waits for its own.
+//
+// THE WAITER FIRST: a call waiting for its first token holds a shared lock on each of `WANTS` whose tokens it may take, for the wait, and
+// no broker takes a further token of that kind meanwhile, so every call runs one rustc before any runs a second. (One mark for all
+// three, as before T22 and at `places`, stops every build's growth while one long build waits, the tokens it may not take idle.) A wait is the slot's: booked as
 // a `slot-wait` `Phase` line and said each minute, with no ceiling - never a compile outside the count (its plan review); a
 // holder that dies frees its tokens, and one left with no compiler and no directory is ended by the waiter (`orphan.rs`, 497 T12),
 // so only a live compile is waited on.
@@ -71,8 +79,15 @@ pub(in crate::rustc) const EXPRESS: &str = "L7R_BUILD_TOKENS_EXPRESS";
 pub(in crate::rustc) const EXPRESS_DEFAULT: usize = 2;
 // The variables cargo reads its jobserver from (`CARGO_MAKEFLAGS` first); both set so a make between reads it too.
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
-// The file a waiter for its first token holds a shared lock on.
-const WANT: &str = "token-want";
+// The files a waiter for its first token holds a shared lock on, as many as its rank: the common tokens' (every waiter's), the lane's own
+// (a lane or critical build's) and the critical path's. `build-slot.sh` names the same.
+// PROCESS: NONE
+const WANTS: [&str; 3] = ["token-want", "token-want-lane", "token-want-critical"];
+// A lane build's rank among them, and a critical one's; a long build's is 0.
+// PROCESS: NONE
+const LANE: usize = 1;
+// PROCESS: NONE
+const CRITICAL: usize = 2;
 // How often a broker looks at its fifo (GUESS: a byte unread this long has no reader blocked on it; a lone build grows to 8
 // tokens in 8 looks).
 // PROCESS: GUESS
@@ -116,6 +131,8 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) lane: bool,
     // The cgroup whose live memory limit may lower the count (489 T76, `Slots::with_limit`); none: the count stands.
     pub(in crate::rustc) cgroup: Option<PathBuf>,
+    // Where idle tokens are lent (`policy.rs`), the first of the lane's own and the first common one; none: nothing is lent.
+    pub(in crate::rustc) lent: Option<(usize, usize)>,
 }
 
 impl Pool {
@@ -137,6 +154,7 @@ impl Pool {
             express: if critical { 0 } else { express },
             lane: false,
             cgroup: None,
+            lent: super::policy::tokens(env, dir).then_some((reserved, reserved + express)),
         })
     }
 
@@ -148,12 +166,47 @@ impl Pool {
     // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit (489 T76), never none. A token
     // held past the lowered count is kept until its rustc ends.
     fn range(&self) -> std::ops::Range<usize> {
+        let count = self.counted();
+        self.from.min(count.saturating_sub(1))..count
+    }
+
+    // The tokens the machine has at this look.
+    fn counted(&self) -> usize {
         use l7r_base::mem_limit;
-        let count = self.cgroup.as_ref().map_or(self.count, |cg| {
+        self.cgroup.as_ref().map_or(self.count, |cg| {
             let limit = mem_limit::live(cg, &self.dir, std::time::SystemTime::now());
             mem_limit::tokens(limit, self.count)
-        });
-        self.from.min(count.saturating_sub(1))..count
+        })
+    }
+
+    // How many of `WANTS` this run's wait is marked on, less one: whose tokens it may take.
+    const fn rank(&self) -> usize {
+        if self.from == 0 {
+            CRITICAL
+        } else if self.lane {
+            LANE
+        } else {
+            0
+        }
+    }
+
+    // A further token free at this instant for a build already running: a common one, else one lent - each kind only while no call
+    // that may take it waits for its first.
+    fn grown(&self) -> Option<File> {
+        let Some((own, common)) = self.lent else {
+            return (!self.wanted()).then(|| self.take_free()).flatten();
+        };
+        let count = self.counted();
+        let common = common.min(count.saturating_sub(1));
+        let own = own.min(common);
+        [common..count, own..common, 0..own]
+            .into_iter()
+            .zip(WANTS)
+            .find_map(|(tokens, want)| {
+                (!self.waited_on(want))
+                    .then(|| self.free_in(tokens))
+                    .flatten()
+            })
     }
 
     fn open(&self, name: &str) -> Option<File> {
@@ -180,7 +233,11 @@ impl Pool {
     }
 
     // A call's first token free at this instant: a common one, else one of the lane's own.
+    // None for a long build while a short or critical one waits for its own, where tokens are lent (494 T22).
     fn first_free(&self) -> Option<File> {
+        if self.lent.is_some() && self.rank() == 0 && self.waited_on(WANTS[LANE]) {
+            return None;
+        }
         self.take_free().or_else(|| self.free_in(self.own()))
     }
 
@@ -191,15 +248,22 @@ impl Pool {
         })
     }
 
-    // The waiter's mark taken: a shared lock on `token-want`, held while the file is (blocking: a broker's look holds it
-    // exclusively for an instant); none where it cannot be opened.
-    pub(in crate::rustc) fn want(&self) -> Option<File> {
-        self.open(WANT).filter(|f| locked(f, LOCK_SH))
+    // The waiter's marks taken: a shared lock on each of `WANTS` to its rank, held while the files are (blocking: a broker's look
+    // holds one exclusively for an instant); none of one that cannot be opened.
+    pub(in crate::rustc) fn want(&self) -> Vec<File> {
+        WANTS[..=self.rank()]
+            .iter()
+            .filter_map(|w| self.open(w).filter(|f| locked(f, LOCK_SH)))
+            .collect()
     }
 
     // Whether a call waits for its first token: a waiter's shared lock on `token-want` stands.
     pub(in crate::rustc) fn wanted(&self) -> bool {
-        self.open(WANT).is_some_and(|f| {
+        self.waited_on(WANTS[0])
+    }
+
+    fn waited_on(&self, want: &str) -> bool {
+        self.open(want).is_some_and(|f| {
             let free = locked(&f, LOCK_EX | LOCK_NB);
             if free {
                 locked(&f, LOCK_UN);
@@ -357,7 +421,7 @@ fn drain(end: &mut File) -> usize {
 // THE BROKER: each `tick`, every byte in the fifo is read back and its token freed - a byte offered and left unread, or one cargo
 // returned; the bytes cargo holds are the tokens still held. A byte offered and gone is a reader's, so another is offered at the
 // next look; a byte back unread puts the next offer `quiet` away. An offer is a token free at that instant, taken only while no
-// call waits for its first. Ends at `stop`, every token it holds freed.
+// call that may take it waits for its first (`Pool::grown`). Ends at `stop`, every token it holds freed.
 pub(in crate::rustc) fn broke(
     pool: &Pool,
     mut end: File,
@@ -374,8 +438,8 @@ pub(in crate::rustc) fn broke(
         if back > 0 {
             next = Instant::now() + quiet;
         }
-        if Instant::now() >= next && !pool.wanted() {
-            if let Some(t) = pool.take_free() {
+        if Instant::now() >= next {
+            if let Some(t) = pool.grown() {
                 if (&end).write_all(&[TOKEN]).is_ok() {
                     held.push(t);
                 }

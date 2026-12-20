@@ -28,6 +28,10 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T51 [kind: speed/tooling] measure the waits of one-crate builds and checks after T46 is on develop: how many are still told wide and why (the slot-tell lines' wide field, rust/gate/crates/rustc/src/rustc/kept/alone.rs), and how many told short compiled more than one crate; before: 939 told wide, 574 min waited in 8.65 h (docs/records/measurements/2026-12-20/497-t46-wide-telling/results.md). FIRST the replay of the slot telling made a `measure` subcommand under rust/gate/crates/measure/ with a make target, since its script is written a second time (docs/records/measurements/2026-12-20/497-t46-wide-telling/why.py, after docs/records/measurements/2026-11-29/t582-lint-slot-waits/t582-why.py; 461 T211), then the measurement by it
       research: rendering
+- [ ] T53 [kind: docs/tooling] the builders' waits for a build slot or token after 494 T22 (no places, idle tokens lent), read over the first 8 h with it on develop by docs/records/measurements/2026-12-20/494-t22-slots-or-tokens/extract.py: minutes waited an hour against 193 after the express lane and 130 before it, critical builds' wait against 151 min in 9 h, and the sampler's memory at 7 and 8 rustc; taken back by the word places in ~/.cache/l7r-build-slots/policy at the falsifier in docs/process/audits/build-slot/part-3.md
+      research: rendering
+- [ ] T54 [detection] [kind: local/tooling] 12 to 23 rustc ran at once, past the token pool's 8, from 2026-12-19T20:55:56Z to 21:00:34Z (anon up to 8.57 GiB) and 12-20T02:30:42Z to 02:33:18Z (6.15 GiB): find which cargo calls run outside the pool (rust/gate/crates/rustc/src/rustc/slot/pool.rs, scripts/hooks/lib/build-slot.sh) and join them to it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

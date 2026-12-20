@@ -31,9 +31,9 @@ echo "mark=${L7R_BUILD_SLOT_HELD:-}$s" >> "$CALLS"
 echo "cargo-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"
 echo "cargo-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"
 for i in 0 2; do flock -n "$SLOTS/token-$i" true 2>/dev/null && echo "token-$i=free" >> "$JOBSLOG" || echo "token-$i=held" >> "$JOBSLOG"; done
-# PROBE_GROW: one more token read from the jobserver (the broker offers it), token-3 then held, and the byte given back
+# PROBE_GROW: one more token read from the jobserver (the broker offers it), token-3 (PROBE_TOKEN) then held, and the byte given back
 if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<> "${CARGO_MAKEFLAGS##*fifo:}" && read -r -N 1 -t 5 -u 7 b; then
-  flock -n "$SLOTS/token-3" true 2>/dev/null && echo "grown=token-3:free" >> "$JOBSLOG" || echo "grown=token-3:held" >> "$JOBSLOG"; printf %s "$b" >&7
+  p=token-${PROBE_TOKEN:-3}; flock -n "$SLOTS/$p" true 2>/dev/null && echo "grown=$p:free" >> "$JOBSLOG" || echo "grown=$p:held" >> "$JOBSLOG"; printf %s "$b" >&7
 fi
 mkdir -p "$CARGO_TARGET_DIR/tool"
 for b in l7r-gate l7r-rust l7r-guard; do
@@ -46,7 +46,7 @@ printf '#!/usr/bin/env bash\necho "$*" >> "$PHASES"\n' > "$TMP/phase-gate"
 chmod +x "$TMP/cargo" "$TMP/phase-gate"
 export SLOTS JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$TMP/phases" L7R_BUILD_SLOT_DIR="$SLOTS" L7R_TOOL_PHASE_GATE="$TMP/phase-gate" \
   L7R_MEM_CGROUP="$TMP/cgroup" L7R_GATE_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_BUILD_SLOT_POLL=0.05
-# every section but 18 and 20 holds the two counted slots alone: no room slot past them
+# every section but 18, 20 and 22 holds the two counted slots alone: no room slot past them
 export L7R_BUILD_SLOTS_ROOM=0
 # and every section but 21 the lane's own token off, so an ordinary build's first is token-2
 export L7R_BUILD_TOKENS_EXPRESS=0
@@ -375,7 +375,8 @@ CARGO_BUILD_JOBS=7 MAKEFLAGS=-k gate x > /dev/null
 is "tokens: the caller's own -j is not the build's" "cargo-jobs=unset" "$(jobs_of cargo-jobs)"
 is "tokens: the caller's own -j given back to the tool" "tool-jobs=7" "$(jobs_of tool-jobs)"
 fresh
-L7R_BUILD_TOKENS=4 L7R_BUILD_TOKENS_RESERVED=9 gate x > /dev/null
+# (at `places`, where nothing is lent: else a broker offers token-0 too, section 22)
+L7R_BUILD_POLICY=places L7R_BUILD_TOKENS=4 L7R_BUILD_TOKENS_RESERVED=9 gate x > /dev/null
 is "tokens: a reserve past the count leaves one token" "token-0=free token-2=free" "$(jobs_of token-0) $(jobs_of token-2)"
 fresh; hold small-0 slot-0 slot-1
 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
@@ -485,6 +486,38 @@ looked=$(. "$C/scripts/hooks/lib/build-slot.sh"; _build_slot_orphans "$SLOTS"; e
 is "orphans: a linker under a live compile runs" yes "$([ -n "$linker" ] && [ -d "/proc/$linker" ] && echo yes)"
 is "orphans: a compile whose directory is gone is none, nor its linker" "" "$looked"
 pkill -P "${linker:-0}" 2>/dev/null; [ "${linker:-0}" -gt 1 ] && kill "$linker" 2>/dev/null; kill "$orphan" 2>/dev/null; wait "$orphan" 2>/dev/null
+
+# 22. NO PLACES, AND IDLE TOKENS LENT (494 T22; `slot/pool.rs`, `slot/policy.rs`): a tool build waits for no place, only for its first token;
+#     it grows by the lane's and the critical path's tokens while nobody entitled to them waits; a short build's first goes before a
+#     long one's; and `policy` beside the slots, holding `places`, brings back the four places
+lent() { env -u L7R_BUILD_SLOTS_ROOM -u L7R_BUILD_TOKENS_EXPRESS "$@"; }
+fresh; hold slot-0 slot-1 slot-2 slot-3
+L7R_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "no places: a fifth wide build waits for none" "mark=1" "$(last "$CALLS" | cut -d' ' -f1)"
+release; fresh; hold token-5 token-6 token-7
+PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "lent: with the common tokens held a build grows by the lane's" "grown=token-2:held" "$(jobs_of grown)"
+release; fresh; hold token-2 token-3 token-5 token-6 token-7
+PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "lent: then by the critical path's" "grown=token-0:held" "$(jobs_of grown)"
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-critical" & wanting=$!
+for _ in $(seq 100); do flock -n "$SLOTS/token-want-critical" true 2>/dev/null || break; sleep 0.05; done
+fresh; : > "$JOBSLOG"
+PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "lent: none while a critical build waits for its first" "" "$(jobs_of grown)"
+release
+bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-lane" & wanting=$!
+for _ in $(seq 100); do flock -n "$SLOTS/token-want-lane" true 2>/dev/null || break; sleep 0.05; done
+fresh; rm -f "$TMP/short-ended"
+( lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; echo done > "$TMP/short-ended" ) & longw=$!
+sleep 1
+is "short first: a long build takes no first token while a short one waits" "" "$(cat "$TMP/short-ended" 2>/dev/null)"
+kill "$wanting"; wait "$longw"
+is "short first: and goes on once none does" done "$(cat "$TMP/short-ended" 2>/dev/null)"
+release; echo places > "$SLOTS/policy"; fresh; hold slot-0 slot-1 slot-2 slot-3
+L7R_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "policy places: the four places held, none taken" "mark=" "$(last "$CALLS" | cut -d' ' -f1)"
+release; rm -f "$SLOTS/policy"
 
 # 18. THE CEILING ONLY PAST A HUNG HOLDER (477 T628, `_build_slot_live`): past the ceiling the build waits while a slot's signer is
 #     a live compile (a cargo in its tree), and runs without one once that compile is gone, its slot still held

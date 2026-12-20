@@ -36,6 +36,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         express: 0,
         lane: false,
         cgroup: None,
+        lent: None,
     }
 }
 
@@ -63,7 +64,7 @@ pub(super) fn comes_to(dir: &Path, count: usize, want: usize) -> bool {
 }
 
 // The fifo a joined `env` names.
-fn fifo_of(env: &BTreeMap<String, String>) -> PathBuf {
+pub(super) fn fifo_of(env: &BTreeMap<String, String>) -> PathBuf {
     let flags = env.get(FLAGS[0]).cloned().unwrap_or_default();
     PathBuf::from(
         flags
@@ -74,7 +75,7 @@ fn fifo_of(env: &BTreeMap<String, String>) -> PathBuf {
 }
 
 // A reader of the fifo at `path`, as cargo opens it - but never blocking, so a test that goes wrong ends.
-fn reader(path: &Path) -> File {
+pub(super) fn reader(path: &Path) -> File {
     OpenOptions::new()
         .read(true)
         .write(true)
@@ -84,7 +85,7 @@ fn reader(path: &Path) -> File {
 }
 
 // One byte read from `r`, waited for 5 s at the most.
-fn one_byte(r: &mut File) -> Option<u8> {
+pub(super) fn one_byte(r: &mut File) -> Option<u8> {
     let mut byte = [0u8; 1];
     let read = until(FIVE_S, Duration::from_millis(2), || {
         r.read(&mut byte).is_ok_and(|n| n == 1)
@@ -174,7 +175,8 @@ fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_wait
         assert!(offer && back, "the offer {offer}, taken back {back}");
     });
     // a waiter's mark stands: no broker offers
-    let want = p.want().unwrap();
+    let want = p.want();
+    assert_eq!(want.len(), 3, "a critical run's, on every kind");
     assert!(p.wanted());
     let mut env = BTreeMap::new();
     let joined = pool::join(&p, p.take_free().unwrap(), &mut env).unwrap();
@@ -298,17 +300,26 @@ fn the_pool_comes_from_its_knobs() {
     let none = |_: &str| None;
     let plain = Pool {
         express: 2,
+        lent: Some((2, 4)),
         ..pool_at(&dir, 8, 4)
     };
     assert_eq!(Pool::of(&none, &dir, false), Some(plain));
-    assert_eq!(Pool::of(&none, &dir, true), Some(pool_at(&dir, 8, 0)));
+    let critical = Pool {
+        lent: Some((2, 4)),
+        ..pool_at(&dir, 8, 0)
+    };
+    assert_eq!(Pool::of(&none, &dir, true), Some(critical));
     let set = |k: &str| match k {
         TOKENS => Some(" 3 ".to_owned()),
         RESERVED => Some("5".to_owned()),
         _ => None,
     };
     // a reserve past the count leaves the run one token
-    assert_eq!(Pool::of(&set, &dir, false), Some(pool_at(&dir, 3, 2)));
+    let last = Pool {
+        lent: Some((2, 2)),
+        ..pool_at(&dir, 3, 2)
+    };
+    assert_eq!(Pool::of(&set, &dir, false), Some(last));
     // the lane's own tokens lie between the reserve and the common ones: none at 0, and never the reserve's nor the last
     let shares = |n: &'static str, critical: bool| {
         let env = move |k: &str| (k == EXPRESS).then(|| n.to_owned());
@@ -337,7 +348,7 @@ fn a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join() {
     let broken = pool_at(&file.join("under"), 2, 0);
     assert!(broken.take_free().is_none());
     assert!(!broken.wanted());
-    assert!(broken.want().is_none());
+    assert!(broken.want().is_empty());
     let token = pool_at(&dir, 1, 0).take_free().unwrap();
     // a copy of its descriptor, as a child another test's thread forks holds it until its exec, let go 50 ms on: the token
     // given back is free only then (the lane's check-3035 red, repair r603)

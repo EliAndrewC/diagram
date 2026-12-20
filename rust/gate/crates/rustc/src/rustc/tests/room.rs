@@ -10,6 +10,7 @@ use super::slot::{quick, quiet};
 use super::{two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
+use crate::rustc::slot::policy::KNOB as POLICY;
 use crate::rustc::slot::room::{Room, EXTRA};
 use crate::rustc::slot::{around, around_small, free_now, pool, spare, take, Slots, COUNT, SMALL};
 
@@ -68,16 +69,16 @@ fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
 fn the_room_is_read_from_the_environment() {
     let tree = scratch("room-tree");
     let none = |_: &str| None;
-    let got = Room::of(&none).unwrap();
-    assert_eq!((got.extra, got.open()), (2, 2));
+    let got = Room::of(&none, &tree).unwrap();
+    assert_eq!((got.extra, got.open()), (14, 14));
     let set = |k: &str| (k == EXTRA).then(|| "1".to_owned());
-    assert_eq!(Room::of(&set).unwrap().extra, 1);
+    assert_eq!(Room::of(&set, &tree).unwrap().extra, 1);
     let zero = |k: &str| (k == EXTRA).then(|| "0".to_owned());
-    assert!(Room::of(&zero).is_none(), "0 is no room slot");
+    assert!(Room::of(&zero, &tree).is_none(), "0 is no room slot");
     let junk = |k: &str| (k == EXTRA).then(|| "x".to_owned());
     assert_eq!(
-        Room::of(&junk).unwrap().extra,
-        2,
+        Room::of(&junk, &tree).unwrap().extra,
+        14,
         "no number is the default"
     );
     // and none under a holder's mark or with no wide slots: `with_room` leaves an off set off
@@ -88,15 +89,15 @@ fn the_room_is_read_from_the_environment() {
         .is_some());
 }
 
-// RED FIRST (489 T74): the room was one slot by default, so a fourth wide build waited. Two counted slots and the default room
+// RED FIRST (489 T74): the room was one slot by default, so a fourth wide build waited. Two counted slots and the room of `places`
 // take four at once, each room slot's hold marked by its place so the trial counts the fourth's; a fifth waits.
 #[test]
-fn a_fourth_wide_build_runs_by_default_and_marks_its_place() {
+fn a_fourth_wide_build_runs_at_places_and_marks_its_place() {
     let dir = scratch("room-fourth");
     // a ceiling: where a place is missing its take ends with no hold, and never waits on this test's own holds
     let slots = Slots {
         ceiling: std::time::Duration::from_secs(10),
-        ..quick(&dir, 2).with_room(&|_| None)
+        ..quick(&dir, 2).with_room(&|k| (k == POLICY).then(|| "places".to_owned()))
     };
     let held: Vec<_> = (0..4)
         .map(|i| take(&slots, &format!("build {i}\n"), &mut quiet).hold)

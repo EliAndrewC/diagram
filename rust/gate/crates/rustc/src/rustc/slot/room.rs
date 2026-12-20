@@ -30,12 +30,18 @@
 // lower than 2026-11-30's 289.4 + 284.4, an anon sample over 9 GiB, or a CPU pressure share median over 0.5 with three held - each
 // sends it back to two: `L7R_BUILD_SLOTS_ROOM=0`. Its cargo joins the token pool as every slot's (477 T700, `pool.rs`).
 
+// NO PLACES SINCE 494 T22 (`policy.rs`): fourteen room slots at the default policy, so sixteen wide places, past every first token the pool
+// gives - no build waits for one, only for its token. At `places` the two above.
+
 // How many room slots stand past the count; `0` is none.
 pub(in crate::rustc) const EXTRA: &str = "L7R_BUILD_SLOTS_ROOM";
 // PROCESS: GUESS
 // THE ROOM'S WIDTH (a knob: `L7R_BUILD_SLOTS_ROOM`; `build-slot.sh` holds the same default): two, the trials' third and fourth wide
 // places.
 pub(in crate::rustc) const EXTRA_DEFAULT: usize = 2;
+// PROCESS: GUESS
+// The same where a build waits on tokens alone: past every waiter seen (six builders and the lane's two trees), so never waited for.
+pub(in crate::rustc) const OPEN_DEFAULT: usize = 14;
 
 // The start mark's name of room slot `i`, from 0: the first `room`, as before there was a second, any past it `room-2`.
 pub(in crate::rustc) const fn place(i: usize) -> &'static str {
@@ -46,17 +52,26 @@ pub(in crate::rustc) const fn place(i: usize) -> &'static str {
     }
 }
 
+use std::path::Path;
+
 // The room slots of a wide set: how many.
 pub(in crate::rustc) struct Room {
     pub(in crate::rustc) extra: usize,
 }
 
 impl Room {
-    // The room as the run's environment has it: `L7R_BUILD_SLOTS_ROOM` slots (the default where unset or no number); none at `0`.
-    pub(in crate::rustc) fn of(env: &dyn Fn(&str) -> Option<String>) -> Option<Self> {
+    // The room as the run's environment has it: `L7R_BUILD_SLOTS_ROOM` slots (the policy's default under `dir` where unset or no
+    // number); none at `0`.
+    pub(in crate::rustc) fn of(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> Option<Self> {
         let extra = env(EXTRA)
             .and_then(|v| v.trim().parse().ok())
-            .unwrap_or(EXTRA_DEFAULT);
+            .unwrap_or_else(|| {
+                if super::policy::tokens(env, dir) {
+                    OPEN_DEFAULT
+                } else {
+                    EXTRA_DEFAULT
+                }
+            });
         (extra > 0).then_some(Self { extra })
     }
 

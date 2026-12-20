@@ -1,0 +1,30 @@
+// THE POLICY (494 T22; the GM 2026-12-19: "just using the compiler limits, with the ability to designate priority (short) compiles"):
+// which of two ways a build waits, one word for the whole machine - the file [`FILE`] beside the slot files, read by each run at its
+// start, or `L7R_BUILD_POLICY` in a run's own environment over it. `build-slot.sh`'s `_build_slot_policy` reads the same.
+//
+// - `tokens`, the default: NO PLACES. A build waits for its first compiler token alone; the wide places stand at 16, past every
+//   first token the pool gives, so none is waited for. And IDLE TOKENS ARE LENT (`pool.rs`): a build grows by the critical path's and
+//   the lane's tokens while nobody entitled to them waits, and gives each back as the rustc on it ends.
+// - `places`: as before it - four wide places, nothing lent. The back-out, and the other candidate kept:
+//   `echo places > ~/.cache/l7r-build-slots/policy`. Every build started after it follows.
+//
+// WHY (`docs/records/measurements/2026-12-20/494-t22-slots-or-tokens/results.md`): a build holds its first token to its end, so the four
+// common tokens are four wide builds at once whatever the places, and places retired alone changed nothing in a replay of 9 h. Half the
+// pool stood idle for the lane and the critical path meanwhile. Lent, the long builds' time from asked to done fell by 58 to 76%.
+
+use std::path::Path;
+
+// The machine's word, beside the slot files.
+pub(in crate::rustc) const FILE: &str = "policy";
+// A run's own word, over the machine's.
+pub(in crate::rustc) const KNOB: &str = "L7R_BUILD_POLICY";
+// The word that brings the places back.
+const PLACES: &str = "places";
+
+// Whether a run whose slots are under `dir` waits on tokens alone and lends the idle ones; any word but `places` is the default.
+pub(in crate::rustc) fn tokens(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> bool {
+    env(KNOB)
+        .filter(|v| !v.trim().is_empty())
+        .or_else(|| std::fs::read_to_string(dir.join(FILE)).ok())
+        .is_none_or(|v| v.trim() != PLACES)
+}

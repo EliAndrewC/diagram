@@ -1828,6 +1828,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T22 (the GM, 2026-12-19: whether build slots are needed at all, or the compiler limit alone)": {
+   "sha256": "1d6ce350abb394255c492ada5bfe229f274b25ff5d0800168e20b3feac26a448",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "9785616c652a7ccb4b8fbe6d81107a64302a08b57a9c609ad5a20f9c2278cb7e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5498,6 +5510,89 @@
      "summary": "An origin that is not GitHub's is said by the setup and never re-pointed, as before.",
      "class": "within",
      "why": "Unchanged behavior moved with the settings to the setup, off the hook."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T22 (the GM, 2026-12-19: whether build slots are needed at all, or the compiler limit alone)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-Approach",
+     "summary": "both candidates (places retired; a fifth place with a ninth token) compared by a replay of the event logs, the better one built behind a knob",
+     "class": "within",
+     "why": "The GM asked that slots against the compiler limit alone be evaluated; both are evaluated and the loser recorded. The block says the replay's minutes are no forecast."
+    },
+    {
+     "id": "T22-D1",
+     "summary": "no build waits for a place: 14 room slots by default; slot files stay for start marks, the coordinator's turn, the critical mark and the memory cut",
+     "class": "within",
+     "why": "This is 'just using the compiler limits'. The files kept no longer limit an ordinary build; they carry other duties."
+    },
+    {
+     "id": "T22-D2a",
+     "summary": "idle reserved tokens lent for growth only, never as a build's first; the pool stays at eight",
+     "class": "within",
+     "why": "It speeds builds under the compiler limit and keeps the critical path's and the short builds' first tokens, the priority the GM asked for."
+    },
+    {
+     "id": "T22-D2b",
+     "summary": "the fifth place with a ninth token is not built, so long builds at once stay at four",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "At 22:20 the GM asked for another slot ASAP; at 22:27 and 23:06 he asked whether slots are needed at all against the compiler limit alone, which makes the extra slot one of two answers to compare. It was compared and gained less at every width tried, and no build now waits for a place, so the slot he asked for has nothing left to relieve."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "three waiter marks, each stopping growth only on the tokens that waiter may take",
+     "class": "within",
+     "why": "Mechanism that lets the compiler limit alone work without idle tokens."
+    },
+    {
+     "id": "T22-D4",
+     "summary": "a short build's first token goes before a long one's, kept though the replay shows no gain",
+     "class": "within",
+     "why": "The GM's own words: 'the ability to designate priority (short) compiles'."
+    },
+    {
+     "id": "T22-D5",
+     "summary": "token shares stay 2, 2 and 4, though giving a lane token to long builds saved about 3% in the replay",
+     "class": "within",
+     "why": "Moving a token from short builds to long ones cuts against the short-build priority he asked for; he named no split."
+    },
+    {
+     "id": "T22-D6",
+     "summary": "one word in a policy file restores the places, read at each build's start",
+     "class": "within",
+     "why": "Serves the task's 'taken back where memguard kills'; changes nothing by default."
+    },
+    {
+     "id": "T22-D7",
+     "summary": "a pre-warm leaves the last common token",
+     "class": "within",
+     "why": "The existing spare-place rule carried over to tokens; real builds keep going first."
+    },
+    {
+     "id": "T22-A10",
+     "summary": "the room default, 2 to 14, marked a guess knob with its mover in the audit",
+     "class": "within",
+     "why": "Only the value that makes places stop limiting builds, as D1."
+    },
+    {
+     "id": "T22-FL1",
+     "summary": "the waits after it is live are measured in 497 T53",
+     "class": "within",
+     "why": "They cannot exist before it is on develop; the measurement is filed with a landing point, not dropped, and the block says NOT MEASURED."
+    },
+    {
+     "id": "T22-FL2",
+     "summary": "two spells with more rustc than tokens, cause unknown, left to 497 T54",
+     "class": "within",
+     "why": "Seen with the places in force, so not caused by this change; disclosed and filed with a landing point, and the change can be taken back by D6."
     }
    ]
   }

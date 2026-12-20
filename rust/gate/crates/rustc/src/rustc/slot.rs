@@ -98,6 +98,9 @@
 // where the GM lowers it under what two wide builds need (8.91 GiB) the next take finds one, and no room slot; a build in flight keeps
 // its place. The token pool is cut the same way (`slot/pool.rs`). `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
 //
+// NO PLACES (494 T22, `slot/policy.rs`): by default the wide places stand past every first token the pool gives, so a build waits for its
+// token alone, and the idle tokens of the lane and the critical path are lent. One word, `places`, brings the four places back.
+//
 // THE CRITICAL SLOT (feature 477 T676, `slot/critical.rs`): past the counted wide slots, `L7R_BUILD_SLOTS_CRITICAL` (one) that only
 // a build the correctness tier's runner marks `L7R_BUILD_CRITICAL` takes - its checks, the promotion - waiting on it
 // and a free counted slot at once (`take_or`), ahead of the small lane; its start mark `critical`.
@@ -118,6 +121,7 @@ pub(super) mod hung;
 pub(super) mod jobs;
 pub(super) mod mark;
 pub(super) mod orphan;
+pub(super) mod policy;
 pub(super) mod pool;
 pub(super) mod room;
 
@@ -253,7 +257,7 @@ impl Slots {
             return self;
         }
         Self {
-            room: room::Room::of(env),
+            room: room::Room::of(env, &self.dir),
             ..self
         }
     }
