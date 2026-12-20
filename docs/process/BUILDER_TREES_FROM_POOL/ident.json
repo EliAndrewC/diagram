@@ -35,6 +35,7 @@
     },
     {"tests": "rust/gate/crates/task/src/builder_brief/tests/", "why": "the brief's own shape, picks and refusals; its tree line instructs both rules, whose outcome the guard's tests assert"},
     {"tests": "rust/gate/crates/task/src/builder_tree/tests.rs", "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"},
+    {"tests": "rust/gate/crates/task/src/builder_tree/tests/back.rs", "why": "a light task turned back (497 T09): its work kept at a ref, its tree freed and kept, and the next handout started with that work - no tree made by hand or removed"},
     {"tests": "rust/gate/crates/task/src/builder_tree/tests/check.rs", "why": "a tool's reserved tree made, adopted or brought to its base, not a pool tree's removal"},
     {
       "tests": "rust/gate/crates/task/src/builder_tree/tests/count.rs",

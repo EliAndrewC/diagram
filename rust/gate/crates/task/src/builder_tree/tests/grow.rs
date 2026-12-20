@@ -39,7 +39,7 @@ fn apply(dir: &Path) -> Vec<String> {
     vec![script.to_string_lossy().into_owned()]
 }
 
-fn staged(dir: &Path) -> Env {
+pub(super) fn staged(dir: &Path) -> Env {
     Env {
         origin: true,
         staged: true,

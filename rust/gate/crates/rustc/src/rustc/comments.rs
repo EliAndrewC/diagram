@@ -27,82 +27,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::comment_form::strip;
+use l7r_gate_core::comment_form::only::more_than;
 
 // The verb.
 pub(super) const STEP: &str = "comments";
-
-// Is `path` a shell file or a Makefile, read by its name or its first line?
-fn shell(path: &str, text: &str) -> bool {
-    let name = path.rsplit('/').next().unwrap_or(path);
-    let first = text.lines().next().unwrap_or("");
-    name == "Makefile"
-        || std::path::Path::new(name)
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("mk") || ext.eq_ignore_ascii_case("sh"))
-        || (first.starts_with("#!") && (first.contains("sh") || first.contains("bash")))
-}
-
-// The lines of a shell file or Makefile that are not a `#` comment, in order: a `#!` line, and a `#` line after one ending `\` (a
-// command it continues), kept as code.
-fn uncommented(text: &str) -> Vec<&str> {
-    let (mut before, mut out) = ("", Vec::new());
-    for line in text.lines() {
-        let t = line.trim_start();
-        if !t.starts_with('#') || t.starts_with("#!") || before.trim_end().ends_with('\\') {
-            out.push(line);
-        }
-        before = line;
-    }
-    out
-}
-
-// Is `path` a process decision's own `ident.json` or `refs.json`, directly in its `docs/process/<IDENT>/` (490 T67)? No other .json.
-fn decision(path: &str) -> bool {
-    path.strip_prefix("docs/process/")
-        .and_then(|rest| rest.split_once('/'))
-        .is_some_and(|(ident, name)| {
-            !ident.is_empty() && (name == "ident.json" || name == "refs.json")
-        })
-}
-
-// Is `path` a saved measurement's data (490 T90) or a script it ran (490 T95), by its extension, under a process decision's own
-// `measurements/` or `docs/records/measurements/`? No crate builds on a script there and no test runs one; a Rust source or a
-// manifest there is read as it is anywhere.
-fn measured(path: &str) -> bool {
-    let held = path.starts_with("docs/records/measurements/")
-        || path
-            .strip_prefix("docs/process/")
-            .and_then(|rest| rest.split_once('/'))
-            .is_some_and(|(ident, rest)| !ident.is_empty() && rest.starts_with("measurements/"));
-    let ext = Path::new(path).extension().and_then(|e| e.to_str());
-    held && matches!(
-        ext,
-        Some("txt" | "tsv" | "csv" | "json" | "log" | "py" | "sh")
-    )
-}
-
-// The citation baseline (`check process-idents`' own, which `make builder-checks` runs whatever this says).
-const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
-
-// Does `new` hold only lines of `old`, in its order - rows taken out and nothing else (490 T95)? A file gone or emptied is no prune.
-fn pruned(old: &str, new: &str) -> bool {
-    let mut was = old.lines();
-    !new.is_empty() && new.lines().all(|row| was.any(|o| o == row))
-}
-
-// Is the change of `path` from `old` to `new` comments alone (either side empty where the file is new or gone)?
-pub(super) fn comments_only(path: &str, old: &str, new: &str) -> bool {
-    let ext = Path::new(path).extension().and_then(|e| e.to_str());
-    match ext {
-        Some("md") => true,
-        _ if measured(path) => true,
-        _ if path == BASELINE => pruned(old, new),
-        Some("json") => decision(path),
-        Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
-        _ => (shell(path, old) || shell(path, new)) && uncommented(old) == uncommented(new),
-    }
-}
 
 // The line the verb prints for the tree at `root` against `base`, and why on a second line.
 pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
@@ -111,31 +39,12 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
         Err(why) => return ("code".to_owned(), why.trim_end().to_owned()),
     };
     let from = l7r_gate_core::plan::git_line(root, &["merge-base", base, "HEAD"]);
-    let mut code = Vec::new();
-    for path in &files {
-        let old = std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["show", &format!("{from}:{path}")])
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| o.stdout)
-            .unwrap_or_default();
-        let new = std::fs::read(root.join(path)).unwrap_or_default();
-        let plain = match (String::from_utf8(old), String::from_utf8(new)) {
-            (Ok(old), Ok(new)) => comments_only(path, &old, &new),
-            _ => false,
-        };
-        if !plain {
-            code.push(path.as_str());
-        }
-    }
+    let code = more_than(root, &from, files.iter().map(String::as_str));
     let n = files.len();
     if code.is_empty() {
         return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json and refs.json, a saved measurement's data or scripts or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
     }
-    let shown: Vec<&str> = code.iter().take(3).copied().collect();
+    let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
     let more = if code.len() > 3 { " ..." } else { "" };
     (
         "code".to_owned(),

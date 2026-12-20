@@ -4,7 +4,9 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::super::comments::{comments_only, run, verdict};
+use l7r_gate_core::comment_form::only::comments_only;
+
+use super::super::comments::{run, verdict};
 
 fn git(root: &Path, words: &[&str]) {
     let done = Command::new("git")

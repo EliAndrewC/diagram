@@ -29,6 +29,7 @@ mod gated;
 mod integrate;
 mod late;
 mod layout;
+mod light;
 mod makefile;
 mod moved;
 mod page;

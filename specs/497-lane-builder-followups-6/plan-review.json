@@ -366,6 +366,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T09 repair r661 (check-3359 red in test-l7r-gate.4.sh, a fault of 494 T22's and not of this task)": {
+   "sha256": "5e2f970f5721a78b6c61e9fc406a58bac4119a1299955b4d51ac7c71301d00a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A, for repair r661)": {
+   "sha256": "2f4c9593e460831199b4f2e5a5d2f8b9f2f900a4a3f898d934288c7368063c1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2581,6 +2593,40 @@
      "why": "Wording of a repair, not part of the merge asked for; filed, and ordered before T56."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T09 Approach (checklist part A, for repair r661)",
+    "### T09 repair r661 (check-3359 red in test-l7r-gate.4.sh, a fault of 494 T22's and not of this task)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "T09 is handed in again with its code unchanged from what its CLEAR review covered",
+     "class": "within",
+     "why": "It delivers the same light builders the GM asked for on 2026-12-19 ('builders set aside that cannot compile'); nothing is taken out or narrowed."
+    },
+    {
+     "id": "2",
+     "summary": "The red held-slots case is not mended here: it came from 494 T22's slot count and its repair r660, which this hand-in stands on, mended it",
+     "class": "within",
+     "why": "The fault is fixed before this lands, not left; no part of the GM's request for T09 depends on the case."
+    },
+    {
+     "id": "3",
+     "summary": "The light tree's block over its 2,000 characters, red only where T09's and 494 T94's words stand together, is mended in T94's own hand-in from this tree",
+     "class": "within",
+     "why": "The fault does not exist with T09 alone, and it is mended in the hand-in that would create it, so no defect is left in what this lands."
+    },
+    {
+     "id": "4",
+     "summary": "The count of light builders stays at 2",
+     "class": "within",
+     "why": "The GM asked for 'a couple of builders' and 'more than one'; the value is the one already judged."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2820,63 +2866,33 @@
    "verdict": "CLEAR"
   },
   "T09": {
-   "section_sha256": "42bfe8f87dc6902604856c91d066be59cc77a4b5429413201659adf0fbd91bde",
+   "section_sha256": "1b221ff7886674bc70c5e46c2a8fc843974164963a809aea204949d58d13a37d",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity",
    "decisions": [
     {
      "id": "1",
-     "summary": "A light tree's hand-in takes documents and comment-only files by builder-checks' own rule, shared from core, asked of repairs and close-outs too",
+     "summary": "T09 is handed in again with its code unchanged from what its CLEAR review covered",
      "class": "within",
-     "why": "The GM's category is work that modifies Rust 'only in the comments' and needs no compile; the rule is the existing one, reused."
+     "why": "It delivers the same light builders the GM asked for on 2026-12-19 ('builders set aside that cannot compile'); nothing is taken out or narrowed."
     },
     {
      "id": "2",
-     "summary": "Other work is turned back: kept at a ref, logged, the tree freed, the task offered to a Rust tree that starts with that work",
+     "summary": "The red held-slots case is not mended here: it came from 494 T22's slot count and its repair r660, which this hand-in stands on, mended it",
      "class": "within",
-     "why": "Keeps the light trees to the category the GM described and loses no work; matches T09's line."
+     "why": "The fault is fixed before this lands, not left; no part of the GM's request for T09 depends on the case."
     },
     {
      "id": "3",
-     "summary": "Kept work is applied in place of the done commits the light tree was built on; a conflict is left for the builder as at any handout",
+     "summary": "The light tree's block over its 2,000 characters, red only where T09's and 494 T94's words stand together, is mended in T94's own hand-in from this tree",
      "class": "within",
-     "why": "Mechanics of carrying the work over; leaves nothing asked for undone."
+     "why": "The fault does not exist with T09 alone, and it is mended in the hand-in that would create it, so no defect is left in what this lands."
     },
     {
      "id": "4",
-     "summary": "A conversion, or a bundle holding one, is never turned back: code is taken out and filed, the rest handed in",
+     "summary": "The count of light builders stays at 2",
      "class": "within",
-     "why": "The GM's 19:40Z question offers filing the extra work as additional tasks, the route the session's recorded answer takes; a bundle follows since turning it back would turn back its conversion."
-    },
-    {
-     "id": "5",
-     "summary": "Nothing is judged while a path is unmerged; after a conflict the base is the one it stopped on; ONTO_STAGING=1 is not judged",
-     "class": "within",
-     "why": "Judges only the builder's own changes; the hand-in itself is still judged, so nothing escapes the rule."
-    },
-    {
-     "id": "6",
-     "summary": "Three layers refuse building (guard, l7r-gate rust, tool wrappers); kept builds run as they stand; a hook with no kept build goes unguarded and says so; no escape",
-     "class": "within",
-     "why": "Implements 'do not and in fact cannot compile anything'. The refusals reach only light trees and only building; the unguarded hook is the state before any build and permits no compile by the other two layers."
-    },
-    {
-     "id": "7",
-     "summary": "LIGHT goes from 0 to 2 in the same commit, labeled a GUESS, 0 turns it off",
-     "class": "within",
-     "why": "The GM asked for 'a couple of builders', 'more than one' and not six; the AFTER figures stay owed for the process reviewer he named."
-    },
-    {
-     "id": "8",
-     "summary": "With a full Rust set and no light task to hand out the idle walk is quiet",
-     "class": "within",
-     "why": "Keeps the report as it was at 0; a light task that can be handed out is still announced, so the light builders' priority stands."
-    },
-    {
-     "id": "9",
-     "summary": "builder-next names a light tree held by a runner's repair once, among the light ones",
-     "class": "within",
-     "why": "Serves the GM's complaint of a wrong builder count and T09's line, which names this mend."
+     "why": "The GM asked for 'a couple of builders' and 'more than one'; the value is the one already judged."
     }
    ],
    "verdict": "CLEAR"

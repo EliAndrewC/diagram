@@ -107,7 +107,10 @@ fn a_holder_with_its_directory_or_a_compiler_is_left_alone() {
     // a linker two below that inherited the launcher's token
     let at = world(&dir);
     let cargo = dir.join("cargo");
-    std::fs::copy("/bin/bash", &cargo).unwrap();
+    // copied by a child, never this process: a file it wrote itself can be "Text file busy" when run, another test's fork holding it
+    // open (451 T268's form; met here by 497 T09's check, 2026-12-20)
+    let copy = Command::new("cp").arg("/bin/bash").arg(&cargo).status();
+    assert!(copy.unwrap().success());
     let then = format!(
         "{{ (exec 9>&- 8<> '{}'; flock 8; exec sleep 60) & '{}' -c 'bash -c \"sleep 60; :\"; :'; sleep 60; :; }}",
         dir.join("token-2").display(),

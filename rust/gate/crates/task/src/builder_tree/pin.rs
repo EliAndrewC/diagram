@@ -16,27 +16,8 @@ const KEEP: &str = "refs/l7r/keep/";
 // `tree`'s uncommitted work, `lost` the paths that hold it, kept under a keep ref: the line saying so, or why it was not.
 pub(super) fn pin(p: &Pool, tree: &Path, lost: &[String], env: &Env) -> Result<String, String> {
     let whose = parked_by(&p.common, tree);
-    let base = format!("{KEEP}{}-parked", whose.replace([' ', ','], "-"));
-    let name = (1..=u32::MAX)
-        .map(|n| {
-            if n == 1 {
-                base.clone()
-            } else {
-                format!("{base}-{n}")
-            }
-        })
-        .find(|r| git(tree, &["rev-parse", "-q", "--verify", r]).0 != Some(0))
-        .unwrap_or(base);
-    let index = tree_git_dir(tree)?.join("l7r-pin.index");
     let message = format!("{whose}'s parked work, kept by a handout of its tree (470 T28)");
-    let run = |args: &[&str]| scratch(tree, &index, args);
-    let commit = run(&["read-tree", "HEAD"])
-        .and_then(|_| run(&["add", "-A"]))
-        .and_then(|_| run(&["write-tree"]))
-        .and_then(|t| run(&["commit-tree", &t, "-p", "HEAD", "-m", &message]));
-    let _ = std::fs::remove_file(&index);
-    let commit = commit?;
-    run(&["update-ref", &name, &commit, ""])?;
+    let (name, commit) = keep_work(tree, &format!("{whose}-parked"), "HEAD", &message)?;
     let short = commit.get(..10).unwrap_or(&commit);
     note(
         p,
@@ -50,6 +31,37 @@ pub(super) fn pin(p: &Pool, tree: &Path, lost: &[String], env: &Env) -> Result<S
         tree.display(),
         some(lost)
     ))
+}
+
+// `tree` as it stands, its uncommitted and untracked files too, committed on `parent` with `message` and kept at
+// `refs/l7r/keep/<label>` (`-2`, `-3` ... where that is taken), the tree's own index untouched: the ref and the commit.
+pub(super) fn keep_work(
+    tree: &Path,
+    label: &str,
+    parent: &str,
+    message: &str,
+) -> Result<(String, String), String> {
+    let base = format!("{KEEP}{}", label.replace([' ', ',', ':'], "-"));
+    let name = (1..=u32::MAX)
+        .map(|n| {
+            if n == 1 {
+                base.clone()
+            } else {
+                format!("{base}-{n}")
+            }
+        })
+        .find(|r| git(tree, &["rev-parse", "-q", "--verify", r]).0 != Some(0))
+        .unwrap_or(base);
+    let index = tree_git_dir(tree)?.join("l7r-pin.index");
+    let run = |args: &[&str]| scratch(tree, &index, args);
+    let commit = run(&["read-tree", "HEAD"])
+        .and_then(|_| run(&["add", "-A"]))
+        .and_then(|_| run(&["write-tree"]))
+        .and_then(|t| run(&["commit-tree", &t, "-p", parent, "-m", message]));
+    let _ = std::fs::remove_file(&index);
+    let commit = commit?;
+    run(&["update-ref", &name, &commit, ""])?;
+    Ok((name, commit))
 }
 
 // `git <args>` in `tree` on the scratch index `index`: its stdout, or what failed.

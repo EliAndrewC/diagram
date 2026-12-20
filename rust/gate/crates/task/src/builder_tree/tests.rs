@@ -714,6 +714,7 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     assert!(live.knobs.is_empty() || live.knobs.contains("make tiers SET="));
 }
 
+mod back;
 mod check;
 mod count;
 mod credentials;

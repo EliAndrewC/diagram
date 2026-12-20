@@ -1,0 +1,31 @@
+// 497 T09: no step that compiles runs in a light tree; the format does, and every step in a Rust builder's.
+
+use std::path::Path;
+
+use super::super::light::{refusal, unbuilt};
+
+#[test]
+fn a_light_tree_refuses_every_step_but_the_format() {
+    let light = Path::new("/d/.worktrees/light2");
+    for step in ["test", "check", "lint", "cover", "prewarm", "under-load"] {
+        let said = refusal(light, step).unwrap();
+        assert_eq!(said.code, 2);
+        assert!(said.stderr.contains("/d/.worktrees/light2 is a light tree"));
+        assert!(said.stderr.contains(&format!("`{step}` compiles")));
+        assert!(refusal(Path::new("/d/.worktrees/b2"), step).is_none());
+    }
+    assert!(refusal(light, "format").is_none());
+}
+
+#[test]
+fn the_delta_s_readers_answer_in_a_light_tree() {
+    let light = || Path::new("/d/.worktrees/light1").to_path_buf();
+    let usage = unbuilt(&light, "comments", &[]).unwrap();
+    assert!(usage.stderr.starts_with("usage: l7r-gate rust comments"));
+    assert!(unbuilt(&light, "fn-length", &[]).is_some());
+    assert!(unbuilt(&light, "test", &[])
+        .unwrap()
+        .stderr
+        .contains("is a light tree"));
+    assert!(unbuilt(&light, "format", &[]).is_none());
+}
