@@ -28,6 +28,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T49 [bugfix] [kind: local/tooling] a measurement that reads web pages is refused its filing checklist: the fetch hook appends a row a URL to research/source-attempts.jsonl, and make decide then says the work lands code (2026-12-19, 497 T42: 26 rows from curl, the file put back by hand, the rows kept in .git/l7r-handoffs/497-T42-source-attempts.jsonl). The checklist's code test should pass over that log, which a hook writes and no builder does
       research: rendering
+- [ ] T52 [bugfix] [kind: local/tooling] the status line counts a held tree whose builder has ended for up to 15 minutes (LIVE_S, 900 s, rust/gate/crates/lane/src/segment/active.rs), where the handout and the pool-idle Stop pass it over at once as held idle (handout::idle, 477 T698), so it can read 7 / 6 for that long once another builder takes the place (read from the code by 497 T40's builder, not seen live): the line should read the same rule as the handout
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
