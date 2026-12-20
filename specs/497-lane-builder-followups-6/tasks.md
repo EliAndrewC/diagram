@@ -38,6 +38,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T60 [kind: docs/tooling] scripts/hooks/lib/build-slot.sh line 27's comment still gives L7R_BUILD_SLOTS_ROOM's default as 2; since 494 T22 it is 14, and 2 only at the policy places (found by 494 T22's repair r660)
       research: rendering
+- [ ] T61 [bugfix] [kind: local/tooling] promotion blames a red on the wrong change while its true cause is under repair: check-3358 traced hooks-changed (l7r-gate.sh.4, 'staging's kept build, the same slots held: it waits') to 494 T22 (213059fdaa) and filed r660, whose revert could not be made, so T22 stayed in the next snapshot; check-3359 (613fb957a6, 2026-12-20T05:58Z) was red in the same one case and ejected 497 T09 (c5c3e09b76) for it, which held back 497 T45 and the other changes after T09 for another round, and r660 was handed in at 06:17Z, two minutes before the ejection at 06:19Z. A red whose failing case an open or just-closed repair of a change still in the snapshot already names is that change's: nothing else is ejected for it, and a snapshot holding an unreverted red change is not cut before its repair is in (rust/gate/crates/lane_tier/src/snapshot/red.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
