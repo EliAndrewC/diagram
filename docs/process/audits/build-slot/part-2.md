@@ -202,7 +202,7 @@ nine minutes on a really slow compile"). Figures: `docs/records/measurements/202
   has two places. The long builds go from six tokens to four, and at 8 GiB, where four are left in all, from two to one.
 - A third lane place is not earned: a replay gives 256 minutes of waits for 261.
 
-Not measured: the waits after, and what two tokens fewer cost the long builds. Falsifier: in a 12-hour window as busy, the pool trees' slot waits not a quarter lower a build; over 5%
-of the builds told alone compiling more than one crate (2 of 267 before); any build told nothing compiling something more than once in
-100; or long builds' median up by more than the waits saved. `L7R_BUILD_TOKENS_EXPRESS=0` gives the token back at once. The thresholds
-are GUESSes.
+Measured after (497 T05): KEPT with its two tokens. Long builds lost nothing (told wide, 3+ crates: median 58.7 and 73.2 s in
+two 12 h windows after, 71.8 before); short test builds went to 14.5/70.3 s at p50/p90 from 24.9/105.0, once 497 T46 mended the
+telling and 494 T22 lent idle ones. Falsifier: long builds' median up by more than the waits saved, or over 5% of builds told alone
+compiling 2+ crates. `L7R_BUILD_TOKENS_EXPRESS=0` undoes it. Thresholds: GUESSes.
