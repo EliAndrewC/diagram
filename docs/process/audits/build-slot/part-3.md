@@ -175,3 +175,10 @@ fixed the lint of 14 crates one after another, 46 minutes for reds in 5, its bui
 Price: the landing gate, still running when a fix-up is asked early, shares the one critical slot with it; and where a joined fix breaks
 one crate's build the family is put back and fixed crate by crate, the call's time lost. Falsifier: the lane's own slot wait rising while
 a fix-up builds, or the next five fix-ups of five or more crates taking as long a crate in `lint --fix`, waits counted, as r662's.
+
+## An outside crate any build of the family compiled, measured after (497 T51)
+
+Kept, 2026-12-20, on `docs/records/measurements/2026-12-20/497-t51-wide-after/results.md` (the telling of part 1's 497 T46 entry, over
+06:00Z to 21:55Z with it in the pool trees): 98 one-crate builds and checks told wide, 51 minutes waited, 6.2 and 3.2 min an hour against
+108.6 and 66.4 before. 38 of them, 37 minutes, were told wide on a path dependency's moved sources that cargo found built (499 T45). 1 of
+3,166 builds told short compiled more than one crate: 0.03%, against the 5% that reopens it. Falsifier: part 1's, read the same way.

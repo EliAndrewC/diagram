@@ -1,0 +1,58 @@
+window 2026-12-20T06:00Z 2026-12-20T21:55Z 15.92 h pool trees 8
+--- one-crate builds and checks, by telling and crates compiled (count, minutes waited for a slot)
+735 1 min ('build', 'told short', 'compiled 0')
+824 130 min ('build', 'told short', 'compiled 1')
+1 0 min ('build', 'told short', 'compiled 2+')
+5 0 min ('build', 'told short', 'compiled ?')
+20 12 min ('build', 'told wide', 'compiled 0')
+86 31 min ('build', 'told wide', 'compiled 1')
+305 236 min ('build', 'told wide', 'compiled 2+')
+64 49 min ('build', 'told wide', 'compiled ?')
+938 0 min ('check', 'told short', 'compiled 0')
+663 65 min ('check', 'told short', 'compiled 1')
+12 20 min ('check', 'told wide', 'compiled 1')
+85 57 min ('check', 'told wide', 'compiled 2+')
+4 1 min ('check', 'told wide', 'compiled ?')
+told wide, compiled one: 98 51 min per hour 6.2, 3.2 min
+of them with no wide field: 0
+   by hour, tree, step, make: [] []
+--- why (told wide, compiled one): the set of reasons its wide field names
+4 19 min ('check', 'its sources moved')
+34 18 min ('build', 'its sources moved')
+18 7 min ('build', "a workspace file, the compiler or the build's words moved")
+22 4 min ('build', "a file's time")
+8 2 min ('build', 'no record')
+4 1 min ('check', "a file's time")
+1 0 min ('build', "a file's time + a workspace file, the compiler or the build's words moved")
+1 0 min ('build', 'its sources moved + no record')
+2 0 min ('check', 'no record')
+2 0 min ('build', "a file's time + its sources moved")
+2 0 min ('check', "a workspace file, the compiler or the build's words moved + no record")
+--- its first named entry: reason, what
+4 19 min ('check', 'its sources moved', 'a path crate')
+36 18 min ('build', 'its sources moved', 'a path crate')
+11 6 min ('build', "a workspace file, the compiler or the build's words moved", 'a dependency line')
+18 3 min ('build', "a file's time", 'a dependency line')
+7 1 min ('build', 'no record', 'a dependency line')
+7 1 min ('build', "a workspace file, the compiler or the build's words moved", 'a path crate')
+2 1 min ('build', 'no record', 'a path crate')
+5 1 min ('build', "a file's time", 'a path crate')
+4 1 min ('check', "a file's time", 'a path crate')
+2 0 min ('check', 'no record', 'a path crate')
+2 0 min ('check', "a workspace file, the compiler or the build's words moved", 'a path crate')
+--- entries named in the wide field: [(1, 41), (2, 9), (3, 13), (4, 5), (5, 5), (6, 7), (7, 5), (8, 1), (11, 1), (15, 2), (16, 1), (21, 2), (26, 1), (27, 3), (31, 1), (49, 1)]
+--- told short, compiled over one crate: 1
+   12-20T15:46:33 b4 rust/gate 15 40
+--- told wide on its sources moved, compiled one (first 12)
+   12-20T09:10:54 b2 build rust/gate/crates/lane ['rust/gate/crates/lane_batch: its sources moved', 'rust/gate/crates/lane_runner: its sources moved', 'rust/gate/crates/lane_tier: its sources moved'] 2
+   12-20T11:46:52 b2 build rust/gate/crates/lane ['rust/gate/crates/lane_batch: its sources moved', 'rust/gate/crates/lane_runner: its sources moved'] 139
+   12-20T12:00:27 b2 build rust/guard/run_state ['rust/guard/shared/hooks: its sources moved', 'rust/guard/shared/lane: its sources moved', 'rust/guard/shared/queue: its sources moved'] 4
+   12-20T12:26:43 b2 build rust/gate/crates/rustc ['rust/gate/crates/core: its sources moved', 'rust/gate/crates/tree: its sources moved', 'rust/guard/shared/base: its sources moved'] 88
+   12-20T12:55:38 b2 build rust/browser ['rust/guard/shared/base: its sources moved'] 9
+   12-20T09:13:20 b5 build rust/gate/crates/land ['rust/gate/crates/arbiter: its sources moved', 'rust/gate/crates/checks: its sources moved', 'rust/gate/crates/ci: its sources moved'] 1
+   12-20T18:33:09 b5 build rust/gate/crates/land ['rust/gate/crates/checks: its sources moved'] 0
+   12-20T07:10:26 b1 build rust/gate/crates/arbiter ['rust/gate/crates/bundle: its sources moved', 'rust/gate/crates/claims: its sources moved', 'rust/gate/crates/cohort: its sources moved'] 158
+   12-20T07:13:14 b1 build rust/gate/crates/archive ['rust/gate/crates/downloads: its sources moved'] 25
+   12-20T07:26:21 b1 build rust/gate/crates/land ['rust/gate/crates/measure_time: its sources moved', 'rust/gate/crates/task: its sources moved', 'rust/gate/crates/trials: its sources moved'] 0
+   12-20T07:28:16 b1 build rust/gate/crates/lane ['rust/gate/crates/lane_base: its sources moved', 'rust/gate/crates/lane_batch: its sources moved', 'rust/gate/crates/lane_dispatch: its sources moved'] 5
+   12-20T07:36:12 b1 build rust/gate/crates/measure ['rust/gate/crates/measure_lane: its sources moved', 'rust/gate/crates/measure_session: its sources moved'] 0
