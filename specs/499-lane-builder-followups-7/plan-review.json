@@ -126,6 +126,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T36 (lane-628, 2026-12-20: 15 attempts over two hours, each runner restart re-running the same refused half)": {
+   "sha256": "76921c63fe63037e4720dd57a87a62790cc98b41824ef39734bf707a228a1d86",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "round-arbiter"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "c4c2165167ef07d2f8ef4fed72c6396ada15c7668822f5649331450d27335e24",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -840,6 +852,255 @@
      "why": "The task line says T26 replaces the stopgap. The switch-over is operational setup that a committed change cannot do, and it is reported, not dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T36 (lane-628, 2026-12-20: 15 attempts over two hours, each runner restart re-running the same refused half)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1a unchanged-key",
+     "summary": "'Unchanged' is the attempt's set plus its candidate's content (HEAD's tree as the gate starts); main, tools, a fix-up commit and a hold-out all move it.",
+     "class": "within",
+     "why": "Defines the task line's 'the same set again unchanged'; a moved main, tool or fix-up changes what is gated, so the set is not unchanged."
+    },
+    {
+     "id": "D1b claims-round stop not recorded",
+     "summary": "The claims round's stop records no refusal and is left as it was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line is 'the runner never repeats a refused attempt'. The plan's own constraint (run.rs: a stop leaves the batch open, the supervisor resumes it) and its T47 note (the supervisor restarts a stopped runner up to restart-max) mean this stop can be resumed before the session answers, running the same set on the same content into the same refusal - lane-628's failure on another stop. The only argument given is that the content key cannot see a coordinator-side answer: a limit of the chosen key (an answer or resume could clear or extend the record), not impossibility, and no GM words for T36 are in the request to imply it. Record it, or show by measurement that this stop is never resumed unanswered."
+    },
+    {
+     "id": "D1c ledger-row stop not recorded",
+     "summary": "The ledger row's stop records no refusal and is left as it was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same as D1b, judged on its own: nothing in the blocks shows this stop is not resumed by the supervisor before its answer, re-running the same refused set; the key's blindness to a coordinator-side answer is a design difficulty, not impossibility."
+    },
+    {
+     "id": "D1d stamp stop not recorded",
+     "summary": "The stamp's stop records no refusal and is left as it was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same as D1b, judged on its own: no evidence this stop is not repeated on a supervisor restart before it is answered; the exclusion rests on the key chosen, not on impossibility or the request's purpose."
+    },
+    {
+     "id": "D2 red runs counted only at or before the last refusal",
+     "summary": "A red run's set counts toward the repeat stop only at or before the batch's last recorded refusal; a set re-run inside one runner's life (flaky suite, ledger rerun, lock waited out) is not stopped.",
+     "class": "within",
+     "why": "The task line's object is the refused attempt (it names lane-628's refused half, attempts 4, 6, 8, 11, 13, apart from the red full sets); counting the red run that led to the refusal goes beyond it, and the limit leaves untouched only red runs that the line does not call refused, which the bar still bounds."
+    },
+    {
+     "id": "D3a bar counts gate-running red attempts only",
+     "summary": "Lock or floor refusals and killed makes are not counted as splitting runs.",
+     "class": "within",
+     "why": "None of these produced a gate result to split on, so none is a 'splitting run' in the task line's sense."
+    },
+    {
+     "id": "D3b prefix gated alone not counted",
+     "summary": "A prefix gated alone writes no content on its run line and is not counted toward the bar.",
+     "class": "within",
+     "why": "By the plan's own description (a lock-refused prefix gated alone) it is the lock path's follow-up, not a split of a red set."
+    },
+    {
+     "id": "D3c bar reset by the arbiter's ruling acted on",
+     "summary": "After the bar's ask, make lane-eject (the arbiter's ruling acted on) starts the count again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Counted from the batch's start with no reset, a batch past its bar would re-ask the arbiter at once after every ruling and could never act on one; the task line sends the batch to the arbiter, so the arbiter's ruling must be able to move it. Literal application defeats the request's purpose."
+    },
+    {
+     "id": "D3d bar reset by push, eject, held-out or fixed without an arbiter ruling",
+     "summary": "The bar counts red attempts and its minutes only since the batch's last push, eject, held-out or fixed line, both legs restarting at each.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line sets 'a bar of splitting runs or hours (6 runs or 90 minutes)' on the batch; 'without progress' is the plan's addition (step 12, step 1). With both legs reset, a batch that ejects or pushes once every five red attempts runs for hours and never reaches the arbiter, which guts the 'or hours' leg. The plan's reason (search smell 7) is that the literal bar stopped a fixture's bisection at attempt 7 - that is the bar working as set, and preserving that bisection is existing behavior nobody asked to keep. A progressing batch sent to the arbiter costs one ask, the arbiter can rule it on; nothing is impossible or defeated. Count from the batch's first attempt (its batch line), resetting only as D3c, or get the GM's or the arbiter's ruling that progress resets it."
+    },
+    {
+     "id": "D3e eject-asked counted as progress",
+     "summary": "An eject-asked line resets the bar's count and minutes.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Weaker still than D3d: an ask removes nothing from the batch, so it is not even progress in the plan's own sense, and it resets both legs of the bar the task line set."
+    },
+    {
+     "id": "D4 runner asks the arbiter itself",
+     "summary": "The runner runs make arbiter-ask once (ask_in, subject <batch>-bar, the attempts' files) and keeps the ask on the stop's owed line, instead of an owed line naming the command.",
+     "class": "within",
+     "why": "The line asks that the batch stop and make arbiter-ask be owed with its attempts named; the runner discharging that ask itself, once, with the attempts named, does the requested thing sooner."
+    },
+    {
+     "id": "D5 repeat stop leaves the batch open",
+     "summary": "A repeat stops the runner with the batch open, nothing ejected, no arbiter ask, one line naming make lane-eject and make lane-end, said once.",
+     "class": "within",
+     "why": "The line asks only that the same set not run again unchanged; what the stop then names is not decided by it."
+    },
+    {
+     "id": "D6 records on the owed line",
+     "summary": "The repeat and bar records ride as fields of the stop's owed line and the run line; no new lane-log event.",
+     "class": "within",
+     "why": "Implementation of 'records an attempt's set and its refusal'."
+    },
+    {
+     "id": "D7 knobs",
+     "summary": "RUNS = 6 and MINUTES = 90 as GUESS knobs.",
+     "class": "within",
+     "why": "The task line's own starting values."
+    },
+    {
+     "id": "D8 order and perf tag",
+     "summary": "Independent of T34 and T35, before the batch's next restart; tagged [perf] under 451 FR-013.",
+     "class": "within",
+     "why": "Ordering and scheduling; the task stops wasted landing gates, which FR-013 counts as performance work."
+    },
+    {
+     "id": "D9 T47 found and left",
+     "summary": "A runner stopped by the repeat or bar is restarted by its supervisor up to restart-max, each restart stopping at once with no gate run, then gave-up; filed as T47, to land before T28.",
+     "class": "within",
+     "why": "No gate is re-run and no refused attempt repeated, so T36's ask holds; the leftover is restart noise and an owed line, not a wrong outcome, and it is filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T36 (lane-628, 2026-12-20: 15 attempts over two hours, each runner restart re-running the same refused half)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1a unchanged-key: fix-up commit and hold-out",
+     "summary": "A fix-up's commit or a hold-out moves the candidate's content and so lets the set run again.",
+     "class": "within",
+     "why": "Either changes what is gated, so the attempt is not the same set unchanged."
+    },
+    {
+     "id": "D1a' unchanged-key: main and the tools",
+     "summary": "A move of main, or of the tools built from the tree, moves the candidate's content (HEAD's tree) and so lets the same set run again.",
+     "class": "within",
+     "why": "The line says 'the same set again unchanged': 'unchanged' would be redundant if only the set mattered, so the line itself contemplates something besides the set changing. The refusal it targets is on rows naming NO change, whose cause lies by definition outside the set - in main or the tools - so a move of either is exactly the change that can clear it. A repeat after an unrelated main move is still bounded by the bar."
+    },
+    {
+     "id": "D1b claims-round stop not recorded",
+     "summary": "The claims round's stop records no refusal and is left as it was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line is 'the runner never repeats a refused attempt'. The plan's own constraint (run.rs: a stop leaves the batch open, the supervisor resumes it) and its T47 note (the supervisor restarts a stopped runner up to restart-max) mean this stop can be resumed before the session answers, running the same set on the same content into the same refusal - lane-628's failure on another stop. The only argument given is that the content key cannot see a coordinator-side answer: a limit of the chosen key (an answer or resume could clear or extend the record), not impossibility, and no GM words for T36 are in the request to imply it. Record it, or show by measurement that this stop is never resumed unanswered."
+    },
+    {
+     "id": "D1c ledger-row stop not recorded",
+     "summary": "The ledger row's stop records no refusal and is left as it was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same as D1b, judged on its own: nothing in the blocks shows this stop is not resumed by the supervisor before its answer, re-running the same refused set; the key's blindness to a coordinator-side answer is a design difficulty, not impossibility."
+    },
+    {
+     "id": "D1d stamp stop not recorded",
+     "summary": "The stamp's stop records no refusal and is left as it was.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Same as D1b, judged on its own: no evidence this stop is not repeated on a supervisor restart before it is answered; the exclusion rests on the key chosen, not on impossibility or the request's purpose."
+    },
+    {
+     "id": "D2 red runs counted only at or before the last refusal",
+     "summary": "A red run's set counts toward the repeat stop only at or before the batch's last recorded refusal; a set re-run inside one runner's life (flaky suite, ledger rerun, lock waited out) is not stopped.",
+     "class": "within",
+     "why": "The task line's object is the refused attempt (it names lane-628's refused half, attempts 4, 6, 8, 11, 13, apart from the red full sets); counting the red run that led to the refusal goes beyond it, and the limit leaves untouched only red runs that the line does not call refused, which the bar still bounds."
+    },
+    {
+     "id": "D3a bar counts gate-running red attempts only",
+     "summary": "Lock or floor refusals and killed makes are not counted as splitting runs.",
+     "class": "within",
+     "why": "None of these produced a gate result to split on, so none is a 'splitting run' in the task line's sense."
+    },
+    {
+     "id": "D3b prefix gated alone not counted",
+     "summary": "A prefix gated alone writes no content on its run line and is not counted toward the bar.",
+     "class": "within",
+     "why": "By the plan's own description (a lock-refused prefix gated alone) it is the lock path's follow-up, not a split of a red set."
+    },
+    {
+     "id": "D3c bar reset by the arbiter's ruling acted on",
+     "summary": "After the bar's ask, make lane-eject (the arbiter's ruling acted on) starts the count again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Counted from the batch's start with no reset, a batch past its bar would re-ask the arbiter at once after every ruling and could never act on one; the task line sends the batch to the arbiter, so the arbiter's ruling must be able to move it. Literal application defeats the request's purpose."
+    },
+    {
+     "id": "D3d bar reset by push, eject, held-out or fixed without an arbiter ruling",
+     "summary": "The bar counts red attempts and its minutes only since the batch's last push, eject, held-out or fixed line, both legs restarting at each.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line sets 'a bar of splitting runs or hours (6 runs or 90 minutes)' on the batch; 'without progress' is the plan's addition (step 12, step 1). With both legs reset, a batch that ejects or pushes once every five red attempts runs for hours and never reaches the arbiter, which guts the 'or hours' leg. The plan's reason (search smell 7) is that the literal bar stopped a fixture's bisection at attempt 7 - that is the bar working as set, and preserving that bisection is existing behavior nobody asked to keep. A progressing batch sent to the arbiter costs one ask, the arbiter can rule it on; nothing is impossible or defeated. Count from the batch's first attempt (its batch line), resetting only as D3c, or get the GM's or the arbiter's ruling that progress resets it."
+    },
+    {
+     "id": "D3e eject-asked counted as progress",
+     "summary": "An eject-asked line resets the bar's count and minutes.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Weaker still than D3d: an ask removes nothing from the batch, so it is not even progress in the plan's own sense, and it resets both legs of the bar the task line set."
+    },
+    {
+     "id": "D4 runner asks the arbiter itself",
+     "summary": "The runner runs make arbiter-ask once (ask_in, subject <batch>-bar, the attempts' files) and keeps the ask on the stop's owed line, instead of an owed line naming the command.",
+     "class": "within",
+     "why": "The line asks that the batch stop and make arbiter-ask be owed with its attempts named; the runner discharging that ask itself, once, with the attempts named, does the requested thing sooner."
+    },
+    {
+     "id": "D5 repeat stop leaves the batch open",
+     "summary": "A repeat stops the runner with the batch open, nothing ejected, no arbiter ask, one line naming make lane-eject and make lane-end, said once.",
+     "class": "within",
+     "why": "The line asks only that the same set not run again unchanged; what the stop then names is not decided by it."
+    },
+    {
+     "id": "D6 records on the owed line",
+     "summary": "The repeat and bar records ride as fields of the stop's owed line and the run line; no new lane-log event.",
+     "class": "within",
+     "why": "Implementation of 'records an attempt's set and its refusal'."
+    },
+    {
+     "id": "D7 knobs",
+     "summary": "RUNS = 6 and MINUTES = 90 as GUESS knobs.",
+     "class": "within",
+     "why": "The task line's own starting values."
+    },
+    {
+     "id": "D8 order and perf tag",
+     "summary": "Independent of T34 and T35, before the batch's next restart; tagged [perf] under 451 FR-013.",
+     "class": "within",
+     "why": "Ordering and scheduling; the task stops wasted landing gates, which FR-013 counts as performance work."
+    },
+    {
+     "id": "D9 T47 found and left",
+     "summary": "A runner stopped by the repeat or bar is restarted by its supervisor up to restart-max, each restart stopping at once with no gate run, then gave-up; filed as T47, to land before T28.",
+     "class": "within",
+     "why": "No gate is re-run and no refused attempt repeated, so T36's ask holds; the leftover is restart noise and an owed line, not a wrong outcome, and it is filed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T36 (lane-628, 2026-12-20: 15 attempts over two hours, each runner restart re-running the same refused half)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T36@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T36's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T36"
+   ]
   }
  ],
  "tasks": {
@@ -925,6 +1186,19 @@
      "summary": "the move off the stopgap (moving the keys file, setting the knob, restarting without L7R_LANE_CLAUDE, seeding L7R_SPENT_BEFORE) is done by the session outside the repository and stated in the report",
      "class": "within",
      "why": "The task line says T26 replaces the stopgap. The switch-over is operational setup that a committed change cannot do, and it is reported, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "525815deeac2595c09203f92cedbf1bc010aae12963bbe0b00f5a1c0a49d9d87",
+   "reviewed": "2026-12-20",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:499-lane-builder-followups-7#T36@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T36's section as it stands"
     }
    ],
    "verdict": "CLEAR"

@@ -67,6 +67,40 @@ fn an_attempt_s_end_is_read_pushed_first_then_killed_then_its_push_then_a_refuse
     assert_eq!(came(2, false, "red"), Came::Red);
 }
 
+// 499 T36: a red attempt's `run` line names its candidate's content; a green one's does not.
+#[test]
+fn a_red_run_line_names_its_content() {
+    let b = bare("lane-attempt-content");
+    let set = changes(&["f/T01.txt", "f/T02.txt"]);
+    let reds = || {
+        let red = reds(&[], "red");
+        (redden(&red, &set), attribute::refusal(&red, &set))
+    };
+    let (one, two) = (sha("a"), sha("b"));
+    for (code, pushed) in [(2, false), (0, true)] {
+        let e = Ended {
+            n: 1,
+            halving: false,
+            took: None,
+            code,
+            minutes: 1.0,
+            pushed,
+            output: "red",
+            at: "/a/lane-1-1.log",
+            content: "t9",
+            reds: &reds,
+        };
+        let _ = ended_as(&b.lane(), ("lane-1", &b.tree), &[&one, &two], &e);
+    }
+    let runs: Vec<serde_json::Value> = b
+        .lines()
+        .into_iter()
+        .filter(|x| x["event"] == "run")
+        .collect();
+    assert_eq!(runs[0][repeat::CONTENT], "t9");
+    assert_eq!(runs[1].get(repeat::CONTENT), None);
+}
+
 // Attempt 1 of batch lane-1 over T01 and T02, ended at `code` and `pushed` or not, having printed `output`.
 fn ended(
     b: &Bare,
@@ -90,6 +124,7 @@ fn ended(
         pushed,
         output,
         at: "/a/lane-1-1.log",
+        content: "",
         reds: &reds,
     };
     ended_as(&b.lane(), ("lane-1", &b.tree), &[&one, &two], &e)
@@ -180,6 +215,7 @@ fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with
         assert!(err.contains(unnamed), "{err}");
         assert!(err.contains(lock), "{err}");
         assert_eq!(b.events()[before..], ["run", "owed"]);
+        assert_eq!(b.lines().pop().unwrap()[repeat::REFUSED], 1);
         assert_eq!(b.lines().pop().unwrap()[crate::lines::STOPPED], true);
     }
     assert!(b.entries().is_empty());

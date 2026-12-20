@@ -16,7 +16,7 @@
 
 use serde_json::json;
 
-use super::{log, stopped, Attempt, Lane};
+use super::{log, Attempt, Lane};
 
 // The ledger row's refusal, as `cheap.rs`'s `ledger_refusal` words it.
 pub const LEDGER: &str = "review passes with no ledger row";
@@ -53,9 +53,10 @@ pub(super) fn before_ticks(
     } else {
         ""
     };
-    stopped(
+    super::repeat::answer_by_hand(
         l,
         id,
+        n,
         format!("lane: batch {id}: make land refused before the push at attempt {n}, its gate green - no change's red, nothing ejected{rerun} ({line}) - answer it in the clone, then make lane-start resumes the batch: {at}"),
     )
 }
@@ -71,9 +72,10 @@ pub(super) fn claims_stopped(
     line: &str,
     at: &str,
 ) -> Result<Attempt, String> {
-    stopped(
+    super::repeat::answer_by_hand(
         l,
         id,
+        n,
         format!("lane: batch {id}: make land's gates ran green at attempt {n}, but its claims round stopped it - no change's red: nothing halved, bisected or ejected ({line}) - the session runs the claims round (make claims-owed names what is owed), then make lane-start resumes the batch: {at}"),
     )
 }
@@ -89,9 +91,10 @@ pub(super) fn stamp_refused(
     areas: &[&str],
     at: &str,
 ) -> Result<Attempt, String> {
-    stopped(
+    super::repeat::answer_by_hand(
         l,
         id,
+        n,
         format!("lane: batch {id}: make land's gates ran green, but the green-gate stamp still refused at attempt {n} - the lane's own red, no change's: nothing halved or ejected ({}) - stamp it in the clone (the gate it names, or its fix), then make lane-start resumes the batch: {at}", areas.join("; ")),
     )
 }

@@ -412,6 +412,7 @@ mod names;
 mod orphan;
 pub mod park;
 mod red;
+mod repeat;
 mod seam;
 mod sets;
 pub(crate) mod snapshot;

@@ -1,0 +1,314 @@
+// 499 T36: no refused set run again on the same content, and a batch past its bar stops with the round arbiter asked once.
+
+use std::cell::Cell;
+
+use super::super::bare::bare;
+use super::*;
+
+// A `run` line of lane-1's attempt `n` over `set`, red on `content` where given, at `utc`.
+fn run(n: u64, set: &[&str], content: Option<&str>, utc: &str) -> Value {
+    let mut x = json!({"utc": utc, "event": "run", "batch": "lane-1", "n": n, "set": set, "code": 2, "minutes": 2.0,
+        "attempt": format!("/a/lane-1-{n}.log")});
+    if let Some(c) = content {
+        x[CONTENT] = json!(c);
+    }
+    x
+}
+
+const AT: &str = "2026-12-20T20:00:00Z";
+const FULL: [&str; 3] = ["aaaaaaaaaa", "bbbbbbbbbb", "cccccccccc"];
+const HALF: [&str; 1] = ["aaaaaaaaaa"];
+
+fn names(set: &[&str]) -> Vec<String> {
+    set.iter().map(|s| (*s).to_owned()).collect()
+}
+
+// lane-628's shape: the full set red, its first half refused and the runner stopped.
+fn lane_628() -> Vec<Value> {
+    vec![
+        json!({"event": "batch", "batch": "lane-1", "changes": FULL}),
+        run(1, &FULL, Some("t1"), AT),
+        run(2, &HALF, Some("t2"), AT),
+        json!({"event": "owed", "batch": "lane-1", "stopped": true, "line": "refused", REFUSED: 2}),
+    ]
+}
+
+fn now() -> f64 {
+    l7r_base::iso::parse(AT).unwrap()
+}
+
+#[test]
+fn a_set_red_on_the_same_content_before_a_refusal_is_not_run_again() {
+    let lines = lane_628();
+    let full = before(&lines, "lane-1", &names(&FULL), "t1", now());
+    assert_eq!(
+        full,
+        Before::Repeat {
+            red: 1,
+            refused: 2,
+            by_hand: false
+        }
+    );
+    // a full sha names the same commit as its short form
+    let long = vec!["a".repeat(40)];
+    let half = before(&lines, "lane-1", &long, "t2", now());
+    assert_eq!(
+        half,
+        Before::Repeat {
+            red: 2,
+            refused: 2,
+            by_hand: false
+        }
+    );
+}
+
+#[test]
+fn a_set_moved_content_unknown_content_or_another_batch_runs() {
+    let lines = lane_628();
+    for (id, set, content) in [
+        ("lane-1", names(&FULL), "moved"),
+        ("lane-1", names(&FULL[..2]), "t1"),
+        ("lane-1", names(&FULL), ""),
+        ("lane-2", names(&FULL), "t1"),
+    ] {
+        let got = before(&lines, id, &set, content, now());
+        assert_eq!(got, Before::Run, "{set:?} {content}");
+    }
+    // no refusal yet, or the red run after the refusal: within one runner's life a set runs again (a flake, a ledger row)
+    let unrefused = &lines[..3];
+    assert_eq!(
+        before(unrefused, "lane-1", &names(&FULL), "t1", now()),
+        Before::Run
+    );
+    let mut after = lines.clone();
+    after[3][REFUSED] = json!(0);
+    assert_eq!(
+        before(&after, "lane-1", &names(&FULL), "t1", now()),
+        Before::Run
+    );
+}
+
+// The bar counts from the batch's start whatever it pushes, ejects, holds out or fixes up (499 T36's plan review, D3d), and again
+// only from the first `eject` after a bar's stop - the round arbiter's ruling acted on (D3c).
+#[test]
+fn only_an_ejection_after_a_bar_s_stop_starts_the_count_again() {
+    for event in ["push", "eject", "held-out", "fixed", crate::lines::EVENT] {
+        let mut lines = lane_628();
+        lines.push(json!({"event": event, "batch": "lane-1", "change": "a"}));
+        for n in 3..=6 {
+            lines.push(run(n, &FULL, Some("t"), AT));
+        }
+        let past = before(&lines, "lane-1", &names(&FULL), "t", now());
+        let six = matches!(past, Before::Bar { runs: 6, .. });
+        assert!(six, "{event} {past:?}");
+    }
+    let mut lines = lane_628();
+    for n in 3..=6 {
+        lines.push(run(n, &FULL, Some("t"), AT));
+    }
+    lines.push(json!({"event": "owed", "batch": "lane-1", BAR: {"asked": "m"}}));
+    lines.push(json!({"event": "eject", "batch": "lane-1", "change": "a"}));
+    assert_eq!(
+        before(&lines, "lane-1", &names(&FULL), "t", now()),
+        Before::Run
+    );
+    for n in 7..=12 {
+        lines.push(run(n, &FULL, Some("t"), AT));
+    }
+    let again = before(&lines, "lane-1", &names(&FULL), "t", now());
+    let fresh = matches!(&again, Before::Bar { runs: 6, asked: None, attempts, .. } if attempts[0] == "/a/lane-1-7.log");
+    assert!(fresh, "{again:?}");
+}
+
+// A stop after green gates is answered by a runner started by hand, never by the supervisor's restart (D1b-d).
+#[test]
+fn a_refusal_the_session_answers_stands_until_a_runner_started_by_hand() {
+    let start = json!({"event": "start", "pid": 2});
+    let stop = json!({"event": "stop", "pid": 1, "why": "error: x"});
+    let restart = json!({"event": "restart", "supervisor": "lane", "n": 1});
+    let mut lines = lane_628();
+    lines[3][ANSWER] = json!("make lane-start");
+    lines.push(stop.clone());
+    lines.push(restart);
+    lines.push(start.clone());
+    // the correctness tier's own start, and a batch's line, are no runner's start by hand
+    lines.push(json!({"event": "start", "tier": "check"}));
+    lines.push(json!({"event": "start", "batch": "lane-9"}));
+    let restarted = before(&lines, "lane-1", &names(&FULL), "t1", now());
+    assert_eq!(
+        restarted,
+        Before::Repeat {
+            red: 1,
+            refused: 2,
+            by_hand: true
+        }
+    );
+    assert!(!answered(&lines, 3));
+    lines.push(stop);
+    lines.push(start);
+    assert!(answered(&lines, 3));
+    assert_eq!(
+        before(&lines, "lane-1", &names(&FULL), "t1", now()),
+        Before::Run
+    );
+}
+
+#[test]
+fn a_batch_past_its_runs_or_its_minutes_meets_its_bar() {
+    let mut lines = vec![json!({"event": "batch", "batch": "lane-1"})];
+    for n in 1..=5 {
+        lines.push(run(n, &FULL, Some("t"), AT));
+    }
+    assert_eq!(
+        before(&lines, "lane-1", &names(&FULL), "", now()),
+        Before::Run
+    );
+    // the first run began two minutes before its line: 88 minutes after it is 90 from its start
+    let later = now() + 88.0 * 60.0;
+    let timed = before(&lines, "lane-1", &names(&FULL), "", later);
+    let files: Vec<String> = (1..=5).map(|n| format!("/a/lane-1-{n}.log")).collect();
+    let want = Before::Bar {
+        runs: 5,
+        minutes: 90.0,
+        attempts: files.clone(),
+        asked: None,
+    };
+    assert_eq!(timed, want);
+    assert_eq!(
+        before(&lines, "lane-1", &names(&FULL), "", later - 60.0),
+        Before::Run
+    );
+    lines.push(run(6, &FULL, Some("t"), AT));
+    lines.push(
+        json!({"event": "owed", "batch": "lane-1", BAR: {"asked": "dispatch round-arbiter on m"}}),
+    );
+    let past = before(&lines, "lane-1", &names(&FULL), "", now());
+    let asked = matches!(&past, Before::Bar { runs: 6, asked: Some(a), .. } if a == "dispatch round-arbiter on m");
+    assert!(asked, "{past:?}");
+}
+
+// An unjudged run (the lock's, the floor's, a prefix gated alone) is not counted, nor an earlier batch of the same id.
+#[test]
+fn only_this_batch_s_red_runs_count_toward_its_bar() {
+    let mut lines = vec![json!({"event": "batch", "batch": "lane-1"})];
+    for n in 1..=6 {
+        lines.push(run(n, &FULL, Some("t"), AT));
+    }
+    lines.push(json!({"event": "batch", "batch": "lane-1"}));
+    for n in 1..=6 {
+        lines.push(run(n, &FULL, None, AT));
+    }
+    let got = before(&lines, "lane-1", &names(&FULL), "t", now());
+    assert_eq!(got, Before::Run);
+}
+
+#[test]
+fn a_repeat_stops_the_runner_saying_so_once() {
+    let b = bare("lane-repeat-stop");
+    for x in lane_628() {
+        let event = x["event"].as_str().unwrap().to_owned();
+        b.append(&event, &x);
+    }
+    let never = |_: &str, _: &str, _: &str| -> String { unreachable!() };
+    let one = "a".repeat(40);
+    let err = guard(&b.lane(), "lane-1", 3, (&[&one], "t2"), &never).unwrap_err();
+    assert!(err.contains("attempt 3 not run"), "{err}");
+    let red = "red at attempt 2, and a refusal stopped the runner at attempt 2";
+    assert!(err.contains(red), "{err}");
+    assert!(err.contains("make lane-eject BATCH=lane-1"), "{err}");
+    let owed = b.lines().len();
+    assert_eq!(b.lines().pop().unwrap()[crate::lines::STOPPED], true);
+    // a restart meets the same: stopped again, no second line
+    let again = guard(&b.lane(), "lane-1", 3, (&[&one], "t2"), &never).unwrap_err();
+    assert_eq!((again, b.lines().len()), (err, owed));
+    // another content runs
+    assert_eq!(
+        guard(&b.lane(), "lane-1", 3, (&[&one], "t3"), &never),
+        Ok(())
+    );
+}
+
+#[test]
+fn a_batch_past_its_bar_asks_the_arbiter_once_naming_its_attempts() {
+    let b = bare("lane-repeat-bar");
+    for n in 1..=6 {
+        b.append("run", &run(n, &FULL, Some("t"), AT));
+    }
+    let asks = Cell::new(0);
+    let asker = |subject: &str, why: &str, files: &str| {
+        asks.set(asks.get() + 1);
+        assert_eq!(subject, "lane-1-bar");
+        assert!(why.contains("ran 6 attempt(s)"), "{why}");
+        let first = "/a/lane-1-1.log /a/lane-1-2.log";
+        assert!(files.starts_with(first), "{files}");
+        "dispatch round-arbiter on m".to_owned()
+    };
+    let one = "a".repeat(40);
+    let err = guard(&b.lane(), "lane-1", 7, (&[&one], ""), &asker).unwrap_err();
+    let past = "stopped before attempt 7, past its bar (6 attempt(s)";
+    assert!(err.contains(past), "{err}");
+    let owed = "the round arbiter is owed - dispatch round-arbiter on m";
+    assert!(err.contains(owed), "{err}");
+    let events = b.events();
+    assert_eq!(events[6..], ["owed"]);
+    let owed = &b.lines()[6];
+    assert_eq!(owed[crate::lines::STOPPED], true);
+    assert_eq!(owed[BAR]["attempts"].as_array().unwrap().len(), 6);
+    assert_eq!(owed[BAR]["asked"], "dispatch round-arbiter on m");
+    let again = guard(&b.lane(), "lane-1", 7, (&[&one], ""), &asker).unwrap_err();
+    assert_eq!((again, asks.get(), b.lines().len()), (err, 1, 7));
+}
+
+#[test]
+fn a_stop_after_green_gates_names_its_answer_and_its_repeat_the_hand_start() {
+    let b = bare("lane-repeat-hand");
+    b.append("batch", &json!({"batch": "lane-1"}));
+    b.append("run", &run(1, &HALF, Some("t"), AT));
+    let err = answer_by_hand::<()>(&b.lane(), "lane-1", 1, "stop".to_owned()).unwrap_err();
+    let line = b.lines().pop().unwrap();
+    assert_eq!(
+        (err.as_str(), &line[REFUSED], &line[ANSWER]),
+        ("stop", &json!(1), &json!("make lane-start"))
+    );
+    let never = |_: &str, _: &str, _: &str| -> String { unreachable!() };
+    let one = "a".repeat(40);
+    let err = guard(&b.lane(), "lane-1", 2, (&[&one], "t"), &never).unwrap_err();
+    let then = "then make lane-start runs it (a supervisor's restart does not)";
+    assert!(err.contains(then), "{err}");
+}
+
+#[test]
+fn a_refusal_writes_its_line_and_content_is_none_outside_a_repository() {
+    let b = bare("lane-repeat-refused");
+    let err = refused::<()>(&b.lane(), "lane-1", 4, "stop".to_owned()).unwrap_err();
+    let line = b.lines().pop().unwrap();
+    assert_eq!(
+        (err.as_str(), &line["event"], &line[REFUSED]),
+        ("stop", &json!("owed"), &json!(4))
+    );
+    assert_eq!(line[crate::lines::STOPPED], true);
+    assert_eq!(content(&b.tree), "");
+    let git = |args: &[&str]| {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&b.tree)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(ok.status.success(), "{ok:?}");
+        String::from_utf8(ok.stdout).unwrap()
+    };
+    git(&["init", "-q"]);
+    std::fs::write(b.tree.join("f.txt"), "x").unwrap();
+    git(&["add", "f.txt"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-qm",
+        "x",
+    ]);
+    assert_eq!(content(&b.tree), git(&["rev-parse", "HEAD^{tree}"]).trim());
+}

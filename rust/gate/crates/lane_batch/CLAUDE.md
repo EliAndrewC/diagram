@@ -14,6 +14,7 @@ with when to load it - a new entry goes in its topic's part:
 |---|---|
 | this file | every other row |
 | [`guide/01-run-rows.md`](guide/01-run-rows.md) | the `run` rows (`run.rs`, `run/`), rolled over at the md-size bar (477 T423) |
+| [`guide/02-run-snapshot-rows.md`](guide/02-run-snapshot-rows.md) | the `run/snapshot` rows (`run/snapshot.rs`, `run/snapshot/`), rolled over at the md-size bar (477 T423) |
 
 | crate | look here when | builds on |
 |---|---|---|

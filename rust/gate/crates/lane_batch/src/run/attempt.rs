@@ -4,9 +4,9 @@
 
 use super::{
     again, attribute, before_push, change_of, disk_floor, fixup, gate_lock, git, in_tree, json,
-    last_wrote, log, log_path_in, now_stamp, on_origin, short, spec_of, spec_taken, stream, ticked,
-    unowned, Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime,
-    ATTEMPTS, PUSH_FAILED,
+    last_wrote, log, log_path_in, now_stamp, on_origin, repeat, short, spec_of, spec_taken, stream,
+    ticked, unowned, Attempt, Change, Command, HandIn, Lane, Path, PathBuf, Redden, Refusal,
+    SystemTime, ATTEMPTS, PUSH_FAILED,
 };
 use crate::place::Place;
 
@@ -68,6 +68,17 @@ pub(super) fn land(
     let args = LandArgs::of(tree, id, todo)?;
     let (spec, mixed) = (args.spec.as_str(), args.mixed);
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
+    // 499 T36: a set refused before on the same content is not run again, nor a batch past its bar ([`repeat`])
+    let content = repeat::content(tree);
+    let kept = l
+        .common
+        .join(log::DIR)
+        .join(ATTEMPTS)
+        .join(format!("{id}-{n}.log"));
+    let kept = kept.to_string_lossy();
+    // the ask on one line: a batch past its bar is reached end to end alone
+    let asker = |s: &str, w: &str, f: &str| crate::ask::ask_in(tree, spec, s, w, f, &kept);
+    repeat::guard(l, id, n, (&shas, &content), &asker)?;
     let (attempt, file, err) = attempt_file(l, id, n)?;
     let t0 = now_stamp(SystemTime::now());
     // the gate read as it runs (468 T18, [`stream`]): a red one pass fixes owes the batch's fix-up before the attempt ends
@@ -114,6 +125,7 @@ pub(super) fn land(
         pushed,
         output: &output,
         at: &at,
+        content: &content,
         reds: &reds,
     };
     ended_as(l, (id, tree), &shas, &ended)
@@ -130,6 +142,8 @@ struct Ended<'a> {
     pushed: bool,
     output: &'a str,
     at: &'a str,
+    // the candidate's content, named on a red's `run` line (499 T36, [`repeat`])
+    content: &'a str,
     reds: &'a dyn Fn() -> (Redden, Refusal),
 }
 
@@ -177,6 +191,9 @@ fn ended_as(
     // the green gate beside the review this run stood on, `make land` on its stamp (468 T215, `review::TOOK`)
     if let Some(b) = e.took {
         line[crate::lines::TOOK] = json!(b);
+    }
+    if came == Came::Red && !e.content.is_empty() {
+        line[repeat::CONTENT] = json!(e.content);
     }
     l.append("run", &line)?;
     if let Some((redden, refused)) = red {

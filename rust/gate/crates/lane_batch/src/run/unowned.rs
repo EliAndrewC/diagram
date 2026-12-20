@@ -51,7 +51,7 @@ use l7r_gate_core::spec_dir;
 use l7r_records::features::lookup::Unit;
 use serde_json::{json, Value};
 
-use super::{git, short, stopped, Attempt, Lane};
+use super::{git, short, Attempt, Lane};
 use crate::place::Place;
 use crate::{attribute, log};
 
@@ -413,9 +413,11 @@ fn not_ended(
         return Ok(None);
     }
     let held = &seen.held;
-    stopped(
+    // 499 T36: the refusal named on its stop, so no restart runs this set on this content again ([`super::repeat`])
+    super::repeat::refused(
         l,
         id,
+        n,
         format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named}{held}{beside} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
     )
 }
