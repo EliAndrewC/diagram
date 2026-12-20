@@ -55,6 +55,9 @@
     }
   ],
   "named_by": [
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",
@@ -174,6 +177,26 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RUST_FORMATTED_ON_COMMIT.gate_check_kept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RUST_FORMATTED_ON_COMMIT.never_refuses"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
     {
       "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
