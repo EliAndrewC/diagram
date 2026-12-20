@@ -75,7 +75,8 @@ fn each_file_s_change_is_read_by_its_kind() {
 #[test]
 fn a_process_decision_s_own_files_are_read_as_its_md_is() {
     // 490 T67: 490 T02's builder (e9890fab70) changed comment lines, .md and these two, and ran every test of two crates
-    for name in ["ident.json", "refs.json"] {
+    // 495 T71: 495 T68's light tree could not hand in its measurements.jsonl
+    for name in ["ident.json", "refs.json", "measurements.jsonl"] {
         let path = format!("docs/process/BUILDER_SCHEDULING_POLICY/{name}");
         assert!(comments_only(&path, "{}", "{\"a\": 1}"), "{path}");
         // new, then gone
@@ -90,6 +91,10 @@ fn a_process_decision_s_own_files_are_read_as_its_md_is() {
         "docs/process//ident.json",
         "docs/settings/X/ident.json",
         "a/docs/process/X/refs.json",
+        "docs/process/measurements.jsonl",
+        "docs/process/NO_POLLING/assessments/measurements.jsonl",
+        "docs/process/NO_POLLING/other.jsonl",
+        "docs/settings/X/measurements.jsonl",
         "ident.json",
     ] {
         assert!(!comments_only(path, "{}", "{\"a\": 1}"), "{path}");

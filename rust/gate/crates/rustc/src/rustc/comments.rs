@@ -9,7 +9,8 @@
 //   `/** */`, `/*! */`) as well as plain ones (and the whitespace between tokens read as one space), a shell file's or a Makefile's
 //   changed lines each a `#` comment, a `.md` file's any line, a process decision's own `docs/process/<IDENT>/ident.json` or
 //   `refs.json` any line as its `.md` is (490 T67: check process-idents, which runs whatever this says, reads them; 490 T02's
-//   conversion of comment lines, .md and those two ran every test of two crates), a saved measurement's data (`.txt`, `.tsv`, `.csv`,
+//   conversion of comment lines, .md and those two ran every test of two crates), its `measurements.jsonl` too, which the same check
+//   reads (495 T71: 495 T68's conversion in a light tree had to leave its line out), a saved measurement's data (`.txt`, `.tsv`, `.csv`,
 //   `.json`, `.log` under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`) any line too (490 T90: 490 T81's
 //   conversion saved its run's two such files and compiled and tested, 21.1 of its 31.2 minutes), its scripts (`.py`, `.sh`) there
 //   too, and a change of the citation baseline that only takes rows out, `check process-idents --prune`'s (490 T95: 490 T92's
@@ -42,7 +43,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     let code = more_than(root, &from, files.iter().map(String::as_str));
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json and refs.json, a saved measurement's data or scripts or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json, refs.json and measurements.jsonl, a saved measurement's data or scripts or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
     }
     let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
     let more = if code.len() > 3 { " ..." } else { "" };

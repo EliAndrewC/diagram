@@ -476,6 +476,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T71 (a light tree's conversion could not hand in its recorded measurement)": {
+   "sha256": "d88ec215d39c93e4b26dad967f64fa52c6ca3975b47209ec2ece7563b6371591",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "d96d439a6e5d5dbdf2c94d340fd40f30d500071666f0ffd3a3da9edd574835fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1758,6 +1770,98 @@
      "summary": "The code is brought to why.md, whose text is unchanged; four fault tests; one landing, after T56",
      "class": "within",
      "why": "The task line says the text stands and the code is at fault. The GM asked for the fixes in between the trials (2026-12-19). Nothing touches the question-list drafts (FR-007)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T71 (a light tree's conversion could not hand in its recorded measurement)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-fix",
+     "summary": "decision() takes measurements.jsonl directly in docs/process/<IDENT>/ as a document and comments_only asks it of .jsonl; the two readers share the rule and are not changed",
+     "class": "within",
+     "why": "It is the change the task line asks for, with its test; both refusals the line names (builder-checks going on to compile, the hand-in refusing the file) come from this one rule."
+    },
+    {
+     "id": "T71-data",
+     "summary": "LANE_HOLD_RELEASED's line and both values' measurement of 1 are not written here, having landed with 495 T68's format fix ad9e078d7e",
+     "class": "within",
+     "why": "The line's second half is an outcome, and the block states it already stands, dated and with its method (git log and the two files read); nothing asked for is dropped."
+    },
+    {
+     "id": "T71-named-file",
+     "summary": "The one file name is taken, not every .jsonl under docs/process/",
+     "class": "within",
+     "why": "The task line names measurements.jsonl alone; a wider rule would be unrequested and would skip the compile where it is not sure (485 T58)."
+    },
+    {
+     "id": "T71-baseline-arm",
+     "summary": "The citation baseline, also a .jsonl, keeps its own arm ahead of the new one: only rows taken out of it are a document's change",
+     "class": "within",
+     "why": "The task line does not ask for the baseline's rule to change; it stays as it is and takes nothing from the file asked for."
+    },
+    {
+     "id": "T71-tests",
+     "summary": "Pinned by two tests: the file taken when changed, new and gone, with the same name elsewhere and another .jsonl there still code; and a light tree handing one in",
+     "class": "within",
+     "why": "Enforces exactly what the line asks ('with its test')."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T71 (a light tree's conversion could not hand in its recorded measurement)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-fix",
+     "summary": "decision() takes measurements.jsonl as a document and comments_only asks it of .jsonl; both readers share the rule",
+     "class": "within",
+     "why": "exactly the widening the task line asks for"
+    },
+    {
+     "id": "T71-texts",
+     "summary": "the header and printed line of rustc/comments.rs, the crate's CLAUDE.md row and the Makefile's comment name the file; no reader's behavior and no recipe changes",
+     "class": "within",
+     "why": "states the widened rule where it is already described; adds no behavior"
+    },
+    {
+     "id": "T71-data",
+     "summary": "LANE_HOLD_RELEASED's line and both measurement values are left as 495 T68's fix landed them",
+     "class": "within",
+     "why": "the data the task line asks for is already in place, so nothing asked is left out"
+    },
+    {
+     "id": "T71-named-file",
+     "summary": "the one file name is taken, directly in docs/process/<IDENT>/, not every .jsonl there",
+     "class": "within",
+     "why": "the task line asks for this one file; a wider rule was not asked for"
+    },
+    {
+     "id": "T71-baseline-arm",
+     "summary": "the citation baseline .jsonl keeps its own arm ahead of the new one",
+     "class": "within",
+     "why": "leaves a rule the task does not ask to change as it stands"
+    },
+    {
+     "id": "T71-tests",
+     "summary": "two tests pin the file taken when changed, new and gone, the same name elsewhere and another .jsonl still code, and a light tree's hand-in of one",
+     "class": "within",
+     "why": "the test the task line asks for; enforcement of what was asked"
+    },
+    {
+     "id": "T71-left",
+     "summary": "Found and left: none; not performance work; nothing decided by a measurement",
+     "class": "within",
+     "why": "defers no defect and narrows nothing"
     }
    ]
   }

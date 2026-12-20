@@ -1859,6 +1859,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
 # comments, doc comments too, every shell or Makefile change a # line, any .md line, a process decision's ident.json and refs.json, 490 T67,
+# and its measurements.jsonl, 495 T71,
 # a saved measurement's .txt, .tsv, .csv, .json or .log, 490 T90, its .py or .sh, or rows only taken out of the process citation
 # baseline, 490 T95) runs the format alone, no build, test or lint, a
 # doc line clippy refuses red at the promotion instead (the plan review of 2026-12-15: the GM's words part no comment from another);

@@ -32,12 +32,13 @@ fn uncommented(text: &str) -> Vec<&str> {
     out
 }
 
-// Is `path` a process decision's own `ident.json` or `refs.json`, directly in its `docs/process/<IDENT>/` (490 T67)? No other .json.
+// Is `path` a process decision's own `ident.json` or `refs.json` (490 T67) or `measurements.jsonl` (495 T71: a light tree's conversion
+// could not hand in the line `measurement_recorded` asks for), directly in its `docs/process/<IDENT>/`? No other .json or .jsonl.
 fn decision(path: &str) -> bool {
     path.strip_prefix("docs/process/")
         .and_then(|rest| rest.split_once('/'))
         .is_some_and(|(ident, name)| {
-            !ident.is_empty() && (name == "ident.json" || name == "refs.json")
+            !ident.is_empty() && matches!(name, "ident.json" | "refs.json" | "measurements.jsonl")
         })
 }
 
@@ -74,7 +75,7 @@ pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
         Some("md") => true,
         _ if measured(path) => true,
         _ if path == BASELINE => pruned(old, new),
-        Some("json") => decision(path),
+        Some("json" | "jsonl") => decision(path),
         Some("rs") => matches!((strip(old), strip(new)), (Some(a), Some(b)) if a == b),
         _ => (shell(path, old) || shell(path, new)) && uncommented(old) == uncommented(new),
     }

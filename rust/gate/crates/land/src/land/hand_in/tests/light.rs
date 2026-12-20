@@ -57,6 +57,9 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
     let (_dir, root, tree) = light("light-hand-in", "[kind: docs/tooling] a guide");
     put(&tree, "docs/guide.md", "a guide\n");
     put(&tree, "rust/a.rs", "// two\nfn a() {}\n");
+    // 495 T71: a conversion's recorded measurement
+    let row = "{\"date\": \"2026-11-28\", \"command\": \"x\"}\n";
+    put(&tree, "docs/process/X/measurements.jsonl", row);
     landed(&handed(&tree, "clone", &clear));
     assert!(holds(&root, DONE));
 }
