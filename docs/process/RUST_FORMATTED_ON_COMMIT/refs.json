@@ -56,6 +56,7 @@
   ],
   "named_by": [
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
