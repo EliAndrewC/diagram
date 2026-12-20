@@ -101,6 +101,7 @@
     "Makefile",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -191,6 +192,10 @@
       "name": "495 T83"
     },
     {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "495 T86"
+    },
+    {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs"
     },
@@ -243,6 +248,46 @@
     {
       "file": "Makefile",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_pointed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figures_rerun"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_figures.rs",
