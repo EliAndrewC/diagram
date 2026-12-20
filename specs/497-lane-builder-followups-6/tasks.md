@@ -56,6 +56,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T79 [kind: docs/tooling] 497 T76's falsifier: a day after it is on develop, the dependents' compile step of make builder-checks (check --dependents) read over every check with five or more dependents, waits counted, by steps.py in docs/records/measurements/2026-12-20/497-t76-dependents-check, beside its before (178 steps of five or more, 61,604 s, 37,595 of them waiting, over the day to 2026-12-20T09:50Z); not lower a step: back to one call a crate. One reading with T75's, the same checks' next step
       research: rendering
+- [ ] T84 [kind: local/tooling] validation goes on running a snapshot that cannot pass once its batch is halving (the round arbiter's tooling fix, ask:dead-size-rows-batch): refused in rust/gate/crates/lane_batch/src/run/unowned.rs drops the frozen snapshot when halving is set, so it never reaches the past-develop end (477 T511, T579), and a whole set's make done red on a file the snapshot already had wrong is halved at all. Before halving, and at a halving's refusal on a row naming no change, the batch ends and re-forms where develop has moved past its snapshot and the whole set's red is on content no change of the batch wrote. Cost seen 2026-12-20, lane-625: 6 runs, 61.3 min, nothing landed. Red-first on its case: the whole set red at md-size on the snapshot's own rows, a part refused on a foreign row, develop past the snapshot
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
