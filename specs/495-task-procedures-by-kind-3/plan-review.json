@@ -446,6 +446,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T59 (process-drift in T52's close-out, run 2: four more places the plan lint falls short of its decision's text)": {
+   "sha256": "58efacf24adaaa0ff80ea4bc67329c38a5241dc5174473f659f210fb4c3d17f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "07930e02f258d1000044f3b0548f4272bf44fbd140e5f7ebab447dbd52dfd75f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1682,6 +1694,52 @@
      "summary": "red first for the two extensionless cases; the .sh case of the #! line was added after the code and not run red",
      "class": "within",
      "why": "The line asks red first for the comment-only change of an extensionless script, which was run red; the .sh case is an added test, and the plan says plainly it was not."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T59 (process-drift in T52's close-out, run 2: four more places the plan lint falls short of its decision's text)",
+    "### T59 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T59-D1",
+     "summary": "gm_quotes counts quote marks from the paragraph's start, not the line's; an unclosed mark earlier in the paragraph now hides a later mention in it",
+     "class": "within",
+     "why": "The fix the task line names. The stated price is the reach of that rule: an unclosed mark already hid a later mention on its own line, and past one nothing says where the quotation ended. The replay lost no old finding and gained 9 checked quotations."
+    },
+    {
+     "id": "T59-D2",
+     "summary": "COUNT reads up to two words between a number and its noun, not CASE_COUNT's three, and DESCRIBING leaves out prepositions, articles, verbs of being, relatives, units, a plural itself counted, and words after a numeral's comma",
+     "class": "within",
+     "why": "The task line asks for 'a word or so', and both its examples (183 changed lines, 25 failing tests) are now read. The words left out mark phrases where the number does not count the noun, so they keep the check from refusing correct work. Nothing read before is dropped."
+    },
+    {
+     "id": "T59-D3",
+     "summary": "BARE_FIGURE reads a number joined to a letter or a hyphen in item 4; an ordinal and a commit's hash are not figures",
+     "class": "within",
+     "why": "All three forms the task line names (30s, a 10-minute run, 70k) are read. A hash is an id, which the decision's text as quoted leaves out; an ordinal says which one, not how many, and was not read before either. Neither the request nor the spec asks for a label on them."
+    },
+    {
+     "id": "T59-D4",
+     "summary": "NOT_A_FIGURE takes whole a task with its feature's number, a feature's name, a run's stamp and the short end of a date range",
+     "class": "within",
+     "why": "Each is an id or a date, which the decision's text as quoted says are not figures. It is needed so D2 and D3 do not refuse correct work, and it ends an existing wrong refusal of 489 T22."
+    },
+    {
+     "id": "T59-D5",
+     "summary": "MULTIPLE_RULE drops the bare 'to' and keeps 'up to'",
+     "class": "within",
+     "why": "The fix the task line names: a multiple reached is a figure, a limit is not."
+    },
+    {
+     "id": "T59-text-stands",
+     "summary": "The code is brought to why.md, whose text is unchanged; four fault tests; one landing, after T56",
+     "class": "within",
+     "why": "The task line says the text stands and the code is at fault. The GM asked for the fixes in between the trials (2026-12-19). Nothing touches the question-list drafts (FR-007)."
     }
    ]
   }

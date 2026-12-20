@@ -26,9 +26,12 @@ static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[a-z0-9]+"));
 static CODE_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
 static ITEM4: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^4\. \*\*.*?(?=^\d+\. \*\*|^#|\z)"));
 static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]*)`"));
+// Dates, a range's short end too ("2026-12-10 to 12-16"), and ids. An id is read whole (495 T59): a task with its feature's number
+// ("489 T22", "486-T06"), a feature's name ("477-lane-builder-followups") and a run's stamp, whose digits were else left standing as a
+// number.
 static NOT_A_FIGURE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d)?Z?)?\b|\b\d\d:\d\d(?::\d\d)?Z?\b|\b(?:FR|SC)-\d+[a-z]?\b|\b[TDA]\d+[a-z]?\b|\b0\d{3}\b",
+        r"\b\d{8}T\d{6}Z?\b|\b\d{3}(?:\s+|-)T\d+[a-z]?\b|\b\d{3}(?:-[A-Za-z]\w*){2,}|\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d)?Z?|\s+(?:to|and)\s+\d\d-\d\d)?\b|\b\d\d:\d\d(?::\d\d)?Z?\b|\b(?:FR|SC)-\d+[a-z]?\b|\b[TDA]\d+[a-z]?\b|\b0\d{3}\b",
     )
 });
 static NAMED: LazyLock<Regex> = LazyLock::new(|| {
@@ -64,15 +67,19 @@ const NUMBER_WORDS: &str = r"(?i:two|three|four|five|six|seven|eight|nine|ten|el
 static NUMBER_IN_WORDS: LazyLock<String> = LazyLock::new(|| {
     format!("(?:(?i:one)-)?{NUMBER_WORDS}(?:-(?i:and-)?(?:(?i:one)|{NUMBER_WORDS}))*")
 });
-static BARE_FIGURE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w-])\d[\d,.]*[x×]?(?![\w-])"));
+// Any number is a figure in item 4, joined to a letter or a hyphen too (495 T59: "30s", "a 10-minute run" and "70k" passed unread); an
+// ordinal ("2nd") and a commit's hash name, and measure nothing.
+static BARE_FIGURE: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?<![\w-])(?!\d+(?:st|nd|rd|th)\b)(?!\d+[a-f][0-9a-f]*\b(?<=[0-9a-f]{7}))\d")
+});
 // A multiple is a figure with a unit, `x` (feature 449 T203): T202's heading said today's placer did "704x its SOUND derived budget"
 // with no label and passed, since no rule read `704x` as a figure; "100x-4,400x" is two. Written close (`704x`): a spaced `2 x 3`
 // is arithmetic or a size. A rule's multiple ("past 2x", "more than 2x", "the 2x rule") states a limit, not a measurement, and is
-// no figure here (see [`MULTIPLE_RULE`]).
+// no figure here (see [`MULTIPLE_RULE`]); one after a bare "to" is what a thing came to, a figure (495 T59: "rose to 704x").
 static MULTIPLE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w.])\d[\d,]*(?:\.\d+)?[x×](?!\w)"));
 static MULTIPLE_RULE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to|within|than|to)\s+\d[\d,]*(?:\.\d+)?[x×](?!\w)|\d[\d,]*(?:\.\d+)?[x×]\s+(?:rule|leeway|cap|ceiling|limit|raise)\b",
+        r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to|within|than)\s+\d[\d,]*(?:\.\d+)?[x×](?!\w)|\d[\d,]*(?:\.\d+)?[x×]\s+(?:rule|leeway|cap|ceiling|limit|raise)\b",
     )
 });
 // A rounded figure with a unit, "20-odd minutes", is a figure too (feature 451 T308): T259's "before the gate's 20-odd minutes" passed
@@ -231,6 +238,8 @@ fn shown(sentence: &str) -> String {
 // Each double-quoted span that follows "the GM" within the same sentence, with its offset; a code span names words, it quotes no one.
 // The sentence ends at `.`, `!` or `?` before a space or a line's end, or at a blank line - so a bullet list with no blank line and
 // no full stop is one sentence, and a quote in a later bullet is read as the GM's (the unit the refusal states, feature 451 T25).
+// A mention inside a quotation attributes nothing: the marks before it are counted from its paragraph's start, since a quotation wraps
+// over line breaks (495 T59: counted from the line's, the wrapped quotation's closing mark opened a quote of the author's own words).
 // A quote two mentions of him reach is one, known by its offset; the same words quoted again are another (495 T56).
 fn gm_quotes(section: &str) -> Vec<(usize, String)> {
     let masked = CODE_SPAN
@@ -239,8 +248,8 @@ fn gm_quotes(section: &str) -> Vec<(usize, String)> {
     let bytes = masked.as_bytes();
     let mut out: Vec<(usize, String)> = Vec::new();
     for m in GM.find_iter(&masked).map_while(Result::ok) {
-        let line_start = masked[..m.start()].rfind('\n').map_or(0, |p| p + 1);
-        if masked[line_start..m.start()].matches('"').count() % 2 == 1 {
+        let paragraph = masked[..m.start()].rfind("\n\n").map_or(0, |p| p + 2);
+        if masked[paragraph..m.start()].matches('"').count() % 2 == 1 {
             continue;
         }
         let (mut i, mut quoting, mut start) = (m.end(), false, 0);
@@ -355,13 +364,17 @@ fn unlabeled_unit_figure(section: &str) -> Vec<((usize, usize), String)> {
     out
 }
 
+// A word that describes a count's noun: never one that ends the count's phrase, after which the noun is another's ("two in tests"), a
+// unit ("12 ft test"), nor a plural, which is itself what is counted ("three queues run").
+const DESCRIBING: &str = r"(?!(?i:a|about|across|after|an|and|are|as|at|before|beside|between|but|by|can|each|every|for|from|had|has|have|if|in|into|is|it|its|no|not|of|on|one|or|over|per|since|so|than|that|the|their|then|these|this|those|through|to|under|until|was|were|when|where|which|while|who|whose|will|with|without|s|ms|min|h|m|km|ft|px)(?![\w-]))(?![\w-]*[^\Wsu]s(?![\w-]))[A-Za-z][\w-]*";
 // A COUNT is a figure too (feature 449 T159, the GM 2026-11-16): "(183, 98 and 57 lines)", "1,261 cases" - the plan review sent T145
 // back unreviewable on that one parenthesis, a round of about 15 minutes a script could have spent in a second. The nouns are what this
 // project's plans count by measuring; the plan's own parts ("14 decisions", "two tasks", "11 recipes") name, not measure, and stay out.
+// Up to two words may describe the noun (495 T59: "183 changed lines" and "25 failing tests" passed unread), as `DESCRIBING` reads them.
 static COUNT: LazyLock<Regex> = LazyLock::new(|| {
     let words = &*NUMBER_IN_WORDS;
     re(&format!(
-        r"(?:(?<![\w.-])\d[\d,]*(?:\.\d+)?[kKM]?|(?<![\w-]){words})\s*(?:captions?|lines?|cases?|files?|pages?|calls?|callers?|crates?|suites?|tests?|rows?|keys?|entries|entry|findings?|differences?|mismatches?|runs?|sites?|commits?|bytes?|KB|KiB|tokens?|questions?|sources?|modules?|functions?|mutations?|outputs?|hits?|fragments?|footnotes?|URLs?|domains?|processes|process|invocations?)(?![\w-])"
+        r"(?:(?<![\w.-])\d[\d,]*(?:\.\d+)?[kKM]?|(?<![\w-]){words})(?:\s*|(?<!,)(?:\s+{DESCRIBING}){{1,2}}\s+)(?:captions?|lines?|cases?|files?|pages?|calls?|callers?|crates?|suites?|tests?|rows?|keys?|entries|entry|findings?|differences?|mismatches?|runs?|sites?|commits?|bytes?|KB|KiB|tokens?|questions?|sources?|modules?|functions?|mutations?|outputs?|hits?|fragments?|footnotes?|URLs?|domains?|processes|process|invocations?)(?![\w-])"
     ))
 });
 // A count's numeral takes a `k`, `K` or `M` (feature 451 T308): T235's "about 70k tokens and a turn each" passed the lint unlabeled and
