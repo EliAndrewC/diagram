@@ -41,6 +41,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::record::units::AT_DEVELOP;
+use l7r_gate_core::spec_dir;
+use l7r_records::features::lookup::Unit;
 use serde_json::{json, Value};
 
 use super::{git, short, stopped, Attempt, Lane};
@@ -77,8 +79,9 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
         let feature = word.split('/').next().unwrap_or_default();
         let named = closing
             && feature.starts_with(|c: char| c.is_ascii_digit())
-            && tree.join("specs").join(feature).is_dir();
-        let dir = format!("specs/{feature}/");
+            && spec_dir::dir(tree, feature).is_dir();
+        // where the feature stands, either layout (498 T03)
+        let dir = format!("{}/", spec_dir::rel(tree, feature));
         if named && !out.contains(&dir) {
             out.push(dir);
             continue;
@@ -93,10 +96,10 @@ pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
         if !failing.is_empty() && !failing.iter().any(at_fault) {
             continue;
         }
-        let spec = p
-            .strip_prefix("specs/")
-            .and_then(|r| r.split_once('/'))
-            .is_some_and(|(f, _)| !f.is_empty() && !f.contains(['<', '*']));
+        let spec = spec_dir::read(p).is_some_and(|r| {
+            let named = matches!(r.unit, Unit::Feature(f) if !f.contains(['<', '*']));
+            named && p.len() > r.home.len()
+        });
         let file = p.contains('/') && !p.contains('<') && tree.join(p).is_file();
         if (spec || file) && !out.iter().any(|o| o == p) {
             out.push(p.to_owned());
@@ -130,7 +133,7 @@ fn owner(p: &str, batch: &[String], written: &dyn Fn(&str) -> String) -> String 
     if let Some((sha, subject)) = filed {
         return format!("the session's filing {} (\"{subject}\")", short(sha));
     }
-    match p.strip_prefix("specs/").and_then(|r| r.split_once('/')) {
+    match spec_dir::feature_of(p) {
         Some((f, _)) => format!("feature {f}'s spec"),
         None => "main's own file".to_owned(),
     }

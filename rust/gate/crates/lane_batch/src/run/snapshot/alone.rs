@@ -185,7 +185,7 @@ fn gate(l: &Lane, s: &super::red::Snap, n: usize) -> Result<Ran, String> {
     let spec = feature(l, tree, id);
     let began = (l.now)();
     let (attempt, file, err) = attempt_file(l, id, n)?;
-    let spec_dir = format!("specs/{spec}");
+    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),

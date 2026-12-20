@@ -21,7 +21,7 @@ static VERDICT: LazyLock<Regex> = LazyLock::new(|| {
 });
 static REVIEWS: LazyLock<Regex> = LazyLock::new(|| {
     pyre(
-        r"(?:^MODE 3 \(VERIFY\) - round \d+ of (?:feature |specs/)|specs/)(\d+-[a-z0-9][a-z0-9-]*?)(?=[/,\s.']|$)",
+        r"(?:^MODE 3 \(VERIFY\) - round \d+ of (?:feature |specs/)|specs/(?:(?:open|closed)/features/)?)(\d+-[a-z0-9][a-z0-9-]*?)(?=[/,\s.']|$)",
     )
 });
 static FEATURE_NUMBER: LazyLock<Regex> =
@@ -294,11 +294,10 @@ fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail
 
 // The measurements that verify a finding of `subject`, from every feature's `measurements.json`.
 fn verifying(root: &Path, subject: &str) -> Vec<String> {
-    let mut measured: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+    // either layout (498 T03)
+    let mut measured: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path().join("measurements.json"))
+        .map(|d| d.join("measurements.json"))
         .filter(|p| p.is_file())
         .collect();
     sort_paths(&mut measured);
@@ -407,12 +406,10 @@ fn feature_dirs(root: &Path, d: Option<&Path>, trigger: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = d.map(Path::to_path_buf).into_iter().collect();
     if let Some(c) = FEATURE_NUMBER.captures(trigger).ok().flatten() {
         let prefix = format!("{}-", &c[1]);
-        let mut named: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
+        // either layout (498 T03)
+        let mut named: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
             .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix) && e.path().is_dir())
-            .map(|e| e.path())
+            .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&prefix))
             .collect();
         sort_paths(&mut named);
         out.extend(named);

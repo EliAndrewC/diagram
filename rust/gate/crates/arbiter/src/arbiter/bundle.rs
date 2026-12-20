@@ -246,7 +246,7 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
             _ => None,
         };
     }
-    let d = root.join("specs").join(&c[1]);
+    let d = l7r_gate_core::spec_dir::dir(root, &c[1]);
     d.is_dir().then_some(d)
 }
 

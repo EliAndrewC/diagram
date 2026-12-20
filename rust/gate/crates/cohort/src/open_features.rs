@@ -35,6 +35,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::record::args::{parse, Spec};
+use l7r_gate_core::spec_dir::rel;
 use l7r_records::features::{
     affects, closed_by_status, features, holding_for, holding_with, py_path, state,
     state_given_vocabulary, vocabulary, Feature, Vocabulary, STAGES,
@@ -203,8 +204,8 @@ fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
         let vocab = vocabulary(&root)?;
         let specs = root.join("specs");
         let listed = features(&specs)?;
-        let msg = check_message(&untagged(&root, &listed), &vocab)
-            + &placeholder_message(&off_placeholder(&vocab, &listed), &vocab)?;
+        let msg = check_message(&root, &untagged(&root, &listed), &vocab)
+            + &placeholder_message(&root, &off_placeholder(&vocab, &listed), &vocab)?;
         let code = i32::from(!msg.is_empty());
         return Ok(reply(String::new(), msg, code));
     }
@@ -283,13 +284,14 @@ fn problem(f: &Feature) -> String {
 }
 
 // The refusal, with the line to add and the tags it may name - empty when nothing is missing.
-fn check_message(missing: &[&Feature], vocab: &Vocabulary) -> String {
+// Each feature's path where it stands, either layout (498 T03).
+fn check_message(root: &Path, missing: &[&Feature], vocab: &Vocabulary) -> String {
     if missing.is_empty() {
         return String::new();
     }
     let names: Vec<String> = missing
         .iter()
-        .map(|f| format!("  specs/{}/spec.md  ({})", f.name, problem(f)))
+        .map(|f| format!("  {}/spec.md  ({})", rel(root, &f.name), problem(f)))
         .collect();
     format!(
         "open-features: {} open feature(s) do not say what they affect:\n{}\n\
@@ -317,7 +319,11 @@ fn off_placeholder<'a>(vocab: &Vocabulary, listed: &'a [Feature]) -> Vec<&'a Fea
 }
 
 // The refusal, naming each feature's placeholder - empty when every later-tier item is in its placeholder.
-fn placeholder_message(off: &[&Feature], vocab: &Vocabulary) -> Result<String, String> {
+fn placeholder_message(
+    root: &Path,
+    off: &[&Feature],
+    vocab: &Vocabulary,
+) -> Result<String, String> {
     if off.is_empty() {
         return Ok(String::new());
     }
@@ -330,15 +336,16 @@ fn placeholder_message(off: &[&Feature], vocab: &Vocabulary) -> Result<String, S
                     .as_str()
                     .ok_or_else(|| format!("AttributeError: the placeholder of {} is not a name", f.owed))?;
                 format!(
-                    "  specs/{}/  (owed at {}): carry its text into specs/{home}/spec.md under '## Carried items' and close it '**Status**: Superseded by {} (<date>): carried word for word ...'",
-                    f.name,
+                    "  {}/  (owed at {}): carry its text into {}/spec.md under '## Carried items' and close it '**Status**: Superseded by {} (<date>): carried word for word ...'",
+                    rel(root, &f.name),
                     f.owed,
+                    rel(root, home),
                     home.split('-').next().unwrap_or_default()
                 )
             }
             None => format!(
-                "  specs/{}/  (owed at {}, which has no placeholder yet): make it the {} tier's placeholder - add \"{}\": \"{}\" under \"placeholders\" in .tooling/affects.json",
-                f.name, f.owed, f.owed, f.owed, f.name
+                "  {}/  (owed at {}, which has no placeholder yet): make it the {} tier's placeholder - add \"{}\": \"{}\" under \"placeholders\" in .tooling/affects.json",
+                rel(root, &f.name), f.owed, f.owed, f.owed, f.name
             ),
         });
     }

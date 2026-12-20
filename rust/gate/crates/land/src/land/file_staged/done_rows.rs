@@ -19,12 +19,10 @@ fn done_row(line: &str) -> bool {
 
 // Whether the clone's changed `path` is a feature's arbiter.jsonl whose only change from HEAD is done rows appended.
 pub(super) fn settled_s(tree: &Path, path: &str) -> Result<bool, String> {
-    let mut parts = path.split('/');
-    let (Some("specs"), Some(_), Some("arbiter.jsonl"), None) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
-    else {
+    // a feature's own log, either layout (498 T03)
+    if !l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| file == "arbiter.jsonl") {
         return Ok(false);
-    };
+    }
     // a log deleted from the tree, or one HEAD lacks, is no appending
     let Ok(now) = std::fs::read_to_string(tree.join(path)) else {
         return Ok(false);

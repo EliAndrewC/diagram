@@ -23,6 +23,7 @@ mod plan;
 
 use std::path::Path;
 
+use l7r_gate_core::spec_dir;
 use l7r_records::features::{archive, tasks};
 
 use super::super::branches::short;
@@ -108,13 +109,21 @@ fn place(text: &str, id: &str) -> usize {
 
 // The spec directory `key` names at `tip` (as `TextsAt` reads it): the one `specs/<key>-*` where `specs/<key>` is none, else `key`.
 fn spec_dir(tree: &Path, tip: &str, key: &str) -> Result<String, String> {
-    let names = lines(&must(tree, &["ls-tree", "--name-only", tip, "specs/"])?);
+    // every feature `tip` holds, either layout (498 T03); its git error said as the listing's was
+    must(
+        tree,
+        &["rev-parse", "--verify", "-q", &format!("{tip}^{{tree}}")],
+    )?;
+    let names: Vec<String> = spec_dir::all_at(tree, tip)
+        .iter()
+        .map(|p| p.rsplit('/').next().unwrap_or_default().to_owned())
+        .collect();
     let like: Vec<&str> = names
         .iter()
-        .filter_map(|n| n.strip_prefix("specs/"))
+        .map(String::as_str)
         .filter(|n| n.starts_with(&format!("{key}-")))
         .collect();
-    let own = names.iter().any(|n| n.strip_prefix("specs/") == Some(key));
+    let own = names.iter().any(|n| n == key);
     Ok(match like[..] {
         [one] if !own => one.to_owned(),
         _ => key.to_owned(),
@@ -131,7 +140,7 @@ fn tick_of(
     id: &str,
 ) -> Result<Option<String>, String> {
     let range = format!("{}..{tip}", e.change);
-    let spec = format!("specs/{dir}/");
+    let spec = format!("{}/", spec_dir::rel_at(tree, tip, dir));
     let mut commits = lines(&must(
         tree,
         &["rev-list", "--no-merges", &range, "--", &spec],
@@ -150,7 +159,7 @@ fn tick_of(
 // `id` of spec directory `dir` unticked in the tree by the paths its tick `k` changed (`paths`): false, nothing written, where a
 // block is not found.
 fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bool, String> {
-    let dir = format!("specs/{dir}/");
+    let dir = format!("{}/", spec_dir::rel(tree, dir));
     let open_file = |p: &str| {
         p == format!("{dir}tasks.md")
             || (p.starts_with(&format!("{dir}tasks/"))

@@ -22,6 +22,7 @@ pub mod plan;
 pub mod quoted;
 pub mod record;
 pub mod regresses;
+pub mod spec_dir;
 pub mod split_doc;
 pub mod test_files;
 // The retried start (462 T638), moved down to what is now `l7r_base` by 462 T640 so its git readers start through it too.

@@ -151,16 +151,10 @@ type Open = Vec<(PathBuf, Vec<(usize, Value)>)>;
 // Rows sharing one reason: (the ruling, the why or the fix) and the rows.
 type Group<'a> = ((Value, Value), Vec<&'a (usize, Value)>);
 
-// `sorted((root / "specs").glob("*/"))`: every directory, hidden ones and links to one included.
+// `sorted((root / "specs").glob("*/"))`: every feature directory, either layout (498 T03), in name order.
 fn spec_dirs(root: &Path) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.is_dir())
-        .collect();
-    out.sort();
+    let mut out = l7r_gate_core::spec_dir::all(root);
+    out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
     out
 }
 
@@ -333,7 +327,7 @@ fn detail(d: &Path, o: &[(usize, Value)], width: i128) -> R<Vec<String>> {
 // fix it would make). A ranking row's own "Held" flag or `held` key is NOT a decision of the GM's: those come only from the questions
 // escalation-check kept (feature 432, FR-004).
 fn held(root: &Path, full: bool) -> R<Vec<String>> {
-    let f = root.join(HELD);
+    let f = l7r_gate_core::spec_dir::resolve(root, HELD);
     let load = |p: &Path| -> R<Value> {
         if !p.is_file() {
             return Ok(Value::Object(Map::new()));

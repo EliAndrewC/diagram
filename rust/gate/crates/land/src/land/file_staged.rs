@@ -62,6 +62,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_base::builder_pool::Base;
+use l7r_gate_core::spec_dir;
 use l7r_gate_core::Reply;
 use l7r_lane::coordinator;
 use l7r_records::features::archive;
@@ -160,9 +161,8 @@ fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
 // `tasks-done.md` or anything under its `archive/` ([`l7r_records::features::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
 // tracked changes are, where any other staged path is a commit somebody began and refuses.
 fn the_tick_s(path: &str) -> bool {
-    let mut parts = path.splitn(3, '/');
-    let (Some("specs"), Some(feature), Some(rest)) = (parts.next(), parts.next(), parts.next())
-    else {
+    // the feature's own file, either layout (498 T03)
+    let Some((feature, rest)) = spec_dir::feature_of(path).filter(|(_, r)| !r.is_empty()) else {
         return false;
     };
     let under = |dir: &str| rest.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
@@ -245,12 +245,14 @@ fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
 // Whether `rel` is a feature's report (462 T630): its `report.md` or a file under its `report/`, which `make feature-report
 // WRITE=1` writes ([`archive::report`]) and report.md links - the session's own, filed with the report.
 fn report_path(rel: &str) -> bool {
-    match rel.split('/').collect::<Vec<_>>().as_slice() {
-        ["specs", f, file] => !f.is_empty() && *file == archive::report::REPORT,
-        ["specs", f, dir, rest @ ..] => {
-            !f.is_empty() && *dir == archive::report::DIR && rest.iter().all(|p| !p.is_empty())
-        }
-        _ => false,
+    // the feature's own file, either layout (498 T03)
+    let Some((_, file)) = spec_dir::feature_of(rel) else {
+        return false;
+    };
+    match file.split('/').collect::<Vec<_>>().as_slice() {
+        [file] => *file == archive::report::REPORT,
+        [dir, rest @ ..] => *dir == archive::report::DIR && rest.iter().all(|p| !p.is_empty()),
+        [] => false,
     }
 }
 
@@ -380,19 +382,20 @@ fn committed(
 fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
     for p in changed.split('\0').map(str::trim) {
-        let Some(feature) = p
-            .strip_prefix("specs/")
-            .and_then(|r| r.strip_suffix(&format!("/{}", archive::request::REQUEST)))
-            .filter(|f| !f.is_empty() && !f.contains('/'))
+        // a feature's own request, either layout (498 T03)
+        let Some(feature) = spec_dir::feature_of(p)
+            .filter(|(_, file)| *file == archive::request::REQUEST)
+            .map(|(f, _)| f)
         else {
             continue;
         };
-        let parts = archive::request::write(&tree.join("specs").join(feature))?;
+        let parts = archive::request::write(&spec_dir::dir(tree, feature))?;
+        let at = spec_dir::rel(tree, feature);
         if !parts.is_empty() {
             said.push(format!(
                 "file-staged: {p} was past the {}-byte md-size bar, so it was split (make request-split, 477 T294) and filed with its parts: {}",
                 archive::MD_BOUND,
-                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+                parts.iter().map(|part| format!("{at}/{part}")).collect::<Vec<_>>().join(", ")
             ));
         }
     }

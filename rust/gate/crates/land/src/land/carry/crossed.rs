@@ -21,11 +21,11 @@ pub(super) const APPENDED: &str = "the checks brief its session appended to";
 
 // Is `path` a page session's checks brief, `specs/<feature>/briefs/<name>-checks.md`?
 fn is_checks_brief(path: &str) -> bool {
-    let parts: Vec<&str> = path.split('/').collect();
-    parts.len() == 4
-        && parts[0] == "specs"
-        && parts[2] == "briefs"
-        && parts[3].ends_with("-checks.md")
+    // either layout (498 T03)
+    l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| {
+        file.strip_prefix("briefs/")
+            .is_some_and(|n| !n.contains('/') && n.ends_with("-checks.md"))
+    })
 }
 
 // A checks brief both sides added, one side's text opening with the other's: the longer, the stub appended to. None where `path`

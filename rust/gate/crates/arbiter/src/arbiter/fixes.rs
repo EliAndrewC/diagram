@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::env::Rooted;
+use l7r_gate_core::spec_dir;
 use l7r_records::checks;
 use l7r_records::checks::arbiter as core;
 use serde_json::{json, Map, Value};
@@ -70,7 +71,7 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
         .captures(trigger)
         .ok()
         .flatten()
-        .map(|c| root.join("specs").join(&c[1]));
+        .map(|c| spec_dir::dir(root, &c[1]));
     let all = core::spec_dirs(root, "");
     [active, named]
         .into_iter()
@@ -245,8 +246,9 @@ fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
     if named.is_empty() {
         return Ok(home.to_path_buf());
     }
-    if root.join("specs").join(named).is_dir() {
-        return Ok(root.join("specs").join(named));
+    let dir = spec_dir::dir(root, named);
+    if dir.is_dir() {
+        return Ok(dir);
     }
     match core::spec_dirs(root, &format!("{named}-")).as_slice() {
         [one] => Ok(one.clone()),
@@ -477,18 +479,17 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .strip_prefix("plan:")
         .filter(|_| check == "spec-fidelity")
     {
-        let whole =
-            l7r_records::features::archive::plan_parts::full(&root.join("specs").join(slug));
+        let whole = l7r_records::features::archive::plan_parts::full(&spec_dir::dir(root, slug));
         let section = l7r_base::plan_text::task_sections(&whole).remove(pass);
         return (
-            format!("specs/{slug}'s plan section {pass}"),
+            format!("{}'s plan section {pass}", spec_dir::rel(root, slug)),
             section.unwrap_or_default(),
         );
     }
     if check != "spec-fidelity" || feature.is_empty() || feature.contains(':') {
         return (subject.to_owned(), String::new());
     }
-    let mut files: Vec<PathBuf> = std::fs::read_dir(root.join("specs").join(feature))
+    let mut files: Vec<PathBuf> = std::fs::read_dir(spec_dir::dir(root, feature))
         .into_iter()
         .flatten()
         .flatten()
@@ -506,7 +507,8 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .filter_map(|p| std::fs::read_to_string(p).ok())
         .collect::<Vec<_>>()
         .join("\n");
-    (format!("specs/{feature}'s spec files (spec*.md)"), body)
+    let at = spec_dir::rel(root, feature);
+    (format!("{at}'s spec files (spec*.md)"), body)
 }
 
 #[cfg(test)]

@@ -47,7 +47,7 @@ fn failing_seeds(record: &Value) -> Vec<i64> {
 }
 
 fn open_rows(root: &Path) -> Vec<Value> {
-    let audit = root.join(AUDIT);
+    let audit = l7r_gate_core::spec_dir::resolve(root, AUDIT);
     let closed: Value = serde_json::from_str(
         &std::fs::read_to_string(audit.join("waves.json")).unwrap_or_default(),
     )

@@ -117,7 +117,9 @@ impl Land {
         let ledger = scratch.join(dir);
         let before = texts(&ledger)?;
         let (at_ledger, ticks) = (path(&ledger), earlier.join(" "));
-        let at_records = format!("specs/{feature}/ (the records its checks wrote; make land)");
+        // where the scratch tree holds the feature, either layout (498 T03)
+        let home = l7r_gate_core::spec_dir::rel(&scratch, feature);
+        let at_records = format!("{home}/ (the records its checks wrote; make land)");
         for first in [
             vec!["--write-plan-reviews"],
             vec!["--write", at_records.as_str()],

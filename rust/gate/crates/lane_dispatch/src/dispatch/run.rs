@@ -587,7 +587,8 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 // The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
 // `common`: one `git grep`, as `l7r_lane::wait_for` reads a line there; none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
-    let spec = format!("specs/{feature}-*");
+    // either layout (498 T03)
+    let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
     let out = std::process::Command::new("git")
         .arg("--git-dir")
         .arg(common)
@@ -599,8 +600,8 @@ fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
             r"^- \[[xX]\] T[^ ]+",
             branch,
             "--",
-            &spec,
         ])
+        .args(&specs)
         .output();
     let Ok(out) = out else { return Vec::new() };
     String::from_utf8_lossy(&out.stdout)

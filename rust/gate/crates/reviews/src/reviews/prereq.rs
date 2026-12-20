@@ -114,14 +114,12 @@ fn accepted_ids(clone: &Path, name: &str, key: &str) -> BTreeSet<String> {
 
 // Every entry of every feature's `measurements.json`, each carrying its own key.
 fn measurement_records(clone: &Path) -> Vec<Value> {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .map(|rd| {
-            rd.filter_map(Result::ok)
-                .map(|e| e.path().join("measurements.json"))
-                .filter(|p| p.exists())
-                .collect()
-        })
-        .unwrap_or_default();
+    // either layout (498 T03)
+    let mut files: Vec<PathBuf> = l7r_gate_core::spec_dir::all(clone)
+        .into_iter()
+        .map(|d| d.join("measurements.json"))
+        .filter(|p| p.exists())
+        .collect();
     files.sort();
     let mut out = Vec::new();
     for path in files {

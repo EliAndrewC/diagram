@@ -330,6 +330,14 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
         0
     );
     assert!(!cwd.join("specs/487-y/briefs/handoff-1.md").exists());
+    // the new layout's handoff rolls over as today's does (498 T03)
+    let moved = cwd.join("specs/open/features/487-z/briefs/handoff.md");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::write(&moved, format!("{s1}{s2}{s3}\n")).unwrap();
+    let rel = "specs/open/features/487-z/briefs/handoff.md";
+    let said = run_at(&cwd, &["append", rel], &[("LINE", "## Session S3")]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(moved.with_file_name("handoff-1.md").is_file());
     // a file not a feature's briefs/handoff.md is never rolled
     let other = cwd.join("specs/487-x/notes/handoff.md");
     std::fs::create_dir_all(other.parent().unwrap()).unwrap();

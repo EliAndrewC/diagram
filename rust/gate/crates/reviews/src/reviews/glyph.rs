@@ -82,7 +82,7 @@ pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
 // When the feature was last REOPENED (feature 375 amendment 10, FR-042): the newest commit to `specs/<feature>` after which its
 // state is open where the previous change left it closed; kept in the clock, keyed by the directory's newest commit.
 pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
-    let dir = format!("specs/{feature}");
+    let dir = l7r_gate_core::spec_dir::rel(root, feature);
     let newest = git(root, &["log", "-1", "--format=%H", "--", &dir]).unwrap_or_default();
     if newest.is_empty() {
         return None;

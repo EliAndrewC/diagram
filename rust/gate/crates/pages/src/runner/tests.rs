@@ -200,6 +200,11 @@ fn a_session_s_command_and_its_feature() {
         brief_feature("/r/specs/449-x/briefs/b.md", "/"),
         "specs/449-x"
     );
+    // the new layout's (498 T03)
+    assert_eq!(
+        brief_feature("/r/specs/open/features/449-x/briefs/b.md", "/"),
+        "specs/open/features/449-x"
+    );
     assert_eq!(brief_feature("/r/specs/b.md", "/"), "");
     assert_eq!(brief_feature("/r/b.md", "/"), "");
     let made = new_item(&c, "/b.md", true).unwrap();

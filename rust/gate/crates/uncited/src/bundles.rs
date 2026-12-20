@@ -43,8 +43,10 @@ impl Contracts {
     // The write-up contract.
     #[must_use]
     pub fn writeup(&self) -> PathBuf {
-        self.tree
-            .join("specs/312-uncited-source-catalog/writeup-contract.md")
+        l7r_gate_core::spec_dir::resolve(
+            &self.tree,
+            "specs/312-uncited-source-catalog/writeup-contract.md",
+        )
     }
 
     // The `source-filter` contract without its frontmatter, copied into every bundle as `CONTRACT.md`: a session that has not restarted

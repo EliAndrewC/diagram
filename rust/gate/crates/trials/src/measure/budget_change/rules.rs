@@ -120,13 +120,11 @@ fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<b
 // `accepted_by` names it? That ruling opens an accepted stage to a raise (449 T250, the arbiter's tooling fix on
 // ask:449-T250-raise-accepted: the stage's acceptance was taken on a tree without the work the raise prices).
 fn raise_opened_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
-    let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
-        .map(|dir| {
-            dir.filter_map(Result::ok)
-                .map(|e| e.path().join("arbiter.jsonl"))
-                .collect()
-        })
-        .unwrap_or_default();
+    // every feature's, either layout (498 T03)
+    let mut logs: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
+        .into_iter()
+        .map(|d| d.join("arbiter.jsonl"))
+        .collect();
     logs.sort();
     ruled_by(&logs, derivation, phase, trigger, &["continue", "accept"])
 }

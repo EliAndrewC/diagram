@@ -89,7 +89,7 @@ fn feature(root: &Path, home: &Path, name: &str) -> Option<PathBuf> {
     }
     [home.to_path_buf(), root.to_path_buf()]
         .into_iter()
-        .map(|r| r.join("specs").join(name))
+        .map(|r| l7r_gate_core::spec_dir::dir(&r, name))
         .find(|d| d.is_dir())
 }
 
@@ -230,7 +230,7 @@ fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
         .find_map(|f| {
             [home.clone(), root.to_path_buf()]
                 .into_iter()
-                .map(|r| r.join("specs").join(&f))
+                .map(|r| l7r_gate_core::spec_dir::dir(&r, &f))
                 .find(|d| d.is_dir())
         })
 }

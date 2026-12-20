@@ -531,3 +531,25 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
         .stdout
         .contains("    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry"));
 }
+
+// 498 T03: a feature in the new layout is named where it stands, never at today's path.
+#[test]
+fn the_check_names_a_moved_feature_where_it_stands() {
+    let dir = repo("todo-check-moved");
+    let root = dir.to_string_lossy().into_owned();
+    tree(&dir);
+    put(
+        &dir,
+        "specs/open/features/8-y/spec.md",
+        "# Y\n**Affects**: castles\n",
+    );
+    put(&dir, "specs/open/features/8-y/tasks.md", "- [ ] T1\n");
+    let r = run(&dir, &["--root", &root, "--check"]);
+    assert_eq!(r.code, 1);
+    assert!(
+        r.stderr
+            .contains("  specs/open/features/8-y/spec.md  (unknown: castles)"),
+        "{}",
+        r.stderr
+    );
+}

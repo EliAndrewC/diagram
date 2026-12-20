@@ -239,10 +239,9 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     };
     let opening = format!("{feature}-");
     let mut texts = String::new();
-    for spec in files(&tree.join("specs")) {
-        let ours = spec
-            .file_name()
-            .is_some_and(|f| f.to_string_lossy().starts_with(&opening));
+    // either layout (498 T03)
+    for spec in l7r_gate_core::spec_dir::all(tree) {
+        let ours = l7r_gate_core::spec_dir::name(&spec).starts_with(&opening);
         if ours {
             for f in std::iter::once(spec.join("tasks.md")).chain(files(&spec.join("tasks"))) {
                 texts.push_str(&std::fs::read_to_string(f).unwrap_or_default());

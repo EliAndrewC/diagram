@@ -582,7 +582,8 @@ pub fn consulted_urls(root: &Path) -> Result<Vec<String>> {
 // The kept list or an entry that will not read.
 pub fn kept_urls(root: &Path) -> Result<Vec<String>> {
     let mut out = Vec::new();
-    for x in attempts::read(root, KEPT)? {
+    let kept = l7r_gate_core::spec_dir::found(&attempts::base(root), KEPT);
+    for x in attempts::read(root, &kept)? {
         out.push(field(&x, "raw")?);
     }
     for f in html_files(&attempts::base(root).join(attempts::UNCITED)) {

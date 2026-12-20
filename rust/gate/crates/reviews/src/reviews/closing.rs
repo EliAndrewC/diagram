@@ -53,15 +53,9 @@ pub type Carry = (String, String, String, String);
 // A `spec.md` that cannot be read (a directory, a dangling link), as `read_text` raised.
 pub fn carries(specs: &Path) -> Result<Vec<Carry>, String> {
     // `*` matches a dot directory and a link to a directory; `spec.md` is matched by `lstat`, so a dangling link is listed and raises
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(specs)
-        .map(|it| {
-            it.flatten()
-                .map(|e| e.path())
-                .filter(|p| p.is_dir())
-                .collect()
-        })
-        .unwrap_or_default();
-    dirs.sort();
+    // either layout (498 T03), by name as the glob sorted them
+    let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(specs);
+    dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
     let mut out = Vec::new();
     for d in dirs {
         let spec = d.join("spec.md");

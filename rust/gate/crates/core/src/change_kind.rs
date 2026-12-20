@@ -28,16 +28,10 @@ use l7r_records::features::tasks::id_key;
 #[must_use]
 pub fn lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
-    let dirs = std::fs::read_dir(root.join("specs"))
+    // in either layout (498 T03)
+    let dirs = crate::spec_dir::all(root)
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&format!("{feature}-")))
-        });
+        .filter(|p| crate::spec_dir::name(p).starts_with(&format!("{feature}-")));
     for d in dirs {
         let mut files = vec![d.join("tasks.md"), d.join("tasks-done.md")];
         for sub in ["tasks", "archive/tasks-done"] {

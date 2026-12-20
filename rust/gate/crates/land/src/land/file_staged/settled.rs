@@ -36,8 +36,10 @@ fn owed(aside: &Path, tip: &str, to: &str, f: &str, changed: &str) -> bool {
         .lines()
         .filter(|p| features(p).iter().any(|of| of == f))
         .any(|p| size(to, p) > MD_BOUND.max(size(tip, p)));
+    // where `to` holds the feature, either layout (498 T03)
+    let home = l7r_gate_core::spec_dir::rel_at(aside, to, f);
     let recorded = RECORDS.iter().any(|r| {
-        let record = format!("specs/{f}/{r}");
+        let record = format!("{home}/{r}");
         changed.lines().any(|p| p == record) && size(to, &record) > size(tip, &record)
     });
     let now = ticked(aside, to, f).unwrap_or_default();
@@ -91,7 +93,11 @@ pub(super) fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String
     must(aside, &["checkout", "-q", "--detach", to])?;
     let mut said = Vec::new();
     for f in &features {
-        let d = aside.join("specs").join(f);
+        // where the feature stands, either layout (498 T03)
+        let (d, home) = (
+            l7r_gate_core::spec_dir::dir(aside, f),
+            l7r_gate_core::spec_dir::rel(aside, f),
+        );
         let (mut out, mut err) = (String::new(), String::new());
         l7r_gate_task::tick::archived(&d, "file-staged", true, &mut out, &mut err);
         said.extend(
@@ -103,12 +109,12 @@ pub(super) fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String
             let parts = plan_parts::write(&d)?;
             if !parts.is_empty() {
                 said.push(format!(
-                    "specs/{f}/plan.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into {}",
-                    parts.iter().map(|p| format!("specs/{f}/{p}")).collect::<Vec<_>>().join(", ")
+                    "{home}/plan.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into {}",
+                    parts.iter().map(|p| format!("{home}/{p}")).collect::<Vec<_>>().join(", ")
                 ));
             }
         }
-        must(aside, &["add", "-A", "--", &format!("specs/{f}")])?;
+        must(aside, &["add", "-A", "--", &home])?;
     }
     if must(aside, &["diff", "--cached", "--name-only"])?.is_empty() {
         return Ok((to.to_owned(), String::new()));

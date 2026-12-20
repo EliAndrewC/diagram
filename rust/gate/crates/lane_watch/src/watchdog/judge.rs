@@ -35,8 +35,9 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "develop",
         "staging",
         "--",
-        "specs/*/tasks.md",
     ]);
+    // every feature's, either layout (498 T03)
+    git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
     let out = l7r_base::spawn::output(&mut git)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();

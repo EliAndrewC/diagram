@@ -304,7 +304,7 @@ impl Records {
             }
             None => (feature, None),
         };
-        let path = repo.join("specs").join(&feature).join("plan-review.json");
+        let path = l7r_gate_core::spec_dir::file(repo, &feature, "plan-review.json");
         let rec = self.0.entry(path).or_insert_with_key(|path| {
             std::fs::read_to_string(path)
                 .ok()
@@ -331,7 +331,7 @@ fn held(
         let tasks = or_empty(get(rec, "tasks")?, &empty);
         // a closed task's entry may stand in the review's parts since the split (462 T545): read there where the live record has none
         let entry = get(tasks, task)?.cloned().unwrap_or_else(|| {
-            let d = repo.join("specs").join(feature);
+            let d = l7r_gate_core::spec_dir::dir(repo, feature);
             let parts = l7r_records::features::archive::review(
                 &l7r_records::features::archive::files(&d),
                 task,

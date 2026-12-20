@@ -124,11 +124,10 @@ impl Land {
         if rc == 0 && out.contains("filed into") {
             self.say(&format!("land: {}", strip(&out)));
             // ...into the claims feature when this delta holds no engine code (the GM, 2026-10-26; `claims_carry.target`)
-            let rel = FILED_INTO
-                .captures(&out)
-                .ok()
-                .flatten()
-                .map_or_else(|| rel_of(&self.root, d), |m| format!("specs/{}", &m[1]));
+            let rel = FILED_INTO.captures(&out).ok().flatten().map_or_else(
+                || rel_of(&self.root, d),
+                |m| l7r_gate_core::spec_dir::rel(&self.root, &m[1]),
+            );
             let message = format!(
                 "{name}: claims findings outside the change filed as a task (make land, 405 T36)"
             );
@@ -164,11 +163,10 @@ impl Land {
 
     // `sorted((root / "specs").glob("*/<file>"))`, relative to the root.
     pub(super) fn each_spec(&self, file: &str) -> Vec<String> {
-        let mut out: Vec<String> = std::fs::read_dir(self.root.join("specs"))
+        // either layout (498 T03)
+        let mut out: Vec<String> = l7r_gate_core::spec_dir::all(&self.root)
             .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path().join(file))
+            .map(|d| d.join(file))
             .filter(|p| p.exists())
             .map(|p| rel_of(&self.root, &p))
             .collect();

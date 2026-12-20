@@ -44,7 +44,9 @@ pub(super) fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
     let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let ledger = ledger.to_string_lossy().into_owned();
     let ids = tasks.join(" ");
-    let at = format!("specs/{name}/ (the records its hand-in wrote; make builder-done)");
+    // where the feature stands, either layout (498 T03)
+    let home = l7r_records::features::lookup::place_of(&dir).1;
+    let at = format!("{home}/ (the records its hand-in wrote; make builder-done)");
     let mut out = String::new();
     for first in [vec!["--write-plan-reviews"], vec!["--write", at.as_str()]] {
         let mut args: Vec<String> = first.iter().map(|a| (*a).to_owned()).collect();

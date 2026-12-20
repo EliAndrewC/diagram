@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use l7r_gate_core::spec_dir;
 use l7r_records::features::archive::{
     self, backfill_parts, plan_parts, series::Series, tasks_parts,
 };
@@ -22,8 +23,8 @@ const SERIES: [Series; 3] = [
 
 // The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
 pub(super) fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
-    let rest = path.strip_prefix("specs/")?;
-    let (feature, file) = rest.split_once('/')?;
+    // the feature's own file, either layout (498 T03)
+    let (feature, file) = spec_dir::feature_of(path)?;
     let part = file
         .strip_prefix(series.dir)
         .is_some_and(|r| r.starts_with('/') && r.len() > 1);
@@ -33,7 +34,8 @@ pub(super) fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> 
 // Feature `feature`'s whole file of `series` at `rev` (`HEAD`, or "" for the index), its parts read too; "" where it cannot be read.
 fn whole_in(series: &Series, tree: &Path, rev: &str, feature: &str) -> String {
     series.full_with(&|rel: &str| {
-        let (rc, out) = git(tree, &["show", &format!("{rev}:specs/{feature}/{rel}")]).ok()?;
+        let home = spec_dir::rel(tree, feature);
+        let (rc, out) = git(tree, &["show", &format!("{rev}:{home}/{rel}")]).ok()?;
         (rc == 0).then_some(out)
     })
 }
@@ -47,7 +49,11 @@ fn whole_at(tree: &Path, rev: &str, feature: &str) -> String {
 pub(super) fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
     let (rc, _) = git(
         tree,
-        &["cat-file", "-e", &format!("{rev}:specs/{feature}/tasks.md")],
+        &[
+            "cat-file",
+            "-e",
+            &format!("{rev}:{}/tasks.md", spec_dir::rel_at(tree, rev, feature)),
+        ],
     )
     .ok()?;
     (rc == 0).then(|| whole_in(&tasks_parts::SERIES, tree, rev, feature))
@@ -68,7 +74,11 @@ pub(super) fn only(tree: &Path, path: &str) -> bool {
 pub(super) fn at_head(tree: &Path, feature: &str) -> Option<String> {
     let (rc, _) = git(
         tree,
-        &["cat-file", "-e", &format!("HEAD:specs/{feature}/plan.md")],
+        &[
+            "cat-file",
+            "-e",
+            &format!("HEAD:{}/plan.md", spec_dir::rel_at(tree, "HEAD", feature)),
+        ],
     )
     .ok()?;
     (rc == 0).then(|| whole_at(tree, "HEAD", feature))
@@ -87,12 +97,13 @@ pub(super) fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String
         else {
             continue;
         };
-        let parts = backfill_parts::write(&tree.join("specs").join(feature))?;
+        let parts = backfill_parts::write(&spec_dir::dir(tree, feature))?;
+        let home = spec_dir::rel(tree, feature);
         if !parts.is_empty() {
             said.push(format!(
                 "file-staged: {p} was past the {}-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: {}",
                 archive::MD_BOUND,
-                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+                parts.iter().map(|part| format!("{home}/{part}")).collect::<Vec<_>>().join(", ")
             ));
         }
     }
@@ -177,7 +188,7 @@ pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String
         let mut features: Vec<&str> = changed
             .lines()
             .filter_map(|p| {
-                let (feature, rest) = p.strip_prefix("specs/")?.split_once('/')?;
+                let (feature, rest) = spec_dir::feature_of(p)?;
                 let ours =
                     rest == file || rest.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
                 (ours && !feature.is_empty()).then_some(feature)
@@ -185,10 +196,9 @@ pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String
             .collect();
         features.dedup();
         for feature in features {
-            let (at, parts_at) = (
-                format!("specs/{feature}/{file}"),
-                format!("specs/{feature}/{dir}"),
-            );
+            // where the feature stands, either layout (498 T03)
+            let home = spec_dir::rel(tree, feature);
+            let (at, parts_at) = (format!("{home}/{file}"), format!("{home}/{dir}"));
             if !super::must(tree, &["status", "--porcelain", "--", &at, &parts_at])?.is_empty() {
                 // past the bar it cannot be rolled under the edit, and filed it would stand whole on staging: refused
                 let (_, bytes) = git(tree, &["cat-file", "-s", &format!("HEAD:{at}")])?;
@@ -197,7 +207,7 @@ pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String
                 }
                 continue;
             }
-            let parts = write(&tree.join("specs").join(feature))?;
+            let parts = write(&spec_dir::dir(tree, feature))?;
             if parts.is_empty() {
                 continue;
             }
@@ -212,7 +222,7 @@ pub(super) fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String
             said.push(format!(
                 "file-staged: {at} was past the {}-byte md-size bar, so {done} in a commit of its own on the clone's HEAD, its parts: {}",
                 archive::MD_BOUND,
-                parts.iter().map(|part| format!("specs/{feature}/{part}")).collect::<Vec<_>>().join(", ")
+                parts.iter().map(|part| format!("{home}/{part}")).collect::<Vec<_>>().join(", ")
             ));
         }
     }

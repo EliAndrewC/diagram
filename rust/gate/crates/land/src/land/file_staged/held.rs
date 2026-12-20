@@ -59,13 +59,10 @@ impl Held {
 
 // The feature directory a changed path is in, where it is one.
 fn dir_of(path: &str) -> Option<String> {
-    let mut parts = path.splitn(3, '/');
-    match (parts.next(), parts.next(), parts.next()) {
-        (Some("specs"), Some(f), Some(rest)) if !f.is_empty() && !rest.is_empty() => {
-            Some(format!("specs/{f}"))
-        }
-        _ => None,
-    }
+    // where the path has it, either layout (498 T03)
+    let r = l7r_gate_core::spec_dir::read(path)?;
+    let feature = matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_));
+    (feature && !r.file.is_empty()).then(|| r.home.to_owned())
 }
 
 // Each path `at` holds under `dirs`, and the vocabulary, written under `into` as `at` has them.
@@ -116,8 +113,8 @@ pub(super) fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String
         if !d.is_dir() {
             continue; // the delta removes it: nothing is filed there to refuse
         }
-        let number = dir
-            .trim_start_matches("specs/")
+        let number = l7r_gate_core::spec_dir::feature_of(&dir)
+            .map_or(dir.as_str(), |(f, _)| f)
             .split('-')
             .next()
             .unwrap_or_default()

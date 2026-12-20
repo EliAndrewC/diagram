@@ -225,7 +225,8 @@ fn feature(
     [tip, d, to]: [&str; 3],
     dir: &str,
 ) -> Result<Vec<(String, String, String)>, String> {
-    let name = &dir["specs/".len()..dir.len() - 1];
+    // the feature's name read from its directory, either layout (498 T03)
+    let name = l7r_gate_core::spec_dir::feature_of(dir).map_or("", |(n, _)| n);
     let first = |unit: &str| unit.lines().next().unwrap_or_default().to_owned();
     let tasks = |at: &str| once::units(&all_text_at(tree, at, name));
     let boxes = added(&tasks(tip), tasks(to)).ok_or("a task that stands is changed")?;

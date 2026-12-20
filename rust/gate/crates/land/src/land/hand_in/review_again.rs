@@ -36,11 +36,15 @@ pub(super) fn unchanged(now: &str, then: &str, task: &str) -> bool {
 // the repair never rewrites, and its review is the procedure's close-out, which follows the hand-in - so a close-out row standing at
 // the repair's hand-in (`task` of the feature's directory `d`, named `name`) was given to the ejected change's code: the reason it
 // is owed again; none recorded, none, the tick holding the task until its close-out is.
-fn close_out_again(d: &Path, name: &str, task: &str) -> Option<String> {
+fn close_out_again(d: &Path, task: &str) -> Option<String> {
     if l7r_gate_plan::plan::procedure_owed(d, task).is_some() {
         return None;
     }
-    let record = format!("specs/{name}/plan-review.json");
+    // where the feature stands, either layout (498 T03)
+    let record = format!(
+        "{}/plan-review.json",
+        l7r_records::features::lookup::place_of(d).1
+    );
     Some(format!("{task} runs a procedure that replaces the plan review: its close-out row in {record} was given to the ejected change's code, so the repair owes the procedure's close-out again - drop the row (jq 'del(.tasks.{task})' {record} > {record}.new && mv {record}.new {record}), run make builder-done again, and the session runs the close-out after the hand-in"))
 }
 
@@ -73,10 +77,11 @@ pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<Strin
         let now = plan_parts::full(&d);
         let (h, repair) = lane_log::ejected_task(&all, &lane, feature, task)?;
         if l7r_gate_plan::plan::replaces_plan_review(&d, task) {
-            return close_out_again(&d, &name, task);
+            return close_out_again(&d, task);
         }
         let at = |rel: &str| {
-            let spec = format!("{}:specs/{name}/{rel}", h.commit);
+            let home = l7r_gate_core::spec_dir::rel_at(asked.tree, &h.commit, &name);
+            let spec = format!("{}:{home}/{rel}", h.commit);
             let (rc, text) = super::super::unfinished::git(asked.tree, &["show", &spec]).ok()?;
             (rc == 0).then_some(text)
         };

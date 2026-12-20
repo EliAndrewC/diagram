@@ -122,7 +122,10 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
     let trigger = format!("red-gate@{}", utc(now));
     let mut row = json!({"detail": "a second red make done in a row", "kind": "red-gate", "t": now, "unit": ""});
     let feature = run.feature.trim();
-    if !feature.is_empty() && !feature.contains('/') && root.join("specs").join(feature).is_dir() {
+    if !feature.is_empty()
+        && !feature.contains('/')
+        && l7r_gate_core::spec_dir::dir(root, feature).is_dir()
+    {
         row["home"] = json!(feature);
         let tasks: Vec<&str> = run.tasks.split_whitespace().collect();
         if !tasks.is_empty() {

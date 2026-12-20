@@ -278,7 +278,7 @@ fn run(
     // the filing feature's, as the landing's own `make` was given it (`flaky::alone`'s rule)
     let features = features(set);
     let spec = spec_of(tree, id, features.first().map_or("", String::as_str))?;
-    let spec_dir = format!("specs/{spec}");
+    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),

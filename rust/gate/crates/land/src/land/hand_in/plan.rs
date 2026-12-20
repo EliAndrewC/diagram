@@ -42,7 +42,8 @@ fn tasks_rolled(hand: &Hand) -> Result<String, String> {
     if parts.is_empty() {
         return Ok(String::new());
     }
-    let rel = format!("specs/{}", super::super::name_of(&dir));
+    // the directory from the root, either layout (498 T03)
+    let rel = l7r_records::features::lookup::place_of(&dir).1;
     Ok(format!(
         "hand-in: {rel}/tasks.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into {}\n",
         parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")
@@ -60,7 +61,8 @@ fn plan_rolled(hand: &Hand) -> Result<String, String> {
     if parts.is_empty() {
         return Ok(String::new());
     }
-    let rel = format!("specs/{}", super::super::name_of(&dir));
+    // the directory from the root, either layout (498 T03)
+    let rel = l7r_records::features::lookup::place_of(&dir).1;
     let mut said = String::new();
     let _ = writeln!(
         said,
@@ -84,7 +86,8 @@ fn request_rolled(hand: &Hand) -> Result<String, String> {
     if parts.is_empty() {
         return Ok(String::new());
     }
-    let rel = format!("specs/{}", super::super::name_of(&dir));
+    // the directory from the root, either layout (498 T03)
+    let rel = l7r_records::features::lookup::place_of(&dir).1;
     Ok(format!(
         "hand-in: {rel}/request.md was past the {MD_BOUND}-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into {}\n",
         parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")

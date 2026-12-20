@@ -232,7 +232,7 @@ fn misaligned(root: &Path, exported: &str) -> String {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     if !named.is_empty()
-        && root.join("specs").join(named).is_dir()
+        && l7r_gate_core::spec_dir::dir(root, named).is_dir()
         && !held.is_empty()
         && held != named
     {

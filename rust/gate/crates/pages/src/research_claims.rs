@@ -186,10 +186,8 @@ fn settled_features(top: &Path) -> BTreeSet<String> {
     roots.dedup();
     let dirs: Vec<PathBuf> = roots
         .iter()
-        .filter_map(|specs| std::fs::read_dir(specs).ok())
-        .flatten()
-        .filter_map(Result::ok)
-        .map(|e| e.path())
+        // either layout (498 T03)
+        .flat_map(|specs| l7r_records::features::feature_dirs(specs))
         .filter(|d| {
             let n = py_name(d);
             n.len() >= 4

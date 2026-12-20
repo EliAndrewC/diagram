@@ -80,7 +80,9 @@ pub struct Landing<'a> {
 // left it too (451 T231) its row would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
     // read whole, a rolled-over tasks.md's parts too (477 T330)
-    let text = l7r_records::features::archive::tasks_parts::full(&repo.join("specs").join(feature));
+    let text = l7r_records::features::archive::tasks_parts::full(&l7r_gate_core::spec_dir::dir(
+        repo, feature,
+    ));
     text.lines().any(|line| {
         line.strip_prefix("- [ ] ")
             .is_some_and(|rest| rest.split_whitespace().next() == Some(task))

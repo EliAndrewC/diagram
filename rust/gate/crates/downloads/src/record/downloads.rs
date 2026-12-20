@@ -151,7 +151,10 @@ fn run_import(ctx: &Ctx, gm: &Path, high_risk: &str) -> Result<Reply, String> {
     if parts::exists(&ctx.root) {
         return Err(format!("{CANON} exists - the import runs once"));
     }
-    let imported = add::import_list(&gm_text, &read(&ctx.root.join(high_risk))?);
+    let imported = add::import_list(
+        &gm_text,
+        &read(&l7r_gate_core::spec_dir::resolve(&ctx.root, high_risk))?,
+    );
     parts::write(&ctx.root, &imported)?;
     save_state(
         &ctx.root,

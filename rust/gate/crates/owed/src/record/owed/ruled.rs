@@ -66,7 +66,7 @@ fn field(row: &Value, key: &str) -> String {
 fn closings(root: &Path, since: f64) -> Vec<Closing> {
     let mut out = Vec::new();
     for (feature, trigger) in noted(root, since) {
-        let rows = rulings_at(root, &root.join("specs").join(&feature));
+        let rows = rulings_at(root, &l7r_gate_core::spec_dir::dir(root, &feature));
         let Some(row) = rows
             .get(&trigger)
             .filter(|r| field(r, "ruling") == "accept")

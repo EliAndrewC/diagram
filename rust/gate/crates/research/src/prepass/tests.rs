@@ -171,3 +171,15 @@ fn what_the_python_refused() {
     ];
     assert!(render("x", &listing).ends_with("### a\n  w (1)"));
 }
+
+// 498 T03: a spec path in the new layout is a session note as today's is.
+#[test]
+fn a_moved_spec_path_is_a_session_note() {
+    let found = super::session_notes("<p>See specs/open/features/251-tiered-x for it.</p>");
+    let paths: Vec<&str> = found
+        .iter()
+        .filter(|i| i["label"] == "spec path")
+        .filter_map(|i| i["match"].as_str())
+        .collect();
+    assert_eq!(paths, ["specs/open/features/251-tiered-x"]);
+}

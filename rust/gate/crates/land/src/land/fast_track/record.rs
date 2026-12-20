@@ -21,10 +21,9 @@ use super::super::unfinished::git;
 
 // The feature `dir`'s record as `at` holds it, Null where it holds none.
 fn record(tree: &Path, at: &str, dir: &str) -> Result<Value, String> {
-    let (rc, text) = git(
-        tree,
-        &["show", &format!("{at}:specs/{dir}/plan-review.json")],
-    )?;
+    // where `at` holds the feature, either layout (498 T03)
+    let home = l7r_gate_core::spec_dir::rel_at(tree, at, dir);
+    let (rc, text) = git(tree, &["show", &format!("{at}:{home}/plan-review.json")])?;
     Ok(if rc == 0 {
         serde_json::from_str(&text).unwrap_or_default()
     } else {
@@ -61,7 +60,10 @@ pub(super) fn awaited(
         let before = ticked_ids(&all_text_at(tree, from, &dir));
         let after = ticked_ids(&all_text_at(tree, to, &dir));
         let [staging, laid] = [record(tree, held, &dir)?, record(tree, to, &dir)?];
-        let plan = |at: &str| open_plan_at(tree, at, &format!("specs/{dir}/"));
+        let plan = |at: &str| {
+            let home = l7r_gate_core::spec_dir::rel_at(tree, at, &dir);
+            open_plan_at(tree, at, &format!("{home}/"))
+        };
         let [staging_plan, laid_plan] = [plan(held), plan(to)];
         for id in after.difference(&before) {
             let row = &staging["tasks"][id];

@@ -30,6 +30,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T03 (the first group of callers that build or parse a spec path, plan T01 1b: they read today's layout alone)": {
+   "sha256": "130858a3731e0085b4f040ebb4316ec442830c0e72a5344e434f52e9210a4900",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "04ee92517cafb8c1e82fdeffdb230b64fd26d891346b76b8836747f78641e319",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -212,6 +224,76 @@
      "summary": "Done is the fixtures plus a sample of 233 real ids; the two ids given twice (147's T10, 463's T76) are reported as found twice and left.",
      "class": "within",
      "why": "Reporting the duplicate is the right answer, and FR-001 keeps a feature's numbers as they stand today. The figures carry their date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T03 (the first group of callers that build or parse a spec path, plan T01 1b: they read today's layout alone)",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-D1 spec_dir over the lookup",
+     "summary": "Callers reach T02's one lookup through a thin module l7r_gate_core::spec_dir (dir/rel/rel_at, listings, feature_of/feature_in, resolve/found, tree_of, pathspecs_of) rather than each naming lookup with its own fallback; downloads, lane_dispatch, lane_watch get no l7r_records Cargo line the plan's T01 1b named.",
+     "class": "within",
+     "why": "FR-006 asks every tool to find features through one lookup that reads both layouts; a single wrapper over that one lookup keeps one place for the answer where no feature stands and is a design choice the request does not touch. Departing from the plan's Cargo line is a plan detail, not the GM's words."
+    },
+    {
+     "id": "T03-D2 today's path where none stands",
+     "summary": "dir/rel return today's place when no feature stands, so callers behave as before on today's layout.",
+     "class": "within",
+     "why": "Serves the task's own 'no change of behavior on today's layout'; the request asks tools to find features wherever they stand, which this does in both layouts."
+    },
+    {
+     "id": "T03-D3 spec root and git pathspecs of specs/ left",
+     "summary": "A git pathspec or a test of specs/ whole, and roots handed to features, carries, closing::reasons and the listings, stay: they hold or read both layouts (14 lines remain by the done-grep, observed 2026-12-20).",
+     "class": "within",
+     "why": "The block states these roots are handed to functions that read both layouts; leaving the root itself narrows no part of FR-006, and SC-003's main clause (no tool looks in specs/ but through the lookup) is the test those functions meet. Premise not checkable from the bundle: that features, carries and closing::reasons read both layouts through T02's lookup and not by means of their own (which would be a second lookup against FR-006's 'one')."
+    },
+    {
+     "id": "T03-D4 patterns extended",
+     "summary": "The new layout's spec path joins research/prepass.rs's session-note pattern and two arbiter/ledger patterns.",
+     "class": "within",
+     "why": "Makes those tools find a feature in either layout, the request's purpose."
+    },
+    {
+     "id": "T03-D5 messages name the feature where it stands",
+     "summary": "Messages that built a path from a feature's name now give its path where it stands (rel).",
+     "class": "within",
+     "why": "The request's reason for numbers over paths is that 'a path changes at closing'; a path computed from the lookup at the moment the message prints cannot go stale that way, and is correct in both layouts, where a built old path would not be."
+    },
+    {
+     "id": "T03-D6 refusal wordings deferred to T18",
+     "summary": "Refusals worded 'no single specs/<n>*' and four taken_ids/fast_track/record messages keep their words here; filed as T18, after T04, before T09 (27 and 4 sites, observed 2026-12-20 by grep).",
+     "class": "within",
+     "why": "Sequencing inside the feature, not a carve-out: the rewording is filed as its own task ordered before T09 (the check refusing a new path reference), which the proposal's order in request.md and the block's item 5 put before the move, so the feature still delivers FR-006/FR-009 in full; on today's layout the words are correct, so no known defect is carried past a step."
+    },
+    {
+     "id": "T03-D7 listing order by directory name",
+     "summary": "A listing that sorted by full path sorts by directory name so a half-moved tree lists in today's order.",
+     "class": "within",
+     "why": "Keeps today's behavior and FR-010's tree-in-flight continuity; no request clause narrowed."
+    },
+    {
+     "id": "T03-D8 close-check OSError kept",
+     "summary": "close-check's grandfathered list opens the spec root first so an unreadable root still raises OSError as before.",
+     "class": "within",
+     "why": "Preserves today's behavior, which the task requires; nothing the GM asked to change."
+    },
+    {
+     "id": "T03-D9 per-feature file constants keep their words",
+     "summary": "KEPT, MISFILED, HIGH_RISK, AUDIT, HELD keep their path words, read via spec_dir::found by the feature name in them; T12 turns references into numbers.",
+     "class": "within",
+     "why": "FR-006 has the lookup take an old path by its number, and FR-009 rewrites path references 'with the move' (T12); resolving them through the lookup now and rewriting at the move is the spec's own order."
+    },
+    {
+     "id": "T03-D10 new-layout tests where the mechanism lives",
+     "summary": "New-layout cases are named for spec_dir (each layout), cohort open-features (a moved feature) and land carry/paths (each layout); pages, research and ci get tests whose layout the table does not state; the arbiter and lane crates run their own suites on today's layout, and reviews names none.",
+     "class": "within",
+     "why": "Neither the request nor the spec's requirements set a per-crate test rule; 'each crate's tests run on both layouts' is the session's task line, which the block departs from without listing it as a decision. SC-003 is checked at the feature level across the move, and test coverage is not a fidelity finding."
     }
    ]
   }

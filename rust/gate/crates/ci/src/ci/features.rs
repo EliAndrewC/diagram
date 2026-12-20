@@ -24,7 +24,7 @@ impl FeatureStatus {
             return "no spec-kit feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - diagram engine work always has one".to_owned();
         };
         if !self.exists {
-            return format!("feature '{name}' has no specs/{name}/ directory with a tasks.md - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
+            return format!("feature '{name}' has no directory with a tasks.md - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
         }
         let mut problems = Vec::new();
         if !self.faithful {
@@ -83,7 +83,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let Some(name) = name else {
         return FeatureStatus::default();
     };
-    let dir = root.join("specs").join(name);
+    let dir = l7r_gate_core::spec_dir::dir(root, name);
     let owned = Some(name.to_owned());
     // read whole, a rolled-over tasks.md's parts too (477 T330)
     let tasks = dir

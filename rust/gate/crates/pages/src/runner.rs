@@ -216,13 +216,19 @@ pub fn new_item(ctx: &Ctx, brief: &str, write: bool) -> Result<Value, Stop> {
     )
 }
 
-// `specs/NNN-slug` for a brief under a feature's directory, else "".
+// The feature's directory from the root (`specs/NNN-slug`, or where the new layout keeps it) for a brief under it, else "" (498 T03).
 #[must_use]
 pub fn brief_feature(brief: &str, cwd: &str) -> String {
+    use l7r_gate_core::spec_dir::{read_in, PathRead};
+    use l7r_records::features::lookup::Unit;
     let real = realpath(brief, cwd);
-    let parts: Vec<&str> = real.split('/').collect();
-    match parts.iter().rposition(|p| *p == "specs") {
-        Some(i) if i + 2 < parts.len() => format!("specs/{}", parts[i + 1]),
+    match read_in(&real) {
+        Some(PathRead {
+            unit: Unit::Feature(_),
+            home,
+            file,
+            ..
+        }) if !file.is_empty() => home.to_owned(),
         _ => String::new(),
     }
 }

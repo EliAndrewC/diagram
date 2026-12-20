@@ -30,6 +30,7 @@
 
 use std::path::Path;
 
+use l7r_gate_core::spec_dir;
 use l7r_gate_land::land::branches::{self, short, STAGING};
 use serde_json::{json, Value};
 
@@ -46,17 +47,16 @@ pub const TOOK: &str = "spec-taken";
 // Whether `p` is a spec file the lane takes: `specs/<feature>/tasks.md` or a part it rolled over into (477 T330), or a file under
 // `specs/<feature>/archive/`.
 fn spec_file(p: &str) -> bool {
-    if l7r_records::features::archive::tasks_parts::is_part(p) && p.split('/').count() == 4 {
+    // the feature's own file, either layout (498 T03)
+    let Some((_, r)) = spec_dir::feature_of(p) else {
+        return false;
+    };
+    if l7r_records::features::archive::tasks_parts::is_part(p) && r.split('/').count() == 2 {
         return true;
     }
-    let mut parts = p.splitn(3, '/');
-    parts.next() == Some("specs")
-        && parts.next().is_some_and(|f| !f.is_empty())
-        && parts.next().is_some_and(|r| {
-            r == "tasks.md"
-                || r.strip_prefix("archive/")
-                    .is_some_and(|a| !a.is_empty() && !a.ends_with('/'))
-        })
+    r == "tasks.md"
+        || r.strip_prefix("archive/")
+            .is_some_and(|a| !a.is_empty() && !a.ends_with('/'))
 }
 
 // The spec files row `row` names (the module's doc), as its text writes them: an absolute path's leading `/` dropped, a `:<line>`
@@ -154,12 +154,13 @@ fn every_later(
 // it changed.
 fn struck(tree: &Path, dropped: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
+    // the feature's directory where the path has it, either layout (498 T03)
     let archived = dropped.iter().filter_map(|p| {
-        p.strip_prefix("specs/")
-            .and_then(|r| r.split_once("/archive/"))
+        let read = spec_dir::read(p)?;
+        Some((read.home, read.file.strip_prefix("archive/")?))
     });
-    for (feature, part) in archived {
-        let rel = format!("specs/{feature}/archive/index.json");
+    for (home, part) in archived {
+        let rel = format!("{home}/archive/index.json");
         let at = tree.join(&rel);
         let Some(mut index) = std::fs::read_to_string(&at)
             .ok()

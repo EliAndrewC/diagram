@@ -149,15 +149,10 @@ pub(super) fn ticked(
             .collect();
         let Some(dir) = tick::spec_dir(&root, feature) else {
             // several directories of the number hold its box, which one the tick cannot tell: refused, as the tick refuses it
-            let several = std::fs::read_dir(root.join("specs"))
-                .into_iter()
-                .flatten()
-                .flatten()
-                .filter(|e| {
-                    e.file_name()
-                        .to_string_lossy()
-                        .starts_with(&format!("{feature}-"))
-                })
+            // either layout (498 T03)
+            let several = l7r_gate_core::spec_dir::all(&root)
+                .iter()
+                .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&format!("{feature}-")))
                 .count();
             if several > 1 {
                 return Err(format!("no single specs/{feature}* directory under {} - {several} match, so {}' box cannot be told; one feature number names one directory", root.display(), own.join(", ")));

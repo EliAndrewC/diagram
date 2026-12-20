@@ -37,7 +37,10 @@ static SESSION_NOTES: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         ("field", r"\b(?:Grounds|Evidence)\s*:"),
         ("feature number", r"\b[Ff]eature\s+\d{2,3}\b|\bF\d{3}\b"),
         ("task id", r"\bT\d{2,3}\b"),
-        ("spec path", r"\bspecs/\d{3}-[\w-]+"),
+        (
+            "spec path",
+            r"\bspecs/(?:(?:open|closed)/features/)?\d{3}-[\w-]+",
+        ),
         (
             "make target",
             r"\bmake\s+(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)+|quick|done|maps|map|audit|claim|tick|verify|soak)\b",

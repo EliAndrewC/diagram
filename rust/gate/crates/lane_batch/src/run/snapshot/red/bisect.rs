@@ -259,7 +259,7 @@ pub(super) fn gate(
     }
     let feature = todo.first().map_or("", |h| h.feature.as_str());
     let spec = spec_of(tree, id, feature)?;
-    let spec_dir = format!("specs/{spec}");
+    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
     let (attempt, file, err) = attempt_file(l, id, n)?;
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),

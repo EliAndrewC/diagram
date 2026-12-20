@@ -27,6 +27,7 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::spec_dir;
 use l7r_lane::fix_task::{self, Fix};
 use l7r_records::features::marks::same_tree;
 use serde_json::Value;
@@ -88,7 +89,7 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
             _ => None,
         };
     }
-    if root.join("specs").join(feature).is_dir() {
+    if spec_dir::dir(root, feature).is_dir() {
         return Some((feature.to_owned(), id.to_owned()));
     }
     match spec_dirs(root, &format!("{feature}-")).as_slice() {
@@ -100,14 +101,13 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
 // Is the task `t` ticked in `root`'s tree - archived in its feature's tasks as they stand (tasks.md and its archive, 477 T204)?
 fn ticked_in(t: &Ticked, root: &Path) -> bool {
     use l7r_records::features::tasks::{all_text, archived};
-    all_text(&root.join("specs").join(&t.0)).is_ok_and(|text| archived(&text, &t.1))
+    all_text(&spec_dir::dir(root, &t.0)).is_ok_and(|text| archived(&text, &t.1))
 }
 
-// The tree a feature directory `d` stands in: `<root>/specs/<d>`'s root.
-fn root_of(d: &Path) -> Option<&Path> {
-    d.parent()
-        .filter(|s| s.file_name().is_some_and(|n| n == "specs"))
-        .and_then(Path::parent)
+// The tree a feature directory `d` stands in, either layout (498 T03); none where `d` is no feature's directory.
+fn root_of(d: &Path) -> Option<PathBuf> {
+    let (tree, rel) = l7r_records::features::lookup::place_of(d);
+    spec_dir::feature_of(&rel).map(|_| tree)
 }
 
 // The triggers of `d`'s fixes PENDING on a task ticked in `d`'s own tree: done there, as the hand-in that ticked the task carries
@@ -119,7 +119,7 @@ pub fn ticked_by_task(d: &Path) -> Vec<String> {
     };
     pending(d)
         .iter()
-        .filter(|r| task_of(r, root).is_some_and(|t| ticked_in(&t, root)))
+        .filter(|r| task_of(r, &root).is_some_and(|t| ticked_in(&t, &root)))
         .map(|r| text(r, "fix_of"))
         .collect()
 }
@@ -132,15 +132,14 @@ pub fn held_homes(root: &Path) -> Vec<PathBuf> {
     let clone = l7r_base::layout::Layout::of(root)
         .map(|l| l.coordinator())
         .filter(|c| !same_tree(c, root));
+    // either layout (498 T03)
     let mut out: Vec<PathBuf> = clone
-        .and_then(|c| std::fs::read_dir(c.join("specs")).ok())
+        .map(|c| spec_dir::all(&c))
+        .unwrap_or_default()
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|d| d.is_dir() && !root.join("specs").join(name(d)).exists())
+        .filter(|d| !spec_dir::dir(root, &name(d)).exists())
         .collect();
-    out.sort();
+    out.sort_by_key(|d| name(d));
     out
 }
 

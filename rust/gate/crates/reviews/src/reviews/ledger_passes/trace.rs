@@ -20,7 +20,8 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static FEATURE_DIR: LazyLock<Regex> = LazyLock::new(|| re(r"specs/(\d{3})-"));
+static FEATURE_DIR: LazyLock<Regex> =
+    LazyLock::new(|| re(r"specs/(?:(?:open|closed)/features/)?(\d{3})-"));
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])(\d{4})(?!\d)"));
 static CHECKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- (\d{4}):"));
 static SECTION: LazyLock<Regex> = LazyLock::new(|| re(r"SECTION=(\d{4})"));
@@ -104,7 +105,11 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
         }
     }
     let prefix = format!("{num}-");
-    for d in entries(&repo.join("specs"), &|n| n.starts_with(&prefix)) {
+    // either layout (498 T03)
+    let mut dirs = l7r_gate_core::spec_dir::all(repo);
+    dirs.retain(|d| l7r_gate_core::spec_dir::name(d).starts_with(&prefix));
+    dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
+    for d in dirs {
         let mut files = vec![d.join("implementation-check.md")];
         files.extend(entries(&d.join("briefs"), &|n| n.ends_with(".md")));
         for f in files.iter().filter(|f| f.is_file()) {

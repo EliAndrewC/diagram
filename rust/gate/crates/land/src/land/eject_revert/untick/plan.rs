@@ -50,7 +50,7 @@ fn open_at(tree: &Path, rev: &str, dir: &str, id: &str) -> bool {
 // `id`'s plan sections of spec directory `name` moved back from the archive to the open plan of the tree (the module's doc), where
 // its tick `k` archived them: whether any moved.
 pub(super) fn back(tree: &Path, name: &str, k: &str, id: &str) -> Result<bool, String> {
-    let dir = format!("specs/{name}/");
+    let dir = format!("{}/", l7r_gate_core::spec_dir::rel(tree, name));
     let d = tree.join(&dir);
     if !d.join(plan_parts::PLAN).is_file()
         || !open_at(tree, &format!("{k}^1"), &dir, id)

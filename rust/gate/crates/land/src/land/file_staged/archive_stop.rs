@@ -12,10 +12,10 @@ use super::STAGING;
 pub(super) fn feature(stops: &[String]) -> Option<String> {
     stops.iter().find_map(|s| {
         let path = s.split_whitespace().next().unwrap_or_default();
-        match path.split('/').collect::<Vec<_>>()[..] {
-            ["specs", dir, "archive", _, ..] => dir.split('-').next().map(str::to_owned),
-            _ => None,
-        }
+        // a feature's archive, either layout (498 T03)
+        let (dir, file) = l7r_gate_core::spec_dir::feature_of(path)?;
+        let under = file.strip_prefix("archive/").is_some_and(|r| !r.is_empty());
+        under.then(|| dir.split('-').next().unwrap_or_default().to_owned())
     })
 }
 

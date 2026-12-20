@@ -70,12 +70,11 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
         let mut dirs: Vec<String> = self
             .delta_names()?
             .iter()
+            // the feature's directory where the path has it, either layout (498 T03)
             .filter_map(|n| {
-                let mut parts = n.splitn(3, '/');
-                match (parts.next(), parts.next(), parts.next()) {
-                    (Some("specs"), Some(dir), Some(_)) => Some(format!("specs/{dir}")),
-                    _ => None,
-                }
+                let r = l7r_gate_core::spec_dir::read(n)?;
+                let feature = matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_));
+                (feature && n.len() > r.home.len()).then(|| r.home.to_owned())
             })
             .collect();
         dirs.push(self.pointer());

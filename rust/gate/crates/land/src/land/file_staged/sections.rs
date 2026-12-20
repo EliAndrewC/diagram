@@ -62,13 +62,11 @@ fn without(plan: &str, ids: &[String]) -> String {
 // Whether the clone's changed `path` is a feature's plan.md whose only change from HEAD is the sections of the boxes its tasks.md
 // adds - what `make task-add` wrote beside them.
 pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
-    let Some(dir) = path.strip_suffix("/plan.md") else {
+    // a feature's own plan.md, either layout (498 T03)
+    let Some(read) = l7r_gate_core::spec_dir::read(path).filter(|r| r.file == "plan.md") else {
         return Ok(false);
     };
-    let mut parts = dir.split('/');
-    let (Some("specs"), Some(feature), None) = (parts.next(), parts.next(), parts.next()) else {
-        return Ok(false);
-    };
+    let (dir, feature) = (read.home, read.unit.name());
     if feature.is_empty() {
         return Ok(false);
     }

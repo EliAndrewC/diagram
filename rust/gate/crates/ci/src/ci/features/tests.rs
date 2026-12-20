@@ -11,7 +11,7 @@ fn no_name_and_a_missing_directory_each_say_what_to_do() {
         .contains("no spec-kit feature is named"));
     assert_eq!(feature_status(&dir, None), FeatureStatus::default());
     let missing = feature_status(&dir, Some("9-x"));
-    assert!(!missing.complete() && missing.why().contains("has no specs/9-x/"));
+    assert!(!missing.complete() && missing.why().contains("feature '9-x' has no directory"));
 }
 
 #[test]

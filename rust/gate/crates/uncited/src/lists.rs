@@ -84,7 +84,8 @@ pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
     for x in lines {
         consulted::check(&url_of(x)?, "the attempts log", &record_dir(root))?;
     }
-    let path = base(root).join(rel);
+    // a feature's file read where its feature stands (498 T03)
+    let path = l7r_gate_core::spec_dir::resolve(&base(root), rel);
     let up = path.parent().unwrap_or(&path);
     crate::mkdir(up)?;
     let _lock = consulted::locked(&consulted::home(root), 30.0)?;
@@ -141,7 +142,8 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
 // # Errors
 // A file that is not UTF-8.
 pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
-    Ok(l7r_records::attempts::read(root, rel)?)
+    let rel = l7r_gate_core::spec_dir::found(&base(root), rel);
+    Ok(l7r_records::attempts::read(root, &rel)?)
 }
 
 // A kept page judged again NOT-KEPT (a duplicate found later, a page the filter kept in error): its line leaves the kept list and a
@@ -151,7 +153,7 @@ pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
 // # Errors
 // A page not on the kept list (`ValueError`), the lock, the write, the line.
 pub fn unkeep(root: &Path, raw: &str, reasons: &[String], basis: &str, note: &str) -> Result<()> {
-    let path = base(root).join(KEPT);
+    let path = l7r_gate_core::spec_dir::resolve(&base(root), KEPT);
     let q = dumps(&json!(raw), None, false);
     {
         let _lock = consulted::locked(&consulted::home(root), 30.0)?;

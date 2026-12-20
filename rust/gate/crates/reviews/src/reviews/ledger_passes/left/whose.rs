@@ -38,6 +38,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::layout::common_git_dir;
+use l7r_gate_core::spec_dir;
 use l7r_queue::guards::event_log_hooks::{started, starts, Start};
 use l7r_queue::guards::set_down_hooks::builder_brief;
 use serde_json::Value;
@@ -217,15 +218,14 @@ impl<'a, 'b> Clues<'a, 'b> {
 
     // A feature number or directory name as this repository's specs directory.
     fn feature_dir(&self, named: &str) -> Option<String> {
-        if self.repo.join("specs").join(named).is_dir() {
+        // either layout (498 T03)
+        if spec_dir::dir(&self.repo, named).is_dir() {
             return Some(named.to_owned());
         }
         let prefix = format!("{named}-");
-        let mut hits: Vec<String> = std::fs::read_dir(self.repo.join("specs"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
+        let mut hits: Vec<String> = spec_dir::all(&self.repo)
+            .iter()
+            .map(|d| spec_dir::name(d))
             .filter(|n| n.starts_with(&prefix))
             .collect();
         (hits.len() == 1).then(|| hits.remove(0))
@@ -239,13 +239,8 @@ impl<'a, 'b> Clues<'a, 'b> {
                 .filter(|(id, _)| *id == sid)
                 .map(|(_, path)| PathBuf::from(path.trim()))
         })?;
-        let parts: Vec<String> = brief
-            .components()
-            .map(|c| c.as_os_str().to_string_lossy().into_owned())
-            .collect();
-        let feature = parts
-            .get(parts.iter().rposition(|p| p == "specs")? + 1)?
-            .clone();
+        // the feature its brief stands in, either layout (498 T03)
+        let feature = spec_dir::feature_in(&brief.to_string_lossy())?.0.to_owned();
         let body = std::fs::read_to_string(&brief).unwrap_or_default();
         // its first line below a page-load comment (`<!-- page-load: kind=check -->`, 480's briefs), its heading there
         let head = body
@@ -274,9 +269,8 @@ impl<'a, 'b> Clues<'a, 'b> {
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
         // read whole, a rolled-over tasks.md's parts too (477 T330)
-        let text = l7r_records::features::archive::tasks_parts::full(
-            &self.repo.join("specs").join(feature),
-        );
+        let text =
+            l7r_records::features::archive::tasks_parts::full(&spec_dir::dir(&self.repo, feature));
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
             .filter(|c| c[2].split('+').any(|s| s == step))

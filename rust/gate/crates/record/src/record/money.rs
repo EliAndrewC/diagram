@@ -315,7 +315,7 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
 
 // Each amount named passed over, its line in backfill.md or in a part it rolled over into (487 T08: `backfill_parts`).
 fn passed_over(root: &Path) -> BTreeSet<(String, String)> {
-    let text = backfill_parts::full(&root.join("specs").join(backfill_parts::FEATURE));
+    let text = backfill_parts::full(&l7r_gate_core::spec_dir::dir(root, backfill_parts::FEATURE));
     super::py_lines(&text)
         .iter()
         .filter_map(|l| ROW.captures(l).ok().flatten())

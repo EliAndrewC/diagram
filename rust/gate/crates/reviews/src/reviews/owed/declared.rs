@@ -13,6 +13,7 @@ use super::{found, pool_map_names, re, safe, Tree, Unit, DECLARED};
 use crate::record::bundle::py_repr;
 use crate::reviews::git;
 use l7r_gate_core::difflib::ratio;
+use l7r_gate_core::spec_dir;
 
 // a line with nothing after its colon is read too (449 T238), so `- placement-changed:` is refused with its form, never passed over
 static OCCASION: LazyLock<Regex> =
@@ -74,22 +75,16 @@ impl Started {
     #[must_use]
     pub fn read(root: &Path, text: &str) -> Option<Self> {
         let mut words = text.split([' ', ',']).filter(|w| !w.is_empty());
-        let feature = words
-            .next()?
-            .trim_start_matches("specs/")
-            .trim_end_matches('/');
+        // a path read by the feature in it, a directory found in either layout (498 T03)
+        let word = words.next()?;
+        let feature = spec_dir::feature_of(word).map_or(word.trim_end_matches('/'), |(f, _)| f);
         let task = words.next()?.to_owned();
-        let dir = std::fs::read_dir(root.join("specs"))
-            .ok()?
-            .filter_map(|e| e.ok()?.file_name().into_string().ok())
-            .filter(|d| {
-                d == feature
-                    || d.strip_prefix(feature)
-                        .is_some_and(|rest| rest.starts_with('-'))
-            })
+        let dir = spec_dir::matching(root, feature)
+            .iter()
+            .map(|d| spec_dir::name(d))
             .min()?;
         Some(Self {
-            dir: format!("specs/{dir}"),
+            dir: spec_dir::rel(root, &dir),
             task,
         })
     }
@@ -132,23 +127,22 @@ fn active_features(
         git(root, &["diff", "--name-only", base, "--", "specs"]).unwrap_or_default()
     };
     for path in touched.lines() {
-        let parts: Vec<&str> = Path::new(path)
-            .components()
-            .map(|c| c.as_os_str().to_str().unwrap_or(""))
-            .collect();
-        if parts.len() < 2
-            || parts[0] != "specs"
-            || !root.join("specs").join(parts[1]).join("tasks.md").is_file()
-        {
+        // the feature the path is in, either layout (498 T03)
+        let Some((name, _)) = spec_dir::feature_of(path) else {
+            continue;
+        };
+        let dir = spec_dir::dir(root, name);
+        if !dir.join("tasks.md").is_file() {
             continue;
         }
-        let was = boxes_at(shown, &format!("specs/{}", parts[1]));
-        let now = boxes_strict(&root.join("specs").join(parts[1]));
+        let rel = spec_dir::rel(root, name);
+        let was = boxes_at(shown, &rel);
+        let now = boxes_strict(&dir);
         if !was.is_empty() && was.contains("- [x]") && !found_box(&was) && now.trim() == was.trim()
         {
             continue;
         }
-        found.insert(format!("specs/{}", parts[1]));
+        found.insert(rel);
     }
     found.into_iter().collect()
 }

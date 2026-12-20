@@ -32,9 +32,9 @@ pub(super) fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<Str
     }
     Ok(out
         .lines()
+        // the feature the path is in, either layout (498 T03)
         .filter_map(|p| {
-            let mut parts = p.splitn(3, '/');
-            let (_, dir, rest) = (parts.next()?, parts.next()?, parts.next()?);
+            let (dir, rest) = l7r_gate_core::spec_dir::feature_of(p)?;
             let tasks =
                 rest == "tasks.md" || rest == "tasks-done.md" || rest.starts_with("archive/")
                 // a rolled-over tasks.md's part (477 T330)

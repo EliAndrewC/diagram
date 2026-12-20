@@ -157,7 +157,7 @@ fn alone_on(
     // the filing feature's, as the landing's own `make` was given it (`land`, 461 T101): the first feature of the set
     let features = features(todo);
     let spec = spec_of(tree, id, features.first().map_or("", String::as_str))?;
-    let spec_dir = format!("specs/{spec}");
+    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),

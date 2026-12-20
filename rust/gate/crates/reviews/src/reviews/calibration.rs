@@ -335,15 +335,10 @@ fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
     }
 }
 
-// The feature directories under `specs/`, in name order.
+// The feature directories in either layout (498 T03), in name order.
 fn features(root: &Path) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.is_dir())
-        .collect();
-    out.sort();
+    let mut out = l7r_gate_core::spec_dir::all(root);
+    out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
     out
 }
 

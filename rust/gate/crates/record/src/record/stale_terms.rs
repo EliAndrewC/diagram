@@ -440,7 +440,11 @@ fn read_dir(root: &Path) -> Files {
 
 // The feature directory's text files as they stood at a git ref.
 fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
-    let base = format!("specs/{feature}/");
+    // where the ref holds the feature, either layout (498 T03)
+    let base = format!(
+        "{}/",
+        l7r_gate_core::spec_dir::rel_at(clone, reference, feature)
+    );
     let names = crate::cohort::git(
         clone,
         &["ls-tree", "-r", "--name-only", reference, "--", &base],
@@ -467,21 +471,15 @@ fn all_found(old: &Files, new: &Files) -> Vec<Candidate> {
 }
 
 fn feature_dir(clone: &Path, feature: &str) -> Option<PathBuf> {
-    let exact = clone.join("specs").join(feature);
+    use l7r_gate_core::spec_dir::{all, dir, name};
+    // either layout (498 T03)
+    let exact = dir(clone, feature);
     if exact.is_dir() {
         return Some(exact);
     }
-    let mut all: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .collect();
-    all.retain(|p| {
-        p.file_name()
-            .is_some_and(|n| n.to_string_lossy().starts_with(feature))
-    });
-    all.sort();
+    let mut all: Vec<PathBuf> = all(clone);
+    all.retain(|p| name(p).starts_with(feature));
+    all.sort_by_key(|p| name(p));
     all.into_iter().next()
 }
 
@@ -501,11 +499,11 @@ pub fn cli(args: &[String]) -> Reply {
         flag("--against").unwrap_or(""),
     );
     let Some(feature) = args.first().filter(|a| !a.starts_with("--")) else {
-        return refused("name the feature directory under specs/");
+        return refused("name the feature: its number or its directory's name");
     };
     let clone = std::fs::canonicalize(clone_given).unwrap_or_else(|_| PathBuf::from(clone_given));
     let Some(dir) = feature_dir(&clone, feature) else {
-        return refused(&format!("no feature directory matches specs/{feature}*"));
+        return refused(&format!("no feature {feature} stands in either layout"));
     };
     let name = dir
         .file_name()

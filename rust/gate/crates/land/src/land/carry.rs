@@ -377,8 +377,9 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
         let read = |rel: &str| show(rel).ok().filter(|(rc, _)| *rc == 0).map(|(_, t)| t);
         Ok(plan_parts::full_with(&read))
     };
-    let number = dir
-        .trim_start_matches("specs/")
+    // the feature's name read from its path, either layout (498 T03)
+    let number = l7r_gate_core::spec_dir::feature_of(dir)
+        .map_or(dir, |(f, _)| f)
         .split('-')
         .next()
         .unwrap_or_default();

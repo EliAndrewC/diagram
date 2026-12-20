@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::{py_name, py_parent};
+use l7r_records::features::py_parent;
 
 // PROCESS: GUESS
 // The md-size bar (`checks`' `md_size::CAP`), which the handoff is held within.
@@ -18,10 +18,12 @@ pub const BAR: usize = 20_000;
 // Whether `path` is a feature's handoff, `specs/<feature>/briefs/handoff.md`.
 #[must_use]
 fn is_handoff(path: &Path) -> bool {
-    let briefs = py_parent(path);
-    py_name(path) == "handoff.md"
-        && py_name(&briefs) == "briefs"
-        && py_name(&py_parent(&py_parent(&briefs))) == "specs"
+    // read in either layout (498 T03)
+    let text = path.to_string_lossy();
+    l7r_gate_core::spec_dir::read_in(&text).is_some_and(|r| {
+        matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))
+            && r.file == "briefs/handoff.md"
+    })
 }
 
 // The next part's number: one past the highest `handoff-<n>...md` beside the head.

@@ -120,17 +120,12 @@ pub fn closing_owed(
 
 // The features closed when the check lands - the only ones it does not ask (plan D13); run once, at that commit.
 fn write_grandfathered(tools: &Tools, specs: &Path) -> Result<usize, String> {
-    let mut dirs: Vec<PathBuf> = if specs.is_dir() {
-        std::fs::read_dir(specs)
-            .map_err(|e| format!("OSError: {e}: {}", specs.display()))?
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| p.is_dir())
-            .collect()
-    } else {
-        Vec::new()
-    };
-    dirs.sort();
+    // either layout (498 T03); an unreadable spec root still raises, as the listing before it did
+    if specs.is_dir() {
+        std::fs::read_dir(specs).map_err(|e| format!("OSError: {e}: {}", specs.display()))?;
+    }
+    let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(specs);
+    dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
     let names: Vec<String> = dirs
         .iter()
         .zip(states(&dirs)?)
@@ -180,7 +175,8 @@ fn main(args: &[String], tools: &Tools, cwd: &Path) -> Result<Reply, String> {
         }
         Some(one) if args.len() == 1 => {
             let d = resolve(one, cwd);
-            let specs = d.parent().unwrap_or(&d).to_path_buf(); // `/`'s parent is itself
+            // its spec root wherever it stands (498 T03)
+            let specs = l7r_gate_core::spec_dir::tree_of(&d).1;
             reasons(tools, &specs, &[d])?
         }
         _ => return Ok(reply(String::new(), USAGE.to_owned(), 2)),
@@ -244,11 +240,9 @@ pub fn cli_in(args: &[String], tools: &Tools, cwd: &Path) -> Reply {
 // # Errors
 // What the check raised.
 pub fn owed(d: &Path, impl_check: ImplCheck) -> Result<Vec<String>, String> {
-    let specs = d.parent().unwrap_or(d).to_path_buf();
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(
-        || specs.parent().unwrap_or(&specs).to_path_buf(),
-        PathBuf::from,
-    );
+    // its tree and spec root wherever it stands (498 T03)
+    let (home, specs) = l7r_gate_core::spec_dir::tree_of(d);
+    let tree = std::env::var_os("L7R_GATE_TREE").map_or(home, PathBuf::from);
     let tools = Tools {
         tree: &tree,
         impl_check,

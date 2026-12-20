@@ -73,7 +73,7 @@ pub fn ask_in(
     files: &str,
     attempt: &str,
 ) -> String {
-    let spec_dir = format!("specs/{spec}");
+    let spec_dir = l7r_gate_core::spec_dir::rel(tree, spec);
     let env = [
         ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),

@@ -297,7 +297,7 @@ impl LandArgs {
 
     // `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
     pub(super) fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
-        let spec_dir = format!("specs/{}", self.spec);
+        let spec_dir = l7r_gate_core::spec_dir::rel(tree, &self.spec);
         let mut env = vec![
             ("SPECIFY_FEATURE", self.spec.as_str()),
             ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),

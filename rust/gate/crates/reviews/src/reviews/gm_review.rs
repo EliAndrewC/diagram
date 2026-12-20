@@ -28,6 +28,7 @@ use std::process::Command;
 use fancy_regex::Regex;
 use l7r_base::py_text::split;
 use l7r_base::pyjson::dumps;
+use l7r_gate_core::spec_dir;
 use l7r_hooks::guards::house_style_hooks::americanize_record;
 use serde_json::{json, Map, Value};
 
@@ -470,7 +471,7 @@ fn close_reasons(ctx: &Ctx, d: &Path) -> R<Vec<String>> {
         tree: ctx.tree,
         impl_check: ctx.impl_check,
     };
-    super::closing::reasons(&tools, &ctx.root.join("specs"), &[d.to_path_buf()])
+    super::closing::reasons(&tools, &spec_dir::root_of(ctx.root), &[d.to_path_buf()])
         .map(|mut found| found.each.pop().unwrap_or_default())
         .map_err(|e| Raised::Trace(format!("close_check.reasons raised:\n{e}")))
 }
@@ -525,18 +526,18 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
         && f.chars()
             .all(|c| c.is_ascii_digit() || (c.is_numeric() && !c.is_ascii()))
     {
-        let prefix = format!("{:03}-", py_int(f)?);
-        let mut hits: Vec<PathBuf> = std::fs::read_dir(&specs)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix))
-            .map(|e| e.path())
-            .collect();
-        hits.sort();
+        // either layout (498 T03)
+        let number = format!("{:03}", py_int(f)?);
+        let mut hits = spec_dir::matching(root, &number);
+        hits.sort_by_key(|d| spec_dir::name(d));
         hits.into_iter().next()
     } else {
-        Some(py_join(&specs, f))
+        let named = spec_dir::dir(root, f);
+        Some(if named.is_dir() {
+            named
+        } else {
+            py_join(&specs, f)
+        })
     };
     hit.filter(|d| d.is_dir())
         .ok_or_else(|| Raised::Exit(format!("gm-review: no specs/{f}* directory")))
@@ -590,17 +591,20 @@ fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     paths.extend(split(&others).into_iter().map(str::to_owned));
     let mut feats: Vec<String> = paths
         .iter()
-        .filter(|p| p.starts_with("specs/") && p.ends_with(&format!("/{ROWS}")))
-        .map(|p| p.split('/').nth(1).unwrap_or_default().to_owned())
+        .filter(|p| p.ends_with(&format!("/{ROWS}")))
+        .filter_map(|p| spec_dir::feature_of(p).map(|(f, _)| f.to_owned()))
         .collect();
     feats.sort();
     feats.dedup();
     let mut out = Vec::new();
     for f in feats {
-        let d = root.join("specs").join(&f);
+        let d = spec_dir::dir(root, &f);
         let later: Vec<Vec<Value>> = SETTLED_ON
             .iter()
-            .filter_map(|reff| git(&["show", &format!("{reff}:specs/{f}/{ROWS}")]))
+            .filter_map(|reff| {
+                let at = spec_dir::rel_at(root, reff, &f);
+                git(&["show", &format!("{reff}:{at}/{ROWS}")])
+            })
             .map(|t| {
                 t.lines()
                     .filter_map(|l| serde_json::from_str(l).ok())

@@ -63,10 +63,12 @@ fn read(hand: &Hand) -> Option<(Vec<PathBuf>, String)> {
     let dir = l7r_gate_task::tick::spec_dir(&hand.tree, hand.f.feature())?;
     std::fs::read_to_string(dir.join("tasks.md")).ok()?;
     let name = super::super::name_of(&dir);
+    // where the commit holds the feature, either layout (498 T03)
+    let home = l7r_gate_core::spec_dir::rel_at(&hand.tree, &hand.held, &name);
     let shown = |rel: &str| {
         must(
             &hand.tree,
-            &["show", &format!("{}:specs/{name}/{rel}", hand.held)],
+            &["show", &format!("{}:{home}/{rel}", hand.held)],
         )
         .ok()
     };
