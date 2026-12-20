@@ -61,6 +61,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T39 [kind: local/tooling] builders are dispatched whatever validation's batch is doing (the GM, 2026-12-20: 'Are we able to structurally fix the scheduler to be able to run in this mode?'): dispatch rides the lane runner's loop, so when lane-628's first pass refused (attempts 4-17) the runner stopped and no builder was started for hours; the session ran a stand-in (tmp key-dispatch.sh: make builder-next's picks, briefed and started every 120 s up to the builder count). Builder dispatch runs apart from the batch: a stopped or refused batch stops landings, never dispatch; a test that a stopped batch still dispatches, red first
       research: rendering
+- [ ] T40 [kind: local/tooling] the soft-cap pause (499 T10) holds only builders that would run on the capped account (the GM, 2026-12-20, of builders on API keys while Julie's weekly subscription usage stood at 95%): where builder-account (499 T26) names a key with budget left, the pool is not paused and the runner dispatches on the key; at inherit, or with no key budget, T10 pauses as now; a test each way, red first (waits: T26 lands)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
