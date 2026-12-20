@@ -45,6 +45,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [x] T43 [kind: local/tooling] two l7r-gate launches at once in one tree write their kept-build stamp through one temporary name: scripts/hooks/lib/tool-source.sh writes $stamp.new and moves it to $stamp in three places (lines 296, 341, 516), so the first to move it takes it from the second, whose mv fails (mv: cannot stat .tools-same.l7r-gate.new, seen twice on 2026-12-19 over four makes started together in b7, each still exit 0) and whose sha can land in the other's stamp; a name of each process's own ($stamp.new.$$) ends it, with a case in tests/hooks/test-l7r-gate.6.sh Withdrawn 2026-12-20: folded into T19
       research: rendering
+- [ ] T47 [bugfix] [kind: local/tooling] the week-used column of make task-time-turns-and-tokens jumps between two weeks: over 2026-12-19T20:00Z to 12-20T02:00Z it reads 70, 70, 88, 88, 77, 88, 80 percent, all as Eli, since some usage lines carry a reading of 88% that resets 2026-12-21T04:00Z, unchanged all evening, and others the live one, 70 to 81%, that resets 2026-12-24T03:00Z (the lane's fix-up builder's lines at 01:13Z and 01:28Z carry the first). Find where the 88% comes from (a stale file, or another account's reading given Eli's name - say which), log each line with its own account's live reading, and have the column show one account's one week, a second account in a column of its own
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
