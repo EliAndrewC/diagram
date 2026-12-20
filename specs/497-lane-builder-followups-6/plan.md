@@ -164,3 +164,38 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T15 repair r659 (origin/main c3b9b76c44 not taken into staging: one function rewritten on both sides)
+
+- **Approach**: the merge of origin/main `c3b9b76c44` was filed as stopping in `rust/guard/shared/queue/src/builder_queue/light/tests.rs`,
+  where T09 and lane-620's fix-up r657 each added tests. T15 (`a1b2080e14`) came onto staging meanwhile, so the merge stops in
+  `rust/gate/crates/rustc/src/rustc/own_writes.rs` too.
+- **`own_writes.rs` keeps T15's answer in r657's form.** T15 made what a rewrite of the checks' own says of the code one of moved, stood or
+  unread, inside `vouched`, a generic function that took closures. r657, built on main without T15, took `vouched` apart into the plain
+  functions `stood` and `say`, since coverage reads a closure in a generic function as unreached by each caller that never calls it. Here
+  `stood` and `say` carry T15's answer (`Option<bool>`, nothing for unread), and T15's closure over a pass is the plain function `stands`.
+  Either side whole would lose the other: main's says a git call that failed is code that moved, staging's brings the unreached lines back.
+- **`light/tests.rs` holds the tests of both sides**, T09's of `converts` first, each body as its side wrote it. r657's reach `Lights::text`'s
+  return of what `staging` holds and the idle filter of `held`, which T09 left as they were.
+- Every other file main changed stands as git merged it.
+
+### T15 Approach (checklist part A)
+
+1. **The goal, in the world.** Staging holds origin/main `c3b9b76c44`, so the promotion behind this repair moves again.
+2. **The constraints.** T15's behavior stands, every test of r657, T09 and T15 is kept, and no closure goes back into a generic function.
+3. **Where each comes from.** O: the diffs of both sides from the merge base `7badb78d8e`, and r657's commit message, read 2026-12-20.
+4. **Do they describe the world here?** Yes: read in this tree, which holds the merge on staging's tip `55d66870de`.
+5. **The order.** On staging's tip; one commit, the merge.
+6. **The exits.** Green: `make builder-checks` over each crate main's side changed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** No file unmerged; the tests of `tests/own_writes.rs`, T15's of the unread state among them, and T09's and r657's of `light/tests.rs` pass in `make builder-checks`. No red-first: the merge adds no behavior.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: the correctness tier could not take main.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

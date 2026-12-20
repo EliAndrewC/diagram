@@ -48,7 +48,10 @@ fn state_but(world: &World, but: &str) -> String {
 
 // `rewrite`, a rewrite of the tree by the checks themselves, done and said (the module's header); outside a stand-in's run, only done.
 pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
-    vouched(world, |_| Some(true), rewrite)
+    let stood = stood(world);
+    let done = rewrite();
+    say(world, stood);
+    done
 }
 
 // [`own`] for a pass over the crate in `dir` that takes time: said only where nothing but that crate's sources moved while it ran, and,
@@ -57,15 +60,24 @@ pub(super) fn own_in(world: &World, dir: &str, pass: impl FnOnce() -> Ran) -> Ra
     let sources = SOURCES.map(|s| format!("{dir}/{s}")).join("\n");
     let read = || (state_but(world, &sources), state(world));
     let began = world.root.opt(STATE).map(|_| read());
-    let stands = |ran: &Ran| {
-        let (b, (rest, all)) = (began.as_ref()?, read());
-        let beside = same(&b.0, &rest)?;
-        if !beside || ran.code == 0 {
-            return Some(beside);
-        }
-        same(&b.1, &all)
+    let stood = stood(world);
+    let ran = pass();
+    let known = match (stood, began) {
+        (Some(true), Some(began)) => stands(&began, &read(), ran.code),
+        _ => stood,
     };
-    vouched(world, stands, pass)
+    say(world, known);
+    ran
+}
+
+// Whether what a pass that ended with `code` did stands, by the code beside its crate and the whole of it as it `began` and `now`;
+// nothing where a reading it turns on could not be made.
+fn stands(began: &(String, String), now: &(String, String), code: i32) -> Option<bool> {
+    let beside = same(&began.0, &now.0)?;
+    if !beside || code == 0 {
+        return Some(beside);
+    }
+    same(&began.1, &now.1)
 }
 
 // Whether two readings of the code are one; nothing where either could not be made.
@@ -73,29 +85,28 @@ fn same(a: &str, b: &str) -> Option<bool> {
     (!a.is_empty() && !b.is_empty()).then(|| a == b)
 }
 
-// `rewrite` done and, where the code was the file's before it and what it did `stands`, said; [`UNREAD`] where one of the two is not known.
-fn vouched<T>(
-    world: &World,
-    stands: impl FnOnce(&T) -> Option<bool>,
-    rewrite: impl FnOnce() -> T,
-) -> T {
-    let Some(file) = world.root.opt(STATE) else {
-        return rewrite();
-    };
-    let before = std::fs::read_to_string(&file).unwrap_or_default();
-    let stood = match before.trim() {
+// Whether the code, before a rewrite, is what the file says of it; nothing where one of the two is not known, or outside a stand-in's run.
+fn stood(world: &World) -> Option<bool> {
+    let file = world.root.opt(STATE)?;
+    let before = std::fs::read_to_string(file).unwrap_or_default();
+    match before.trim() {
         "" => Some(false),
         UNREAD => None,
         said => same(&state(world), said),
+    }
+}
+
+// The code as a rewrite left it said to the file where it is `known` to be the checks' own, nothing where it is known not to be, and
+// [`UNREAD`] where neither is known; outside a stand-in's run, no file.
+fn say(world: &World, known: Option<bool>) {
+    let Some(file) = world.root.opt(STATE) else {
+        return;
     };
-    let done = rewrite();
-    let known = stood.and_then(|s| if s { stands(&done) } else { Some(false) });
     let now = match known {
         Some(true) => Some(state(world)).filter(|s| !s.is_empty()),
         Some(false) => Some(String::new()),
         None => None,
     };
     let now = now.unwrap_or_else(|| UNREAD.to_owned());
-    let _ = std::fs::write(&file, now);
-    done
+    let _ = std::fs::write(file, now);
 }

@@ -320,7 +320,7 @@
    "declared": "spec-fidelity"
   },
   "### T15 Approach (checklist part A)": {
-   "sha256": "202d7699db1d3460a0b87fdd490a0d78add0d3a711920c48ac9b08a913a503d5",
+   "sha256": "b9efaa5c65eca2aac3f700751cbaabf32c8f5644e92ec8c11acec721fb121ada",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -399,6 +399,12 @@
   },
   "### T61 Approach (checklist part A)": {
    "sha256": "40a0c95933c2f6665685b5e0db0e4564f911c7fa07be630e6f5d5efe681a20b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T15 repair r659 (origin/main c3b9b76c44 not taken into staging: one function rewritten on both sides)": {
+   "sha256": "65e27b7004c7d0f928ea6b8179356850781703016bac9f3e9e8bef3154ee786b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -2762,6 +2768,98 @@
      "summary": "Checklist part A: goal, constraints, order after 494 T52 and T58, exits, one landing, done by the named tests",
      "class": "within",
      "why": "Restates the task line and the ruling and drops nothing from either; nothing is recorded as found and left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T15 Approach (checklist part A)",
+    "### T15 repair r659 (origin/main c3b9b76c44 not taken into staging: one function rewritten on both sides)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1",
+     "summary": "The merge is repaired on staging's current tip, where it stops in own_writes.rs, not in light/tests.rs as it was filed.",
+     "class": "within",
+     "why": "It takes the conflict as it stands now; the goal, staging holding main so promotion moves, is the GM's concern of 2026-12-19 about blocked promotions."
+    },
+    {
+     "id": "R2",
+     "summary": "own_writes.rs keeps T15's three-state answer (moved, stood, unread) inside r657's plain functions stood, say and stands.",
+     "class": "within",
+     "why": "Both sides' behavior is kept; neither is dropped, and the form is an implementation choice."
+    },
+    {
+     "id": "R3",
+     "summary": "light/tests.rs is taken whole from main; converts and T09's test of it stay out until T09's own repair brings them back.",
+     "class": "within",
+     "why": "T09 was already ejected from staging before this repair; the merge removes nothing staging held, and the block names where T09's test returns."
+    },
+    {
+     "id": "R4",
+     "summary": "Every other file main changed stands as git merged it.",
+     "class": "within",
+     "why": "It leaves nothing of either side out."
+    },
+    {
+     "id": "R5",
+     "summary": "One merge commit on staging's tip, proven by make builder-checks over each crate main's side changed, with T15's and r657's tests among them.",
+     "class": "within",
+     "why": "The check verifies that both sides still work; it narrows nothing asked."
+    },
+    {
+     "id": "R6",
+     "summary": "No red-first test, since the merge adds no behavior.",
+     "class": "within",
+     "why": "Both sides' existing tests, T15's of the unread state among them, are kept and run; no requested check is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T15 Approach (checklist part A)",
+    "### T15 repair r659 (origin/main c3b9b76c44 not taken into staging: one function rewritten on both sides)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "own_writes.rs is resolved by carrying T15's moved/stood/unread answer (Option<bool>) in r657's plain functions stood, say and stands, rather than taking either side whole",
+     "class": "within",
+     "why": "Keeps the behavior of both sides; the block names what each side whole would lose."
+    },
+    {
+     "id": "D2",
+     "summary": "light/tests.rs holds the tests of both T09 and r657, T09's of converts first, each body as its side wrote it",
+     "class": "within",
+     "why": "No test is dropped. It replaces the earlier text's taking of main's file, which rested on T09 being off staging; the order of tests changes nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "Every other file main changed stands as git merged it",
+     "class": "within",
+     "why": "The ordinary result of a merge; nothing asked for is left out."
+    },
+    {
+     "id": "D4",
+     "summary": "One commit, the merge, on staging's tip, in one landing",
+     "class": "within",
+     "why": "The repair is taking main into staging so the promotion moves again, which is what is asked of it; it adds no other work."
+    },
+    {
+     "id": "D5",
+     "summary": "Done is no file unmerged and the tests of own_writes and light (T15's, T09's, r657's) passing in make builder-checks over each crate main's side changed; no red-first",
+     "class": "within",
+     "why": "A merge adds no behavior to show red first, and both sides' own tests are the check that each side's behavior survived."
+    },
+    {
+     "id": "D6",
+     "summary": "On red, what failed is recorded and the task set down; a claim that it cannot be done is ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Leaves nothing dropped on the session's own word."
     }
    ]
   }

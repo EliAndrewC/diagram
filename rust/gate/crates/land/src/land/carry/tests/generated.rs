@@ -40,10 +40,10 @@ fn text(root: &Path) -> String {
     std::fs::read_to_string(root.join(REFS)).unwrap()
 }
 
-fn lost() -> Result<Result<usize, Vec<String>>, String> {
-    Ok(Err(vec![format!(
+fn lost() -> Result<usize, Vec<String>> {
+    Err(vec![format!(
         "the working tree does not hold the applied commit's {REFS}"
-    )]))
+    )])
 }
 
 // 494 T84's closing half (ffdaeede74, 2026-12-19): both sides took the `specs/` entries out of the list and the base's other lines
@@ -79,11 +79,11 @@ fn a_list_the_pick_lost_is_refused_and_named() {
         Ok(Applied::Verified { .. })
     ));
     git(&root, &["checkout", "-q", "HEAD", "--", REFS]);
-    assert_eq!(verified(&root, &sha, &[]), lost());
+    assert_eq!(verified(&root, &sha, &[]), Ok(lost()));
     // both sides changed the one line and the tree holds the base's: no clean merge, so refused too
     let ours = list(&["a.rs", "z.rs"]);
     let (_dir, root, sha) = sides("generated-lost-conflict", [&was, &theirs, &ours]);
-    assert_eq!(verified(&root, &sha, &[]), lost());
+    assert_eq!(verified(&root, &sha, &[]), Ok(lost()));
 }
 
 // `make process-refs` run over the applied work writes the list back to HEAD's own text, the commit's having been out of date: held
@@ -116,6 +116,6 @@ fn a_list_written_again_by_its_generator_is_held_and_a_stale_one_is_not() {
     put(&root, "docs/other.md", "and HELD_RULE\n");
     git(&root, &["add", "docs/other.md"]);
     let before = text(&root);
-    assert_eq!(verified(&root, &sha, &[]), lost());
+    assert_eq!(verified(&root, &sha, &[]), Ok(lost()));
     assert_eq!(text(&root), before);
 }

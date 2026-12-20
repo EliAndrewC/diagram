@@ -599,6 +599,19 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
     assert!(over("462 T4 T2 T6", None).is_empty());
     // nothing of the list is offered: the whole of what is left is named
     assert_eq!(over("462 T3 T2", None).len(), 2);
+    // a task the ranking itself passed over is named with the ranking's reason
+    let held = ["462 T4".to_owned()];
+    l7r_lane::pool_hold::set(&clone.join(".git"), &held, "the GM's go", "t").unwrap();
+    let said = over("462 T4 T6", Some("462 T6"));
+    assert_eq!(said.len(), 1, "{said:#?}");
+    assert!(said[0].starts_with("1. 462 T4: ") && said[0].contains("the GM's go"));
+    // a bundle in flight by its other task's tree: its queue line names no wait
+    put(
+        &clone.join("specs/462-efficiency-backlog/queue.txt"),
+        "T1,T2 fix crates=rust/a files=-\nT6 fix crates=- files=e\n",
+    );
+    let said = over("462 T2 T6", None);
+    assert_eq!(said, [format!("1. 462 T2: {}", run_mod::UNSAID)]);
 }
 
 // 494 T67: an owed repair is ranked ahead of the list, so it marks no place: the list's first offered task does.
