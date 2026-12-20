@@ -3,8 +3,8 @@
 // its `owed` line, and marks it with [`MARK`] as the brief begins. The brief registers the tree it takes at once and then builds
 // there, while the moved `owed` line is written only once the builder has started, so this mark alone tells that tree from a task
 // builder's meanwhile. WHY: from 18:08Z on 2026-12-19 the status line read `7 / 6 builders active` for b9, held from 18:00:15Z for
-// r646, its `owed` line written at 18:12:00Z. The run list's brief of a repair holds the same turn UNMARKED: its builder is one of
-// the count. A mark whose lock no one holds is a killed runner's and says nothing. Here, beside [`super::launched`], because the
+// r646, its `owed` line written at 18:12:00Z. The run list's brief of a repair holds the same turn UNMARKED: its tree counts
+// until its `run-dispatch` move is written ([`super::silent::repairs_sent`], 497 T40). A mark whose lock no one holds is a killed runner's and says nothing. Here, beside [`super::launched`], because the
 // count's readers (the queue's `repairs::runner_owned`) reach no gate crate.
 // GUARD_EDIT_OK: feature 497 T08 - adding an operation: the repairs whose brief the lane's runner has under way
 

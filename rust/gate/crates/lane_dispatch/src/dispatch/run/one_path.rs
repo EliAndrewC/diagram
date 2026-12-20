@@ -15,7 +15,8 @@
 //
 // THE FILING PATH'S TURN SAYS ITS BRIEF IS UNDER WAY ([`Turn::briefs`], 497 T08): marked as the brief begins, so the tree the brief
 // is making ready stands outside the builder count (`l7r_lane::lane_wake::briefing`); the run list's turn is never marked, its
-// builder one of the count. The mark is cleared as the turn is let go, and as one is taken after a holder that was killed.
+// tree outside the count from its `run-dispatch` move (`silent::repairs_sent`, 497 T40): its brief is an ordinary one, which a mark
+// would refuse as the runner's (`repair_of.rs`'s `one_builder`). The mark is cleared as the turn is let go, and as one is taken after a holder that was killed.
 
 use std::fs::File;
 use std::io::Write as _;

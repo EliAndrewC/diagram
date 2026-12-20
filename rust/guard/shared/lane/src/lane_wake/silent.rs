@@ -152,6 +152,31 @@ pub fn builders(lines: &[Value], batches: &[Batch]) -> Vec<Builder> {
     out
 }
 
+// GUARD_EDIT_OK: feature 497 T40 - adding an operation: the repair a run-list dispatch's task names, read by the builder count
+// The repair a run-list name serves (`486 T12 (repair r526)` -> `r526`), none for a task's own.
+#[must_use]
+pub fn repair_of(name: &str) -> Option<&str> {
+    let at = name.find("(repair ")? + "(repair ".len();
+    name[at..].split(')').next()
+}
+
+// The repairs of `lines` (the lane's log) whose last run-list dispatch no run-list end answers by its output file (497 T40): each
+// one's builder was started by the runner's sweep and is at work, its end not yet said.
+#[must_use]
+pub fn repairs_sent(lines: &[Value]) -> Vec<String> {
+    let mut last: std::collections::BTreeMap<&str, &Value> = std::collections::BTreeMap::new();
+    for l in lines.iter().filter(|l| l["event"] == "move") {
+        if l["move"] == RUN_DISPATCHED {
+            if let Some(r) = l["task"].as_str().and_then(repair_of) {
+                last.insert(r, &l[LOG]);
+            }
+        } else if l["move"] == RUN_ENDED {
+            last.retain(|_, log| **log != l[LOG]);
+        }
+    }
+    last.into_keys().map(str::to_owned).collect()
+}
+
 // The newest write (epoch seconds) of the transcripts of a session started in `tree`: the files under
 // `<home>/.claude/projects/<tree's path, '/' and '.' each '-'>/`, three levels down (`<session>/subagents/<agent>.jsonl`); none
 // where there are none.

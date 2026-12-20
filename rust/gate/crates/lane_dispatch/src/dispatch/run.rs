@@ -46,6 +46,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_lane::lane_wake::silent::repair_of;
 use l7r_lane::lane_wake::{agent, INFO};
 use l7r_lane::pool_hold::run::Run;
 use l7r_queue::builder_queue::{Idle, Verdict};
@@ -557,12 +558,6 @@ fn started_at(d: &Value) -> f64 {
         .as_str()
         .and_then(l7r_base::iso::parse)
         .unwrap_or(0.0)
-}
-
-// The repair a run-list name serves (`486 T12 (repair r526)` -> `r526`), none for a task's own.
-fn repair_of(name: &str) -> Option<&str> {
-    let at = name.find("(repair ")? + "(repair ".len();
-    name[at..].split(')').next()
 }
 
 // The names of `run`: its listed tasks, then the follow-ups joined.

@@ -7,7 +7,7 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use super::{bound, builders, silent, transcript_written, Builder, Silent, SILENT_S};
+use super::{bound, builders, repairs_sent, silent, transcript_written, Builder, Silent, SILENT_S};
 use crate::lane_log::batches;
 use l7r_base::tempdir::TempDir;
 
@@ -199,4 +199,25 @@ fn a_silent_builder_is_said_by_its_work_tree_pid_and_minutes() {
         s.said(19_200.0),
         "the runner's builder for 477 T513 in /diagram/.worktrees/b2 (pid 42) has written no transcript for 320 minutes"
     );
+}
+
+// 497 T40: a repair is sent while its last run-list dispatch has no end; a task's own dispatch, a refusal and another event are none.
+#[test]
+fn a_repair_is_sent_from_its_last_dispatch_to_its_end() {
+    let mv = |m: &str, task: &str, log: &str| json!({"event": "move", "move": m, "task": task, "agent_log": log});
+    let r655 = "497 T29 (repair r655)";
+    let mut lines = vec![
+        mv("run-dispatch", r655, "/a/1"),
+        mv("run-dispatch", "main r521 (repair r521)", "/a/2"),
+        mv("run-dispatch", "497 T34", "/a/3"),
+        mv("run-refused", "497 T30 (repair r656)", "/a/4"),
+        json!({"event": "owed", "task": "497 T31 (repair r657)"}),
+    ];
+    assert_eq!(repairs_sent(&lines), ["r521", "r655"]);
+    lines.push(mv("run-ended", r655, "/a/1"));
+    assert_eq!(repairs_sent(&lines), ["r521"]);
+    // sent again, and the earlier dispatch's end read late: the last one speaks
+    lines.push(mv("run-dispatch", r655, "/a/5"));
+    lines.push(mv("run-ended", r655, "/a/1"));
+    assert_eq!(repairs_sent(&lines), ["r521", "r655"]);
 }

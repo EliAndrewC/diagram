@@ -35,6 +35,7 @@ mod promotion;
 mod repair;
 mod replay;
 mod restart;
+mod run_repair;
 mod run_stop;
 mod tick;
 mod withdrawn;

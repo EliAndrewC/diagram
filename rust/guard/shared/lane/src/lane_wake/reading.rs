@@ -270,10 +270,11 @@ impl Reading {
 // GUARD_EDIT_OK: 477 T371 - the tokens of the lines every reader of a reading reads, the ranking's beside the rules'
 // THE LANE LOG'S LINES A READING'S READERS READ (477 T371), a superset by quoted text: [`LANE_RULES`]' and the ranking's - the
 // runner's owed and linted repairs (`repair`, `repairs::runner`), a taking's conflict (`take-main`, `repairs::staged`), a revert's
-// changes (`with`, `staged::revert_of`) and a fold (`into`, `repairs::folded`). A fixup, an arbiter's `stop` and a reviewed `owed`
+// changes (`with`, `staged::revert_of`), a fold (`into`, `repairs::folded`) and the run list's dispatches and their ends
+// (`run-dispatch`, `run-ended`, `silent::repairs_sent`, 497 T40: they name their repair in `task` alone). A fixup, an arbiter's `stop` and a reviewed `owed`
 // line carry their `batch`. Read by none: the correctness tier's `run` and `moved`, `rebuilt`, the runner's own `start` and
 // `stop`, `knob`, an `owed` line naming no batch or repair (about 44% of the log's bytes on 2026-12-10).
-pub const LANE_READ: [&str; 11] = [
+pub const LANE_READ: [&str; 13] = [
     "\"batch\"",
     "\"changes\"",
     "\"set\"",
@@ -285,6 +286,8 @@ pub const LANE_READ: [&str; 11] = [
     "\"take-main\"",
     "\"with\"",
     "\"into\"",
+    "\"run-dispatch\"",
+    "\"run-ended\"",
 ];
 
 // GUARD_EDIT_OK: 477 T377 - the briefs' kinds folded with the hand-ins, so no reading parses a take, make, adopt or brief line

@@ -204,6 +204,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T40 (a repair the run list started counted as a seventh of six builders, 2026-12-20)": {
+   "sha256": "09edaf33732b9f99b47836d6ecb59f0d204bb585075fe66d6d69b6601346ffd2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "b885eaddfaff1d5a9ece3a11eb5a8795b6f73d4cf762c80fd18c2fb4e9b20800",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1541,6 +1553,53 @@
      "why": "The runner's brief is the resumed builder's brief the line speaks of; a builder briefed by hand still gets the kept answer through the key of D1 and D2, so no check runs whole again; the GM's words say nothing that this narrows"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T40 (a repair the run list started counted as a seventh of six builders, 2026-12-20)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: the evidence read",
+     "summary": "runner_held also takes each repair whose last run-dispatch has no run-ended; the last dispatch alone speaks; LANE_READ gains run-dispatch and run-ended",
+     "class": "within",
+     "why": "It is the task line's own rule (a repair whose last run-dispatch move names it), for every reader of runner_held; the shared log reading must hold those lines for the rule to work."
+    },
+    {
+     "id": "1",
+     "summary": "The rule stands in the count, not in runner_owned",
+     "class": "within",
+     "why": "The task asks for the count's readers only. Nothing asked is left out, and the sweep's second brief of its own repair is not refused."
+    },
+    {
+     "id": "2",
+     "summary": "'Until its hand-in' is read as until the hand-in or the dispatch's end, whichever is first",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's endpoint is the hand-in; this ends sooner when a builder ends without one. Holding to the hand-in would show 1CR for a builder no longer running, and would leave a later builder of the same open repair outside the count, against the GM's purpose of a count that reads true (2026-12-19, '7 / 6 builders active which looks wrong'). The block says the handout and the Stop pass over the idle tree; it does not say what the status line reads then, which is the general handling of an idle tree and not this exception."
+    },
+    {
+     "id": "3",
+     "summary": "The dispatch move is the evidence by itself; the lane-dispatch knob is not asked",
+     "class": "within",
+     "why": "The task line names the move and no knob; asking the knob would be the narrowing."
+    },
+    {
+     "id": "4",
+     "summary": "Until the run-dispatch move is written the tree counts, as under T08's decision 1 (19 s for r655, 27 s for r656)",
+     "class": "within",
+     "why": "The task's rule starts at the written move, and T40 neither makes nor widens this window. Judged on the block's text: T08's decision 1 is not in the bundle."
+    },
+    {
+     "id": "5",
+     "summary": "repair_of moves from the lane's dispatch/run.rs to silent.rs",
+     "class": "within",
+     "why": "Where shared code lives; no behavior asked for changes."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1730,6 +1789,51 @@
      "summary": "The line is the runner's, not make builder-brief's block; a brief made by hand carries none",
      "class": "within",
      "why": "The runner's brief is the resumed builder's brief the line speaks of; a builder briefed by hand still gets the kept answer through the key of D1 and D2, so no check runs whole again; the GM's words say nothing that this narrows"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "94b168d29612d11309a52376ba9b3585e4bfa699295ff2ed9b4683250b321f4b",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: the evidence read",
+     "summary": "runner_held also takes each repair whose last run-dispatch has no run-ended; the last dispatch alone speaks; LANE_READ gains run-dispatch and run-ended",
+     "class": "within",
+     "why": "It is the task line's own rule (a repair whose last run-dispatch move names it), for every reader of runner_held; the shared log reading must hold those lines for the rule to work."
+    },
+    {
+     "id": "1",
+     "summary": "The rule stands in the count, not in runner_owned",
+     "class": "within",
+     "why": "The task asks for the count's readers only. Nothing asked is left out, and the sweep's second brief of its own repair is not refused."
+    },
+    {
+     "id": "2",
+     "summary": "'Until its hand-in' is read as until the hand-in or the dispatch's end, whichever is first",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's endpoint is the hand-in; this ends sooner when a builder ends without one. Holding to the hand-in would show 1CR for a builder no longer running, and would leave a later builder of the same open repair outside the count, against the GM's purpose of a count that reads true (2026-12-19, '7 / 6 builders active which looks wrong'). The block says the handout and the Stop pass over the idle tree; it does not say what the status line reads then, which is the general handling of an idle tree and not this exception."
+    },
+    {
+     "id": "3",
+     "summary": "The dispatch move is the evidence by itself; the lane-dispatch knob is not asked",
+     "class": "within",
+     "why": "The task line names the move and no knob; asking the knob would be the narrowing."
+    },
+    {
+     "id": "4",
+     "summary": "Until the run-dispatch move is written the tree counts, as under T08's decision 1 (19 s for r655, 27 s for r656)",
+     "class": "within",
+     "why": "The task's rule starts at the written move, and T40 neither makes nor widens this window. Judged on the block's text: T08's decision 1 is not in the bundle."
+    },
+    {
+     "id": "5",
+     "summary": "repair_of moves from the lane's dispatch/run.rs to silent.rs",
+     "class": "within",
+     "why": "Where shared code lives; no behavior asked for changes."
     }
    ],
    "verdict": "CLEAR"

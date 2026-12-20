@@ -160,7 +160,8 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
 // or repair builder is outside the builder count, its start and non-compile work light, its compiles and tests rationed by the
 // build slots and the memory line already): each held tree whose holder is an open repair [`runner_owned`] names - the lane's
 // fix-up builders and the correctness tier's repair builders alike, both writing their `owed` line moved once started,
-// and from the start of their brief (497 T08). The
+// and from the start of their brief (497 T08), or whose builder the run list's sweep started and has not seen end
+// (`silent::repairs_sent`, 497 T40: its `run-dispatch` move, no `owed` line of it moved). The
 // handout's count and cap, `make builder-next`'s "N of M in flight" and the pool-idle Stop's idle rule pass these over. A repair
 // the runner gives back (its line written unmoved) is the session's again, and its tree counts as any. Matched by holder, never by
 // the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed out again.
@@ -212,16 +213,17 @@ pub fn runner_held_for<'a>(
 }
 
 // GUARD_EDIT_OK: 477 T323 - only the entries a held tree could hold asked, where every entry was with its git reads
-// The open repairs the lane's runners own ([`runner_owned`], [`open`](super::open)) over the reading `read` that a tree of a
+// The open repairs the lane's runners own ([`runner_owned`], [`open`](super::open)) or the run list's sweep started, over the reading `read` that a tree of a
 // feature of `keys` could hold: none read where no runner owns one. Only those entries are asked (477 T323): each the runner's,
 // of a held tree's feature or with `main` among them - every open repair's key is its entry's feature's or `main`, and each
 // entry is open or not by its own lines. WHY: the count asked every entry of the ledger (434 on 2026-12-09) with their git
 // reads, 0.3-2.9 s of a pool-idle Stop at load 45-62, for the few trees the runners' builders hold.
 fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) -> Vec<Repair> {
-    let runners: Vec<String> = runner_owned_read(read)
-        .into_iter()
-        .map(|(r, _)| r)
-        .collect();
+    // GUARD_EDIT_OK: feature 497 T40 - a repair the run list's sweep started stands outside the count too: on 2026-12-20 r655 had a
+    // `run-dispatch` move and no moved `owed` line, so b9 counted seventh of six. Read here and not in [`runner_owned_in`], whose
+    // other readers (the sweep's own brief of it again, the offer) it would turn away
+    let mut runners = l7r_lane::lane_wake::silent::repairs_sent(read.lane());
+    runners.extend(runner_owned_read(read).into_iter().map(|(r, _)| r));
     if runners.is_empty() {
         return Vec::new();
     }

@@ -165,7 +165,7 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
     assert_eq!(outside(), 0);
     let turn = briefing::path(&common, "r1");
     let lock = l7r_base::tool::flock_within(&turn, 0.0).unwrap().unwrap();
-    // the run list's turn of it, unmarked: its builder is one of the count
+    // the run list's turn of it, unmarked: its tree counts until its `run-dispatch` move (497 T40)
     assert_eq!(outside(), 0);
     std::fs::write(&turn, briefing::MARK).unwrap();
     assert_eq!(outside(), 1);
@@ -182,6 +182,48 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
     assert!(l7r_base::tool::flock(&lock, "-u"));
     assert_eq!(outside(), 0);
     assert_eq!(ready(&common), ["r1", "r2", "r3"]);
+}
+
+// 497 T40: a repair the run list's builder works is outside the count from its `run-dispatch` move, with no moved `owed` line naming
+// it, until that builder's `run-ended` - and it is not [`runner_owned`]'s, so the sweep's own brief and resume of it are refused nothing.
+#[test]
+fn a_repair_the_run_list_started_is_outside_the_count_until_its_builder_ends() {
+    let (_dir, common) = world("runner-run-list");
+    runner(&common, "runner");
+    let trees = [held("/b1", "461", &["T13"]), held("/b2", "461", &["T99"])];
+    let outside = || -> Vec<String> {
+        runner_held(&common, &trees)
+            .iter()
+            .map(|t| t.tree.display().to_string())
+            .collect()
+    };
+    let mv = |m: &str, task: &str, log: &str| {
+        format!(
+            r#"{{"utc": "2026-12-20T02:41:23Z", "event": "move", "move": "{m}", "task": "{task}", "agent_log": "{log}"}}"#
+        )
+    };
+    let (sent, ended) = (
+        mv("run-dispatch", "461 T13 (repair r1)", "/a/1.log"),
+        mv("run-ended", "461 T13 (repair r1)", "/a/1.log"),
+    );
+    // a task's own dispatch names no repair: its builder is one of the count
+    let own = mv("run-dispatch", "461 T99", "/a/2.log");
+    lane_with(&common, &[&own]);
+    assert!(outside().is_empty());
+    // the filing path's line gave it to the run list, unmoved (r655's, 2026-12-20)
+    lane_with(&common, &[OWED_WOKE, &own, &sent]);
+    assert_eq!(outside(), ["/b1"]);
+    assert!(runner_owned(&common).is_empty());
+    // its builder ended with its tree still held: the session's again, until the runner briefs it once more
+    lane_with(&common, &[&sent, &ended]);
+    assert!(outside().is_empty());
+    let again = mv("run-dispatch", "461 T13 (repair r1)", "/a/3.log");
+    lane_with(&common, &[&sent, &ended, &again]);
+    assert_eq!(outside(), ["/b1"]);
+    // only the last dispatch speaks, whatever end an earlier one never had
+    let last = mv("run-ended", "461 T13 (repair r1)", "/a/3.log");
+    lane_with(&common, &[&sent, &again, &last]);
+    assert!(outside().is_empty());
 }
 
 // The parses of the file named `name` on this thread since the last clear (`lane_log::PARSED`, 470 T141).
