@@ -50,6 +50,7 @@ fn of(tree: &TempDir, todo: &[&HandIn]) -> Vec<usize> {
 }
 
 // A pending row is said by its fix and the task it names.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_pending_row_is_said_by_its_fix_and_task() {
     let e = json!({"fix_of": "ask:r1", "status": "pending", "task": "477 T9"});
@@ -59,6 +60,7 @@ fn a_pending_row_is_said_by_its_fix_and_task() {
     );
 }
 
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn each_change_still_to_tick_is_held_by_a_fix_pending_on_a_task_outside_the_batch() {
     let dir = candidate(OPEN, "462 T01");
@@ -71,6 +73,7 @@ fn each_change_still_to_tick_is_held_by_a_fix_pending_on_a_task_outside_the_batc
 }
 
 // The batch that carries the task the fix is pending on holds nothing back: the fix lands with it (451 T182).
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_pending_on_a_task_of_the_batch_holds_nothing() {
     let dir = candidate(OPEN, "461 T03");
@@ -80,6 +83,7 @@ fn a_fix_pending_on_a_task_of_the_batch_holds_nothing() {
 }
 
 // 477 T210, T227: a change promoted and ticked on develop ticks nothing at its landing, its box flat or in an archive part.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_change_already_ticked_is_not_held_its_box_flat_or_in_an_archive_part() {
     let (one, two) = (change(&["T01"]), change(&["T02"]));
@@ -96,9 +100,34 @@ fn a_change_already_ticked_is_not_held_its_box_flat_or_in_an_archive_part() {
 }
 
 // 477 T218: held only by the features a change still ticks.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_is_not_held() {
     let dir = candidate(TICKED, "462 T01");
     let both = change(&["T01", "462:T02"]);
     assert_eq!(of(&dir, &[&both, &change(&["T03"])]), [1]);
+}
+
+// 494 T75: the fix's task in a builder's tree holds no change but the ruling's own, as the first pass reads it.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_whose_task_a_builder_holds_holds_the_ruling_s_task_alone() {
+    use l7r_base::builder_pool::{write, Tree};
+    let dir = candidate(OPEN, "462 T01");
+    let asked = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix", "asked": "461 T02 stands still"});
+    let row = json!({"fix_of": "ask:x", "status": "pending", "task": "462 T01"});
+    let log = format!("{asked}\n{row}\n");
+    put(dir.path(), "specs/461-x/arbiter.jsonl", &log);
+    let (one, two) = (change(&["T01"]), change(&["T02"]));
+    assert_eq!(of(&dir, &[&one, &two]), [0, 1]);
+    let common = dir.path().join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let held = Tree {
+        tree: "/nonexistent/b1".into(),
+        feature: "462".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    write(&common, &[held]).unwrap();
+    assert_eq!(of(&dir, &[&one, &two]), [1]);
 }

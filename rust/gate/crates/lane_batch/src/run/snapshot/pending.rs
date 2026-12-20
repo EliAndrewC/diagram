@@ -17,7 +17,8 @@
 // ticked feature's group and asks its fix hold nothing - so only the features of its still-open tasks are asked.
 // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
 
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
 use serde_json::Value;
@@ -39,16 +40,16 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         .collect();
     let mut out = Vec::new();
     for (i, h) in todo.iter().enumerate() {
-        let mut dirs: Vec<std::path::PathBuf> = h
-            .owned()
-            .iter()
-            .filter(|o| !ticked(o, &dir))
-            .filter_map(|(f, _)| dir(f))
-            .collect();
-        dirs.dedup();
+        // each feature it still ticks tasks of, with those tasks: a fix being worked holds only some of them (494 T75)
+        let mut dirs: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
+        for (f, t) in h.owned().into_iter().filter(|o| !ticked(o, &dir)) {
+            if let Some(d) = dir(&f) {
+                dirs.entry(d).or_default().push(t);
+            }
+        }
         let waits: Vec<Value> = dirs
             .iter()
-            .flat_map(|d| landing::waiting(d, tree, &batch))
+            .flat_map(|(d, ticks)| landing::waiting(d, tree, &batch, ticks))
             .collect();
         if waits.is_empty() {
             continue;

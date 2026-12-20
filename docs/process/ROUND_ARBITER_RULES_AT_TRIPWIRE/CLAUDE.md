@@ -21,7 +21,8 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 - `asked_first`: any other process stop - a cap, a waiver, a stuck choice of route - is `make arbiter-ask SUBJECT= WHY=`
   before the GM; no guard enforces it, only the Makefile's route.
 - `fix_held`: a ruling's `tooling_fix` holds the feature's `make tick` until `make arbiter-fix-done` or
-  `make arbiter-fix-declined`.
+  `make arbiter-fix-declined`. While a builder's tree holds the fix's open task, or `make prioritize` named it, it holds only
+  the ticks of the ruling's task and the fix's own, and the feature's closing.
 
 **Escape**: `ARBITER_OK="<reason, two words or more>"` on `make done` or `make land` or in the check's prompt, logged, only
 where `round-arbiter` is missing from the agent list. `asked_first` and `fix_held` have none.

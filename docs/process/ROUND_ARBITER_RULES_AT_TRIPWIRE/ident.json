@@ -127,7 +127,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/reviews/src/reviews/closing.rs and rust/gate/crates/task/src/tick/refusal.rs cite it: an open tooling fix"
+      "what": "rust/gate/crates/reviews/src/reviews/closing.rs and closing/landing.rs, rust/gate/crates/task/src/tick/refusal.rs, rust/guard/shared/lane/src/fix_task.rs and rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs cite it: an open tooling fix"
     }
   ],
   "self_assessment": [
@@ -308,6 +308,18 @@
     {
       "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
       "why": "the review rounds' snapshots, diffs and verdicts, LATER_ROUND_READS_DIFF's; past_the_spec_cap_the_arbiter_rules and the_third_plan_round_goes_to_the_arbiter assert round_capped - their rule comments wait on 485 T148"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs::a_row_s_task_is_found_by_its_feature_s_number_or_name",
+      "why": "how a fix row names its task: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs::a_row_naming_a_moved_task_is_read_as_its_new_reference",
+      "why": "a fix row read through the map of moved tasks: plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/reviews/src/reviews/closing/landing/tests.rs::the_clone_s_directories_a_tree_lacks_are_its_held_homes",
+      "why": "where a held-back feature's ruling is found: plumbing no card rule states"
     }
   ]
 }

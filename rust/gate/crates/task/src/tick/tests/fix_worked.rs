@@ -1,0 +1,71 @@
+// 494 T75: an open tooling fix whose task is being worked holds the ruling's own task, the fix's and the feature's closing, and no
+// other tick. The case is 490 T94's (2026-12-19): the ruling ask:t92-baseline-row-of-a-moved-file, on 490 T92, its fix built as
+// 495 T21, held T94's hand-in about 50 minutes though T94 had no part in it.
+
+use std::path::{Path, PathBuf};
+
+use l7r_base::builder_pool::{self, Tree};
+use l7r_gate_core::ci::fixtures::put;
+
+use super::{checks, words, Section};
+use crate::tests::{env_of, repo, root_of, REASON};
+
+const RULING: &str = "ask:t92-baseline-row";
+
+// Feature 9001 with the open tasks `tasks` and the ruling's fix open, and 9005's T21, whose line cites the ruling.
+fn world(root: &Path, tasks: &str) {
+    put(root, "specs/9001-x/tasks.md", tasks);
+    let open = serde_json::json!({"trigger": RULING, "fix": "open", "tooling_fix": "build it"});
+    put(root, "specs/9001-x/arbiter.jsonl", &format!("{open}\n"));
+    put(
+        root,
+        "specs/9005-y/tasks.md",
+        &format!("- [ ] T21 the close-out's rule ({RULING})\n"),
+    );
+}
+
+// The pool's one builder tree holding `tasks` of 9005.
+fn held_by_a_builder(root: &Path, tasks: &[&str]) {
+    let tree = Tree {
+        tree: PathBuf::from("/nonexistent/b1"),
+        feature: "9005".to_owned(),
+        tasks: words(tasks),
+        since: "2026-12-19T09:20:00Z".to_owned(),
+    };
+    builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+}
+
+// The first pass's refusal of `task` names the open fix.
+fn held(root: &Path, task: &str) -> bool {
+    let env = env_of(&[
+        ("PLAN_REVIEW_OK", REASON),
+        ("L7R_GATE_TREE", &root.to_string_lossy()),
+    ]);
+    let d = root.join("specs/9001-x");
+    checks(root, &d, "n", &words(&[task]), false, &env, Section::Owed).unwrap()[0]
+        .refusal
+        .contains("tooling fix is open")
+}
+
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_a_builder_is_working_holds_the_ruling_s_task_and_no_other() {
+    let dir = repo("fix-worked");
+    let root = root_of(&dir);
+    world(&root, "- [ ] T92 ruled on\n- [ ] T94 no part in it\n");
+    // no one works the fix: every tick of the feature is held
+    assert!(held(&root, "T92") && held(&root, "T94"));
+    held_by_a_builder(&root, &["T21"]);
+    assert!(held(&root, "T92"));
+    assert!(!held(&root, "T94"));
+}
+
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_being_worked_still_holds_the_feature_s_closing() {
+    let dir = repo("fix-worked-close");
+    let root = root_of(&dir);
+    world(&root, "- [ ] T94 the last open task\n");
+    held_by_a_builder(&root, &["T21"]);
+    assert!(held(&root, "T94"));
+}

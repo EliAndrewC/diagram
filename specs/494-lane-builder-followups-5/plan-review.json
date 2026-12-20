@@ -1497,6 +1497,104 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T75": {
+   "section_sha256": "b222d1a722da9de55c0b7bb64887c8d093af91af82670a8abd96547ce90712a0",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "While the fix is being worked the hold falls on the ruling's task, the fix's own task and the feature's closing; in every other case the whole feature is held as before",
+     "class": "within",
+     "why": "The task line's own shape: the closing and the ruling's task held, other ticks free, a fix with no task as today. request.md says nothing on this hold."
+    },
+    {
+     "id": "D1a",
+     "summary": "Being worked: a builder's tree holds the fix's task",
+     "class": "within",
+     "why": "The line's 'with a builder'."
+    },
+    {
+     "id": "D1b",
+     "summary": "Being worked: the fix's task is prioritized, run list standing or not",
+     "class": "within",
+     "why": "The line's 'or prioritized', read in its ordinary grammar; a prioritized task is next to be worked."
+    },
+    {
+     "id": "D1c",
+     "summary": "A place on the run list alone does not count",
+     "class": "within",
+     "why": "The line asks for a builder or priority, not the list alone; the stricter side keeps the hold where nobody works the fix."
+    },
+    {
+     "id": "D2a",
+     "summary": "The fix's task is the one its pending row names, or one whose line cites the trigger",
+     "class": "within",
+     "why": "The identification the brief and the queue already use; the line leaves it open."
+    },
+    {
+     "id": "D2b",
+     "summary": "The fix's task must have an open box, else the whole feature is held again",
+     "class": "within",
+     "why": "A fix whose task is ticked unsettled has no task, which the line holds as today."
+    },
+    {
+     "id": "D3a",
+     "summary": "The ruling's task: every task its trigger names, through the moved-task map",
+     "class": "within",
+     "why": "'The task the ruling is about'."
+    },
+    {
+     "id": "D3b",
+     "summary": "Else the first task its question names",
+     "class": "within",
+     "why": "Same clause, a fallback where the trigger names none; the closing holds whatever it misses."
+    },
+    {
+     "id": "D3c",
+     "summary": "A ruling that names no task holds the fix's task and the closing alone",
+     "class": "within",
+     "why": "There is no ruling's task to hold, and the fix is being worked; the line's 'fix with no task' is about the fix, which is D2b's case."
+    },
+    {
+     "id": "D4",
+     "summary": "The fix's own task stays held until its fix is settled",
+     "class": "within",
+     "why": "The purpose is to free tasks with no part in the ruling; the fix's task has one, its own hand-in settles the fix, and freeing it would lose the fix or bring the whole hold back through D2b."
+    },
+    {
+     "id": "D5",
+     "summary": "The closing check asks every open fix, unchanged; the first pass's closing ask spares nothing",
+     "class": "within",
+     "why": "The line's 'the hold falls on the closing of the feature'."
+    },
+    {
+     "id": "D6",
+     "summary": "One reading for the tick and hand-in, the lane's hold before its gate and the builders' queue",
+     "class": "within",
+     "why": "All three apply the one hold; left on the old rule, the queue or lane would still hold the freed tasks."
+    },
+    {
+     "id": "Limit",
+     "summary": "A line citing the ruling only as an example counts as the fix's task",
+     "class": "within",
+     "why": "Disclosed and as the brief does today; the closing still holds, so no fix is lost."
+    },
+    {
+     "id": "Decision text",
+     "summary": "fix_held in its card, its reason in why.md, a history entry with the rejected forms",
+     "class": "within",
+     "why": "The line asks that the text and rule go with the code through the history entry."
+    },
+    {
+     "id": "Red-first",
+     "summary": "New tests on the T94 shape, one pinning the unchanged closing hold",
+     "class": "within",
+     "why": "The line's 'Red-first on the T94 shape'; enforcement of what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2136,6 +2234,18 @@
   },
   "### T77 Approach (checklist part A)": {
    "sha256": "13fc3369c962eb1b20d79f3dfc34b8cf8fafd94c5620c7af8b34ce329b929f9e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T75 (an open tooling fix held the ticks of tasks with no part in its ruling: 490 T94, 2026-12-19)": {
+   "sha256": "62e23b8046b862a9f34ed5805aa9e17c22f7bfb3b128a6fa18c1df0bbfb23ffa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "ba0d1836ea84aed83046a72a55753c38589dfe650de616d98856c5d86a3e315e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -6376,6 +6486,106 @@
      "summary": "The band's unit test, the refusal's test and case 10 of the guard's suite at both edges hold the change; the band's process-decision entry gains one dated line",
      "class": "within",
      "why": "Tests that enforce the requested behavior, and the GM's 2026-12-16 rule that a procedure change updates its process decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T75 (an open tooling fix held the ticks of tasks with no part in its ruling: 490 T94, 2026-12-19)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "While the fix is being worked the hold falls on the ruling's task, the fix's own task and the feature's closing; in every other case the whole feature is held as before",
+     "class": "within",
+     "why": "The task line's own shape: the closing and the ruling's task held, other ticks free, a fix with no task as today. request.md says nothing on this hold."
+    },
+    {
+     "id": "D1a",
+     "summary": "Being worked: a builder's tree holds the fix's task",
+     "class": "within",
+     "why": "The line's 'with a builder'."
+    },
+    {
+     "id": "D1b",
+     "summary": "Being worked: the fix's task is prioritized, run list standing or not",
+     "class": "within",
+     "why": "The line's 'or prioritized', read in its ordinary grammar; a prioritized task is next to be worked."
+    },
+    {
+     "id": "D1c",
+     "summary": "A place on the run list alone does not count",
+     "class": "within",
+     "why": "The line asks for a builder or priority, not the list alone; the stricter side keeps the hold where nobody works the fix."
+    },
+    {
+     "id": "D2a",
+     "summary": "The fix's task is the one its pending row names, or one whose line cites the trigger",
+     "class": "within",
+     "why": "The identification the brief and the queue already use; the line leaves it open."
+    },
+    {
+     "id": "D2b",
+     "summary": "The fix's task must have an open box, else the whole feature is held again",
+     "class": "within",
+     "why": "A fix whose task is ticked unsettled has no task, which the line holds as today."
+    },
+    {
+     "id": "D3a",
+     "summary": "The ruling's task: every task its trigger names, through the moved-task map",
+     "class": "within",
+     "why": "'The task the ruling is about'."
+    },
+    {
+     "id": "D3b",
+     "summary": "Else the first task its question names",
+     "class": "within",
+     "why": "Same clause, a fallback where the trigger names none; the closing holds whatever it misses."
+    },
+    {
+     "id": "D3c",
+     "summary": "A ruling that names no task holds the fix's task and the closing alone",
+     "class": "within",
+     "why": "There is no ruling's task to hold, and the fix is being worked; the line's 'fix with no task' is about the fix, which is D2b's case."
+    },
+    {
+     "id": "D4",
+     "summary": "The fix's own task stays held until its fix is settled",
+     "class": "within",
+     "why": "The purpose is to free tasks with no part in the ruling; the fix's task has one, its own hand-in settles the fix, and freeing it would lose the fix or bring the whole hold back through D2b."
+    },
+    {
+     "id": "D5",
+     "summary": "The closing check asks every open fix, unchanged; the first pass's closing ask spares nothing",
+     "class": "within",
+     "why": "The line's 'the hold falls on the closing of the feature'."
+    },
+    {
+     "id": "D6",
+     "summary": "One reading for the tick and hand-in, the lane's hold before its gate and the builders' queue",
+     "class": "within",
+     "why": "All three apply the one hold; left on the old rule, the queue or lane would still hold the freed tasks."
+    },
+    {
+     "id": "Limit",
+     "summary": "A line citing the ruling only as an example counts as the fix's task",
+     "class": "within",
+     "why": "Disclosed and as the brief does today; the closing still holds, so no fix is lost."
+    },
+    {
+     "id": "Decision text",
+     "summary": "fix_held in its card, its reason in why.md, a history entry with the rejected forms",
+     "class": "within",
+     "why": "The line asks that the text and rule go with the code through the history entry."
+    },
+    {
+     "id": "Red-first",
+     "summary": "New tests on the T94 shape, one pinning the unchanged closing hold",
+     "class": "within",
+     "why": "The line's 'Red-first on the T94 shape'; enforcement of what was asked."
     }
    ]
   }

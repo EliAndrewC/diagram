@@ -403,6 +403,10 @@
     {
       "tests": "rust/gate/crates/task/src/builder_brief/tests/light.rs",
       "why": "the brief's line saying nothing compiles in a light tree (497 T07), no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/fix_wait.rs",
+      "why": "a task passed over for its feature's open tooling fix, ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held's: no card rule of this ident"
     }
   ]
 }

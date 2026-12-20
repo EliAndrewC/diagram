@@ -173,6 +173,17 @@
   landing retired by 486 T16), its state a tracked row naming its task, read from the tree judged (486 T11, T16).
 - **Reopens**: a fix held open past the landing that carried it.
 
+## An open fix's hold: the whole feature, or the ruling's part of it (2026-12-20, 494 T75)
+
+- **Weighed**: an open fix holding every tick of its feature, against holding the ruling's task and the feature's closing alone
+  where the fix is a task being worked, after the fix of a ruling on 490 T92 held 490 T94's hand-in about 50 minutes on
+  2026-12-19 (494 T75's line).
+- **Rejected**: the narrower hold for any fix filed as a task, since a filed task can wait for days with nothing bringing it back;
+  and for a task on the run list with no builder, since the list runs to hundreds of tasks.
+- **Taken**: `fix_held` narrowed while a builder's tree holds the fix's open task or it is prioritized, for the reason why.md
+  gives; the fix's own task stays held, so its hand-in carries the fix, and the builders' queue reads the same rule.
+- **Reopens**: a feature's fix found open with its task closed.
+
 ## The card's rules (2026-12-16, 485 T136)
 
 - **Weighed**: keeping the guard-table rows this ident held whole, the review checks' green-gate, occasion, one-unit and

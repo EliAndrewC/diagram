@@ -54,4 +54,7 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
   ask is the route.
 - **`fix_held`: a recommended fix is made, not lost.** A recommendation in prose alone is not tracked by anything, so a
   ruling's `tooling_fix` is an open item, made with its test in the feature at hand or declined as
-  an overhaul to the GM's review, and the feature's closing check holds it too. No escape: make or decline it.
+  an overhaul to the GM's review, and the feature's closing check holds it too. A fix whose task a builder holds, or that is
+  prioritized, is not lost, so it leaves the feature's other ticks alone: one such fix held a task with no part in its ruling
+  about 50 minutes. A fix with no task being worked holds them all, since nothing else would bring it back, and so does one whose
+  task closed without settling it. No escape: make or decline it.

@@ -559,11 +559,12 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         waits(root, dir)?,
         ejected_refusal(root, dir, task, ask.repair.as_deref()),
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
-        // 379: an open tooling fix, but one landing with this landing's tasks (451 T182); 383: the hour
+        // 379: an open tooling fix, but one landing with this landing's tasks (451 T182) or one being worked
+        // that this task has no part in (494 T75); 383: the hour
         {
             use l7r_gate_reviews::reviews::closing::landing;
             let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
-            landing::fix_hold_landing(dir, root, &all)
+            landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
         },
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
         match &host {

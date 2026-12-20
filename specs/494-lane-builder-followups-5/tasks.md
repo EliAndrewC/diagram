@@ -11,7 +11,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/05-t44-to-t56.md`
 - `tasks/06-t59-to-t57.md`
 - `tasks/07-t60-to-t73.md`
-- `tasks/08-t74-to-t75.md`
 - `tasks/09-t76-to-t89.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 

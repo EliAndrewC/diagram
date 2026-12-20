@@ -11,6 +11,8 @@ pub mod clone_refused;
 pub mod context;
 // GUARD_EDIT_OK: feature 462 T626 - adding an operation, the coordinator's kept files the guard and file-staged share
 pub mod coordinator;
+// GUARD_EDIT_OK: feature 494 T75 - adding an operation, what an open tooling fix holds while its task is worked
+pub mod fix_task;
 // GUARD_EDIT_OK: feature 470 T59 - adding an operation, the coordinator handover record (its Stop rule and make coordinator-handover)
 pub mod handover;
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold (make lane-hold, make lane-release, the Stop rule)

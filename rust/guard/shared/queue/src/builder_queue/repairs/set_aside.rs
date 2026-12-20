@@ -34,6 +34,7 @@ use super::{staged, Repair, FIXUP};
 // GUARD_EDIT_OK: feature 477 T352 - the branches a fix's done row is read on before it reaches main
 use crate::builder_queue::policy::on_main::DEVELOP;
 use l7r_base::names::STAGING;
+use l7r_lane::fix_task::{self, Fix};
 use l7r_lane::pool_hold::{self, Held};
 // GUARD_EDIT_OK: feature 470 T158 - a repair set aside by a SCHED_OK while its state reads the same, read from sched-pass.json
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
@@ -48,6 +49,9 @@ pub(in crate::builder_queue) struct Reader<'a> {
     hold: Vec<Held>,
     passes: Vec<Pass>,
     open: BTreeMap<String, Vec<(String, String)>>,
+    // GUARD_EDIT_OK: feature 494 T75 - each feature's rows on origin/main, and whether a fix's task is being worked, read once asked
+    rows: BTreeMap<String, String>,
+    worked: BTreeMap<(String, String), bool>,
     // GUARD_EDIT_OK: feature 477 T352 - each feature's fix carriers on develop and staging, read once asked
     landed: BTreeMap<String, Vec<(String, String)>>,
     pending: BTreeMap<String, Vec<(String, String)>>,
@@ -62,6 +66,8 @@ impl<'a> Reader<'a> {
             hold: pool_hold::read(common),
             passes: sched_pass::read(common),
             open: BTreeMap::new(),
+            rows: BTreeMap::new(),
+            worked: BTreeMap::new(),
             // GUARD_EDIT_OK: feature 477 T352 - the carriers' cache
             landed: BTreeMap::new(),
             pending: BTreeMap::new(),
@@ -114,7 +120,8 @@ impl<'a> Reader<'a> {
     // GUARD_EDIT_OK: feature 477 T643 - the tooling-fix wait asked of a task as of a repair
     // Why work of `tasks` of feature `key` waits on a round-arbiter tooling fix open on `origin/main` (the module's doc): its hand-in
     // would be refused at its tick for it. None where no fix is open, or each open one is the work's own - `ruled` (an arbiter's
-    // entry's trigger) is it, a task's line cites it, it is made and pending on one of `tasks`, or a done row names one of them.
+    // entry's trigger) is it, a task's line cites it, it is made and pending on one of `tasks`, a done row names one of them, or
+    // its task is being worked and none of `tasks` is the ruling's own ([`Self::spared`]).
     // `staged` (a task's handout, applied onto `staging`'s tip, whose `arbiter.jsonl` its tick reads) asks only the fixes `staging`
     // holds open too: one a hand-in settled there refuses no tick, while a repair waits until main holds it settled, as before.
     pub(in crate::builder_queue) fn waits(
@@ -183,7 +190,35 @@ impl<'a> Reader<'a> {
             }
             Some((trigger, made))
         };
-        fixes.into_iter().filter_map(gate).collect()
+        let mut gates: Vec<_> = fixes.into_iter().filter_map(gate).collect();
+        gates.retain(|(trigger, made)| !self.spared(key, trigger, made.as_ref(), tasks));
+        gates
+    }
+
+    // GUARD_EDIT_OK: feature 494 T75 - the wait narrowed as the tick's hold is: a fix being worked refuses only the ruling's task
+    // Whether the fix of `trigger` refuses no tick of `tasks`: its task is being worked - a builder's tree holds it, or it is
+    // prioritized - and none of them is the ruling's own ([`l7r_lane::fix_task`], the tick's own reading).
+    // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
+    fn spared(
+        &mut self,
+        key: &str,
+        trigger: &str,
+        made: Option<&(String, String)>,
+        tasks: &[String],
+    ) -> bool {
+        let common = self.common;
+        let root = l7r_base::layout::Layout::from_common(common).coordinator();
+        let fix = Fix {
+            root: &root,
+            home: key,
+            rows: self.rows.get(key).map_or("", String::as_str),
+            trigger,
+        };
+        let worked = *self
+            .worked
+            .entry((key.to_owned(), trigger.to_owned()))
+            .or_insert_with(|| fix_task::worked(fix, common, made));
+        worked && !fix_task::concerns(fix, tasks)
     }
 
     // GUARD_EDIT_OK: feature 477 T643 - the fix a task builds, which passes the builder count as a repair does
@@ -267,15 +302,14 @@ impl<'a> Reader<'a> {
     // Feature `key`'s open tooling fixes as `origin/main` holds its `arbiter.jsonl`, read in the coordinator's tree; none where it
     // cannot be read.
     fn open_on_main(&mut self, key: &str) -> Vec<(String, String)> {
-        let common = self.common;
-        self.open
-            .entry(key.to_owned())
-            .or_insert_with(|| {
-                rows_at(common, key, "origin/main")
-                    .map(|(_, rows)| l7r_records::checks::arbiter::open_fixes_in(&rows))
-                    .unwrap_or_default()
-            })
-            .clone()
+        if let Some(read) = self.open.get(key) {
+            return read.clone();
+        }
+        let rows = rows_at(self.common, key, "origin/main").map_or_else(String::new, |(_, r)| r);
+        let open = l7r_records::checks::arbiter::open_fixes_in(&rows);
+        self.rows.insert(key.to_owned(), rows);
+        self.open.insert(key.to_owned(), open.clone());
+        open
     }
 
     // GUARD_EDIT_OK: feature 477 T352 - the tasks the done rows on develop and staging name as having landed each fix

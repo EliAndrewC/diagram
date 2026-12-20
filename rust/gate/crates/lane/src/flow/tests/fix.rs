@@ -108,7 +108,7 @@ fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
     let tasks = landing::of(&lane.join(SPEC), &["T02".to_owned()]);
     let hold_at = |rev: &str| {
         git(&lane, &["checkout", "-q", "--detach", rev]);
-        landing::fix_hold_landing(&lane.join(SPEC), &lane, &tasks)
+        landing::fix_hold_landing(&lane.join(SPEC), &lane, &tasks, &["T02".to_owned()])
     };
     assert_eq!(hold_at(DEVELOP), "");
     let on_main = hold_at("origin/main");

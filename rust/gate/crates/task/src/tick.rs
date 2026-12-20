@@ -219,7 +219,7 @@ fn close_owed(
     // a tooling fix pending on one of these tasks is carried by their tick, the hand-in that carries it (486 T16): no reason here
     let own: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
     let landing = [landing::of(dir, &own), batch.to_vec()].concat();
-    let carried = landing::fix_hold_landing(dir, root, &landing).is_empty();
+    let carried = landing::fix_hold_landing(dir, root, &landing, &[]).is_empty();
     reasons.retain(|r| !(carried && r.contains("tooling fix is open")));
     if let Some(last) = rows
         .iter_mut()

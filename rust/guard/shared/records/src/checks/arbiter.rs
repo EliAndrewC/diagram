@@ -945,6 +945,9 @@ pub fn sweep_own(common: &Path, who: Who) -> Result<(), String> {
 // GUARD_EDIT_OK: feature 477 T312 - an ended builder's reversal rows swept; they hold only its own dispatches, which have ended
 mod ended;
 pub use ended::{sweep_ended, ENDED_S};
+// GUARD_EDIT_OK: feature 494 T75 - a new operation: the tasks a ruling is about
+mod ruled;
+pub use ruled::ruled_tasks;
 
 #[cfg(test)]
 mod tests;

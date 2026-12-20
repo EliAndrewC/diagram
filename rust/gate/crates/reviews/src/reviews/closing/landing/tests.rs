@@ -51,6 +51,7 @@ fn append(root: &Path, row: &Value) {
 }
 
 // A fix's rows read: the last pending row of each fix still open, a done row closing its fix, a line not JSON skipped.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn the_pending_rows_are_the_last_of_each_fix_still_open() {
     let rows = [
@@ -86,6 +87,7 @@ fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
 // RED FIRST (486 T16, plan D8): a fix PENDING on a task ticked in the tree read is done there - the hand-in that ticked the task
 // carries the fix (486 T05) - so neither the open fixes nor the closing check's hold name it; one pending on a task still open is
 // open. On T11's code the pending row was no state at all: the fix read open until a landing settled the git directory's entry.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let root = clone("landing-ticked");
@@ -119,22 +121,23 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
 // open here and pending on a task the tick does not carry is named with that task, and [`waiting`] returns its row; where every
 // fix the hold names is so, the hold tells no one to make it. One pending on a task the tick carries, of any feature (468 T167),
 // is carried and named by neither.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is_asked_made() {
     let root = clone("landing-waiting");
     let a = root.join("specs/200-a");
     append(&root, &pending_row("t1", "477 T175"));
     // t2 open and not made: the hold asks it made, and names t1's row beside it
-    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]));
+    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &[]);
     assert!(hold.contains("    t1: one\n      made, pending on 477 T175: done where that task's hand-in ticks it - this tick waits for it\n"), "{hold}");
     assert!(hold.contains("    t2: two\n  made:"), "{hold}");
     assert_eq!(
-        waiting(&a, &root, &mine(&["T25"])),
+        waiting(&a, &root, &mine(&["T25"]), &[]),
         vec![pending_row("t1", "477 T175")]
     );
     // t2 made and pending on a task of this tick: carried; t1 alone is held, and nothing is asked made
     append(&root, &pending_row("t2", "200 T25"));
-    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]));
+    let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &[]);
     assert!(hold.starts_with("the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick"), "{hold}");
     let neither = !hold.contains("t2:") && !hold.contains("make arbiter-fix-done");
     assert!(neither, "{hold}");
@@ -144,8 +147,8 @@ fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is
         vec![("477-z".to_owned(), "T175".to_owned())],
     ]
     .concat();
-    assert_eq!(fix_hold_landing(&a, &root, &with), "");
-    assert!(waiting(&a, &root, &with).is_empty());
+    assert_eq!(fix_hold_landing(&a, &root, &with, &[]), "");
+    assert!(waiting(&a, &root, &with, &[]).is_empty());
 }
 
 // 477 T254: the clone's feature directories a pool tree lacks (one `make file-staged` held back) are its held homes; the clone

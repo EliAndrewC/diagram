@@ -12,7 +12,8 @@
 //   ([`ticked_by_task`]: since 486 T05 a box ticks inside the hand-in that carries its work, so the tick is that hand-in), which
 //   [`super::open_fixes`] reads as done;
 // - the first pass's hold ([`fix_hold_landing`]) carries a fix pending on one of the tasks it ticks, of any feature (468 T167: a fix
-//   made in one feature's task for another's ruling), and names one pending on another task made, asking nothing made;
+//   made in one feature's task for another's ruling), and names one pending on another task made, asking nothing made; one whose
+//   task is being worked holds the ruling's task, the fix's own and the feature's closing alone (494 T75, `l7r_lane::fix_task`);
 // - nothing is SETTLED at a landing, a promotion or a hand tick: no row is written there (the old `settle_landing` and
 //   `settle_ticked`, 451 T182, 477 T204, T518, are gone), and an eject's revert takes the ejected hand-in's own row out with its
 //   work (`land`'s `eject_revert/untick.rs`), so the fix reads open again.
@@ -26,6 +27,7 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
+use l7r_lane::fix_task::{self, Fix};
 use l7r_records::features::marks::same_tree;
 use serde_json::Value;
 
@@ -143,8 +145,15 @@ pub fn held_homes(root: &Path) -> Vec<PathBuf> {
 }
 
 // The open fixes of `d` (read in its own tree, [`super::open_fixes`]) a landing rooted at `root` ticking `tasks` (of every
-// feature) does not carry - none pending on one of `tasks` - and `d`'s pending rows.
-fn uncarried(d: &Path, root: &Path, tasks: &[Ticked]) -> (Vec<(String, String)>, Vec<Value>) {
+// feature) does not carry - none pending on one of `tasks` - and `d`'s pending rows. Of those, one whose task is being worked is
+// left out where `ticks`, the tasks of `d` asked about, have no part in it (494 T75); no `ticks` asks for `d`'s closing, which
+// every open fix holds.
+fn uncarried(
+    d: &Path,
+    root: &Path,
+    tasks: &[Ticked],
+    ticks: &[String],
+) -> (Vec<(String, String)>, Vec<Value>) {
     let rows = pending(d);
     let carried: Vec<String> = rows
         .iter()
@@ -154,17 +163,38 @@ fn uncarried(d: &Path, root: &Path, tasks: &[Ticked]) -> (Vec<(String, String)>,
     let fixes = open_fixes(d)
         .into_iter()
         .filter(|(t, _)| !carried.contains(t))
+        .filter(|(t, _)| ticks.is_empty() || !spared(d, root, t, &rows, ticks))
         .collect();
     (fixes, rows)
+}
+
+// Whether the fix of `trigger`, open in `d`, holds none of `ticks`: its task is being worked, and none of them is the ruling's or
+// the fix's own (494 T75).
+fn spared(d: &Path, root: &Path, trigger: &str, pending: &[Value], ticks: &[String]) -> bool {
+    let rows = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
+    let home = name(d);
+    let fix = Fix {
+        root,
+        home: home.split('-').next().unwrap_or_default(),
+        rows: &rows,
+        trigger,
+    };
+    let on = pending
+        .iter()
+        .find(|r| text(r, "fix_of") == trigger)
+        .and_then(|r| task_of(r, root));
+    let common = l7r_records::checks::common_dir(root);
+    fix_task::worked(fix, &common, on.as_ref()) && !fix_task::concerns(fix, ticks)
 }
 
 // [`super::fix_hold`] of `d` for a tick of `tasks` (the landing's or the hand-in's, of every feature) in the tree `root`: a fix
 // pending on one of them is carried by it, its tick the hand-in that carries the fix (486 T16), and left out. A FIX MADE AND
 // PENDING ON ANOTHER TASK (477 T196) is named with that task and asked made by no one: lane-327 refused 484's ticks with "make it"
-// for a fix 477 T187 had made.
+// for a fix 477 T187 had made. `ticks` are the tasks of `d` asked about, none for its closing ([`uncarried`]).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
 #[must_use]
-pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked]) -> String {
-    let (fixes, rows) = uncarried(d, root, tasks);
+pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked], ticks: &[String]) -> String {
+    let (fixes, rows) = uncarried(d, root, tasks, ticks);
     let made = |t: &str| {
         rows.iter().find(|r| text(r, "fix_of") == t).map(|r| {
             format!("made, pending on {}: done where that task's hand-in ticks it - this tick waits for it", text(r, "task"))
@@ -176,10 +206,10 @@ pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked]) -> String {
 // THE PENDING ROWS A TICK WAITS ON (477 T196): each fix open in `d` that a tick of `tasks` in `root` does not carry, made and pending
 // on another task - so `d`'s ticks would be refused ([`fix_hold_landing`]) until that task's hand-in carries it. The lane's
 // snapshot batch holds such a feature's changes out before its gate (lane-327, 2026-12-08: 3.5 minutes run to refuse 484 T25-T27
-// and T29). A fix open and not yet made is none of these.
+// and T29). A fix open and not yet made is none of these. `ticks` as [`fix_hold_landing`] takes them.
 #[must_use]
-pub fn waiting(d: &Path, root: &Path, tasks: &[Ticked]) -> Vec<Value> {
-    let (fixes, rows) = uncarried(d, root, tasks);
+pub fn waiting(d: &Path, root: &Path, tasks: &[Ticked], ticks: &[String]) -> Vec<Value> {
+    let (fixes, rows) = uncarried(d, root, tasks, ticks);
     fixes
         .iter()
         .filter_map(|(t, _)| rows.iter().find(|r| text(r, "fix_of") == *t).cloned())
