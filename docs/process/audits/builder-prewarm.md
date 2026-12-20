@@ -87,5 +87,3 @@ are written by one handout, in the same second, so any slack wide of a second se
 and `ONE_RUN_S` (2 s), T235's first coverage run - the cover-build lines whose start follows the last's end within it (the
 families of one run start back to back; a GUESS, a knob). They cost no time or tokens of their own: falsifier, a fix-up whose
 pre-warm line `make fixup-prewarm` misses or whose first run it splits against the event log read by hand; threshold one.
-
-Its process ident is `POOL_TREE_PREWARMED` (`docs/process/POOL_TREE_PREWARMED/`, 490 T49), which states the rules above and cites this entry for their measurements.

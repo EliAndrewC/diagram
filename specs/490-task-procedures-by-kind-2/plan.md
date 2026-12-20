@@ -51,3 +51,47 @@
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T98 to T98 moved to plan-done.md, 2026-12-19 (feature 375 FR-044) -->
+
+### T49 (485 T67's fix round 1: the pre-warm's rules stood under no process ident)
+
+- **Approach**: a new process ident, `POOL_TREE_PREWARMED`, in the layout most idents stand in (`decision.md`, `ident.json`,
+  `history.md`; 86 of 110 directories were in it on 2026-12-20, `ls docs/process/*/decision.md | wc -l`), stating the pre-warm's
+  rules from `rust/gate/crates/rustc/src/rustc/prewarm.rs`'s header - the spare-slot start (451 T316), the build never cut
+  (451 T336, its one exception 477 T706), the hung bound (470 T18), failing nothing and booked apart - and its knobs
+  (observed 2026-12-20, method: the header's GUESS constants read by grep; `CEILING_S`, `HUNG_S`, `POLL`, each GUESS), pointing to `docs/process/audits/builder-prewarm.md` for the measurements, falsifier
+  and cost rather than copying them. `prewarm.rs` cites it at its rules and its three knobs (the citation baseline's three rows for
+  them pruned, observed 2026-12-20, method: `check process-idents` naming each), the audit entry names it, and `COMPILER_RUNS_SUPERVISED`'s history entry for 451 T336 names it where it said no
+  ident owned the rule (its `refs.json` regenerated). Checked by `l7r-gate check process-idents` (green, 111 idents, measured 2026-12-20 (its summary line)).
+
+### T49 Approach (checklist part A)
+
+1. **The goal, in the world.** A reader of `COMPILER_RUNS_SUPERVISED`'s history, or of `prewarm.rs`, reaches the pre-warm's rules
+   through an ident, as every other mechanism's.
+2. **The constraints.** `docs/process/process-idents.md` (the directory's files, `ident.json`'s fields, the citation form);
+   `CONCERN_NEEDS_OWN_IDENT` and `CONCERN_FITS_EXISTING_IDENT` hold no procedure, so the placement is this task's judgment.
+3. **Where each comes from.** G: the GM 2026-11-26 (451 request.md, the pre-warm's section); R: the audit entry and the code's
+   header; O: the audit's measurements of 2026-11-26 and the code's of 2026-12-01.
+4. **Do they describe the world here?** The rules were read from the code's header as it stands at 6458799c74, not from the audit
+   alone, so the later rules (468 T240, 470 T18/T42/T84, 477 T706) are in.
+5. **The order.** After 485 T67's fix round, which found it; no task waits on it.
+6. **The exits.** Green: `check process-idents` green and the first tier's checks of `rust/gate/crates/rustc`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `check process-idents` counts 111 idents and finds no problem; `prewarm.rs` holds four `PROCESS:
+   POOL_TREE_PREWARMED` citations (measured 2026-12-20 (`grep -c`)).
+10. **Before moving a constant.** n/a: no value moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No map changes; the finding it answers is 485 T67's: `COMPILER_RUNS_SUPERVISED`'s history could cite no
+   ident for the pre-warm's cure.
+
+Weighed: the pre-warm as a rule of `COMPILER_RUNS_SUPERVISED` (a crate's test run supervised; the pre-warm runs no test) or of
+`BUILDER_TREES_FROM_POOL` (where a tree comes from and its guard's refusals; none of the pre-warm's scheduling). Taken: an ident of
+its own, as its rules are a scheduling decision of their own with their own audit. The new-layout format (card, `why.md`,
+measurement runs) is left to the roll-out that converts the old-layout idents, as for the 86 others.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+

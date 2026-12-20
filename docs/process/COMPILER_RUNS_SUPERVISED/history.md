@@ -90,8 +90,8 @@
 - **Rejected**: the pre-warm with its own incremental directory: no source weighs the line's own words; 451 T336's plan section
   priced `CARGO_INCREMENTAL=0` for the pre-warm, another artifact set, 36.2 s to build, the real build after it still
   compiling 12.2 s against 0.08 s.
-- **Taken**: the first cure, made in the pre-warm, whose rule is `POOL_TREE_PREWARMED`'s (`docs/process/POOL_TREE_PREWARMED/`,
-  named by 490 T49), and beside it the heal, for a build killed any other way (451
+- **Taken**: the first cure, made in the pre-warm, whose rule no ident owns yet (its record
+  `docs/process/audits/builder-prewarm.md`; filed as 485 T93), and beside it the heal, for a build killed any other way (451
   T336's plan section, its goal), for the reason why.md's `heal_lock_bounded` gives; a bounded wait, `LOCK_S` (120 s, a
   GUESS) past the longest single crate's build measured, 82.7 s (the pre-warms of 2026-11-26 in
   `docs/process/audits/builder-prewarm.md`), and nothing dropped where the lock is not had (commit f5007f94d3).
