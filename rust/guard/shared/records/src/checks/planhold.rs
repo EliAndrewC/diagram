@@ -48,6 +48,14 @@ fn built_from(bundle: &str) -> Option<PathBuf> {
     Some(PathBuf::from(rest.split_once('`')?.0))
 }
 
+// The tree the bundle a plan review's dispatch `prompt` names was built from ([`built_from`]), or None where it names no bundle or
+// the bundle no tree: the tree whose plan and rounds that review is of, whatever tree the dispatch runs in (494 T64).
+#[must_use]
+pub fn dispatched_tree(prompt: &str) -> Option<PathBuf> {
+    let m = BUNDLE.captures(prompt).ok()??;
+    built_from(&m[1])
+}
+
 // Record the hold a plan review's dispatch takes (at its `PreToolUse`): its tree is the one its bundle was built from - the plan
 // the review reads, and the one tree its write-back runs in (451 T123) - else `root`, the tree its call ran in. WHY the bundle's
 // (451 T295): a builder's dispatch runs with the session's clone as its cwd and its bundle is built from its worktree, so the

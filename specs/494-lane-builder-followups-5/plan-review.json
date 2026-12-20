@@ -1804,6 +1804,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T64 (why: a repair's first plan review was held as its task's round 3, and cost an arbiter dispatch)": {
+   "sha256": "8ff06cc7c97c75d978a9c142a511e4bec2ae4b80f635bca43940a4bbc47d2f38",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "c80e36ea176b118d5ab85f8ac881597fb0ba3ac633d3786dd33c0c33a249db6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5370,6 +5382,34 @@
      "summary": "496 T19's hold becomes waits=session, run by the session; 496 T21's and T08's holds need nothing, both ticked on staging",
      "class": "within",
      "why": "T19 is done as the task line asks; a ticked task has no hold left to convert, so nothing asked for is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T64 (why: a repair's first plan review was held as its task's round 3, and cost an arbiter dispatch)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T64-D1",
+     "summary": "Count a plan review's rounds in the tree the dispatch's MANIFEST names, then the cwd's, then the session's; a bundle naming no tree, or one that is gone, is counted as before.",
+     "class": "within",
+     "why": "This is the cause the task line says was not looked for, and it delivers the asked outcome: a repair's first review is not held as its task's round 3. The fallback keeps existing behavior only where no tree can be read."
+    },
+    {
+     "id": "T64-D2",
+     "summary": "Leave repair_of and rounds_in unchanged: they already key a repair's rounds by its heading.",
+     "class": "within",
+     "why": "The task line asks for rounds keyed by the heading. The plan says the count already does this and that the wrong tree's plan defeated it, so the asked keying takes effect through D1."
+    },
+    {
+     "id": "T64-left-trigger",
+     "summary": "The ruling trigger still names the task alone, so a ruling on the task's round also lifts the cap for a later repair's third round; filed as 497 T32, before 497 T19.",
+     "class": "within",
+     "why": "Nothing in request.md or the spec asks for the trigger's form to change, and the failure the task reports (a first review wrongly held) is fixed without it. It is a separate defect in the opposite direction (a round unheld), disclosed and filed with a landing order, not excepted from the fix."
     }
    ]
   }

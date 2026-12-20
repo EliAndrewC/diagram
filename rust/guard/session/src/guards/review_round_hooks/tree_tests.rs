@@ -42,3 +42,52 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     std::fs::remove_dir_all(pool.join("specs/301-x")).unwrap();
     assert_eq!(at(&pool), "plan-round-cap");
 }
+
+// 494 T64: main r637's builder ran as a subagent, so its dispatch's `cwd` was the coordinator's tree while `### T40 repair r637` stood
+// uncommitted in its pool tree; the coordinator's plan held no r637 heading, so T40's own round and r635's were counted and the
+// repair's first review held as round 3 (2026-12-19T06:45:59Z). The bundle's MANIFEST names the tree it was built from.
+#[test]
+fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
+    let coordinator = world("bundlecoord");
+    let pool = world("bundlepool");
+    let r = |b: &str| json!({"verdict": "CLEAR", "blocks": [b]});
+    let task = "### T40 (the crate split)";
+    let first = "### T40 repair r635 (main's r633 and T40's split)";
+    let second = "### T40 repair r637 (main's r636 and T40's split)";
+    let write = |d: &std::path::Path, rows: &[Value], plan: &str| {
+        let dir = d.join("specs/301-x");
+        let doc = json!({ "block_reviews": rows }).to_string();
+        std::fs::write(dir.join("plan-review.json"), doc).unwrap();
+        std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{plan}")).unwrap();
+    };
+    let settled = [r(task), r(first)];
+    let repaired = format!("{first}\n\nx\n\n{second}\n\ny\n");
+    write(&coordinator, &settled, &format!("{task}\n\nx\n"));
+    write(&pool, &settled, &repaired);
+    let bundle = pool.join("plan-301-x-blocks-T40-0123abcd");
+    std::fs::create_dir_all(&bundle).unwrap();
+    let built = |tree: &std::path::Path| {
+        let text = format!("# Plan review bundle\n\nBuilt from the tree `{}`: record the verdict there, by the command below (451 T257).\n", tree.display());
+        std::fs::write(bundle.join("MANIFEST.md"), text).unwrap();
+    };
+    built(&pool);
+    let prompt = format!("MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan (feature 375 FR-043), on their bundle: read {}/MANIFEST.md and the files beside it", bundle.display());
+    let input = json!({"session_id": "t", "cwd": coordinator.to_string_lossy(), "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
+    let c = plain(&coordinator);
+    let ruled = || {
+        verdict(&input, "Agent", &coordinator.to_string_lossy(), &c)
+            .unwrap()
+            .rule
+    };
+    // the repair's first round: T40's and r635's are none of its
+    assert_eq!(ruled(), "other-mode");
+    // its own two rounds, recorded in that tree alone, hold its third
+    let rows = [r(task), r(first), r(second), r(second)];
+    write(&pool, &rows, &repaired);
+    assert_eq!(ruled(), "plan-round-cap");
+    // a bundle whose tree is gone: the dispatching tree's plan is counted, as before
+    built(&pool.join("gone"));
+    assert_eq!(ruled(), "plan-round-cap");
+    write(&coordinator, &settled, &repaired);
+    assert_eq!(ruled(), "other-mode");
+}

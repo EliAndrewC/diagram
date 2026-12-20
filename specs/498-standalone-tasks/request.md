@@ -95,3 +95,11 @@ What he was shown, in the session's words, so not his: a file opens with `---`, 
 (the GM, 2026-12-19, at about 22:15 EST)
 
 The session's finding: a feature's tasks are lines of shared files today, and this spec gave a file of its own to standalone tasks alone; their words take both kinds as one file each.
+
+## 2026-12-19: each feature's tasks in its tasks/ subdirectory; the directory's name
+
+> And yeah, tasks within a feature should also have their own files, e.g. within a specs/501-example-feature/tasks/ subdirectory since each feature should get a tasks/ subdirectory.
+>
+> I'm ambivalent about whether feature directory names should just be numbers or if they should keep their short textual description of the feature.  What do you think?
+
+(the GM, 2026-12-19, at about 22:25 EST) The session's answer: keep the short description, as FR-008 already has it; a tool finds a feature by its number alone, so the words are for whoever reads a listing or a diff.
