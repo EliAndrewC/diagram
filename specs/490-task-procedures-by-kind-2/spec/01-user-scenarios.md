@@ -124,17 +124,27 @@ in place of the close-out-cycle agent, "scripting the close-out sequence since m
 
 490 receives 485's open tasks at 489's move, filled to at most 50 tasks (489 FR-011; 50 is 489's GUESS), the rest going to a
 further successor 489's move claims, whose spec is drafted as this one is. 490 then files its own tasks until its 99th; its 100th
-is refused as any feature's is (489 FR-001), and new work in its scope goes to 495, its successor. 490 is closed by the first and
-preferred of 489 FR-013's routes, its open tasks moved into 495 and, past 489's fill, a further successor ("I think that we should
-close out the feature entirely as a preference", the request), once 490 T92 (trial 5) is ticked and the 490 tasks in builders'
-trees have landed, so that no task is renumbered under a running builder or a resumable workflow; until then 490 stays Open and
-files nothing more. That route and its time are the session's choice on the GM's stated preference. This feature builds none of
-the move or the cap.
+is refused as any feature's is (489 FR-001), and new work in its scope goes to 495, its successor. At its cap 490 is left open,
+not closed. The GM, 2026-12-19, on the session's plan to close 490 at its cap and move its open tasks to 495: "When we reach a 100
+task limit, I didn't think that we had to close the previous task. I thought that we just had to stop adding tasks to it and then
+open a new task in order to file the overflow features there. But it sounds like we actually close out the existing task. That
+seems unnecessarily complicated." and, of the close-out by hand of "one very large feature that had over 700 tasks in it",
+"that was meant to be a one-time thing, not the general process going forward" (494's request.md, its part
+`specs/494-lane-builder-followups-5/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-19: a feature at its task cap
+is left open, not closed", cited here as "the cap ruling"). Read by the session as (the cap ruling's own reading, which 494 T99
+carried into `make task-add`'s cap refusal and 499 T18 into this spec): 490 takes no more tasks, 495 takes the new ones, 490
+closes when its own tasks are done, those 489's move brought from 485 among them, and none of its tasks is moved. This sets aside
+the route this story took before, the first and preferred of 489 FR-013's ("I think that we should close out the feature entirely
+as a preference", the request), as the audit `docs/process/audits/feature-task-cap.md` sets aside 489 FR-013's preference. This
+feature builds none of the move or the cap.
 
 **Acceptance Scenarios**:
 
 1. **Given** the move done, **When** a moved task is started, ticked or pushed by its old reference (`485 T<n>`), **Then** it acts
    on the task in 490 (489 FR-005).
+2. **Given** 490 at its cap with tasks open, **When** a task in its scope is filed in 490, **Then** `make task-add` refuses it and
+   names 495 (489 FR-001, 494 T99); 490 stays Open, its open tasks stay in it under their own ids, and it is closed once none is
+   open (the cap ruling, as the session reads it).
 
 ### Edge Cases
 
@@ -143,4 +153,4 @@ the move or the cap.
 - A task filed with a kind that has no procedure yet runs the default (US1 scenario 2).
 - A conversion whose `process-format` third run still finds old text goes to the round arbiter as the stopping rule says; the
   arbiter's ruling binds, and no plan review is asked in its place.
-- 490 at 99 tasks with tasks still open: closed by the move, at the time US6 gives.
+- 490 at 99 tasks with tasks still open: left Open, filing nothing more; its open tasks are done in 490, never moved (US6).

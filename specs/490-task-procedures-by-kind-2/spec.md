@@ -22,7 +22,8 @@ pointing to 485's spec.md, with 485's FR and SC ids kept (FR-001-FR-007, SC-001-
 names the same requirement (this spec's choice, on the GM's concern with work "still part of the feature that our sub-agents
 might end up loading in", the request). The GM's words on 485's scope are in 485's request.md; this spec quotes the short phrases
 a requirement rests on, each with its heading and date. Several specifics carried from 485 are 485's spec's choices or the
-session's design under the GM's approval, not his words; each is marked where it stands ("485's choice").
+session's design under the GM's approval, not his words; each is marked where it stands ("485's choice"). What 490 does at its own
+cap rests on the GM's words of 2026-12-19 in 494's request.md, not 490's, cited in US6 as "the cap ruling".
 
 ## Why
 
@@ -105,6 +106,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - 2026-12-16, round 2: FAITHFUL.
 - 2026-12-19, round 1 (of the amendment): CHANGES REQUIRED, 2 items (trials' numbers presented to GM; trials' highest builder priority), applied.
 - 2026-12-19, round 2 (of the amendment): FAITHFUL.
+- 2026-12-20, round 1 (of the cap amendment): FAITHFUL.
 
 ## Assumptions
 
