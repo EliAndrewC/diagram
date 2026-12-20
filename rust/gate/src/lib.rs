@@ -68,6 +68,7 @@ fn diff_run(args: &[String]) -> Reply {
 // --delta` reads the feature's every file, so 461's three research.md figures passed `make plan-delta` and were refused at the
 // landing (observed 2026-11-27, method: that landing's refusal). Both run and are reported together (451 T25); a red lint turns
 // the verb's success into a refusal, its dispatch prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
+// PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 fn linted_plan(
     words: &[String],
     root: &Path,
@@ -412,6 +413,7 @@ mod tests {
 
     // 451 T527: `make plan-delta` and `make decide` run the push's spec lint over the feature's every changed file, both reported
     // together; a red lint withholds the verb's dispatch prompt; another verb, or a feature that names no directory, asks no lint.
+    // Asserts SPEC_LINTED_BEFORE_REVIEW.run_before_round.
     #[test]
     fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
         let root = l7r_base::tempdir::TempDir::new("gate-linted-plan");

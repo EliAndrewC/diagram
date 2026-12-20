@@ -1,7 +1,30 @@
 {
+  "summary": "What a script can find in a spec is found by it before a review round is paid for.",
   "label": "RULED",
-  "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/gate/crates/checks/src/checks/spec_lint.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "values": [{"name": "DEFAULT_BAND", "value": 0.10, "date": "2026-09-13", "measurement": null, "at": "rust/gate/crates/measure_time/src/measure/figures.rs:DEFAULT_BAND"}],
+  "triggers": [{"kind": "event", "case": "a check of the lint refuses correct text, or a review returns a figure the lint passed"}],
+  "enforcement": [
+    {"kind": "tool", "what": "l7r-gate check spec-lint refuses each finding in make quick, the static checks, a builder's checks and hand-in, and the push"},
+    {"kind": "tool", "what": "make figures runs each recorded command again and fails on a moved count"}
+  ],
+  "self_assessment": [{"kind": "tool", "what": "measurements/results/<run>/count.sh counts the lint's refusals and the reviews returned as not reviewable"}],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_6_a_new_feature_without_the_approval_line_and_never_before_377", "why": "the approval line is FEATURE_FILED_WITH_GM_APPROVAL's rule, held by this lint"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_7_a_task_id_taken_twice", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_8_an_archive_index_entry_with_no_file", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_9_a_task_s_plan_section_standing_twice", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_9_a_repair_section_in_another_part_is_no_second_section", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::check_10_an_open_line_s_waits_clause_no_tool_can_read", "why": "the check it asserts is one no decision owns yet, left unnamed on the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::the_correct_form_is_quiet", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::a_self_test_row_with_the_wrong_verdict_is_named", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::the_command_line_names_directories_a_self_test_and_the_one_figure", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs::a_lint_reads_each_file_once_flat_and_split", "why": "the command line, the self-test or the file reads of the lint, no rule of the card"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs::the_spec_template_does_not_trip_it", "why": "holds the template's own text to the lint"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs::invalid_json_is_named_and_a_message_set_aside_by_what_it_says", "why": "the parsing of measurements.json and of the lint's own messages"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs::a_size_in_gigabytes_is_a_figure_and_a_superscript_ends_none", "why": "the pattern of a figure, which three rules read"},
+    {"tests": "rust/gate/crates/measure_time/src/measure/figures/tests.rs", "why": "how values, words and errors print or split, plumbing of make figures"},
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push table's running, caching and messages, no one row's check"},
+    {"tests": "rust/gate/crates/land/src/land/hand_in/tests/staged.rs", "why": "the hand-in onto staging, apart from the lint it asks"},
+    {"tests": "rust/gate/src/lib.rs", "why": "the gate binary's other subcommands and its readers"}
+  ]
 }
