@@ -137,3 +137,32 @@ fn built_on_the_ejected(w: &World, file: &str) -> String {
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     told
 }
+
+// CASE: MAIN IN CONFLICT WITH `staging` (497 T31): the tier files the taking's repair and goes on promoting, so its builder is on the
+// critical path only once the lane declines to form a batch for that main.
+#[test]
+fn the_builder_of_main_s_conflict_is_on_the_critical_path_once_validation_stands_for_it() {
+    use l7r_lane::lane_log::{promotion::awaited, write};
+    let w = World::new("flow-promotion-main-conflict");
+    let lane = w.lane();
+    let edit = |text: &str| {
+        std::fs::write(lane.join("a.txt"), text).unwrap();
+        git(&lane, &["commit", "-qam", text]);
+    };
+    edit("main's own");
+    git(&lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+    git(&w.root, &["fetch", "-q", "origin"]);
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    edit("staging's own");
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    assert!(w.promote(), "promotion goes on without main");
+    let entries = write::repairs(&w.common);
+    let repair = entries[0]["repair"].as_str().unwrap().to_owned();
+    super::repair::held_as(&w, ("main", &repair), Some(&repair));
+    assert_eq!(awaited(&w.common, &w.tree), None, "nothing waits for it");
+    let main = w.tip("origin/main");
+    let why = format!("a taking of origin/main {} is in flight", &main[..10]);
+    let line = serde_json::json!({"why": why, "at": 1.0});
+    write::append(&w.common, "2026-12-20T01:43:06Z", "declines", &line).unwrap();
+    assert_eq!(awaited(&w.common, &w.tree), Some(repair));
+}

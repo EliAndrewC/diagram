@@ -22,7 +22,9 @@
 //   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
 //   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
 //   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them, that phrase alone whatever the state (489 T72);
-//   and a promotion held for an ejected change's repair says so the same way after its queue (494 T52, [`waits`]);
+//   and a promotion held for an ejected change's repair says so the same way after its queue (494 T52, [`waits`]). Each stage names
+//   the repair that holds it: a conflict the lane declines to form a batch for is validation's to say, `validation: 10 queued (stuck -
+//   main conflict: r653 running)`, and not promotion's, which goes on (497 T31);
 // - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
 //   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
 //   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
@@ -112,6 +114,8 @@ struct Said {
     running: BTreeSet<String>,
     // The runner, by its pid, whose rebuild promotion's phrase says.
     rebuilding: Option<u64>,
+    // The taking of main in conflict that validation stands for, which its phrase says and promotion's does not (497 T31).
+    holds_validation: Option<String>,
 }
 
 // The line under `common`, its refs read from `cwd`.
@@ -268,19 +272,26 @@ fn tier_eject(v: &Value) -> bool {
 // running and the rebuild it says are put in `told` (489 T87).
 fn promotion(lines: &[&str], common: &Path, cwd: &Path, told: &mut Said) -> String {
     let mut repairs = stuck::Repairs::new(common);
-    let phrase = promotion_phrase(lines, cwd, &mut repairs, &mut told.rebuilding);
+    let conflict = match repairs.conflict(lines, cwd) {
+        Some(c) if c.validation => {
+            told.holds_validation = Some(format!("stuck - {}", c.words));
+            None
+        }
+        c => c.map(|c| c.words),
+    };
+    let phrase = promotion_phrase(lines, cwd, &mut repairs, conflict, &mut told.rebuilding);
     told.running.append(&mut repairs.running);
     phrase
 }
 
-// [`promotion`]'s phrase over `repairs`, `rebuild` set to the runner whose rebuild it says.
+// [`promotion`]'s phrase over `repairs` and the main `conflict` it says, `rebuild` set to the runner whose rebuild it says.
 fn promotion_phrase(
     lines: &[&str],
     cwd: &Path,
     repairs: &mut stuck::Repairs<'_>,
+    conflict: Option<String>,
     rebuild: &mut Option<u64>,
 ) -> String {
-    let conflict = repairs.conflict(lines, cwd);
     let mut rebuilding = || {
         let (words, pid) = rebuild::rebuilding(lines, true)?;
         *rebuild = Some(pid);
@@ -411,7 +422,7 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 // VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
 // review's log (`replies`, its text) and `queued`, `make lane`'s `<m> for validation` (470 T162, 494 T47); `tree` the lane's tree's hold's start
 // where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it. The fix-up its state names is
-// put in `told` (489 T87).
+// put in `told` (489 T87), and the conflict `told` holds for it is said in place of a rebuild (497 T31).
 fn validation(
     lines: &[&str],
     replies: &str,
@@ -447,7 +458,8 @@ fn validation(
             .as_array()
             .map(|a| a.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
-        let said: Vec<String> = [state].into_iter().chain(rebuilding).collect();
+        let stuck = told.holds_validation.take();
+        let said: Vec<String> = [state].into_iter().chain(stuck).chain(rebuilding).collect();
         return format!(
             "{} validating{} ({}){}",
             changes.len(),
@@ -467,7 +479,7 @@ fn validation(
     let rebuilding = rebuilding.or_else(|| {
         tree.map(|t| format!("rebuilding tools{}", since(&serde_json::json!({"utc": t}))))
     });
-    parenthesized(queue, rebuilding)
+    parenthesized(queue, told.holds_validation.take().or(rebuilding))
 }
 
 // What of an open batch runs at once, read from its lines in order.

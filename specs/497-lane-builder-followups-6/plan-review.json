@@ -282,6 +282,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T31 (the repair that held validation waited for a build slot behind four tool builds, 2026-12-20)": {
+   "sha256": "852cedae86d978280cdfd2b564f70162875915ba0a9e820c2f89c65adcd3b5c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "5a926485cba6382b4fad998b4c14fc1e2108991fd56540a46c7ba44b9c05d1d6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1978,6 +1990,59 @@
      "summary": "T37 may land before or after T36, as it adds no step to `make builder-checks`",
      "class": "within",
      "why": "Order only; neither half of the request is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T31 (the repair that held validation waited for a build slot behind four tool builds, 2026-12-20)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31 approach",
+     "summary": "A repair of main's conflict counts as awaited while the lane's newest declines line, with no batch line since, names the main commit it takes; otherwise as before. The status line asks the same function.",
+     "class": "within",
+     "why": "This is the task line's rule as written, on both the slot and the status line."
+    },
+    {
+     "id": "T31 D1",
+     "summary": "The commit a repair takes is the main its own entry names, else that of the take-main line that filed it; a red main's repair has neither and counts as before.",
+     "class": "within",
+     "why": "Says how 'the main commit it takes' is found; a red main's repair is the task line's 'else as today'."
+    },
+    {
+     "id": "T31 D2",
+     "summary": "The decline is matched by the words 'origin/main <sha>' that both of the lane's conflict declines carry, with no new field; a test holds the lane's real lines to the reader.",
+     "class": "within",
+     "why": "A choice of mechanism that covers both conflict declines; the test enforces the requested match."
+    },
+    {
+     "id": "T31 D3",
+     "summary": "With validation switched off the decline counts for nothing.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's condition has no such exception, but its purpose is the repair validation waits on. With validation off nothing waits on it and the lane writes no declines, so the last line is stale; counting it would give the one critical slot to a repair no validation stands for."
+    },
+    {
+     "id": "T31 D4",
+     "summary": "A newer decline for another reason ends the count, though the taking may still stand.",
+     "class": "within",
+     "why": "The task line says the newest declines line; this is that condition applied, with its consequence stated."
+    },
+    {
+     "id": "T31 D5",
+     "summary": "The conflict moves from promotion's phrase to validation's, said once; promotion shows its own state; in validation's phrase it stands in place of a rebuild.",
+     "class": "within",
+     "why": "The task line asks that the status line say which queue each repair holds, and names this repair as validation's. Which of two causes the one phrase shows is a display detail of that."
+    },
+    {
+     "id": "T31 part A",
+     "summary": "One critical slot kept, no constant moved, one landing, no dependency on another task.",
+     "class": "within",
+     "why": "Keeps the existing slot and adds only who may take it, as the task line asks."
     }
    ]
   }

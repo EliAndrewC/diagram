@@ -217,3 +217,70 @@ fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
     assert_eq!(of(&still), Some(json!("b")));
     assert_eq!(of(&[snapshot(&["a", "b"]), wait("b"), wait("c")]), None);
 }
+
+// 497 T31 (r653, 2026-12-20): the lane formed no batch from 01:32Z while the repair of main 5ae3ba2036's conflict was built, ten
+// changes waiting for validation, and that builder's test run waited 600 s and more for a counted slot.
+const MAIN: &str = "5ae3ba203679ea7d545dab5b67f14ccc0f48725c";
+
+fn declines(why: &str) -> Value {
+    json!({"utc": "2026-12-20T01:43:06Z", "event": "declines", "why": why, "at": 1.0})
+}
+
+fn in_flight(main: &str) -> Value {
+    declines(&format!("a taking of origin/main {main} is in flight: develop e7fe8a002e does not hold it and does not merge clean with it"))
+}
+
+#[test]
+fn the_repair_of_main_s_conflict_is_awaited_while_the_lane_declines_for_that_main() {
+    let w = world("awaited-validation", Some("r653"));
+    filed(&w, "r653", "integrate", "main");
+    let took = json!({"utc": SINCE, "event": "take-main", "main": MAIN, "conflict": ["carry.rs"], "repair": "r653"});
+    let lane = |more: &[Value]| {
+        write(
+            &path(&w.common),
+            &[std::slice::from_ref(&took), more].concat(),
+        );
+    };
+    let is = || awaited(&w.common, &w.tree).is_some();
+    let batch = json!({"utc": SINCE, "event": "batch", "batch": "lane-630"});
+    let cleared = json!({"utc": SINCE, "event": "declines", "cleared": true});
+    // the lane declines nothing: promotion and validation go on without main's change
+    lane(&[]);
+    assert!(!is());
+    lane(&[in_flight("5ae3ba2036")]);
+    assert_eq!(awaited(&w.common, &w.tree).as_deref(), Some("r653"));
+    // a batch formed since, the decline ended, a decline for another state, for another tip of main, or naming none
+    for since in [
+        batch.clone(),
+        cleared,
+        declines("the lane's tree is held"),
+        in_flight("c08b459c9a"),
+        in_flight("-"),
+    ] {
+        lane(&[in_flight("5ae3ba2036"), since.clone()]);
+        assert!(!is(), "{since}");
+    }
+    lane(&[batch, in_flight("5ae3ba2036")]);
+    assert!(is());
+    // validation switched off: nothing waits on the taking, whatever the last decline said
+    let root = w.common.parent().unwrap();
+    let record = root.join("docs/settings/switches.json");
+    write(&record, &[json!({"validation": {"state": "off"}})]);
+    assert!(!is());
+}
+
+// The lane's own entry for a conflict between `develop` and main names its main itself, no `take-main` line naming the repair.
+#[test]
+fn the_lane_s_own_entry_for_main_s_conflict_is_awaited_by_the_main_it_names() {
+    let w = world("awaited-unmerged", Some("r578"));
+    let entry = |kind: &str| json!({"utc": SINCE, "repair": "r578", "kind": kind, "why": "main", "batch": "stalled", "main": MAIN});
+    write(&repairs_path(&w.common), &[entry("integrate")]);
+    let unmerged = declines("develop e7fe8a002e does not merge clean with origin/main 5ae3ba2036: its integrate entry waits until either tip moves (464 T11)");
+    for why in [unmerged, in_flight("5ae3ba2036")] {
+        write(&path(&w.common), &[why]);
+        assert_eq!(awaited(&w.common, &w.tree).as_deref(), Some("r578"));
+    }
+    // a repair of another kind takes no main
+    write(&repairs_path(&w.common), &[entry("fix")]);
+    assert_eq!(awaited(&w.common, &w.tree), None);
+}

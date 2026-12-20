@@ -90,3 +90,45 @@ fn a_red_filed_twice_names_the_one_open_repair_and_its_builder_once() {
     );
     assert_eq!(head(root), "1");
 }
+
+// 497 T31: the conflict's repair held validation and an ejected change's held promotion (r653 and r654, 2026-12-20), and the line
+// said both under promotion. Each stage names the repair that holds it, once.
+#[test]
+fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promotion() {
+    let dir = repo("lane-segment-once-validation");
+    let root = dir.path();
+    held(root, &[("489", "T1"), ("main", "r653")]);
+    let main = "5ae3ba203679ea7d545dab5b67f14ccc0f48725c";
+    let batch = format!("main-{main}");
+    owed(
+        root,
+        &[("r653", "", "integrate", "main", &batch)],
+        &["r653"],
+    );
+    pool_log(root, &[brief(root, 1, "r653")]);
+    let conflict =
+        json!({"event": "take-main", "main": main, "conflict": ["carry.rs"], "repair": "r653"});
+    let phrase = "(stuck - main conflict: r653 running)";
+    let says = |words: &str| {
+        let line = whole(root);
+        assert!(line.contains(words), "{line}");
+    };
+    // the lane declines nothing for it: said under promotion, as before
+    then(root, &[conflict]);
+    says(&format!("{phrase} · validation queue empty"));
+    let why =
+        "a taking of origin/main 5ae3ba2036 is in flight: develop e7fe8a002e does not hold it";
+    let declines = json!({"event": "declines", "why": why, "at": 1.0});
+    then(root, std::slice::from_ref(&declines));
+    says(&format!(" · validation queue empty {phrase}"));
+    assert_eq!(whole(root).matches("main conflict").count(), 1);
+    assert_eq!(head(root), "1");
+    // a batch formed since: the lane no longer stands for it
+    let batch = json!({"utc": "2026-12-20T02:00:00Z", "event": "batch", "batch": "lane-9", "changes": ["a"]});
+    then(root, &[batch]);
+    says(&format!("{phrase} · 1 validating"));
+    // validation off stands for no repair
+    then(root, &[declines]);
+    validation_off(root);
+    says(&format!("{phrase} · validation off"));
+}

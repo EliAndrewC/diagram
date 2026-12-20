@@ -343,7 +343,14 @@ fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     );
     git(&w.clone, &["update-ref", "refs/heads/staging", &taken]);
     let filed = repairs::read(&w.common).len();
+    // both declines are read as standing for that main by the critical slot and the status line (497 T31)
+    let main = tip(w, "origin/main");
+    let stands = || {
+        let lane = w.lane();
+        l7r_lane::lane_log::promotion::declined_for(&w.common, lane.iter().rev(), &main)
+    };
     assert_eq!(step(l), Ok(false));
+    assert!(stands());
     let why = w.lane().pop().unwrap()["why"].clone();
     assert!(
         why.as_str()
@@ -364,6 +371,7 @@ fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     assert_eq!(e["main"], json!(tip(w, "origin/main")));
     assert_eq!(e["snapshot"], json!(d));
     assert_eq!(step(l), Ok(false));
+    assert!(stands());
     assert_eq!(repairs::read(&w.common).len(), filed + 1);
 }
 

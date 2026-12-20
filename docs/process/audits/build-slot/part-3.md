@@ -2,6 +2,17 @@
 
 Part 3 of [build-slot.md](../build-slot.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T05).
 
+## A check's builds joined in one cargo call: declined (494 T92)
+
+Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
+at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were
+one-crate builds told wide, which the express lane above now takes. Joined they compile the same units in the same time, 158.5 s
+against 158.2 over six pairs, and stand in the wide queue again: the replay has the runs 85 minutes longer over 12 hours and the
+other builds waiting 190 minutes more. Break-even is a joined build about 1.1 times as fast. What would move it: the express lane
+withdrawn, or a joined build measured past that speed, both arms under one slot hold.
+
+Measured after (2026-12-20, `docs/records/measurements/2026-12-20/slot-waits-after-express-lane/`): the express lane of 489 T47 has not cut the builders' waits for a build slot, 30.2% of task minutes before and 30.3% after. Left for more data: feature 497's measurement task finds which still wait; the lane stays.
+
 ## The coordinator's tree waits for no tool build (497 T30)
 
 Adopted 2026-12-19, beside the builders' tool builds of part 2. No tool is edited in the coordinator's tree, so a command there runs any

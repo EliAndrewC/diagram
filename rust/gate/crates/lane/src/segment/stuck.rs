@@ -7,7 +7,8 @@
 //   entry `why` `main`);
 // - `main conflict` - main's merge into `staging` conflicts (`land`'s `take_main`: its `take-main` line names a `conflict`, its
 //   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
-//   that tip of main, or a later tip merges clean (a `take-main` line with `to`), said in place of the promotion's state (489 T72);
+//   that tip of main, or a later tip merges clean (a `take-main` line with `to`), said in place of the promotion's state (489 T72) -
+//   but by VALIDATION's phrase alone while the lane declines to form a batch for that main ([`Conflict`], 497 T31), the stage it holds;
 // - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
 // - `revert too wide, fix on top` - its stacked revert would reach past its change's own files (477 T587, `eject_revert`'s `on_top`:
 //   its entry `why` `on-top`), so nothing is reverted and the red is fixed on top of `staging`;
@@ -36,10 +37,17 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::builder_pool;
+use l7r_lane::lane_log::promotion;
 use serde_json::Value;
 
 // The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
 pub(super) const NO_REVERT: &str = "revert";
+
+// A taking of main in conflict, as its words and whether validation stands for it (497 T31).
+pub(super) struct Conflict {
+    pub(super) words: String,
+    pub(super) validation: bool,
+}
 
 // What a stuck cause's repair state is read from, each file read once and only where a cause needs it.
 pub(super) struct Repairs<'a> {
@@ -168,7 +176,7 @@ impl<'a> Repairs<'a> {
     // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict: <repair state>`, from `lines` (the lane's log,
     // newest first) and `staging` read from `cwd`; none where the newest `take-main` line names no conflict or `staging` holds
     // that tip of main.
-    pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<String> {
+    pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<Conflict> {
         let v = lines
             .iter()
             .filter(|l| l.contains("\"event\":\"take-main\""))
@@ -177,11 +185,27 @@ impl<'a> Repairs<'a> {
         if crate::git::git(cwd, &["merge-base", "--is-ancestor", main, "staging"]).is_some() {
             return None;
         }
-        Some(match v["repair"].as_str() {
+        let words = match v["repair"].as_str() {
             Some(r) => format!("main conflict: {}", self.state(r)),
             None => "main conflict".to_owned(),
-        })
+        };
+        let lane = lines
+            .iter()
+            .filter(|l| {
+                ["declines", "batch"]
+                    .map(event)
+                    .iter()
+                    .any(|e| l.contains(e))
+            })
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok());
+        let validation = promotion::declined_for(self.common, lane, main);
+        Some(Conflict { words, validation })
     }
+}
+
+// A log line's `event` field as it is written.
+fn event(name: &str) -> String {
+    format!("\"event\":\"{name}\"")
 }
 
 // Whether the registry under `common` holds `tree` for a task.
