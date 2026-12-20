@@ -54,6 +54,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T75 [kind: docs/tooling] 497 T67's falsifier: a day after it is on develop, the dependents' test step of make builder-checks read over every check with five or more dependents, waits counted, by gaps.py in docs/records/measurements/2026-12-20/497-t67-joined-dependents, beside its before (r659 1,325 s over 26 crates, 498 T02 2,508 s over 37); not lower: back to one crate at a time
       research: rendering
+- [ ] T76 [kind: local/tooling] check --dependents, the step of make builder-checks before the dependents' tests, still makes one cargo call a crate (compiled in rust/gate/crates/rustc/src/rustc/dependents.rs), each with its own wait for a token; 497 T67 joined the tests' step alone. Size it first from the Phase lines of a day's checks (its wall seconds, the waits in them): a joined call where that says it pays, else closed with the figures
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
