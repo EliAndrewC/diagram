@@ -45,3 +45,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] GM review (make gm-reviewed F=495) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
+- [ ] GM review (make gm-reviewed F=495) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
