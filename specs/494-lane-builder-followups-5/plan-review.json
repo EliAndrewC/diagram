@@ -1568,6 +1568,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T97 (the GM, 2026-12-19: the build cache drops what its tree's code can no longer use)": {
+   "sha256": "91f02dd331ca95dc302b1afc9e5658276003cdfbfdfae9764f4ead4267fdc1ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T97 Approach (checklist part A)": {
+   "sha256": "33a02877f417f60d6e0817f64559fe65906847880cd12e72a589bf92eb7adfad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4764,6 +4776,120 @@
    ],
    "tasks": [
     "T70"
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T97 (the GM, 2026-12-19: the build cache drops what its tree's code can no longer use)",
+    "### T97 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T97-approach",
+     "summary": "Per profile, the units a tree's own Cargo.lock proves dead are removed with the incremental directories they own; the age rule takes incremental directories alone",
+     "class": "within",
+     "why": "The exact rule the GM approved 2026-12-19, each tree judged by its own code. The age rule's reach over units is ruled under D7."
+    },
+    {
+     "id": "T97-D1",
+     "summary": "The next prompt after a tree's Cargo.lock was written starts a detached idle-priority sweep, at most once in 10 minutes; the first one does the one-time removal",
+     "class": "within",
+     "why": "The approved trigger is background work when a tree takes code that changes its crates or dependencies. Asking the file catches every way a tree takes code, the prompt and the throttle only delay the sweep, and the one-time removal is kept."
+    },
+    {
+     "id": "T97-D2",
+     "summary": "The disk floor and every other cache sweep take the dead builds first",
+     "class": "within",
+     "why": "The approved 'again when the disk is low'; taking dead builds before ones still usable serves the request's purpose."
+    },
+    {
+     "id": "T97-D3",
+     "summary": "Each unit is removed under the profile's cargo lock, only where free within a second; a busy tree stays unmarked and is tried again; the fingerprint goes first",
+     "class": "within",
+     "why": "A busy profile is deferred, not excused, since the tree stays unmarked. The rest keeps builds correct and unslowed."
+    },
+    {
+     "id": "T97-D4",
+     "summary": "The Cargo.lock is read again before each unit and the sweep stops where it moved",
+     "class": "within",
+     "why": "Keeps the judgment on the tree's current code, which is the approved rule."
+    },
+    {
+     "id": "T97-D5a",
+     "summary": "A build directory whose name two trees share is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The proposal the GM approved judges each tree by its own code, and a shared directory is no one tree's. A unit dead under both lockfiles would be provable, so this rests on that wording, not on impossibility. No two of the 13 trees share a name (git worktree list, 2026-12-19), so nothing is left standing by it today."
+    },
+    {
+     "id": "T97-D5b",
+     "summary": "A build directory no tree has the name of is not judged by this rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There is no Cargo.lock to judge it by. Such a directory is what the older whole-directory rule of make cache-clean takes (its help line, outside the bundle), so it is not excused from removal. The four there today hold 44 KB together (du, 2026-12-19), land-head apart."
+    },
+    {
+     "id": "T97-D5c",
+     "summary": "A directory a suite or the head start builds into (land-head) is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No tree's Cargo.lock describes what was built there, so a proof from one could take a build in use. land-head holds 2.5 GB (du, 2026-12-19); a suite's directories were not sized."
+    },
+    {
+     "id": "T97-D5d",
+     "summary": "A Cargo.lock with a conflict's marks is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It does not state what the tree's code depends on, so it proves nothing. The state is passing: resolving the conflict writes the file, which starts the sweep by D1."
+    },
+    {
+     "id": "T97-D5e",
+     "summary": "A Cargo.lock with no workspace crate is not judged",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It names no crate of ours to judge by, and reading it literally would call every unit dead."
+    },
+    {
+     "id": "T97-D6",
+     "summary": "An incremental directory goes only where a dead unit owns it and no live one does; an unreadable live file counts as an owner",
+     "class": "within",
+     "why": "A directory a live unit owns is still usable, so it is not what nothing can use."
+    },
+    {
+     "id": "T97-D7a",
+     "summary": "No unit goes by age",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The proposal the GM approved kept the age rule for what cannot be proven dead, on recorded last-read times. The cache's disk is mounted noatime (findmnt, 2026-12-19), so no last-read time exists there and a unit's age says only when it was written: the rule would take libraries still in use and cause rebuilds, against 'what nothing can use'. The block says the substitute, the builds' own record, is incomplete and would call used units unused. The age rule stays for incremental directories."
+    },
+    {
+     "id": "T97-D7b",
+     "summary": "Units an old setting left stay until their profile is evicted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A Cargo.lock cannot prove them dead, and with no last-read times nothing else tells them from units in use. They are bounded by eviction, and the plan states the remainder openly. They are not what the request describes, the leftovers of a crate split."
+    },
+    {
+     "id": "T97-D8",
+     "summary": "A crate's newest incremental directory is exempt from the age rule only where the tree's manifests name the crate; the access-time floor goes",
+     "class": "within",
+     "why": "Widens what the age rule takes to crates no code names, as asked; the floor served access times the disk does not record."
+    },
+    {
+     "id": "T97-D8b",
+     "summary": "Where no one tree answers for a profile, every crate keeps its newest incremental directory, as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same class as D5's directories: no one manifest can say a crate is gone, so dropping the newest could take one in use. Older ones still go by age."
+    },
+    {
+     "id": "T97-A9",
+     "summary": "Done is measured as a dry run a day after a crate split listing less dead than the register's threshold (GUESS, 20 GB over all trees)",
+     "class": "within",
+     "why": "A measure, not a limit on the removal: no decision leaves a proven-dead unit in place because the total is under 20 GB, and the task's falsifier (a dead unit standing a day after its Cargo.lock changed) still stands."
+    }
    ]
   }
  ]

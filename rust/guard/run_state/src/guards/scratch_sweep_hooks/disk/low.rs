@@ -13,7 +13,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 
-use super::super::{locked_by, record, sweep, Config};
+use super::super::{dead_builds, locked_by, record, sweep, Config};
 use super::gb;
 use l7r_hooks::protocol::Reply;
 
@@ -100,7 +100,9 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
         let mut items = removed(sweep::aged_plan(c, now));
         let verb = if dry { "would remove" } else { "removed" }.to_owned();
         // the prune inside live profiles (451 T515) is taken beside a build elsewhere; the rest of the cache's share waits for it
-        let (plan, build) = sweep::cache_plan(c, cutoff, now, short);
+        // what no build can use before what one may (494 T97), and the shortfall read again for the rest
+        items.extend(dead_builds(c, dry, "low-disk"));
+        let (plan, build) = sweep::cache_plan(c, cutoff, now, self::short(c));
         items.extend(removed(plan));
         match build {
             None => (items, Ok(verb)),

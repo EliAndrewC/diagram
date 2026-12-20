@@ -57,3 +57,16 @@ land/cover-guard/target/debug {'units': 47, 'dead': 1, 'deadGB': 0.0, 'orphanGB'
 land/cover-joined/target/debug {'units': 532, 'dead': 169, 'deadGB': 4.2, 'orphanGB': 0.0, 'inc': 288, 'live': 118, 'deadinc': 169, 'un': 1, 'incGB': 13.3, 'inc_deadGB': 8.3, 'inc_unGB': 0.2, 'dead_built_after_lock': 0, 'locktime': '09:15'} owners>1 0 134s
 land/cover-phases/target/debug {'units': 1, 'dead': 0, 'deadGB': 0.0, 'orphanGB': 0.0, 'inc': 1, 'live': 1, 'deadinc': 0, 'un': 0, 'incGB': 0.1, 'inc_deadGB': 0, 'inc_unGB': 0, 'dead_built_after_lock': 0, 'locktime': '09:15'} owners>1 0 1s
 ```
+
+## The built rule on the same cache, 2026-12-20 00:38Z
+
+How got: `l7r-guard --scratch-sweep dead-dry` (`sweep/dead.rs`, 494 T97's tree b3) at idle priority, load 13 to 15, nothing removed;
+then `map.py b2 b7 b3`. Between the two days' readings most of the dead builds had gone; by what was not looked into.
+
+| figure | value |
+|---|---|
+| dead over every judged tree | 5.8 GB in 17 profiles |
+| the whole run | 43 s |
+| b3, `debug` and `tool` | 519.2 and 206.8 MB; `map.py` the same day 0.6 and 0.2 GB |
+| b3's `tool`, copied and swept | 279 units to 271; `map.py` calls 8 dead there |
+| the guard built in that swept copy | 4 units compiled: `l7r_guard_run_state`, edited since, and the 3 built on it; none the sweep took |

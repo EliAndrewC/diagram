@@ -28,6 +28,13 @@
       "date": "2026-12-07",
       "measurement": null,
       "at": "rust/guard/run_state/src/guards/scratch_sweep_hooks/disk.rs:SNAPSHOT_DAYS"
+    },
+    {
+      "name": "RETRY",
+      "value": 600,
+      "date": "2026-12-19",
+      "measurement": null,
+      "at": "rust/guard/run_state/src/guards/scratch_sweep_hooks/sweep/dead.rs:RETRY"
     }
   ],
   "triggers": [

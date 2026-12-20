@@ -11,7 +11,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use super::Config;
 
 mod cargo;
+mod dead;
 mod evict;
+pub(crate) use dead::{due as dead_due, sweep as dead_builds};
 pub(crate) mod leftovers;
 mod prune;
 #[cfg(test)]

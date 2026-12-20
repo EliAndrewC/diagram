@@ -255,6 +255,18 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
         .and_then(Value::as_str)
         .unwrap_or("");
     disk::trigger(c, keep, now);
+    // a tree that took a Cargo.lock since its dead builds were last swept (494 T97, `sweep/dead.rs`): swept beside the prompt, idle
+    if sweep::dead_due(c, now) {
+        let _ = Command::new("setsid")
+            .args(["-f", "nice", "-n", "19", "ionice", "-c", "3"])
+            .arg(&c.exe)
+            .args(["--scratch-sweep", "dead", "--keep", keep])
+            .current_dir("/")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
     disk::note(c).map(Answer::Notice).into_iter().collect()
 }
 
@@ -326,7 +338,23 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
             ),
         },
         // the disk and the build cache (451 T158, `disk.rs`)
-        Some("floor") => disk::floor(c, disk::free(&c.cargo), now),
+        Some("floor") => {
+            // below it, what no build can use goes first, and the disk is read again (494 T97)
+            let short = disk::free(&c.cargo).is_some_and(|f| f < c.floor);
+            if short {
+                let _ = locked_by(c, || dead_builds(c, false, "floor"));
+            }
+            disk::floor(c, disk::free(&c.cargo), now)
+        }
+        // the dead builds alone (494 T97), a prompt's, and what they hold
+        Some(mode @ ("dead" | "dead-dry")) => {
+            let dry = mode == "dead-dry";
+            let run = || dead_builds(c, dry, "dead-builds");
+            match if dry { Some(run()) } else { locked_by(c, run) } {
+                Some(items) => say(report(&items, if dry { "would remove" } else { "removed" }), 0),
+                None => say("dead: another sweep holds the lock\n".to_owned(), 1),
+            }
+        }
         Some(mode @ ("cache" | "cache-dry")) => disk::cache(c, now, mode == "cache-dry"),
         // the low-disk trigger's eviction and the audit (451 T245)
         Some(mode @ ("evict" | "evict-dry")) => disk::evict(c, now, mode == "evict-dry"),
@@ -341,11 +369,25 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         ),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
+            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
                 .to_owned(),
             code: 2,
         },
     }
+}
+
+// The dead builds (494 T97, `sweep/dead.rs`) removed, each profile's on the guard log as `by`; only listed where `dry`.
+fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
+    let items = sweep::dead_builds(c, dry);
+    for item in items.iter().filter(|_| !dry) {
+        record(
+            &json!({ "session_id": c.keep }),
+            "removed",
+            &item.path.to_string_lossy(),
+            json!({ "bytes": item.bytes, "why": item.why, "by": by }),
+        );
+    }
+    items
 }
 
 // `work` under the sweep's lock, waited for a second at most; None where another sweep holds it or the state directory cannot be
@@ -375,6 +417,7 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
             json!({ "why": "a clean scratch worktree, idle, its HEAD on a ref" }),
         );
     }
+    let mut gone = dead_builds(c, false, "sweep");
     let plan = sweep::plan(c, now);
     let removed: Vec<sweep::Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
     for item in &removed {
@@ -385,14 +428,15 @@ fn locked(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
             json!({ "bytes": item.bytes, "why": item.why }),
         );
     }
-    let total: u64 = removed.iter().map(|i| i.bytes).sum();
+    gone.extend(removed);
+    let total: u64 = gone.iter().map(|i| i.bytes).sum();
     record(
         &input,
         "swept",
-        &format!("{} removed, {} freed", removed.len(), size(total)),
-        json!({ "count": removed.len(), "bytes": total }),
+        &format!("{} removed, {} freed", gone.len(), size(total)),
+        json!({ "count": gone.len(), "bytes": total }),
     );
-    Some(report(&removed, "removed"))
+    Some(report(&gone, "removed"))
 }
 
 fn record(input: &Value, event: &str, detail: &str, context: Value) {

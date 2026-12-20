@@ -345,9 +345,8 @@ fn put_times(top: &Path, path: &Path, m: u64, a: u64) {
         .unwrap();
 }
 
-// A pool tree's `debug/` profile (451 T515): `foo` built two ways, the old unread 100 h; `bar` built two ways, the old one's
-// fingerprint read an hour ago by a no-op build and the older's only by a scan of its `.json`; `baz` built once, 100 h ago; two
-// incremental directories of `foo`, one stale; the profile last used an hour ago.
+// A pool tree's `debug/` profile (451 T515): units of every age, kept by the age rule (494 T97), and two incremental directories of
+// `foo`, one stale; the profile last built an hour ago.
 fn stale_profile(c: &Config) -> PathBuf {
     let p = c.cargo.join("pool-tree/debug");
     let k = &c.cargo;
@@ -370,40 +369,32 @@ fn stale_profile(c: &Config) -> PathBuf {
     p
 }
 
-const STALE: [&str; 5] = [
-    ".fingerprint/foo-aaaa (",
-    "deps/libfoo-aaaa.rlib (",
-    "deps/foo-aaaa.d (",
-    ".fingerprint/bar-dddd (",
-    "incremental/foo-x1 (",
-];
-const KEPT: [&str; 5] = [
+const STALE: &str = "incremental/foo-x1 (";
+const KEPT: [&str; 7] = [
+    "foo-aaaa",
     "foo-bbbb",
     "bar-cccc",
+    "bar-dddd",
     "baz-eeee",
     "incremental/foo-x2",
     "pool-tree/debug (",
 ];
 
 #[test]
-fn the_cleanup_prunes_a_live_profile_s_stale_builds_keeping_its_newest_and_what_a_no_op_build_read()
-{
+fn the_cleanup_prunes_a_live_profile_s_stale_incremental_directories_and_no_unit() {
     let (_base, c) = world();
     stale_profile(&c);
     // a dead build directory going whole is listed once, never its stale builds again
-    for (f, m) in [("foo-aaaa/lib-foo", 100), ("foo-bbbb/lib-foo", 1)] {
-        put_times(
-            &c.cargo,
-            &c.cargo.join("t42-scratch/debug/.fingerprint").join(f),
-            m,
-            m,
-        );
+    for (f, m) in [
+        ("incremental/foo-x1/f", 100),
+        (".fingerprint/foo-bbbb/lib-foo", 1),
+        ("incremental/foo-x2/f", 1),
+    ] {
+        put_times(&c.cargo, &c.cargo.join("t42-scratch/debug").join(f), m, m);
     }
     let dry = cache(&c, now(), true).stdout;
     assert!(dry.contains("t42-scratch (") && !dry.contains("t42-scratch/debug/"));
-    for s in STALE {
-        assert!(dry.contains(&format!("pool-tree/debug/{s}")), "{s}\n{dry}");
-    }
+    assert!(dry.contains(&format!("pool-tree/debug/{STALE}")), "{dry}");
     for k in KEPT {
         assert!(!dry.contains(k), "{k}\n{dry}");
     }
@@ -420,11 +411,9 @@ fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     std::fs::create_dir_all(&elsewhere).unwrap();
     std::os::unix::fs::symlink(&elsewhere, c.proc.join("9/cwd")).unwrap();
     let dry = cache(&c, now(), true);
-    assert!(dry
-        .stdout
-        .contains("pool-tree/debug/.fingerprint/foo-aaaa ("));
+    assert!(dry.stdout.contains(&format!("pool-tree/debug/{STALE}")));
     assert!(dry.stderr.contains("a build runs"), "{}", dry.stderr);
-    // taken while that build runs, unless a build read it since the plan
+    // taken while that build runs, unless a build wrote it since the plan
     let item = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::Item {
         path: p,
         bytes: 0,
@@ -432,10 +421,10 @@ fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     };
     let take = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::take(&c, &item(p));
     let gone = p.join("incremental/foo-x1");
+    put_times(&c.cargo, &gone.join("s-1/f"), 1, 1);
+    assert!(!take(gone.clone()) && gone.exists());
+    put_times(&c.cargo, &gone.join("s-1/f"), 100, 1);
     assert!(take(gone.clone()) && !gone.exists());
-    let read = p.join("deps/libfoo-aaaa.rlib");
-    put_times(&c.cargo, &read, 100, 0);
-    assert!(!take(read.clone()) && read.exists());
     // a cargo holding the profile's lock holds the whole profile
     std::fs::create_dir_all(c.proc.join("9/fd")).unwrap();
     std::os::unix::fs::symlink(p.join(".cargo-lock"), c.proc.join("9/fd/3")).unwrap();

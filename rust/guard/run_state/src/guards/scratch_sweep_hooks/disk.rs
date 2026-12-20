@@ -30,7 +30,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::json;
 
 use super::sweep::{self, Item};
-use super::{locked_by, record, report, Config};
+use super::{dead_builds, locked_by, record, report, Config};
 use l7r_hooks::protocol::Reply;
 
 // THE FLOOR (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. Measured
@@ -49,9 +49,9 @@ pub(super) const IDLE_HOURS: f64 = 12.0;
 // research archive's 3 GB - a working set near 80 GB, and 20 over it for a cold build in flight. The other 37 GB that day was dead
 // trees' targets and old variants.
 pub(super) const BUDGET_GB: f64 = 100.0;
-// How long before its profile's last use a crate's build inside a live profile goes unread before the prune takes it (GUESS, a knob:
-// `L7R_CACHE_STALE_HOURS`, 451 T515; floored at 25 h, `sweep/prune.rs`): two days, twice the day a `relatime` atime can lag a read.
-// Measured 2026-11-27 on the real cache, stat alone: 30 h would take 111.6 GB, 48 h 85.0 GB, 72 h 76.5 GB.
+// How long before its profile's last build a crate's incremental directory goes unwritten before the prune takes it (GUESS, a knob:
+// `L7R_CACHE_STALE_HOURS`, 451 T515, `sweep/prune.rs`): two days, past any edit a builder comes back to. Measured 2026-11-27, when the
+// rule took units too: 30 h would take 111.6 GB, 48 h 85.0 GB, 72 h 76.5 GB.
 // PROCESS: `DISK_SWEPT_BY_AGE`
 pub(super) const STALE_HOURS: f64 = 48.0;
 // How long a `/tmp` scratch entry or a task output sits idle before the sweep takes it (GUESS, a knob: `SCRATCH_SWEEP_TMP_HOURS`,
@@ -174,9 +174,11 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
 pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
     let run = || -> (String, Option<String>) {
+        let mut gone = dead_builds(c, dry, "cache-clean");
         let (plan, build) = sweep::cache_plan(c, cutoff, now, 0);
         if dry {
-            return (report(&plan, "would remove"), build);
+            gone.extend(plan);
+            return (report(&gone, "would remove"), build);
         }
         let removed: Vec<Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
         let input = json!({ "session_id": c.keep });
@@ -188,18 +190,15 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
                 json!({ "bytes": item.bytes, "why": item.why, "by": "cache-clean" }),
             );
         }
-        let total: u64 = removed.iter().map(|i| i.bytes).sum();
+        gone.extend(removed);
+        let total: u64 = gone.iter().map(|i| i.bytes).sum();
         record(
             &input,
             "swept",
-            &format!(
-                "cache-clean: {} removed, {} freed",
-                removed.len(),
-                gb(total)
-            ),
-            json!({ "count": removed.len(), "bytes": total, "by": "cache-clean" }),
+            &format!("cache-clean: {} removed, {} freed", gone.len(), gb(total)),
+            json!({ "count": gone.len(), "bytes": total, "by": "cache-clean" }),
         );
-        (report(&removed, "removed"), build)
+        (report(&gone, "removed"), build)
     };
     let result = if dry { Some(run()) } else { locked_by(c, run) };
     let tail: String = trees(c, now).into_iter().map(|t| t + "\n").collect();

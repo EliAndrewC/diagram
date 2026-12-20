@@ -48,11 +48,13 @@ fn world() -> (TempDir, Config) {
     (base, c)
 }
 
-// A profile with `foo` built twice, the old one stale; returns the stale fingerprint.
+// A profile with `foo` compiled twice, the old one's incremental directory stale; returns it.
 fn profile(p: &Path) -> PathBuf {
     put(&p.join(".fingerprint/foo-aaaa/lib-foo"), 100, 100);
     put(&p.join(".fingerprint/foo-bbbb/lib-foo"), 1, 1);
-    p.join(".fingerprint/foo-aaaa")
+    put(&p.join("incremental/foo-x1/s-1/f"), 100, 100);
+    put(&p.join("incremental/foo-x2/s-2/f"), 1, 1);
+    p.join("incremental/foo-x1")
 }
 
 fn planned(c: &Config, held: &[PathBuf]) -> Vec<PathBuf> {
@@ -105,45 +107,15 @@ fn an_unreadable_entry_is_kept_and_an_empty_profile_takes_nothing() {
     let (_base, c) = world();
     let p = c.cargo.join("tree/debug");
     let stale = profile(&p);
-    put(&p.join("incremental/foo-x1/s-1/f"), 100, 100);
-    put(&p.join("incremental/foo-x2/s-2/f"), 1, 1);
-    let locked = p.join("incremental/foo-x1/s-1");
+    put(&p.join("incremental/bar-x1/s-1/f"), 100, 100);
+    put(&p.join("incremental/bar-x2/s-2/f"), 1, 1);
+    let locked = p.join("incremental/bar-x1/s-1");
     std::fs::create_dir_all(c.cargo.join("empty/debug/.fingerprint")).unwrap();
     settle(&c.cargo);
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
     let got = found(&c, &[]);
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
     assert_eq!(got, vec![stale]);
-}
-
-#[test]
-fn a_unit_spans_its_stores_and_goes_whole_by_its_kind() {
-    let (_base, c) = world();
-    let p = c.cargo.join("tree/debug");
-    for (f, m) in [
-        ("deps/libserde-old.rlib", 100),
-        ("deps/libserde-old.rmeta", 100),
-        ("deps/serde-old.d", 100),
-        (".fingerprint/serde-old/lib-serde", 100),
-        (".fingerprint/serde-new/lib-serde", 1),
-        // a build script's unit is its own kind: its one build kept, old as it is
-        (".fingerprint/serde-bs/build-script-build-script-build", 100),
-        ("build/serde-bs/build-script-build", 100),
-    ] {
-        put(&p.join(f), m, m);
-    }
-    let mut got = planned(&c, &[]);
-    got.sort();
-    let want: Vec<PathBuf> = [
-        ".fingerprint/serde-old",
-        "deps/libserde-old.rlib",
-        "deps/libserde-old.rmeta",
-        "deps/serde-old.d",
-    ]
-    .iter()
-    .map(|f| p.join(f))
-    .collect();
-    assert_eq!(got, want);
 }
 
 #[test]
@@ -172,34 +144,42 @@ fn names_read_as_units_crates_and_kinds() {
 }
 
 #[test]
-fn at_removal_an_entry_read_since_the_plan_is_kept() {
-    let (base, c) = world();
-    let f = base.join("deps/libfoo-a.rlib");
-    put(&f, 100, 100);
+fn at_removal_a_directory_written_since_the_plan_is_kept() {
+    let (base, mut c) = world();
+    let f = base.join("incremental/foo-x1");
+    put(&f.join("s"), 100, 0);
+    settle(&base.join("incremental"));
+    File::open(&f).unwrap().set_modified(ago(100)).unwrap();
     assert!(still_stale(&c, &f, SystemTime::now()));
-    // the knob is floored at 25 h: a knob of 1 h still keeps a file read 2 h ago
-    let mut short = c;
-    short.stale = Duration::from_secs(HOUR);
-    put(&f, 100, 2);
-    assert!(!still_stale(&short, &f, SystemTime::now()));
-    assert!(!still_stale(&short, &base.join("gone"), SystemTime::now()));
+    c.stale = Duration::from_secs(101 * HOUR);
+    assert!(!still_stale(&c, &f, SystemTime::now()));
+    assert!(!still_stale(&c, &base.join("gone"), SystemTime::now()));
 }
 
 #[test]
-fn at_removal_a_unit_s_artifact_is_kept_once_a_build_read_its_fingerprint() {
-    let (base, c) = world();
-    let p = base.join("debug");
-    let rlib = p.join("deps/libfoo-a.rlib");
-    let script = p.join("build/foo-a/out");
-    put(&rlib, 100, 100);
-    put(&script, 100, 100);
-    // no fingerprint: the artifact judged alone; a stale fingerprint: still stale
-    assert!(still_stale(&c, &rlib, SystemTime::now()));
-    put(&p.join(".fingerprint/foo-a/lib-foo"), 100, 100);
-    settle(&p);
-    assert!(still_stale(&c, &rlib, SystemTime::now()));
-    // a freshness check reads the fingerprint alone: the rlib and the build script's directory are kept
-    put(&p.join(".fingerprint/foo-a/lib-foo"), 100, 0);
-    assert!(!still_stale(&c, &rlib, SystemTime::now()));
-    assert!(!still_stale(&c, &p.join("build/foo-a"), SystemTime::now()));
+fn a_unit_never_goes_by_age_and_an_incremental_directory_by_its_writes_alone() {
+    let (_base, c) = world();
+    let p = c.cargo.join("tree/debug");
+    profile(&p);
+    put(&p.join("deps/libfoo-aaaa.rlib"), 100, 100);
+    // a read moves no time on a disk mounted noatime, and one that shows is no reason either
+    put(&p.join("incremental/foo-x1/s-1/f"), 100, 0);
+    put(&p.join("incremental/foo-x2/s-2/f"), 1, 1);
+    assert_eq!(planned(&c, &[]), vec![p.join("incremental/foo-x1")]);
+}
+
+#[test]
+fn the_newest_of_a_crate_no_manifest_names_is_not_kept() {
+    let (base, mut c) = world();
+    c.mirror = base.join("diagram");
+    let lock = c.mirror.join("rust/Cargo.lock");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "[[package]]\nname = \"l7r-foo\"\n").unwrap();
+    let p = c.cargo.join("diagram/debug");
+    let world = ".fingerprint/l7r-foo-bbbb/test-integration-test-world";
+    put(&p.join(world), 1, 1);
+    for name in ["l7r_gone-x1", "l7r_foo-x2", "world-x3"] {
+        put(&p.join("incremental").join(name).join("s-1/f"), 100, 100);
+    }
+    assert_eq!(planned(&c, &[]), vec![p.join("incremental/l7r_gone-x1")]);
 }
