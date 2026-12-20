@@ -143,6 +143,10 @@
       "why": "the handout's own steps (base, pre-warm, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {
+      "tests": "rust/gate/crates/task/src/builder_tree/tests/world.rs",
+      "why": "the suite's own fixture: its wrappers write nothing once their tree is gone (494 T82), no rule's outcome"
+    },
+    {
       "tests": "rust/guard/shared/base/src/builder_pool.rs::a_held_tree_s_start_and_crates_last_while_its_hold_does",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },

@@ -2261,6 +2261,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T82 (the task tests' stand-in wrappers leave a stray file where their tree is gone)": {
+   "sha256": "f9cb495cf32f7851389e398799706b0457cb98687034a8708d17e56e20fc0f8a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "7e499c59e2378c0149ce2203fdc784bfa6488744cd43de2b9b4f1137f7f77e36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6656,6 +6668,52 @@
      "summary": "A live refusal during a release is not measured",
      "class": "within",
      "why": "The task line asks for no live measurement, and the block discloses the gap."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T82 (the task tests' stand-in wrappers leave a stray file where their tree is gone)",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-D1",
+     "summary": "The guard wrapper of world() resolves its tree first and touches only where the cd succeeded.",
+     "class": "within",
+     "why": "It is the task's own ask, 'A failed cd writes nothing', and the file is still left where the tree stands."
+    },
+    {
+     "id": "T82-D2",
+     "summary": "The gate wrapper of warm_world(), which leaves .prewarm by the same form, is mended in the same task.",
+     "class": "within",
+     "why": "The same fault in the same fixtures; mending a known defect as it is found is the standing rule, and no behavior is added."
+    },
+    {
+     "id": "T82-D3",
+     "summary": "Both scripts become constants of world.rs and one new test runs each with a path under no tree, asserting failure and an empty directory.",
+     "class": "within",
+     "why": "A test that fails only where a failed cd writes a file enforces exactly what was asked."
+    },
+    {
+     "id": "T82-D4",
+     "summary": "The test was run red on the old guard wrapper first; the gate wrapper's old form was not run, and the plan says so.",
+     "class": "within",
+     "why": "The GM's 2026-12-19 question was whether red runs earn their compile in general; here the fault was unreproduced, so the run established it. The unrun form is disclosed, and the new test covers the mended one."
+    },
+    {
+     "id": "T82-D5",
+     "summary": "The plan does not claim that the 2026-12-19 stray file came of a wrapper outliving its temporary directory.",
+     "class": "within",
+     "why": "The task line itself calls that cause likely and not reproduced, and asks only that a failed cd write nothing; that is delivered whole."
+    },
+    {
+     "id": "T82-D6",
+     "summary": "world.rs is listed in BUILDER_TREES_FROM_POOL's untested_by_design with the reason.",
+     "class": "within",
+     "why": "Bookkeeping for a process check about a test that asserts no rule of that decision; it removes no test and narrows nothing asked."
     }
    ]
   }

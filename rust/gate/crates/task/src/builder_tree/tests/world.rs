@@ -53,15 +53,18 @@ pub(crate) fn env(dir: &Path) -> Env {
     }
 }
 
+// The guard wrapper of [`world`]: asked to build, it leaves `<tree>.guard-built` beside the tree it runs from.
+const GUARD_WRAPPER: &str = "#!/bin/sh\n[ \"$L7R_GUARD_PRINT_FRESH\" = 1 ] && [ \"$L7R_GUARD_BUILD_SECS\" = 5 ] && tree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
+
+// The gate wrapper of `warm_world`: it notes its words in `<tree>.prewarm` beside the tree it runs from.
+pub(crate) const GATE_WRAPPER: &str = "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && echo \"$@ in $(pwd)\" >> \"$tree.prewarm\"\n";
+
 // The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
 pub(crate) fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
     std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
-    write_executable(
-        &root.join("scripts/hooks/l7r-guard.sh"),
-        "#!/bin/sh\n[ \"$L7R_GUARD_PRINT_FRESH\" = 1 ] && [ \"$L7R_GUARD_BUILD_SECS\" = 5 ] && touch \"$(cd \"$(dirname \"$0\")/../..\" && pwd).guard-built\"\n",
-    );
+    write_executable(&root.join("scripts/hooks/l7r-guard.sh"), GUARD_WRAPPER);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the guard wrapper"]);
     (dir, root)
@@ -112,4 +115,23 @@ pub(crate) fn common_of(root: &Path) -> PathBuf {
 
 pub(crate) fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
     builder_pool::read(&common_of(root))
+}
+
+// Catches a wrapper that outlives its temporary directory leaving a `.guard-built` or a `.prewarm` in the directory it was started
+// from (494 T82): its tree gone, it writes nothing there.
+#[test]
+fn a_wrapper_whose_tree_is_gone_writes_nothing() {
+    let dir = l7r_base::tempdir::TempDir::new("wrapper-gone");
+    for wrapper in [GUARD_WRAPPER, GATE_WRAPPER] {
+        let out = std::process::Command::new("sh")
+            .args(["-c", wrapper])
+            .arg(dir.path().join("gone/scripts/hooks/wrapper.sh"))
+            .env("L7R_GUARD_PRINT_FRESH", "1")
+            .env("L7R_GUARD_BUILD_SECS", "5")
+            .current_dir(dir.path())
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
 }

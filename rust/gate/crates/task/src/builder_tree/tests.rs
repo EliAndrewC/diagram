@@ -14,6 +14,7 @@ mod light;
 mod world;
 pub(crate) use world::{
     common_of, coordinator_entry, env, into_layout, layout_world, pool_of, words, world,
+    GATE_WRAPPER,
 };
 
 // States `BUILDER_TREES_FROM_POOL.made_by_pool`.
@@ -438,10 +439,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
 pub(super) fn warm_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
     let (dir, root) = layout_world(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\necho \"$@ in $(pwd)\" >> \"$(cd \"$(dirname \"$0\")/../..\" && pwd).prewarm\"\n",
-    );
+    write_executable(&root.join("scripts/gates/l7r-gate.sh"), GATE_WRAPPER);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the gate wrapper"]);
     (dir, root)
