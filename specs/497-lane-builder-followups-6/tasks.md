@@ -42,6 +42,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T93 [kind: structural/tooling] (waits: T92 lands) split the tool crates still over 20k lines once land and task are done (the GM, 2026-12-20: 'We should prioritize the remaining crate splitting'): l7r_guard_run_state 41.8k, guard/shared/records 40.8k, l7r_gate_measure_time 40.0k, guard/shared/queue 36.7k, l7r_gate_checks 36.4k and l7r_gate_lane_batch 33.2k as counted on develop that day, into cohesive crates of about 10-20k lines by their module graphs. Ranked first by what a replay of the last week's commits says each cut saves, the shared guard crates weighed by their dependents; taken in that order, one hand-in a crate
       research: rendering
+- [ ] T94 [kind: local/tooling] a quick build still waits past 30 s for its first compiler token one time in thirteen: of 808 express-lane builds and checks in the trees of builders that ran under 15 s each, 2026-12-20T05:25Z to 11:40Z, 62 waited over 30 s, 10.4 of the lane's 16.2 minutes an hour, the longest lane wait 195 s; and 13 of 268 quick ones outside the lane did, 6.7 min an hour, the longest 1,047 s, 10 of them told wide (the GM, 2026-12-20: 'are we sure that our quick builds are no longer queued behind slow builds?'). Say for each who held the lane's own two tokens and the common four meanwhile (a long build's first token, a lane build's own, a rustc a build grew by), then mend the commonest: a lane build whose one crate compiles long holds a lane token to its end like any other. Red-first on that shape
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
