@@ -108,3 +108,6 @@ pub(super) fn clean(
     let into = carried(tree, &of, &moved)?;
     super::written(tree, &of, &into, &[])
 }
+
+#[cfg(test)]
+mod tests;

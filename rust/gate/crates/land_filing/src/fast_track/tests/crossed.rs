@@ -111,3 +111,38 @@ fn a_criss_cross_s_tasks_md_is_merged_by_the_real_bases_that_resolve() {
     let got = git(&root, &["show", &format!("{merged}:{tasks}")]);
     assert_eq!(got, edited(&["T7", "T9", "T10", "T11", "T12"]).trim_end());
 }
+
+// Would catch a criss-cross's tasks.md whose real bases both resolve, and agree, merged by git's virtual base: develop's edit of a
+// box both bases hold is taken by each.
+#[test]
+fn a_criss_cross_s_tasks_md_both_real_bases_resolve_alike_is_merged_by_them() {
+    let tasks = super::TASKS_MD;
+    let (_d, root) = tiers("fast-track-crossed-agree");
+    let d = git(&root, &["rev-parse", DEVELOP]);
+    let edited = |ids: &[&str]| super::blocks(ids).replace("T7 filed", "T7 filed, edited");
+    let start = on(&root, &d, &[(tasks, &super::blocks(&["T7"]))]);
+    let a = on(&root, &start, &[(tasks, &super::blocks(&["T7", "T9"]))]);
+    let b = on(&root, &start, &[(tasks, &super::blocks(&["T7", "T10"]))]);
+    let both = super::blocks(&["T7", "T9", "T10"]);
+    let one = merge(&root, &a, &b, &[(tasks, &both)]);
+    let two = merge(&root, &b, &a, &[(tasks, &both)]);
+    let green = on(
+        &root,
+        &one,
+        &[
+            ("rust/g.rs", "fn g() {}\n"),
+            (tasks, &super::blocks(&["T7", "T9", "T10", "T12"])),
+        ],
+    );
+    let now = on(
+        &root,
+        &two,
+        &[(tasks, &edited(&["T7", "T9", "T10", "T11"]))],
+    );
+    let merged = super::super::spec_files::merged(&root, None, &green, &now)
+        .unwrap()
+        .unwrap();
+    let got = git(&root, &["show", &format!("{merged}:{tasks}")]);
+    // each side's added box laid after the boxes both hold, ours' first
+    assert_eq!(got, edited(&["T7", "T9", "T10", "T12", "T11"]).trim_end());
+}

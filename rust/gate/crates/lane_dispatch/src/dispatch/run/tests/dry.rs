@@ -1,6 +1,7 @@
 // 489 T73: a run list with fewer tasks to start than trees free under the count is said once, waking, with the tasks only the GM's
 // hold keeps back; on 2026-12-17/18 2,700 free tree-minutes passed with nothing said.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::{self, Tree};
@@ -24,9 +25,10 @@ fn world(tag: &str, held: usize) -> (TempDir, PathBuf) {
     let (t, common) = repo(tag);
     let tasks = "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n- [ ] T4 four\n- [ ] T5 five\n- [ ] T6 [kind: docs/tooling] a guide\n";
     put(t.path(), "specs/451-x/tasks.md", tasks);
-    let queue: String = (1..=6)
-        .map(|n| format!("T{n} fix crates=- files=docs/f{n}.md\n"))
-        .collect();
+    let queue: String = (1..=6).fold(String::new(), |mut folded, n| {
+        let _ = writeln!(folded, "T{n} fix crates=- files=docs/f{n}.md");
+        folded
+    });
     put(t.path(), "specs/451-x/queue.txt", &queue);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);

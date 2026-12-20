@@ -702,3 +702,33 @@ fn a_supervisor_s_gave_up_line_wakes_the_wait_once() {
     assert_eq!(got.unwrap(), ["lane: batch 461-2 landed"]);
     assert_eq!(sleeps, 2);
 }
+
+// Would catch a seam of the live wait left unasked in a run whose first poll already finds its line (the command's tests race their
+// writers): each seam `live` builds - the clock, the sleep, the runner's life, the hand-ins waiting, the drain and the quiet wait's
+// work - answers as the tree stands.
+#[test]
+fn the_live_wait_s_seams_each_answer() {
+    let t = TempDir::new("lane-wake-live-seams");
+    git(t.path(), &["init", "-q", "-b", "main"]);
+    let common = t.path().join(".git");
+    let record = json!({"hand-in-base": {"state": "staged"}}).to_string();
+    l7r_gate_core::ci::fixtures::put(t.path(), "docs/settings/switches.json", &record);
+    let by = l7r_lane::tiers::By {
+        why: "489 T73's test",
+        who: "test",
+        utc: "2026-12-20T12:00:00Z",
+    };
+    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let names = l7r_lane::pool_hold::run::parse("489 T73").unwrap();
+    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let asked = super::live(&common, &|_| None, &mut |w| {
+        let began = std::time::Instant::now();
+        (w.sleep)(0.01);
+        let slept = began.elapsed() >= std::time::Duration::from_millis(10);
+        let waiting = w.waiting.map(|f| f().len());
+        let quiet = w.quiet.as_ref().map(|q| (q.alive)());
+        let _ = w.drained.map(|f| f());
+        ((w.now)() > 0.0, slept, (w.alive)(), waiting, quiet)
+    });
+    assert_eq!(asked.unwrap(), (true, true, false, Some(0), Some(false)));
+}

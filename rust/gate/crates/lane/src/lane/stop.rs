@@ -14,6 +14,7 @@
 // 3229149). `holder()` found every live runner; the output hid the lane's half. So the last line carries both halves, and a
 // runner that was not running names its own last `stop` line, whose `why` says how it ended.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
@@ -91,7 +92,7 @@ pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) ->
             outcome(was, held, now, in_flight, &last)
         ));
     }
-    all.stdout += &format!("lane-stop: {}\n", said.join("; "));
+    let _ = writeln!(all.stdout, "lane-stop: {}", said.join("; "));
     all
 }
 

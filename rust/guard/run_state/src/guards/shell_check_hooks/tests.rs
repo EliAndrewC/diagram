@@ -212,6 +212,13 @@ fn the_answers() {
         matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"] == "git commit -F - <<'EOF'\na\nb\nEOF" && v["description"] == "d" && n.contains("moved from -m"))
     );
     assert!(verdict("echo ok", Path::new("/")).is_none());
+    // 497 T83: a heredoc body holding a recipe's substitution, refused under its own rule
+    let body = concat!(
+        "cat > /dev/null <<'E'\na=$",
+        "$(git rev-parse --show-toplevel)\nE"
+    );
+    let prompted = verdict(body, Path::new("/"));
+    assert_eq!(prompted.map(|(rule, _)| rule), Some("heredoc-prompt"));
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"cwd": "/", "tool_input": {"command": "echo ok"}}),

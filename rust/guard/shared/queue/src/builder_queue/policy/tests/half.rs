@@ -2,6 +2,8 @@
 // offered T49 again and briefed a second build half.
 // GUARD_EDIT_OK: feature 494 T81 - a test of the ranking passing over a task whose build half is handed in
 
+use std::fmt::Write as _;
+
 use super::left_rest::handed_in;
 use super::on_main::{commit, done};
 use super::*;
@@ -15,7 +17,7 @@ fn a_task_whose_build_half_is_handed_in_waits_on_its_closing_half_though_no_ref_
     let mut log = String::new();
     let mut hand_in = |kind: &str| {
         let sha = commit(&clone, "462 T70: a half");
-        log += &format!("{{\"utc\": \"2026-11-29T03:40:00Z\", \"event\": \"brief\", \"tree\": \"/t\", \"detail\": \"462 T70\", \"kind\": \"{kind}\"}}\n{}", done("462 T70", &sha));
+        let _ = write!(log, "{{\"utc\": \"2026-11-29T03:40:00Z\", \"event\": \"brief\", \"tree\": \"/t\", \"detail\": \"462 T70\", \"kind\": \"{kind}\"}}\n{}", done("462 T70", &sha));
         put(&clone.join(".git/builder-pool.log"), &log);
         sha
     };

@@ -299,16 +299,13 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     }
 }
 
+// A crate's files as a turn finds them, and as the call found them where its family's joined call fixed it.
+type Found<'a> = (&'a [PathBuf], Option<&'a [(PathBuf, Vec<u8>)]>);
+
 // One crate's turn: passed over where its lint stands green, else fixed and judged, its green kept where it is left clean. `pre` is its
 // files as the call found them where its family's joined call fixed it, none where not. The tree's content ids (`inputs`, of every
 // crate `found`) are read again where the turn moved its files, so a later crate built on it is asked by what it now reads.
-fn turn(
-    world: &World,
-    manifest: &Path,
-    (found, pre): (&[PathBuf], Option<&[(PathBuf, Vec<u8>)]>),
-    inputs: &mut Kept,
-    out: &mut Out,
-) {
+fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
     let dir = shown(world, manifest);
     let began = SystemTime::now();
     let at = manifest.parent().unwrap_or(&world.root);

@@ -57,18 +57,47 @@ pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
 // [`own`] for a pass over the crates in `dirs` that takes time: said only where nothing but their sources moved while it ran, and,
 // where the pass ended red, nothing at all - no later step reads the code again, so that red is the code's it began on.
 pub(super) fn own_in(world: &World, dirs: &[String], pass: impl FnOnce() -> Ran) -> Ran {
-    let of = |dir: &String| SOURCES.map(|s| format!("{dir}/{s}")).join("\n");
-    let sources = dirs.iter().map(of).collect::<Vec<_>>().join("\n");
-    let read = || (state_but(world, &sources), state(world));
-    let began = world.root.opt(STATE).map(|_| read());
-    let stood = stood(world);
+    let began = Began::of(world, dirs);
     let ran = pass();
-    let known = match (stood, began) {
-        (Some(true), Some(began)) => stands(&began, &read(), ran.code),
-        _ => stood,
-    };
-    say(world, known);
+    began.end(world, ran.code);
     ran
+}
+
+// What [`own_in`] reads before its pass: the crates' sources, the code but them and whole where a stand-in's run asks, and whether
+// the code stood. Not generic, so each pass's instance of [`own_in`] holds no reading of its own (one a closure's type).
+struct Began {
+    sources: String,
+    read: Option<(String, String)>,
+    stood: Option<bool>,
+}
+
+impl Began {
+    fn of(world: &World, dirs: &[String]) -> Self {
+        let of = |dir: &String| SOURCES.map(|s| format!("{dir}/{s}")).join("\n");
+        let sources = dirs.iter().map(of).collect::<Vec<_>>().join("\n");
+        let read = world
+            .root
+            .opt(STATE)
+            .map(|_| (state_but(world, &sources), state(world)));
+        let stood = stood(world);
+        Self {
+            sources,
+            read,
+            stood,
+        }
+    }
+
+    // The pass ended with `code`: what it did said where it stands.
+    fn end(self, world: &World, code: i32) {
+        let known = match (self.stood, self.read) {
+            (Some(true), Some(began)) => {
+                let now = (state_but(world, &self.sources), state(world));
+                stands(&began, &now, code)
+            }
+            _ => self.stood,
+        };
+        say(world, known);
+    }
 }
 
 // Whether what a pass that ended with `code` did stands, by the code beside its crate and the whole of it as it `began` and `now`;

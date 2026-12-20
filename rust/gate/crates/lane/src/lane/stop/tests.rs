@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::repo;
+use l7r_gate_lane_base::check_lock;
 use serde_json::json;
 
 use super::{last_stop, outcome};
@@ -41,8 +42,8 @@ fn last_line(s: &str) -> &str {
 fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_stop() {
     let dir = repo("lane-stop-last-line");
     let common = dir.path().join(".git");
-    fake(&common, crate::check_lock::LOCK);
-    let tier = crate::check_lock::holder(&common).unwrap();
+    fake(&common, check_lock::LOCK);
+    let tier = check_lock::holder(&common).unwrap();
     let why = format!(
         "error: lane: batch lane-31: make land's first pass refused {}",
         "x".repeat(100)
@@ -56,7 +57,7 @@ fn a_lane_runner_already_stopped_is_named_in_the_last_line_beside_the_tier_s_sto
     .unwrap();
     let said = ask(&["stop", "--now", "--tier", "lane"], dir.path());
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(crate::check_lock::holder(&common), Some(tier));
+    assert_eq!(check_lock::holder(&common), Some(tier));
     let _ = runner::check::stop(&common, true, 5.0);
     let cut: String = why.chars().take(80).collect();
     assert_eq!(
@@ -75,10 +76,10 @@ fn both_live_runners_stopped_at_once_are_named_in_the_last_line() {
     let dir = repo("lane-stop-both");
     let common = dir.path().join(".git");
     fake(&common, crate::locks::LOCK);
-    fake(&common, crate::check_lock::LOCK);
+    fake(&common, check_lock::LOCK);
     let (lane, tier) = (
         crate::locks::holder(&common).unwrap(),
-        crate::check_lock::holder(&common).unwrap(),
+        check_lock::holder(&common).unwrap(),
     );
     let said = super::stop(&common, true, None, 5.0);
     assert!(!crate::locks::held(&common));
@@ -161,10 +162,10 @@ fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
     let dir = repo("lane-stop-one");
     let common = dir.path().join(".git");
     fake(&common, crate::locks::LOCK);
-    fake(&common, crate::check_lock::LOCK);
+    fake(&common, check_lock::LOCK);
     let (lane, tier) = (
         crate::locks::holder(&common).unwrap(),
-        crate::check_lock::holder(&common).unwrap(),
+        check_lock::holder(&common).unwrap(),
     );
     let said = ask(&["stop", "--now", "--tier", "lane"], dir.path());
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -173,7 +174,7 @@ fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
         format!("lane-stop: the lane's runner stopped (pid {lane}); the correctness tier's runner left running (pid {tier})")
     );
     assert!(!crate::locks::held(&common));
-    assert_eq!(crate::check_lock::holder(&common), Some(tier));
+    assert_eq!(check_lock::holder(&common), Some(tier));
     assert!(!log::read(&common).iter().any(|l| l["tier"] == "check"));
     // the other way: validation's runner stays
     fake(&common, crate::locks::LOCK);
@@ -188,7 +189,7 @@ fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
     let one = Some(crate::supervised::Which::Lane);
     let said = super::stop(&common, false, one, 0.0);
     assert!(said.stdout.ends_with("ends after its batch in flight\n"));
-    assert!(!crate::check_lock::stop_path(&common).exists());
+    assert!(!check_lock::stop_path(&common).exists());
     let _ = runner::stop(&common, true, 5.0);
 }
 
@@ -196,7 +197,7 @@ fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
 fn now_with_no_runner_named_stops_neither_and_says_what_each_would_lose() {
     let dir = repo("lane-stop-ask");
     let common = dir.path().join(".git");
-    fake(&common, crate::check_lock::LOCK);
+    fake(&common, check_lock::LOCK);
     log::append(
         &common,
         "2026-12-20T09:37:00Z",
@@ -211,7 +212,7 @@ fn now_with_no_runner_named_stops_neither_and_says_what_each_would_lose() {
         asked.stderr,
         "lane-stop: nothing stopped - NOW=1 ends one runner, and TIER= names it. What each would lose:\n  TIER=lane, validation: not running, nothing to lose\n  TIER=check, promotion: check-3369 (checking), 23 min in: thrown away, a new check cut at the next make lane-start\nRun: make lane-stop NOW=1 TIER=lane, or make lane-stop NOW=1 TIER=check\n"
     );
-    assert!(crate::check_lock::holder(&common).is_some());
+    assert!(check_lock::holder(&common).is_some());
     // with validation's runner alive too, its line says its own
     fake(&common, crate::locks::LOCK);
     let asked = ask(&["stop", "--now"], dir.path());

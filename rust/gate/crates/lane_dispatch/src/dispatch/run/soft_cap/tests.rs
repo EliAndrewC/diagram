@@ -84,3 +84,23 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     // no cap directory: nothing read
     assert!(at_cap(&common, &|_| None, now).is_empty());
 }
+
+// Would catch a pause the hold's file refused said as written: nothing is said where the write fails.
+#[test]
+fn a_pause_that_cannot_be_written_is_not_said() {
+    let (t, common) = repo("soft-cap-unwritten");
+    let dir = t.path().join("caps");
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps = dir.to_string_lossy().into_owned();
+    let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
+    let now = "2026-12-20T12:00:00Z";
+    let resets = l7r_base::iso::parse(now).unwrap() + 3600.0;
+    std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
+    reading(&dir, ("s1", Some("a")), (61.0, resets), 10);
+    run_list(&common, &["499 T10"], now);
+    // the scratch file the write goes through stands as a directory
+    let scratch = format!("{}.{}.tmp", l7r_lane::pool_hold::FILE, std::process::id());
+    std::fs::create_dir_all(common.join(scratch)).unwrap();
+    assert!(at_cap(&common, &env, now).is_empty());
+    assert!(moves_named(&common, PAUSED).is_empty());
+}

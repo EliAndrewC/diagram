@@ -72,7 +72,7 @@ fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
             assert_eq!(
                 own_in(&world, &["rust/a".to_owned()], || pass(101)).code,
                 101
-            )
+            );
         },
     ];
     for (n, case) in cases.iter().enumerate() {
