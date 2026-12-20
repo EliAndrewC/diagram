@@ -28,6 +28,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T51 [kind: speed/tooling] measure the waits of one-crate builds and checks after T46 is on develop: how many are still told wide and why (the slot-tell lines' wide field, rust/gate/crates/rustc/src/rustc/kept/alone.rs), and how many told short compiled more than one crate; before: 939 told wide, 574 min waited in 8.65 h (docs/records/measurements/2026-12-20/497-t46-wide-telling/results.md). FIRST the replay of the slot telling made a `measure` subcommand under rust/gate/crates/measure/ with a make target, since its script is written a second time (docs/records/measurements/2026-12-20/497-t46-wide-telling/why.py, after docs/records/measurements/2026-11-29/t582-lint-slot-waits/t582-why.py; 461 T211), then the measurement by it
       research: rendering
+- [ ] T59 [bugfix] [kind: local/tooling] a hand-in that owes a claims check tells the session only in its report, and validation then refuses the whole batch for it: 496 T12 (3663bb8b34) was handed in owing impl-drift on 2 claims, the session put the round off to the landing, and lane-621's first attempt ended after 14.3 minutes at claims-gate.sh with 11 changes in it, one held out (2026-12-20T05:54Z). make builder-done writes the claims owed as a line due at once (the lane's owed line, as a repair's is), and a batch passes over a change whose claims are still owed before its gate runs rather than at it
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
