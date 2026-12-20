@@ -693,7 +693,7 @@ pub(crate) fn hinted(
     // 470 T26: a ticked task holds no tree - the pool frees a tree held only by ticked tasks at its next handout - so it is refused
     // before any is taken; a lane repair is briefed for its entry, which `repair_of` found open
     if repair.is_none() {
-        if let Some(why) = ticked(&key, &lines) {
+        if let Some(why) = ticked(&key, &lines).or_else(|| unlanded(&all, &lines)) {
             return refused(why);
         }
         // 477 T159: ...and one whose line names its standing evidence of being built, the withdrawal named, BUILT_OK its escape
@@ -908,4 +908,4 @@ use handoffs::{handoff_of, sources_of};
 use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
 use repair_of::{one_builder, repair_of, RUNNER};
-use waits::{ticked, unlined, unpromoted, unpromoted_wait};
+use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait};

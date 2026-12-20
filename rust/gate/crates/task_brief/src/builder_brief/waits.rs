@@ -24,6 +24,33 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
     (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
 }
 
+// THE REFUSAL OF A TASK WHOSE WAIT HAS NOT LANDED (499 T41): the first task of `lines` (its feature's, not another's) whose line's
+// `(waits: ...)` clause (`l7r_records::features::waits::landing`, the ranking's one reading) names a task whose box `all` (the
+// feature's tasks) holds open, the bundle's own tasks aside, said with what it waits on; none where every wait has landed. Asked
+// whatever `SCHED_OK` passes: a pass sets aside the pick, never a wait. WHY: on 2026-12-20 `make builder-next` offered 499 T37, its
+// line ending `(waits: T32 lands)`, while 499 T32's builder still ran, and nothing at the brief said so.
+pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String> {
+    let open: Vec<&str> = all
+        .lines()
+        .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
+        .filter_map(|l| l.split(' ').next())
+        .collect();
+    lines.iter().find_map(|(t, line)| {
+        let rest = line.trim_start().strip_prefix("- [ ] ")?;
+        let title = rest.strip_prefix(t.as_str())?.trim_start();
+        let (_, named) = l7r_records::features::waits::landing(title)?;
+        let on: Vec<&str> = open
+            .iter()
+            .copied()
+            .filter(|o| named(o) && !lines.iter().any(|(b, _)| b.as_str() == *o))
+            .collect();
+        (!on.is_empty()).then(|| {
+            let on = on.join(", ");
+            format!("builder-brief: refused - {t} waits on {on}, which its line's (waits: ...) names and whose box is open: not landed yet (499 T41). Brief it once {on} lands; a wait that no longer holds is reworded out of its line first\n")
+        })
+    })
+}
+
 // Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
 // T144), else it is not filed at all.
 pub(super) fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {

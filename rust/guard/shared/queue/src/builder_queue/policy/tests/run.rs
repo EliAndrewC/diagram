@@ -626,3 +626,43 @@ fn an_owed_repair_as_the_pick_cuts_the_list_at_its_first_offered_task() {
     let named: Vec<(usize, &str)> = over.iter().map(|(n, p)| (*n, p.name.as_str())).collect();
     assert_eq!(named, [(1, "462 T99")]);
 }
+
+// 499 T41: a task `make prioritize` puts first with no run standing and no queue line still waits on the `(waits: <task> lands)`
+// clause ending its line while that task's box is open: the priority reorders the offers, never one a wait held back. Found
+// 2026-12-20: `make builder-next` offered 499 T37, its line ending `(waits: T32 lands)`, while 499 T32's builder still ran - the
+// clause, not after the tags, was read as prose (`l7r_records::features::waits`).
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+#[test]
+fn a_prioritized_task_with_no_queue_line_still_waits_on_its_line() {
+    let (_dir, clone) = world("run-priority-waits", &format!("461 all{WORDS}\n"));
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [ ] T32 the measurement\n- [ ] T37 [kind: local/tooling] step 1 (waits: T32 lands)\n- [ ] T38 later\n",
+    );
+    let at = |b: &str| {
+        clone
+            .join(".worktrees")
+            .join(b)
+            .to_string_lossy()
+            .into_owned()
+    };
+    l7r_base::builder_pool::write(
+        &clone.join(".git"),
+        &[tree(&at("b0"), "461", &["T32"]), tree(&at("b1"), "", &[])],
+    )
+    .unwrap();
+    let first = ["461 T32".to_owned(), "461 T37".to_owned()];
+    pool_run::write_priority(&clone.join(".git"), &first, "u").unwrap();
+    let r = ranked(&clone, "");
+    let all = names(&r.work);
+    assert!(!all.contains(&"461 T37".to_owned()), "{all:?}");
+    assert_eq!(why_of(&r, "461 T37").as_deref(), Some("it waits on T32"));
+    // T32 landed, its box ticked: T37 is offered, first of the priority left
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [x] T32 the measurement\n- [ ] T37 [kind: local/tooling] step 1 (waits: T32 lands)\n- [ ] T38 later\n",
+    );
+    let r = ranked(&clone, "");
+    let p = r.work.iter().find(|w| w.work.name() == "461 T37").unwrap();
+    assert!(p.why.starts_with("place 2 of the priority"), "{}", p.why);
+}

@@ -1612,6 +1612,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {

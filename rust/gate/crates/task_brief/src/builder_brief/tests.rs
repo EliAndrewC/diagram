@@ -477,6 +477,45 @@ fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
     assert_eq!(open.code, 0, "{}", open.stderr);
 }
 
+// 499 T41: a task whose line's `(waits: ...)` clause names a task with an open box is refused before any tree is taken, naming the
+// wait, `SCHED_OK` or none, the clause after its tags or ending its line; a bundle's own task is no wait, and once the box is ticked
+// the task is briefed. Found 2026-12-20: 499 T37, its line ending `(waits: T32 lands)`, was offered and briefed while T32 ran.
+#[test]
+fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
+    let (dir, root) = world("brief-unlanded");
+    let mut e = env(&dir);
+    e.cap = 2;
+    e.sched = "a test's pass of the pick".to_owned();
+    let tasks = |t04: &str| {
+        format!("# Tasks\n\n- [ ] T01 the reader\n- [{t04}] T04 the measurement\n- [ ] T05 [kind: local/tooling] step 1 (waits: T04 lands)\n- [ ] T06 (waits: T01, T04 land) both\n- [ ] T07 quotes its (waits: T04 lands) in prose\n")
+    };
+    put(&root, "specs/9001-x/tasks.md", &tasks(" "));
+    let said = |t: &str, on: &str| {
+        format!("builder-brief: refused - {t} waits on {on}, which its line's (waits: ...) names and whose box is open: not landed yet (499 T41). Brief it once {on} lands; a wait that no longer holds is reworded out of its line first\n")
+    };
+    for (t, refused, on) in [
+        ("T05", "T05", "T04"),
+        ("T06", "T06", "T01, T04"),
+        ("T04,T06", "T06", "T01"),
+    ] {
+        let r = run(&words(&[t, "9001", "fix"]), &root, &e, "");
+        assert_eq!(
+            (r.code, r.stdout.as_str(), r.stderr),
+            (2, "", said(refused, on))
+        );
+    }
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    // a bundle holding what its task waits on, and a clause quoted in the prose, wait on nothing
+    let bundle = run(&words(&["T04,T05", "9001", "fix"]), &root, &e, "");
+    assert_eq!(bundle.code, 0, "{}", bundle.stderr);
+    let prose = run(&words(&["T07", "9001", "fix"]), &root, &e, "");
+    assert_eq!(prose.code, 0, "{}", prose.stderr);
+    // T04 landed, its box ticked: T05 is briefed
+    put(&root, "specs/9001-x/tasks.md", &tasks("x"));
+    let landed = run(&words(&["T05", "9001", "fix"]), &root, &e, "");
+    assert_eq!(landed.code, 0, "{}", landed.stderr);
+}
+
 // THE ENTRY A BUILDER SERVES IS NAMED (451 T313's review, round 1, the T416 case): `ENTRY=` is written on a `brief` line of the
 // pool's log beside the take, a successor briefed by hand without it inherits the entry its tree was briefed for, and `make
 // builder-done` writes that entry on its `done` line; a word that is no entry's number is refused before any tree is taken.

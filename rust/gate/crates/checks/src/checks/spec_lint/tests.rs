@@ -329,16 +329,19 @@ fn check_7_a_task_id_taken_twice() {
     assert!(!laid[0].contains("task-add"), "{laid:?}");
 }
 
-// 494 T60: an open task line whose `(waits:` clause no tool can read is named; a ticked one, and a clause a line only quotes, not.
+// 494 T60: an open task line whose `(waits:` clause no tool can read is named; a ticked one, and a clause a line only quotes inside
+// its prose, not. 499 T41: a clause ending the line is a clause, named where no tool reads it.
 #[test]
 fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
-    let tasks = "- [ ] T01 (waits: T02, T03-T04 land) read\n- [ ] T02 [perf] (waits: T01 soon) unread\n- [x] T03 (waits: T01 soon) ticked\n- [ ] T04 quotes (waits: T01 soon)\n";
+    let tasks = "- [ ] T01 (waits: T02, T03-T04 land) read\n- [ ] T02 [perf] (waits: T01 soon) unread\n- [x] T03 (waits: T01 soon) ticked\n- [ ] T04 quotes (waits: T01 soon) in its words\n- [ ] T05 ends on one (waits: T01 soon)\n- [ ] T06 ends on a read one (waits: T01 lands)\n";
     let (_dir, dir) = feature(GOOD, Some(tasks), None);
     let bad: Vec<String> = lint(&dir, &dir)
         .into_iter()
         .filter(|b| b.contains("(waits:"))
         .collect();
-    assert_eq!(bad.len(), 1, "{bad:?}");
+    assert_eq!(bad.len(), 2, "{bad:?}");
+    let trailing = bad[1].contains("tasks.md:5: T05's `(waits: T01 soon)`");
+    assert!(trailing, "{bad:?}");
     for said in [
         "tasks.md:2: T02's `(waits: T01 soon)`",
         "(waits: T1, T3-T5 land)",

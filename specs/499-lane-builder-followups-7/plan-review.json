@@ -138,6 +138,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "round-arbiter"
+  },
+  "### T41 (a prioritized task offered while its wait had not landed: 499 T37 over T32, 2026-12-20)": {
+   "sha256": "fa26009788f4a18131178648cd8ae13fe79bcafc12a2c5ee9dc74892731fdb5a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "b695cbf56d67e483b2d3eef55849297ea34d3e46116fa85e8504a1dcaebcf36c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1100,6 +1112,52 @@
    ],
    "tasks": [
     "T36"
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T41 (a prioritized task offered while its wait had not landed: 499 T37 over T32, 2026-12-20)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-D1 shared reading",
+     "summary": "Fix the cause in l7r_records::features::waits, the one reading every reader shares (set-down hook, ranking blocked::Holds, queue lined::joined, day.rs), not in the priority path or the brief alone.",
+     "class": "within",
+     "why": "The task line asks that builder-next and builder-brief refuse a task whose (waits: <task> lands) has not landed, queue line or none; mending the shared reading makes the ranking hold it (builder-next) and every other reader with it. A means of doing what the line asks, under FR-001."
+    },
+    {
+     "id": "T41-D2 line end only",
+     "summary": "A (waits: ...) clause ending the line is read as a wait; one in the middle of the line stays prose (494 T60, 451 T102).",
+     "class": "within",
+     "why": "The task line concerns a task whose own (waits: ...) clause names its wait; T37's clause stood at the line's end, which this reading now catches. Mid-line clauses being prose is the existing settled form (494 T60), and T41's own line quotes (waits: T32 lands) as prose - reading it as a wait would hold T41 on T32 wrongly. No GM words ask for mid-line reading; nothing asked for is dropped."
+    },
+    {
+     "id": "T41-D3 OPENS form",
+     "summary": "make task-add and spec-lint check 10 refuse a trailing clause in no recognized form, as they do a leading one.",
+     "class": "within",
+     "why": "Follows from the trailing clause now being a wait: a malformed trailing wait would otherwise silently hold nothing, the very failure the task fixes. Enforcement of the requested behavior."
+    },
+    {
+     "id": "T41-D4 brief reads the clause alone",
+     "summary": "builder-brief's new refusal reads only the (waits: ...) clause naming a task of the feature with an open box (bundle's own tasks aside), not 'after T<n>' or a GM question; SCHED_OK does not pass it.",
+     "class": "within",
+     "why": "The task line names exactly the (waits: <task> lands) clause and asks builder-brief to refuse naming the wait; the other forms remain held by the ranking's existing departure test. Matches the line's scope, neither wider nor narrower."
+    },
+    {
+     "id": "T41-D5 no escape flag",
+     "summary": "No override flag for the brief's refusal; a wait that no longer holds is reworded out of the line.",
+     "class": "within",
+     "why": "The task line asks for a refusal and names no escape; adding none is the literal reading."
+    },
+    {
+     "id": "T41-D6 found and left",
+     "summary": "499 T38 and T40's trailing clauses, previously read as none, are now held by the same reading; T41's mid-line quote stays prose.",
+     "class": "within",
+     "why": "A consequence of the fix applied uniformly; no defect left unfixed."
+    }
    ]
   }
  ],
