@@ -15,7 +15,6 @@
 - `plan/13-t41-to-t44.md`
 - `plan/14-t39-to-t45.md`
 - `plan/15-t46-to-t48.md`
-- `plan/16-t49.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T38 (494 T63's third builder ran the second's green check whole again, 2026-12-19)
