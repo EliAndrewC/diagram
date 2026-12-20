@@ -94,5 +94,11 @@
     "why": "the GM 2026-12-18: turn the validation queue back on - less competing for RAM, CPU and disk, and overnight validation shakes out follow-ups",
     "who": "Eli Courtwright",
     "utc": "2026-12-18T03:41:32Z"
+  },
+  "session-restart": {
+    "state": "on",
+    "why": "the GM, 2026-12-20: 'please do the restart so we can make sure things come back up while I'm here to sanity check'",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-20T20:29:43Z"
   }
 }
