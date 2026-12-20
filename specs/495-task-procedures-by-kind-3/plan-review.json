@@ -296,6 +296,15 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T77": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-20T12:11:10Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/495-T77-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage/reply.md"
+   }
   }
  },
  "blocks": {
