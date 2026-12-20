@@ -24,6 +24,10 @@
 
 use std::path::Path;
 
+mod acts;
+
+pub use acts::{acts, Act};
+
 // A git command's subcommand and its words past it, from a walk target's `head` (461 T148): its global options (`-C <dir>`, `-c
 // <x>`, any flag) read past, its redirects left out; None where the head runs no git.
 #[must_use]
@@ -319,18 +323,28 @@ fn appends(t: &super::Target) -> bool {
     tee.is_some_and(|k| super::python::tee_files(&words[k..]).1)
 }
 
-// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each with its [`Way`].
+// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each once with its [`Way`].
 fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, Way)> {
-    let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
     let mut paths: Vec<(String, Way)> = Vec::new();
-    let mut add = |path: String, way: Way| match paths.iter_mut().find(|(p, _)| *p == path) {
-        Some(seen) if seen.1 != way => seen.1 = Way::Change,
-        Some(_) => {}
-        None => paths.push((path, way)),
-    };
+    let all = in_order(command, cwd, home);
+    for (path, way) in all.into_iter().flat_map(|(_, files)| files) {
+        match paths.iter_mut().find(|(p, _)| *p == path) {
+            Some(seen) if seen.1 != way => seen.1 = Way::Change,
+            Some(_) => {}
+            None => paths.push((path, way)),
+        }
+    }
+    paths
+}
+
+// Each write the walk finds, in the command's order, with the files it writes, each with its [`Way`].
+fn in_order(command: &str, cwd: &str, home: &str) -> Vec<(super::Target, Vec<(String, Way)>)> {
+    let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
+    let mut out = Vec::new();
     // each write so far with the files a lone diff into it names (461 T203)
     let mut writers: Vec<(String, Option<Vec<String>>)> = Vec::new();
     for t in walk.targets.into_iter().filter(|t| t.how != "read") {
+        let mut files: Vec<(String, Way)> = Vec::new();
         // a git write's own files where it runs (461 T148), a directory it names kept
         let at = t
             .path
@@ -344,7 +358,7 @@ fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, Way)> {
             writers.push((p.to_owned(), diffed(&t)));
         }
         for path in own.0 {
-            add(path, if own.1 { Way::PutBack } else { Way::Change });
+            files.push((path, if own.1 { Way::PutBack } else { Way::Change }));
         }
         let way = if appends(&t) {
             Way::Append
@@ -362,14 +376,15 @@ fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, Way)> {
                 })
             })
             .unwrap_or_default();
-        let own = t.path.into_iter().map(|p| (p, way));
+        let own = t.path.clone().into_iter().map(|p| (p, way));
         for (path, way) in own.chain(named.into_iter().map(|p| (p, Way::Change))) {
             if path.starts_with('/') && !Path::new(&path).is_dir() {
-                add(path, way);
+                files.push((path, way));
             }
         }
+        out.push((t, files));
     }
-    paths
+    out
 }
 
 // The files `command`, run where `cwd` stands ("" for nowhere known), writes.

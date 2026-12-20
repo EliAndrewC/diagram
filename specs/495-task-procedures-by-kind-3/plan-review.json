@@ -304,6 +304,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-19",
    "declared": "spec-fidelity"
+  },
+  "### T19 (six faults process-drift found in the conflict-marker guard, 490 T92's close-out and the round after 490 T93)": {
+   "sha256": "337028868bc5e038e4d775cff8d23c7e215200b619947fd4ea32cf9159e6d2e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "c5c5d280cdb1919dd40741b0b71aa0d9674e25d98b45115d0ae710f1a6cc824f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-19",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1222,6 +1234,79 @@
      "summary": "Five filing tests now move references by a why.md naming a spec file the filing adds; two also assert that a spec file naming the ident commits nothing",
      "class": "within",
      "why": "The fixtures relied on the behavior the GM asked to remove; the added assertions enforce what he asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-19",
+   "blocks": [
+    "### T19 (six faults process-drift found in the conflict-marker guard, 490 T92's close-out and the round after 490 T93)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-open",
+     "summary": "exemption_reason reads <!-- as a comment's marks, and a closing --> or */ is no word of the reason, so a one-word reason in /* */ no longer declares",
+     "class": "within",
+     "why": "The task's open fault. The closing-mark half holds the existing floor on the reason's words rather than adding a new one."
+    },
+    {
+     "id": "T19-a",
+     "summary": "A commit's words are read once, each option's value passed over, for index_conflicted and committed alike",
+     "class": "within",
+     "why": "The task's fault (a), mended at the shared reading."
+    },
+    {
+     "id": "T19-b",
+     "summary": "Variables are kept in command order with the shell's directory, subshell and one-command scopes ended, names read whole",
+     "class": "within",
+     "why": "Both halves of the task's fault (b): the name prefix and the last value kept for the whole command."
+    },
+    {
+     "id": "T19-c",
+     "summary": "resolved compares the order of changes and adds through a new acts reader; a file whose last add stands before every change is not resolved",
+     "class": "within",
+     "why": "The task's fault (c): a change made after the add no longer counts as its resolution."
+    },
+    {
+     "id": "T19-d",
+     "summary": "The staged copy of a file an earlier add of the command stages again is passed over, and the copy on disk is judged by staged_by",
+     "class": "within",
+     "why": "The task's fault (d); the content that will be committed is still judged."
+    },
+    {
+     "id": "T19-e",
+     "summary": "committed lists the staged files only where no path is named or under -i; a dry run of an add or of a commit is no call",
+     "class": "within",
+     "why": "The task's fault (e). It names the dry-run add; a dry-run commit likewise writes no commit, so passing it serves the same goal of refusing no correct work."
+    },
+    {
+     "id": "T19-f",
+     "summary": "The refusal states two words for the file's reason, and two words and eight characters for the command's",
+     "class": "within",
+     "why": "The task's fault (f), text only."
+    },
+    {
+     "id": "T19-gap-values",
+     "summary": "A variable's value given by a loop, read or $(...) is not followed; the card states the gap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Such a value exists only when the command runs, so a guard reading the text beforehand cannot in general know it. The task line provides for stating the gap where (b) needs more shell than the guard reads."
+    },
+    {
+     "id": "T19-gap-shell-string",
+     "summary": "An add run from a shell's string is taken to follow every change; the card states the gap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ordering it needs a nested shell read, more shell than the guard reads today, which is the case the task line provides for under (c). It stood before this task and is stated openly."
+    },
+    {
+     "id": "T19-gap-git-stage",
+     "summary": "An add spelled git stage is taken to follow every change; the shared reader (GIT_WRITES) is left as it is and filed as T63, to land before T57",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the shell string, since git stage is a git spelling and not harder shell. It is a real gap, but it is deferred and not dropped: the plan states it, files the cause as T63 with a landing order, and gives a concrete reason, that the shared reader's change alters what another decision's guards refuse. The ruling rests on T63 covering it, as the plan says; T63's own line is not in the bundle."
     }
    ]
   }

@@ -13,16 +13,21 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
     tracked scan sees none either.
   - It reads the files before the command runs, so it cannot see a resolution the command is about to make. An add of a file
     the command itself rewrites is passed all the same, because an add is not the harm: if the resolution fails, the staged
-    copy still holds the markers and the next commit is refused for it. An append is no resolution.
+    copy still holds the markers and the next commit is refused for it. An append is no resolution, and neither is a change made
+    after the file's last add, which staged it as it was. The reader of a command's writes shows no add spelled `git stage` or
+    run from a string a shell is given, so one of those is taken to come after every change: a gap, closed at the next commit.
   - With a commit in the same command the add is refused, because nothing reads the file between the two. So is a write the
     guard cannot read, such as one a script file makes.
 - **`asked_of_git`: git alone knows what its arguments mean.** `-A`, `.`, `-u`, a directory and a glob are answered by
   `git add --dry-run`, so `git add .` in a clean directory passes while a conflict stands elsewhere. The command's `cd`, `-C`
-  and assignments are followed so that git is asked where the command would run it.
+  and assignments are followed so that git is asked where the command would run it, each from where it stands to the next of its
+  name. A value that a loop, `read` or `$(...)` gives is known only as the command runs, so a git call placed by one is not read:
+  a gap, left to `tracked_scanned`.
   - The command is read as a shell reads it, because a conflict is staged all the same by `git stage`, on a later line, in a
     subshell, or by a string or a heredoc a shell runs. A subshell's `cd` ends with it.
   - A commit takes the index, so its staged copies are read beside the files on disk: a file staged with its markers and then
-    mended on disk alone is refused. Under `-a`, or with paths named, the copy on disk is what lands, and that one is read.
+    mended on disk alone is refused, unless an earlier add in the command stages it again. Under `-a`, or with paths named, the
+    copy on disk is what lands, and that one is read.
     `git commit -i <paths>` commits the other staged files too and is not read so: a gap, filed to be closed.
   - Git is asked on a private copy of the index, so another process holding the index lock hides no conflict.
   - A file that is not text, or is gone, is skipped rather than guessed at. A command git cannot answer

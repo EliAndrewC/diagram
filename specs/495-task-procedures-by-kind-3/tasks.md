@@ -5,7 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 <!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->
 - `tasks/01-t01-to-t15.md`
-- `tasks/02-t19.md`
 - `tasks/03-t18-to-t55.md`
 - `tasks/04-t56.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
@@ -19,4 +18,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T60 [bugfix] [kind: local/tooling] the scope check of a conversion refuses a test it cited, and says so only after every review has passed: trial 8 (T52, 7b101b4415) added `PLAN_LINTED_BEFORE_REVIEW`.block_owed to the Asserts line of one test in rust/gate/crates/plan/src/plan/procedure/tests.rs, the citing the procedure asks for, and make procedure-close refused the file, since scope.rs (out_of_scope_at) takes a PROCESS: line or a test file of a citing file alone. (1) A file whose only changes are comment lines is in scope where it cites the ident at the commit in an Asserts line too; (2) make builder-done of a conversion task asks the same scope check before it hands in, so a file out of scope is named to the builder while the work can still change, not to the session after 30 to 45 agents have run (trials 7 and 8 each stopped there and needed a round arbiter: ask:495-T46-close-scope, ask:495-T52-close-scope). Tests: an Asserts line, taken; a code change in the same file, refused; a hand-in with a file out of scope, refused by name. Before the next trial
       research: rendering
 - [ ] T62 [kind: local/tooling] [procedure: process-decision-conversion] (waits: T60, T61 land) conversion trial 9 of at most fifteen: `RUST_FORMATTED_ON_COMMIT` (the GM, 2026-12-19: up to fifteen trials, one at a time, the fixes in between): its old-layout decision converted to the new format by the conversion procedure as T60 and T61 leave it, its rule sites cited in the bare rule form; measured as trial 8 was (docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md), and its context at the first write of CLAUDE.md and at the hand-in beside those of trials 7 and 8 (T61); successful if it leaves no obvious problem to fix and no obvious improvement to make
+      research: rendering
+- [ ] T63 [kind: local/tooling] The shared reader of a command's writes does not know git stage, git add's other name: GIT_WRITES in rust/guard/shared/records/src/tree/git.rs lists 17 verbs and not stage, so a git stage run in the mirror is no write to the guards that read it where the same git add is one, and CONFLICT_MARKERS_NEVER_STAGED takes a git stage to follow every change of the command (found by reading in 495 T19, 2026-12-19); add it, red-first, and take the git stage half of that decision's gap out of its card
       research: rendering

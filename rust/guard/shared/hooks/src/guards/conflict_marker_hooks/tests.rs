@@ -6,8 +6,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{
-    assignments, conflicted, decide, declares_exemption, expand, has_conflict, judge, pathspecs,
-    staged_by,
+    asked, assigns, conflicted, decide, declares_exemption, exemption_reason, expand, has_conflict,
+    judge, staged_by,
 };
 use crate::protocol::{Answer, Event};
 use l7r_base::session::Session;
@@ -111,15 +111,11 @@ fn a_file_exempts_itself_only_with_a_real_declaration_near_its_top() {
 // States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
 #[test]
 fn a_commands_assignments_expand_into_its_paths() {
-    let vars = assignments("CL=/x; D=\"/y\" git add ; CL=/z");
-    assert_eq!(
-        vars,
-        [
-            ("CL".to_owned(), "/z".to_owned()),
-            ("D".to_owned(), "/y".to_owned())
-        ]
-    );
-    assert_eq!(expand("$CL/a ${D}/b $E", &vars), "/z/a /y/b $E");
+    let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
+    let vars = assigns(&words("then export -x CL=/z D=/y")).unwrap();
+    assert_eq!(expand("$CL/a ${D}/b $E $DD", &vars), "/z/a /y/b $E $DD");
+    let runs = ["D=x git", "2D=x", "=y", "a-b=c"];
+    assert!(runs.iter().all(|cmd| assigns(&words(cmd)).is_none()));
 }
 
 // States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
@@ -310,11 +306,11 @@ fn a_merges_commit_over_a_half_resolved_file_is_refused() {
 #[test]
 fn a_clusters_message_is_not_a_path() {
     let words = |s: &str| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>();
-    assert!(pathspecs(&words("-am x")).is_empty());
-    assert!(pathspecs(&words("-aF msg.txt")).is_empty());
-    assert!(pathspecs(&words("--message x -a")).is_empty());
-    assert_eq!(pathspecs(&words("-m x -- a.md")), ["a.md"]);
-    assert_eq!(pathspecs(&words("-a a.md")), ["a.md"]);
+    assert!(asked(&words("-am x")).paths.is_empty());
+    assert!(asked(&words("-aF msg.txt")).paths.is_empty());
+    assert!(asked(&words("--message x -a")).paths.is_empty());
+    assert_eq!(asked(&words("-m x -- a.md")).paths, ["a.md"]);
+    assert_eq!(asked(&words("-a a.md")).paths, ["a.md"]);
 }
 
 // 490 T94: the spellings that staged a conflict unseen - a later line, `git stage`, an option before the verb, a subshell, a string
@@ -493,4 +489,182 @@ fn a_commits_option_value_is_not_a_path() {
     .filter(|cmd| !refused(&run(cmd, at), "a.md"))
     .collect();
     assert!(passed.is_empty(), "{passed:#?}");
+}
+
+// Each of `cmds` run at `at` that is judged other than `refuse` says, so a red names every one.
+fn misjudged<'a>(cmds: &[&'a str], at: &str, refuse: bool) -> Vec<&'a str> {
+    let wrong = |cmd: &&&str| run(cmd, at).is_empty() == refuse;
+    cmds.iter().filter(wrong).copied().collect()
+}
+
+// 495 T19: a Markdown, HTML, C or SQL file declares itself in its own comment form, the comment's closer no word of the reason.
+// States `CONFLICT_MARKERS_NEVER_STAGED.file_declares`.
+#[test]
+fn a_file_declares_itself_in_its_own_comment_form() {
+    let wrong: Vec<&str> = [
+        ("<!-- CONFLICT_MARKERS_OK: one whole -->", Some("one whole")),
+        ("  <!--CONFLICT_MARKERS_OK: shows one-->", Some("shows one")),
+        ("/* CONFLICT_MARKERS_OK: shows one */", Some("shows one")),
+        ("-- CONFLICT_MARKERS_OK: shows one", Some("shows one")),
+        ("<!-- CONFLICT_MARKERS_OK: shows -->", None),
+        ("/* CONFLICT_MARKERS_OK: shows */", None),
+        ("<!-- CONFLICT_MARKERS_OK: <reason> -->", None),
+        ("<!-- say CONFLICT_MARKERS_OK: shows one -->", None),
+    ]
+    .into_iter()
+    .filter(|(line, reason)| exemption_reason(line).as_deref() != *reason)
+    .map(|(line, _)| line)
+    .collect();
+    assert_eq!(wrong, [""; 0]);
+}
+
+// 495 T19 (a): an `a` in an attached message, or past a `--`, is no `-a`, so the staged copies are read; a path spelled as the message
+// is a path all the same.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn only_a_commits_own_a_flag_restages_the_tree() {
+    let r = repo("all-flag");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), "mended in the tree only\n").unwrap();
+    let refused = [
+        "git commit -m\"a fix\"",
+        "git commit -qm\"a fix\"",
+        "git commit -Fa.txt",
+        "git commit -Sabc -m x",
+        "git commit -uall -m x",
+        "git commit -m x --",
+        "git commit -m -a",
+        "git commit --message=-a",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+    let passed = [
+        "git commit -am x",
+        "git commit -qam\"fix\"",
+        "git commit -vaF msg.txt",
+        "git commit -m\"team\" a.md",
+        "git commit -m a.md a.md",
+    ];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+}
+
+// 495 T19 (b): each assignment is in force from where it stands to the next of its name, a subshell's ending with it, and a name is
+// read whole.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn assignments_are_followed_as_a_shell_follows_them() {
+    let r = repo("assigned");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let refused = [
+        "D=sub; DIR=.; git -C $DIR add -A",
+        "D=.; git -C $D add .; D=sub; git -C $D add .",
+        "D=.; (D=sub; ls); git -C $D add -A",
+        "D=.; bash -c 'D=sub'; git -C $D add -A",
+        "A=.; B=$A/sub/..; git -C ${B} add -A",
+        "export D=.; D=sub true; git -C $D add -A",
+        "if true; then D=.; fi; git -C $D add -A",
+        "eval D=.; git -C \"$D\" add -A",
+        "D=sub; D=. bash -c 'git -C $D add -A'",
+        "env D=. bash -c 'git -C $D add -A'",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+    let passed = [
+        "D=.; DIR=sub; git -C $DIR add .",
+        "D=sub; git -C $D add .; D=.; git -C $D status",
+        "D=sub; (D=.; ls); git -C $D add .",
+    ];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+}
+
+// 495 T19 (c): a change made after the add resolves nothing the add staged; one between two adds of the file does.
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+#[test]
+fn a_change_after_the_add_is_no_resolution() {
+    let r = repo("after-add");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let refused = [
+        "git add a.md && sed -i d a.md",
+        "git add a.md; git checkout HEAD -- a.md",
+        "git add a.md; sed -i d a.md; git add sub/ok.md",
+        "git add -A; printf 'x\\n' > a.md",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+    let passed = [
+        "git add a.md; sed -i d a.md; git add a.md",
+        "sed -i d a.md; git add a.md; sed -i d a.md",
+        "git add sub/ok.md; sed -i d a.md; git add a.md",
+        "sed -i d a.md; bash -c 'git add a.md'",
+        "D=sub; sed -i d a.md; git -C $D add ..",
+    ];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+}
+
+// 495 T19 (d): a file an earlier add of the same command stages again is judged by the copy on disk that add takes, not its old staged
+// one; an add of another file, or after the commit, mends nothing.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn a_file_added_again_before_the_commit_is_judged_by_its_new_copy() {
+    let r = repo("readded");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), "mended\n").unwrap();
+    let passed = [
+        "git add a.md && git commit -m x",
+        "git add -A; git commit -m x",
+        "cd sub && git add .. && git commit -m x",
+        "git add a.md && git merge --continue",
+    ];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+    let refused = [
+        "git add sub/ok.md && git commit -m x",
+        "git commit -m x; git add a.md",
+        "git add --dry-run a.md && git commit -m x",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    assert_eq!(misjudged(&passed, at, true), [""; 0]);
+}
+
+// 495 T19 (e): a commit naming paths takes those alone, `-i` the other staged files too, and a dry run stages and commits nothing.
+// States `CONFLICT_MARKERS_NEVER_STAGED.asked_of_git`.
+#[test]
+fn only_what_the_command_takes_is_read() {
+    let r = repo("taken");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/sub/ok.md"), "clean still\n").unwrap();
+    let passed = [
+        "git commit sub/ok.md -m x",
+        "git commit -m x -- sub/ok.md",
+        "git commit --dry-run -m x",
+        "git add --dry-run -A",
+        "git add -n .",
+        "git add -An",
+    ];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+    let refused = [
+        "git commit -i sub/ok.md -m x",
+        "git commit --include sub/ok.md -m x",
+        "git commit -m x a.md",
+        "git commit -n -m x",
+        "git commit -m --dry-run",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+}
+
+// 495 T19 (f): the refusal gives each reason its own floor, the command's being the escape rule's.
+// States `CONFLICT_MARKERS_NEVER_STAGED.conflict_refused`.
+#[test]
+fn the_refusal_states_each_reasons_floor() {
+    let r = repo("floor");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    let got = run("git add a.md", at);
+    assert!(refused(&got, "two words and eight characters or more"));
+    assert!(!refused(&got, "Either reason"));
 }

@@ -120,3 +120,16 @@
   and an option's value, `HEAD` in `git commit -C HEAD`, no longer read as a path, which left the staged copies unread.
 - **Taken**: the message names `file_declares` for a tracked file and gives the command's escape to a scratch repository (490 T99).
 - **Reopens**: a conflict committed after an add this passed.
+
+## What the command takes, read closer (2026-12-19, 495 T19)
+
+- **Weighed**: the code brought to the text for seven faults process-drift found (490 T92's close-out and the round after 490 T93),
+  against the text stating each as a limit.
+- **Rejected**: the limits stated: three of the seven let a file with its markers be staged or committed, and the rest refuse
+  correct work or give a reason's floor short.
+- **Taken**: in `asked_of_git`, a commit's options read with their values, a commit of named paths judged by those alone, a file
+  added again judged by its new copy, a dry run passed, and each assignment read where it stands; in `conflict_refused`, a change
+  after the add no longer a resolution; in `file_declares`, an HTML comment's marks read.
+- **Rejected**: following a loop's or a `$(...)`'s value, and the order of an add inside a shell's string: each asks more of the
+  shell than the guard reads, and is stated as a gap.
+- **Reopens**: a conflict staged through one of the two gaps.

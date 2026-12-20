@@ -73,6 +73,10 @@ run "git add -A"
 printf 'CONFLICT_MARKERS_OK: this doc must SHOW a conflict to explain one\n\n```\n%s HEAD\nmine\n%s\ntheirs\n%s other\n```\n' "$O" "$M" "$X" > "$FIX/fenced.md"
 run "git add -A"
 [ "$RC" -eq 0 ] && ok "...and the file-level exemption with a reason lets that doc through" || no "the file-level exemption did not work" "(rc=$RC)"
+# in a Markdown file's own comment form (495 T19)
+printf '<!-- CONFLICT_MARKERS_OK: shows a conflict whole -->\n\n%s HEAD\nmine\n%s\ntheirs\n%s other\n' "$O" "$M" "$X" > "$FIX/fenced.md"
+run "git add -A"
+[ "$RC" -eq 0 ] && ok "...written as an HTML comment too" || no "a declaration in an HTML comment was not read" "(rc=$RC)"
 printf 'CONFLICT_MARKERS_OK: x\n\n%s HEAD\nmine\n%s\ntheirs\n%s other\n' "$O" "$M" "$X" > "$FIX/fenced.md"
 run "git add -A"
 [ "$RC" -eq 2 ] && ok "...but a one-word reason is not a reason" || no "a bare file-level exemption was honored" "(rc=$RC)"
@@ -114,7 +118,27 @@ run "sed -i '/^[<=>]\\{7\\}/d' tracked.md && git add tracked.md && git commit -m
 [ "$RC" -eq 2 ] && ok "...but with a commit in it, blocked: a resolution that failed would be history" || no "a commit beside its resolution passed" "(rc=$RC)"
 run "sed -n 1,9p tracked.md; git add tracked.md"
 [ "$RC" -eq 2 ] && ok "...and a command that only reads the file is blocked" || no "a read passed as a resolution" "(rc=$RC)"
-seen OUT -q "at the start of one of its first 40 lines" && ok "...told where a file declares that it must show a conflict" || no "the file's own declaration is not named"
+seen OUT -q "two words and eight characters or more" && ok "...and the floor of the command's own reason" || no "the command's reason is given no floor"
+seen OUT -q "start one of its first 40 lines with" && ok "...told where a file declares that it must show a conflict" || no "the file's own declaration is not named"
+
+run "git add tracked.md && sed -i '/^[<=>]\\{7\\}/d' tracked.md"
+[ "$RC" -eq 2 ] && ok "...and a change made after the add is no resolution of what it staged (495 T19)" || no "a change after the add passed" "(rc=$RC)"
+
+echo "3e. WHAT THE COMMAND TAKES, NO MORE AND NO LESS (495 T19)"
+# CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+run "D=sub; DIR=.; git -C \$DIR add -A"
+[ "$RC" -eq 2 ] && ok "blocked: a variable's name is read whole, \$DIR no \$D" || no "\$DIR was read as \$D" "(rc=$RC)"
+run "git add --dry-run -A"
+[ "$RC" -eq 0 ] && ok "a dry run stages nothing and passes" || no "a dry run was blocked" "(rc=$RC)"
+git -C "$FIX" add tracked.md; printf 'changed too\n' >> "$FIX/clean.md"
+run "git commit -m x clean.md"
+[ "$RC" -eq 0 ] && ok "a commit naming a clean path passes beside another staged file" || no "a commit was judged by a file it does not take" "(rc=$RC)"
+printf 'mended on disk\n' > "$FIX/tracked.md"
+run 'git commit -m"a fix"'
+[ "$RC" -eq 2 ] && ok "an a in an attached message is no -a: the staged copy is read" || no "an attached message hid the staged copy" "(rc=$RC)"
+run "git add tracked.md && git commit -m x"
+[ "$RC" -eq 0 ] && ok "a mended file added again in the same command is judged by its new copy" || no "a file was judged by its old staged copy" "(rc=$RC)"
+git -C "$FIX" reset -q
 
 echo "4. the escape"
 # CONFLICT_MARKERS_NEVER_STAGED.conflict_refused opens to the escape with its reason alone
