@@ -60,8 +60,9 @@ The number is a single setting, 100, the GM's ("100 tasks or something"), held u
 
 1. **Given** a feature that holds 99 tasks, **When** `make task-add` files another in it, **Then** it refuses, files nothing,
    and names the feature's successors where any are recorded (477's 489 and the further ones claimed at its move, 485's 490
-   and its further ones); naming every one, and leaving the choice among them to the filer, is this spec's choice. The refusal
-   says too that the feature stays open, takes no more tasks and closes when its own are done (FR-013).
+   and its further ones); naming every one, and leaving the choice among them to the filer, is this spec's choice. Where the
+   feature is not Closed, the refusal says too that the feature stays open, takes no more tasks and closes when its own are
+   done (FR-013).
 2. **Given** a feature at the cap with no successor recorded, **When** `make task-add` is refused, **Then** the refusal says
    that a successor feature must be claimed and recorded first and the task filed there, and that the feature stays open, takes
    no more tasks and closes when its own are done; it names no close-and-move route (FR-013).
@@ -156,7 +157,8 @@ GM: "I think that we should close out the feature entirely as a preference" (the
   it, open, done or withdrawn; a task moved out no longer counts - so 477, with 600+, is past the cap. That moved-in tasks count is
   the session's (Input); counting done and withdrawn ones is this spec's choice; neither is the GM's (US1).
 - **FR-002**: The refusal names the successors recorded for the feature, or, with none, that one must be claimed and recorded
-  first, and says the feature stays open as FR-013 has it (US1 scenarios 1-2).
+  first, and, for a feature whose Status is not Closed, says the feature stays open as FR-013 has it; a Closed feature's refusal
+  is FR-010's (US1 scenarios 1-2).
 - **FR-003**: The cap's number is one setting, 100, changed in one place when the process reviewer rules (US1 scenario 4).
 - **FR-004**: The move tool carries a closing feature's open tasks into its successors with each task's line, plan section,
   plan-review record, queue entry, run-list place and holds, each task once however many part files hold its box, and writes the
@@ -218,6 +220,7 @@ GM: "I think that we should close out the feature entirely as a preference" (the
 - 2026-12-16, round 1: CHANGES REQUIRED, 4 items (US4 unrequested, removed whole; preferred route and exception made FR-013; 485 count 65, moved once; reference search forms and resolvers named), applied.
 - 2026-12-16, round 2: CHANGES REQUIRED, 1 item (search misses hyphen-form records), applied.
 - 2026-12-16, round 3: FAITHFUL.
+- 2026-12-20, round 1: CHANGES REQUIRED, 2 items (plan line 12, D3 in line; stays-open said of open features only), applied.
 
 ## Assumptions
 

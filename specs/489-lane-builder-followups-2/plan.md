@@ -9,7 +9,8 @@ the second section.
 ## Summary
 
 Three steps, in this order (D1): (1) the cap in `make task-add` - a feature's 100th task refused, a Closed feature's every task
-refused, the refusal naming the feature's successors or, with none, the two routes (US1, FR-001 to FR-003, FR-010, FR-013); (2) the
+refused, the refusal naming the feature's successors or, with none, that one is claimed and recorded first, and saying the
+feature stays open (US1, FR-001 to FR-003, FR-010, FR-013); (2) the
 move tool, `make task-move`, with the task map it writes, `specs/task-map.tsv`, and one resolver every reader of a task reference
 calls (US2, FR-004 to FR-006, FR-011, FR-012); (3) the session's procedure for the two moves (D11), 477 into 489 and 485 into 490 and the
 further successors the move claims, and both features closed (US3, FR-007, FR-008); five of its steps are the session's answer to the GM's 2026-12-16 delegation of the how
