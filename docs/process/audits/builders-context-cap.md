@@ -41,3 +41,10 @@ band narrows or goes. Of the night it answers, 2 of 3 capped builders (T315's, T
 
 The next audit re-measures from `make task-time` once its per-turn data covers a week of builders, and adds the three-way
 comparison's arm (b) (builders let grow), whose first figures are those above.
+
+THE RE-MEASURE OF 2026-12-20 (499 T15, `docs/records/measurements/2026-12-20/499-t15-builder-context/results.md`), left for 499
+T16 to decide on: of 502 builder sessions ended 2026-12-17 to 12-20, 97 met the cap (79 of 403 first sessions, 19.6%). File reads
+through the shell (`cat`, `sed`, `head`) are 65.3% of what a capped session's context holds, every `make` target together under 9%,
+the builder rules read at launch about 26 kB; whole-file reads returning over 20 kB are 21.1% of its tool results. A restart
+starts within a minute and edits within 2 (median), but has read 127k tokens back in by then (p90 309k), and 16 of 70 met the cap
+again.

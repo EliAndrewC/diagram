@@ -147,3 +147,47 @@ Decisions (the task line did not dictate them):
 
 **Decided by a measurement?** Adopted: `DOWN_FRAC` 0.7, recorded in `docs/process/audits/builder-count-auto.md`, naming
 `docs/records/measurements/2026-12-20/499-t09-pids-line/results.md` (saved by 499 T09).
+<!-- plan-archive: archived 2026-12-20 -->
+### T15 (494 T98's first half: five builders ended on the context cap on 2026-12-19 with their task not done)
+
+- **Approach**: a read-only pass over every pool builder session transcript ended 2026-12-17T00:00Z to 2026-12-20T15:00Z (502
+  sessions, 97 capped), each result's bytes classed by its tool and command, the restarts paired by task; the script, its tables
+  and the record in `docs/records/measurements/2026-12-20/499-t15-builder-context/` (`measure.py`, `analyze.py`, `tables.txt`,
+  `results.md`), measured 2026-12-20. No code changes.
+
+### T15 Approach (checklist part A)
+
+1. **The goal, in the world.** The figures 499 T16 chooses its cut from: what fills a builder's context, the whole-file share,
+   a restart's cost.
+2. **The constraints.** 494 T98's line as split; the cap's audit (`docs/process/audits/builders-context-cap.md`).
+3. **Where each comes from.** G: the task line (494 T98, split as 499 T15 and T16). O: the transcripts.
+4. **Do they describe the world here?** Every session in the window is read, none sampled.
+5. **The order.** Before 499 T16, which waits for it.
+6. **The exits.** Green: `results.md` with each figure the line asks for. Red: what failed recorded and the task set down, a
+   claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `results.md` gives each figure the line names, with its method.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing on the map changes: a measurement, not a defect fix.
+
+**Found and left?** none.
+
+**Performance work?** yes: it measures where the builders' loop spends its context and its restarts.
+
+**Decided by a measurement?** left for more data: 499 T16 decides on it; recorded in `docs/process/audits/builders-context-cap.md`,
+"THE RE-MEASURE OF 2026-12-20", naming `docs/records/measurements/2026-12-20/499-t15-builder-context/results.md`.
+
+### T15 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** In `results.md`, each measured 2026-12-20 (a read-only pass over the builders' transcripts,
+   `measure.py`): what fills the context by kind of result (shell file reads 65.3% of a capped session's context, `make` targets
+   under 9%), the share that is a file read whole over 20 kB (21.1% of tool results), a restart's time, turns and tokens (1 min to
+   start, 2 min and 9 calls to its first edit, 127k tokens read back in). The line's 863-892 kB and 614/731 kB are not reproduced,
+   measured 2026-12-20 (the same transcripts: 491-509 kB, 375/429 kB as the model reads them); the record says so.
+2. **The population and the share sampled.** All 502 builder sessions ended 2026-12-17T00:00Z to 2026-12-20T15:00Z, 97 capped and
+   405 not: every one in the window, none sampled.
+3. **What it must run before.** 499 T16 (its line: "waits: T15 lands").
+4. **What is left and where filed.** Nothing left.
+
