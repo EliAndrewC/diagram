@@ -488,6 +488,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T67 (a close-out that says it is recorded while its filing was refused)": {
+   "sha256": "6502c6b95732aa697dbf2457cde46f789373688bf74f51bd71bd280984926ac2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "7c3426fd8dfe974ce0ce6cf41bd4c9459cff20a70a2942bd48221aac836a2c7e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1862,6 +1874,70 @@
      "summary": "Found and left: none; not performance work; nothing decided by a measurement",
      "class": "within",
      "why": "defers no defect and narrows nothing"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T67 (a close-out that says it is recorded while its filing was refused)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "A refused filing stops the workflow at step 8, the refusal quoted and the filing named as the step to rerun",
+     "class": "within",
+     "why": "The task line's part (1) as written: stop as the ledger and figures steps do, the refusal quoted."
+    },
+    {
+     "id": "T67-2",
+     "summary": "The figures step writes the trial's paragraph in citation-trials.md, naming the figures' directory, in the figures' own commit, the trial's number read from the task line",
+     "class": "within",
+     "why": "The task line's part (2) as written; the audit-register check is left as it is and is satisfied, not relaxed."
+    },
+    {
+     "id": "T67-3",
+     "summary": "A new step commits claims-index.json, claims-blocks.json and plan-review.json, those paths alone, before the filing",
+     "class": "within",
+     "why": "The task line names the claims record left in the paperwork tree as part of the fault; without the commit 'recorded' would still not mean the work is on staging."
+    },
+    {
+     "id": "T67-4",
+     "summary": "The audit line gives minutes, turns and tokens and says 'not yet judged by the session'",
+     "class": "within",
+     "why": "Asked for is the trial's line, not a judgment. Leaving success and the next step to the session keeps the GM's 2026-12-19 trial rule (one at a time, fixes in between, his go-ahead) undecided by a tool."
+    },
+    {
+     "id": "T67-5",
+     "summary": "A conversion whose task line gives no trial number is written as 'Conversion', never a counted number",
+     "class": "within",
+     "why": "Follows from taking the number from the task line and not the last file; the audit entry is still written, so nothing asked for is dropped."
+    },
+    {
+     "id": "T67-6",
+     "summary": "A rerun of the figures step corrects the task's own paragraph in place",
+     "class": "within",
+     "why": "Part (1) makes a stopped close-out resumable; this keeps that resume from doubling the line asked for."
+    },
+    {
+     "id": "T67-7",
+     "summary": "The records' commit runs after every procedure task, not conversions alone, and is clean where nothing is left",
+     "class": "within",
+     "why": "The fault is the workflow's and the workflow serves every procedure task; it narrows nothing and commits only those records."
+    },
+    {
+     "id": "T67-8",
+     "summary": "Tested by a dry run and by the records' command in its own repository, with no red run first",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for a red run; the fault is labeled with its run and date, and the tests cover the behavior asked for."
+    },
+    {
+     "id": "T67-9",
+     "summary": "Done before conversion trial 11, in one landing, nothing found and left",
+     "class": "within",
+     "why": "The GM's words keep the fixes between the trials; this lands before the next one."
     }
    ]
   }

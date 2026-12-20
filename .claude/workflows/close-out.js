@@ -13,7 +13,7 @@ export const meta = {
 // THE STEPS are the procedure's `## Close-out` (docs/process/procedures/process-decision-conversion.md) in its order: the task
 // taken in, process-format under its stopping rule (two fix rounds, the third run's findings classed), no decision quiz (485
 // T130), the process claims triage, the ident's citations judged, make procedure-close and the tick, the ledger rows, the figures,
-// the filing. Every prompt's first line is `CLOSE-OUT <feature> <task> <ident> <step>`: the ledger's SUBJECT= takes the passes by
+// the records' commit, the filing. Every prompt's first line is `CLOSE-OUT <feature> <task> <ident> <step>`: the ledger's SUBJECT= takes the passes by
 // it, and the figures find the run's transcripts by it.
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
@@ -668,7 +668,13 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
   }
 }
 
-// 5-8. the record and tick, the ledger rows, the figures, the filing
+// 5-8. the record and tick, the ledger rows, the figures, the records committed and filed
+// RECORDED IS SAID ONLY ONCE FILED (495 T67): trial 9 (495 T62, 2026-12-20) ended `recorded` with staging unmoved, its filing refused by
+// the audit-register check, as no audit entry named the new date's figures directory. So a refused filing stops the close-out as any
+// other step does, and the figures step writes the trial's line, its figures' path whole, into the trials' audit entry. Its number
+// is the task line's own: read from the last figures file, trial 9 was written as 8. The claims records and the feature's
+// plan-review.json, which trials 9 and 10 left uncommitted under COMMITTED=1, are committed first, a step of their own.
+const TRIALS = 'docs/process/audits/citation-trials.md'
 phase('Record')
 const close = await run('record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line. Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`, 'Record')
 if (failed(close)) return stopped(5, said(close), format)
@@ -676,10 +682,13 @@ const ledger = await run('ledger', `Run: cd ${TREE} && make ledger-owed WRITE="t
 if (failed(ledger)) return stopped(6, said(ledger))
 let figures = 'none (not a conversion)'
 if (A.procedure === 'process-decision-conversion') {
-  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose first prompt opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose first prompt line opens "${HEAD}" - or, a stage run as general-purpose, whose second line does - summed by agent type, a stand-in under the type it stood in for, marked "(general-purpose fallback, 485 T145)"; the stages that fell back: ${fallbackLine()}); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). Then: git -C ${TREE} add -- <the file> && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the file>. Return the file's path in path.`, 'Record')
+  const fig = await run('figures', `Write docs/records/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: wall-clock minutes from ${A.brief_at} to now; the builder's tokens (cd ${TREE} && make spent TRANSCRIPT=<t> on each subagents/agent-*.jsonl under ~/.claude/projects/-diagram*/ whose first prompt opens "BUILDER-BRIEF ${F} ${T} ", each fix round's its own); each close-out dispatch's tokens (make spent on each transcript under ~/.claude/projects/-diagram*/ whose first prompt line opens "${HEAD}" - or, a stage run as general-purpose, whose second line does - summed by agent type, a stand-in under the type it stood in for, marked "(general-purpose fallback, 485 T145)"; the stages that fell back: ${fallbackLine()}); the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " specs/${F}-*/), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then add to ${TREE}/${TRIALS}, as a paragraph of its own directly above the one opening "When the trials end" (where one for ${F} ${T} stands already, correct it in place): Trial <n> (${F} ${T}, ${ID}; figures: \`docs/records/measurements/<that date>/citation-trials/\`) - <minutes> working min, <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines as the entry's are. Then: git -C ${TREE} add -- <the figures file> ${TRIALS} && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIALS}. Return the figures file's path in path.`, 'Record')
   if (failed(fig)) return stopped(7, said(fig))
   figures = fig.path
 }
-const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line.`, 'Record')
-const fileLine = filed ? filed.line : 'no reply'
-return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${fileLine}; fallback ${fallbackLine()}`
+const RECORDS = `docs/process/claims-index.json docs/process/claims-blocks.json specs/${F}-*/plan-review.json`
+const records = await run('records', `Run: cd ${TREE} && git add -- ${RECORDS} && { git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims and review records" -- ${RECORDS}; }\nNothing printed is a clean run: nothing was left to commit.`, 'Record')
+if (failed(records)) return stopped(8, said(records))
+const filed = await run('filing', `Run: cd ${TREE} && make file-staged COMMITTED=1\nReturn its first line in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 'Record')
+if (failed(filed)) return stopped(8, said(filed))
+return `close-out ${F} ${T}: recorded - format ${A.format ? `given (${A.format})` : formatRuled ? `accept (${formatRuled})` : classed ? 'classed at run 3, new ground fixed' : `PASS at run ${runNo}`}; triage ${triage}; drift ${drift}; code faults filed, settled for the close: ${[...new Set(filedCode.map(refOf))].join(' ') || 'none'}; drift findings of effect none, listed: ${listed.join(', ') || 'none'}; closing run ${closed}; procedure-close ${close.line}; figures ${figures}; fix rounds ${fixes.length} (${fixes.join(' ') || 'none'}); ledger ${ledger.line}; filed ${filed.line}; fallback ${fallbackLine()}`
