@@ -1,6 +1,7 @@
 // A TOKEN NOBODY BUILDS ON IS TAKEN BACK (497 T12, `slot/orphan.rs`): a holder with a deleted working directory and no compiler is
 // ended by the call waiting for its token, at its second look; any other holder is left alone.
 
+use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
@@ -16,20 +17,23 @@ use crate::rustc::slot::pool::Wait;
 const FIVE_S: Duration = Duration::from_secs(5);
 const LOOK: Duration = Duration::from_millis(5);
 
-// A child of this test holding `token` under `dir`, its working directory `cwd`, running `then` with the lock open.
+// A child of this test holding `token` under `dir`, its working directory `cwd`, running `then` with the lock open. It says itself that
+// it holds: the token found taken may be another's, as a probe's own descriptor is for the instant a child another test starts holds
+// a copy of it.
 fn holder(dir: &Path, token: &str, cwd: &Path, then: &str) -> Child {
-    let script = format!("exec 9<> \"$1\" && flock 9 && {then}");
-    let child = Command::new("bash")
+    let script = format!("exec 9<> \"$1\" && flock 9 && echo held && {then}");
+    let mut child = Command::new("bash")
         .args(["-c", &script, "_"])
         .arg(dir.join(token))
         .current_dir(cwd)
         .stdin(Stdio::null())
+        .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let n = token.trim_start_matches("token-").parse().unwrap();
-    assert!(until(FIVE_S, LOOK, || {
-        pool_at(dir, n + 1, n).take_free().is_none()
-    }));
+    let mut said = String::new();
+    let out = child.stdout.as_mut().unwrap();
+    BufReader::new(out).read_line(&mut said).unwrap();
+    assert_eq!(said, "held\n");
     child
 }
 
@@ -73,6 +77,23 @@ fn a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory() {
         lines.contains("a compiler token taken back: pid "),
         "{lines}"
     );
+}
+
+// 497 r658, 2026-12-20: the token was held by another for an instant, the holder was taken to have it, and the waiter took a token no
+// holder had.
+#[test]
+fn a_holder_stands_only_once_it_holds_the_token_itself() {
+    let dir = scratch("orphan-holder");
+    let other = pool_at(&dir, 1, 0).take_free().unwrap();
+    let freed = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(300));
+        drop(other);
+    });
+    let child = holder(&dir, "token-0", &dir, "exec sleep 60");
+    let waited = pool_at(&dir, 1, 0).take_free().is_none() && freed.is_finished();
+    freed.join().unwrap();
+    ended(child);
+    assert!(waited);
 }
 
 #[test]

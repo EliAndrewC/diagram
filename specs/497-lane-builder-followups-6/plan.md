@@ -70,6 +70,59 @@
 
 **Found and left?** none
 
+### T38 repair r658 (snapshot check-3354 red in rust/guard/session, rust/gate/crates/lane and rust/gate/crates/rustc)
+
+T38's own work is applied again; four tests were red from three causes (observed 2026-12-19, method: read from
+`/diagram/.git/l7r-lane/attempts/check-3354.log`).
+
+- **R1. An empty `L7R_RUST_FRESH` was in the check's key and its told command (T38's own, two tests).** The Makefile exports that knob to all
+  `make rust-test` starts, empty where no new run was asked, and the gate's `rustc.rs` reads empty as unset. `last-run.sh` took it for a
+  knob, so one check had two keys by how its caller was started, and the `LAST CHECK:` line named `L7R_RUST_FRESH='' make ...`. Its `knobs`
+  now leaves that one out where it is empty; set, it stays in the key. No other knob is left out when empty, since some are read by being
+  set at all (`L7R_RUST_COVER_WORK`).
+- **R2. The tests of the guard take off every knob of the run they are in**, by the kinds `last-run.sh` reads, in place of four names; the
+  flow test takes off this one and `RUST_OWN` by name.
+- **R3. A test held an order nothing fixes (497 T14's, one test)**: a run's stdout and stderr are kept by a `tee` each, so make's own last
+  line can stand before the recipe's. `detached/hand_in.rs` now asks that the output begins with the recipe's first line and holds its
+  last, as `detached.rs` already does for its own case.
+- **R4. A test's holder was taken to hold a token it did not have yet (497 T12's, one test)**: `rustc::tests::orphan`'s `holder` waited for
+  the token to read taken, which another's hold of it does too, such as the copy a child forked by another test's thread has until its
+  exec. The waiter then took a token nobody held and the test's own SIGKILL ended the child, 9 against 15. The holder now says itself that
+  it holds. That a fork did it in check-3354 is an inference: the log shows the signal, not who held the token.
+- **Red first**, measured 2026-12-19 by `make rust-test` with `ONLY=` the modules: on the old code the gate's two reds of R1 failed the same
+  way, and so did R4's new test, the token held on purpose for 300 ms (3 failed, 26 passed). With R2 in and the old script, R1's new lines
+  in `the_launcher_s_own_variables_are_no_part_of_the_check` failed alone (1 failed, 24 passed). R3's red is the gate's log alone: the order
+  is the scheduler's, and was not made again.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the empty knob (R1) | `the_launcher_s_own_variables_are_no_part_of_the_check` | n/a | none | n/a |
+| the tests' environment (R2) | the same, and `the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_stands` | n/a | none | n/a |
+| the output's order (R3) | `a_cut_hand_in_goes_on_whatever_it_moves_and_the_same_command_follows_it` | n/a | none | n/a |
+| the holder (R4) | `a_holder_stands_only_once_it_holds_the_token_itself` | n/a | none | n/a |
+
+### T38 repair r658 Approach (checklist part A)
+
+1. **The goal, in the world.** T38's work reaches `develop`, and one check has one key however its caller was started.
+2. **The constraints.** A new run asked for by name is still a new run; each mended test still fails on the fault it was written for.
+3. **Where each comes from.** O: the gate's log; the Makefile's export of the knob; the tests as T14 and T12 wrote them.
+4. **Do they describe the world here?** Yes: R1 and R4 were made again on demand, above.
+5. **The order.** None: it waits on no other task.
+6. **The exits.** Green: `make builder-checks` over the crates changed. Red: what failed recorded and the task set down, a claim that it
+   cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The check above green.
+10. **Before moving a constant.** n/a: none moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect: the same check had more than one key, and right programs read red by timing.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
 ### T52 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.

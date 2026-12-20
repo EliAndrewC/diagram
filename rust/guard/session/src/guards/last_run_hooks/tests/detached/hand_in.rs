@@ -47,7 +47,9 @@ fn a_cut_hand_in_goes_on_whatever_it_moves_and_the_same_command_follows_it() {
     put(&w.base.join("gate"), "");
     let out = last.wait_with_output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(text.starts_with("one\na subject\n"), "{text}");
+    // its stdout and stderr are kept by a `tee` each, so make's own last line may stand before the recipe's
+    let whole = text.starts_with("one\n") && text.contains("\na subject\n");
+    assert!(whole, "{text}");
     assert_eq!(out.status.code(), Some(2));
     assert_eq!((lines(&w, "count"), lines(&w, "ends")), (1, 1));
     // no kept check: nothing says it was not run again, and a refusal answered is asked anew with no file changed

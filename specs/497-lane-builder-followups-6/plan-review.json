@@ -234,6 +234,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T38 repair r658 (snapshot check-3354 red in rust/guard/session, rust/gate/crates/lane and rust/gate/crates/rustc)": {
+   "sha256": "de8a909f8408686c856506e3c128b1e72a919e8f3552622fa282875df8ce478d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T38 repair r658 Approach (checklist part A)": {
+   "sha256": "3db70e95a779fc266dced505bff3c27631903166794e65573d272763e49b38a7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1696,6 +1708,46 @@
      "summary": "PLAN_REVIEWED_BEFORE_TICK/why.md says the log is passed over",
      "class": "within",
      "why": "The GM asked on 2026-12-16 (RN-204, as the session read it) that a procedure change land with its process decision updated; this does it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T38 repair r658 (snapshot check-3354 red in rust/guard/session, rust/gate/crates/lane and rust/gate/crates/rustc)",
+    "### T38 repair r658 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1",
+     "summary": "last-run.sh's knobs leaves out L7R_RUST_FRESH where it is empty; set, it stays in the key; no other empty knob is left out",
+     "class": "within",
+     "why": "Fixes T38's own defect, one check with two keys. An empty value is read as unset by the gate, and a new run asked for by name is still a new run."
+    },
+    {
+     "id": "R2",
+     "summary": "The guard's tests take off every knob of the run they are in, by the kinds last-run.sh reads; the flow test takes off this one and RUST_OWN by name",
+     "class": "within",
+     "why": "Test isolation only; no behavior asked for is reduced."
+    },
+    {
+     "id": "R3",
+     "summary": "The hand-in test asks that the output begins with the recipe's first line and holds its last, not that the last line stands last",
+     "class": "within",
+     "why": "Two tees fix no order between stdout and stderr, so the old assertion refused correct work; both lines are still required. The block says plainly that this red was not made again."
+    },
+    {
+     "id": "R4",
+     "summary": "The orphan test's holder says itself that it holds the token, with a new test that pins it",
+     "class": "within",
+     "why": "Repairs a test race that stopped the landing; the test's subject is unchanged, and the cause of the gate's red is labeled an inference."
+    },
+    {
+     "id": "Approach",
+     "summary": "One landing carrying all four mends, done when make builder-checks is green over the changed crates; nothing found and left",
+     "class": "within",
+     "why": "Lands T38 whole with the defects that reddened it fixed; nothing is put off or dropped."
     }
    ]
   }

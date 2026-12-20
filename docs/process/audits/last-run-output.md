@@ -13,6 +13,7 @@ cadence-days: 30
 covers: rust/guard/session/src/guards/last_run_hooks.rs
 covers: scripts/gates/last-run.sh
 covers: rust/gate/crates/rustc/src/rustc/own_writes.rs
+covers: rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs
 ---
 
 The GM, 2026-12-18 (489's `request.md`, "coverage in builders, the no-edit reruns"), asked for it, with a guess that the reruns were a
@@ -40,3 +41,9 @@ vouches for its own crate's sources alone (`own_writes.rs`'s header).
 about 20 minutes, and ended at its third run (2026-12-19). It moves the tree itself, so no edit stops it and no output of it is
 kept; an end no call read is told to the next ask, once, the tree released or not. Its falsifier: a hand-in started again after a
 cut call while the first still ran, or a builder told of a hand-in that was not its own.
+
+497 T38: the same check in other words ran whole - 494 T63's second builder was green over five crates and its third ran them again in
+another order, 17:32Z to 19:42Z on 2026-12-19. The key now sorts the crates `CRATE=` names and leaves out what the launcher exports of
+its own binary, and a builder the runner briefs again in its held tree is told the last check the tree keeps, with "hand in next" where
+it is green and the code stands (`dispatch/run/resume/last_check.rs`). Its falsifier: a resumed builder that runs a check whole where
+the tree keeps its green for the same code, or one told to hand in over code the green did not read.

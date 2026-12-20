@@ -19,6 +19,8 @@ use crate::{log, moves};
 mod held;
 // 494 T49: `make run-stop`
 mod stop;
+// 497 T38: the last check its tree keeps, named to the builder after it
+mod last_check;
 // 489 T98: the restarts past the runner's own, a reviewer's to decide
 mod restart;
 

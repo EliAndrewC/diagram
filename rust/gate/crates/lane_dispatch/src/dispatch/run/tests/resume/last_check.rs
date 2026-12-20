@@ -1,0 +1,92 @@
+// RED FIRST (497 T38): a builder briefed again in its held tree is told the last check the tree keeps. 494 T63's third builder,
+// 2026-12-19, was told nothing of the second's green, and ran the same code whole again for 130 minutes.
+
+use std::path::PathBuf;
+
+use super::{held, moves_named, pool, swept, within, Held, DISPATCHED, RUN};
+
+const GREEN: &str = "builder-checks\\t0\\t2026-12-19T17:29:36Z\\t";
+const WHERE: &str = "\\t/k/1.log\\tmake builder-checks '\\''CRATE=b a'\\''\\n";
+
+// `h`'s tree given a `last-run.sh` that prints `said` (a printf format) where it is asked of the time the tree was taken.
+fn keeps(h: &Held, said: &str) {
+    let since = l7r_base::iso::parse(RUN).unwrap();
+    let sh = h.tree.join("scripts/gates/last-run.sh");
+    std::fs::create_dir_all(sh.parent().unwrap()).unwrap();
+    let text = format!("#!/bin/bash\n[ \"$*\" = '--last {since}' ] || exit 2\nprintf '{said}'\n");
+    std::fs::write(sh, text).unwrap();
+}
+
+// The line the builder after `h`'s reads of the last check, empty where it has none.
+fn told(h: &Held) -> String {
+    let _ = swept(h);
+    let d = moves_named(&h.common, DISPATCHED);
+    assert_eq!(d.len(), 2, "{d:?}");
+    let out = PathBuf::from(d[1]["agent_log"].as_str().unwrap());
+    let read = || std::fs::read_to_string(&out).unwrap_or_default();
+    assert!(within(|| read().contains("RESUME:")));
+    let all = read();
+    let line = all.lines().find(|l| l.starts_with("LAST CHECK:"));
+    line.unwrap_or_default().to_owned()
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_green_whose_code_stands_is_handed_in_next() {
+    for (code, also) in [("stands", false), ("beside", true)] {
+        let h = held("t38-green", "477 T16; NOT met: the hand-in");
+        keeps(&h, &format!("{GREEN}{code}{WHERE}"));
+        let line = told(&h);
+        let command =
+            "`make builder-checks 'CRATE=b a'` ended GREEN (exit 0) at 2026-12-19T17:29:36Z";
+        assert!(line.contains(command), "{line}");
+        assert!(line.contains("run no check again: hand in next"), "{line}");
+        assert_eq!(line.contains("the hand-in reads them"), also, "{line}");
+    }
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_red_a_moved_code_and_a_part_are_told_with_no_hand_in() {
+    for (said, want) in [
+        (
+            format!("{GREEN}moved{WHERE}"),
+            "the code has moved since: ask it again",
+        ),
+        (
+            format!("{GREEN}stands{WHERE}").replace("\\t0\\t", "\\t2\\t"),
+            "ended RED (exit 2)",
+        ),
+        (
+            format!("{GREEN}stands{WHERE}").replace("\\t0\\t", "\\t2\\t"),
+            "read its output first: /k/1.log",
+        ),
+        (
+            format!("{GREEN}stands{WHERE}").replace("builder-checks\\t", "rust-test\\t"),
+            "a part of the first tier",
+        ),
+    ] {
+        let h = held("t38-other", "477 T16; NOT met: its context cap");
+        keeps(&h, &said);
+        let line = told(&h);
+        assert!(line.contains(want), "{want}: {line}");
+        assert!(!line.contains("hand in next"), "{line}");
+    }
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_tree_that_keeps_none_or_cannot_say_is_told_nothing() {
+    for said in ["", "torn\\n"] {
+        let h = held("t38-none", "477 T16; NOT met: its context cap");
+        keeps(&h, said);
+        assert_eq!(told(&h), "");
+    }
+    // one from before `--last`, whose make refuses the word; and one with no stand-in
+    let h = held("t38-old", "477 T16; NOT met: its context cap");
+    keeps(&h, "x\\tx\\tx\\tx\\tx\\tx\\n'; exit 2; '");
+    assert_eq!(told(&h), "");
+    let h = held("t38-bare", "477 T16; NOT met: its context cap");
+    pool(&h.common, &h.tree, &["T16"]);
+    assert_eq!(told(&h), "");
+}
