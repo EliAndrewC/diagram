@@ -188,9 +188,6 @@
       "T53": [
         "plan-done/068-T53-T53.md"
       ],
-      "T26": [
-        "plan-done/069-T26-T26.md"
-      ],
       "T06": [
         "plan-done/070-T06-T92.md"
       ]
@@ -382,9 +379,6 @@
       "T53": [
         "tasks-done/065-T53-T53.md"
       ],
-      "T26": [
-        "tasks-done/066-T26-T26.md"
-      ],
       "T06": [
         "tasks-done/067-T06-T06.md"
       ]
@@ -453,7 +447,6 @@
       "plan-done/066-T51-T51.md",
       "plan-done/067-T69-T69.md",
       "plan-done/068-T53-T53.md",
-      "plan-done/069-T26-T26.md",
       "plan-done/070-T06-T92.md"
     ],
     "tasks-done.md": [
@@ -516,7 +509,6 @@
       "tasks-done/063-T51-T51.md",
       "tasks-done/064-T69-T69.md",
       "tasks-done/065-T53-T53.md",
-      "tasks-done/066-T26-T26.md",
       "tasks-done/067-T06-T06.md"
     ]
   },
