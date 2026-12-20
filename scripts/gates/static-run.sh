@@ -56,6 +56,7 @@ if [ -n "${LINT_OWN:-}" ]; then
 else
   step "rust lint"                    "$G" rust lint --wide
 fi
+# PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept
 step "rust format --check"            "$G" rust format --check
 step "rust cover"                     "$G" rust cover
 step "rust dead"                      "$G" rust dead

@@ -33,7 +33,7 @@ pub enum Head {
 
 // Every transcript of the project, each with its head.
 pub struct Index {
-    all: Vec<(PathBuf, Head)>,
+    pub all: Vec<(PathBuf, Head)>,
 }
 
 // One transcript of a task's.
@@ -215,10 +215,10 @@ impl Index {
         }
     }
 
-    // When the oldest of them was last written.
+    // When the oldest of them was last written; one whose time cannot be read, deleted since it was listed, is not asked.
     pub fn oldest(&self) -> f64 {
         let times = self.all.iter().map(|(p, _)| written(p));
-        times.fold(f64::MAX, f64::min)
+        times.filter(|t| *t > 0.0).fold(f64::MAX, f64::min)
     }
 
     // Each task a builder was briefed on: its feature's number and its tasks as the marker gives them.
@@ -303,7 +303,7 @@ impl Index {
 }
 
 // A text of `path`'s `.meta.json`, empty where it has none.
-fn meta(path: &Path, key: &str) -> String {
+pub fn meta(path: &Path, key: &str) -> String {
     let meta = object(&path.with_extension("meta.json"));
     let text = meta.get(key).and_then(Value::as_str);
     text.unwrap_or_default().to_owned()

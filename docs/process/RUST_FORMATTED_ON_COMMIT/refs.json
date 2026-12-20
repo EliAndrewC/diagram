@@ -1,0 +1,170 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "scripts/container/setup-dev-env.sh",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept"
+    }
+  ],
+  "named_by": [
+    "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+    "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+    "scripts/CLAUDE.md",
+    "scripts/container/setup-dev-env.sh",
+    "scripts/gates/static-run.sh",
+    "scripts/git-hooks/pre-commit",
+    "tests/hooks/test-pre-commit.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/CLAUDE.md",
+      "name": "scripts/container/setup-dev-env.sh"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/CLAUDE.md",
+      "name": "scripts/git-hooks"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/CLAUDE.md",
+      "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "docs/process/audits/format-check-kept.md"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "docs/records/measurements/2026-12-16/477-t658-format-reds/record.md"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "specs/477-lane-builder-followups/request.md"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "477 T658"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "477 T665"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "495 T35"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "495 T62"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "495 T65"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "rust/gate/crates/task/src/builder_tree/hooks_path.rs"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "scripts/container/setup-dev-env.sh"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "scripts/gates/static-run.sh"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",
+      "name": "rust/gate/crates/lane/src/flow/tests/hand_in.rs"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",
+      "name": "477 T665"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/replay.sh",
+      "name": "scripts/git-hooks"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/replay.sh",
+      "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/replay.txt",
+      "name": "rust/gate/crates/lane/src/flow/tests/hand_in.rs"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/skipped-said.txt",
+      "name": "490 T92"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
+      "name": "rust/parked"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
+      "name": "rust/phases"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/hooks_path.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "rust/gate/crates/task/src/builder_tree/tests/hooks_path.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "scripts/container/setup-dev-env.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.gate_check_kept"
+    },
+    {
+      "file": "tests/hooks/test-pre-commit.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.never_refuses"
+    },
+    {
+      "file": "tests/hooks/test-pre-commit.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
+    },
+    {
+      "file": "tests/hooks/test-pre-commit.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "tests/hooks/test-pre-commit.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    }
+  ]
+}

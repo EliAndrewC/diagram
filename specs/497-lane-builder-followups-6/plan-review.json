@@ -102,6 +102,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T12 (a tool launcher left holding a compiler token)": {
+   "sha256": "b43d50b526327c1176c2d1c39c954dc759028bcfe2b03d8496e5adb2bc70549a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T12 Approach (checklist part A)": {
+   "sha256": "290d95af1b8c956813fc05641cb07e660b83801bf9ec835cebd4e87ea5e4634d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (the variants rule of the cache sweep took build units by age; found by 494 T97)": {
+   "sha256": "d83f92cea17b1d3db9cfb0046fa2eef8bb06e548b50056c2bdff8b2787b7cb88",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "1d0fd13a67cf5c59538c550e17c7fc8d60334883d7d1a5dce98dc8f49f2b314d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -705,6 +729,142 @@
      "summary": "The file-scale, spec-lint and comment-form steps, which also run the stale binary, are left as they are.",
      "class": "within",
      "why": "The line names the process-idents step alone, and the GM's request asks nothing of the others; the plan states openly that they are left and that no false red of theirs is known."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T12 (a tool launcher left holding a compiler token)",
+    "### T12 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The shell broker looks with read -t 0 and empties its fifo with a non-blocking dd; the Rust broker is unchanged",
+     "class": "within",
+     "why": "It removes the state the task line describes, a launcher held by its own token broker. The plan says the link to that day's three launchers is an inference."
+    },
+    {
+     "id": "D2",
+     "summary": "A call waiting for its first token looks at each notice for a holder with a deleted directory and no compiler, and ends it",
+     "class": "within",
+     "why": "The line's second end, with the line's own two conditions, in both named files' pools. The waiter is the trigger, so a build that already has one token and wants more does not itself start a look; the harm the line reports is calls waiting for a token, and FR-001 leaves the how to the plan section."
+    },
+    {
+     "id": "D3",
+     "summary": "The flow test's hand-in runs its world's stand-in, not the real launcher",
+     "class": "within",
+     "why": "The line wants the test to end what it started; starting no real launcher reaches the same outcome, nothing left running. A real hand-in is unchanged."
+    },
+    {
+     "id": "D4",
+     "summary": "Taking a token back is ending its holder by SIGTERM",
+     "class": "within",
+     "why": "The means of taking back a flock held by a live process; bounded by the line's own conditions."
+    },
+    {
+     "id": "D5",
+     "summary": "The holder is found by its descriptor's lock in /proc/<pid>/fdinfo, not a name in the token file",
+     "class": "within",
+     "why": "How the holder is identified; it removes nothing asked."
+    },
+    {
+     "id": "D6",
+     "summary": "A holder is spared while any holder above it compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read literally, a holder with no compiler under itself would be ended here. That would end a live build's broker or linker, whose token is in use, against the line's purpose: taking back tokens nobody builds on."
+    },
+    {
+     "id": "D7",
+     "summary": "A holder is ended only at the second look running",
+     "class": "within",
+     "why": "It delays the taking back by about a minute and exempts no orphan; it keeps a holder between its take and its cargo from being ended."
+    },
+    {
+     "id": "D8",
+     "summary": "A holder whose directory stands is never ended; the wait is said as before",
+     "class": "within",
+     "why": "The deleted working directory is the line's own condition."
+    },
+    {
+     "id": "D9",
+     "summary": "The build slots are left as they are",
+     "class": "within",
+     "why": "The line asks for tokens to be taken back, not slots; ending the launcher frees its slot too."
+    },
+    {
+     "id": "D10",
+     "summary": "The shell holds a second copy of the rule",
+     "class": "within",
+     "why": "The line names both the shell and the Rust file."
+    },
+    {
+     "id": "D11",
+     "summary": "497 T10 is not shown to be this cause",
+     "class": "within",
+     "why": "The line says only that it may be; T10 stays its own task, and the plan claims nothing unmeasured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T29 (the variants rule of the cache sweep took build units by age; found by 494 T97)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-1 nothing within budget",
+     "summary": "The variants rule moves to sweep/variants.rs and takes nothing while the cache is within its budget; dead.rs takes what no build can use, and runs first on every path.",
+     "class": "within",
+     "why": "The task line asks exactly this: only what no build of the tree can use, the dead ones first."
+    },
+    {
+     "id": "T29-2 order past the budget",
+     "summary": "Dead builds, stale incremental directories, idle profiles, then variants past the newest 16 (4 in coverage), oldest written first, only for the bytes still short.",
+     "class": "within",
+     "why": "Live units go only where dropping the dead ones does not suffice, as the task line says; the order among the rest is left open by it, and the counts are unchanged."
+    },
+    {
+     "id": "T29-3 low-disk trigger",
+     "summary": "The shortfall is the larger of the cache over its budget and the low-disk trigger's free-space shortfall, so live variants may go while the cache is within its budget.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line allows live units only past the budget, so this is an exception to it. The rule exists so builds are not slowed by needless rebuilds; a full disk fails every build, so holding to the budget alone there defeats that purpose. It is limited to the bytes left short after the dead builds and idle profiles, never reaches a kind's newest 16 (4 in coverage), and is logged."
+    },
+    {
+     "id": "T29-4 a unit goes whole",
+     "summary": "A unit is removed whole, fingerprint first, and its kind is read from its fingerprint by hash.",
+     "class": "within",
+     "why": "A partly removed unit costs the same rebuild; the hash lookup makes the kind the rule ranks by correct for hyphenated packages."
+    },
+    {
+     "id": "T29-5 incremental directories",
+     "summary": "Incremental directories past their newest 16 no longer go at IDLE_HOURS; within the budget prune.rs's STALE_HOURS judges them alone.",
+     "class": "within",
+     "why": "It removes the same age rule the task names from the same function, and takes less than before."
+    },
+    {
+     "id": "T29-6 dry runs",
+     "summary": "A dry run counts the dead builds as freed before asking for live units, and lists the dead builds the real run takes.",
+     "class": "within",
+     "why": "It makes the dry run report the dead-first order the task asks for."
+    },
+    {
+     "id": "T29-7 logging",
+     "summary": "Each removal is logged with its bytes and reason, the variants' reason worded on its own.",
+     "class": "within",
+     "why": "The task line asks that what it took be logged."
+    },
+    {
+     "id": "T29-8 words mended",
+     "summary": "The comment above take in sweep.rs, the Config and IDLE_HOURS comments, the disk floor refusal's line, DISK_SWEPT_BY_AGE and cache-prune-stale.md are restated.",
+     "class": "within",
+     "why": "The task line names the sweep.rs comment and the two documents; the others describe the same rule."
     }
    ]
   }

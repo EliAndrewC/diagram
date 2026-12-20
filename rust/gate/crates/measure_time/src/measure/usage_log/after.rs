@@ -19,13 +19,13 @@ use serde_json::{json, Map, Value};
 use super::super::events::{git, ts};
 use super::phases::{self, Phase};
 use super::read::{agents, number, written, Agent, Head, Index};
-use super::{append, fields, log, secs, state, unknown_state, utc_of, Homes, FILE};
+use super::{append, fields, log, secs, sources, state, unknown_state, utc_of, Homes, FILE};
 use crate::Reply;
 
 // How long a task's transcripts stand still before what they hold is written. GUESS: a close-out's steps follow each other within
 // seconds and a report's turns within a minute; one cut in two is two lines, their sum the same.
 // PROCESS: NONE (a record's reading, no process decision)
-const QUIET_S: f64 = 600.0;
+pub const QUIET_S: f64 = 600.0;
 // How far back [`sweep`] looks for a task's line. GUESS: a close-out starts within hours of its hand-in; what comes later waits for
 // `make usage-fill`.
 // PROCESS: NONE (a record's reading, no process decision)
@@ -167,13 +167,15 @@ fn last_lines(rows: &[Row], floor: f64) -> BTreeMap<Key, f64> {
     whole.map(|(k, (at, _))| (k, at)).collect()
 }
 
-// The `after` lines owed at `now`, written; nothing while another pass runs.
+// The lines of the finished hours and the `after` lines owed at `now`, written; nothing while another pass runs.
 pub fn sweep(common: &Path, homes: &Homes, now: u64) {
     let lock = l7r_base::tool::flock_within(&common.join(LOCK), SWEEP_LOCK_S);
     let (Ok(Some(_lock)), Some(projects)) = (lock, homes.projects.as_deref()) else {
         return;
     };
-    let last = last_lines(&log(common), secs(now) - SWEEP_S);
+    let rows = log(common);
+    sources::write((common, projects), &rows, (secs(now) - SWEEP_S, now), false);
+    let last = last_lines(&rows, secs(now) - SWEEP_S);
     let Some(since) = last.values().copied().reduce(f64::min) else {
         return;
     };
@@ -280,13 +282,15 @@ fn fill_within(
     let index = Index::new(projects, 0.0);
     // a transcript's first rows may be a day before its last write
     let oldest = index.oldest() - 86_400.0;
+    // an hour before the oldest was last written may lack the transcript of one since deleted
+    let hours = sources::write((common, projects), &rows, (index.oldest(), now), true);
     let mut pass = Pass {
         common,
         homes,
         index,
         phases: Some(phases::load(common, oldest)),
         now,
-        lines: 0,
+        lines: hours,
     };
     // a line without its parts, written again at its own time; the ones that have them, left
     let whole: HashSet<(Key, String)> = rows

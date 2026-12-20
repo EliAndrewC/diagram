@@ -20,4 +20,5 @@ T518, which prices their rebuild first; a landed task's scratch worlds under a s
 
 494 T97 (2026-12-19): the cache's disk is mounted `noatime` and stays so, so "unread" was only "unwritten" and the rule could take a
 `deps/` library in use. A unit now never goes by age: the tool, guard, lint and coverage builds record no use, and a partial record
-would call their units unused. FLOOR went with the access times. What a Cargo.lock proves dead is `dead-builds.md`'s.
+would call their units unused. Since 497 T29 that holds of the variants rule too (`sweep/variants.rs`), which takes a live unit only past
+the cache's budget or while the disk is short of `FREE_PCT`. FLOOR went with the access times. What a Cargo.lock proves dead is `dead-builds.md`'s.

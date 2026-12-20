@@ -1106,6 +1106,99 @@
     ],
     "verdict": "CLEAR"
    }
+  },
+  "T84": {
+   "section_sha256": "7ccc50a824dce08a7691f356e5e898d84afc270bd28ada72785d7f08efa7d016",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A sibling make target over an l7r-gate command; time, then tokens, then turns; row a task, breakdowns, three percentile tasks, weighted tokens by hour and source beside the weekly percentage",
+     "class": "within",
+     "why": "The GM asked for a mechanical sibling of the task time breakdown, time first, tokens second, turns third, as a make target over a Rust command; every table of the task line is there and make task-time is unchanged."
+    },
+    {
+     "id": "D1",
+     "summary": "A third usage-log line, one a finished hour: tokens by source and model, backfilled by make usage-fill",
+     "class": "within",
+     "why": "T86's and T87's lines hold neither the coordinator's tokens nor tokens by the hour, and the report may not read a transcript; the same mechanical writers log what the asked-for last table needs."
+    },
+    {
+     "id": "D2",
+     "summary": "The hour line holds raw counts; price weights stand in the last table alone",
+     "class": "within",
+     "why": "The task asks for weighting in that table only; nothing asked for is lost."
+    },
+    {
+     "id": "D3",
+     "summary": "Weights are list prices against a fresh Opus 5.5 token; an unlisted model weighed as Opus 5.5 and named; Haiku's long-prompt price not applied",
+     "class": "within",
+     "why": "Realizes 'weighted by price'. The figures were checked against the cited page on 2026-12-20: Opus 5.5 $4 input and $0.20 cache read (0.05), Haiku 5.5 $0.10 input (0.025), dearer over 100,000 tokens. The one approximation is stated."
+    },
+    {
+     "id": "D4",
+     "summary": "Plan reviews count under subagents; a fifth source, other, holds any session that is none of the four",
+     "class": "within",
+     "why": "The four asked sources stand; the fifth only keeps tokens from being dropped in silence."
+    },
+    {
+     "id": "D5",
+     "summary": "A task's figures are its whole, work before the window included; the last table is the window's own",
+     "class": "within",
+     "why": "The window selects tasks done in it, as the task line says and as make task-time does."
+    },
+    {
+     "id": "D6",
+     "summary": "Of one feature's lines that share a task only the one with the most tokens stands, its row naming the tasks only the others name; what only a left-out line held is in no row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The log holds sums with no transcript's name, so an exact union of overlapping lines cannot be had from it. Summing books the same second twice, which defeats the request's purpose of telling where time, turns and tokens went. Where one line's tasks contain the other's nothing is lost; work is left out only where each line names a task the other does not, and those tasks are still named, so none is left out in silence."
+    },
+    {
+     "id": "D7",
+     "summary": "A bundle's <feature>:<id> is that feature's task",
+     "class": "within",
+     "why": "Finds a line that exists and would otherwise be named as missing."
+    },
+    {
+     "id": "D8",
+     "summary": "A repair, fix round or fix-up has its own row, is in the sums and not in the percentile pick; a repair naming no task is in the last table alone",
+     "class": "within",
+     "why": "The percentiles asked for are of tasks, and a repair is not one; its work is still shown and summed. A repair naming no task cannot be tied to a task done in the window, and its tokens still show in the last table."
+    },
+    {
+     "id": "D9",
+     "summary": "Build minutes are the compile category; percentiles by nearest rank",
+     "class": "within",
+     "why": "A definition of an asked column; nearest rank yields a real task, which its own breakdown needs."
+    },
+    {
+     "id": "D10",
+     "summary": "SINCE=last starts at make task-time's marker and does not move it",
+     "class": "within",
+     "why": "Keeps the same window arguments and leaves make task-time as it is, both asked."
+    },
+    {
+     "id": "D11",
+     "summary": "What the log lacks is a dash or a name, never a zero",
+     "class": "within",
+     "why": "Carries 'named, never left out in silence' to parts and hours."
+    },
+    {
+     "id": "D12",
+     "summary": "T89 is not waited for, since it changes make task-time's blocking rows and not T87's clock",
+     "class": "within",
+     "why": "An order of work; no asked figure is dropped."
+    },
+    {
+     "id": "Checklist 9",
+     "summary": "The last table names every hour as missing until this lands; past hours are written by make usage-fill",
+     "class": "within",
+     "why": "A consequence of D1, with the fill back to the first message found; not a part left undone."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1589,6 +1682,18 @@
   },
   "### T67 r652 Approach (checklist part A)": {
    "sha256": "31df0b358103568894645716ed337f7e42415132c8e4167b2cf572e429ef2a0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T84 (the GM, 2026-12-19: \"what I care about is time, turns, and tokens\")": {
+   "sha256": "6073926d000b69b823587f6c1ccb36db7f60e0b489d0f9e71a414b88b5261fb3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "d5c7dfe226f631ce7427c141c73a344f69c0c96344e28e239c3a421447b4f9d4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -4929,6 +5034,101 @@
      "summary": "Done is the live-tree test and both crates' tests passing, the overlap's own tests unchanged; on red the failure is recorded, the task set down, and a claim that it cannot be done is ruled by the arbiter",
      "class": "within",
      "why": "The check that failed is the one that must pass, and giving up needs an independent ruling, so nothing can be quietly dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T84 (the GM, 2026-12-19: \"what I care about is time, turns, and tokens\")",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A sibling make target over an l7r-gate command; time, then tokens, then turns; row a task, breakdowns, three percentile tasks, weighted tokens by hour and source beside the weekly percentage",
+     "class": "within",
+     "why": "The GM asked for a mechanical sibling of the task time breakdown, time first, tokens second, turns third, as a make target over a Rust command; every table of the task line is there and make task-time is unchanged."
+    },
+    {
+     "id": "D1",
+     "summary": "A third usage-log line, one a finished hour: tokens by source and model, backfilled by make usage-fill",
+     "class": "within",
+     "why": "T86's and T87's lines hold neither the coordinator's tokens nor tokens by the hour, and the report may not read a transcript; the same mechanical writers log what the asked-for last table needs."
+    },
+    {
+     "id": "D2",
+     "summary": "The hour line holds raw counts; price weights stand in the last table alone",
+     "class": "within",
+     "why": "The task asks for weighting in that table only; nothing asked for is lost."
+    },
+    {
+     "id": "D3",
+     "summary": "Weights are list prices against a fresh Opus 5.5 token; an unlisted model weighed as Opus 5.5 and named; Haiku's long-prompt price not applied",
+     "class": "within",
+     "why": "Realizes 'weighted by price'. The figures were checked against the cited page on 2026-12-20: Opus 5.5 $4 input and $0.20 cache read (0.05), Haiku 5.5 $0.10 input (0.025), dearer over 100,000 tokens. The one approximation is stated."
+    },
+    {
+     "id": "D4",
+     "summary": "Plan reviews count under subagents; a fifth source, other, holds any session that is none of the four",
+     "class": "within",
+     "why": "The four asked sources stand; the fifth only keeps tokens from being dropped in silence."
+    },
+    {
+     "id": "D5",
+     "summary": "A task's figures are its whole, work before the window included; the last table is the window's own",
+     "class": "within",
+     "why": "The window selects tasks done in it, as the task line says and as make task-time does."
+    },
+    {
+     "id": "D6",
+     "summary": "Of one feature's lines that share a task only the one with the most tokens stands, its row naming the tasks only the others name; what only a left-out line held is in no row",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The log holds sums with no transcript's name, so an exact union of overlapping lines cannot be had from it. Summing books the same second twice, which defeats the request's purpose of telling where time, turns and tokens went. Where one line's tasks contain the other's nothing is lost; work is left out only where each line names a task the other does not, and those tasks are still named, so none is left out in silence."
+    },
+    {
+     "id": "D7",
+     "summary": "A bundle's <feature>:<id> is that feature's task",
+     "class": "within",
+     "why": "Finds a line that exists and would otherwise be named as missing."
+    },
+    {
+     "id": "D8",
+     "summary": "A repair, fix round or fix-up has its own row, is in the sums and not in the percentile pick; a repair naming no task is in the last table alone",
+     "class": "within",
+     "why": "The percentiles asked for are of tasks, and a repair is not one; its work is still shown and summed. A repair naming no task cannot be tied to a task done in the window, and its tokens still show in the last table."
+    },
+    {
+     "id": "D9",
+     "summary": "Build minutes are the compile category; percentiles by nearest rank",
+     "class": "within",
+     "why": "A definition of an asked column; nearest rank yields a real task, which its own breakdown needs."
+    },
+    {
+     "id": "D10",
+     "summary": "SINCE=last starts at make task-time's marker and does not move it",
+     "class": "within",
+     "why": "Keeps the same window arguments and leaves make task-time as it is, both asked."
+    },
+    {
+     "id": "D11",
+     "summary": "What the log lacks is a dash or a name, never a zero",
+     "class": "within",
+     "why": "Carries 'named, never left out in silence' to parts and hours."
+    },
+    {
+     "id": "D12",
+     "summary": "T89 is not waited for, since it changes make task-time's blocking rows and not T87's clock",
+     "class": "within",
+     "why": "An order of work; no asked figure is dropped."
+    },
+    {
+     "id": "Checklist 9",
+     "summary": "The last table names every hour as missing until this lands; past hours are written by make usage-fill",
+     "class": "within",
+     "why": "A consequence of D1, with the fill back to the first message found; not a part left undone."
     }
    ]
   }

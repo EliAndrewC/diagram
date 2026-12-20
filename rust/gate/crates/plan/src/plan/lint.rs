@@ -36,19 +36,20 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(?:round|rounds|seed|seeds|hour|amendment|item|items|change|wave|batch|step|task|feature|proposal|part|tier|version|line|group)\s+\d+(?:\s*(?:-|and|to)\s*\d+)?\b",
     )
 });
-// A sentence's label: a measurement's word, date and method anywhere in it, or an `m:` key - three plain searches, not one pattern. WHY:
+// A sentence's label: `measured <YYYY-MM-DD> (<method>)`, its parts together (495 T56: asked for anywhere in the sentence, "the run of
+// 2026-12-01 measured 40 s (slower than before)" passed with no method), or an `m:` key - two plain searches, no lookahead. WHY:
 // the one pattern held three greedy lookaheads anchored at the start, which ran out of `fancy_regex`'s fixed backtracking stack on a
 // sentence near a megabyte and so answered "no label" in error (T185's plan review, 2026-11-18: 449's own 1.1 MB of plan as one
 // sentence, `t185/after-concat449.jsonl`); each search here is linear and keeps no stack.
-static MEASURED_WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bmeasured\b"));
-static ISO_DATE: LazyLock<Regex> = LazyLock::new(|| re(r"\b20\d\d-\d\d-\d\d\b"));
+static MEASURED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\bmeasured\s+20\d\d-\d\d-\d\d\s*\(\s*[^\s)]"));
 static M_KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:[\w.-]+"));
 
-// Whether a sentence carries a measurement's label (see [`MEASURED_WORD`]); a search that errs counts as no label.
+// Whether a sentence carries a measurement's label (see [`MEASURED`]); a search that errs counts as no label.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.figures_labeled`
 fn has_label(sentence: &str) -> bool {
     let hit = |p: &Regex| p.is_match(sentence).unwrap_or(false);
-    (hit(&MEASURED_WORD) && hit(&ISO_DATE) && sentence.contains('(')) || hit(&M_KEY)
+    hit(&MEASURED) || hit(&M_KEY)
 }
 static COMMAND_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"/|::|=|\bmake "));
 static SPLIT4: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=\.)\s+|\n(?=\S)"));
@@ -59,6 +60,10 @@ static LEAD4: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*4\."));
 // plan section they added 45 item-4 findings, nearly all naming ("the three checks", "the two places"), measured 2026-11-22 (T203's
 // replay of the lint over specs/*/plan.md and plan-done.md).
 const NUMBER_WORDS: &str = r"(?i:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|dozen|dozens)";
+// A number in words as it is written whole, hyphens and all (495 T56: "twenty-five files" passed unread).
+static NUMBER_IN_WORDS: LazyLock<String> = LazyLock::new(|| {
+    format!("(?:(?i:one)-)?{NUMBER_WORDS}(?:-(?i:and-)?(?:(?i:one)|{NUMBER_WORDS}))*")
+});
 static BARE_FIGURE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w-])\d[\d,.]*[x×]?(?![\w-])"));
 // A multiple is a figure with a unit, `x` (feature 449 T203): T202's heading said today's placer did "704x its SOUND derived budget"
 // with no label and passed, since no rule read `704x` as a figure; "100x-4,400x" is two. Written close (`704x`): a spaced `2 x 3`
@@ -94,8 +99,9 @@ static RULE: LazyLock<Regex> =
 static APPROACH_HEAD: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^### (T\d+[a-z]?(?:,\s*T\d+[a-z]?)*) Approach\b.*$"));
 static HEADING_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#.*$"));
+// A bundle's heading lists every task of its block (495 T56), as [`APPROACH_HEAD`] reads it.
 static APPROACH_BLOCK: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^#{2,4}\s+T\d+[a-z]?\s+(?:Approach|part B)\b"));
+    LazyLock::new(|| re(r"(?i)^#{2,4}\s+T\d+[a-z]?(?:,\s*T\d+[a-z]?)*\s+(?:Approach|part B)\b"));
 static NEXT_23: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,3} "));
 static ITEM6: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^6\.\s.*?(?=^\d+\.\s|\z)"));
 static OPEN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] (T\d+[a-z]?)\b"));
@@ -225,6 +231,7 @@ fn shown(sentence: &str) -> String {
 // Each double-quoted span that follows "the GM" within the same sentence, with its offset; a code span names words, it quotes no one.
 // The sentence ends at `.`, `!` or `?` before a space or a line's end, or at a blank line - so a bullet list with no blank line and
 // no full stop is one sentence, and a quote in a later bullet is read as the GM's (the unit the refusal states, feature 451 T25).
+// A quote two mentions of him reach is one, known by its offset; the same words quoted again are another (495 T56).
 fn gm_quotes(section: &str) -> Vec<(usize, String)> {
     let masked = CODE_SPAN
         .replace_all(section, |c: &Captures<'_>| " ".repeat(c[0].len()))
@@ -241,7 +248,7 @@ fn gm_quotes(section: &str) -> Vec<(usize, String)> {
             let next = bytes.get(i + 1).copied();
             let ch = bytes[i];
             if ch == b'"' {
-                if quoting && !out.iter().any(|(_, q)| q == &section[start..i]) {
+                if quoting && !out.iter().any(|(at, _)| *at == start) {
                     out.push((start, section[start..i].to_owned()));
                 }
                 start = i + 1;
@@ -352,8 +359,9 @@ fn unlabeled_unit_figure(section: &str) -> Vec<((usize, usize), String)> {
 // back unreviewable on that one parenthesis, a round of about 15 minutes a script could have spent in a second. The nouns are what this
 // project's plans count by measuring; the plan's own parts ("14 decisions", "two tasks", "11 recipes") name, not measure, and stay out.
 static COUNT: LazyLock<Regex> = LazyLock::new(|| {
+    let words = &*NUMBER_IN_WORDS;
     re(&format!(
-        r"(?:(?<![\w.-])\d[\d,]*(?:\.\d+)?[kKM]?|(?<![\w-]){NUMBER_WORDS})\s*(?:captions?|lines?|cases?|files?|pages?|calls?|callers?|crates?|suites?|tests?|rows?|keys?|entries|entry|findings?|differences?|mismatches?|runs?|sites?|commits?|bytes?|KB|KiB|tokens?|questions?|sources?|modules?|functions?|mutations?|outputs?|hits?|fragments?|footnotes?|URLs?|domains?|processes|process|invocations?)(?![\w-])"
+        r"(?:(?<![\w.-])\d[\d,]*(?:\.\d+)?[kKM]?|(?<![\w-]){words})\s*(?:captions?|lines?|cases?|files?|pages?|calls?|callers?|crates?|suites?|tests?|rows?|keys?|entries|entry|findings?|differences?|mismatches?|runs?|sites?|commits?|bytes?|KB|KiB|tokens?|questions?|sources?|modules?|functions?|mutations?|outputs?|hits?|fragments?|footnotes?|URLs?|domains?|processes|process|invocations?)(?![\w-])"
     ))
 });
 // A count's numeral takes a `k`, `K` or `M` (feature 451 T308): T235's "about 70k tokens and a turn each" passed the lint unlabeled and
@@ -366,8 +374,9 @@ static SPLIT_SENTENCE: LazyLock<Regex> =
 // A rule's threshold ("no file over 1,000 lines") states a limit, not a measurement. Its numeral reads what COUNT's does - the decimal
 // and the `k`/`M` suffix (feature 451 T308): with the suffix read by COUNT alone, "past 300k tokens" stopped being a threshold.
 static THRESHOLD: LazyLock<Regex> = LazyLock::new(|| {
+    let words = &*NUMBER_IN_WORDS;
     re(&format!(
-        r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to)\s+(?:\d[\d,]*(?:\.\d+)?[km]?|{NUMBER_WORDS})\s+[a-z]+"
+        r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to)\s+(?:\d[\d,]*(?:\.\d+)?[km]?|{words})\s+[a-z]+"
     ))
 });
 
@@ -635,7 +644,12 @@ pub(super) fn render(
         n += 1;
         let _ = write!(text, "\n({n}) {}:", told(kind));
         for f in of {
-            let _ = write!(text, "\n  {}: {}", place(f.start), f.text);
+            // a task line's fault stands in tasks.md or a part of it, and its words open with that place (495 T56)
+            let _ = if kind == Kind::TaskLine {
+                write!(text, "\n  {}", f.text)
+            } else {
+                write!(text, "\n  {}: {}", place(f.start), f.text)
+            };
         }
     }
     for why in more {
@@ -697,12 +711,12 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
     out.extend(
         task_line::missing(spec_dir, tasks)
             .into_iter()
-            .map(|(task, quote)| Finding {
+            .map(|(at, task, quote)| Finding {
                 kind: Kind::TaskLine,
                 start: 0,
                 end: 0,
                 text: format!(
-                    "{task}'s line of tasks.md: '{}'",
+                    "{at}: {task}'s line: '{}'",
                     quote.trim().chars().take(160).collect::<String>()
                 ),
             }),

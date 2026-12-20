@@ -1,0 +1,5 @@
+      3 pre-commit: no rustfmt on the PATH - 1 staged Rust file(s) committed unformatted; make format FILE=<path> formats one\nfile-staged: STOPPED - refs/heads/staging unm
+      2 pre-commit: no rustfmt on the PATH - 2 staged Rust file(s) committed unformatted; make format FILE=<path> formats one\n2a51d2e443 Merge staging into the coordinator
+      2 pre-commit: no rustfmt on the PATH - 417 staged Rust file(s) committed unformatted; make format FILE=<path> formats one\n89b92aab0e staging taken into 490 T92's close
+      3 pre-commit: no rustfmt on the PATH - 7 staged Rust file(s) committed unformatted; make format FILE=<path> formats one\n27e4604b25 Merge staging: trial 2's close-out
+      2 pre-commit: no rustfmt on the PATH - 8 staged Rust file(s) committed unformatted; make format FILE=<path> formats one\n34eb3980ae e24bde1d2a 977f40b8a1 Merge refs/h

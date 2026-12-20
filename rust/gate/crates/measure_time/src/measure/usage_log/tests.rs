@@ -55,7 +55,14 @@ pub fn reading(dir: &Path, percent: u64, resets: u64) {
     );
 }
 
+// The log's lines but the hours' (494 T84), which a sweep or a fill adds for the clock alone.
 pub fn logged(common: &Path) -> Vec<Value> {
+    let mut rows = every(common);
+    rows.retain(|r| r.get("hour").is_none());
+    rows
+}
+
+pub fn every(common: &Path) -> Vec<Value> {
     std::fs::read_to_string(common.join(FILE))
         .unwrap_or_default()
         .lines()

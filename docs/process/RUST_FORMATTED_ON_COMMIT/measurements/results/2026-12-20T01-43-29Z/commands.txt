@@ -1,0 +1,10 @@
+# the window: from the hook's commit (477 T665, f6bed887b7, 2026-12-17T04:08:32Z) to 2026-12-20T01:43Z
+A=$(git rev-parse --git-common-dir)/l7r-lane/attempts
+find $A -name '*.log' ! -name '*arbiter*' -newermt 2026-12-17T04:08:32Z | xargs grep -H '== static: rust format --check =='    # format-steps.txt, the colors and the directory cut
+find $A -name '*.log' -newermt 2026-12-17T04:08:32Z | xargs grep -H 'format FAILED'    # lane-615-1.log, on rust/gate/crates/lane
+git log --all --format='%h %cI %s' -S'const REFUSES' -- rust/gate/crates/lane/src/flow/tests/hand_in.rs    # the red line's commit, c7913e5075
+replay.sh c7913e5075 rust/gate/crates/lane/src/flow/tests/hand_in.rs rust/gate/crates/lane    # replay.txt: with the shell's PATH, then with ~/.cargo/bin before it
+probe.sh    # probe.tsv: the git commands that run a pre-commit hook
+grep -hoE 'pre-commit: (no rustfmt|formatted and staged again).*' over ~/.claude/projects/**/*.jsonl of the window    # skipped-said.txt, this conversion's own two lines cut
+tr '\0' '\n' < /proc/<pid>/environ | grep ^PATH=    # for the claude and l7r-gate lane processes readable
+git log origin/develop --since=2026-12-17T04:08:32Z --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | awk '!s[$0]++'    # landed tasks, newest first

@@ -5,14 +5,16 @@
 //
 // WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`); by the memory sampler after a
 // sample ([`moved`]) and, every few minutes, for the work a hand-in's line misses ([`after::sweep`]); and by `make usage-fill` for the
-// tasks with no line ([`after::fill`]). READ BY nothing yet (494 T84 will). No write can fail its caller: a line that cannot be
-// written is lost.
+// tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`], 494 T84). No write can fail its
+// caller: a line that cannot be written is lost.
 //
 // A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's
 // 7-day figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8 characters of
 // its `id`, never the email; `turns` and `tokens` (`fresh`, `cache_write`, `cache_read`, `output`, `total`); what they went on -
 // `parts`, `activity`, `minutes`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a
 // figure of a week since reset, is the word `unknown`. A line with no `cache_write` is from before 494 T87, its `fresh` holding both.
+//
+// AN HOUR'S LINE (494 T84) holds no task and no percentage: `hour` and `sources` ([`sources`]' doc).
 //
 // A TASK'S WHOLE is its last line without `after`, plus the `after` lines that follow it ([`after`]'s doc, and what `filled` says).
 //
@@ -32,6 +34,8 @@ pub mod after;
 mod parts;
 mod phases;
 mod read;
+pub mod report;
+mod sources;
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};

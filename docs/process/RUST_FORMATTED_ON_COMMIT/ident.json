@@ -1,10 +1,11 @@
 {
   "label": "RULED",
+  "summary": "Every commit's staged Rust files are formatted as it is made, by a git pre-commit hook no one has to remember",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "the gate's rust format --check is red on a commit made in a tree where the hook stood, or a commit is found made with the hook skipped"
+      "case": "the gate's rust format --check red on a commit of more than 0 of the last 50 landed tasks (a GUESS; 1 of 259 measured 2026-12-20, the hook having found no rustfmt on the PATH), or a commit found made with the hook skipped"
     }
   ],
   "enforcement": [
@@ -15,9 +16,16 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/task/src/builder_tree/hooks_path.rs sets core.hooksPath on each handout, as scripts/container/setup-dev-env.sh does"
+    },
+    {
+      "kind": "tool",
+      "what": "scripts/gates/static-run.sh runs the gate's rust format --check, which refuses what the hook missed"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; the lane gate's rust format --check, kept, counts the commits the hook missed (docs/process/audits/format-check-kept.md)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lane's format steps since the last run counted green and red, each red's commit replayed through the hook, and the git commands that run the hook probed, recorded under measurements/results/"
+    }
+  ]
 }

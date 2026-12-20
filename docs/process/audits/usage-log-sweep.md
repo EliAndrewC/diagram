@@ -21,3 +21,7 @@ process that already runs beside them, the sampler, looks for what came after ea
 also bounds which transcripts a sweep opens, the larger part of its time. `SWEEP_LOCK_S`, one second, is a GUESS: a process just
 forked can hold a copy of the lock for an instant, and a sweep that waits longer would hold up the next sample. Weighed and not
 taken: an `after` line written by the next hand-in, which would leave the last task of a quiet day with none.
+
+Since 494 T84 a sweep also writes the line of each finished hour it finds none for (`usage_log/sources.rs`), two days back: one read an
+hour of the transcripts written since that hour began. The first sweep after a stop reads every hour missed at once; its time was
+not measured. `make usage-fill` writes the hours before, and run first it leaves the sweep none to catch up on.

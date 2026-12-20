@@ -151,6 +151,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint/task_line.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/task_line.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`"
     },
     {
@@ -198,6 +202,7 @@
     "docs/process/diff-run.md",
     "docs/process/feature-work/part-3.md",
     "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
+    "rust/gate/crates/plan/CLAUDE.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
@@ -209,6 +214,7 @@
     "rust/gate/crates/plan/src/plan/lint/perf_line.rs",
     "rust/gate/crates/plan/src/plan/lint/task_line.rs",
     "rust/gate/crates/plan/src/plan/lint/tests.rs",
+    "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
@@ -577,6 +583,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint/task_line.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/task_line.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.task_line_held"
     },
     {
@@ -617,6 +627,22 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint/tests.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.task_line_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.figures_labeled"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.gm_words_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.task_line_held"
     },
     {
