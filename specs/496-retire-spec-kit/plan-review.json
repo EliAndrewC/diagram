@@ -156,6 +156,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T19 (plan D7: the main checkout's shared state moved by T17's command, run by the session)": {
+   "sha256": "dd698e0931fd12c89ee7ac18d9be76429576a3606c2b2ed21cb3aa25bb48213b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "892354355de7fa08921f6e83946f52663e74b9ab6ffcc4c11e8b6b0e178f9f9e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1154,6 +1166,40 @@
      "summary": "Approach: the green exit is a search clean but for a closed list (FR-005's exceptions, T16's files, other uses of the words, the one FR-012 exception); order after T08 to T13, T31 and T33 and before T16; one landing",
      "class": "within",
      "why": "The exit now lists exactly what D5, SC-003 and T14-6 allow, replacing the open 'clean but for what is named'; the order is the task line's."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T19 (plan D7: the main checkout's shared state moved by T17's command, run by the session)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "make tooling-home is run once on /diagram by the session, with no code or document change and nothing deleted",
+     "class": "within",
+     "why": "D7 gives the session this run; FR-009 moves the state and FR-010 keeps one copy; the rerun just before T20 stays in D7 and is not removed here"
+    },
+    {
+     "id": "T19-2",
+     "summary": "The move is shown by the before and after listings with file count and ledger sums, and by readlink plus a test of each of the 14 names",
+     "class": "within",
+     "why": "it checks what the task line and D7 ask for: a link at the old path and the file itself at the new, with no row lost (FR-010)"
+    },
+    {
+     "id": "T19-3",
+     "summary": "One lock and ledger for old and new code is shown on the live state by a PEEK from each code giving the same next number, claiming nothing",
+     "class": "within",
+     "why": "it is the task line's own check; the test of takers running at once (SC-006) is T17's under D7 and is not dropped or replaced here"
+    },
+    {
+     "id": "T19-4",
+     "summary": "Order and exits: after T17 and T18 are on main, before T20 removes the fallback and links; a failure is recorded and the task set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "the order is D7's; the red exit leaves nothing asked for undone without a ruling"
     }
    ]
   }
