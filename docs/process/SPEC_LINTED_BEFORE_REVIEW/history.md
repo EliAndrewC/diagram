@@ -63,7 +63,7 @@
 
 ## 2026-11-27: one feature judged where its plan is written (451 T527)
 
-- **Weighed**: the push alone asking the lint, or the commands a plan's writer runs asking it too. Four landings had been refused on 2026-11-27
+- **Weighed**: `make plan-delta` linting `plan.md` alone, as built, or it and `make decide` linting every changed file of the feature. Four landings had been refused on 2026-11-27
   for what no earlier check had said, three `research.md` figures among them.
 - **Taken**: `make decide` and `make plan-delta` ask it over every changed file of the feature they name, under `run_before_round`.
 - **Reopens**: a spec finding first met at the push.
@@ -77,17 +77,17 @@
 
 ## 2026-11-28: a label covers its clause (461 T121, T175)
 
-- **Weighed**: a label read over its paragraph, as built, or over its sentence or clause. A whole bullet list is one paragraph, so one label let every
-  other figure of it pass.
+- **Weighed**: a label read over its paragraph, as built, or over its sentence or clause. `why.md` gives the reason under
+  `figure_keyed`.
 - **Taken**: the clause, under `figure_keyed`: the round label first (461 T121), then the one-shot label (461 T175).
 - **Reopens**: a labeled figure refused because its label stands in the next clause.
 
 ## 2026-12-01: the whole of a touched file (462 T629)
 
 - **Weighed**: for a builder, the findings its work adds to its own base, or every finding in the files it touches. Two tasks handed in 14 unlabeled
-  figures between them, each stalling a batch, and a third tree passed the narrower form while its file held 11.
+  figures between them, each stalling a batch.
 - **Taken**: the whole file, less what main holds: `touched_files_whole`.
-- **Rejected**: setting aside what the builder's base holds, which is how the 11 were hidden.
+- **Rejected**: setting aside what the builder's base holds, for the reason `why.md` gives under `touched_files_whole`.
 - **Reopens**: a builder refused for a fault main already holds.
 
 ## 2026-12-20: how the decision is measured (495 T77)
@@ -104,4 +104,4 @@
 - **Weighed**: naming as rules here the lint's checks for a task id taken twice, a plan section standing twice, a missing archive file and an
   unread wait, or leaving them for a ruling. They judge a feature's working files, not what a spec review would find.
 - **Taken**: left unnamed, their code citing this decision alone, until 495 T78 says whose they are.
-- **Reopens**: 495 T78's ruling. 495 T79 is the known fault in `withdrawn_gone`: the logs it holds out have moved from `dev/`.
+- **Reopens**: 495 T78's ruling. 495 T79 is the known fault `why.md` gives under `withdrawn_gone`.

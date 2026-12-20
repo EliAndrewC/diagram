@@ -14,8 +14,8 @@ list, and that is where figures reach a reviewer.
 
 **`withdrawn_gone`.** The scan takes every file git tracks or would keep, whatever its extension, because a Makefile states rules here
 too. It stops at four places. Binary files hold no prose. The Decisions recorded and Review history sections exist to narrate a
-reversal. The hook fixtures and the `dev/*-log/` directories are verbatim records, and a scan that failed on them would ask for the
-record to be falsified. The withdrawing `research.md` itself holds the marker. The marker must open a line, a list bullet aside, or
+reversal. The hook fixtures and the `dev/*-log/` directories are verbatim records. The logs now stand under `docs/records/`, which the
+hold-out does not yet cover, so a withdrawn text quoted in one is refused: a known fault. The withdrawing `research.md` itself holds the marker. The marker must open a line, a list bullet aside, or
 a sentence describing it would declare one. Its text must hold at least 12 characters and a letter, so that a bare number is never banned
 from the tree; why 12 is unexplained, and no source measures it. When it fires, mend the place it names, or lengthen a marker it calls too short.
 
@@ -33,7 +33,7 @@ without a key:
 - one labeled `observed <YYYY-MM-DD>, method: <how>` in its own sentence or clause, for what no command can produce again;
 - in the Review history, one labeled `on round <n>'s own run`, since that section records what a round measured.
 
-A label covers its own clause alone, since one label once let every figure of a list pass. A `varies` entry in `measurements.json` must
+A label covers its own clause alone, since a whole list is one paragraph, and a label vouches only for the figure it stands with. A `varies` entry in `measurements.json` must
 be a timing, a percentage or a ratio and must name its sample: a count repeats exactly, or the thing counted changed. When the rule
 fires, record the figure with the command that measured it, or label it. Old specs are not let off: the case that prompted the rule was one.
 
@@ -51,11 +51,11 @@ writer meets there what the push would refuse. A lint that cannot run refuses a 
 run alone; no source says what case it is for, and the hand-in and the push still ask.
 
 **`landed_spec_delta`.** A rule added after a spec landed would turn a sweep through old specs into a rewrite of them. Findings are compared without
-their locations and counted, so a moved line is not new and a second copy of an old fault is. Where there is no base to
-compare with, the spec is judged whole.
+their locations and counted, so a moved line is not new and a second copy of an old fault is. The base is main
+at the push and the base a hand-in names at that hand-in, so that one builder is not refused for another staged task's finding. Where
+there is no base to compare with, the spec is judged whole.
 
 **`touched_files_whole`.** A builder's tree starts from a branch that may already hold another builder's fault, which a comparison with
-that branch hides and the push then refuses. So only what main holds is set aside, as at the push. A spec file the work leaves alone is not its to mend.
+that branch hides and the push then refuses. So at a hand-in the named base picks which files count as touched, and only what main holds is set aside, as at the push. A spec file the work leaves alone is not its to mend.
 
-The same lint asks for the GM's approval line, which is `docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`'s rule. It also checks for a task id taken twice, a
-plan section standing twice, a missing archive file and a wait no tool reads. No decision owns those four yet.
+The same lint asks for the GM's approval line, which is `docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`'s rule.
