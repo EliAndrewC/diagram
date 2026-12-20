@@ -57,3 +57,9 @@ The session's answer, summarized: two things are kept apart. A PROCEDURE is the 
 > won't that dry run really chew through tokens?!
 
 (the GM, 2026-12-20; the words as T87's line quotes them, copied from there by its builder)
+
+## 2026-12-20: trial 12 run on Julie's API key
+
+> Can you kick off trial 12 using Julie's API key, since it seems ready to go?  I'm okay spending that much on it
+
+(the GM, 2026-12-20, at about 21:35Z, of a $200 API key given that afternoon for "a few small tasks" while the weekly soft cap stood; 495#1)
