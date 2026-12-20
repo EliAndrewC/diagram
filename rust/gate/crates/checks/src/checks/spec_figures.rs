@@ -176,6 +176,7 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
 // `method`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
 // stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise). No clause
 // ends inside a one-shot label, so `(observed <date>; method: <how>)` labels the clause it closes.
+// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed
 fn unlabeled_figure(visible: &str, review: bool) -> Option<&str> {
     let labels: Vec<(usize, usize)> = ONE_SHOT_LABEL
         .find_iter(visible)
@@ -235,6 +236,7 @@ fn check_entries(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     bad
 }
 
+// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed
 pub(super) fn check_measured_figures(spec_dir: &Path) -> Vec<String> {
     let path = spec_dir.join("measurements.json");
     let recorded = match l7r_base::held::read(&path) {

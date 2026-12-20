@@ -358,6 +358,7 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
 // told the base the work was applied onto - and a finding (358 T05's and T01's unlabeled figures in `research.md`, 2026-12-01)
 // refuses the hand-in, nothing committed, the finding and its fix said; a clean lint lands it. Before T629 the hand-in landed it and
 // only the lane's push-checks found it.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
 #[test]
 fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() {
     let lint_line = |tree: &Path| {

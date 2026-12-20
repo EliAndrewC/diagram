@@ -1,0 +1,1 @@
+sh docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/results/2026-12-20T10-24-00Z/count.sh /diagram/.git > counts.tsv

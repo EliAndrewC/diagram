@@ -163,6 +163,7 @@ carry either an `m:<key>` pointer into the feature's `measurements.json`, or a o
 it was observed and its method), or - in the Review history only - a round label (`on round N's own
 run`).
 
+<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->
 - **If any figure carries none of those, return `NOT-REVIEWABLE`** and list those figures, with where
   they stand. Do not review the substance. A NOT-REVIEWABLE return does **not** consume one of the five
   rounds - nothing was reviewed - and the session records the figures and re-dispatches.
