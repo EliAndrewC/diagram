@@ -45,9 +45,14 @@ fn a_refused_run_list_brief_is_written_info_and_wakes_no_one() {
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let refusing = "echo 'builder-tree: refused - memory'; exit 2";
     let pick = Some(("477 T450".to_owned(), refusing.to_owned()));
-    assert_eq!(next(&common, &env, "2026-12-13T07:42:51Z", pick).len(), 2);
+    assert_eq!(
+        next(&common, &env, "2026-12-13T07:42:51Z", pick.clone()).len(),
+        1
+    );
+    // past its bound (497 T16)
+    assert_eq!(next(&common, &env, "2026-12-13T07:52:51Z", pick).len(), 2);
     let read = take_unread_split(&common);
     assert_eq!(read.len(), 1);
-    assert!(read[0].0.contains("477 T450 did not start a builder"));
+    assert!(read[0].0.contains("477 T450 has started no builder"));
     assert!(read[0].1, "a refused brief owes nothing: {read:?}");
 }

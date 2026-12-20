@@ -76,3 +76,56 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
     assert!(holds, "{made:?}");
     assert!(made.is_empty(), "{made:?}");
 }
+
+// 497 T16: a freed tree whose last builder still lives refuses the runner's brief of the next task; tried again within its bound the
+// refusal tells the session nothing, by the lane's line or the watchdog's finding, and past the bound each says it once. On
+// 2026-12-19 from 19:46Z to 20:10Z four such trees woke the session while the runner was filling them.
+#[test]
+fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
+    use l7r_lane::lane_wake::{take_unread, RUNNER_LOCK};
+    let w = World::new("flow-refused-brief");
+    let by = By {
+        why: "497 T16",
+        who: "test",
+        utc: "2026-12-19T19:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let names = [("900 T02".to_owned(), None)];
+    let run = ("the run", "2026-12-19T19:00:00Z");
+    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        t.feature = String::new();
+        t.tasks = Vec::new();
+        t.since = "2026-12-19T19:46:00Z".to_owned();
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let lane = l7r_base::names::lane_dir(&w.common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let lock = l7r_base::tool::flock_within(&lane.join(RUNNER_LOCK), 1.0);
+    let lock = lock.unwrap().unwrap();
+    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    let refusing = "echo 'builder-tree: refused - its builder still lives'; exit 2".to_owned();
+    let pick = ("900 T02".to_owned(), refusing);
+    // the sweep's brief at `utc`, and whether the watchdog, asked just after it, finds the tree
+    let events = w.root.join("events");
+    let swept = |utc: &str| {
+        let _ = dispatch_all(&w.common, &env, (utc, 60.0), &|_| Some(pick.clone()), 1);
+        let live = crate::watchdog::find::Live {
+            common: &w.common,
+            events: &events,
+            transcript: None,
+        };
+        let now = l7r_base::iso::parse(utc).unwrap();
+        live.pick(&["900 T02".to_owned()], now, 600.0)
+    };
+    assert_eq!(swept("2026-12-19T19:46:10Z"), None);
+    assert_eq!(swept("2026-12-19T19:48:00Z"), None);
+    assert!(take_unread(&w.common).is_empty());
+    let found = swept("2026-12-19T19:56:10Z").unwrap();
+    let why = "last said: refused: builder-tree: refused - its builder still lives";
+    assert!(found.line.contains(why), "{}", found.line);
+    assert_eq!(take_unread(&w.common).len(), 1);
+    assert!(l7r_base::tool::flock(&lock, "-u"));
+}

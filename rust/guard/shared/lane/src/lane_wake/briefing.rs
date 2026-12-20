@@ -51,8 +51,10 @@ pub fn under_way(common: &Path) -> Vec<String> {
     out
 }
 
+// GUARD_EDIT_OK: feature 497 T16 - widening an operation, the lock's reading asked by the lane's runner's refusals too
 // Whether another holds the lock file at `path`.
-fn held(path: &Path) -> bool {
+#[must_use]
+pub fn held(path: &Path) -> bool {
     File::open(path).is_ok_and(|f| {
         let free = flock(&f, "-sn");
         // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)

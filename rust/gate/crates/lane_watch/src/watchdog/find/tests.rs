@@ -13,7 +13,9 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let held = std::cell::Cell::new(false);
     let r = Readers {
         due: &|| vec![(3, "#3 brief T5 (when: 2026-12-12)".to_owned())],
-        free_pick: &|| vec!["477 T5".to_owned(), "477 T6".to_owned()],
+        free_pick: &|| {
+            super::super::pick::finding(&["477 T5".to_owned(), "477 T6".to_owned()], None)
+        },
         dispatch: &|| Some(("review lane-9".to_owned(), "/b/9.md".to_owned())),
         open: &|| vec![3, 4],
         busy: &|| busy.get(),
@@ -67,7 +69,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     );
     let none = Readers {
         due: &Vec::new,
-        free_pick: &Vec::new,
+        free_pick: &|| None,
         dispatch: &|| None,
         open: &Vec::new,
         busy: &bool::default,

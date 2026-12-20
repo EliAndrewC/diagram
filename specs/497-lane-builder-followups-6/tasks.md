@@ -56,6 +56,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T76 [kind: local/tooling] check --dependents, the step of make builder-checks before the dependents' tests, still makes one cargo call a crate (compiled in rust/gate/crates/rustc/src/rustc/dependents.rs), each with its own wait for a token; 497 T67 joined the tests' step alone. Size it first from the Phase lines of a day's checks (its wall seconds, the waits in them): a joined call where that says it pays, else closed with the figures
       research: rendering
+- [ ] T77 [kind: local/tooling] make watchdog-report counts the lane runner's own briefs as the session acting on a wake: rust/gate/crates/lane_watch/src/watchdog/judge.rs (acted, its briefed test) takes any brief line of builder-pool.log within 600 s of the wake, whoever made it, so on 2026-12-20 it reads pick wakes 94 of 100 correct, though in the week to 08:20Z that day 85 of 94 were followed by a tree taken within ten minutes, many by the runner; the share is the falsifier of docs/process/audits/coordinator-watchdog.md, so it hid the wakes 497 T16 mends. Count a brief as the session's only where no run-dispatch move of lane.jsonl names its task and tree. Test: a wake followed by the runner's brief alone is not correct, one followed by the session's is
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -32,12 +32,14 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
+use crate::dispatch::run::refused;
 use crate::locks;
 
 pub mod find;
 pub mod heal;
 pub mod judge;
 pub mod orphan;
+pub mod pick;
 pub mod stall;
 pub mod still;
 
@@ -272,18 +274,20 @@ fn knobs(env: &dyn Fn(&str) -> Option<String>) -> Result<(f64, f64, f64), String
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 #[must_use]
 pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let (every_s, idle_s, orphan_s, still_s, bounds) = match knobs(env).and_then(|(e, i, _)| {
-        Ok((
-            e,
-            i,
-            locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
-            locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
-            stall::Bounds::of(env)?,
-        ))
-    }) {
-        Ok(k) => k,
-        Err(e) => return reply(String::new(), e, 2),
-    };
+    let (every_s, idle_s, orphan_s, still_s, free_s, bounds) =
+        match knobs(env).and_then(|(e, i, _)| {
+            Ok((
+                e,
+                i,
+                locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?,
+                locks::knob(env, still::STILL_KNOB, still::STILL_S)?,
+                locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?,
+                stall::Bounds::of(env)?,
+            ))
+        }) {
+            Ok(k) => k,
+            Err(e) => return reply(String::new(), e, 2),
+        };
     let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     let _held = match l7r_base::tool::flock_within(&lock, 0.0) {
         Ok(Some(f)) => f,
@@ -315,7 +319,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let now = crate::hold::now;
     let readers = find::Readers {
         due: &|| live.due(now()),
-        free_pick: &|| crate::offer::free_pick(common),
+        free_pick: &|| live.pick(&crate::offer::free_pick(common), now(), free_s),
         dispatch: &|| live.dispatch(),
         open: &|| l7r_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),

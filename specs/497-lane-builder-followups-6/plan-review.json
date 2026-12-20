@@ -444,6 +444,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T16 (the watchdog wakes the session for a tree the runner is about to fill)": {
+   "sha256": "db519958af8e5cda5b4ba54f8e42c354bb2b3fec28f6f083be5fce3b906de84a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "41d6725eaba058e5e01a6df71cc1fc8c06033579a1db53e3caef94c5b273329e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3042,6 +3054,160 @@
      "why": "The task line's own falsifier, kept whole, with the unmeasured part said plainly."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T16 (the watchdog wakes the session for a tree the runner is about to fill)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach-pick",
+     "summary": "With the runner handing out, a free tree's pick is a finding only past the bound with no brief under way, and names the runner's refusal; knob at session, runner stopped or no list standing: said at once as before",
+     "class": "within",
+     "why": "The task line's own rule, its exception for a stopped or non-dispatching runner included; nothing in the GM's words asks for an immediate wake, and the runner goes on filling trees, so no throughput he asked for is given up."
+    },
+    {
+     "id": "bound",
+     "summary": "FREE_S is 600 s, a GUESS, with the knob LANE_RUN_FREE_S",
+     "class": "within",
+     "why": "The line leaves the value to a GUESS read from the last week's gaps between two builders; the plan gives that week's figures, their date and method, and says what the log cannot tell apart."
+    },
+    {
+     "id": "1",
+     "summary": "The bound runs from the later of the tree's release and the task's first standing refusal",
+     "class": "narrowing",
+     "why": "The line's clock is the tree standing free; a later start fires the finding later than its literal words. Read literally, a tree long free with nothing to hand out wakes the session at the first refusal of a newly ready task, the very wake the line exists to stop, so the literal clock defeats its purpose. The opposite purpose holds: with no refusal standing the only clock is the release, and with one the work is told of a bound after its first refusal, so no ready work goes untold. Nothing in the GM's words asks for an earlier wake.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "2",
+     "summary": "A task's refusals count from the last builder started for it under the standing list",
+     "class": "within",
+     "why": "The line says 'the same task has been refused past the same bound'. A builder started for the task ends that run of refusals, so a later brief's refusal is a new one; a task never started keeps its first refusal, so none is aged afresh while it waits."
+    },
+    {
+     "id": "3",
+     "summary": "Said once for a free tree's stretch, then hourly",
+     "class": "within",
+     "why": "Says more than the line's 'said once', never less; the hourly repeat is the watchdog's standing cadence (477 T617) and keeps a long-free tree from going untold."
+    },
+    {
+     "id": "4",
+     "summary": "Every pick of the walk is asked, not the first alone",
+     "class": "within",
+     "why": "Keeps a pick refused past the bound from being hidden behind a newly refused one; it widens what is told."
+    },
+    {
+     "id": "5",
+     "summary": "A brief under way is a briefing lock of the runner's held and stamped within the bound; an older one is a hang and the tree is said",
+     "class": "within",
+     "why": "Defines the line's 'brief of the runner under way' and stops a hung brief from silencing the finding for good."
+    },
+    {
+     "id": "6",
+     "summary": "A light task is judged by the light trees, any other by the Rust trees",
+     "class": "within",
+     "why": "The line says 'a free tree'; a tree is free for a task only if it can take it, as the GM's separate builders for non-compiling tasks have it (2026-12-19). A light tree long free is no tree left idle by a Rust task, and each kind is still told of by its own trees."
+    },
+    {
+     "id": "7",
+     "summary": "The line that a brief was refused is written once past the bound and stays info; the waking one is the watchdog's",
+     "class": "within",
+     "why": "The line's own words: the refusal lines ask nothing and are said only once the same task has been refused past the bound."
+    },
+    {
+     "id": "7b",
+     "summary": "A launch that started no builder is still said each time (477 T613)",
+     "class": "within",
+     "why": "The line quiets only lines that say a brief was refused and is tried again. This one tells of a tree released or kept after a failed launch, another event, so it is outside what the line quiets, and it withholds nothing."
+    },
+    {
+     "id": "tests",
+     "summary": "The two test files pin the rule; the fault was seen in the log, so no run on the old code was owed; four tests of the earlier rule rewritten",
+     "class": "within",
+     "why": "The tests cover the line's two named cases and its stopped-runner case; the rewritten tests pinned the behavior this task changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T16 (the watchdog wakes the session for a tree the runner is about to fill)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Where the runner hands out, a pick is a finding only past the bound with no brief under way; with the knob at session, the runner stopped or no list standing, it is said at once",
+     "class": "within",
+     "why": "The task line's own rule, its 'as today' branch included."
+    },
+    {
+     "id": "Bound",
+     "summary": "FREE_S is 600 s, a guess with a knob, read from a week's gaps between two builders of one tree",
+     "class": "within",
+     "why": "The line asks for a guess from how long a tree stands free between two builders in the last week; the figures carry date, window and method."
+    },
+    {
+     "id": "1",
+     "summary": "The bound runs from the later of the tree's release and the task's first standing refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line counts the tree's free time alone, so this stays silent up to one bound longer. Counted from the release alone, a tree long free with nothing to hand out would wake the session at a newly ready task's first refusal, the very wake the task removes; the line itself holds refusals to the same bound, and the delay ends at that bound."
+    },
+    {
+     "id": "2",
+     "summary": "A task's refusals count from the last builder the runner started for it under the standing list",
+     "class": "within",
+     "why": "Says what 'the same task has been refused past the same bound' counts; a later brief is a new hand-out."
+    },
+    {
+     "id": "3",
+     "summary": "Said once for a free tree's stretch, then hourly",
+     "class": "within",
+     "why": "The first saying is the line's; the hourly repeat is the standing rule for the watchdog's findings (477 T617) and withholds nothing asked for."
+    },
+    {
+     "id": "4",
+     "summary": "Each of the walk's picks is asked, not the first alone",
+     "class": "within",
+     "why": "Keeps a pick refused past the bound from being hidden, so the line's finding is said."
+    },
+    {
+     "id": "5",
+     "summary": "A brief under way is the runner's briefing lock, held and stamped within the bound; an older one is a hang and the tree is said",
+     "class": "within",
+     "why": "Defines the line's 'brief of the runner under way'; a hung brief cannot silence the finding."
+    },
+    {
+     "id": "6",
+     "summary": "A light task is judged by the light trees, any other by the Rust trees",
+     "class": "within",
+     "why": "The free tree in question is one the task could take."
+    },
+    {
+     "id": "7",
+     "summary": "The refusal's line stays info and is written only past the bound; a launch that started no builder is still said each time",
+     "class": "within",
+     "why": "The line bounds only the lines of a refused brief; a launch that started no builder is another event and stays as it was."
+    },
+    {
+     "id": "Tests",
+     "summary": "Tests of silence, of said once past the bound, and of the session's own pick; no run on the old code owed",
+     "class": "within",
+     "why": "Carries both tests the line names, and the rest enforce the same rule."
+    },
+    {
+     "id": "Found and left",
+     "summary": "watchdog-report counts the runner's own briefs as the session acting on a wake; not fixed here, filed as T77 to land before T17",
+     "class": "within",
+     "why": "The line asks for the watchdog's finding and the refusal's line, not the report's count. The defect is scheduled ahead of the next task rather than carried past it, and T16's bound does not rest on that share."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3550,6 +3716,81 @@
      "summary": "The memory l7r-gate measure tool-yield holds is not fixed here; filed as T68, to land before T69.",
      "class": "within",
      "why": "It is no cargo call, so it is outside T54's line; it is filed with an order, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "4e2e0e61428db307c89016adca7b4655ff12704cf4df09a0ee757ef5e4f7e5bc",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Where the runner hands out, a pick is a finding only past the bound with no brief under way; with the knob at session, the runner stopped or no list standing, it is said at once",
+     "class": "within",
+     "why": "The task line's own rule, its 'as today' branch included."
+    },
+    {
+     "id": "Bound",
+     "summary": "FREE_S is 600 s, a guess with a knob, read from a week's gaps between two builders of one tree",
+     "class": "within",
+     "why": "The line asks for a guess from how long a tree stands free between two builders in the last week; the figures carry date, window and method."
+    },
+    {
+     "id": "1",
+     "summary": "The bound runs from the later of the tree's release and the task's first standing refusal",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line counts the tree's free time alone, so this stays silent up to one bound longer. Counted from the release alone, a tree long free with nothing to hand out would wake the session at a newly ready task's first refusal, the very wake the task removes; the line itself holds refusals to the same bound, and the delay ends at that bound."
+    },
+    {
+     "id": "2",
+     "summary": "A task's refusals count from the last builder the runner started for it under the standing list",
+     "class": "within",
+     "why": "Says what 'the same task has been refused past the same bound' counts; a later brief is a new hand-out."
+    },
+    {
+     "id": "3",
+     "summary": "Said once for a free tree's stretch, then hourly",
+     "class": "within",
+     "why": "The first saying is the line's; the hourly repeat is the standing rule for the watchdog's findings (477 T617) and withholds nothing asked for."
+    },
+    {
+     "id": "4",
+     "summary": "Each of the walk's picks is asked, not the first alone",
+     "class": "within",
+     "why": "Keeps a pick refused past the bound from being hidden, so the line's finding is said."
+    },
+    {
+     "id": "5",
+     "summary": "A brief under way is the runner's briefing lock, held and stamped within the bound; an older one is a hang and the tree is said",
+     "class": "within",
+     "why": "Defines the line's 'brief of the runner under way'; a hung brief cannot silence the finding."
+    },
+    {
+     "id": "6",
+     "summary": "A light task is judged by the light trees, any other by the Rust trees",
+     "class": "within",
+     "why": "The free tree in question is one the task could take."
+    },
+    {
+     "id": "7",
+     "summary": "The refusal's line stays info and is written only past the bound; a launch that started no builder is still said each time",
+     "class": "within",
+     "why": "The line bounds only the lines of a refused brief; a launch that started no builder is another event and stays as it was."
+    },
+    {
+     "id": "Tests",
+     "summary": "Tests of silence, of said once past the bound, and of the session's own pick; no run on the old code owed",
+     "class": "within",
+     "why": "Carries both tests the line names, and the rest enforce the same rule."
+    },
+    {
+     "id": "Found and left",
+     "summary": "watchdog-report counts the runner's own briefs as the session acting on a wake; not fixed here, filed as T77 to land before T17",
+     "class": "within",
+     "why": "The line asks for the watchdog's finding and the refusal's line, not the report's count. The defect is scheduled ahead of the next task rather than carried past it, and T16's bound does not rest on that share."
     }
    ],
    "verdict": "CLEAR"

@@ -19,6 +19,7 @@ covers: QUEUED_S
 covers: AGAIN_S
 covers: MEMORY_S
 covers: STILL_S
+covers: FREE_S
 ---
 `rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
@@ -40,6 +41,14 @@ checkout whose process tree has spent no CPU, written no output and started or e
 said once and then each `AGAIN_S`. Past a foreground wait's 170 s; a wait for a build slot writes a line each minute, so is not
 still; short against the hour and a half a hung `find` stood on 2026-12-18 (observed, method: 489 T78's task line). Its wakes are
 judged by condition with the rest, but ending a command is no act the judgment reads, so its share is a floor.
+
+`FREE_S` = 600 s (`LANE_RUN_FREE_S`, a GUESS; 497 T16, `lane_dispatch`'s `dispatch/run/refused.rs`, read by `watchdog/pick.rs`): where the
+lane's runner hands out the run list, how long it has to fill a free tree before the `pick` condition holds, said once for that tree
+and then each `AGAIN_S`; and how long one task must have been refused before the lane writes its line. Read from a week's log,
+2026-12-13T08:20Z to 2026-12-20T08:20Z (measured 2026-12-20, `jq` over `builder-pool.log` and `watchdog.jsonl`): 538 of 844 gaps
+between two builders of one tree ended within it, and 85 of 94 wakes naming a pick were followed by a tree taken within it. Too short
+if `pick` wakes again precede the runner's own brief by a minute or two; too long if a tree stands free past it with work ready and
+the session learns of it some other way.
 
 `TIER_RED_S` = 1200 s, `HAND_IN_S` = 3600 s, `QUEUED_S` = 1800 s and `AGAIN_S` = 3600 s (`LANE_WATCHDOG_TIER_RED_S`,
 `LANE_WATCHDOG_HAND_IN_S`, `LANE_WATCHDOG_QUEUED_S`, `LANE_WATCHDOG_AGAIN_S`, each a GUESS; 477 T617, `watchdog/stall.rs`): the

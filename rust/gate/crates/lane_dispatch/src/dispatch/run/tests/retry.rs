@@ -1,5 +1,5 @@
-// RED FIRST (477 T453): a refused run-list brief is tried again on a later sweep - its first refusal under a run list wakes the
-// session, a repeat writes its `run-refused` move alone - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
+// RED FIRST (477 T453): a refused run-list brief is tried again on a later sweep, each refusal its `run-refused` move alone until it
+// has stood past its bound (497 T16, `refused/tests.rs`) - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
 // 477 T446) starts its builder with no re-set of the list.
 
 use l7r_lane::lane_wake::take_unread;
@@ -9,15 +9,15 @@ use super::{moves_named, repo, run_list, PROGRAM};
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_refused_brief_is_tried_again_and_only_its_first_refusal_wakes() {
+fn a_refused_brief_is_tried_again_its_move_alone_written() {
     let (_t, common) = repo("t453-retry");
     run_list(&common, &["477 T446", "485 T01"], "2026-12-13T04:01:06Z");
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let refusing = "echo 'builder-tree: refused - the clone holds 1 commit staging lacks'; exit 2";
     let pick = || Some(("477 T446".to_owned(), refusing.to_owned()));
-    assert_eq!(next(&common, &env, "2026-12-13T04:39:29Z", pick()).len(), 2);
-    assert_eq!(take_unread(&common).len(), 1);
-    // tried again: its brief run, its refusal's move written, no second wake
+    assert_eq!(next(&common, &env, "2026-12-13T04:39:29Z", pick()).len(), 1);
+    assert!(take_unread(&common).is_empty());
+    // tried again: its brief run, its refusal's move written, no wake
     let again = next(&common, &env, "2026-12-13T04:41:00Z", pick());
     assert_eq!(again.len(), 1);
     assert_eq!(again[0]["move"], REFUSED);
@@ -114,8 +114,8 @@ fn a_sweep_briefs_listed_tasks_until_a_refusal_no_pick_or_its_bound() {
     assert_eq!(made[0]["task"], "477 T450");
     let made = dispatch_all(&common, &env, now, &pick, 5);
     let tasks: Vec<&str> = made.iter().filter_map(|l| l["task"].as_str()).collect();
-    assert_eq!(tasks, ["483 T59", "483 T59"]);
-    assert_eq!(made[1]["move"], REFUSED);
+    assert_eq!(tasks, ["483 T59"]);
+    assert_eq!(made[0]["move"], REFUSED);
     // past its minute 477 T446 is briefed again
     let later = ("2026-12-13T05:00:31Z", 60.0);
     let made = dispatch_all(&common, &env, later, &pick, 5);

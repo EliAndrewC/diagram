@@ -22,14 +22,14 @@ use crate::dispatch::builder::FIELD;
 use crate::dispatch::PROGRAM;
 use crate::{log, moves};
 
-const BY: By = By {
+pub(super) const BY: By = By {
     why: "the trial of 477 T416",
     who: "test",
     utc: "2026-12-12T12:00:00Z",
 };
 
 // A git repository at a scratch directory, one commit made: the directory, its common directory and a git runner in it.
-fn repo(tag: &str) -> (TempDir, PathBuf) {
+pub(super) fn repo(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(tag);
     git(t.path(), &["init", "-q"]);
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "base"]);
@@ -49,7 +49,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 }
 
 // The run list of `names` set under `common` at `utc`.
-fn run_list(common: &Path, names: &[&str], utc: &str) {
+pub(super) fn run_list(common: &Path, names: &[&str], utc: &str) {
     let names: Vec<(String, Option<u64>)> = names.iter().map(|n| ((*n).to_owned(), None)).collect();
     l7r_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
@@ -64,7 +64,7 @@ fn within(done: impl Fn() -> bool) -> bool {
 }
 
 // The moves of `common`'s lane log named `m`.
-fn moves_named(common: &Path, m: &str) -> Vec<Value> {
+pub(super) fn moves_named(common: &Path, m: &str) -> Vec<Value> {
     log::read(common)
         .to_vec()
         .into_iter()
@@ -287,7 +287,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn a_refused_brief_or_a_failed_start_wakes_once_under_that_run_list() {
+fn a_refused_brief_writes_its_move_alone_and_a_failed_start_is_said() {
     let (t, common) = repo("t416-refused");
     let tree = t.path().join("b3");
     run_list(&common, &["477 T416", "485 T01"], "2026-12-12T19:45:13Z");
@@ -296,19 +296,23 @@ fn a_refused_brief_or_a_failed_start_wakes_once_under_that_run_list() {
     let refusing = "echo 'builder-brief: refused - the memory line'; echo 'make it so'; exit 2";
     let pick = Some(("477 T416".to_owned(), refusing.to_owned()));
     let made = next(&common, &env, now, pick.clone());
-    assert_eq!(made.len(), 2);
-    assert_eq!(made[1]["move"], REFUSED);
-    let woke = take_unread(&common);
-    assert_eq!(woke.len(), 1);
-    assert!(woke[0].starts_with("lane: the runner's brief of the run list's 477 T416 did not start a builder - refused: builder-brief: refused - the memory line; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: echo"));
-    // tried again under the same list (477 T453): its refusal's move alone, no second wake
+    // 497 T16: one refusal asks nothing of the session, the runner trying it again
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["move"], REFUSED);
+    assert_eq!(
+        made[0]["said"],
+        "refused: builder-brief: refused - the memory line"
+    );
     assert_eq!(next(&common, &env, now, pick.clone()).len(), 1);
     assert!(take_unread(&common).is_empty());
     // a new list tries it again; a brief that printed nothing is said so
     run_list(&common, &["477 T416"], "2026-12-12T21:00:00Z");
     let silent = Some(("477 T416".to_owned(), "exit 3".to_owned()));
-    assert_eq!(next(&common, &env, now, silent).len(), 2);
-    assert!(take_unread(&common)[0].contains("refused: no output"));
+    let made = next(&common, &env, now, silent);
+    assert!(made[0]["said"]
+        .as_str()
+        .unwrap()
+        .starts_with("refused: no output"));
     // a brief that took its tree, then a builder that did not start: the tree named as held
     run_list(&common, &["477 T416"], "2026-12-12T22:00:00Z");
     let block = format!(

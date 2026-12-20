@@ -39,43 +39,6 @@
   starts wakes the session at the event and a second line there would wake it twice.
 - **Reopens**: a landing the session slept past with its step in its last message, or `LANDING_OK` past half the holds.
 
-## The stall and the heartbeat (2026-11-28, 461 T107, T120; 2026-11-30, 464 T160, T170; 2026-12-04, 468 T145)
-
-- **Weighed**: the runners' lines alone, against a stall's line of the wait's own and the Stop held while `origin/main` has not
-  moved in `LANE_HEARTBEAT_S` with work on the lane.
-- **Rejected**: the runners' lines alone: batch 461-4's gate hung 4 h 51 min on 2026-11-28, its runner alive and its log silent
-  (461 T107), and lane-43 held the lane 12 h, 12:26Z 2026-11-30 to 00:56Z 2026-12-01, no runner's line said (464 T160).
-- **Taken**: the stall's line (461 T107; 45 minutes, a GUESS, 1.6 times the slowest honest attempt of 28.5, as `wake.rs`'s
-  `STALL_S` records from the lane's 15 `run` lines of 2026-11-28) and the heartbeat (464 T160; an hour, a GUESS, the period of
-  the hourly cron it replaced, as `lane_wake/heartbeat.rs`'s `HEARTBEAT_S` records), in `lane_wait_running`; a `LANE_WAIT_OK`
-  over a stall passing only the GM's stop or the soft cap's set-down, as 464 T160 built it (its module doc; its line names no
-  escape).
-- **Reopens**: a stall the heartbeat held where the lane was working, or one it missed.
-- **Weighed**: a `LANE_WAIT_OK` over a stall held to the GM's stop or the soft cap's set-down whatever runs, against any reason.
-- **Rejected**: held whatever runs: it told the session to start a wait already running (464 T170, the tier review of lane-45's
-  finding f80).
-- **Taken**: any reason passes while a wait, or since 477 T494 the watchdog, runs.
-- **Reopens**: a stall a passed stop left unseen.
-- **Weighed**: counting the stall from main's last move, against from the later of it and the oldest waiting work's arrival.
-- **Rejected**: main's move alone: the line woke the session 742 minutes after main moved, minutes after a hand-in arrived over
-  a main idle overnight because nothing was handed in (468 T145).
-- **Taken**: the later of the two; a batch still forming wakes no one (468 T145).
-- **Reopens**: a stall the arrival clock reported late.
-- **Weighed**: the stall's 45 minutes over a batch awaiting its fix-up builder, against a longer bound of its own.
-- **Taken**: `LANE_FIXUP_STALL_S`, 3 hours, a GUESS with no fix-up time yet measured; FR-005's stall bound never fires on a
-  batch waiting for its fix-up (461 T120).
-- **Reopens**: a fix-up builder's own time past the bound, or a dead one the bound found late.
-
-## An owed review's dispatch: this session's transcript, or the event logs too (2026-11-29, 464 T85)
-
-- **Weighed**: the dispatch read from this session's transcript alone, against also from a durable mark, the event log's Agent
-  line naming the bundle.
-- **Rejected**: the transcript alone: a review dispatched before a resume or in another session read as not made, the Stop held
-  until the reply was recorded or `LANE_WAIT_OK` named the GM (464 T85).
-- **Taken**: a dispatch in the event logs, any session's or agent's, counts (464 T85); the transcript read back only to the owed
-  line's time is 477 T323's speed-up, no change of what counts.
-- **Reopens**: a dispatch in another session or before a resume that the rule did not see.
-
 ## The owed list's wake: any open item or a due one; which wake sources count (2026-12-12, 477 T385)
 
 - **Weighed**: the Stop held over a due owed item only, against over every open item.
@@ -226,6 +189,17 @@
 - **Taken**: an orphan tree held 10 minutes, a GUESS, named (477 T487); a self-mending tree freed and the watch going on
   (477 T547); a wake only with its finding (477 T558).
 - **Reopens**: a tree the watch freed that a builder still needed.
+
+## A free tree the runner fills: the session woken at once, or past a bound (2026-12-20, 497 T16)
+
+- **Weighed**: a wake at the first check that finds a free tree's pick, against one only once the lane's runner, where it hands the
+  work out, has had the tree 10 minutes with no brief under way.
+- **Rejected**: at once: on 2026-12-19 from about 19:46Z to 20:10Z it woke the session for four tasks the runner was briefing or
+  briefed within about two minutes (495 T40, 495 T41, 497 T08, 489 T66), held only by the tree's ending builder.
+- **Taken**: the bound, in `watchdog_idle_wake`, 10 minutes, a GUESS: in the week to 2026-12-20T08:20Z 538 of 844 gaps between two
+  builders of one tree ended within it, and 85 of 94 wakes naming a pick were followed by a tree taken within it. The lane's line
+  that a brief of the runner's was refused waits the same bound.
+- **Reopens**: a tree that stood free past the bound with work ready and no wake, or such wakes again for trees the runner fills.
 
 ## The waiter's conditions: as built (2026-12-13, 477 T440)
 

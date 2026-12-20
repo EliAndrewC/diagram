@@ -28,8 +28,8 @@
 // RETRIED, AND SWEPT BESIDE THE STEP (477 T453; on 2026-12-13 the GM saw the status line read 0 / 4 builders active):
 // a refused task is held back ([`held_back`]) - the runner's walk passing over it to the next listed task - for [`RETRY_S`] after its refusal, or until
 // `staging` or the coordinator's `HEAD` moves ([`heads`]: a filing, the cause of the clone's refusal, cleared), then briefed again;
-// its later refusals write their move alone, no wake. Each sweep briefs listed tasks until no free tree, count or pick is left
-// ([`dispatch_all`]), and the sweep runs beside the batch step every poll ([`with_beside`]; its ends and its handouts each on a
+// its refusals write their move alone until it has been refused past [`refused::FREE_S`] (497 T16). Each sweep briefs listed tasks
+// until no free tree, count or pick is left ([`dispatch_all`]), and the sweep runs beside the batch step every poll ([`with_beside`]; its ends and its handouts each on a
 // thread of their own since 494 T90), not after that step, which holds the runner's loop for a gate's minutes. WHY: at 04:39:29Z 477 T446's brief was refused (the clone held an unfiled commit) and,
 // never tried again, stayed the walk's pick, so five free trees stood idle with 26 tasks listed; the list set again at 04:52:52Z
 // started nothing until 05:10:12Z, lane-437's fix-up step holding the loop from 04:53Z, then one task a step (05:10, 05:11, 05:14,
@@ -221,13 +221,6 @@ pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
     Some(common.join("l7r-reports").join(file))
 }
 
-// Whether `lines` (the lane's log) hold a [`REFUSED`] move for `name` under the run list set at `run`.
-fn refused_under(lines: &[Value], run: &str, name: &str) -> bool {
-    lines.iter().any(|l| {
-        l["event"] == moves::MOVE && l["move"] == REFUSED && l["run"] == run && l["task"] == name
-    })
-}
-
 // The `owed` line of the module, waking (`info` false) or not, and its `move` line, at `now`; the lines written.
 fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
     let written = log::append(common, now, "owed", owed)
@@ -242,9 +235,9 @@ fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
 
 // THE DISPATCH (the module's doc) of `pick` ([`pick`]'s) at `now`, where the run list stands: its brief run and its builder
 // started, one [`DISPATCHED`] move; a brief refused or a start failed, a [`REFUSED`] move naming the [`heads`] it was refused
-// under and the `step` it stopped at, after one `owed` line where it is the task's first under that run list (477 T453: tried
-// again, it writes no other; a launch's end, its tree released or kept, is said each time, 477 T613, [`launch`]) -
-// written [`INFO`] since 477 T486: the runner tries it again itself, so it is summed up at the next wake and wakes no one. `env`
+// under and the `step` it stopped at, after one `owed` line once the task has been refused past [`refused::FREE_S`] (497 T16; at the
+// first refusal under that run list before, 477 T453) - a launch's end, its tree released or kept, is said each time (477 T613,
+// [`launch`]) - written [`INFO`] since 477 T486: the runner tries it again itself, so it is summed up at the next wake and wakes no one. `env`
 // names the programs (`super::PROGRAM`, `super::builder::SHELL`); none under a test with no program named (`super::program`).
 // The lines written.
 #[must_use]
@@ -272,8 +265,7 @@ pub fn next(
             return Vec::new();
         }
     }
-    let first = !refused_under(&log::read(common), &run.utc, &name);
-    let refused = |u: launch::Unlaunched| {
+    let unstarted = |u: launch::Unlaunched| {
         let why = u.why;
         let mut mv = json!({"move": REFUSED, "task": name, "run": run.utc, "said": why, "heads": heads(common), "step": u.step});
         if u.step == launch::LAUNCH {
@@ -282,13 +274,19 @@ pub fn next(
         if let Some(t) = &u.released {
             mv["released"] = json!(t.to_string_lossy());
         }
-        // 477 T613: a launch's end (its tree released or kept) is said every time, a brief's refusal the first time alone
-        if !first && u.step == launch::BRIEF {
-            return log::append(common, now, moves::MOVE, &mv)
-                .map(|()| log::read(common).last().cloned().into_iter().collect())
-                .unwrap_or_default();
-        }
-        let line = format!("lane: the runner's brief of the run list's {name} did not start a builder - {why}; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}");
+        // 477 T613: a launch's end (its tree released or kept) is said every time; 497 T16: a brief's refusal once, past the bound
+        let stood = if u.step == launch::BRIEF {
+            let Some(minutes) = refused::minutes_owed(common, env, now, (&run.utc, &name)) else {
+                return log::append(common, now, moves::MOVE, &mv)
+                    .map(|()| log::read(common).last().cloned().into_iter().collect())
+                    .unwrap_or_default();
+            };
+            mv[refused::TOLD] = json!(true);
+            format!("has started no builder in {minutes:.0} minutes")
+        } else {
+            "did not start a builder".to_owned()
+        };
+        let line = format!("lane: the runner's brief of the run list's {name} {stood} - {why}; it tries it again a minute on, or at once once staging or the coordinator's HEAD moves; brief it by hand: {cmd}");
         let owed = json!({"why": WHY, "task": name, "line": line, INFO: true});
         said(common, now, &owed, &mv)
     };
@@ -298,7 +296,7 @@ pub fn next(
         l7r_gate_task::builder_brief::run_held::briefing(common, &name, std::process::id());
     let mv = match started(common, env, &program, (&name, &cmd), "") {
         Ok(mv) => mv,
-        Err(why) => return refused(why),
+        Err(why) => return unstarted(why),
     };
     dispatched(common, now, mv, &run.utc)
 }
@@ -968,6 +966,8 @@ fn beside(poll_s: f64, stop: &std::sync::atomic::AtomicBool, sweep: &dyn Fn(&str
 pub mod launch;
 // 489 T60: one repair dispatched by one path, its turn
 pub mod one_path;
+// 497 T16: a brief refused, and for how long
+pub mod refused;
 // 497 T22: whether a builder is finished, or its report a draft
 pub mod report;
 // 489 T98: the restarts past the runner's own, each a fresh reviewer's to decide

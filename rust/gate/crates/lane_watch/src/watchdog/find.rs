@@ -1,6 +1,7 @@
 // WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
 // the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due by its date or its condition (`l7r_lane::owed_due::held_open`, 489 T54), a
-// free tree with work offered (`lane_dispatch::offer::free_pick`, the pool-idle Stop's walk), a tier review or fix-up check the lane owes a
+// free tree with work offered (`lane_dispatch::offer::free_pick`, the pool-idle Stop's walk), which the lane's runner has not filled
+// within its bound where it hands the work out (497 T16, `super::pick`), a tier review or fix-up check the lane owes a
 // dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
 // What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
 // no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].
@@ -28,8 +29,8 @@ pub struct Finding {
 pub struct Readers<'a> {
     // The owed list's open items due now: id and line.
     pub due: &'a dyn Fn() -> Vec<(usize, String)>,
-    // The work a free tree would be offered now, by name.
-    pub free_pick: &'a dyn Fn() -> Vec<String>,
+    // The free tree whose offered work is owed the session now ([`super::pick`], 497 T16).
+    pub free_pick: &'a dyn Fn() -> Option<Finding>,
     // The dispatch the lane owes and nothing has made: its `owed` line and bundle.
     pub dispatch: &'a dyn Fn() -> Option<(String, String)>,
     // The owed list's open items, due or not.
@@ -67,16 +68,7 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"owed": due.iter().map(|(i, _)| i).collect::<Vec<_>>()}),
         });
     }
-    let picks = (r.free_pick)();
-    if let Some(first) = picks.first() {
-        out.push(Finding {
-            kind: "pick",
-            line: format!(
-                "watchdog: a builder tree is free and make builder-next offers {first} - brief it"
-            ),
-            evidence: json!({"picks": picks}),
-        });
-    }
+    out.extend((r.free_pick)());
     if let Some((line, bundle)) = (r.dispatch)() {
         out.push(Finding {
             kind: "dispatch",
@@ -169,6 +161,51 @@ impl Live<'_> {
             reason = "epoch seconds"
         )]
         l7r_lane::owed_due::held_open(self.common, now as u64)
+    }
+
+    // The finding of the work `picks` a free tree is offered at `now` ([`super::pick::finding`], 497 T16), the runner given `bound`
+    // seconds where it hands the work out: each pick's tree the one longest free of its own set (a light task's a light one, 497
+    // T07), one whose `since` does not parse free from the start; its refusals those of the task or of a repair of it, which the
+    // picks name bare (`offer::named`).
+    #[must_use]
+    pub fn pick(&self, picks: &[String], now: f64, bound: f64) -> Option<Finding> {
+        use super::pick::{finding, Runner, Stood};
+        use crate::dispatch::run::refused;
+        let Some(run) = refused::hands_out(self.common).filter(|_| !picks.is_empty()) else {
+            return finding(picks, None);
+        };
+        let lines = crate::log::read(self.common);
+        let trees = l7r_base::builder_pool::read(self.common);
+        let tree = crate::git::pool_tree(self.common);
+        let count = l7r_base::builder_pool::lights();
+        let lights = l7r_queue::builder_queue::light::Lights::at(&tree, self.common, count);
+        let stood = |p: &str| {
+            let (key, ids) = p.split_once(' ').unwrap_or((p, ""));
+            let ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
+            let light = lights.takes(key, &ids);
+            let ours = |n: &str| n.split(" (repair ").next() == Some(p);
+            Stood {
+                tree: trees
+                    .iter()
+                    .filter(|t| t.free() && t.light() == light && t.tree.is_dir())
+                    .map(|t| {
+                        let since = l7r_base::iso::parse(&t.since).unwrap_or(0.0);
+                        (t.tree.display().to_string(), since)
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1)),
+                refused: refused::standing(&lines, &run.utc, &ours),
+            }
+        };
+        finding(
+            picks,
+            Some(&Runner {
+                stood: &stood,
+                briefing: &|| refused::briefing(self.common, now, bound),
+                now,
+                bound,
+                log: &super::lines(self.common),
+            }),
+        )
     }
 
     // The dispatch owed that neither the clone's event logs nor the session's transcript holds.
