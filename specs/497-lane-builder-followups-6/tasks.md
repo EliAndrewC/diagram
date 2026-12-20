@@ -30,6 +30,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T34 [measurement] [kind: docs/tooling] why the express lane (489 T47, on develop 2026-12-19T18:21Z) has not cut the builders' build slot waits: 30.2% of task minutes before, 30.3% after, 50 s and 49 s a build (docs/records/measurements/2026-12-20/slot-waits-after-express-lane/results.md) - over the waits since then, which builds waited (short or long, told alone or not, the small lane, the wide slots or a compiler token), behind what, and how many short builds still took a wide slot; the fix each cause asks for is named with its minutes
       research: rendering
+- [ ] T35 [bugfix] [kind: local/tooling] make task-time ties only part of the build slot waits to a task: from 2026-12-19T18:21Z to 2026-12-20T02:35Z 964 of 1,845 min of slot-wait lines were tied to no run, so it booked 9% of task minutes as waiting where the usage log has 30% for the same tasks (docs/records/measurements/2026-12-20/slot-waits-after-express-lane/results.md) - find why those lines have no run and book them, or have make task-time read the waits as the usage log does
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
