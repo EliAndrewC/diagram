@@ -57,6 +57,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T37 [kind: local/tooling] l7r-gate's task and hand-in commands stop calling into the lane (the GM, 2026-12-20, approving 499#0: 'please do it and schedule it as a high priority'), step 1 of the split 499 T31 measured: move the lane calls of task_verb and the hand-in (rust/gate/src/lib.rs:134-146, :155-161) behind a boundary the land and task programs can be built without, so their closures no longer hold the lane (89% of the binary); behavior unchanged, its tests as they are (waits: T32 lands)
       research: rendering
+- [ ] T38 [kind: local/tooling] l7r-gate split into one program per area (the GM, 2026-12-20, approving 499#0), step 2: the seven areas of 499 T31's 'cut' (lane, land, task, checks, measure, reviews, the rest) each its own binary, with scripts/gates/l7r-gate.sh dispatching a verb to its program and the tool store (scripts/hooks/lib/tool-store.sh) keying and serving each program apart; every make target and hook keeps working, a test that a change in one area rebuilds only that area's program, red first; measured after as T31 was (docs/records/measurements/2026-12-20/499-t31-gate-split/) (waits: the lane-call step lands)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=499) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
