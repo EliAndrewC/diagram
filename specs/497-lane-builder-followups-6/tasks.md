@@ -40,6 +40,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T92 [kind: structural/tooling] split l7r_gate_land (59.0k lines) and l7r_gate_task (57.4k), now the largest tool crates, by their module graphs into cohesive crates of about 10-20k lines, as 494 T35 did lane and measure: 147 and 179 commits of develop touched them in the seven days to 2026-12-20, each compiling its whole crate. First the module graphs and a replay of those commits as 494 T41's, then the cut that pays
       research: rendering
+- [ ] T93 [kind: structural/tooling] (waits: T92 lands) split the tool crates still over 20k lines once land and task are done (the GM, 2026-12-20: 'We should prioritize the remaining crate splitting'): l7r_guard_run_state 41.8k, guard/shared/records 40.8k, l7r_gate_measure_time 40.0k, guard/shared/queue 36.7k, l7r_gate_checks 36.4k and l7r_gate_lane_batch 33.2k as counted on develop that day, into cohesive crates of about 10-20k lines by their module graphs. Ranked first by what a replay of the last week's commits says each cut saves, the shared guard crates weighed by their dependents; taken in that order, one hand-in a crate
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
