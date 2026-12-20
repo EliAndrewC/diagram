@@ -44,3 +44,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T92 [kind: local/tooling] a light tree's hand-in reads a # comment in a .toml file as code, where the conversion's scope check takes it (rust/gate/crates/core/src/comment_form/only.rs's shell() against rust/gate/crates/plan/src/plan/procedure/close/scope.rs's opener, which also takes .yml, .yaml and .py): a conversion citing rust/guard/Cargo.toml is refused at its hand-in. 2 of the 88 old-layout decisions name that file, GUARD_EDIT_STATES_REASON and RECIPE_COMMENT_NEVER_RUNS, and it is the one kind the two rules disagree on among the files the 88 name (495 T87's dry run, docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md). The two rules read one table
       research: rendering
+- [ ] GM review (make gm-reviewed F=495) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
