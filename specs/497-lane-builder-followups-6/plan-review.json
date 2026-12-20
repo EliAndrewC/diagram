@@ -168,6 +168,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T30 repair r656 (snapshot check-3343 red in hooks-test: a line of the tool launcher's library piped into an early-exit grep)": {
+   "sha256": "c6cc4d4ae597a4cad92e18d8bd024e05c4fe870437eacef592cbfbaf7d8ef275",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (repair r656, checklist part A)": {
+   "sha256": "602d925ab86d531516b74e1dccc9bb863d68dfc3e36aca6facac7fef4964bf27",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1230,6 +1242,46 @@
      "summary": "Done is builder-checks green over land, lane, run_state, base and tree_rules, then one hand-in; a red is recorded and an impossibility claim goes to the arbiter",
      "class": "within",
      "why": "The checks cover the crates the merge is said to bring in, and no requirement or request clause is reduced."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T30 Approach (repair r656, checklist part A)",
+    "### T30 repair r656 (snapshot check-3343 red in hooks-test: a line of the tool launcher's library piped into an early-exit grep)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "read-list-whole",
+     "summary": "The commit list is read into a variable and the grep reads that, in place of the pipe into an early-exit grep.",
+     "class": "within",
+     "why": "A repair of T30's own line so that its change can land; the same build is chosen in the same order, so nothing asked for is reduced."
+    },
+    {
+     "id": "unreadable-list-fallback",
+     "summary": "A commit list that cannot be read still falls through to the tree's own build.",
+     "class": "within",
+     "why": "Keeps the fallback the line already had; the repair adds no new case to it."
+    },
+    {
+     "id": "check-is-the-test",
+     "summary": "The pipe-race check itself is the red-first test, with the two launcher shards run whole; no new test is written.",
+     "class": "within",
+     "why": "The check named the line on the old code and names none after, so it enforces the repair; no check is relaxed or excepted."
+    },
+    {
+     "id": "other-red-elsewhere",
+     "summary": "The snapshot's other red, in run_state, is left to 497 T29's repair r655.",
+     "class": "within",
+     "why": "It is another task's red, stated as already mended on staging; not part of T30's change."
+    },
+    {
+     "id": "stamp-race-filed",
+     "summary": "Two launches at once in one tree share a temporary stamp name; not fixed here, filed as T19 to land before T20.",
+     "class": "within",
+     "why": "Older than this line and not part of the red; it is filed with an order rather than dropped, and both launches exited 0 as observed."
     }
    ]
   }

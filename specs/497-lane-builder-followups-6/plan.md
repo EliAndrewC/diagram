@@ -243,3 +243,32 @@
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T30 repair r656 (snapshot check-3343 red in hooks-test: a line of the tool launcher's library piped into an early-exit grep)
+
+- **The cause**: `tools_older` in `scripts/hooks/lib/tool-source.sh` found the newest kept build by `git rev-list HEAD | grep -m1`. `pipe-race` refuses that form: the grep ends at its first match, and under `pipefail` the writer's SIGPIPE can make a found line read as absent (451 T253). T30's line came in with `cc82772027`; the first tier its builder ran does not run `pipe-race`.
+- **The fix**: the commit list is read whole into a variable, and the grep reads that. The same build is chosen in the same order, and a list that cannot be read still falls through to the tree's own build.
+- **Red-first**: the check itself is the test. It named this one line on the old code (observed 2026-12-19, method: read from `/diagram/.git/l7r-lane/attempts/check-3343.log`) and names none after. `tests/hooks/test-l7r-gate.10.sh`, which holds the choice of build, passes 38 of 38 and `test-l7r-gate.6.sh` 194 of 194 (observed 2026-12-19, method: each shard run whole on the new code).
+- **The snapshot's other red**, a scratch sweep's test in `rust/guard/run_state`, is mended by 497 T29's repair r655 (`e688856220`), on staging already.
+
+### T30 Approach (repair r656, checklist part A)
+
+1. **The goal, in the world.** T30's change reaches `develop`.
+2. **The constraints.** No early-exit grep at the end of a pipe (451 T253); the kept build chosen stays the newest the HEAD holds.
+3. **Where each comes from.** O: the gate's output, and the check's own message.
+4. **Do they describe the world here?** Yes: the check was run on this file.
+5. **The order.** None: it waits on no other task.
+6. **The exits.** Green: `pipe-race` and the two shards. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The three checks above green.
+10. **Before moving a constant.** n/a: none is moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect by the check's rule. The old line read the grep's text, not the pipe's status, so no wrong choice was seen.
+
+**Found and left?** Two launches of the tool at once in one tree write their kept-build stamp through one temporary name, so the second move fails (observed 2026-12-19, method: two makes started together in this tree; each still exited 0). Not fixed here: it is older than this line and not part of the red. Filed as T19; lands before T20.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

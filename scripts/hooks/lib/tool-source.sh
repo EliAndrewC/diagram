@@ -575,7 +575,7 @@ tools_older_key() {
 # - a filing where the writer of the idents' `refs.json` differs from the older build's.
 # TOOLS_MAKING is empty where a shared build of the tree's tools is being made already (`tools_check` first), else 1: the caller starts one.
 tools_older() {
-  local tree=$1 name=$2 key d w sha tips=() pats=() kept=() calls
+  local tree=$1 name=$2 key d w sha all tips=() pats=() kept=() calls
   shift 2
   TOOLS_BIN= TOOLS_MAKING=1
   [ "$name" = l7r-gate ] || return 1
@@ -597,7 +597,7 @@ tools_older() {
   for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$name" ] && kept+=(-e "$d"); done
   [ "${#kept[@]}" -gt 0 ] || return 1
   # newest first by commit: the kept build nearest the tree, whenever it was made
-  sha=$(git -C "$tree" rev-list HEAD 2>/dev/null | grep -m1 -xF "${kept[@]}"); [ -n "$sha" ] || return 1
+  all=$(git -C "$tree" rev-list HEAD 2>/dev/null); sha=$(grep -m1 -xF "${kept[@]}" <<< "$all"); [ -n "$sha" ] || return 1
   # the command words in its own crate and the dispatch; a flag anywhere in the gate, a verb's reader often being a crate beside it
   pats=("\"$1\""); case $key in "$1 "*) pats+=("\"$2\"") ;; esac; shift
   for w in "${pats[@]}"; do git -C "$tree" grep -qF -e "$w" "$sha" -- rust/gate/src "$TOOLS_CRATE" 2>/dev/null || return 1; done
