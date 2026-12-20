@@ -30,14 +30,14 @@ task."
 He saw that a path breaks when a file moves from open to closed, and that "in general, we probably shouldn't be doing that". The
 proposal in `request.md` counts what the move touches.
 
-New features and new tasks of either kind are to reach `develop` at once, without conflicts, being "all entirely about new files"
-(his words). A feature's task is lines of shared files today, so it becomes a file too.
+A feature's task, today lines of shared files, becomes a file too, so that each filing is "entirely about new files" (his words)
+and can reach `develop` at once.
 
 ## Scope
 
 In: the task's file, a standalone one's and a feature's (US1); finding a feature or a task by number, and a check against new path
-references (US2); the one move to the new layout (US3); closing as a move (US4); new tasks and features straight onto `develop`
-(US5); fast-changing status kept out of git (FR-013).
+references (US2); the one move to the new layout (US3); closing as a move (US4); filings straight onto `develop` (US5);
+fast-changing status kept out of git (FR-013).
 
 Out:
 
@@ -63,8 +63,6 @@ Out:
    does so for a feature's task does so for it, given its id.
 6. **Given** a task, standalone or a feature's, **When** a builder takes it, it is held or released, or its place in the order
    changes, **Then** nothing is committed and no tracked file changes (FR-013).
-7. **Given** a feature, **When** a task is filed on it, **Then** one new file stands in its directory, and no other tracked file
-   changes.
 
 ### User Story 2 - Found by number, wherever it stands (Priority: P1)
 
@@ -100,9 +98,8 @@ Out:
 
 **Acceptance Scenarios**:
 
-1. **Given** two filings made side by side, each a new feature, a new standalone task or a new task on an existing feature, **When**
-   both are filed, **Then** both are on `develop` at once, under two numbers, with no merge conflict.
-2. **Given** a change to a feature's spec, its plan or a task that stands, **When** it is filed, **Then** it goes through `staging`.
+1. **Given** two filings side by side, each a new feature, a new standalone task or a new task on an existing feature, **When** both
+   are filed, **Then** both are on `develop` at once, under two numbers, with no merge conflict.
 
 ### Edge Cases
 
@@ -110,20 +107,19 @@ Out:
   apart. Neither is renumbered (a choice).
 - A feature done but for the GM's review is open, as it is today.
 - A general feature whose open tasks have all moved closes by its usual route; a moved task holds it no more (a choice).
-- A task filed on a closed feature reopens it, which moves files, so it goes through `staging`. Filed while another change closes
-  the feature, it leaves the feature open once the two meet (choices).
+- A task filed on a closed feature reopens it, which moves files, so it goes through `staging`: an exception to FR-014, for
+  `spec-fidelity` to rule on.
 - `specs/task-map.tsv`, which belongs to no feature, stays where it is (a choice).
 - A file in the wrong folder for its state: the lookup still finds it, and the check names it (a choice).
 
 ## Requirements
 
-- **FR-001**: A task is one file, "both for feature tasks and standalone tasks", its name "only the ID", which never changes (his
-  words). The id is written the same in the header, with `.md` after it in the file's name (a choice).
-  - A standalone task's is `S` and a number, `S123`, apart from feature 123 and a feature's T123 (the proposal).
-  - A feature's is `F498.T06` (the dispatch), its two numbers as they stand today; the file is in the feature's directory (the
-    dispatch), in `tasks/open/` (a choice).
-  - No number is given twice, to a task or a feature, however many are filed at once (the dispatch): it is taken under a lock all
-    the clone's trees share, above every one in use or recorded as given, and recorded before the file is written (a choice).
+- **FR-001**: A task is one file, "both for feature tasks and standalone tasks" (his words), its name "only the ID", which never
+  changes (his words of a standalone task; of a feature's, a choice). The header's id is the same, without the name's `.md` (a choice).
+  - A standalone task's id is `S` and a number, `S123`, apart from feature 123 and a feature's T123 (the proposal).
+  - A feature's is `F498.T06` (the dispatch), its numbers as they stand today; its file is in the feature's directory (the dispatch),
+    in `tasks/open/` (a choice).
+  - No number is given twice, to a task or a feature, however many are filed at once (the dispatch; how, the plan's D2).
 - **FR-002**: The file opens with a machine-readable header, ended by "a line that just contains `---`" (his words): a first line
   `---`, then `key: value` lines, then that line, then the rest of the task (the proposal). The known fields are id, title, type,
   waits-on and touches (the proposal); id and title are required (a choice). Type may be absent until the types are settled, 495 T43
@@ -137,12 +133,11 @@ Out:
   is not `key: value`, a required field missing, an id that is not the file's name (a choice), or, in a field that names a task or a
   feature, `id` among them, a value that is not in one of FR-002's forms, such as a bare number or a lone `T118` (the bare number,
   the session's reading in `request.md`; the rest, on his "to disambiguate").
-- **FR-005**: A standalone task has no spec and no task cap (the proposal). What a feature's task has today in its line, its plan
-  section and its queue entry stands in the task's one file, of either kind, FR-013's status aside, and the same tools work both (a
-  choice, from his "each task is only a single file"; for a feature's task, the dispatch). Filing a feature's task adds that file
-  and changes no other tracked file (the dispatch). New general work is filed this way once the format, the lookup and FR-007's
-  check stand (the proposal), a feature's new tasks as soon as the tools work them; until the move the tools read its tasks in both
-  forms, line and file (choices).
+- **FR-005**: A standalone task has no spec and no task cap (the proposal). What a feature's task has today in its line, plan section
+  and queue entry stands in the task's one file, of either kind, FR-013's status aside, and the same tools work both (a choice, from
+  his "each task is only a single file"; for a feature's, the dispatch). Filing a feature's task adds that file and changes no other
+  tracked file (the dispatch). Once the format, the lookup and FR-007's check stand, new general work is filed this way (the
+  proposal); a feature's new tasks are as soon as the tools work them (a choice).
 - **FR-006**: Features and tasks are referred to by number, never by path (the proposal, on his "we probably shouldn't be doing that"),
   and a file inside a feature by the feature's number and the file's name in it (a choice). Every tool finds them through one lookup
   that reads both layouts and takes an old path by its number (the lookup, the proposal; one, and the old path, choices). It reads
@@ -188,16 +183,16 @@ Out:
   so they stay in its header (the dispatch).
 - **FR-014**: A new feature, a new standalone task and a new task on an existing feature "which doesn't update the rest of the
   feature" go "directly onto the develop branch" (his words), waiting for no promotion. Such a filing only adds files, each a new
-  task's or in a new feature's directory (a choice, on his "entirely about new files"); its checks run first, as today (a choice).
-  Any other change of a feature goes through `staging` (his "probably does need to"; the dispatch): a changed spec, plan or existing
-  task, or words added to its `request.md`. 497 T45, the stopgap on today's shared files, is removed when this stands (the
+  task's or in a new feature's directory (a choice, on his "entirely about new files"); its checks run as today (a choice). Any
+  other change of a feature - its spec, its plan, a task that stands, words added to its `request.md` - goes through `staging`, as
+  today (his "probably does need to"; the dispatch). 497 T45, the stopgap on today's shared files, is removed when this stands (the
   dispatch).
 
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002, FR-005): a standalone task is filed, briefed, handed in and ticked by its id, with one file made and
-  no spec; a feature's task likewise, its file the only tracked one its filing changes; two filings of each kind, a new feature's
-  among them, run at once from two trees give two numbers.
+  no spec; a feature's task likewise, no other tracked file changed by its filing; two filings of one kind, new features among
+  them, run at once from two trees give two numbers.
 - **SC-002** (FR-003, FR-004): tests hold that an unknown field changes no tool's answer, that a misspelled one is warned of at
   filing, and that each kind of malformed file, a bare number in `id` and in `waits-on` and a lone `T118` in `waits-on` among them,
   is listed with its fault.
@@ -227,10 +222,16 @@ Out:
   git tracks, tested on a feature's task and on a standalone one.
 - **SC-010** (FR-014): a test files each pair of the three kinds side by side from one `develop` commit, two tasks of one feature
   among them: both reach `develop` with no promotion, each adding files alone, and neither they nor the next promotion meet a
-  conflict. A changed spec, plan and existing task reach it by a promotion alone. Nothing of 497 T45 is left.
+  conflict. A changed spec, plan and existing task go through `staging`. Nothing of 497 T45 is left.
 
 ## Review history
 
-- 2026-12-19, rounds 1 to 4: CHANGES REQUIRED, 6, 3, 3 and 1 items, applied here and in `tasks.md`, with the GM's later words of
-  that day (each item named in this file as of 7eb7ead493).
+- 2026-12-19, round 1: CHANGES REQUIRED, 6 items (live specs' paths rewritten; moved tasks' paths; held tasks let go; old layout's
+  end; header gaps; searches and pattern form), applied, with the GM's later words on fast-changing status (FR-013, SC-009).
+- 2026-12-19, round 2: CHANGES REQUIRED, 3 items (status changes no tracked file; regular-expression spelling searched; landing keeps
+  FR-009's exceptions), applied, with the GM's later words on ids (FR-001, FR-002, FR-004, FR-006).
+- 2026-12-19, round 3: CHANGES REQUIRED, 3 items (ambiguous ids reported as malformed; SC-003 allows `take-tip.sh`; T14's end
+  condition), the first two applied here, the third in `tasks.md` by the spec-cycle.
+- 2026-12-19, round 4: CHANGES REQUIRED, 1 item (T15 named `specs/CLAUDE.md`, against SC-005), applied in `tasks.md` by the
+  spec-cycle; no change to the spec.
 - 2026-12-19, round 5: FAITHFUL.

@@ -26,17 +26,16 @@ and closed, beside the old lines; and a file that already stands under the id, i
 filing. The limit: one clone on one machine, as the pool is today. Two clones that gave one number would add two files of one name, which
 git stops on and never merges into one.
 
-**D3 - the way onto `develop`** (FR-014). `fast_track.rs` (468 T192) lays a filing onto `develop` today by a text merge, where that does
-not conflict, whatever under `specs/` it changes. It then asks one thing of a filing: does every path it changes come new, and is each a
-new task's file or in a directory of a feature `develop` and `staging` do not hold? Yes: onto `develop` at once, `staging` taking it by a
-merge, as now. No: `staging`, and `develop` with the next promotion, so a spec-only change of what stands no longer goes the quick way.
-497 T45, which puts a filing's additions into `develop`'s own copy of the shared files, is the stopgap until then: it and the text merge
-are removed in the same change. That change waits until the tools work a feature's task from its file (T07), since only then does no
-filing add to a shared file.
+**D3 - the way onto `develop`** (FR-014). `make file-staged` puts every filing onto `staging`, and `fast_track.rs` (468 T192) lays a
+spec-only one onto `develop` too where its text merges. It then asks first: is every path the filing changes new, and each a new task's
+file or in the directory of a feature that neither `develop` nor `staging` holds? Yes: onto `develop` at once, `staging` taking it by a
+merge, so that nothing is left to conflict. No: as today, through `staging`. 497 T45, which puts a filing's additions into `develop`'s
+own copy of the shared files, is the stopgap until then, and this change removes it. The change waits until the tools work a feature's
+task from its file (T07), since only then does no filing add to a shared file.
 
 **D4 - the order**. New tasks of a feature are files once T07 stands, before the move, so this part does not wait for the GM's
 review of the types of work (495 T43), which holds T13. The open lines of real features become files in the move itself (T12, T13), and
-the reading of lines goes with the old layout's (T14), but for the archives of tasks closed before the move.
+the tools read a feature's tasks in both forms, line and file, until the old layout's reading goes (T14), but for the archives of tasks closed before the move.
 
 ## Task sections
 
