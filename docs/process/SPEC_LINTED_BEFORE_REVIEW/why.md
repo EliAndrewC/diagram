@@ -2,7 +2,10 @@ Review rounds were being spent on faults a script can see. Twenty spec reviews o
 of their findings were mechanical. The rules hold the faults those rounds kept finding, and each runs before a round is asked for.
 
 **What a figure is.** `figure_pointed`, `figure_keyed` and `unkeyed_not_reviewable` read one definition: a number with a unit of
-measure. A count with no unit is none, since a rule over every number would fire on ids and counts.
+measure. The units the lint reads are lengths and areas (`ft`, `m`, `km`, `ha`, `mu`, `sq ft`, `px`), times (`ms`, `s`, `min`,
+`minute`, `minutes`, `h`), sizes (`MB`, `MiB`, `GB`, `GiB`) and `%`. So a percentage is a figure, and a ratio written `2x` is not.
+A count with no unit is none, since a rule over every number would fire on ids and counts. A count or a ratio may still be recorded
+in `measurements.json`, and `figures_rerun` then runs its command again, though no rule asks for its key.
 
 **`figure_pointed`.** It reads the Summary, the Functional requirements, the Success criteria and the Decisions recorded, and asks for
 `R<k>` or a research file's name in the paragraph. When it fires, add the pointer. The Review history and Out of scope sections are
@@ -41,7 +44,10 @@ fires, record the figure with the command that measured it, or label it. Old spe
 because nothing was reviewed. Record or label the figures and ask again. It covers a first review and a later one alike. The
 reviewer may still measure for itself: that is how the stale figures were caught. The rule spares it rebuilding a harness.
 
-**`figures_rerun`.** It writes each file back as it was. A timing depends on the machine as well as the code, so failing on one would
+**`figures_rerun`.** It writes each file back as it was, so it never corrects a record. A moved count means the thing counted
+changed, and the spec reviewer returns it as a finding; no source says whether to correct the record or to look for what changed. A
+reported timing is worth a sentence in the review and no verdict, and nothing need be mended for it. The rule has no escape:
+`make figures` takes no option that lets a moved count pass. A timing depends on the machine as well as the code, so failing on one would
 fail correct work. A timing is reported when it moves more than its entry's band, 0.10 of the recorded value where the entry gives none. That default is a GUESS;
 the one drift measured beside it was 3.4%. A command that cannot be run again, its harness gone or its words a description, is listed as not measured. `SPEC=specs/<feature>` narrows it to one feature.
 
