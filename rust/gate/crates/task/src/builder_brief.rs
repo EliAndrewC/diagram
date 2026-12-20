@@ -406,7 +406,7 @@ fn block(
             "CHECKS: none.".to_owned(),
         ),
         "build-half" => (
-            format!("STOP POINT (build half): build it with its tests; END by about 200k at a handoff, {}: what is built, each decision and why, what was shown red, what is not done or tested. No plan section, `make decide`, plan review or claims step.", handoff.display()),
+            format!("STOP POINT (build half): build and test red-first; END by about 200k at a handoff, {}: what is built, each decision and why, the red-first counts, what is not done or tested. No plan section, `make decide`, plan review or claims step.", handoff.display()),
             first_tier,
         ),
         "closing-half" => (
@@ -419,13 +419,13 @@ fn block(
             FIXUP_STOP.to_owned(),
             repair_lines::fixup_checks(fixing, crates, wait),
         ),
-        // 494 T94: the tests run with the code, shown failing first only for a bug nobody has seen happen (`common.md`, Code); the
+        // 462 T600: red-first as the SHAPE line asks it (a bug or behavior), not of a sweep, which proves nothing red first; the
         // block's lines were trimmed so the longest kind's stays under 2,000 characters on a real pool tree's path (1,972 in the test)
         // 485 T03 (plan D3): a procedure replacing the plan review hands in after its checklist, its close-out the session's
         _ => (
             match a.procedure.filter(|p| p.replaces) {
                 Some(p) => p.stop(),
-                None => format!("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then {closes}"),
+                None => format!("STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then {closes}"),
             },
             first_tier,
         ),
@@ -485,14 +485,14 @@ fn block(
     // ...and a line that measures first (474 T31; the shared `measurement` rule, which a line only citing a record does not meet)
     // is told where its record's entry goes in its SHAPE's place: a measurement then a fix, never a sweep, so no hint either
     // ...and a fix round of a conversion (477 T410) is told its conversion's source notes in the SHAPE line's place: its shape is
-    // the round's findings fixed, never a sweep, and the line keeps the block under its cap
+    // the round's findings fixed, never a sweep or a red-first, and the line keeps the block under its cap
     if fixing.is_none() && a.kind != "measurement" && measures {
-        let _ = writeln!(out, "SHAPE: its line measures first: the record under docs/records/measurements/, {NAMED}; then the fix, its tests run with it.");
+        let _ = writeln!(out, "SHAPE: its line measures first: the record under docs/records/measurements/, {NAMED}; then red-first for the fix.");
     } else if let Some(notes) = sources.filter(|_| fixing.is_none() && a.kind != "measurement") {
         let _ = writeln!(out, "SHAPE: a fix round of a conversion: read its source notes, {}, before any source; reread one only for what they lack.", notes.display());
-    // ...and a procedure replacing the plan review is shaped by its own Working checklist (485 T03), not by this line
+    // ...and a procedure replacing the plan review is shaped by its own Working checklist (485 T03), its line no red-first's
     } else if fixing.is_none() && a.kind != "measurement" && !replaced {
-        out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: its tests with the code, as you go; both: settle the uncertain part, then sweep.\n");
+        out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
         if a.sweep {
             out.push_str("Hint: this task reads as a sweep (the code may overrule it).\n");
         }

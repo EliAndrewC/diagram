@@ -103,9 +103,9 @@ approval before the tasks are filed. Each gate names the file that holds its rul
 
 - **How the code is written (NON-NEGOTIABLE)** (`docs/guidance/engine/rust-code.md`): if the feature ships code, the
   plan MUST commit to: the lint and the format check passing
-  (`make static`'s `rust lint` and `rust format --check`), tests
-  written and run with the code (one shown failing first only for a bug
-  nobody has seen happen; `scripts/container/builder/common.md`), 100% of each crate's lines covered by its own tests from the
+  (`make static`'s `rust lint` and `rust format --check`), test first
+  for new non-trivial behavior (the test exists and fails before the
+  code lands; `scripts/container/builder/common.md`), 100% of each crate's lines covered by its own tests from the
   day it lands (`COVERAGE_FLOOR_FULL`), external boundaries
   tested via saved fixtures (not transport-layer mocks), pinned
   dependencies (`rust/Cargo.toml`'s workspace, `rust/Cargo.lock` tracked),

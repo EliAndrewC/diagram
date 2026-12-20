@@ -3,16 +3,15 @@
 Load this file when: your brief's marker says `KIND=fix` (a batch gate's repair is briefed as a fix too); read `common.md` beside
 it.
 
-`fix` - the work with its tests, then its own plan section and review (at review-tier `builder`; past it, the `Decisions:` list of
+`fix` - red-first, then its own plan section and review (at review-tier `builder`; past it, the `Decisions:` list of
 `common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common.md`).
-A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have not seen the fault happen, in a log, a
-transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
+A bug's fix begins with a test that reproduces the bug and fails.
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89).
 
-Before any edit, check develop: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
+Before red-first, check develop first: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common.md`, A TASK FOUND ALREADY BUILT; 468 T104).
 
-A RUN ON THE OLD CODE THAT SENDS SIGNALS (468 T190; the kept case above) runs its case only with the pids of children its test spawned itself - never a computed,
+A RED-FIRST THAT SENDS SIGNALS (468 T190) runs its case only with the pids of children its test spawned itself - never a computed,
 out-of-range, 0 or 1 pid handed to the old code, which may have no guard: show that red without a send (the old target computation
 pulled out as a pure function, its output asserted; or signal 0, which reaches no process), and test the guard on the new code.
 WHY: on 2026-12-05 at 14:04:14Z and 14:08:04Z 468 T189's red-first handed the old pre-warm kill 4294967295, which procps-ng's

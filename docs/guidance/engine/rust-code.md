@@ -33,7 +33,7 @@ The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370
 
 ## Tests
 
-Tests are written with the code and both run together; the one case that runs a test first: `scripts/container/builder/common.md`.
+New behavior is written test first: `scripts/container/builder/common.md`.
 
 - **A test's name says the behavior, not the implementation**: `picks_a_random_name_when_no_filter_is_given`, not `pick_name_1`. The
   intent reads off the name. No check.
