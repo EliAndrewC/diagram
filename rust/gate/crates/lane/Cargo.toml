@@ -15,7 +15,6 @@ reads = ["Makefile", "scripts/statusline-segment", "scripts/gates/last-run.sh"]
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
   "flow::tests::cut_call::",
-  "flow::tests::last_check::",
   "segment::tests::script::",
   "lane::tests::builders_set::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
 ]

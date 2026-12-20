@@ -2,7 +2,7 @@
 // still holding the tree it worked in - it stopped with the work uncommitted, at a BLOCKED plan review or at its context cap - is
 // briefed again by the runner as the session briefed one by hand: its brief command, kept on its dispatch line (`cmd`), run again
 // (`make builder-brief` hands back the tree a task holds), and a headless builder started there on the block, the task and a
-// RESUME line naming its report and its handoffs, never starting over, the last check its tree keeps said under it (497 T38). Its report is moved aside first (`<feature>-<task>-ended-
+// RESUME line naming its report and its handoffs, never starting over. Its report is moved aside first (`<feature>-<task>-ended-
 // <n>.md`), so the next builder's report is its own (its end read from it, the reap of 477 T509 never timing it from the old one).
 // WHY: on 2026-12-14 486 T09 (a BLOCKED review) and 486 T16 (its context cap) stopped so, and `make builder-next` said only `holds
 // a tree and the queue lists no entry in flight` - each needed the session to brief a fresh builder from the handoff by hand.
@@ -27,9 +27,6 @@ use serde_json::Value;
 
 use super::{dispatched, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
-
-// 497 T38: the last check its tree keeps
-mod last_check;
 
 // What the runner did with an ended run-list builder's task.
 #[derive(Debug, PartialEq, Eq)]
@@ -154,11 +151,7 @@ pub(super) fn brief(
     }
     let kept = aside(report, n);
     let handoffs = handoffs(common, name, d["utc"].as_str().unwrap_or_default());
-    let mut line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
-    let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
-    let pool = l7r_base::builder_pool::read(common);
-    let taken = pool.iter().find(|t| t.tree == tree);
-    line.push_str(&taken.map_or_else(String::new, |t| last_check::line(tree, &t.since)));
+    let line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     match started(common, env, program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();

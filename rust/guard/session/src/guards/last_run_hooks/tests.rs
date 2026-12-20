@@ -54,16 +54,9 @@ fn left(w: &World, cmd: &str) -> String {
     ti["command"].as_str().unwrap_or_default().to_owned()
 }
 
-// The knobs of the check these tests run in, which a tree's own call has none of.
-const KNOBS: [&str; 4] = ["CRATE", "ONLY", "RUST_OWN", "L7R_GATE_KEPT_SAID"];
-
 // `cmd` run as the guard leaves it: its standard output, and the runs counted since the world was made.
 fn shell(w: &World, cmd: &str) -> (String, usize) {
-    let mut call = std::process::Command::new("bash");
-    KNOBS.iter().for_each(|name| {
-        call.env_remove(name);
-    });
-    let out = call
+    let out = std::process::Command::new("bash")
         .args(["-c", &left(w, cmd)])
         .current_dir(&w.tree)
         .env_remove("GIT_DIR")
@@ -175,107 +168,6 @@ fn a_revision_a_flag_and_two_checks_are_answered_too() {
     }
     let dry = shell(&w, "make -n rust-test");
     assert!(dry.0.contains("echo one") && dry.1 == shell(&w, "make -n rust-test").1);
-}
-
-// 494 T63's third builder, 2026-12-19: the second's green asked again with its crates in another order ran whole, for 130 minutes.
-#[test]
-fn the_same_crates_in_another_order_or_named_twice_are_the_same_check() {
-    let w = built("last-run-order");
-    assert_eq!(shell(&w, "make builder-checks CRATE=\"b a  c\"").1, 1);
-    for crates in ["a b c", "c b a b"] {
-        let cmd = format!("make builder-checks CRATE=\"{crates}\"");
-        let (text, runs) = shell(&w, &cmd);
-        assert!(text.contains("one") && runs == 1, "{crates}: {text}");
-    }
-    assert_eq!(shell(&w, "CRATE='b a' make builder-checks").1, 2);
-    assert_eq!(shell(&w, "CRATE='a b' make builder-checks").1, 2);
-    // named in the environment or in a word is one check too; a value make itself works out is read as it was typed
-    assert_eq!(shell(&w, "make builder-checks CRATE=\"a b\"").1, 2);
-    assert_eq!(shell(&w, "make rust-test 'CRATE=$(word 2,b a)'").1, 3);
-    assert_eq!(shell(&w, "make rust-test 'CRATE=$(word 2,a) b'").1, 4);
-}
-
-// A builder the runner starts carries the launcher's own names for its binary, which each `l7r-gate.sh` call sets anew: they differ from
-// one builder of a task to the next, and the check does not (497 T38).
-#[test]
-fn the_launcher_s_own_variables_are_no_part_of_the_check() {
-    let w = built("last-run-launcher");
-    assert_eq!(shell(&w, &format!("L7R_GATE_BUILD=x {CHECK}")).1, 1);
-    let next = format!("L7R_GATE_BUILD=y L7R_GATE_FRESH=/b L7R_GATE_STARTED=/b {CHECK}");
-    assert_eq!(shell(&w, &next).1, 1);
-    assert_eq!(shell(&w, &format!("L7R_GATE_OWN_BUILD=1 {CHECK}")).1, 2);
-}
-
-// What `last-run.sh --last <since>` says of the tree, its fields.
-fn last(w: &World, since: &str) -> Vec<String> {
-    let out = std::process::Command::new("bash")
-        .args(["scripts/gates/last-run.sh", "--last", since])
-        .current_dir(&w.tree)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .output()
-        .unwrap();
-    let said = String::from_utf8_lossy(&out.stdout);
-    said.trim_end().split('\t').map(str::to_owned).collect()
-}
-
-#[test]
-fn the_last_kept_check_is_told_with_its_command_its_exit_and_whether_the_code_stands() {
-    let w = built("last-run-last");
-    assert_eq!(last(&w, "0"), [""]);
-    let recipe = "builder-checks:\n\t@echo two FAILED; exit 1\nrust-test:\n\t@exit $(or $(RC),0)\n";
-    put(&w.tree.join("Makefile"), recipe);
-    for name in ["a", "b", "c"] {
-        let manifest = format!("[package]\nname = \"{name}\"\n");
-        put(&w.tree.join(format!("rust/{name}/Cargo.toml")), &manifest);
-    }
-    shell(&w, "make rust-test ONLY=x");
-    let part = last(&w, "0");
-    assert_eq!(part[0], "rust-test");
-    assert_eq!(part[5], "make rust-test ONLY=x");
-    shell(&w, "BUILDER_COVER=1 make builder-checks CRATE=\"b a\"");
-    // a first tier's check stands before a later part of one that is green, never before a red
-    shell(&w, "make rust-test RC=1");
-    let red = last(&w, "0");
-    assert_eq!((red[0].as_str(), red[1].as_str()), ("rust-test", "2"));
-    let gone = std::path::Path::new(&red[4]);
-    std::fs::remove_file(gone.with_extension("rc")).unwrap();
-    shell(&w, "make rust-test ONLY=y");
-    let told = last(&w, "0");
-    assert_eq!(
-        [&told[0], &told[1], &told[3], &told[5]],
-        [
-            "builder-checks",
-            "2",
-            "stands",
-            "BUILDER_COVER=1 make builder-checks 'CRATE=b a'"
-        ]
-    );
-    assert!(told[2].ends_with('Z'));
-    let log = std::fs::read_to_string(&told[4]).unwrap();
-    assert!(log.contains("two FAILED"));
-    // its text moved, then a crate it did not read, then the code
-    put(&w.tree.join("specs/x/plan.md"), "a figure\n");
-    assert_eq!(last(&w, "0")[3], "beside");
-    let apart = w.tree.join("rust/c/src/lib.rs");
-    put(&apart, "fn x() {}\n");
-    assert_eq!(last(&w, "0")[3], "moved");
-    std::fs::remove_file(apart).unwrap();
-    assert_eq!(last(&w, "0")[3], "beside");
-    put(&w.tree.join("rust/new.rs"), "fn x() {}\n");
-    assert_eq!(last(&w, "0")[3], "moved");
-    // the tree's check from before its task took it is another's
-    assert_eq!(last(&w, "9999999999"), [""]);
-    // asked from another directory, it is asked there again
-    let away = format!("cd {}/specs && make -C .. rust-test", w.tree.display());
-    shell(&w, "cd specs && make -C .. rust-test");
-    assert_eq!(last(&w, "0")[0], "builder-checks");
-    let kept = l7r_queue::guards::event_log_hooks::own_git_dir(&w.tree).join("last-run");
-    let ran = std::fs::read_dir(kept).unwrap().flatten();
-    let mut asked = ran
-        .filter(|f| f.path().extension().is_some_and(|e| e == "ran"))
-        .map(|f| std::fs::read_to_string(f.path()).unwrap());
-    assert!(asked.any(|t| t.contains(&away)), "{away}");
 }
 
 // Two trees' stand-ins on one PATH: a suite that runs this one in a fixture's tree, inside a call of a tree's own (494 T95). Each took
