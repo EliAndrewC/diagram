@@ -23,8 +23,11 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
 - Defects (`docs/process/feature-work/part-2.md`): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
   them; no known regressions (the same file); do the literal thing (`docs/process/feature-work/part-1.md`). No port or change is held to its bytes: tests pass, research
   claims hold.
-- Code: new behavior is written test first - a test that fails, the code, the test passing, then the tidying; code with no logic (an
-  accessor, a plain data type, a plain copy from one form to another) needs no test first, only its coverage. How the Rust is written:
+- Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
+  2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
+  log, a transcript or a run, shows its test failing on the old code first. A test still states what it would catch. A task line
+  that asks "Red-first" is read by this rule. Code with no logic (an accessor, a plain data type, a plain copy from one form to
+  another) needs only its coverage. How the Rust is written:
   `docs/guidance/engine/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
 - Git: never rewrite history (no rebase, squash, amend or force push); `git -C <path>` for every git call, one tree per command,

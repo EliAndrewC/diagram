@@ -1409,6 +1409,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T94": {
+   "section_sha256": "c567fff49fffcd5854a435a8ef00cf80a82ee0f6df53e0893e4e391396944b3a",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "R1",
+     "summary": "A light tree's SHAPE line leaves out its code half; the half for one edit in many places stays",
+     "class": "within",
+     "why": "The test-run rule the GM asked about governs builders who write code; a light tree's hand-in turns code back (497 T09 decision 2, as the plan states), so the words cut ask nothing its builder could do. Nothing in the request asks that such a brief carry them."
+    },
+    {
+     "id": "R2",
+     "summary": "A Rust tree's block stays as the task's review cleared it",
+     "class": "within",
+     "why": "The GM's change to failing-first runs reaches every builder who compiles, unchanged by the repair."
+    },
+    {
+     "id": "R3",
+     "summary": "The 2,000-character cap is not raised; the block is shortened instead",
+     "class": "within",
+     "why": "Keeps an existing limit and its check; gives up nothing the GM asked for."
+    },
+    {
+     "id": "R4",
+     "summary": "No red run for this repair, its fault having been seen in the gate's log",
+     "class": "within",
+     "why": "The GM's words of 2026-12-19 ask to skip the first compile and run where it earns nothing, and the rule round 1 cleared (D1) owes a red run only where the fault was not seen in a log, transcript or run. This one was seen in the gate's log."
+    },
+    {
+     "id": "R5",
+     "summary": "The light test also holds the block with the SWEEP=1 hint under the cap, and the line's new words",
+     "class": "within",
+     "why": "A test that only fails when the brief goes past its cap or loses the line: enforcement of the repair, no new behavior."
+    },
+    {
+     "id": "R6",
+     "summary": "The reviewed task goes back on 497 T09 with the repair in the same commit",
+     "class": "within",
+     "why": "Order of landing only; the reviewed work returns whole."
+    },
+    {
+     "id": "R7",
+     "summary": "The same log's other red, the held-slot case of test-l7r-gate.4.sh, is left to 494 T22's repair r660",
+     "class": "within",
+     "why": "Another task's fault, named with the repair that mended it; nothing known is left unfixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -2000,6 +2050,18 @@
   },
   "### T60 Approach (checklist part A)": {
    "sha256": "52ce138dcd25403c41987c7cc88b348414f0b3b042b773caea2b29c503c5b418",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T94 repair r661 (check-3359 red: a light tree's block went past its cap once this task and 497 T09 stood together)": {
+   "sha256": "48708d55c4c3bb340d428024e29f7743026df7ed09791f58bf6e083158490298",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A, for repair r661)": {
+   "sha256": "8d68156e9b673972427caf50259c8db3782544f9e0fdd93f3b42c13d83eeb12d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -5998,6 +6060,58 @@
      "summary": "Red-first run on the old code over the changed test modules of both halves",
      "class": "within",
      "why": "Asked for by the line: lane 5 failed, task 1 failed, checks 1 failed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T94 Approach (checklist part A, for repair r661)",
+    "### T94 repair r661 (check-3359 red: a light tree's block went past its cap once this task and 497 T09 stood together)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R1",
+     "summary": "A light tree's SHAPE line leaves out its code half; the half for one edit in many places stays",
+     "class": "within",
+     "why": "The test-run rule the GM asked about governs builders who write code; a light tree's hand-in turns code back (497 T09 decision 2, as the plan states), so the words cut ask nothing its builder could do. Nothing in the request asks that such a brief carry them."
+    },
+    {
+     "id": "R2",
+     "summary": "A Rust tree's block stays as the task's review cleared it",
+     "class": "within",
+     "why": "The GM's change to failing-first runs reaches every builder who compiles, unchanged by the repair."
+    },
+    {
+     "id": "R3",
+     "summary": "The 2,000-character cap is not raised; the block is shortened instead",
+     "class": "within",
+     "why": "Keeps an existing limit and its check; gives up nothing the GM asked for."
+    },
+    {
+     "id": "R4",
+     "summary": "No red run for this repair, its fault having been seen in the gate's log",
+     "class": "within",
+     "why": "The GM's words of 2026-12-19 ask to skip the first compile and run where it earns nothing, and the rule round 1 cleared (D1) owes a red run only where the fault was not seen in a log, transcript or run. This one was seen in the gate's log."
+    },
+    {
+     "id": "R5",
+     "summary": "The light test also holds the block with the SWEEP=1 hint under the cap, and the line's new words",
+     "class": "within",
+     "why": "A test that only fails when the brief goes past its cap or loses the line: enforcement of the repair, no new behavior."
+    },
+    {
+     "id": "R6",
+     "summary": "The reviewed task goes back on 497 T09 with the repair in the same commit",
+     "class": "within",
+     "why": "Order of landing only; the reviewed work returns whole."
+    },
+    {
+     "id": "R7",
+     "summary": "The same log's other red, the held-slot case of test-l7r-gate.4.sh, is left to 494 T22's repair r660",
+     "class": "within",
+     "why": "Another task's fault, named with the repair that mended it; nothing known is left unfixed."
     }
    ]
   }

@@ -95,34 +95,32 @@
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 <!-- plan-archive: T67 to T22 moved to plan-done.md, 2026-12-20 (feature 375 FR-044) -->
-### T94 (the GM, 2026-12-19: no run of the new tests before the code)
 
-- **Approach**: a builder writes its tests with the code and runs both together. The rule is said once, in `scripts/container/builder/common.md` (its Code item), and each other site states it in its own few words or points there. One search over the live rules, agents, templates, process and guidance documents and the Rust for each wording of the old rule, every edit, one check run.
-- **D1. The one case kept is a bug fix whose fault its builder has not seen happen, in a log, a transcript or a run**: its test is shown failing on the old code first. There the failing test is the only proof the fault is real. 468 T190's signal rule in `fix.md` stays, for that case.
-- **D2. The brief says it in the SHAPE and STOP POINT lines**: a fix's tests run with the code, first only for an unseen bug; a build half builds with its tests and hands over what was shown red; a task that measures first then fixes, its tests run with the fix. The block stays under its 2,000 characters, held by its tests.
-- **D3. The report's RED-FIRST field keeps its name** and holds what was shown red and how, or `none`, so the audit's remeasure reads old and new reports by one name.
-- **D4. The constitution goes to 2.40.0, a MINOR amendment**: Principle X's clause 4 and the Development Workflow's order line. The 100% line coverage of clause 5 stands. The GM's words are cited there.
-- **D5. The map defects' "A check before the fix" (`l7r/diagram/CLAUDE.md`) follows the rule too**: the GM's words of 2026-08-10 ask that the checks be added, which stands; watching one go red first was ours. So do the lessons in `docs/guidance/maps/migration-plan/part-1.md` that asked the same.
-- **D6. Left as they are**: the subagent-check TDD procedure (`docs/process/feature-work.md`), which runs a review agent on a drawn sheet and compiles nothing; Spec Kit's own skills and `tasks-template.md`, held to their manifests' hashes, no part of our route, and deleted by 496 T16; `builder_brief_hooks.rs`, which reads `red-first` in a measurement's job line as an edit ordered, still true of one; comments telling how a landed test was shown red; open task lines, read by the new rule as `common.md` says.
+### T94 repair r661 (check-3359 red: a light tree's block went past its cap once this task and 497 T09 stood together)
 
-### T94 Approach (checklist part A)
+- **Approach**: the correctness tier's snapshot check-3359 went red on
+  `builder_brief::tests::light::a_light_tree_s_block_says_that_nothing_compiles_there`: the block counted 2,005 characters, observed 2026-12-20,
+  method: the gate's log, and the cap is under 2,000. 497 T09 lengthened the light tree's own line, and this task the SHAPE and STOP POINT lines;
+  each passed alone. The fault was seen in the gate's log, so no red run is owed. This task goes back as it was reviewed, on 497 T09, with the
+  repair in the same commit. The cap is not raised.
+- **A light tree's SHAPE line leaves out its code half** (`builder_brief.rs`): "a bug or new behavior: its tests with the code ..." asks for work
+  such a tree cannot hold, since its hand-in turns code back (497 T09's decision 2). The half for one edit in many places stays. A Rust tree's
+  block is as this task's review cleared it.
+- **Why not a few words trimmed**: a light block with the coordinator's `SWEEP=1` hint is longer still, and no test asked its length. The light
+  test now asks it too, with the line's new words.
+- The same log's other red, the held-slot case of `test-l7r-gate.4.sh`, was 494 T22's, mended by its repair r660.
 
-1. **The goal, in the world.** A builder no longer compiles and runs its new tests against code it has not written.
-2. **The constraints.** 100% line coverage; a test that states what it would catch; the kept case; the brief's 2,000-character cap.
-3. **Where each comes from.** G: the GM's words in the task line and `request.md`. O: D3, D5 and D6.
-4. **Do they describe the world here?** Yes: of 33 tasks that landed code and ran tests, 5 had a surprise and none changed its design; the early runs took 207 of 4,382 builder minutes, 40 to 136 of them saved without it, an estimate, measured 2026-12-19 (the transcripts and reports of 12 hours, `docs/records/measurements/2026-12-19/red-first/results.md`).
-5. **The order.** Nothing waits on it.
-6. **The exits.** Green: the brief's tests on the new words. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+### T94 Approach (checklist part A, for repair r661)
+
+1. **The goal, in the world.** A light builder's brief is sent whole and is not refused as a repeated block; every builder reads the new test rule.
+2. **The constraints.** The cap stands; a Rust builder's brief says what this task's review cleared.
+3. **Where each comes from.** G: the GM's words of 2026-12-19 on the early test run, and the correctness tier's repair r661.
+4. **Do they describe the world here?** Yes: a light tree's hand-in turns code back, so the words left out ask nothing of its builder.
+5. **The order.** After 497 T09, which gave the light tree its longer line.
+6. **The exits.** Green: the first tier's checks of the crate. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** No live rule asks for a run of the new tests before the code but D1's case and D6's; the falsifier and its remeasure are `docs/process/audits/red-first-dropped.md`'s.
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** It changes what builders are told; nothing on a map changes.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** yes: `docs/records/measurements/2026-12-19/red-first/results.md`, entered in `docs/process/audits/red-first-dropped.md`
-
+8. **The budget.** One hand-in.
+9. **Done, measured.** The light test, its plain block and its hinted one both under the cap.
+10. **Before moving a constant.** None moved.
+11. **Before fitting things into room.** The words cut are the ones a light builder cannot act on, not the ones that happen to fit.
+12. **Before any fix.** The longest light block, the hinted one, was looked for and is held too.

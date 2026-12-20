@@ -199,9 +199,9 @@ These are the failure modes that have actually cost this project time. They are 
   coordinate becomes quietly false the moment the thing it referenced moves.
 - **A check that never runs looks exactly like a check that passes.** `wells_off_the_wet_toe` was
   written for a hamlet and placed inside a village-scale block; it never ran on the map that
-  motivated it. When you add a check, prove it FIRES on the broken artifact before you fix it.
-- **A defect in a scripted map becomes a unit test of the placer that made it** (feature 166), red on
-  the defect before the fix. Coverage proves a check ran, not that it has teeth.
+  motivated it. When you add a check, prove it FIRES on a broken artifact, in a test run with it.
+- **A defect in a scripted map becomes a unit test of the placer that made it** (feature 166), written
+  with the fix and run with it. Coverage proves a check ran, not that it has teeth.
 - **Enumerate what binds a feature BEFORE moving it.** One reservoir got moved five times because
   its three constraints (outside the crop, uphill, anchored on the main channel's last point) were
   discovered one gate failure at a time.

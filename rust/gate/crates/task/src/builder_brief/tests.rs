@@ -17,7 +17,7 @@ use crate::tests::{repo, root_of};
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [ ] T03 the second open one\n- [ ] T04 the third open one\n- [x] T09 done\n";
 
 // 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
-const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n";
+const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: its tests with the code, as you go; both: settle the uncertain part, then sweep.\n";
 const HINT: &str = "Hint: this task reads as a sweep (the code may overrule it).\n";
 
 fn words(a: &[&str]) -> Vec<String> {
@@ -249,7 +249,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "Read first: scripts/container/builder/common.md, fix.md. Prefix scratch files `9001-t01-`.\n".to_owned(),
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
-        "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
+        "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
@@ -276,9 +276,13 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert_eq!(parse(&build.stdout), Some(marker("build-half", 3)));
     for words in [
         "\nBlocks: 9001 T02\n".to_owned(),
-        "ORDER: the 3 jobs in order; short of room, finish one, stop, report the rest.\n".to_owned(),
+        "ORDER: the 3 jobs in order; short of room, finish one, stop, report the rest.\n"
+            .to_owned(),
         "This task LOADS the machine: it runs ALONE in its batch, bounded.\n".to_owned(),
-        format!("STOP POINT (build half): build and test red-first; END by about 200k at a handoff, {}:", handoff.display()),
+        format!(
+            "STOP POINT (build half): build it with its tests; END by about 200k at a handoff, {}:",
+            handoff.display()
+        ),
         "No plan section, `make decide`, plan review or claims step.\n".to_owned(),
         "`make builder-checks CRATE=\"rust/guard rust/gate/crates/task\"`".to_owned(),
         SHAPE.to_owned(),
@@ -591,7 +595,7 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     };
     let listed = "a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier develop-to-main).";
     let fix = ask(&["T01", "9001", "fix"]);
-    assert!(fix.contains(&format!("STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then {listed}\n")), "{fix}");
+    assert!(fix.contains(&format!("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then {listed}\n")), "{fix}");
     let hand_in =
         fix.contains("HAND IN last, the checks clean, your one commit: `make builder-done");
     assert!(hand_in, "{fix}");
@@ -823,7 +827,7 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     let e = env(&dir);
     let r = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let shape = format!("\nSHAPE: its line measures first: the record under docs/records/measurements/, {named}; then red-first for the fix.\nMake no advisor");
+    let shape = format!("\nSHAPE: its line measures first: the record under docs/records/measurements/, {named}; then the fix, its tests run with it.\nMake no advisor");
     assert!(r.stdout.contains(&shape), "{}", r.stdout);
     assert!(
         !r.stdout.contains(HINT) && !r.stdout.contains(SHAPE),
