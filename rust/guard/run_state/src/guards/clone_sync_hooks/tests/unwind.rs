@@ -38,7 +38,6 @@ fn the_coordinators_sync_in_that_stops_on_a_conflict_is_aborted_and_left_to_the_
     let w = World::new("unwind-coordinator");
     let tree = w.clone.clone();
     conflicting(&w, &tree, "main");
-    let t = tree.display();
     let why = "Its merge stopped on a conflict in f and was aborted. \
 Promotion's integrate repair owns that conflict: resolve nothing here.";
     // the edit's fast-forward: refused as stale, the merge aborted

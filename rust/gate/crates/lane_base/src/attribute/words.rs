@@ -48,6 +48,7 @@ pub(super) fn places(failing: &BTreeSet<String>, file: &str) -> bool {
 
 // The files of a row's failing lines (477 T194): each `<path>:<line>` of its text, a word of path characters holding a `/` with
 // a `:` and a digit after it - the place a check found wrong, beside the documents its message cites.
+#[must_use]
 pub fn failing_lines(row: &str) -> BTreeSet<String> {
     let is_path = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/');
     let mut out = BTreeSet::new();

@@ -110,3 +110,6 @@ pub fn more_than<'a>(
         .map(str::to_owned)
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

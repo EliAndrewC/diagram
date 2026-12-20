@@ -331,3 +331,34 @@ fn two_sides_words_and_queue_lines_are_both_kept_and_two_changes_are_still_said(
     let why = merged(QUEUE, ["T7 fix\n", edited, "T7 fix jobs=2\n"]);
     assert_eq!(why, Err(format!("{QUEUE} (no rule merges it)")));
 }
+
+// What is laid of a filing with no plan section, of one whose section goes last in a plan that ends with no blank line, and of a
+// roll-over alone, which adds nothing.
+#[test]
+fn a_box_alone_a_last_section_and_a_roll_over_alone_are_each_laid() {
+    use super::super::additions::laid;
+    let one = plan(&["T7"]).trim_end().to_owned() + "\n";
+    let develop = vec![(TASKS_MD, boxes(&["T7"])), (PLAN, one.clone())];
+    let two = boxes(&["T7", "T9"]);
+    let part = vec![
+        (PLAN, s("# P\n")),
+        (PART, format!("# part\n\n{}", sections(&["T7"]))),
+        index(&["plan-done/001-T12-T12.md"]),
+    ];
+    for (tag, filing, want) in [
+        ("box", vec![(TASKS_MD, two.clone())], [&two, &one]),
+        (
+            "last",
+            vec![(TASKS_MD, two.clone()), (PLAN, plan(&["T7", "T9"]))],
+            [&two, &plan(&["T7", "T9"])],
+        ),
+        ("roll-over", part, [&boxes(&["T7"]), &one]),
+    ] {
+        let w = Filing::new(&format!("additions-{tag}"), [&develop, &vec![], &filing]);
+        let of = laid(&w.root, &w.tip, &w.d, &w.to).unwrap();
+        for (path, text) in [TASKS_MD, PLAN].into_iter().zip(want) {
+            let held = git(&w.root, &["show", &format!("{of}:{path}")]);
+            assert_eq!(held, text.trim_end(), "{tag} {path}");
+        }
+    }
+}

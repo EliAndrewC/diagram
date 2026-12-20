@@ -158,14 +158,16 @@ fn citations_and_openers() {
     assert!(cites("x\n// PROCESS: `A_B`, `X_Y` - r\n", "X_Y"));
     assert!(!cites("// PROCESS: `X_Y_TOO`\n", "X_Y"));
     assert!(!cites("X_Y\n", "X_Y"));
-    assert_eq!(opener("a/b.rs", &|| None), Some("//"));
-    assert_eq!(opener("Makefile", &|| None), Some("#"));
-    assert_eq!(opener("a/README", &|| None), None);
+    // the text is asked of a name with no extension alone
+    let unread = || None;
+    assert_eq!(opener("a/README", &unread), None);
+    assert_eq!(opener("a/b.rs", &unread), Some("//"));
+    assert_eq!(opener("Makefile", &unread), Some("#"));
     // 485 T23: a site in a TOML or YAML file takes its citation in a `#` comment; JSON has no comment form
     for p in ["rust/Cargo.toml", ".github/x.yml", "a/b.yaml"] {
-        assert_eq!(opener(p, &|| None), Some("#"), "{p}");
+        assert_eq!(opener(p, &unread), Some("#"), "{p}");
     }
-    assert_eq!(opener("a/b.json", &|| None), None);
+    assert_eq!(opener("a/b.json", &unread), None);
 }
 
 // End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.

@@ -267,3 +267,21 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
     assert_eq!(d[1]["resumes"], "/a/1.log");
     assert!(super::super::one_path::turn(&h.common, "r9", 0.0).is_some());
 }
+
+// A dispatch line that keeps no brief command (one from before 477 T522), and an environment with no program to start: the
+// session's, the report where it was.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn an_end_with_no_brief_command_or_no_program_is_the_session_s() {
+    use super::super::resume::{again, Again};
+    let h = held("t522-no-cmd", "477 T16; NOT met: its context cap");
+    let env = crate::dispatch::tests::no_env;
+    let sent = moves_named(&h.common, DISPATCHED).pop().unwrap();
+    let mut bare = sent.clone();
+    bare["cmd"] = Value::Null;
+    for d in [&bare, &sent] {
+        let got = again(&h.common, &env, "2026-12-14T09:00:00Z", (&[], d), None);
+        assert_eq!(got, Again::No);
+    }
+    assert!(h.report.is_file());
+}

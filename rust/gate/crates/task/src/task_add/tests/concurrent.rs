@@ -5,7 +5,6 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::{next_id, Insert};
 use super::{archived_first, bytes, cli, common_of, landed, quick_repo, tree, words};
-use crate::tests::env_of;
 
 // Each filing's own text read back: its box in tasks.md and its section's heading in plan.md, by its id.
 fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {

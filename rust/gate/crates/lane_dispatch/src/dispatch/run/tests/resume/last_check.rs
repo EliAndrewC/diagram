@@ -65,6 +65,10 @@ fn a_red_a_moved_code_and_a_part_are_told_with_no_hand_in() {
             format!("{GREEN}stands{WHERE}").replace("builder-checks\\t", "rust-test\\t"),
             "a part of the first tier",
         ),
+        (
+            format!("{GREEN}moved{WHERE}").replace("\\t0\\t", "\\t2\\t"),
+            "read its output first: /k/1.log; the code has moved since",
+        ),
     ] {
         let h = held("t38-other", "477 T16; NOT met: its context cap");
         keeps(&h, &said);
