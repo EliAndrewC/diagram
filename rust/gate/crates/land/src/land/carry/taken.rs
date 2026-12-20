@@ -173,13 +173,10 @@ pub(super) fn withdrawn_once(ours: &str, theirs: &str, merged: &str) -> String {
 // Each `specs/*/tasks.md` `sha` changes, in `root`'s working tree, without the boxes the apply filed again (the module's doc),
 // staged; each file so changed with the ids dropped.
 pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
-    let names = lines(
-        &git(
-            root,
-            &["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
-        )?
-        .1,
-    );
+    // against its first parent: `diff-tree` of a merge alone lists nothing (497 T62)
+    let parent = format!("{sha}^");
+    let changed = ["diff-tree", "--name-only", "-r", &parent, sha];
+    let names = lines(&git(root, &changed)?.1);
     let mut said = Vec::new();
     // tasks.md, or a rolled-over part of it (477 T330), each file's own boxes against the base's whole tasks
     for path in names.iter().filter(|p| super::tasks_md(p)) {
@@ -355,13 +352,15 @@ pub(super) fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, Stri
 // authorship kept (`commit -C`, which the lane's reading of a copy as its change asks), a copy made whatever is left. False where the
 // pick did not apply, its stop left for the caller to abort; the boxes dropped. WHY: lane-324's hold-out picked r369's c980dd224c
 // onto an `origin/main` that held its 484 T27 box after T23, and git's clean merge appended it again after T26 - spec-lint refused
-// the batch three times ("task id T27 is taken") and it was ended by hand (`ask:lane-324-dup-box`).
+// the batch three times ("task id T27 is taken") and it was ended by hand (`ask:lane-324-dup-box`). A merge is picked as what it
+// changes against its first parent, its copy one commit (497 T62).
 //
 // # Errors
 //
 // git that cannot be run, a file that cannot be written, or the copy's commit refused.
 pub fn pick_copy(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
-    if git(root, &["cherry-pick", "-n", sha])?.0 != 0 {
+    // git takes `-m 1` of a commit with one parent as that parent
+    if git(root, &["cherry-pick", "-n", "-m", "1", sha])?.0 != 0 {
         return Ok(None);
     }
     let kept = again(root, sha)?;

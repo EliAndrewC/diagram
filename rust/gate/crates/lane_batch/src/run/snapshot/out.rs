@@ -3,14 +3,22 @@
 // batch at its first held change - which held back every change after it in develop's chain - but forms it again WITHOUT the held
 // changes and those built on them, and the rest run in the same batch.
 //
-// The candidate is made again on `origin/main`: each first-parent commit of the batch's ref past main picked onto it in chain order
+// The candidate is made again from the chain's own commit before the first held change (497 T62), brought onto `origin/main` as a
+// candidate is (`red::onto_main`): what comes before a held change cannot be built on it, so it stays as it is, main's takings and
+// all. Each first-parent commit of the batch's ref after it is picked in chain order
 // (`land`'s `pick_copy`, which keeps the author's time and subject the carried rule reads, so `builder_done::held_by` reads each
-// landed change as main holding it, and the landing's own carry finds it held), but the held changes. A change whose pick stops
+// landed change as main holding it, and the landing's own carry finds it held), but the held changes. Where the chain before it does
+// not merge clean with main, every commit past main is picked onto main instead. A change whose pick stops
 // without them is BUILT ON THEM: its pick aborted, it is held out with them - the algorithmically easier reading of "built on" (a
 // later change resting on a held one's lines), measured by git rather than guessed. The batch's own commits are never built on
 // (468 T176, as the cut's `red::reform` took them): its fix-up is taken hunk by hunk where its pick stops (`red::hunks::carry`;
 // one that cannot be is dropped, its review voided), and a revert of an earlier ejection is made again by `git revert`. A merge of
-// the chain (a taking of main, or the candidate's own merge of main) is not picked: what it brings `origin/main` holds. Nothing is
+// the chain is picked as what it changes against its first parent (497 T62): nothing for a taking of main, and for the clone's filing
+// merged onto `staging` the filing, which no other commit of the chain holds; one that brings a held change leaves with it. WHY: lane-621
+// (2026-12-20) held out 496 T12, the chain's 52nd commit of 59, and picked every other one onto main: main held the first filings as
+// copies of its own, so their picks stopped, and 22 commits were read as built on T12, 18 of them before it, 9 changes in all; the
+// clone's filings were left in their merges. 497's plan.md had T47 twice, 498 cited a requirement its spec.md lacked, and the first pass
+// refused the batch for it. The same chain replayed this way stops once, on a commit written over T12's lines. Nothing is
 // reverted, on the candidate or on `staging`: the held changes stay on `staging` and `develop` with their done refs, and the taking
 // of main after the push merges the landed copies onto them, so the next snapshot's batch forms with the held changes alone.
 //
@@ -47,7 +55,7 @@ pub const HELD_OUT: &str = "held-out";
 // What a hold-out came to: the commits built on the held ones (each whose pick stopped), in chain order, and whether the batch's
 // fix-up could not be taken again even hunk by hunk (dropped: the run records it and voids its review, as a cut's was, 464 T21).
 #[derive(Debug, Default, PartialEq, Eq)]
-pub(in crate::run) struct HeldOut {
+pub struct HeldOut {
     pub built_on: Vec<String>,
     pub dropped: bool,
 }
@@ -60,7 +68,7 @@ pub(in crate::run) struct HeldOut {
 // # Errors
 //
 // A revert of the batch's that cannot be made again (the ejected code would return), or a line that could not be written.
-pub(in crate::run) fn hold_out(
+pub fn hold_out(
     l: &Lane,
     id: &str,
     tree: &Path,
@@ -84,13 +92,17 @@ pub(in crate::run) fn hold_out(
     let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
     // a copy an earlier hold-out of the batch picked is read as its change (468 T175): held by its change's sha, built on as it
     let lines = crate::log::read(l.common);
-    let link = |c: &str| Link {
-        sha: c.to_owned(),
-        from: origin_of(&lines, id, c),
-        merge: git(tree, &["rev-parse", "-q", "--verify", &format!("{c}^2")]).0 == Some(0),
+    let link = |c: &str| {
+        let from = origin_of(&lines, id, c);
+        Link {
+            sha: c.to_owned(),
+            held: held.contains(&from) || brings(tree, c, held),
+            from,
+        }
     };
+    let mut links: Vec<Link> = chain.lines().map(link).collect();
     let desc = Desc {
-        chain: chain.lines().map(link).collect(),
+        chain: links.split_off(start(tree, &links)),
         held: held.to_vec(),
     };
     let on = On {
@@ -113,6 +125,25 @@ pub(in crate::run) fn hold_out(
         &json!({"batch": id, "held": held, "built_on": made.out.built_on, "picked": made.picked, "candidate": candidate, "at": (l.now)()}),
     )?;
     Ok(made.out)
+}
+
+// Whether commit `c` of the chain is a merge that brings one of `held` by its second parent.
+fn brings(tree: &Path, c: &str, held: &[String]) -> bool {
+    // a commit with one parent has no `^2`, so nothing is listed
+    let brought = git(tree, &["rev-list", &format!("{c}^1..{c}^2")]);
+    brought.0 == Some(0) && brought.1.lines().any(|b| held.iter().any(|h| h == b))
+}
+
+// The index in `links` of the first commit to be picked, `tree` (at `origin/main`) brought to where its pick goes: the first held
+// link's, on the commit before it as it stands over main; else the chain's first, on main - where no commit comes before it, none is
+// held, or what comes before does not merge clean with main.
+fn start(tree: &Path, links: &[Link]) -> usize {
+    let first = links.iter().position(|c| c.held).unwrap_or_default();
+    if first > 0 && super::red::onto_main(tree, &links[first - 1].sha) {
+        return first;
+    }
+    let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+    0
 }
 
 fn head(tree: &Path) -> String {
@@ -242,17 +273,23 @@ pub(in crate::run) fn hold_again(
     hold_out(l, id, tree, &held, fix).map(|made| made.dropped)
 }
 
-// The batch's line where a hold-out let it land past `held` (its rows and commands, and the attempt file that refused them).
+// The batch's line where a hold-out let it run past `held` (its rows and commands, and the attempt file that refused them), `landed`
+// whether anything of it did.
 pub(in crate::run) fn said(
-    id: &str,
+    (id, landed): (&str, bool),
     held: &[HandIn],
     rows: &[String],
     land: &str,
     attempt: &str,
 ) -> String {
     let set: Vec<&HandIn> = held.iter().collect();
+    let ran = if landed {
+        "landed"
+    } else {
+        "ended, nothing landed,"
+    };
     format!(
-        "lane: batch {id} landed with {} held out ({}) - left on develop for the next snapshot's batch, which forms as the hold clears{land}: {attempt}",
+        "lane: batch {id} {ran} with {} held out ({}) - left on develop for the next snapshot's batch, which forms as the hold clears{land}: {attempt}",
         named(&set),
         rows.join("; ")
     )

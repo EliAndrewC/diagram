@@ -15,6 +15,11 @@
 //   re-checked once, but a tip that answers it is not a second re-form: one `owed` line wakes the session (`answered`), which
 //   ends it with `make lane-end`, and the wait is over.
 //
+// DEVELOP PAST THE SNAPSHOT ALREADY when the rows refuse (497 T62): nothing is waited for - the batch ends there and then as a stale
+// stop does ([`super::past`]), its changes formed again on that tip by the runner's next step, whose first pass asks the rows; a batch
+// itself re-formed for such a row waits as above. WHY: the wait stopped the runner, and its first pass over the tip was run again by the
+// batch formed there.
+//
 // Each check is told by its row's unit up to its first `:` (`first-pass plan-gate.sh`), so a row whose words differ at the tip
 // (another feature named) is the same check refusing. WHY: three batches were refused so and ended by hand under a ruling each -
 // lane-292 (2026-12-07, 3 attempts and about 13 minutes by hand), lane-369 (2026-12-09, 8 attempts over about 100 minutes, 19

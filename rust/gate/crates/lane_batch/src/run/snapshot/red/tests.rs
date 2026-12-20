@@ -878,3 +878,50 @@ fn a_hold_out_takes_the_fix_up_hunk_by_hunk_and_is_made_again_on_a_candidate_for
     assert_eq!(again(), Ok(false));
     assert_eq!(files(), without);
 }
+
+// 497 T62: where the chain before the held change does not merge clean with `origin/main`, every commit past main is picked onto main, as
+// each was before; a merge whose second parent holds the held change leaves with it, and the filing after it stays.
+#[test]
+fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing_the_held_change_leaves(
+) {
+    let w = world("lane-red-hold-out-chain");
+    let l = lane(&w);
+    let on = |from: &str, rel: &str, text: &str| {
+        git(&w.root, &["checkout", "-q", "--detach", from]);
+        at(&w.root, rel, text)
+    };
+    let merged = |from: &str, with: &str, text: &str| {
+        git(&w.root, &["checkout", "-q", "--detach", from]);
+        let args = ["merge", "-q", "-s", "ours", "--no-ff", "--no-commit", with];
+        git(&w.root, &args);
+        at(&w.root, "p.txt", text)
+    };
+    on(&w.base, "p.txt", "main\n");
+    // a subject of its own, so it is read as no copy of the chain's
+    git(&w.root, &["commit", "-q", "--amend", "-m", "main's"]);
+    let main = git(&w.root, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", "refs/remotes/origin/main", &main]);
+    let out = |id: &str, tip: &str, held: &str| {
+        git(&w.common, &["update-ref", &ref_of(id), tip]);
+        let held = [held.to_owned()];
+        let made = super::super::out::hold_out(&l, id, &w.root, &held, None).unwrap();
+        let files = git(&w.root, &["ls-tree", "--name-only", &ref_of(id)]);
+        (made.built_on, files)
+    };
+    let chain = on(&w.base, "p.txt", "chain\n");
+    let held = on(&chain, "h.txt", "held\n");
+    let taken = merged(&held, &main, "both\n");
+    let last = on(&taken, "z.txt", "z\n");
+    let (built_on, files) = out("lane-1", &last, &held);
+    assert_eq!(built_on, [chain, taken]);
+    assert!(files.contains("z.txt") && !files.contains("h.txt"));
+    // `held` reached through a merge's second parent alone
+    let first = on(&main, "a.txt", "a\n");
+    let brought = merged(&first, &held, "brought\n");
+    let last = on(&brought, "z.txt", "z\n");
+    let (built_on, files) = out("lane-2", &last, &held);
+    assert_eq!(built_on, [brought]);
+    assert!(files.contains("a.txt") && files.contains("z.txt") && !files.contains("h.txt"));
+    let said = git(&w.root, &["show", &format!("{}:p.txt", ref_of("lane-2"))]);
+    assert_eq!(said, "main");
+}

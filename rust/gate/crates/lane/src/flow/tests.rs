@@ -27,6 +27,7 @@ mod fix;
 mod fixup_merge;
 mod hand_in;
 mod held_idle;
+mod held_out;
 mod landing;
 mod last_check;
 mod light;

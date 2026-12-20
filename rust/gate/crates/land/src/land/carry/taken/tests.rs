@@ -133,3 +133,32 @@ fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
     let e = pick_copy(&dir, &f).unwrap_err();
     assert!(e.contains("the copy of"), "{e}");
 }
+
+// 497 T62: a merge of the chain is copied as what it changes against its first parent, so a filing only a merge brings is laid, under
+// the merge's own message, as one commit, and a box of it main holds already is not laid again.
+#[test]
+fn a_pick_copy_of_a_merge_lays_what_the_merge_brings() {
+    let dir = repo("land-pick-copy-merge");
+    let rel = "specs/484-x/tasks.md";
+    let two = "- [ ] T01 one\n- [ ] T02 two\n";
+    commit(&dir, rel, two);
+    let base = git(&dir, &["rev-parse", "HEAD"]);
+    let boxed = "- [ ] T27 three\n      research: rendering\n";
+    commit(&dir, rel, &format!("- [ ] T01 one\n{boxed}- [ ] T02 two\n"));
+    let main = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &base]);
+    commit(&dir, rel, &format!("{two}{boxed}"));
+    commit(&dir, "clone.txt", "the clone's filing\n");
+    let filed = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &base]);
+    commit(&dir, "held.txt", "held\n");
+    let args = ["merge", "-q", "--no-ff", "-m", "the clone's filed", &filed];
+    git(&dir, &args);
+    let merge = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &main]);
+    let dropped = pick_copy(&dir, &merge).unwrap().unwrap();
+    assert!(dropped[0].contains("dropped: T27"), "{dropped:?}");
+    let said = git(&dir, &["show", "--name-only", "--format=%s", "HEAD"]);
+    assert_eq!(said, "the clone's filed\n\nclone.txt");
+    assert_eq!(git(&dir, &["rev-parse", "HEAD^"]), main);
+}

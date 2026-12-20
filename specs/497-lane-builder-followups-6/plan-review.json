@@ -378,6 +378,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T62 (a batch that holds a change out is formed from the chain before it)": {
+   "sha256": "bd688f64e41aa42595041ed45197121bb4ff29eb07eecbe1e60b5a24b32e1611",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "29f85c76b8a3c8468023aa9c05bd830a3628c8cbb9d1fbd6f3e1473bab2b6283",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2627,6 +2639,54 @@
      "why": "The GM asked for 'a couple of builders' and 'more than one'; the value is the one already judged."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T62 (a batch that holds a change out is formed from the chain before it)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "B1-prefix-base",
+     "summary": "The candidate starts from the chain's commit before the first held change, laid over main as any candidate is; only what follows is picked",
+     "class": "within",
+     "why": "The task line asks to find where filings between the changes are dropped or laid twice in the recomposition; this keeps every filing before the held change whole, and a commit built on the held change still leaves with it, as a hold is meant to work."
+    },
+    {
+     "id": "B1-merges",
+     "summary": "A merge is picked as what it changes against its first parent; one whose second parent brings a held change leaves with it",
+     "class": "within",
+     "why": "The dropped filings that stood only in a merge are the fault named; a merge carrying the held change cannot stay in a candidate that holds that change out."
+    },
+    {
+     "id": "B2-fallback",
+     "summary": "Where the chain before the held change does not merge clean with main, every commit is picked onto main as before, merges now read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In that case the new base cannot be made at all: there is no clean merge to start from. The fallback is stated, has a test, carries the merge repair, and a refusal it causes that names no change still meets the form-again rule. That no case was seen is not what makes it legitimate; the missing base is."
+    },
+    {
+     "id": "B3-form-again",
+     "summary": "A first pass refused only on rows naming no change ends the batch at once and forms it on develop's tip, when develop is already past the snapshot",
+     "class": "within",
+     "why": "This is the task line's last clause. Where develop is not past the snapshot its tip is the snapshot, so forming again would give the same batch; the condition takes nothing away."
+    },
+    {
+     "id": "B3-once",
+     "summary": "A batch itself re-formed for such a row still waits rather than forming again",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The arbiter's ruling ask:t151-hold-three-occurrences says it in terms: once per batch, and a re-formed batch refused again is not restarted into the same refusal. Unlimited re-forming would defeat the task's purpose, which is to stop lane time being spent landing nothing."
+    },
+    {
+     "id": "B4-landed-line",
+     "summary": "The batch's line no longer says 'landed with ... held out' when nothing landed",
+     "class": "within",
+     "why": "A false report in the same hold-out path, seen on the same lane-621, fixed as found."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3042,6 +3102,52 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T62": {
+   "section_sha256": "37509c9189eed0204cdc60e24a388a73cab08ec515b01ca3d9ee7c87fec5a602",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "B1-prefix-base",
+     "summary": "The candidate starts from the chain's commit before the first held change, laid over main as any candidate is; only what follows is picked",
+     "class": "within",
+     "why": "The task line asks to find where filings between the changes are dropped or laid twice in the recomposition; this keeps every filing before the held change whole, and a commit built on the held change still leaves with it, as a hold is meant to work."
+    },
+    {
+     "id": "B1-merges",
+     "summary": "A merge is picked as what it changes against its first parent; one whose second parent brings a held change leaves with it",
+     "class": "within",
+     "why": "The dropped filings that stood only in a merge are the fault named; a merge carrying the held change cannot stay in a candidate that holds that change out."
+    },
+    {
+     "id": "B2-fallback",
+     "summary": "Where the chain before the held change does not merge clean with main, every commit is picked onto main as before, merges now read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "In that case the new base cannot be made at all: there is no clean merge to start from. The fallback is stated, has a test, carries the merge repair, and a refusal it causes that names no change still meets the form-again rule. That no case was seen is not what makes it legitimate; the missing base is."
+    },
+    {
+     "id": "B3-form-again",
+     "summary": "A first pass refused only on rows naming no change ends the batch at once and forms it on develop's tip, when develop is already past the snapshot",
+     "class": "within",
+     "why": "This is the task line's last clause. Where develop is not past the snapshot its tip is the snapshot, so forming again would give the same batch; the condition takes nothing away."
+    },
+    {
+     "id": "B3-once",
+     "summary": "A batch itself re-formed for such a row still waits rather than forming again",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The arbiter's ruling ask:t151-hold-three-occurrences says it in terms: once per batch, and a re-formed batch refused again is not restarted into the same refusal. Unlimited re-forming would defeat the task's purpose, which is to stop lane time being spent landing nothing."
+    },
+    {
+     "id": "B4-landed-line",
+     "summary": "The batch's line no longer says 'landed with ... held out' when nothing landed",
+     "class": "within",
+     "why": "A false report in the same hold-out path, seen on the same lane-621, fixed as found."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

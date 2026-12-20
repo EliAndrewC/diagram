@@ -8,7 +8,7 @@ fn desc(names: &[&str], held: &[&str]) -> Desc {
     let link = |n: &&str| Link {
         sha: (*n).to_owned(),
         from: (*n).to_owned(),
-        merge: false,
+        held: held.contains(n),
     };
     Desc {
         chain: names.iter().map(link).collect(),
@@ -49,15 +49,16 @@ fn pair(a: &str, b: &str) -> [String; 2] {
     [a.to_owned(), b.to_owned()]
 }
 
-// 468 T164, T176: the held change left out with those built on it, the rest picked in the chain's order, a merge never.
+// 468 T164, T176: the held change left out with those built on it, the rest picked in the chain's order; a merge that brings a held
+// change leaves with it (497 T62).
 #[test]
 fn the_held_change_and_those_built_on_it_leave_and_the_rest_is_picked_in_order() {
     let mut d = desc(&["a", "b", "m", "c", "d"], &["b"]);
-    d.chain[2].merge = true;
+    d.chain[2].held = true;
     let (calls, made) = walk(&d, &[("c", Stopped::Change)], (None, true));
     assert_eq!(calls, [pick("a"), pick("c"), pick("d")]);
     let made = made.unwrap();
-    assert_eq!(made.out.built_on, ["c"]);
+    assert_eq!(made.out.built_on, ["m", "c"]);
     assert_eq!(made.picked, [pair("a", "a'"), pair("d", "d'")]);
     assert!(!made.out.dropped);
 }
@@ -67,6 +68,7 @@ fn the_held_change_and_those_built_on_it_leave_and_the_rest_is_picked_in_order()
 fn a_copy_is_held_and_built_on_as_its_change() {
     let mut d = desc(&["a2", "b2"], &["a"]);
     d.chain[0].from = "a".to_owned();
+    d.chain[0].held = true;
     d.chain[1].from = "b".to_owned();
     let (calls, made) = walk(&d, &[("b2", Stopped::Change)], (None, true));
     assert_eq!(calls, [pick("b2")]);

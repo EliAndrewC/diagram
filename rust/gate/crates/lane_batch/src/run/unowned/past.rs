@@ -1,6 +1,6 @@
 // A STOP ON A STALE SNAPSHOT (477 T511, the round arbiter's ruling `ask:lane-465-stale`): a snapshot batch's first pass refused on
 // rows naming no change of the batch - the stop `unowned.rs` keeps as the session's (a row beside naming a change of it, so 477
-// T151's wait on `develop` does not take it) - where `develop`'s tip has moved past the batch's snapshot (the snapshot an ancestor
+// T151's wait on `develop` does not take it), or since 497 T62 that wait's own rows, the first time - where `develop`'s tip has moved past the batch's snapshot (the snapshot an ancestor
 // of it, never it), ENDS THE BATCH as `make lane-end` would: nothing landed or ejected, its `landed` line and ONE `owed` line naming
 // the rows and `develop`'s newer commit, and one [`super::develop::REFORMED`] line - so the next step forms its changes on
 // `develop`'s tip by itself, and a row beside is routed to its change there. WHY: lane-444 (11.5 minutes in the lane's log, formed

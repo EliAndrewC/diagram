@@ -28,3 +28,11 @@ fn a_pick_is_its_commit_and_another_commit_is_not() {
     assert!(same(&dir, &copy, &one));
     assert!(!same(&dir, &two, &one));
 }
+
+// 497 T62: lane-621 landed nothing, yet its line said it landed past its held changes.
+#[test]
+fn the_held_changes_line_says_whether_the_batch_landed() {
+    let of = |landed| super::said(("lane-1", landed), &[], &["a row".to_owned()], "", "at");
+    assert!(of(true).contains("batch lane-1 landed with "));
+    assert!(of(false).contains("batch lane-1 ended, nothing landed, with "));
+}

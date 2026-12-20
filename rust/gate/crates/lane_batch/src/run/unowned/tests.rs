@@ -299,6 +299,27 @@ fn a_stop_on_a_pathless_row_names_the_change_a_row_beside_it_names_else_waits_on
     assert_eq!(of(dir.path(), develop::REFORMED)[0]["develop"], "d2");
 }
 
+// 497 T62: rows naming no change, no row beside them, and `develop` past the snapshot already: the batch ends to re-form on its tip at
+// once, the runner not stopped; one re-formed so, refused so again, waits on `develop` as before (477 T151's once).
+#[test]
+fn a_refusal_naming_no_change_with_develop_past_the_snapshot_re_forms_the_batch_at_once() {
+    let pathless = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
+    let dir = bare("lane-unowned-at-once");
+    let l = lane(dir.path());
+    let at = |id: &str, tip: &str| {
+        let stops = |u: &str| u.contains("entry-gate.sh");
+        ended_at(&l, id, &row(pathless), &stops, &["a.txt"], Some(tip))
+    };
+    let line = at("lane-1", "d2").unwrap().unwrap();
+    assert!(line.contains("develop has moved past its snapshot to d2"));
+    assert!(of(dir.path(), develop::WAIT).is_empty());
+    assert_eq!(of(dir.path(), develop::REFORMED)[0]["develop"], "d2");
+    let stop = at("lane-2", "d3").unwrap_err();
+    assert!(stop.contains("it is the batch re-formed once"), "{stop}");
+    assert_eq!(of(dir.path(), develop::WAIT)[0]["state"], "rebuilt");
+    assert_eq!(of(dir.path(), develop::REFORMED).len(), 1);
+}
+
 // 468 T284: an md-size red on a file two changes grew ends the batch as a file no change holds does, saying how many hold it.
 #[test]
 fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {

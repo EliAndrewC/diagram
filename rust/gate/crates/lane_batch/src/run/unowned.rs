@@ -322,22 +322,19 @@ fn refused(
             format!(" - {owners}")
         };
         let beside = beside(&reds, reads, rows);
-        // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151, [`develop`]);
         // an md-size row on a file several changes hold (468 T284's `shared`) names a file of the batch: refused as today
-        if let Some(d) = snapshot
-            .as_deref()
-            .filter(|_| beside.is_empty() && held.is_empty())
-        {
-            return develop::waits(l, (id, d, n), rows, at, &lines);
-        }
-        // A STOP ON A STALE SNAPSHOT (477 T511, [`past`]): develop past the snapshot, the batch ended to re-form on its tip, once
-        let stale = snapshot.as_deref().filter(|_| held.is_empty());
-        if let Some(line) = stale
-            .map(|d| past::ended(l, (id, d, n), (rows, at), &lines, (reads.past)(d)?))
-            .transpose()?
-            .flatten()
-        {
-            return Ok(Attempt::Unowned(Some(line)));
+        if let Some(d) = snapshot.as_deref().filter(|_| held.is_empty()) {
+            let tip = (reads.past)(d)?;
+            // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151,
+            // [`develop`]) - but one whose develop is past its snapshot already re-forms there at once (497 T62), where it was not
+            // itself re-formed so
+            if beside.is_empty() && (tip.is_none() || develop::rebuilt(&lines, id)) {
+                return develop::waits(l, (id, d, n), rows, at, &lines);
+            }
+            // A STOP ON A STALE SNAPSHOT (477 T511, [`past`]): develop past the snapshot, the batch ended to re-form on its tip
+            if let Some(line) = past::ended(l, (id, d, n), (rows, at), &lines, tip)? {
+                return Ok(Attempt::Unowned(Some(line)));
+            }
         }
         return stopped(
             l,

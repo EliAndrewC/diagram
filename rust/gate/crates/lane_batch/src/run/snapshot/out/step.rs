@@ -1,7 +1,8 @@
 // THE HOLD-OUT'S SEAM (feature 491 T11; plan D1, D6): the candidate made again without the held changes ([`super`]'s doc), as
 // [`crate::run::seam`]'s loop - the chain [`Desc`], the decider [`next`], the actor [`super::act`]. Each commit of the chain in order:
 //
-// 1. a merge, or a commit whose change is held, is passed by; any other is picked;
+// 1. a commit whose change is held is passed by, and so is a merge that brings one, named as built on it; any other is picked, a
+//    merge as what it changes against its first parent (497 T62);
 // 2. a pick that stops is read by whose commit it is: the batch's fix-up is taken hunk by hunk, dropped where it cannot be; a revert of an
 //    earlier ejection is passed by where its change left with the held ones, else made again, the hold-out's error where it cannot be;
 //    any other commit is BUILT ON the held changes and leaves with them.
@@ -11,15 +12,16 @@
 use super::HeldOut;
 use crate::run::seam::Action;
 
-// A commit of the candidate's chain: its sha, the change it is (or a copy of), and whether it is a merge.
+// A commit of the candidate's chain: its sha, the change it is (or a copy of), and whether it is held: its change is, or it is a merge
+// that brings a held one.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Link {
     pub sha: String,
     pub from: String,
-    pub merge: bool,
+    pub held: bool,
 }
 
-// THE DESCRIPTION the reader reads before the first pick.
+// THE DESCRIPTION the reader reads before the first pick: the chain from that pick on.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Desc {
     pub chain: Vec<Link>,
@@ -66,7 +68,10 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Made
     let mut outs = outs.iter();
     let mut made = Made::default();
     for c in &d.chain {
-        if c.merge || d.held.contains(&c.from) {
+        if c.held {
+            if !d.held.contains(&c.from) {
+                made.out.built_on.push(c.from.clone());
+            }
             continue;
         }
         let stopped = match outs.next() {

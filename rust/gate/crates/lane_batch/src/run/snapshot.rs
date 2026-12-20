@@ -26,7 +26,7 @@
 // of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_records::features::holding_for`), so
 // a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
 // (b) a hold that still stands HOLDS OUT ONLY THE CHANGES IT NAMES AND THOSE BUILT ON THEM (468 T176 for a task's or a filing's,
-// T164's ordering wait gone with 486 T20, [`out`]): the candidate is formed again on `origin/main` without them - each later
+// T164's ordering wait gone with 486 T20, [`out`]): the candidate is formed again from the chain before them - each later
 // change whose pick stops without them is built on them, the batch's own reverts and fix-up taken again - and the rest run in
 // the same batch (a `held-out` line); the held changes stay on `staging` for the next snapshot, and the batch's end says them
 // once. Until T176 a task's or a
@@ -74,6 +74,7 @@ mod asked;
 mod filings;
 mod out;
 pub(crate) use out::held_all;
+pub use out::{hold_out, HeldOut};
 mod pending;
 mod recheck;
 pub(crate) mod red;
@@ -597,7 +598,13 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             ended_batch(l, id, changes, &landed, said, runs, None)?;
             // the changes a hold-out left, said once (468 T164)
             hold.map_or(Ok(()), |h| {
-                let line = out::said(id, &h.changes, &h.rows, &land_said(&h.commands), &h.attempt);
+                let line = out::said(
+                    (id, !landed.is_empty()),
+                    &h.changes,
+                    &h.rows,
+                    &land_said(&h.commands),
+                    &h.attempt,
+                );
                 l.append("owed", &json!({"batch": id, "line": line}))
             })
         }
