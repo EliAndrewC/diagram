@@ -24,8 +24,12 @@ fn gated(tag: &str) -> World {
 
 // The check asked as the guard leaves it, in a group of its own, its run's looks `watch` seconds apart.
 fn start(w: &World, watch: &str) -> Child {
+    start_of(w, CHECK, watch)
+}
+
+fn start_of(w: &World, cmd: &str, watch: &str) -> Child {
     Command::new("bash")
-        .args(["-c", &left(w, CHECK)])
+        .args(["-c", &left(w, cmd)])
         .current_dir(&w.tree)
         .env("L7R_LAST_RUN_WATCH_S", watch)
         .env_remove("GIT_DIR")
@@ -282,3 +286,5 @@ fn a_crate_the_check_does_not_read_stops_no_run() {
         }
     }
 }
+
+mod hand_in;

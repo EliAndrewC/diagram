@@ -11,13 +11,17 @@
 // WHY (docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md): a builder piped a 7-minute red `make builder-checks`
 // through a `grep` that hid the red, and ran it twice more to see it. Most same-command reruns follow a run the 10-minute limit cut:
 // the stand-in's check outlives its call, and the same command again follows it to its end (489 T68).
+//
+// A HAND-IN IS RUN SO TOO ([`HAND_IN`], 497 T14): 495 T29's was cut twice by its call's limit. It is followed, never answered from a
+// kept output. Its release takes the tree from the registry, so its tree is then the brief's: the next ask is told how it ended.
 // GUARD_EDIT_OK: 489 T86 - adding a guard, a slow check asked again answered from its last output
+// GUARD_EDIT_OK: 497 T14 - a hand-in outlives its call as a check does, no refusal changed
 
 use std::path::Path;
 
 use serde_json::Value;
 
-use crate::guards::builder_confine_hooks::tree_of;
+use crate::guards::builder_confine_hooks::{briefed_tree_of, tree_of};
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log::fire;
 use l7r_base::make::invoked;
@@ -34,8 +38,11 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The make targets answered so: `last-run.sh`'s GOALS.
-pub(crate) const SLOW: [&str; 3] = ["builder-checks", "crate-checks", "rust-test"];
+// The make targets run so: `last-run.sh`'s GOALS.
+pub(crate) const SLOW: [&str; 4] = ["builder-checks", "crate-checks", "rust-test", HAND_IN];
+
+// The hand-in's target.
+const HAND_IN: &str = "builder-done";
 
 // The escape's token, in the command.
 pub(crate) const TOKEN: &str = "LAST_RUN_OK";
@@ -48,14 +55,20 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let input = event.input.get("tool_input").unwrap_or(&null);
     let cmd = field(input, "command");
     // the command's words first: any other call reads no file
-    if !invoked(cmd).iter().any(|t| SLOW.contains(&t.as_str())) {
+    let targets = invoked(cmd);
+    if !targets.iter().any(|t| SLOW.contains(&t.as_str())) {
         return Vec::new();
     }
     let id: String = field(&event.input, "tool_use_id")
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
         .collect();
-    let Some(tree) = tree_of(&event.input).filter(|_| !id.is_empty()) else {
+    let tree = if targets.iter().any(|t| t == HAND_IN) {
+        briefed_tree_of(&event.input)
+    } else {
+        tree_of(&event.input)
+    };
+    let Some(tree) = tree.filter(|_| !id.is_empty()) else {
         return Vec::new();
     };
     let record = |what: &str, detail: &str, rule: &str| {

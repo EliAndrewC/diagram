@@ -83,7 +83,9 @@ kind that changes source stops at the FIRST TIER's checks.
   `crate-checks` and `rust-test` as `timeout 170 make ...` and, while it prints `its check goes on`, the same command again: the
   check runs on without its call (489 T68), each call follows the one run from its first line, and none is moved or cut. Write your
   plan section between two asks: `specs/`, `docs/` (not `docs/settings/`), a crate's notes and a crate the check does not build start
-  nothing over - a green is asked once more for what reads them - and any other edit does. Any other make stopped so is lost: wait on it with `timeout 170 tail
+  nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make
+  builder-done ...`, the very same words (an exported `MSG` too) while it prints `the hand-in goes on`; no edit stops it, so make none
+  till it ends, and other words are refused while it runs. Any other make stopped so is lost: wait on it with `timeout 170 tail
   --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW (477 T407), a nested dispatch and so always asynchronous, is waited on by its
   reply: `make wait-reply FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, repeated on exit 3, ends the
   moment its `CLEAR` or `BLOCKED` lands (read every 2 s; 160 s a call its backstop) - never a fixed sleep (`timeout 170 tail -f
