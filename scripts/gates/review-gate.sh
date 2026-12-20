@@ -10,8 +10,9 @@
 #      which the author had flagged as a judgment call without being able to see why it was wrong.
 #      Nothing compelled that review to happen.
 #
-#   2. A MODE B SETTLEMENT MAP IS REVIEWED BEFORE IT SHIPS (docs/process/reviews/part-1.md). On
-#      2026-07-27 three provincial-city maps went out unreviewed and nothing warned.
+#   2. A MAP OR SHEET IS REVIEWED BEFORE IT SHIPS, on its occasion (docs/process/reviews/part-1.md): a Mode B map outside
+#      legacy-hand-authored-pool/, and every Mode A sheet. One that only moved owes nothing. On 2026-07-27 three
+#      provincial-city maps went out unreviewed and nothing warned.
 #
 # HOW IT DECIDES, and it is deliberately coarse. This checks that the RECORD exists, not that the
 # review was good - a script cannot judge that. A spec must carry a FAITHFUL verdict; an owed
@@ -19,7 +20,7 @@
 # expensive failure here is forgetting entirely, not reviewing badly.
 #
 # ESCAPE: REVIEW_GATE_OK with a reason, because there are real cases - a spec superseded before
-# implementation, a manifest changed by a mechanical sweep. Using it puts the reason in the push.
+# implementation or, of the map reviews, a change another task declared. Using it puts the reason in the push.
 set -uo pipefail
 
 # GUARD_EDIT_OK: THREE DOTS, the merge base (2026-09-26). The gate runs BEFORE sync-with-main's locked pull, and a
@@ -345,7 +346,7 @@ fi
 case " $fail " in *" glyph-check--"*) "$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing-mark on >/dev/null 2>&1 ;; esac
 if [ -n "$fail" ]; then
   printf '\n\033[1mreview-gate FAILED:%s\033[0m\n' "$fail"
-  printf 'If a case is genuinely exempt - a superseded spec, a mechanical sweep across every map -\n'
+  printf 'If a case is genuinely exempt - a superseded spec, a drawing change another task declared -\n'
   printf 'set REVIEW_GATE_OK="<reason>" so the reason ships with the push.\n\n'
   # GUARD_EDIT_OK: feature 168 - the rule names WHICH half refused: an unreviewed spec, an unreviewed
   # map, or both. GUARD_EDIT_OK: feature 248 - the map half names which of its three refusals fired.

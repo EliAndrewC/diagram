@@ -252,6 +252,50 @@
     "format": "/diagram/.git/l7r-close-out/495-T68-format-close.md",
     "triage": "/tmp/l7r-check/process-triage/reply.md"
    }
+  },
+  "T33": {
+   "section_sha256": "0af0a17653696dc2f6d3e1390a7cfabd460e6dd28cb9adab8d3927258e0f2608",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T33-1",
+     "summary": "The decision's text stands and the gate's header follows it: the ESCAPE paragraph drops the mechanical sweep and gives the cases escape_skips_refusal keeps, a spec superseded before it was built and, of the map reviews, a change another task declared.",
+     "class": "within",
+     "why": "This is the task line's own fix (code, the header comment), following the why.md it cites."
+    },
+    {
+     "id": "T33-2",
+     "summary": "The closing refusal's printf, which the task line does not name, is corrected with the header.",
+     "class": "within",
+     "why": "The same fault in the same script, and the text a refused session actually reads. The task line's stated effect is a reader pointed to the escape for a case that owes nothing, so leaving it would leave the defect. Nothing refused or passed changes."
+    },
+    {
+     "id": "T33-3",
+     "summary": "The header's second item names a Mode B map outside legacy-hand-authored-pool/ and every Mode A sheet, and says one that only moved owes nothing.",
+     "class": "within",
+     "why": "The task line asks for the Mode A sheets and the moved-map rule; the legacy pool's exemption is the cited decision's hand_drawn_exempt as it stands, described and not created here."
+    },
+    {
+     "id": "T33-4",
+     "summary": "What the gate refuses, passes and records is left unchanged.",
+     "class": "within",
+     "why": "The task line says the effect is none on what is refused; the fault is in the words only."
+    },
+    {
+     "id": "T33-5",
+     "summary": "A case in tests/hooks/test-review-gate.sh pins that the refusal of a map owing a review names the declared change and no sweep.",
+     "class": "within",
+     "why": "A test that only fails when the corrected wording is absent enforces the fix; it adds no behavior."
+    },
+    {
+     "id": "T33-6",
+     "summary": "Done is measured by a search of scripts/, docs/, .claude/agents/, rust/ and tests/ for 'mechanical sweep' finding no live text offering it as a case for the escape.",
+     "class": "within",
+     "why": "It checks the same fault beyond the one file, with its search space stated, and leaves nothing known unfixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -509,6 +553,18 @@
   },
   "### T30 Approach (checklist part A)": {
    "sha256": "254d9f739ec739699ee22b952eee8c573d9336b090375b303272df6c3f01e6e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T33 (the push gate's own text offers its escape for a case that owes nothing)": {
+   "sha256": "eea242294bcc892938bc5c7e075e0b4ae660069dd6ed6f5b29b7d4c231ad7fb7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T33 Approach (checklist part A)": {
+   "sha256": "1c4cb2698fd14a78e291a8775de48ae8a446c18066ec4d309142933d299e9c7b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
@@ -1984,6 +2040,52 @@
      "summary": "Done is measured by the contract's list naming the redraw owed/redrawn.rs detects; one landing, with the hand-in's checks",
      "class": "within",
      "why": "It measures the outcome the task names, a reviewer finding its occasion in its contract, and sets no smaller goal. A claim that it cannot be done goes to the arbiter, so it is not dropped silently."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T33 (the push gate's own text offers its escape for a case that owes nothing)",
+    "### T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-1",
+     "summary": "The decision's text stands and the gate's header follows it: the ESCAPE paragraph drops the mechanical sweep and gives the cases escape_skips_refusal keeps, a spec superseded before it was built and, of the map reviews, a change another task declared.",
+     "class": "within",
+     "why": "This is the task line's own fix (code, the header comment), following the why.md it cites."
+    },
+    {
+     "id": "T33-2",
+     "summary": "The closing refusal's printf, which the task line does not name, is corrected with the header.",
+     "class": "within",
+     "why": "The same fault in the same script, and the text a refused session actually reads. The task line's stated effect is a reader pointed to the escape for a case that owes nothing, so leaving it would leave the defect. Nothing refused or passed changes."
+    },
+    {
+     "id": "T33-3",
+     "summary": "The header's second item names a Mode B map outside legacy-hand-authored-pool/ and every Mode A sheet, and says one that only moved owes nothing.",
+     "class": "within",
+     "why": "The task line asks for the Mode A sheets and the moved-map rule; the legacy pool's exemption is the cited decision's hand_drawn_exempt as it stands, described and not created here."
+    },
+    {
+     "id": "T33-4",
+     "summary": "What the gate refuses, passes and records is left unchanged.",
+     "class": "within",
+     "why": "The task line says the effect is none on what is refused; the fault is in the words only."
+    },
+    {
+     "id": "T33-5",
+     "summary": "A case in tests/hooks/test-review-gate.sh pins that the refusal of a map owing a review names the declared change and no sweep.",
+     "class": "within",
+     "why": "A test that only fails when the corrected wording is absent enforces the fix; it adds no behavior."
+    },
+    {
+     "id": "T33-6",
+     "summary": "Done is measured by a search of scripts/, docs/, .claude/agents/, rust/ and tests/ for 'mechanical sweep' finding no live text offering it as a case for the escape.",
+     "class": "within",
+     "why": "It checks the same fault beyond the one file, with its search space stated, and leaves nothing known unfixed."
     }
    ]
   }

@@ -128,6 +128,8 @@ check "a spec with no fidelity verdict" a blocked
 # GUARD_EDIT_OK: feature 294 - the occasion is an element new to the map, not a moved manifest
 mkrepo b withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; git add -A; git commit -qm reroll
 check "a map gaining an element with no review recorded" b blocked
+# GUARD_EDIT_OK: feature 495 T33 - a map that only moved owes nothing, so the refusal offers the escape for another task's declared change, never for a sweep
+has "...and the refusal offers the escape for another task's declared change, not for a mechanical sweep" b 'o=$(said b); grep -q "a drawing change another task declared" <<<"$o" && ! grep -q "mechanical sweep" <<<"$o"'
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the push asks every owed unit (--landing), the glyph units' hour aside, and a glyph
 # unit with no answer marks the work LANDING, so the dispatch the refusal asks for is due and passes the pair guard
 if [ -f "$T/b/.git/glyph-landing" ]; then echo "  ok      ...and marks the work landing, so its glyph dispatch is due (375 amendment 9)"; PASS=$((PASS+1))
