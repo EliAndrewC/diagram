@@ -74,7 +74,7 @@ fn text(l: &Value, key: &str) -> String {
 }
 
 // The feature and the ids of the run-list name `name` (`477 T16,T17 (repair r9)` -> `477`, `T16,T17`).
-fn feature_ids(name: &str) -> (&str, &str) {
+pub(super) fn feature_ids(name: &str) -> (&str, &str) {
     let mut words = name.split_whitespace();
     (
         words.next().unwrap_or_default(),

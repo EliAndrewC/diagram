@@ -354,3 +354,54 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
         assert_eq!(pool_hold::clear(&common, &[]), [name.to_owned()]);
     }
 }
+
+// 494 T76: a hold of a task whose tree is held names that tree and what ends its builder: `make run-stop` for the runner's whose end
+// is unread, by its repair's id for a repair, else the release; a task with no tree, or whose tree is its repair's, names none.
+#[test]
+fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
+    use l7r_base::names::{lane_dir, LANE_LOG, POOL_LOG};
+    let (dir, root) = layout_world("pool-hold-tree");
+    let common = common_of(&root);
+    let take = builder_tree::run(&words(&["take", "T01", "9001-x"]), &root, &env(&dir));
+    assert_eq!(take.code, 0, "{}", take.stderr);
+    let b1 = take.stdout.trim().to_owned();
+    let hold = |tasks: &str| {
+        let r = run(
+            &root,
+            tasks,
+            "waits its turn",
+            false,
+            "2026-12-20T11:00:00Z",
+        );
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        r.stdout
+    };
+    let line = |file: &std::path::Path, v: &serde_json::Value| {
+        use std::io::Write as _;
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let mut f = std::fs::File::options()
+            .append(true)
+            .create(true)
+            .open(file)
+            .unwrap();
+        writeln!(f, "{v}").unwrap();
+    };
+    assert_eq!(hold("9001 T02").lines().count(), 1);
+    let by_hand = format!("pool-hold: 9001 T01 holds the tree {b1}, with no run-list builder of it at work by the lane's log: stop the builder you briefed there, if it still works, then free the tree: make builder-tree-release T=T01 F=9001\n");
+    assert!(hold("9001 T01").ends_with(&by_hand));
+    let lane = lane_dir(&common).join(LANE_LOG);
+    let mv = |m: &str, task: &str| serde_json::json!({"event": "move", "move": m, "task": task, "builder": b1, "agent_log": "/a/1.log"});
+    line(&lane, &mv("run-dispatch", "9001 T01"));
+    let runner_s = |name: &str, id: &str| {
+        format!("pool-hold: {name} holds the tree {b1}, and the hold does not stop its builder: the lane runner's works on to its end and is then not briefed again. To stop it now: make run-stop T={id} F=9001 REASON=\"<why it is stopped>\"\n")
+    };
+    assert!(hold("9001 T01").ends_with(&runner_s("9001 T01", "T01")));
+    // the tree its repair's: held by the repair's id, never by its task's name
+    let brief = serde_json::json!({"utc": "2026-12-20T11:01:00Z", "event": "brief", "tree": b1, "detail": "9001 T01", "repair": "r5"});
+    line(&common.join(POOL_LOG), &brief);
+    assert_eq!(hold("9001 T01").lines().count(), 1);
+    assert!(hold("r5").ends_with(&runner_s("r5", "r5")));
+    // its end read: no builder of the runner's to stop
+    line(&lane, &mv("run-ended", "9001 T01"));
+    assert!(hold("r5").contains("make builder-tree-release T=T01 F=9001"));
+}

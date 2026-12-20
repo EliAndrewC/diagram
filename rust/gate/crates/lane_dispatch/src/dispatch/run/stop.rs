@@ -147,19 +147,29 @@ fn stopped(
     if !left.is_empty() {
         return Err(format!("the stop is recorded and its task held, but its process(es) {left:?} outlived a KILL: its tree {} stays held", tree.display()));
     }
-    let hand = format!("make builder-tree-release T={} F={feature}", ids.join(","));
-    let became = if clean(&tree) {
-        match launch::release(common, env, &hand) {
-            Ok(()) => "freed".to_owned(),
-            Err(no) => format!("still held - its release refused: {no}"),
-        }
-    } else {
-        format!(
-            "still held: it has changes git status lists; once they are kept or dropped: {hand}"
-        )
-    };
+    let became = let_go(common, env, &tree, (feature, &ids.join(",")));
     let lift = resume::hold_names(&name).join(" ");
     Ok(format!("lane: the runner's builder of {name} stopped, its task held ({reason}); its tree {} {became}. To offer it again: make pool-hold CLEAR=1 TASKS=\"{lift}\"\n", tree.display()))
+}
+
+// The held tree `tree` of the tasks `ids` of `feature`, no builder left in it, freed where [`clean`]; what became of it. The task's
+// briefing lock is the caller's, so no brief takes the tree between the look and the release.
+pub(super) fn let_go(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    tree: &Path,
+    (feature, ids): (&str, &str),
+) -> String {
+    let hand = format!("make builder-tree-release T={ids} F={feature}");
+    if !clean(tree) {
+        return format!(
+            "still held: it has changes git status lists; once they are kept or dropped: {hand}"
+        );
+    }
+    match launch::release(common, env, &hand) {
+        Ok(()) => "freed".to_owned(),
+        Err(no) => format!("still held - its release refused: {no}"),
+    }
 }
 
 // Whether git lists no change, tracked or new, in `tree`; one git cannot read is never clean.

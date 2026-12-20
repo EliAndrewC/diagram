@@ -13,7 +13,7 @@ use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
 use serde_json::Value;
 
-use super::occupied::{cwd_in, HAND_RELEASE};
+use super::occupied::{builders, HAND_RELEASE};
 use super::{git, note, reply, save, text, Env, Pool, LOG};
 
 // The events of the pool's log that settle who last held a tree.
@@ -31,9 +31,10 @@ fn last_hand_release(common: &Path, t: &Tree, holder: &str) -> Option<Value> {
     (last["event"] == HAND_RELEASE && last["detail"] == holder).then_some(last)
 }
 
-// Whether `tree` still carries a builder's work: changes uncommitted, or a process standing in it.
+// Whether `tree` still carries a builder's work: changes uncommitted, or a process but its pre-warm (494 T76) standing in it.
 fn carries(tree: &Path, env: &Env) -> bool {
-    !text(&git(tree, &["status", "--porcelain"]).1).is_empty() || cwd_in(&env.proc, tree)
+    !text(&git(tree, &["status", "--porcelain"]).1).is_empty()
+        || !builders(&env.proc, tree).is_empty()
 }
 
 // The tree `trees` holds for `tasks` of `feature` again, where one was freed from them by hand and still carries work: its

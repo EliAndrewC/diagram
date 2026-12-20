@@ -72,7 +72,7 @@ pub(super) fn handed(p: &Pool, tree: &Path) -> Vec<String> {
 }
 
 // The `brief` lines of `tree`'s hold by `holder` ([`since_held`]).
-pub(super) fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
+pub(crate) fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
     since_held(p, tree, holder, "brief")
 }
 

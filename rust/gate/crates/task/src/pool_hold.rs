@@ -137,8 +137,9 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     }
     reply(
         format!(
-            "pool-hold: held {} - the scheduling policy passes it over (make builder-next, the pool-idle Stop) until make pool-hold CLEAR=1 or a builder's tree is taken for it\n",
-            names.join(", ")
+            "pool-hold: held {} - the scheduling policy passes it over (make builder-next, the pool-idle Stop) until make pool-hold CLEAR=1 or a builder's tree is taken for it\n{}",
+            names.join(", "),
+            in_tree::said(&p, &names)
         ),
         String::new(),
         0,
@@ -370,6 +371,8 @@ fn resume_pause(common: &Path) -> Reply {
     }
 }
 
+// 494 T76: the tree a task just held still holds, and how its builder is stopped
+mod in_tree;
 // 477 T344: the run list, `make pool-run`
 pub mod run;
 

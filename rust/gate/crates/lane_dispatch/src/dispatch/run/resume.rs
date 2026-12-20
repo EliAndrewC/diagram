@@ -10,8 +10,9 @@
 // NOT AGAIN where: its report says a hand-in was REFUSED (a refusal the builder could not answer - an owed claims round - is the
 // session's, `common.md`); its tree is no longer its task's (handed in, or taken since); the run list it was dispatched under no
 // longer stands; its dispatch line keeps no brief command (one from before 477 T522); or the session HOLDS the task (`make
-// pool-hold`, 494 T49, [`hold`]: 496 T21, held and its builder killed on 2026-12-19, was briefed again four minutes on), its tree
-// staying held, the end's line saying so. The brief is made under the task's briefing lock, which a release, a hold and a stop of it
+// pool-hold`, 494 T49, [`hold`]: 496 T21, held and its builder killed on 2026-12-19, was briefed again four minutes on). A held
+// task's tree is freed where git lists no change in it, else kept with its work (494 T76, [`set_aside`]), whatever run list stands,
+// the end's line saying which. The brief is made under the task's briefing lock, which a release, a hold and a stop of it
 // take too (`run_held::turn`), and both are asked again once it is held. Past [`super::RESUMES`] such briefs a
 // reviewer decides each further one (489 T98, `super::restart`), the end waking no one while it reads. A re-brief that does not
 // start puts the report back and says why in the end's waking line; the session briefs it by hand, as before.
@@ -36,7 +37,7 @@ mod last_check;
 pub enum Again {
     // Not its to brief again: its end said as ever.
     No,
-    // The session holds its task (494 T49): the hold's words ([`hold`]).
+    // The session holds its task (494 T49): the hold's words and what became of its tree ([`set_aside`]).
     Held(String),
     // Briefed [`RESUMES`] times already: after how many builders its restart is reviewed, and the reviewer's output (489 T98).
     Reviewing(usize, String),
@@ -54,10 +55,7 @@ impl Again {
     pub fn said(&self) -> (bool, String) {
         match self {
             Self::No => (false, String::new()),
-            Self::Held(why) => (
-                false,
-                format!("; not briefed again - {why}; its tree stays held"),
-            ),
+            Self::Held(why) => (false, format!("; not briefed again - {why}")),
             Self::Reviewing(n, out) => (
                 true,
                 format!("; stopped {n} times, its restart is reviewed (489 T98; the reviewer's output: {out})"),
@@ -88,6 +86,17 @@ pub fn again(
     (lines, d): (&[Value], &Value),
     text: Option<&str>,
 ) -> Again {
+    let refused = text
+        .into_iter()
+        .flat_map(str::lines)
+        .find_map(|l| l.trim().strip_prefix("STATE:"))
+        .is_some_and(|s| s.contains("refused"));
+    if refused || !holds(common, d) {
+        return Again::No;
+    }
+    if let Some(why) = hold(common, d).and_then(|_| set_aside(common, env, d)) {
+        return Again::Held(why);
+    }
     let (Some(_), Some(run), Some(program)) = (
         d["cmd"].as_str(),
         l7r_lane::pool_hold::run::read(common),
@@ -95,16 +104,8 @@ pub fn again(
     ) else {
         return Again::No;
     };
-    let refused = text
-        .into_iter()
-        .flat_map(str::lines)
-        .find_map(|l| l.trim().strip_prefix("STATE:"))
-        .is_some_and(|s| s.contains("refused"));
-    if d["run"] != run.utc.as_str() || refused || !holds(common, d) {
+    if d["run"] != run.utc.as_str() {
         return Again::No;
-    }
-    if let Some(why) = hold(common, d) {
-        return Again::Held(why);
     }
     let at = restart::At { common, env, now };
     let n = restart::attempts(lines, d).len();
@@ -140,16 +141,13 @@ pub(super) fn brief(
     let briefing = run_held::briefing(common, name, std::process::id());
     // 494 T49: what a release, a hold or a stop of the task did before this had the lock
     if briefing.missed() {
-        return Err(
-            "another command holds its briefing lock (its tree's release, a hold or a stop of it)"
-                .to_owned(),
-        );
+        return Err(MISSED.to_owned());
     }
     if !holds(common, d) {
         let tree = d[FIELD].as_str().unwrap_or_default();
         return Err(format!("its tree {tree} is no longer its task's"));
     }
-    if let Some(why) = hold(common, d) {
+    if let Some(why) = aside_held(common, env, d) {
         return Err(why);
     }
     let kept = aside(report, n);
@@ -191,11 +189,39 @@ fn hold(common: &Path, d: &Value) -> Option<String> {
         .iter()
         .find_map(|n| l7r_lane::pool_hold::holding(&held, n))?;
     Some(format!(
-        "{} is held (make pool-hold: {}); to go on, brief it by hand in its tree, which lifts the hold: {}",
+        "{} is held (make pool-hold: {}); to go on, brief it by hand, which lifts the hold: {}",
         h.name,
         h.reason,
         d["cmd"].as_str().unwrap_or_default()
     ))
+}
+
+// Why a command found its task's briefing lock taken.
+const MISSED: &str =
+    "another command holds its briefing lock (its tree's release, a hold or a stop of it)";
+
+// THE HELD TASK SET ASIDE (494 T76) at the end of its dispatch `d`: the hold's words and what became of its tree, under the task's
+// briefing lock; none where the hold was lifted before this had the lock, so the task is briefed again as any.
+fn set_aside(common: &Path, env: &dyn Fn(&str) -> Option<String>, d: &Value) -> Option<String> {
+    let name = d["task"].as_str().unwrap_or_default();
+    let briefing = run_held::briefing(common, name, std::process::id());
+    if briefing.missed() {
+        return hold(common, d).map(|why| format!("{why}; its tree still held - {MISSED}"));
+    }
+    aside_held(common, env, d)
+}
+
+// [`set_aside`] under a briefing lock the caller holds.
+fn aside_held(common: &Path, env: &dyn Fn(&str) -> Option<String>, d: &Value) -> Option<String> {
+    let why = hold(common, d)?;
+    let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
+    let name = d["task"].as_str().unwrap_or_default();
+    let became = if holds(common, d) {
+        super::stop::let_go(common, env, tree, restart::feature_ids(name))
+    } else {
+        "no longer its task's".to_owned()
+    };
+    Some(format!("{why}; its tree {became}"))
 }
 
 // Whether the pool's tree `d` names is still held by its task (its feature, every id of its name).

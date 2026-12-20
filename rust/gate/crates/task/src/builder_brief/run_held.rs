@@ -37,9 +37,8 @@ pub const DISPATCHED: &str = "run-dispatch";
 // The move the lane's runner logs once a run-list builder ended, keyed by its output file (`dispatch::run::ENDED`).
 pub const ENDED: &str = "run-ended";
 
-// The refusal of a hand brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`,
-// where a run-list builder still working one of them is logged; none where none is.
-pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
+// The run-list dispatches of `tasks` of feature `key` in the lane's log under `common` whose end no [`ENDED`] move logs, oldest first.
+pub(crate) fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
     let lines = l7r_lane::lane_log::lines_of(
         &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
     );
@@ -49,16 +48,21 @@ pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -
             .iter()
             .any(|e| moved(e, ENDED) && e["agent_log"] == d["agent_log"])
     };
+    lines
+        .iter()
+        .filter(|d| moved(d, DISPATCHED) && !ended(d))
+        .filter(|d| names(d["task"].as_str().unwrap_or_default(), key, tasks))
+        .cloned()
+        .collect()
+}
+
+// The refusal of a hand brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`,
+// where a run-list builder still working one of them is logged; none where none is.
+pub(super) fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
-    let d = lines.iter().rev().find(|d| {
-        moved(d, DISPATCHED)
-            && names(&text(&d["task"]), key, tasks)
-            && !ended(d)
-            && l7r_lane::lane_wake::agent::lives(
-                proc,
-                d["pid"].as_u64().unwrap_or(0),
-                &text(&d["marker"]),
-            )
+    let d = unended(common, key, tasks).into_iter().rfind(|d| {
+        let pid = d["pid"].as_u64().unwrap_or(0);
+        l7r_lane::lane_wake::agent::lives(proc, pid, &text(&d["marker"]))
     })?;
     Some(format!("builder-brief: refused - {} is the lane's runner's: its run-list builder {} (pid {}, output {}) works it in {} since {}, so a hand brief would start a second builder in its tree (477 T480, 2026-12-13). Its report, or its end with none, wakes the session\n", text(&d["task"]), text(&d["marker"]), d["pid"], text(&d["agent_log"]), text(&d["builder"]), text(&d["utc"])))
 }

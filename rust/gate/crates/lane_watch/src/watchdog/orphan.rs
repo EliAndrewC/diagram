@@ -1,6 +1,6 @@
 // A HELD TREE WITH NO LIVE BUILDER (477 T487): a pool tree a task or repair holds past [`ORPHAN_S`] whose builder is gone - no
-// process stands in it ([`cwd_in`]: a headless builder the runner starts runs IN its tree, and every command a builder runs `cd`s
-// there) and no agent the session's transcript reads as running names it in its brief ([`named`]: a builder the session briefs
+// process but its pre-warm (494 T76) stands in it ([`builders`]: a headless builder the runner starts runs IN its tree, and every
+// command a builder runs `cd`s there) and no agent the session's transcript reads as running names it in its brief ([`named`]: a builder the session briefs
 // carries `TREE=<its tree>`) - is a finding of the watchdog's, said once for that hold and then hourly (477 T617; its tree and
 // `since` read back from the watchdog's own wake lines, [`said`]). WHY: on 2026-12-13 repair r497's builder (477 T440, tree b4)
 // ended by about 14:15Z with nothing handed in and no report; its tree stayed held, the watchdog's busy rule read the hold
@@ -47,7 +47,7 @@ pub fn orphaned(
 
 // The watchdog's test of a live builder, its two halves: a process standing in the tree, a running agent's brief naming it -
 // the `task` crate's since 477 T554, whose hand release (`make builder-tree-release`) reads the same test.
-pub use l7r_gate_task::builder_tree::occupied::{cwd_in, named};
+pub use l7r_gate_task::builder_tree::occupied::{builders, named};
 
 // The holds already said: each (tree, since) of an [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
 // later (477 T617: once, then hourly - `after` an hour back, [`super::stall::AGAIN_S`]); a wake line with no time is read as said.

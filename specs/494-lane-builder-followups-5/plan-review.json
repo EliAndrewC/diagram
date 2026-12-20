@@ -2077,6 +2077,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T76 (a held task's builder was briefed again, nothing said how to stop it, and an idle pre-warm refused its tree's release)": {
+   "sha256": "51d5f1d75a7ebf7cc03347a175b0fb1cd4631bf7a7363a924743b11f0a608798",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "37d1d26d51e04d94b189fdcd453b2125440a71563f0a6a19c9bee6cc1b1e80fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6184,6 +6196,96 @@
      "summary": "Checklist part A: goal, constraints, exits, and done measured on a real repository and by a flow test",
      "class": "within",
      "why": "Restates the three parts and tests them; it decides nothing further."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T76 (a held task's builder was briefed again, nothing said how to stop it, and an idle pre-warm refused its tree's release)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T76-1",
+     "summary": "At the end of a held task's builder the runner frees the tree where git status lists no change, by make run-stop's step; a changed tree, or one whose release is refused, stays held and the waking line says which.",
+     "class": "within",
+     "why": "Part (1) of the task line: its tree freed where clean. Keeping a changed tree is the same condition read the other way."
+    },
+    {
+     "id": "T76-2",
+     "summary": "make pool-hold of a task that holds a tree names the tree and make run-stop for a runner's builder, else the tree's release, that builder being the session's own to stop.",
+     "class": "within",
+     "why": "Part (2): the reply says the tree is held and names how to stop the builder, for each kind of builder."
+    },
+    {
+     "id": "T76-3",
+     "summary": "A tree's own pre-warm and every process under it is no builder at work, told by the words prewarm and --since one after the other on its command line.",
+     "class": "within",
+     "why": "Part (3). The compile under a pre-warm is the pre-warm's own work, and a builder beside it still refuses the release."
+    },
+    {
+     "id": "T76-red-first",
+     "summary": "The new cases are written but not run failing first, each fault having been seen happen on 2026-12-19.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'Red-first each'. The GM's words of 2026-12-19 (about 15:02Z) propose exactly this: write the failing tests but do not compile and run them until the code is written, coverage kept. His condition was a check of whether the failing run pays; the plan cites common.md as the rule that came of it, which is outside this bundle and was not read. The tests are all still owed, and the task line itself records the faults as observed."
+    },
+    {
+     "id": "T76-choice-1",
+     "summary": "The end of a held task's builder still wakes the session, its tree freed or not.",
+     "class": "within",
+     "why": "Nothing asked for the wake to go; the task is still not resumed and its tree is still freed."
+    },
+    {
+     "id": "T76-choice-2",
+     "summary": "The hold is asked before the run list, so a held task's clean tree is freed after the list moved on too.",
+     "class": "within",
+     "why": "Carries part (1) to every held task, whatever became of its run list."
+    },
+    {
+     "id": "T76-choice-3",
+     "summary": "A builder's end whose report says its hand-in was refused is left alone, held or not, so its tree is not freed by this step.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (1) frees a held task's tree where clean, and this leaves one case out. A refused hand-in is work offered and not taken, which an empty git status does not show to be safe elsewhere, so freeing on that sign alone could lose it: the rule's own condition, that nothing is left in the tree, is not established. The task is still not resumed and the refusal goes to the session, so the fault observed on 491 T09 does not come back by this route."
+    },
+    {
+     "id": "T76-choice-4",
+     "summary": "A handout's pre-warm is left out of the count as an idle one is.",
+     "class": "within",
+     "why": "The same process by the same command; part (3)'s reason, that a pre-warm is no builder, holds for it alike."
+    },
+    {
+     "id": "T76-choice-5a",
+     "summary": "The watchdog's test of a live builder and the re-hold of a freed tree read the same answer as the release.",
+     "class": "within",
+     "why": "Part (3) says the pre-warm does not count as a builder at work in the tree, with no limit to the release; one answer for every reader is that rule applied."
+    },
+    {
+     "id": "T76-choice-5b",
+     "summary": "Dropping a tree from disk (shed.rs) still waits for every process in it, the pre-warm too.",
+     "class": "within",
+     "why": "That step asks whether anything runs in a directory about to be deleted, not whether a builder is at work, so part (3) does not reach it."
+    },
+    {
+     "id": "T76-choice-6",
+     "summary": "make pool-hold stops no builder itself.",
+     "class": "within",
+     "why": "Part (2) asks that it say the tree is held and name how to stop the builder, not that it stop it."
+    },
+    {
+     "id": "T76-tests",
+     "summary": "The cases use stand-in processes and a stand-in release; a live hold is not measured, and the plan says so.",
+     "class": "within",
+     "why": "The task line asks for tests of each part, not a live run."
+    },
+    {
+     "id": "T76-order",
+     "summary": "T76 follows 494 T49 and leaves T78, the briefing refusal's wording, open.",
+     "class": "within",
+     "why": "T78 is its own task; none of T76's three parts is put off to it."
     }
    ]
   }
