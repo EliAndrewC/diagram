@@ -36,6 +36,8 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T58 [kind: local/tooling] an ask of a kept check whose first read of the code fails runs make inside its own call, so it is lost at the call's time limit and works beside a run of the same check already under way - scripts/gates/last-run.sh, the line began=$(code) ... || exec make; read in the code by 497 T15, not seen to happen; read it again as --state does, then follow the live run or start a detached one
       research: rendering
+- [ ] T60 [kind: docs/tooling] scripts/hooks/lib/build-slot.sh line 27's comment still gives L7R_BUILD_SLOTS_ROOM's default as 2; since 494 T22 it is 14, and 2 only at the policy places (found by 494 T22's repair r660)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=497) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

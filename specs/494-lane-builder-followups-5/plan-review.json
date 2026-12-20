@@ -1908,6 +1908,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T22 repair r660 (check-3358 red in hooks-changed: test-l7r-gate.4.sh counted on four places)": {
+   "sha256": "04f53dc74f9ba44380c5587ad56b3dd37cd8b5a708aeac3668c4d21ae5a0021c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5785,6 +5791,45 @@
      "summary": "The refusal by rank is left as T46 built it (68a0afee3e); nothing added",
      "class": "within",
      "why": "The line's second half, that a held task is not refused its start by rank, is stated as already delivered by T46, so it is met and not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T22 repair r660 (check-3358 red in hooks-changed: test-l7r-gate.4.sh counted on four places)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-r660-a",
+     "summary": "The red case is fixed in the test, not the code: staging's build taking room-2 with no wait is the raised default working",
+     "class": "within",
+     "why": "The GM asked for more build slots and for builds not to wait needlessly (2026-12-19, 22:20 and 23:06 EST); changing the code to make the old case pass would undo that."
+    },
+    {
+     "id": "T22-r660-b",
+     "summary": "No red run is made before the fix, as the fault was seen in the gate's log",
+     "class": "within",
+     "why": "The GM asked to skip the run of failing tests before the code where it earns nothing (2026-12-19, 15:02Z); here the failure was already observed."
+    },
+    {
+     "id": "T22-r660-c",
+     "summary": "The cases that hold slot-0 to slot-3 as every place run under L7R_BUILD_POLICY=places",
+     "class": "within",
+     "why": "The four slots are every place only under that policy. The promotion queue's reserved slot (GM, 494 T58) is still asserted: develop's refresh starts in critical-0, staging's build waits and never takes it."
+    },
+    {
+     "id": "T22-r660-d",
+     "summary": "Cases added for the default: staging's build takes a room slot and leaves critical-0 alone; with every token past the reserve held, develop's refresh builds on token-0; the waiting tool build is left to shard 5's case",
+     "class": "within",
+     "why": "They enforce what was asked under the policy that really runs: more slots, and a place kept for the promotion queue. Moving the old cases to places therefore does not leave the default unguarded."
+    },
+    {
+     "id": "T22-r660-e",
+     "summary": "The test helper drops the caller's L7R_BUILD_POLICY, and no code outside the test changes",
+     "class": "within",
+     "why": "Makes the cases read the same in every shell; no behavior changes."
     }
    ]
   }
