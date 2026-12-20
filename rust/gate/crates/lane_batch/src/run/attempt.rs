@@ -360,7 +360,7 @@ pub(super) fn read_refusal(
     // A FIRST-PASS REFUSAL NAMING NO CHANGE EJECTS NOTHING (461 T15's plan review, round 1): a lock or an owed round is no change's
     // fault and refuses their repairs again - and every half a halving ran, so halving it would eject every change one by one (461
     // T24) - so the runner stops with the batch open, as at exit -1; a hold waits, and a refusal whose rows name changes routes them
-    // (461 T109, below)
+    // (461 T109, below); a split's part refused on rows naming files is that part's red (499 T35, [`unowned`])
     if let Refusal::Unnamed(rows) = &refused {
         // ... but a spec or archive row `staging` has fixed since the snapshot is taken from it, the attempt run again (465 T11)
         if spec_taken::took(l, id, tree, rows)? {
@@ -375,8 +375,10 @@ pub(super) fn read_refusal(
         if !halving && fixup::refused(l, id, rows, &red) {
             return Ok(Attempt::Red(red));
         }
-        // ... and one on files no change holds ends a snapshot batch, naming each and its owner (468 T11, [`unowned`]), else stops
-        return unowned::read(l, (id, tree), (n, halving), rows, (output, &at));
+        // ... and one on files no change holds ends a snapshot batch, naming each and its owner (468 T11, [`unowned`]); a split's part
+        // is red (499 T35); else it stops
+        let read = unowned::read(l, (id, tree), (n, halving), rows, (output, &at))?;
+        return Ok(read.unwrap_or(Attempt::Red(red)));
     }
     // A HOLD IS A WAIT (461 T109): the changes it holds wait for the task holding them to land, the rest run again
     if let Refusal::Held {

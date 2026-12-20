@@ -18,6 +18,7 @@ use crate::run::seam::drive;
 use crate::run::snapshot::{out, recheck, rev_list};
 use crate::run::{attempt_file, bring, git, in_tree, land, spec_of, HandIn, Lane, Redden};
 
+pub(in crate::run) mod chains;
 pub(in crate::run) mod step;
 
 use step::{Desc, Do, Judged, Outcome, Point, Span};
@@ -45,7 +46,8 @@ pub(in crate::run) fn bisect(
     drive(&desc, step::next, |a| act(l, &on, &desc, &mut at, a))?
 }
 
-// THE READER: the batch's chain, the fix-up no point of it (it rides every prefix, [`ride`], 464 T82), its spans and its merges.
+// THE READER: the batch's chain, the fix-up no point of it (it rides every prefix, [`ride`], 464 T82), its spans, its merges and its
+// repair chains (499 T35, [`chains`]).
 fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: Option<&str>) -> Desc {
     let name = ref_of(s.id);
     let of = |more: &[&str]| {
@@ -56,12 +58,18 @@ fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: Option<&str>) -> Desc {
         .into_iter()
         .filter(|c| fix != Some(c.as_str()))
         .collect();
+    let (lane, entries) = (log::read(l.common), crate::repairs::read(l.common));
+    let links = chains::Links {
+        lane: &lane,
+        entries: &entries,
+        todo,
+        mends: &|c, p| chains::menders(s.tree, c, p),
+    };
     desc(
         (&chain, &of(&["--merges"])),
-        &log::read(l.common),
         s.id,
-        todo,
         crate::run::fixup::fixed::units(l, s.id),
+        &links,
     )
 }
 
@@ -69,11 +77,11 @@ fn read(l: &Lane, s: &Snap, todo: &[&HandIn], fix: Option<&str>) -> Desc {
 // names the copy's own sha.
 fn desc(
     (chain, merges): (&[String], &[String]),
-    lane: &[Value],
     id: &str,
-    todo: &[&HandIn],
     fixed: Vec<String>,
+    links: &chains::Links,
 ) -> Desc {
+    let (lane, todo) = (links.lane, links.todo);
     let origin: Vec<String> = chain.iter().map(|c| out::origin_of(lane, id, c)).collect();
     let change = |from: &str| todo.iter().find(|h| log::names(&h.commit, from));
     let point = |(sha, from): (&String, &String)| Point {
@@ -81,10 +89,13 @@ fn desc(
         change: change(from).map(|h| h.commit.clone()),
         merge: merges.contains(sha),
     };
+    let points: Vec<Point> = chain.iter().zip(&origin).map(point).collect();
+    let chains = chains::of(&points, &origin, links);
     Desc {
-        chain: chain.iter().zip(&origin).map(point).collect(),
+        chain: points,
         spans: spans(chain, &origin, lane),
         fixed,
+        chains,
     }
 }
 

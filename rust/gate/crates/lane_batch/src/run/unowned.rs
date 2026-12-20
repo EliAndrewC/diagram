@@ -29,12 +29,18 @@
 // naming how many of the record gate's owed units develop answered beside the rest.
 //
 // STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
-// lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
+// lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch - the stop line naming
 // whatever files the rows do name, and each other row of the refusal that names a change of the batch, with that change ([`beside`],
 // 477 T153: lane-292's stop line named its record row alone, and the push-checks row placed on 454 T17 was read as placed nowhere).
 // But a snapshot batch so stopped once `develop` has moved past its snapshot ends, to re-form on its tip ([`past`], 477 T511), a
 // re-formed one again and at a restart (477 T579) - and so is a bisection's part where its whole set was red on content no change of
 // the batch wrote, as that red itself is before any bisection ([`foreign`], 497 T84).
+//
+// A PART OF A SPLIT (a bisection's prefix, a halving's set) refused so on a row naming a file, and not ended by the rule above, is that
+// part's RED, never a stop (499 T35, the GM's words of lane-628): its cut is a chain's end, a state a change hands in, so the search
+// reads it as it reads any red part. A row naming no file - a lock, an owed round - still stops: it says nothing of the part's content,
+// and read red in every part it would eject the changes one by one (461 T15, T24). WHY: lane-628's first half was refused on
+// spec-lint at attempts 4, 6, 8, 11 and 13, each stopping the runner, the bisection never running its other half.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -279,7 +285,8 @@ pub(super) fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
 }
 
-// THE READER of a refusal (491 T05): what [`refused`] decides on, read of batch `id`'s candidate in `tree`.
+// THE READER of a refusal (491 T05): what [`refused`] decides on, read of batch `id`'s candidate in `tree`; none where it is a split
+// part's red.
 //
 // # Errors
 //
@@ -290,7 +297,7 @@ pub(super) fn read(
     n: (usize, bool),
     rows: &[String],
     output: (&str, &str),
-) -> Result<Attempt, String> {
+) -> Result<Option<Attempt>, String> {
     let reads = Reads {
         each: &by_files(tree, &of_batch_changes(&log::read(l.common), id)),
         written: &|p| written(tree, p),
@@ -302,7 +309,8 @@ pub(super) fn read(
 
 // THE REFUSAL READ (the module's doc): batch `id`'s first pass at attempt `n`, in `tree`, refused on `rows` naming no change, its
 // `output` and attempt file `at`, over `reads` - the batch's end line ([`Attempt::Unowned`], none where the batch before it ended on the same
-// files), else the runner stopped as before.
+// files), else none for a part of a split on rows naming files (`halving`: the part's red, 499 T35), else the runner stopped as before.
+// Its steps: the rows read ([`Seen`]), then the batch not ended ([`not_ended`]) or ended ([`ended`]).
 //
 // # Errors
 //
@@ -314,7 +322,7 @@ fn refused(
     rows: &[String],
     (output, at): (&str, &str),
     reads: &Reads,
-) -> Result<Attempt, String> {
+) -> Result<Option<Attempt>, String> {
     let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), output);
     let whole: Vec<&str> = reds
         .iter()
@@ -328,40 +336,107 @@ fn refused(
         }
     }
     let lines = log::read(l.common);
-    let owners = by_owner(&files, &of_batch(&lines, id), reads.written);
-    let checks: Vec<String> = whole.iter().flat_map(|t| attribute::checks(t)).collect();
-    let held = shared(&reds, reads.each, rows);
+    let seen = Seen {
+        owners: by_owner(&files, &of_batch(&lines, id), reads.written),
+        held: shared(&reds, reads.each, rows),
+        files,
+        whole: &whole,
+        reds: &reds,
+        lines: &lines,
+    };
     // a part of a halving is read as its whole set's red was: one on content no change wrote ends the batch too (497 T84, [`foreign`])
     let snapshot = frozen(&lines, id).filter(|_| !halving || foreign::halved(&lines, id));
-    let d = snapshot.clone().filter(|_| !halving && !files.is_empty());
-    let Some(d) = d else {
-        let named = if owners.is_empty() {
-            String::new()
-        } else {
-            format!(" - {owners}")
-        };
-        let beside = beside(&reds, reads, rows);
-        // an md-size row on a file several changes hold (468 T284's `shared`) names a file of the batch: refused as today
-        if let Some(d) = snapshot.as_deref().filter(|_| held.is_empty()) {
-            let tip = (reads.past)(d)?;
-            // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151,
-            // [`develop`]) - but one whose develop is past its snapshot already re-forms there at once (497 T62), where it was not
-            // itself re-formed so
-            if !halving && beside.is_empty() && (tip.is_none() || develop::rebuilt(&lines, id)) {
-                return develop::waits(l, (id, d, n), rows, at, &lines);
-            }
-            // A STOP ON A STALE SNAPSHOT (477 T511, [`past`]): develop past the snapshot, the batch ended to re-form on its tip
-            if let Some(line) = past::ended(l, (id, d, n), &past::Stop::row(rows, at), &lines, tip)?
-            {
-                return Ok(Attempt::Unowned(Some(line)));
-            }
-        }
-        return stopped(
+    let d = snapshot
+        .clone()
+        .filter(|_| !halving && !seen.files.is_empty());
+    let at = (id, tree, at);
+    match d {
+        Some(d) => ended(l, at, (n, &d), rows, &seen),
+        None => not_ended(
             l,
-            id,
-            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named}{held}{beside} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
-        );
+            at,
+            (n, halving),
+            (rows, snapshot.as_deref()),
+            reads,
+            &seen,
+        ),
+    }
+}
+
+// What a refusal's rows come to, read once by [`refused`] for its steps.
+struct Seen<'x> {
+    // the files the rows name, each once, and their owners
+    files: Vec<String>,
+    owners: String,
+    // the rows' md-size ones on a file several changes hold (468 T284's `shared`)
+    held: String,
+    // the rows' whole texts, the refusal's reds and the lane's lines
+    whole: &'x [&'x str],
+    reds: &'x [attribute::Red],
+    lines: &'x [Value],
+}
+
+// THE BATCH NOT ENDED ([`refused`]'s step): it waits on `develop`, or ends past a stale snapshot, or is a split's part's red, or the
+// runner stops.
+fn not_ended(
+    l: &Lane,
+    (id, _, at): (&str, &Path, &str),
+    (n, halving): (usize, bool),
+    (rows, snapshot): (&[String], Option<&str>),
+    reads: &Reads,
+    seen: &Seen,
+) -> Result<Option<Attempt>, String> {
+    let named = if seen.owners.is_empty() {
+        String::new()
+    } else {
+        format!(" - {}", seen.owners)
     };
+    let beside = beside(seen.reds, reads, rows);
+    // an md-size row on a file several changes hold (468 T284's `shared`) names a file of the batch: refused as today
+    if let Some(d) = snapshot.filter(|_| seen.held.is_empty()) {
+        let tip = (reads.past)(d)?;
+        // A ROW NAMING NO CHANGE AND NO FILE OF A SNAPSHOT BATCH, no row beside it naming one, waits on develop (477 T151,
+        // [`develop`]) - but one whose develop is past its snapshot already re-forms there at once (497 T62), where it was not
+        // itself re-formed so
+        if !halving && beside.is_empty() && (tip.is_none() || develop::rebuilt(seen.lines, id)) {
+            return develop::waits(l, (id, d, n), rows, at, seen.lines).map(Some);
+        }
+        // A STOP ON A STALE SNAPSHOT (477 T511, [`past`]): develop past the snapshot, the batch ended to re-form on its tip
+        if let Some(line) = past::ended(l, (id, d, n), &past::Stop::row(rows, at), seen.lines, tip)?
+        {
+            return Ok(Some(Attempt::Unowned(Some(line))));
+        }
+    }
+    // A PART OF A SPLIT IS RED, NEVER A STOP (499 T35): its cut is a chain's end (`snapshot::red::bisect::chains`), a state a
+    // change hands in, so a row on its files is that part's red; a row naming no file (a lock, an owed round) still stops
+    if halving && !seen.files.is_empty() {
+        return Ok(None);
+    }
+    let held = &seen.held;
+    stopped(
+        l,
+        id,
+        format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named}{held}{beside} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
+    )
+}
+
+// THE BATCH ENDED ([`refused`]'s step) on the files its rows name, `d` the snapshot it froze: its [`EVENT`] line, and its end line -
+// none where said already.
+fn ended(
+    l: &Lane,
+    (id, tree, at): (&str, &Path, &str),
+    (n, d): (usize, &str),
+    rows: &[String],
+    seen: &Seen,
+) -> Result<Option<Attempt>, String> {
+    let (files, owners, held, whole, lines) = (
+        &seen.files,
+        &seen.owners,
+        &seen.held,
+        seen.whole,
+        seen.lines,
+    );
+    let checks: Vec<String> = whole.iter().flat_map(|t| attribute::checks(t)).collect();
     // the batch before it ended on the same files: said already
     let last = lines
         .iter()
@@ -376,18 +451,18 @@ fn refused(
         &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "files": files, "owners": owners, "checks": checks, "attempt": at}),
     )?;
     if again {
-        return Ok(Attempt::Unowned(None));
+        return Ok(Some(Attempt::Unowned(None)));
     }
     // A RECORD CHECK ANSWERED ONLY AT DEVELOP'S CONTENT (477 T127, the module's doc): no run of this snapshot can pass, and develop's
     // next snapshot carries what was answered - nothing for the session to fix or file; only where it is the one row and every unit
     // it owes is so (477 T138)
-    let elsewhere = at_develop(&whole);
+    let elsewhere = at_develop(whole);
     if whole.len() == 1 && elsewhere.is_some_and(|(m, owed)| m == owed) {
-        return Ok(Attempt::Unowned(Some(format!(
+        return Ok(Some(Attempt::Unowned(Some(format!(
             "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on record checks answered only at develop's content, not the snapshot's ({}) - the answer stands for content this batch does not carry, so no run of it can pass; its changes re-form on develop's next snapshot, which carries that content, and nothing is the session's to do (477 T127, as the round arbiter ruled ask:lane-280-stale-originals): {at}",
-            short(&d),
+            short(d),
             files.join(", ")
-        ))));
+        )))));
     }
     let mut named: Vec<&str> = Vec::new();
     for c in whole.iter().flat_map(|t| t.split('`').skip(1).step_by(2)) {
@@ -419,11 +494,11 @@ fn refused(
         }
         format!(" - {m} of the record gate's {owed} owed unit(s) answered only at develop's content ({}){other}", there.join(", "))
     });
-    Ok(Attempt::Unowned(Some(format!(
+    Ok(Some(Attempt::Unowned(Some(format!(
         "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}) - {owners}{part}{held} - the session fixes it in its clone and files it (`make file-staged MSG=\"<subject>\"`){cmds}; the batch's changes re-form on develop's next snapshot: {at}",
-        short(&d),
+        short(d),
         rows.join("; ")
-    ))))
+    )))))
 }
 
 // The record gate's units in `rows` (477 T138): those answered only at `develop`'s content (`owed`'s `at_develop::said`, its

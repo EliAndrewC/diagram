@@ -235,3 +235,33 @@ fn a_part_that_ends_the_batch_ends_the_bisection_with_what_landed() {
     assert_eq!(end.landed, ["a", "b"]);
     assert!(end.gone.is_empty());
 }
+
+// 499 T35: the cuts a split may take are a chain's ends - none inside a repair chain, the whole always one.
+#[test]
+fn a_split_cuts_only_at_a_chain_s_ends() {
+    assert_eq!(cuts(6, &[]), [1, 2, 3, 4, 5, 6]);
+    assert_eq!(cuts(6, &[(1, 3)]), [1, 4, 5, 6]);
+    assert_eq!(cuts(6, &[(1, 3), (2, 5)]), [1, 6]);
+    assert_eq!(cuts(3, &[(0, 2)]), [3]);
+    assert!(cuts(0, &[(0, 2)]).is_empty());
+}
+
+// 499 T35 (lane-628): a chain of [b, c, d] - a change, its repair, the commit that mends it - is never cut: the search runs no prefix
+// ending at b or c, and a red in it is read on the chain's last commit; a chain at the front asks the base, as the first change does.
+#[test]
+fn a_red_inside_a_repair_chain_is_searched_by_the_chain_s_ends_alone() {
+    let mut d = desc(&["a", "b", "c", "d", "e", "f"]);
+    d.chains = vec![(1, 3)];
+    let (calls, end) = walk(&d, landing("c", &red()));
+    for inside in [Do::Bring(2), Do::Bring(3)] {
+        assert!(!calls.contains(&inside), "{calls:?}");
+    }
+    assert_eq!(calls[..2], [Do::Bring(4), land(&["a", "b", "c", "d"])]);
+    assert_eq!(calls.last(), Some(&Do::Eject("d".to_owned())));
+    assert_eq!(end.unwrap().landed, ["a"]);
+    // the chain first: the base asked before its last commit is blamed
+    d.chains = vec![(0, 2)];
+    let (calls, end) = walk(&d, landing("b", &red()));
+    assert!(calls.contains(&gate(0, false)), "{calls:?}");
+    assert_eq!(end.unwrap().gone, ["c"]);
+}

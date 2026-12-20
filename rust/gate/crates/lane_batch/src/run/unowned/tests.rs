@@ -191,13 +191,15 @@ fn refused_at(
         subject: &|_| "461 T01: one".to_owned(),
         past: &|_| Ok(tip.map(str::to_owned)),
     };
-    let out = refused(l, (id, l.common), n, &units, (text, "at"), &reads)?;
-    let mut said = Err("the refusal is not read as its rows'".to_owned());
-    if let Attempt::Unowned(line) = out {
-        said = Ok(line);
+    match refused(l, (id, l.common), n, &units, (text, "at"), &reads)? {
+        Some(Attempt::Unowned(line)) => Ok(line),
+        None => Err(PART_RED.to_owned()),
+        Some(_) => Err("the refusal is not read as its rows'".to_owned()),
     }
-    said
 }
+
+// What [`refused_at`] says of a split's part read as its red (499 T35).
+const PART_RED: &str = "the part's red";
 
 // A bare directory holding the stale page, and a lane over it.
 fn bare(tag: &str) -> TempDir {
@@ -249,7 +251,7 @@ fn a_refusal_read_where_no_commit_is_ends_the_batch_on_its_row_s_feature() {
     let reds = attribute::reds(&[], ("", ""), &Place::read(l.common, &[]), &text);
     let units: Vec<String> = reds.into_iter().map(|r| r.unit).collect();
     let out = read(&l, ("lane-1", l.common), (1, false), &units, (&text, "at"));
-    assert!(matches!(out, Ok(Attempt::Unowned(Some(_)))));
+    assert!(matches!(out, Ok(Some(Attempt::Unowned(Some(_))))));
     let owners = format!("feature 461-x's spec: {PART}");
     assert_eq!(of(dir.path(), EVENT)[0]["owners"], owners);
 }
@@ -356,7 +358,8 @@ fn an_md_size_row_on_a_file_two_changes_hold_ends_the_batch_saying_so() {
 // 497 T84 (lane-625's attempts 2 and 5): a part refused on a row naming no change, its whole set's red on content none wrote, ends the
 // batch where `develop` is past the snapshot - though the row names a file - and leaves a stop a restart reads where it is not.
 #[test]
-fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_was_no_change_s() {
+fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_was_no_change_s_else_is_its_red(
+) {
     let dir = bare("lane-unowned-part");
     let l = lane(dir.path());
     let text = row(TAKEN);
@@ -368,12 +371,20 @@ fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_wa
     let line = part(&l, "lane-1", &text, Some("d2")).unwrap().unwrap();
     assert!(line.contains("refused at attempt 2 on a row naming no change"));
     assert!(line.contains("develop has moved past its snapshot to d2"));
+    // 499 T35: a part refused on a row naming a file is that part's red, never a stop, `develop` past the snapshot or not
     mark("lane-2");
-    assert!(part(&l, "lane-2", &text, None).is_err());
+    assert_eq!(part(&l, "lane-2", &text, None), Err(PART_RED.to_owned()));
     let stale = of(dir.path(), past::STALE).pop().unwrap();
     assert_eq!((&stale["n"], &stale["red"]), (&json!(2), &json!(false)));
-    // a bisection of any other red stops the runner as before, whatever `develop` holds
-    assert!(part(&l, "lane-3", &text, Some("d2")).is_err());
+    assert_eq!(
+        part(&l, "lane-3", &text, Some("d2")),
+        Err(PART_RED.to_owned())
+    );
     assert_eq!(of(dir.path(), past::STALE).len(), 3);
     assert_eq!(of(dir.path(), develop::REFORMED).len(), 1);
+    assert!(of(dir.path(), "owed").is_empty(), "no stop");
+    // a row naming no file (a lock, an owed round) says nothing of the part: it stops the runner as before
+    let pathless = row("entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed.");
+    let stop = part(&l, "lane-4", &pathless, None).unwrap_err();
+    assert!(stop.contains("the runner stopped"), "{stop}");
 }

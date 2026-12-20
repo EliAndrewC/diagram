@@ -71,8 +71,8 @@
 // halving whose set lost a change so ends, the rest run as one ([`sets`]).
 //
 // THE SEAMS LEFT: a carry refused on the lane's own tree ([`CARRY_REFUSED`]) ends the step with an error after its line, and a `make` that cannot
-// start (exit -1, no change's fault) or a first pass that refused with a row naming no change of the batch (461 T15's plan review)
-// after its `owed` line, the batch left OPEN - the runner stops (`error: ...`) rather than form or run again every poll, and the
+// start (exit -1, no change's fault) or a first pass that refused with a row naming no change of the batch (461 T15's plan review;
+// a split's part on rows naming files is its red instead, 499 T35) after its `owed` line, the batch left OPEN - the runner stops (`error: ...`) rather than form or run again every poll, and the
 // next `make lane-start` resumes it as a new attempt. A refusal BEFORE THE PUSH ([`BEFORE_PUSH`], after a green gate) stops it the same
 // way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`) - but the ledger row's, the batch's first,
 // is answered by the lane: the same set run again once on the tree brought to `origin/main`, carried anew ([`again`], 461 T117).

@@ -78,6 +78,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T35 (lane-628 attempts 4, 6, 8, 11, 13, 2026-12-20: a split cut inside 495 T77's repair chain and its first-pass refusal stopped the runner each time)": {
+   "sha256": "1b4142ab17ead1167f526fcc75960245f3b3a6680ac37fffbc448648e2a3aa7a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "65131d89f223c3380beba42045deb1e3a9da1ff5930aab471d2e224bc39df6a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -506,6 +518,84 @@
      "summary": "pause_holds_wake amended (rule line, why bullet, history entry, refs.json regenerated) to say a soft cap's pause silences its Stop rules, the GM's own pause still does not",
      "class": "within",
      "why": "Follows from D1: the card stated the pause silenced none of the Stop rules, which the change the GM's question asks for makes false. The card's text is not in the bundle (spec-cited.md is empty), so its prior wording is taken from the plan."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T35 (lane-628 attempts 4, 6, 8, 11, 13, 2026-12-20: a split cut inside 495 T77's repair chain and its first-pass refusal stopped the runner each time)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-chains-reader",
+     "summary": "A new reader bisect/chains.rs builds each repair chain (the repair_of hand-in, the changes it ejected or their hold-out copies, their reverts, and later non-merge commits that rewrite a line the repair wrote, found by git diff -U0 plus blame in the parent); step::cuts lists only prefix lengths ending inside no chain, the whole always one, and first_red runs over those cuts.",
+     "class": "within",
+     "why": "This is how the task line's rule is carried out: 'a batch is split only at a chain's ends ... A split keeps a change with its own repairs and the commits that mend it'. The chain holds the change, its repairs and their menders, and only cuts at chain ends are searched. The measured lane-628 case (chain 22..113, which holds the refused cut at 50) shows the mechanism reaches the failure it is for."
+    },
+    {
+     "id": "T35-D1-chain-is-a-repaired-change-s",
+     "summary": "Chains are built only for repaired changes, not for every change linked to the later commits that rewrite its lines; a mender of a mender is not followed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The words 'a change with its own repairs and the commits that mend it' are general, so limiting chains to repaired changes narrows them, and the author marks it as a deviation. It is legitimate because the literal reading defeats the rule's own purpose, and the plan measured this (2026-12-20, same diff-and-blame method over refs/l7r/batch/lane-628): rewrite links from every commit, 236 of them, left no cut except the whole, so 'split only at a chain's ends' would never split at all and the bisection would be gone. Purpose test: the rule exists so that no split half is a state that a change's own repair or mend has left half done. The incident was exactly that, a cut at 0c350f4286 between r663's repair and its mender 770b8aab7c, and the repaired-change scope still catches it. On the second part, the plan's reason 'the easier route' would not justify a narrowing, but none is needed: the task line names a change's own repairs and the commits that mend it, one level, and asks for no transitive closure of menders. That part is inside the words."
+    },
+    {
+     "id": "T35-D2-merge-never-a-mender",
+     "summary": "A merge commit is never counted as a mender.",
+     "class": "within",
+     "why": "A merge's first-parent diff is develop's content coming in, not a commit that mends the repair. The task line asks for 'the commits that mend it', and counting a merge's whole diff as a mend would put develop's work in, which was not asked. Nothing the line asks for is dropped."
+    },
+    {
+     "id": "T35-D3-no-file-row-still-stops",
+     "summary": "If a split part's first-pass refusal names no file (a lock, an owed round, an arbiter's open fix), the runner still stops; only a refusal on a row naming a file is read as the part's red.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says 'a first-pass refusal of a split half reads as that half's red, never a stop', and 'never' is unqualified, so this narrows it. Each excepted row type was checked separately: lock, owed round, arbiter's open fix. None is a statement about the part's content, so all three are the same kind of thing. Reading such a row as red would make every part red, and the bisection would eject the batch's changes one by one with no change at fault (the reason 461 T15/T24 stop here). That defeats the purpose of the rule the line gives, which is to keep searching for the change at fault instead of stopping on it. The case that motivated the line, lane-628's refusal naming specs/495-.../plan/24-t78-to-t80.md, is a file row and is fully covered."
+    },
+    {
+     "id": "T35-D4-seam-test-moved",
+     "summary": "The seam test a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_past_it now stops its part on a row naming no file, so it still drives the restart it was written for.",
+     "class": "within",
+     "why": "This keeps an existing test working under D3. It adds no behavior and drops nothing that was asked."
+    },
+    {
+     "id": "T35-constraints-stand",
+     "summary": "The bisection's other rules stay as they are (spans gated with their revert, a green prefix landed at once, the 489 T77 re-check, 477 T30's base ask, 497 T84, 465 T16), and a red cut's last commit is read as before.",
+     "class": "within",
+     "why": "The task line asks for two rules and does not ask for any other to change. Keeping the rest as they are is inside what was asked."
+    },
+    {
+     "id": "T35-unowned-refused-split",
+     "summary": "unowned::refused is broken up by its steps (refused, not_ended, ended) to stay under the 100-line bar, and attempt.rs reads None as Attempt::Red, which the bisection reads as Prefix::Red and a halving as a red set.",
+     "class": "within",
+     "why": "This is how the second half of the task line ('reads as that half's red') is implemented. The split by steps is code structure, not a scope decision."
+    },
+    {
+     "id": "T35-left-T42-no-flow-test",
+     "summary": "The landing tier's bisection gets no flow-test case; it is pinned by unit and seam tests, and a flow-world driver is filed as T42, to land before T36.",
+     "class": "within",
+     "why": "The task line does not ask for a flow test. A missing test is not a wrong outcome, and the work is filed and ordered."
+    },
+    {
+     "id": "T35-left-T43-chain-red-ejects-last-commit",
+     "summary": "A red cut over a whole repair chain ejects the change of the chain's last commit (lane-628: 495 T85's 2311233f66 at place 113). Which change a chain's red is read on is filed as T43, to land before T36.",
+     "class": "within",
+     "why": "The task line decides where a batch is split. It says nothing about which change a red is read on, so leaving that open narrows nothing that was asked. The possible defect is recorded, filed and ordered before the next task in sequence, not carried past it."
+    },
+    {
+     "id": "T35-left-T28",
+     "summary": "A part refused on a file row that the whole candidate lacks, outside any repair chain, is now read red where it used to stop the runner; T28's rule (gated alone, or skipped) answers it, to land before T36.",
+     "class": "within",
+     "why": "Reading such a part as red is exactly what the task line asks ('reads as that half's red, never a stop'). The finer treatment is T28's own separate rule and is filed."
+    },
+    {
+     "id": "T35-order-and-done",
+     "summary": "No ordering against T28 or T34. Done is the named step/chains/unowned tests and builder-checks on the crate, with one landing as the budget.",
+     "class": "within",
+     "why": "Execution details that decide no scope."
     }
    ]
   }

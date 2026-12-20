@@ -1,13 +1,15 @@
 // THE BISECTION'S SEAM (feature 491 T11; plan D1, D6): a red placed on no change searched by prefix ([`super`]'s doc), as
 // [`crate::run::seam`]'s loop - the reader's [`Desc`], the decider [`next`], the actor [`super::act`]. The order is the run's own:
 //
-// 1. `crate::bisect::first_red` over the chain, each prefix brought onto main with the fix-up riding it and landed, or gated alone where
-//    it lies inside a span or holds no change left to land ([`red::lands`]); a prefix that cannot be brought is red; what a landing says
-//    is [`red::prefix`]'s: pushed or green, red in its units (green where the fix-up fixed them all), refused by the gate lock (gated
-//    again in the same tree) or by its first pass (brought again and gated alone, or the batch over there, 497 T84);
+// 1. `crate::bisect::first_red` over the chain's cuts ([`cuts`], 499 T35: none inside a repair chain), each prefix brought onto
+//    main with the fix-up riding it and landed, or gated alone where it lies inside a span or holds no change left to land
+//    ([`red::lands`]); a prefix that cannot be brought is red; what a landing says is [`red::prefix`]'s: pushed or green, red in its
+//    units (green where the fix-up fixed them all), refused by the gate lock (gated again in the same tree) or by its first pass
+//    (brought again and gated alone, or the batch over there, 497 T84; a refusal naming no change is the part's red, 499 T35);
 // 2. the red asked once more of `staging`'s tip (489 T77): mended there, its line ends the batch;
 // 3. the first change's prefix red: `origin/main` gated alone, the fix-up not riding it (477 T30); red there, the red is the base's;
-// 4. the first red prefix's last commit: a merge files main's repair, a change still to land is ejected, any other ends the batch.
+// 4. the first red prefix's last commit: a merge files main's repair, a change still to land is ejected, any other ends the batch -
+//    a red cut over a whole repair chain blames that last commit too (499 T35, the reading every prefix has had: the easier route).
 //
 // The search is replayed over the outcomes at each call, so the decider keeps no state of its own.
 
@@ -34,6 +36,8 @@ pub(in crate::run) struct Desc {
     pub spans: Vec<Span>,
     // the units the batch's fix-up fixed (468 T119)
     pub fixed: Vec<String>,
+    // each repair chain's first and last place (499 T35, [`super::chains`]): no prefix the search runs ends inside one ([`cuts`])
+    pub chains: Vec<(usize, usize)>,
 }
 
 // What the actor does, one call each; `k` a prefix's length, 0 the base alone.
@@ -133,14 +137,14 @@ impl<'a> Replay<'a> {
         Ok(())
     }
 
-    // Steps 2 to 4 of the first red commit, at `found`.
-    fn ends(&mut self, found: usize) -> Result<(), Do> {
+    // Steps 2 to 4 of the first red commit, at `found`; `first` where it closes the first cut, so the base is asked.
+    fn ends(&mut self, found: usize, first: bool) -> Result<(), Do> {
         self.said(Do::Recheck)?;
         if self.out.end.is_some() {
             return Ok(());
         }
         // a base that cannot be brought reads as no base red
-        if found == 0 && self.brought(0)? && !self.gated(0, Vec::new(), false)? {
+        if first && self.brought(0)? && !self.gated(0, Vec::new(), false)? {
             return self.said(Do::Base);
         }
         let bad = &self.d.chain[found];
@@ -170,8 +174,9 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Out,
         out: Out::default(),
     };
     let mut owed = None;
-    let found = crate::bisect::first_red(d.chain.len(), &mut |k| {
-        let green = r.green(k).map_err(|ask| {
+    let at = cuts(d.chain.len(), &d.chains);
+    let found = crate::bisect::first_red(at.len(), &mut |i| {
+        let green = r.green(at[i - 1]).map_err(|ask| {
             owed = Some(ask);
             String::new()
         })?;
@@ -184,11 +189,21 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Out,
         (Some(ask), _) => Action::Do(ask),
         (None, Err(_)) if r.out.end.is_some() => Action::End(Ok(r.out)),
         (None, Err(e)) => Action::End(Err(e)),
-        (None, Ok(found)) => match r.ends(found) {
+        (None, Ok(i)) => match r.ends(at[i] - 1, i == 0) {
             Err(ask) => Action::Do(ask),
             Ok(()) => Action::End(Ok(r.out)),
         },
     }
+}
+
+// THE CUTS A SPLIT MAY TAKE (499 T35, the GM's words of lane-628: "a batch is split only at a chain's ends"): the prefix lengths of a
+// chain of `n` commits, ascending, that cut no repair chain of `chains` (each its first and last place, [`super::chains`]) - a
+// prefix of length `k` ends at place `k - 1`, so it cuts a chain that starts before `k` and ends at or past it. The whole, `n`, is
+// always one. WHY: lane-628's first half ended at staging 0c350f4286, place 50 of the chain 22 (495 T77) to 113 (495 T85) its
+// repair r663 laid and later commits mended, a state no change handed in; spec-lint refused it at attempts 4, 6, 8, 11, 13.
+pub(in crate::run) fn cuts(n: usize, chains: &[(usize, usize)]) -> Vec<usize> {
+    let inside = |k: usize| chains.iter().any(|&(s, e)| s < k && k <= e);
+    (1..=n).filter(|&k| k == n || !inside(k)).collect()
 }
 
 // WHAT A GATE RUN ALONE SAYS (464 T12, T88, 468 T119, 477 T755).

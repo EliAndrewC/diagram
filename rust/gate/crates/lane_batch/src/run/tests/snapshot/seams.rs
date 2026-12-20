@@ -276,7 +276,8 @@ GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
 ";
 
 // 497 T84, `ask:dead-size-rows-batch` (lane-625: 6 runs, 61.3 minutes, nothing landed): the whole set red on the snapshot's own rows. With
-// `develop` at the snapshot it is bisected, a part refused on a row of another file stopping the runner - and the restart, `develop`
+// `develop` at the snapshot it is bisected, a part refused on a row naming no file stopping the runner (a row naming one is the part's
+// red since 499 T35) - and the restart, `develop`
 // past the snapshot, ends the batch with no attempt more, where it ran the whole set again. The next one, `develop` past its snapshot as
 // its whole set turns red, ends before any bisection. T01 rewrites another row of the baseline, so it wrote neither.
 #[test]
@@ -286,7 +287,7 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     let one = w.on_develop("T01", "docs/settings/md-size-baseline.jsonl", "b.md\n");
     w.filing(PART, DEAD_ROWS);
     let two = w.on_develop("T02", "b.txt", "b\n");
-    let taken = crate::run::fixup::tests::row("push-checks: specs/461-x/tasks.md: found wrong");
+    let taken = crate::run::fixup::tests::row("push-checks: an arbiter's fix is open");
     let refuses = w.common.join("refuse-T01");
     std::fs::write(&refuses, taken).unwrap();
     let l = lane_of(&w);

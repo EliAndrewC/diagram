@@ -50,19 +50,21 @@ fn a_chain_is_read_by_its_changes_merges_and_spans() {
     ];
     let all = hand_ins("ab");
     let todo: Vec<&HandIn> = all.iter().collect();
-    let d = desc(
-        (&chain, &[sha("3")]),
-        &lane,
-        ID,
-        &todo,
-        strings(&["x lint"]),
-    );
+    let links = chains::Links {
+        lane: &lane,
+        entries: &[],
+        todo: &todo,
+        mends: &|_, _| Vec::new(),
+    };
+    let d = desc((&chain, &[sha("3")]), ID, strings(&["x lint"]), &links);
     let of: Vec<Option<String>> = d.chain.iter().map(|p| p.change.clone()).collect();
     assert_eq!(of, [Some(sha("a")), Some(sha("b")), None, None, None]);
     let merges: Vec<bool> = d.chain.iter().map(|p| p.merge).collect();
     assert_eq!(merges, [false, false, false, false, true]);
     assert_eq!(d.spans, [(0, sha("1"), 3, sha("2"))]);
     assert_eq!(d.fixed, ["x lint"]);
+    // no change answers a repair: no chain
+    assert!(d.chains.is_empty());
 }
 
 #[test]
