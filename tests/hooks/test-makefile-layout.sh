@@ -6,7 +6,8 @@
 #   builder-done: the switch record's home and the coordinator's tree from `layout switch-home` and `layout coordinator`; with no
 #   answer it is refused naming the fix, where it once fell back to the common directory's parent (the old shape's switch home).
 # And make tiers (495 T35): a read of the knobs is asked unbuilt of the tools' kept build, a set of one as before.
-# And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one.
+# And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one,
+#   and a tree that edits the gate's sources asks the fresh one first (495 T88).
 # And its order (497 T36): the checks that compile nothing first, all of them, and any red there ends it before a build.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
 #
@@ -132,6 +133,25 @@ checks 0 '-1 day' 1
 ok "a stale binary's green stands, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old'
 checks 2 '-1 day' 1
 ok "a usage exit is skipped as before" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && case $OUT in *"process-idents --delta skipped"*) true ;; *) false ;; esac'
+# 495 T88: the tree's own change is to what l7r-gate is built from, so the old code's green is no answer (0 problems said, 11 there)
+echo b > "$B/rust/gate/lib.rs"; checks 0 '-1 day' 1
+ok "an edit of the gate's sources: the fresh one asked first, its red printed" '[ "$RC" != 0 ] && [ "$ASKED" = "built fresh" ] && ! says old && says fresh'
+checks 0 '-1 day' 0
+ok "the fresh one clean: green" '[ "$RC" = 0 ] && [ "$ASKED" = "built fresh" ] && says fresh'
+checks 0 '-1 day' none
+ok "the fresh one does not build: red, saying so, the old green not taken" \
+   '[ "$RC" != 0 ] && [ "$ASKED" = built ] && ! says old && case $OUT in *"process-idents gave no answer"*) true ;; *) false ;; esac'
+checks 0 '+1 hour' 1
+ok "a binary newer than the edit: asked as it is, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old'
+g -C "$B" checkout -q -- rust/gate/lib.rs; echo new > "$B/rust/guard/new.rs"; checks 0 '-1 day' 1
+ok "an untracked source of the guard crates counts" '[ "$RC" != 0 ] && [ "$ASKED" = "built fresh" ]'
+rust() { printf '#!/usr/bin/env bash\n%s\n' "$1" > "$D/l7r-rust"; touch -d '+1 hour' "$D/l7r-rust"; }
+rust '[ "$1" != comments ] || echo comments'; checks 0 '-1 day' 1
+ok "a comment-only change builds nothing" '[ "$RC" = 0 ] && [ "$ASKED" = old ]'
+rust '[ "$1" != fn-length ]'; checks 0 '-1 day' 1
+ok "a check above already red: the run ends there, nothing built for it" '[ "$RC" != 0 ] && [ "$ASKED" = old ]'
+rust ''; g -C "$B" branch develop; g -C "$B" add -A; g -C "$B" commit -qm "a gate edit staging holds and develop does not"; checks 0 '-1 day' 1
+ok "a gate edit of the base alone, staging ahead of develop, is not the tree's own" '[ "$RC" = 0 ] && [ "$ASKED" = old ]'
 
 echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a length red known after 20 min of builds)"
 # a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line

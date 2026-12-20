@@ -682,6 +682,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T88 (a stale l7r-gate's process-idents green, read by the builder who changed the check)": {
+   "sha256": "3766ee3f2c6a582f49c305e85da83d0e3d65eb860169d4c6c5b24d42323ce3fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "ce494438ea6ab9b14e48b0086bca792590dc4ee63e3fa6a2afdd831f88ff30e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2421,6 +2433,72 @@
      "summary": "No red run first: the fault was seen in 495 T77's conversion",
      "class": "within",
      "why": "The line itself records the observed failure; nothing asked for is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T88 (a stale l7r-gate's process-idents green, read by the builder who changed the check)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "The process-idents step asks a fresh l7r-gate first where the tree's own delta touches its sources, without L7R_GATE_STALE_OK; any other tree keeps 497 T28's order",
+     "class": "within",
+     "why": "This is the task line's own ask, and the line reaches only trees whose own delta touches the sources."
+    },
+    {
+     "id": "T88-2",
+     "summary": "The sources of l7r-gate are every path the launcher walks to call the binary stale (rust/gate, rust/guard, manifest, lockfile, cargo configuration)",
+     "class": "within",
+     "why": "The line says the sources of l7r-gate; this is the full reading, wider than the checks crate, and leaves out nothing the binary is built from."
+    },
+    {
+     "id": "T88-3",
+     "summary": "The tree's own delta is its changes since HEAD and its untracked files, not its difference from develop's merge base",
+     "class": "within",
+     "why": "It is a reading of the line's word 'own': against develop, staging's edits would count as this tree's. The builder's work in a pool tree is uncommitted, by the plan's stated premise, so all of it is read."
+    },
+    {
+     "id": "T88-4",
+     "summary": "A comment-only delta asks the binary there is",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says 'touches the sources' and a comment touches them, so this is a carve-out. The rule exists so the builder does not read an answer the changed check would not give; a comment changes no answer, so the carve-out cannot bring that false green back."
+    },
+    {
+     "id": "T88-5",
+     "summary": "Where an earlier check in the run is already red, the binary there is answers and nothing is built",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The fresh build is put off, not dropped: that run is red whatever process-idents says, so no run passes on the old code's green, and the next run asks the fresh build."
+    },
+    {
+     "id": "T88-6",
+     "summary": "Where the fresh build gives no answer the step is red with the build's error; the old green is not taken",
+     "class": "within",
+     "why": "It keeps the old code's green from standing in for the changed check, which is the line's purpose."
+    },
+    {
+     "id": "T88-7",
+     "summary": "A fresh binary's usage exit (2) is said and skipped, as a stale one's is",
+     "class": "within",
+     "why": "The fresh build is still the one asked first, what it answered is said, and the old green is not put in its place; the line sets no rule for this exit."
+    },
+    {
+     "id": "T88-8",
+     "summary": "The file-scale, spec-lint and comment-form steps, which also take the binary's green, are left to T94, landing before T63",
+     "class": "within",
+     "why": "The line names process-idents alone; the same weakness in the other steps is stated and filed with an order, not dropped."
+    },
+    {
+     "id": "T88-9",
+     "summary": "New cases in test-makefile-layout.sh case 8 over a fake cargo; no red run on the old recipe, the fault having been seen in T80",
+     "class": "within",
+     "why": "The tests only enforce what the line asks, and the fault itself was observed, as the plan records."
     }
    ]
   }
