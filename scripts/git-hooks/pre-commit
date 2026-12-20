@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# THE PRE-COMMIT FORMAT (477 T665, from T658; PROCESS: RUST_FORMATTED_ON_COMMIT): each staged Rust file a crate under the tree owns
+# PROCESS: RUST_FORMATTED_ON_COMMIT
+# THE PRE-COMMIT FORMAT (477 T665, from T658): each staged Rust file a crate under the tree owns
 # goes through rustfmt with that crate's edition and is staged again formatted, so no commit needs anyone to remember `make format`
 # (the GM, 2026-12-16: "basically on every commit, and certainly like not in a way where we have to remember to run it").
 # `core.hooksPath` is `scripts/git-hooks`, a path git reads against each worktree's own top, set in the common config by
 # `scripts/container/setup-dev-env.sh` and `make builder-tree`, so every tree - a builder's, the session's, file-staged's replays and
 # the lane's - runs the copy its own checkout holds.
 #
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only
 # As `make format FILE=` (rust/gate/crates/rustc/src/rustc/fmtfile.rs) does, the text goes to rustfmt on its standard input from the
 # file's own directory: given a path, rustfmt rewrites every `mod` child the file declares too. What is formatted is the STAGED text,
 # written back into the index, so a file partly staged commits its staged part formatted; the working file is formatted too, so it
 # does not read as unstaged formatting changes after the commit.
 #
+# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
 # It never refuses a commit: a file rustfmt cannot read, a crate whose edition is no literal, or no rustfmt is said on standard error
 # and the commit goes on. The lane gate's `rust format --check` stays the check that holds (docs/process/audits/format-check-kept.md);
 # a hook is skipped by `--no-verify` or a tree without the setting.
@@ -19,8 +22,23 @@ set -uo pipefail
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 mapfile -d '' staged < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.rs')
 [ "${#staged[@]}" -gt 0 ] || exit 0
-if ! command -v rustfmt >/dev/null 2>&1; then
-  echo "pre-commit: no rustfmt on the PATH - ${#staged[@]} staged Rust file(s) committed unformatted; make format FILE=<path> formats one" >&2
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+# The rustfmt: the one installed in the account's ~/.cargo/bin, as `make format FILE=` takes it, else the PATH's (495 T65). Neither the
+# agents' shells nor the lane's processes hold that directory on their PATH, so a hook that asked the PATH alone formatted nothing there
+# (measured 2026-12-20). The account's home is the passwd entry's, read as scripts/gates/l7r-gate.sh reads it, never $HOME, which a
+# caller may have set elsewhere; rustfmt is run with it as HOME, since the installed one is rustup's, which finds its toolchain there.
+# `L7R_RUSTFMT_HOME` is the suite's seam.
+home=${L7R_RUSTFMT_HOME:-}
+if [ -z "$home" ]; then
+  while IFS=: read -r _ _ uid _ _ dir _; do [ "$uid" = "$UID" ] && { home=$dir; break; }; done < /etc/passwd
+  [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
+fi
+rustfmt=(rustfmt)
+# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
+if [ -x "$home/.cargo/bin/rustfmt" ]; then
+  rustfmt=(env "HOME=$home" "$home/.cargo/bin/rustfmt")
+elif ! command -v rustfmt >/dev/null 2>&1; then
+  echo "pre-commit: no rustfmt in $home/.cargo/bin or on the PATH - ${#staged[@]} staged Rust file(s) committed unformatted; make format FILE=<path> formats one" >&2
   exit 0
 fi
 scratch=$(mktemp -d) || exit 0
@@ -28,6 +46,7 @@ trap 'rm -rf "$scratch"' EXIT
 
 say() { printf 'pre-commit: %s\n' "$1" >&2; }
 
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 # The edition of the crate owning `$1` (a path under the tree's top): the nearest Cargo.toml above it holding a [package], its
 # `edition = "<n>"`, 2015 (cargo's default) where it names none; nothing printed, and status 1, where no crate owns it (a measurement's
 # loose .rs, rust/parked/) and status 2 where its edition is no literal.
@@ -48,6 +67,7 @@ edition() {
   return 1
 }
 
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 rewrote=()
 for f in "${staged[@]}"; do
   e=$(edition "$f"); owned=$?
@@ -55,7 +75,7 @@ for f in "${staged[@]}"; do
   if [ "$owned" = 2 ]; then say "$f: its crate's edition is no literal - left as staged"; continue; fi
   dir=$(dirname "$top/$f")
   git show ":$f" > "$scratch/in" || continue
-  if ! (cd "$dir" && rustfmt --edition "$e" < "$scratch/in" > "$scratch/out" 2> "$scratch/err"); then
+  if ! (cd "$dir" && "${rustfmt[@]}" --edition "$e" < "$scratch/in" > "$scratch/out" 2> "$scratch/err"); then
     say "$f: rustfmt cannot format it - left as staged: $(head -1 "$scratch/err")"
     continue
   fi
@@ -63,11 +83,12 @@ for f in "${staged[@]}"; do
   read -r mode _ < <(git ls-files -s -- "$f")
   sha=$(git hash-object -w --path "$f" "$scratch/out") || continue
   git update-index --cacheinfo "$mode,$sha,$f" || continue
+  # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only
   # the working file: the staged text's formatting where it held nothing more, else its own (unstaged edits kept, formatted)
   if [ -f "$top/$f" ]; then
     if cmp -s "$scratch/in" "$top/$f"; then
       cat "$scratch/out" > "$top/$f"
-    elif (cd "$dir" && rustfmt --edition "$e" < "$top/$f" > "$scratch/work" 2>/dev/null); then
+    elif (cd "$dir" && "${rustfmt[@]}" --edition "$e" < "$top/$f" > "$scratch/work" 2>/dev/null); then
       cat "$scratch/work" > "$top/$f"
     fi
   fi

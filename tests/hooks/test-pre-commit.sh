@@ -98,6 +98,36 @@ ok "the commit went through" '[ "$RC" = 0 ]'
 ok "HEAD holds it formatted" 'at_head k/src/main.rs | grep -Fx "    let x = 1;" >/dev/null'
 ok "the tree is clean after" '[ -z "$(git -C "$R" status --porcelain)" ]'
 
+echo "case 9: with no rustfmt on the PATH and HOME set elsewhere, the account's installed rustfmt formats"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+setup
+# the PATH without the directories that hold a rustfmt, as an agent's shell and the lane's processes have it
+BARE=; IFS=: read -ra dirs <<< "$PATH"
+for d in "${dirs[@]}"; do [ -x "$d/rustfmt" ] || BARE=$BARE${BARE:+:}$d; done
+mkdir -p "$T/nohome"
+printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs; PATH=$BARE HOME=$T/nohome commit nine
+ok "the commit went through" '[ "$RC" = 0 ]'
+ok "HEAD holds it formatted" 'at_head k/src/main.rs | grep -Fx "    let x = 1;" >/dev/null'
+ok "it names the file it formatted" 'grep -F "formatted and staged again: k/src/main.rs" "$T/err" >/dev/null'
+
+echo "case 10: an account with no installed toolchain uses the PATH's rustfmt"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+setup
+mkdir -p "$T/bin"; printf '#!/bin/sh\ncat >/dev/null\necho "// the one on the PATH, $*"\n' > "$T/bin/rustfmt"; chmod +x "$T/bin/rustfmt"
+printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs
+PATH=$T/bin:$BARE L7R_RUSTFMT_HOME=$T/nohome commit ten
+ok "the commit went through" '[ "$RC" = 0 ]'
+ok "HEAD holds what that rustfmt wrote" '[ "$(at_head k/src/main.rs)" = "// the one on the PATH, --edition 2021" ]'
+
+echo "case 11: with a rustfmt neither installed nor on the PATH the commit goes on unformatted, and says so"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
+setup
+printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs; PATH=$BARE L7R_RUSTFMT_HOME=$T/nohome commit eleven
+ok "the commit went through" '[ "$RC" = 0 ]'
+ok "HEAD holds it as staged" '[ "$(at_head k/src/main.rs)" = "$UNFORMATTED" ]'
+ok "it names both places it looked" \
+   'grep -Fx "pre-commit: no rustfmt in $T/nohome/.cargo/bin or on the PATH - 1 staged Rust file(s) committed unformatted; make format FILE=<path> formats one" "$T/err" >/dev/null'
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

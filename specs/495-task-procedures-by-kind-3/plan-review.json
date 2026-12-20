@@ -422,6 +422,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T65 (the pre-commit format hook finds no rustfmt in the shells and processes that commit)": {
+   "sha256": "b7ec40213e3d8ecc3b8563ca75ec29a859c17c65d6b6ad8b4330402dec109b6f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "d8d68fd2af4500e445409aa0c49b1e6697f7e3519d95d9e104b70ebe518c4efb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1559,6 +1571,58 @@
      "summary": "'each of the' names a class only before the nouns the text lists, with at most one word between, as 'all the' already reads; the refusal shows both",
      "class": "within",
      "why": "It is finding (2) of the task's line. The one word allowed between follows the sibling phrase's existing reading, keeps 'each of the six guards' owing its method line, and frees 'each of the tests', the good work refused."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T65 (the pre-commit format hook finds no rustfmt in the shells and processes that commit)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65-Approach",
+     "summary": "The hook takes the account's ~/.cargo/bin rustfmt first, else the PATH's; three new suite cases",
+     "class": "within",
+     "why": "The task line's own order; the cases only enforce it."
+    },
+    {
+     "id": "T65-D1",
+     "summary": "Home from the passwd entry, getent the fallback, never $HOME, though make format reads $HOME",
+     "class": "within",
+     "why": "The task line asks for the passwd home, not HOME; the difference from make format is stated."
+    },
+    {
+     "id": "T65-D2",
+     "summary": "The installed rustfmt runs with the account's home as HOME; the PATH's with the caller's environment",
+     "class": "within",
+     "why": "Needed for a found rustup proxy to find its toolchain and so to format; widens where the hook works."
+    },
+    {
+     "id": "T65-D3",
+     "summary": "L7R_RUSTFMT_HOME names another home, for the suite alone",
+     "class": "within",
+     "why": "A test seam that lets the fallback and the neither-found cases be checked; unset, the hook behaves as asked."
+    },
+    {
+     "id": "T65-D4",
+     "summary": "With no rustfmt in either place the hook says both places it looked and the commit goes on",
+     "class": "within",
+     "why": "Keeps the standing never_refuses rule, which the task does not ask to change; only the words follow the new lookup."
+    },
+    {
+     "id": "T65-D5",
+     "summary": "The seven folded citations are in the hook, one more at the new lookup",
+     "class": "within",
+     "why": "Comments only, no behavior."
+    },
+    {
+     "id": "T65-D6",
+     "summary": "The decision's card, why.md, history.md and refs.json are updated",
+     "class": "within",
+     "why": "The task line asks for staged_formatted changed and a history entry; the rest keeps the record true."
     }
    ]
   }

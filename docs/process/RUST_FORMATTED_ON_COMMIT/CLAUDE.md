@@ -4,8 +4,8 @@ Every commit's staged Rust files are formatted as it is made, by a git pre-commi
   rustfmt with that crate's edition, stages the result and names the file. A file no crate owns is left, nothing said.
 - `staged_text_only`: what is formatted is the staged text, alone: an unstaged edit stays unstaged, and a file's `mod` children
   are untouched. The working file is formatted too.
-- `never_refuses`: where rustfmt is not on the PATH, cannot read a file, or the crate's edition is no literal, the hook says so on
-  standard error and the commit goes on unformatted. Instead: `make format FILE=<path>`, and commit again.
+- `never_refuses`: where rustfmt is neither in the account's `~/.cargo/bin` nor on the PATH, cannot read a file, or the crate's
+  edition is no literal, the hook says so on standard error and the commit goes on unformatted. Instead: `make format FILE=<path>`, and commit again.
 - `set_in_every_tree`: `core.hooksPath` is the relative `scripts/git-hooks` in the common git config, so each worktree runs its own
   checkout's hook. `scripts/container/setup-dev-env.sh` and each `make builder-tree` handout put it back where it differs.
 - `gate_check_kept`: the lane gate's `rust format --check` stays, and refuses an unformatted crate whatever the hook did. No escape;

@@ -20,6 +20,38 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only"
     }
   ],
   "named_by": [
@@ -149,6 +181,18 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "RUST_FORMATTED_ON_COMMIT.gate_check_kept"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "rule": "RUST_FORMATTED_ON_COMMIT.never_refuses"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
     },
     {
       "file": "tests/hooks/test-pre-commit.sh",

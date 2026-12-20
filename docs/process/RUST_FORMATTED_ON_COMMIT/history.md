@@ -27,3 +27,16 @@
 - **Measurements**:
   - `measurements/results/2026-12-20T01-43-29Z/`: 71 gate runs, 70 green; 1 task of the 259 landed turned the step red; the hook's
     5 replies found in transcripts all say it skipped, and none says it formatted a commit.
+
+## 2026-12-20: the hook takes the installed rustfmt before the PATH's
+
+- **Weighed**: where the hook is to look for rustfmt (495 T65), given that the PATH of the shells and processes that commit does not
+  hold it.
+- **Taken**: the account's `~/.cargo/bin` first, then the PATH, for the reason `why.md` gives at `staged_formatted`. Replayed through
+  the new hook with the same PATH, the commit that turned the gate red (c7913e5075) is formatted. The hook now costs what it was
+  built to cost: 70 files took 9.3 s to commit, about 0.13 s a file (one timed commit, 2026-12-20); a commit holds 6 Rust
+  files at the median and 35 at the 95th percentile (519 commits since 2026-12-13).
+- **Rejected**: putting `~/.cargo/bin` on the PATH of the shells and the lane. Each process that commits would have to be started
+  with it, and one that is not would skip the format again, unnoticed.
+- **Reopens**: the entry above's trigger, whose count starts with this change; or a commit held up by the hook for more than 60 s
+  in more than 0 of the last 50 landed tasks (both numbers a GUESS).
