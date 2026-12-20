@@ -1,0 +1,52 @@
+473 turns after 524 flagged results; 415 turns and 73.0M tokens after a true refusal or failure
+results	tasks	turns	tokens M	cause
+103	51	92.7	13.4	plan read refused (builder-confine)
+93	56	82.0	12.1	write outside the tree refused (builder-confine)
+69	36	58.0	9.3	NO FAULT: the words stood in text read
+54	19	41.5	13.0	wrap-up band refused (context cap)
+47	26	45.5	6.8	shell exit status of a search or chain
+31	27	29.5	5.7	make decide refused
+26	22	25.0	4.5	guard file from the shell refused (make-only)
+16	12	14.8	3.1	wait or background job refused (no-poll)
+14	10	13.5	2.0	another hook refusal
+14	13	14.0	2.5	make builder-done refused or stopped
+10	7	10.0	1.5	another make target failed
+10	10	10.0	1.9	conflict marker refused
+8	6	8.0	1.2	call cut by its own timeout
+7	7	7.0	1.4	permission prompt unanswered
+6	5	6.0	0.7	red test
+6	5	5.5	1.0	compile error
+4	4	4.0	0.7	failed edit or script
+3	3	3.0	0.5	write with no tree held refused (builder-confine)
+2	2	2.0	0.7	context cap refused
+1	1	1.0	0.3	failed edit (file tool)
+
+PLAN READS, what was asked
+46	its own section or stub, or the part holding it
+24	plan.md otherwise
+16	a plan file of no task section (a map, a design part)
+9	a recursive search of specs/
+8	an archived section of a done task
+
+WRITES OUTSIDE, where
+87	/tmp/<its own feature-task prefix>
+6	elsewhere
+
+WRAP-UP BAND, what was refused
+cut 13; cat 9; awk 4; echo 4; an Edit of 3; sed 3; ls 3; git 2; fuser 2; make arbiter-bundle 1; make dispatch-dropped 1; date 1; perl 1; python3 1; make wait-reply 1; mkdir 1; ps 1; mapfile 1; tr 1; find 1
+
+DECIDE, findings by kind
+22	a count whose sentence carries no label (a numeral or a word, `183 lines` or `fi
+10	a figure with a unit whose sentence carries no label (a multiple, `704x`, is one
+6	Approach item 4 states a figure whose sentence carries no `measured <YYYY-MM-DD>
+5	a found-and-left item defers a defect without its form - fix it in this task by 
+4	T<n>'s Approach block leaves part A item(s) <n>unanswered (feature 385 D8)
+4	the task's own line of tasks.md quotes the GM with words request.md does not hol
+1	T<n> has no `### T<n> Approach` block in 489-lane-builder-followups-2/plan.md - 
+1	T<n> has no `### T<n> Approach` block in 490-task-procedures-by-kind-2/plan.md -
+1	the section quotes the GM with words request.md does not hold - add the GM's wor
+1	T<n> has no `### T<n> Approach` block in 494-lane-builder-followups-5/plan.md - 
+1	an approach block's item 6 routes no red result through `make arbiter-ask` - giv
+1	T<n>'s filing checklist is for work that lands no code, but .496-t05-check.py ch
+1	T<n> has no `### T<n> Approach` block in 496-retire-spec-kit/plan.md - answer ev
+1	T<n>'s filing checklist is for work that lands no code, but .claude/agents/modal
