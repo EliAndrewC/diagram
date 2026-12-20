@@ -66,6 +66,10 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.coordinator"
     },
     {
+      "file": "rust/guard/shared/lane/src/builder_brief/scratch.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/guard/shared/records/src/tree/git.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -133,12 +137,14 @@
     "rust/guard/session/src/guards/builder_confine_hooks/stray.rs",
     "rust/guard/session/src/guards/builder_confine_hooks/tests.rs",
     "rust/guard/session/src/guards/coordinator_hooks.rs",
+    "rust/guard/shared/lane/src/builder_brief/scratch.rs",
     "rust/guard/shared/records/src/tree/git.rs",
     "rust/guard/shared/records/src/tree/unsure.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
     "scripts/container/builder-brief.md",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-builder-confine-hooks.sh"
   ],
   "names": [
     {
@@ -200,6 +206,14 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "490 T75"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "494 T88"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "497 T81"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -400,6 +414,10 @@
       "rule": "WHO_MAY_WRITE_WHERE.coordinator"
     },
     {
+      "file": "rust/guard/shared/lane/src/builder_brief/scratch.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/guard/shared/records/src/tree/git.rs",
       "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -430,6 +448,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     }
   ]
 }

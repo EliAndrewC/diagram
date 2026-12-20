@@ -6,7 +6,9 @@
 // - A builder's scratch, `/tmp/t<N>...` (its task's number: `t33`, `t216r`, `t02-base.log`), and a `mktemp -d`'s `/tmp/tmp.*`, this
 //   uid's own, go once nothing in them changed in the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`); and a task's own go when its
 //   task lands (`landed`, `make land`'s last step), unless another feature started a task of the same number within the day (449's
-//   T158 and 451's share `/tmp/t158`), which leaves them to the age rule.
+//   T158 and 451's share `/tmp/t158`), which leaves them to the age rule. One naming its feature, `/tmp/<F>-t<N>...` (497 T81: the
+//   place `make builder-brief` names), goes when that feature's task lands, whatever another started, and until then by the age rule
+//   of the next line.
 // - Every other top-level entry of this uid's, a name no rule reads (462 T301 part 3, T374: 5,246 entries and 2.96 GB idle past three
 //   days that nothing removed, measured 2026-11-27), goes once nothing in it changed in the sessions' threshold (`SCRATCH_SWEEP_DAYS`),
 //   but the session root, the directories a later step reads (`READ_LATER`) and an entry holding a socket or a pipe.
@@ -19,6 +21,7 @@ use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use super::leftovers::feature_named;
 use super::{children, idle, worktrees, Config};
 
 // How long another feature's start of a task of the same number holds the landing's removal (a day: `/tmp/t<N>` names a number,
@@ -131,7 +134,9 @@ pub(super) fn outputs(root: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static
 }
 
 // The landed tasks' own scratch (`numbers`), but a number another feature than `feature` started within the day, from the clone's
-// `task-starts.jsonl` (`starts`): the entries to remove, and the numbers left to the age rule.
+// `task-starts.jsonl` (`starts`): the entries to remove, and the numbers left to the age rule. An entry that names its feature
+// (`497-t81-x`, 497 T81) is judged by that name alone, as the scratchpad's is ([`super::leftovers::scratchpad`]).
+// GUARD_EDIT_OK: 497 T81 - a landed builder's own /tmp scratch swept with its task
 pub(super) fn landed(
     c: &Config,
     feature: &str,
@@ -164,11 +169,17 @@ pub(super) fn landed(
             })
         })
         .collect();
+    let id = feature.split('-').next().unwrap_or_default();
+    let ours = |p: &Path| {
+        let name = p.file_name().unwrap_or_default().to_string_lossy();
+        feature_named(&name).is_some_and(|(f, n)| f == id && numbers.contains(&n))
+    };
     let gone = scratch(c)
         .into_iter()
-        .filter(|(_, n)| {
+        .filter(|(p, n)| {
             n.flatten()
                 .is_some_and(|n| numbers.contains(&n) && !shared.contains(&n))
+                || ours(p)
         })
         .map(|(p, _)| (p, "its task landed"))
         .collect();

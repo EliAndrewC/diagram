@@ -12,8 +12,8 @@
 //   naming the free space, the largest build directories, what `make cache-clean` would free and the scratch worktrees to remove.
 // - `cache` / `cache-dry`: `make cache-clean`, the cache's share of the sweep alone, idle past `L7R_CACHE_IDLE_HOURS` (not three
 //   days), and nothing at all while any cargo, rustc or clippy process runs.
-// - `landed <feature> <task-starts.jsonl> <task>...`: `make land`'s last step once it lands, the landed tasks' own `/tmp/t<N>`
-//   scratch removed (`sweep/tmp.rs`) and their directories in the git directory holding `task-starts.jsonl` - `t<N>...` and
+// - `landed <feature> <task-starts.jsonl> <task>...`: `make land`'s last step once it lands, the landed tasks' own `/tmp/t<N>` and
+//   `/tmp/<F>-t<N>` (497 T81) scratch removed (`sweep/tmp.rs`) and their directories in the git directory holding `task-starts.jsonl` - `t<N>...` and
 //   `l7r-handoffs/T<N>-...` (451 T246, `sweep/leftovers.rs`), their `t<N>...` scratch worlds in the landing session's scratchpad
 //   unless another feature's start of the number is still open (451 T517) - and every clean scratch worktree idle past the scratch threshold
 //   (`sweep/trees.rs`).
@@ -229,7 +229,7 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
 }
 
 // `landed <feature> <task-starts.jsonl> <task>...` (`make land`'s last step, after a landing that pushed): the landed tasks' own
-// `/tmp/t<N>` scratch removed, each and the total on the guard log; a number another feature started within the day said and left.
+// `/tmp/t<N>` and `/tmp/<F>-t<N>` scratch removed, each and the total on the guard log; a number another feature started within the day said and left.
 pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     let (Some(feature), Some(starts)) = (args.first(), args.get(1)) else {
         return Reply {

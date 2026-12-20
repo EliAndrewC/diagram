@@ -61,6 +61,17 @@
   490 T75.
 - **Reopens**: 490 T75's fix, or a builder's safe write refused after a `cd` whose failure the command stops.
 
+## A builder's scratch files in `/tmp`: refused, or its own opened (2026-12-20, 497 T81)
+
+- **Weighed**: the brief giving a scratch file's prefix and no place, the guard refusing `/tmp` outside the scratchpad, against
+  one place named by the brief and opened by the guard: 87 of the 93 writes refused outside the tree, in 56 of 60 tasks, were
+  under `/tmp` with the builder's own prefix (494 T88).
+- **Rejected**: the brief naming the scratchpad's path alone: it holds a session's id, which the brief's command does not know
+  when a headless builder's session has yet to start. Also all of `/tmp`: a name that says no task is swept by no landing.
+- **Taken**: `/tmp/<feature>-t<n>-*` for the brief's own tasks, `builder_confined` (why.md), in place of the 2026-12-01 entry's
+  scratchpad for every other `/tmp` path; a landing sweeps it as it does the scratchpad's.
+- **Reopens**: a builder's scratch refused still, or one task's files found written by another.
+
 ## One who-may-write-where decision, or three (2026-12-07, 481 T06, T09, T10, T20)
 
 - **Weighed**: the make-only, builder-tree and coordinator-edit guards as three idents, as 481 T02's sort gave them, against one

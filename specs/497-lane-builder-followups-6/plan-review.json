@@ -606,6 +606,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T81 (494 T88's count of what builders recover from: the guard refused 87 writes of builders' own scratch files in 56 of 60 tasks)": {
+   "sha256": "a0c8692391d50801808ccf14bcf01cb31d62001dc993f04961c603a7018eeb8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "4e41fb196942bb3865e5e57a738e513dadaaf430d0614dc06b4f671970310cce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4342,6 +4354,64 @@
      "summary": "The lane's lint head start still asks one crate a call, so it joins nothing.",
      "class": "within",
      "why": "The line's complaint and remedy are the fix-up builder's own lint --fix over many crates in turn. The head start is the lane's separate caller, as the section describes it, and passes one crate, so there is no family in its call to join; lint --fix itself joins whenever given several."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T81 (494 T88's count of what builders recover from: the guard refused 87 writes of builders' own scratch files in 56 of 60 tasks)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T81-1",
+     "summary": "One function gives a task's scratch place, /tmp/<feature>-t<n>-, and the brief prints that place",
+     "class": "within",
+     "why": "The task line asks that the brief's line name the place; it is the prefix the line itself gives."
+    },
+    {
+     "id": "T81-2",
+     "summary": "The guard opens that prefix for each task of the builder's own brief; other tasks', other features', bare t<n>- and other /tmp names stay refused, and the refusal names the builder's own place",
+     "class": "within",
+     "why": "The task line passes only the builder's own feature-task prefix and asks for a test that another task's is refused."
+    },
+    {
+     "id": "T81-3",
+     "summary": "The path is judged on its real path, so a link at the prefix into a tree is refused",
+     "class": "within",
+     "why": "The line passes a write under /tmp; a write through a link into a tree is not one, so nothing asked for is withheld."
+    },
+    {
+     "id": "T81-4",
+     "summary": "The landing's /tmp step takes a landed task's prefixed files, read by the scratchpad step's own name reader; another feature's start of the same number does not hold them",
+     "class": "within",
+     "why": "The task line: the sweep of a landing takes those files as it does the scratchpad's."
+    },
+    {
+     "id": "T81-5",
+     "summary": "An entry of a live process or a registered worktree is kept by the sweep",
+     "class": "within",
+     "why": "The /tmp step's existing rule for every entry, unchanged; the files are taken once nothing holds them."
+    },
+    {
+     "id": "T81-6",
+     "summary": "Scratch of a task that has not landed goes by the existing age rule, unchanged",
+     "class": "within",
+     "why": "The task line asks only for the sweep of a landing; this leaves the rest as it was."
+    },
+    {
+     "id": "T81-7",
+     "summary": "A repair's scratch is named for the feature it repairs",
+     "class": "within",
+     "why": "It settles which feature the prefix names for a repair, so a repair's builder has its own place too."
+    },
+    {
+     "id": "T81-8",
+     "summary": "The WHO_MAY_WRITE_WHERE records and the builders' common.md are updated, with tests for the brief, guard and sweep",
+     "class": "within",
+     "why": "The tests are the three the line names; the records state the changed rule."
     }
    ]
   }

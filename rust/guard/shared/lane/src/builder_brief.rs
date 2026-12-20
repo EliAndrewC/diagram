@@ -11,6 +11,9 @@
 // GUARD_EDIT_OK: feature 451 T334 - a new operation, the builder brief's marker, which the gate writes and the new guard reads
 
 pub mod live;
+mod scratch;
+
+pub use scratch::scratch;
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

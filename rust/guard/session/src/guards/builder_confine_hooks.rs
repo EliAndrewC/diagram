@@ -18,7 +18,8 @@
 // WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`l7r_records::tree::written`, the coordinator
 // guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal; and `stray.rs`, a directory a file
 // tool names, 490 T73), outside the places it may write:
-// its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
+// its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); its own tasks' scratch, `/tmp/<feature>-t<n>-*`, the place its
+// brief names (497 T81: 87 of 93 refusals outside the tree over 60 tasks were of it, 494 T88), another task's refused; `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
 // git directory, its handoff and report directories (`l7r-handoffs/`, `l7r-reports/`, which its brief names). The rest of the
 // common git directory's tooling state is written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes
 // a make recipe makes and no word of the command names, so they pass unseen. The refusal names the tree and, where the file lies in
@@ -174,6 +175,14 @@ impl Builder {
                 .iter()
                 .any(|d| real.starts_with(self.common.join(d)))
             || fresh_mktemp(&real)
+            || self.scratch().any(|own| shown.starts_with(&own))
+    }
+
+    // The places of its tasks' scratch files (497 T81), judged on the real path, so a link there into a tree is that tree's.
+    fn scratch(&self) -> impl Iterator<Item = String> + '_ {
+        self.task
+            .split(',')
+            .map(|t| builder_brief::scratch(&self.feature, t))
     }
 
     // The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).
@@ -206,13 +215,14 @@ impl Builder {
     // line after a `cd` that may fail is among them (477 T232).
     fn refusal(&self, outside: &[String], (shell, strayed): (bool, bool)) -> String {
         let who = format!("{} {}", self.feature, self.task);
+        let own = self.scratch().next().unwrap_or_default();
         let mut text = match &self.tree {
             Some(t) => format!(
-                "BLOCKED (builder-confine): {who}'s builder writes only in its tree, {}, the scratchpad and its handoff and report directories. Outside it:\n",
+                "BLOCKED (builder-confine): {who}'s builder writes only in its tree, {}, its scratch files `{own}*`, the scratchpad and its handoff and report directories. Outside it:\n",
                 t.display()
             ),
             None => format!(
-                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only the scratchpad and its handoff and report directories. Outside them:\n"
+                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only its scratch files `{own}*`, the scratchpad and its handoff and report directories. Outside them:\n"
             ),
         };
         // a write to a String cannot fail
@@ -235,7 +245,7 @@ impl Builder {
         }
         let _ = write!(
             text,
-            "Only where the job truly lies outside: {TOKEN}=\"<reason>\" in the command, or the dispatching session's brief line `{TOKEN}: <reason>` for the Edit and Write tools."
+            "Only where the job truly lies outside: {TOKEN}=\"<reason>\" in the command, or the dispatching session's brief line `{TOKEN}: <reason>` for the Edit and Write tools, the reason two words or more and eight characters."
         );
         text
     }

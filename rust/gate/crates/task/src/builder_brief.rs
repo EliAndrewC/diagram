@@ -52,7 +52,8 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
 use l7r_lane::builder_brief::{
-    measurement, mechanism, oversize, Marker, Oversize, AGENT, JOBS_MAX, KINDS, MEASURES_MAX,
+    measurement, mechanism, oversize, scratch, Marker, Oversize, AGENT, JOBS_MAX, KINDS,
+    MEASURES_MAX,
 };
 use l7r_lane::tiers::Reuse;
 use l7r_queue::builder_queue::policy::unpromoted;
@@ -357,15 +358,12 @@ fn block(
     (handoff, sources): (&Path, Option<&Path>),
     (fixing, tools, measures, asks): (Option<&Repair>, &str, bool, &[String]),
 ) -> String {
-    // a bundle's scratch files carry its first task's prefix, and the feature's (473 T05, 470 T24: `t01-` alone put 471 T01's and
+    // a bundle's scratch files carry its first task's prefix and the feature's, in `/tmp`, where builder-confine opens them (497 T81)
+    // - the feature's since 473 T05, 470 T24: `t01-` alone put 471 T01's and
     // 473 T01's builders, briefed side by side on 2026-12-02, into one t01-*.log, and left the landing's scratchpad sweep unable to
-    // tell whose a `t<N>-` entry was) - a repair's task names its feature already (`464:T169` -> `464-t169-`)
+    // tell whose a `t<N>-` entry was - a repair's task names its feature already (`464:T169` -> `464-t169-`)
     let first = a.task.split(',').next().unwrap_or(a.task);
-    let scratch = if first.contains(':') {
-        first.to_owned()
-    } else {
-        format!("{key}-{first}")
-    };
+    let scratch = scratch(key, first);
     let marker = Marker {
         feature: key.to_owned(),
         task: a.task.to_owned(),
@@ -439,7 +437,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Prefix scratch files `{}-`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         a.task,
@@ -454,7 +452,7 @@ fn block(
         // of 249 builders read its 29,736 bytes; docs/records/measurements/2026-12-01/472-t05-plan-reads/results.md). Worded no longer than the
         // line it replaced: the closing half's block stood at 1,994 of its 2,000 characters
         a.kind,
-        scratch.to_lowercase().replace(':', "-"),
+        scratch,
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure (485 T03)
         match a.procedure {
             Some(p) if p.replaces => p.line(),

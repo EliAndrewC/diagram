@@ -51,6 +51,12 @@ expect_allow a1 Write "$(w "$T/rust/x.rs")"
 expect_allow a1 Bash "$(b "cd $T && echo x > notes.txt 2>/dev/null")"
 expect_allow a1 Write "$(w "$C/.git/l7r-handoffs/T06-build.md")"
 expect_allow a1 Write "$(w "$C/.git/l7r-reports/470-T06.md")"
+# 497 T81: its own task's scratch, the place its brief names, and another task's
+# Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+expect_allow a1 Bash "$(b "cd $T && make x > /tmp/470-t06-run.log 2>&1")"
+# Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+expect_block a1 Write "$(w /tmp/470-t07-run.log)" '`/tmp/470-t06-*`'
+# --- allowed: the escape, a fresh mktemp place, the main session, an agent with no marker
 expect_allow a1 Bash "$(b 'echo x > notes.txt  # BUILDER_CONFINE_OK: a fixture for a suite')"
 expect_allow a1 Bash "$(b 'T=$(mktemp -d) && echo x > $T/f.sh; rm -rf $T')"
 expect_allow a1 Bash "$(b "make x MSG='it'\\''s; echo x > /zz/f' > /dev/null")"

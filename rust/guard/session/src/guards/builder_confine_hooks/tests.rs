@@ -136,6 +136,37 @@ fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
     }
 }
 
+// 497 T81: the brief names `/tmp/<feature>-t<n>-*`, and the guard refused 87 such writes in 60 tasks. Catches its own refused, another
+// task's or feature's passed, and a link there that leads into a tree.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn its_own_tasks_scratch_in_tmp_passes_and_another_s_is_refused_naming_its_own() {
+    let w = world("own-scratch", &["T06"], "");
+    for own in ["/tmp/470-t06-notes.txt", "/tmp/470-t06-exp/a/b.rs"] {
+        assert!(w.write(Path::new(own)).is_empty(), "{own}");
+        assert!(w.bash(&format!("make x > {own} 2>&1")).is_empty(), "{own}");
+    }
+    for other in [
+        "/tmp/470-t07-notes.txt",
+        "/tmp/471-t06-notes.txt",
+        "/tmp/470-t061-notes.txt",
+        "/tmp/t06-notes.txt",
+        "/tmp/x/470-t06-notes.txt",
+        "/tmp/470-t06-exp/../notes.txt",
+    ] {
+        let said = w.write(Path::new(other));
+        let text = refusal(&said).expect(other);
+        assert!(text.contains("`/tmp/470-t06-*`"), "{text}");
+        // the escape's reason rule, or a one-word reason is refused a second time
+        assert!(text.contains("two words or more"), "{text}");
+    }
+    let link = PathBuf::from(format!("/tmp/470-t06-link-{}", std::process::id()));
+    std::os::unix::fs::symlink(&w.clone, &link).unwrap();
+    let said = w.write(&link.join("x.rs"));
+    std::fs::remove_file(&link).unwrap();
+    assert!(refusal(&said).is_some());
+}
+
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_shell_write_is_judged_where_it_lands() {

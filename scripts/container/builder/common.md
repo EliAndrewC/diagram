@@ -173,5 +173,5 @@ kind that changes source stops at the FIRST TIER's checks.
   times the plain bytes, so take it only when most of them are needed (451 T499, T501).
 - A first run can wait for the rest of one crate the tree's pre-warm is building (451 T336; at most 82.7 s measured), and a link
   failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
-- Scratch files carry the `<feature>-t<n>-` prefix: builders share one scratchpad, and a landing's sweep takes its own feature's
-  entries alone (451 T271, 473 T05).
+- Scratch files go at `/tmp/<feature>-t<n>-*`, as the brief says, or carry that prefix in a scratchpad. Builders share both; the
+  confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone (451 T271, 473 T05, 497 T81).

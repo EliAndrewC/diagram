@@ -225,3 +225,27 @@ fn a_landed_task_s_own_scratch_goes_unless_another_feature_started_that_number_w
     let (gone, shared) = landed(&c, "451", &[160], &starts, now);
     assert!(names(&gone, t) == ["t160"] && shared.is_empty());
 }
+
+// 497 T81: the place the brief names. Catches a landed builder's scratch left behind, and another task's or feature's taken.
+#[test]
+fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_started() {
+    let (base, c) = world();
+    for n in [
+        "497-t81-red.log",
+        "497-t81-exp/x",
+        "497-t810-x",
+        "497-t82-x",
+        "451-t81-x",
+        "t81/x",
+    ] {
+        put(&c.tmp.join(n), 0);
+    }
+    let starts = base.join("task-starts.jsonl");
+    let other = r#"{"feature": "451-time", "task": "T81", "utc": "2999-01-01T00:00:00Z"}"#;
+    std::fs::write(&starts, other).unwrap();
+    for feature in ["497", "497-lane-builder-followups-6"] {
+        let (gone, shared) = landed(&c, feature, &[81], &starts, SystemTime::now());
+        assert_eq!(names(&gone, &c.tmp), ["497-t81-exp", "497-t81-red.log"]);
+        assert_eq!(shared, [81]);
+    }
+}

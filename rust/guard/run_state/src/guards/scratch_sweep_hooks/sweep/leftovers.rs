@@ -273,7 +273,7 @@ pub(super) fn landed(git: &Path, numbers: &[u64]) -> Vec<(PathBuf, &'static str)
 
 // The feature and task number an entry named by `make builder-brief`'s prefix gives (473 T05): `<F>-t<N>` then anything but a digit
 // (`473-t05-red.log` is 473's T5, `473-t050` its T50); none for a bare `t<N>` entry or a name with no number after `-t`.
-fn feature_named(name: &str) -> Option<(&str, u64)> {
+pub(super) fn feature_named(name: &str) -> Option<(&str, u64)> {
     let (feature, rest) = name.split_once('-')?;
     if feature.is_empty() || !feature.bytes().all(|b| b.is_ascii_digit()) {
         return None;
