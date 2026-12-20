@@ -166,6 +166,10 @@
       "name": "tests/hooks/test-pool-idle-hooks.sh"
     },
     {
+      "file": "docs/process/LANE_HOLD_RELEASED/measurements.jsonl",
+      "name": "461 T107"
+    },
+    {
       "file": "docs/process/LANE_HOLD_RELEASED/measurements/results/2026-12-20T07-40-48Z/commands.txt",
       "name": "477 T750"
     },

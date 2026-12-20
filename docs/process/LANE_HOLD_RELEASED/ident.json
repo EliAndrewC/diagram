@@ -6,14 +6,14 @@
       "name": "LANE_HOLD_STALE_S (minutes)",
       "value": 30.0,
       "date": "2026-11-28",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/guard/shared/lane/src/lane_hold.rs:STALE_S#1"
     },
     {
       "name": "DELIBERATE_STOP_REMIND_S (hours)",
       "value": 2.0,
       "date": "2026-12-17",
-      "measurement": null,
+      "measurement": 1,
       "at": "rust/guard/shared/lane/src/deliberate.rs:REMIND_S#1"
     }
   ],
