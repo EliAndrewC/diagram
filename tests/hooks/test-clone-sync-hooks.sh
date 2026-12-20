@@ -305,10 +305,9 @@ case $OUT in *"is missing on"*) echo "FAIL  a push that succeeded named a missin
 [ "$(git -C "$FMAIN5" log -1 --format=%s)" = c1 ] || { echo "FAIL  push-to-checkout did not land on main5: $OUT"; FAILED=1; }
 
 # ---- prompt-mode: the .specify/feature.json re-track guard -------------------------------------
-# The pointer must stay gitignored. common.sh resolves FEATURE_DIR from it at priority 2, ABOVE the
-# SPECIFY_FEATURE env var at priority 3, so a TRACKED copy merges between concurrent sessions and
-# silently redirects setup-plan/setup-tasks/implement into a PEER's specs/NNN-*/ while
-# CURRENT_BRANCH still reads correctly (measured on features 115/116, 2026-08-16).
+# The pointer must stay gitignored. The arbiter's and the plan's tools read it and not
+# SPECIFY_FEATURE, so a TRACKED copy merges between concurrent sessions and silently sends their
+# writes into a PEER's specs/NNN-*/ (measured on features 115/116, 2026-08-16).
 FMAIN4=$TMP/main4
 git init -q "$FMAIN4"
 git -C "$FMAIN4" config user.email t@t; git -C "$FMAIN4" config user.name t

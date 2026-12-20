@@ -129,7 +129,7 @@ reason of two words or more; every firing is recorded (`make audit`, `make guard
 Every top-level folder and when to look there; a folder's own `CLAUDE.md` index says the rest.
 
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
-- `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `skills/`, `workflows/`: when you
+- `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you
   dispatch an agent or wire a hook. A pre-329 path under `.claude/skills/` + the project's name now drops that prefix.
 - `.tooling/` - our own templates (`templates/`: the spec, the plan with its Rules Check, the trial, a phase's checklist, a
   budget's derivation) and `affects.json`: when you start one of them. `.specify/` holds links to the

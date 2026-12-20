@@ -392,7 +392,7 @@ tools_crate_of() {
     tick|task-*|set-down|phase-read|builder-*|queue|queue-add|closing-split|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
     land|backup-push) c=land ;;
     page-session|brief-load|coord|research-claims) c=pages ;;
-    claim|trial-start|trial-review|patch|speckit) c=author ;;
+    claim|trial-start|trial-review|patch) c=author ;;
     stamp|delta|lock|own-make|state|coverage-exempt) c=tree ;;
     log|escape|json-field|content-ids) c=core ;;
     *) TOOLS_CRATE=rust/gate/src; return 0 ;;
@@ -546,7 +546,7 @@ tools_own_same() {
 #   ci, cohort, preflight, the push and close checks, pool, stamp, delta, content-ids, coverage-exempt, diff-run, work-budget-bundle and
 #   `measure`'s judging verbs): it comes from the code it judges (451 T41, 477 T72);
 # - a landing or a hand-in, and what writes a record the checks compare (make-docs, claim, patch, budget-change, tunables, research-backlog,
-#   speckit, tooling-home, the trials): a changed writer's is its own (497 T20);
+#   tooling-home, the trials): a changed writer's is its own (497 T20);
 # - `lane watchdog` itself, which would run on for hours on the older code;
 # - a command not named here, new since: an older build may not hold it (`test-l7r-gate.10.sh` holds each of the dispatch to one list).
 tools_older_key() {

@@ -109,7 +109,8 @@ fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
         done("t3", "461 T01,T02", B),
         done("t4", "461 T02", C),
         done("t5", "461 T01,462:T02", "e"),
-        done("t6", "461 T01,462:T01", "f"),
+        // no hex digit: `held_by` takes a prefix, and "f" was held where the scratch commit's sha began with it
+        done("t6", "461 T01,462:T01", "unheld"),
     ];
     let hand_ins = super::hand_ins(&pool);
     let landed = |log: &[Value]| super::landed_on(root, "HEAD", &hand_ins, log);

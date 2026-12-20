@@ -48,8 +48,7 @@ fn creates(cmd: &str) -> bool {
 // The refusal (GM 2026-07-27; reworded for the develop branch layout and cut by message-check, 476 T11). What it no longer says:
 // a branch once broke the stop-work procedure for a whole session - sync-with-main.sh pushed the local ref NAMED main instead of
 // HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; a feature
-// passes because common.sh's `get_current_branch()` returns `SPECIFY_FEATURE` ahead of git, so `check_feature_branch()` in
-// setup-plan.sh / setup-tasks.sh passes with no branch, and its branch creation is off (.specify/extensions.yml, `before_specify`).
+// needs no branch because the gate takes `SPECIFY_FEATURE` as its name and reads no branch (`ci/features.rs`, `active_feature`).
 const REFUSAL: &str =
     "BLOCKED (no-branch): this project does not use feature branches; your tree (.worktrees/<role>)
 already isolates you.

@@ -80,8 +80,6 @@ fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool
 [ "$(field cat)" = "claims check" ] && ok "an ad-hoc claims triage is a claims check" || no "claims triage" "$(last)"
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu9","tool_input":{"subagent_type":"glyph-check","prompt":"p"}}'
 [ "$(field cat)" = "review check" ] && ok "glyph-check is a review check" || no "review check" "$(last)"
-fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Skill","tool_use_id":"tu10","tool_input":{"skill":"speckit-plan"}}'
-[ "$(field cat)" = "feature step" ] && ok "a speckit skill is a feature step" || no "speckit" "$(last)"
 fire '{"hook_event_name":"UserPromptSubmit","session_id":"s1","cwd":"'"$CLONE"'","prompt":"go"}'
 [ "$(field ev)" = UserPromptSubmit ] && ok "a prompt is logged" || no "prompt" "$(last)"
 

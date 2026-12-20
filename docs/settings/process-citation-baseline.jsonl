@@ -1,4 +1,3 @@
-{"kind":"checklist","file":".specify/templates/checklist-template.md"}
 {"file":"Makefile","name":"COHORT_FRESH","kind":"knob","init":"4"}
 {"file":"Makefile","name":"L7R_GUARD_COLD_SECS","kind":"default","init":"600"}
 {"file":"Makefile","name":"QUICK_BUDGET","kind":"knob","init":"60"}

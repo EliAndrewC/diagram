@@ -168,6 +168,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T16 (Spec Kit's own files still stand, though no route of ours uses them; plan D6)": {
+   "sha256": "87724a156c5586eb658bfdc0c9ef51a943999aa2679cf1744cbfe106fd642822",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "3362e45dbba9e6fb62c20a1baa0b65ca9194b9b813ec658f5cec9cf0d895429d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1202,6 +1214,70 @@
      "why": "the order is D7's; the red exit leaves nothing asked for undone without a ruling"
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T16 (Spec Kit's own files still stand, though no route of ours uses them; plan D6)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-delete-set",
+     "summary": "The 14 speckit- skills, .specify/'s scripts, extensions, integrations, workflows and settings, and the three templates ruled unused are deleted",
+     "class": "within",
+     "why": "The approved proposal (delete its 14 commands, scripts and extensions) and FR-006, FR-007, D6 list exactly these."
+    },
+    {
+     "id": "2-gate-speckit",
+     "summary": "l7r-gate speckit goes with its tests, its dispatch arm and its entries in the lists of commands",
+     "class": "within",
+     "why": "FR-006: code of ours that served only Spec Kit goes; only common.sh called it, and the dispatch and list entries are parts of the same command."
+    },
+    {
+     "id": "3-wanted-rows-first",
+     "summary": "Unit f's 15 wanted rows were each read in their homes before deletion; dropped rows rest on T08's rulings of 2026-12-19",
+     "class": "within",
+     "why": "SC-004, FR-007 and FR-002 as written; the GM's words of 2026-12-19 leave the ruling to the session."
+    },
+    {
+     "id": "4-same-landing",
+     "summary": "D6's companion lines go in the same landing, only the word skills/ leaving CLAUDE.md's Folders line, plus the two crate index lines T15 found",
+     "class": "within",
+     "why": "D6 and the task line name them; removing only the stale word loses no rule."
+    },
+    {
+     "id": "5-baselines",
+     "summary": "The md-size row of a deleted skill is removed and the unstated-tests count is lowered by the deleted hook case",
+     "class": "within",
+     "why": "Bookkeeping that follows from the ordered deletions; the count is tightened, not loosened."
+    },
+    {
+     "id": "6-comments",
+     "summary": "Comments that explained something by a deleted script now give the reason by the tool that reads it",
+     "class": "within",
+     "why": "A consequence of the deletion; no behavior changes, and it serves ripping Spec Kit out without dangling references."
+    },
+    {
+     "id": "7-left-for-T20",
+     "summary": "The five template links, the copy of affects.json and each tree's feature.json link stay under .specify/ until T20",
+     "class": "within",
+     "why": "These are our own files, not Spec Kit's; FR-009 moves them, and FR-010 and FR-012 need old-code trees to keep working. Deferred to a named task, not dropped."
+    },
+    {
+     "id": "8-event-log",
+     "summary": "A call to a deleted skill is now filed as other tool; rows already written keep their category",
+     "class": "within",
+     "why": "D6 orders the arm removed; stored rows are records of past work, which FR-005 leaves alone."
+    },
+    {
+     "id": "9-remaining-names",
+     "summary": "The remaining uses of Spec Kit's name (quoted words, audit row A4, names for past logs, T29's messages, two test directory names) are listed and left to later tasks",
+     "class": "within",
+     "why": "T16 deletes files; the renaming and its final search are FR-011 and SC-007, carried by T24 and T29, where those exceptions are judged. This section claims no final exception."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1532,6 +1608,68 @@
      "summary": "After T09 to T11, before T14, in one landing; done when the search finds only the named exceptions",
      "class": "within",
      "why": "The order is the spec's and D5's. T12's line also owes docs/generated/claims-index.json's notes and the guards' messages read whole after; the block is silent on both and decides nothing against them, so the line still binds."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "46b3bf541044bea0c2f6c1595c7e06763e29dccbe119e735b3cc42f7e0fee95b",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-delete-set",
+     "summary": "The 14 speckit- skills, .specify/'s scripts, extensions, integrations, workflows and settings, and the three templates ruled unused are deleted",
+     "class": "within",
+     "why": "The approved proposal (delete its 14 commands, scripts and extensions) and FR-006, FR-007, D6 list exactly these."
+    },
+    {
+     "id": "2-gate-speckit",
+     "summary": "l7r-gate speckit goes with its tests, its dispatch arm and its entries in the lists of commands",
+     "class": "within",
+     "why": "FR-006: code of ours that served only Spec Kit goes; only common.sh called it, and the dispatch and list entries are parts of the same command."
+    },
+    {
+     "id": "3-wanted-rows-first",
+     "summary": "Unit f's 15 wanted rows were each read in their homes before deletion; dropped rows rest on T08's rulings of 2026-12-19",
+     "class": "within",
+     "why": "SC-004, FR-007 and FR-002 as written; the GM's words of 2026-12-19 leave the ruling to the session."
+    },
+    {
+     "id": "4-same-landing",
+     "summary": "D6's companion lines go in the same landing, only the word skills/ leaving CLAUDE.md's Folders line, plus the two crate index lines T15 found",
+     "class": "within",
+     "why": "D6 and the task line name them; removing only the stale word loses no rule."
+    },
+    {
+     "id": "5-baselines",
+     "summary": "The md-size row of a deleted skill is removed and the unstated-tests count is lowered by the deleted hook case",
+     "class": "within",
+     "why": "Bookkeeping that follows from the ordered deletions; the count is tightened, not loosened."
+    },
+    {
+     "id": "6-comments",
+     "summary": "Comments that explained something by a deleted script now give the reason by the tool that reads it",
+     "class": "within",
+     "why": "A consequence of the deletion; no behavior changes, and it serves ripping Spec Kit out without dangling references."
+    },
+    {
+     "id": "7-left-for-T20",
+     "summary": "The five template links, the copy of affects.json and each tree's feature.json link stay under .specify/ until T20",
+     "class": "within",
+     "why": "These are our own files, not Spec Kit's; FR-009 moves them, and FR-010 and FR-012 need old-code trees to keep working. Deferred to a named task, not dropped."
+    },
+    {
+     "id": "8-event-log",
+     "summary": "A call to a deleted skill is now filed as other tool; rows already written keep their category",
+     "class": "within",
+     "why": "D6 orders the arm removed; stored rows are records of past work, which FR-005 leaves alone."
+    },
+    {
+     "id": "9-remaining-names",
+     "summary": "The remaining uses of Spec Kit's name (quoted words, audit row A4, names for past logs, T29's messages, two test directory names) are listed and left to later tasks",
+     "class": "within",
+     "why": "T16 deletes files; the renaming and its final search are FR-011 and SC-007, carried by T24 and T29, where those exceptions are judged. This section claims no final exception."
     }
    ],
    "verdict": "CLEAR"

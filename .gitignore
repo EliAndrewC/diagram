@@ -124,10 +124,9 @@ top_up-improvement.md
 
 # The ACTIVE-FEATURE pointer - per-workspace state, never shared. It was tracked until
 # 2026-08-16, when a peer session's commit repointed it mid-chain and the merge
-# handed this session the OTHER feature's directory. That is not cosmetic: common.sh resolves
-# FEATURE_DIR from this file at priority 2, ABOVE the SPECIFY_FEATURE env var (priority 3), so a
-# stale pointer silently redirects setup-plan.sh / setup-tasks.sh / implement into a peer's
-# specs/NNN-*/ while CURRENT_BRANCH still reads correctly. Each clone writes its own; nothing
+# handed this session the OTHER feature's directory. That is not cosmetic: the arbiter's and
+# the plan's tools read this file and not SPECIFY_FEATURE, so a stale pointer silently sends their
+# writes into a peer's specs/NNN-*/. Each clone writes its own; nothing
 # shares it. See CLAUDE.md 'Concurrent sessions' and scripts/hooks/clone-sync-hooks.sh's re-track guard.
 # It stands at .tooling/feature.json (below) since 496 T18; this name is the link to it until 496 T20.
 .specify/feature.json

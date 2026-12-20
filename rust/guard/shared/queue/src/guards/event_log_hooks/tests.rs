@@ -58,10 +58,6 @@ fn a_call_has_its_target_and_its_category() {
         category("Bash", &ti(json!({"command": "ls"}))),
         "other tool"
     );
-    assert_eq!(
-        category("Skill", &ti(json!({"skill": "speckit-plan"}))),
-        "feature step"
-    );
     assert_eq!(category("Skill", &ti(json!({"skill": "x"}))), "other tool");
     assert_eq!(
         category("Agent", &ti(json!({"subagent_type": "quote-check"}))),

@@ -1,13 +1,11 @@
-// The authoring tools (feature 449 T135, `ask:449-phase3-remainder`, ported whole with no door, FR-003): `l7r-gate claim` (`make claim`
-// and `create-new-feature.sh`, [`claim`]), `l7r-gate trial-start` and `trial-review` (`make trial`, `make trial-review`,
+// The authoring tools (feature 449 T135, `ask:449-phase3-remainder`, ported whole with no door, FR-003): `l7r-gate claim` (`make claim`,
+// [`claim`]), `l7r-gate trial-start` and `trial-review` (`make trial`, `make trial-review`,
 // [`trial`]) and `l7r-gate patch` (the anchored-edit sweep, [`patch`]), from `scripts/claim-feature.py`, `trial-start.py`,
-// `trial-review.py` and `patch.py`. `make trial` claims its number in process, where `trial-start.py` ran `claim-feature.py`. The
-// JSON reads of `common.sh`, once its inline Python, are `l7r-gate speckit` ([`speckit`], feature 449 T143). `l7r-gate tooling-home` (`make tooling-home`,
-// [`tooling_home`], 496 T17) moves the mirror's shared state to `.tooling/`.
+// `trial-review.py` and `patch.py`. `make trial` claims its number in process, where `trial-start.py` ran `claim-feature.py`.
+// `l7r-gate tooling-home` (`make tooling-home`, [`tooling_home`], 496 T17) moves the mirror's shared state to `.tooling/`.
 
 pub mod claim;
 pub mod patch;
-pub mod speckit;
 pub mod tooling_home;
 pub mod trial;
 

@@ -268,8 +268,6 @@ fn dispatch(args: &[String]) -> Reply {
         // the reason floor's form (`escape take`, an escape taken outside a hook, left with `reserve-prefix.py`'s reservation, T145)
         Some("escape") => logs::usage::escape_cli(&args[1..], &mut std::io::stdin()),
         Some("json-field") => logs::json_field(&args[1..]),
-        // `common.sh`'s JSON reads, once its inline Python (feature 449 T143)
-        Some("speckit") => author::speckit::cli(&args[1..]),
         Some("preflight") => preflight::cli(&args[1..]),
         Some("record") => record::cli(&args[1..]),
         Some("registry") => registry::cli::cli(&args[1..]),
@@ -559,7 +557,6 @@ mod tests {
     fn the_authoring_tools_are_subcommands() {
         let ask = |a: &[&str]| cli(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>());
         for verb in [
-            "speckit",
             "claim",
             "trial-start",
             "trial-review",
