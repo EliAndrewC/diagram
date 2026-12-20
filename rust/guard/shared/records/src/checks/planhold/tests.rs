@@ -2,7 +2,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{hold, launched, live, purge, refusal, restore, returned, snapshot, tree_key};
+use super::{
+    dispatched_tree, hold, launched, live, purge, refusal, restore, returned, snapshot, tree_key,
+};
 use l7r_base::testkit::{clone_at, dir};
 
 const PLAN: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n## T02 other\n\nother text\n";
@@ -753,6 +755,9 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
         "# Plan review bundle\n\nBuilt from the tree `{}`: record the verdict there, by the command below (451 T257).\n",
         tree.display()
     ));
+    // the plan-round cap reads it from the prompt (494 T64); a prompt naming no bundle has none
+    assert_eq!(dispatched_tree(&prompt), Some(tree.clone()));
+    assert_eq!(dispatched_tree("MODE 4: PLAN REVIEW"), None);
     let mut state = json!({});
     hold(&mut state, "h", &prompt, 990.0, Some(&clone));
     hold(&mut state, "n", &prompt, 990.0, None);

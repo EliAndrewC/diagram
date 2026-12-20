@@ -468,13 +468,15 @@ fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(Path
             c[2].split('-').map(str::to_owned).collect(),
         )
     };
-    // the dispatching tree's own feature directory first (477 T601): a builder's repair section stands there uncommitted
-    [here, Some(root)]
+    // the tree the review's bundle was built from first (494 T64: a subagent builder's `cwd` is the coordinator's tree, so `main r637`'s
+    // first review was counted as T40's round 3), then the dispatching tree's (477 T601): a repair section stands there uncommitted
+    let built = checks::planhold::dispatched_tree(prompt);
+    let dir = [built.as_deref(), here, Some(root)]
         .into_iter()
         .flatten()
         .map(|t| t.join("specs").join(&feature))
-        .find(|d| d.is_dir())
-        .map(|dir| (dir, tasks))
+        .find(|d| d.is_dir())?;
+    Some((dir, tasks))
 }
 
 // The work tree a dispatch comes from: the nearest directory holding a `.git` above its `cwd`, or none (477 T601: the session's clone
