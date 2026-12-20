@@ -95,7 +95,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert_eq!(f.repair().as_deref(), Some("r1"));
     assert_eq!(f.common(), common_of(&root));
     assert_eq!(f.unfit(), None);
-    let kept = f.fixed(&"c".repeat(40), at);
+    f.fixed_line(&"c".repeat(40));
+    let kept = f.fixed_end(&"c".repeat(40), at);
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     let said = format!("builder-done: {} committed as cccccccccc (\"the fix-up\"), the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own\n", tree.display());
     assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);

@@ -316,3 +316,33 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
     assert_eq!(r.stderr, "said\n");
     assert_eq!(r.code, 0);
 }
+
+// 497 T48: a fix-up's stopped merge into `staging`, its builder gone, is no work - the release puts it back; unmarked, it is.
+#[test]
+fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
+    use l7r_gate_core::ci::fixtures::{commit, git, repo};
+    use l7r_gate_task::builder_tree::stopped_merge::{mark, Owed};
+    let dir = repo("lane-watchdog-heal-merge");
+    let p = dir.path();
+    commit(p, "a.rs", "one\n");
+    git(p, &["branch", "side"]);
+    commit(p, "a.rs", "two\n");
+    let main = git(p, &["rev-parse", "HEAD"]);
+    git(p, &["checkout", "-q", "side"]);
+    commit(p, "a.rs", "three\n");
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(p)
+        .args(["merge", "-q", &main])
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+    assert!(!clean(p), "a merge no fix-up's hand-in left is work");
+    let owed = Owed {
+        repair: "r1".to_owned(),
+        batch: "lane-1".to_owned(),
+        commit: main,
+    };
+    mark(p, &owed).unwrap();
+    assert!(clean(p));
+}

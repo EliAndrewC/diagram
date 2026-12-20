@@ -213,7 +213,7 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
 // [`merge`] with its commit's subject and its [`Sides`] given (the clone's filing onto `staging` called it too, until 477 T591
 // replayed the clone's commits in place of a merge, `file_staged/replay.rs`). Where main holds copies of `onto`'s own changes it is
 // taken by their steps ([`copies`], 489 T84), else by the one merge; either way one commit, its parents `old` and `main`.
-fn merge_as(
+pub(super) fn merge_as(
     tree: &Path,
     main: &str,
     old: &str,

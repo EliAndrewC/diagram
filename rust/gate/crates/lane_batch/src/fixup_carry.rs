@@ -161,6 +161,16 @@ fn taken(
     (id, lines): (&str, &[serde_json::Value]),
     road: Road,
 ) -> String {
+    let keeps = match &road {
+        Road::Dropped | Road::Outside => Some(id),
+        Road::Carry(_) | Road::Mend(_) => None,
+    };
+    if let Some(said) = (!matches!(road, Road::Mend(_)))
+        .then(|| standing(clone, fix, keeps))
+        .flatten()
+    {
+        return said;
+    }
     match road {
         Road::Dropped => keep(clone, fix, id, "a run of the batch dropped it"),
         Road::Outside => outside_carry(common, clone, fix, id, &ejected_files(clone, lines)),
@@ -171,6 +181,24 @@ fn taken(
             mend_kept(fix, &kept, &mend)
         }
     }
+}
+
+// THE FIX-UP `staging` HOLDS ALREADY (497 T48), merged there by its own hand-in: nothing to carry - [`put`] would lay an empty commit
+// - so its words alone, the commit kept for the batch `keeps` names where another repair may read it.
+fn standing(clone: &Path, fix: &Ended, keeps: Option<&str>) -> Option<String> {
+    let args = ["merge-base", "--is-ancestor", fix.commit.as_str(), STAGING];
+    (git(clone, &args).0 == Some(0)).then(|| {
+        let kept = keeps.map_or_else(String::new, |id| {
+            let name = format!("{KEPT}{id}");
+            let _ = git(clone, &["update-ref", &name, &fix.commit]);
+            format!(", the commit kept at {name}")
+        });
+        format!(
+            "; its fix-up {} ({}) is on staging already, merged there by its hand-in (497 T48): no carry owed{kept}",
+            fix.repair,
+            short(&fix.commit)
+        )
+    })
 }
 
 // Where an ended batch's fix-up goes, `origin/main` lacking its delta.
@@ -233,6 +261,9 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
         return String::new();
     };
     let clone = tree_of(common);
+    if let Some(said) = standing(&clone, &fix, None) {
+        return said;
+    }
     let how = format!("by make lane-end on the round arbiter's ruling {trigger}");
     carry(common, &clone, &fix, id, &how)
 }

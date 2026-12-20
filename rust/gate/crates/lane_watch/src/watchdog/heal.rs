@@ -170,10 +170,13 @@ pub fn free_closed(
     closed
 }
 
-// Whether the tree at `tree` carries no work: `git status --porcelain` lists nothing, untracked files included; a tree git cannot
-// read carries work.
+// Whether the tree at `tree` carries no work: `git status --porcelain` lists nothing, untracked files included, or all it holds is a
+// fix-up's stopped merge into `staging`, which its release puts back (497 T48); a tree git cannot read carries work.
 #[must_use]
 pub fn clean(tree: &Path) -> bool {
+    if l7r_gate_task::builder_tree::stopped_merge::stands(tree) {
+        return true;
+    }
     crate::git::git(tree, &["status", "--porcelain"]).is_some_and(|s| s.trim().is_empty())
 }
 

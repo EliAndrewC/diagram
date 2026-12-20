@@ -10,12 +10,12 @@
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
 
-use super::{freed, git, holds, refused, start, text, Env, Pool};
+use super::{freed, git, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
 
 // The starts a take with no `at` records (`base.rs`'s `based`): `develop`'s tip, or `staging`'s in its place (468 T49).
 const PLAIN: [&str; 2] = ["develop", "staging"];
 
-// For a take of `tasks` of `feature` at `at` (a repair's, not a batch's fix-up): what its release of a plain hold of those tasks
+// For a take of `tasks` of `feature` at `at` (a repair's; a batch's fix-up's is [`merging`]): what its release of a plain hold of those tasks
 // said, the take then going on as a new handout; none where no such hold stands; or the refusal where that tree carries work.
 pub(super) fn stale(
     p: &Pool,
@@ -24,13 +24,16 @@ pub(super) fn stale(
     at: Option<&str>,
     env: &Env,
 ) -> Result<String, Reply> {
-    let Some(at) = at.filter(|a| !a.starts_with(start::BATCH)) else {
+    let Some(at) = at else {
         return Ok(String::new());
     };
     let trees = builder_pool::read_all(&p.common);
     let Some(t) = trees.iter().find(|t| holds(t, tasks, feature)) else {
         return Ok(String::new());
     };
+    if at.starts_with(start::BATCH) {
+        return Ok(merging(p, t, (tasks, feature), env));
+    }
     let Some(started) =
         builder_pool::started(&p.common, &t.tree).filter(|s| PLAIN.contains(&s.start.as_str()))
     else {
@@ -50,6 +53,28 @@ pub(super) fn stale(
     // a release whose registry could not be saved leaves the hold, which the take then hands back as before, its failure said
     let (said, _) = freed(p, tasks, feature, env);
     Ok(format!("builder-tree: {shown} was held by {} from a plain handout at {}'s tip ({}), carrying no work: released, and handed out again as the repair's at {at} (477 T491)\n{}{}", t.holder(), started.start, short(&started.base), said.stdout, said.stderr))
+}
+
+// THE BATCH'S NEXT FIX-UP, its tree still held by the last one's builder for its merge into `staging` (497 T48, `stopped_merge.rs`):
+// freed, the merge put back and left to the taking of main; or, while that builder is at work there, left to them under a hold of its
+// own name. Either way the take goes on and hands out the batch, which never waits on that merge.
+fn merging(
+    p: &Pool,
+    t: &builder_pool::Tree,
+    (tasks, feature): (&[String], &str),
+    env: &Env,
+) -> String {
+    let Some(owed) = stopped_merge::of(&t.tree) else {
+        return String::new();
+    };
+    let shown = t.tree.display();
+    let work = occupied::at_work(env, &t.tree, &occupied::briefs(env));
+    if !work.is_empty() {
+        let unsaved = stopped_merge::apart(p, t, &owed, env);
+        return format!("builder-tree: {shown} stays with fix-up {}'s builder, at work there on its merge into staging ({work}): this fix-up takes another tree, that merge left to the taking of main (497 T48)\n{unsaved}", owed.repair);
+    }
+    let (said, _) = freed(p, tasks, feature, env);
+    format!("builder-tree: {shown} was held for fix-up {}'s merge into staging, its builder gone: put back and released, the merge left to the taking of main (497 T48)\n{}{}", owed.repair, said.stdout, said.stderr)
 }
 
 // A commit's first ten characters.

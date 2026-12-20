@@ -693,9 +693,11 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
 // has a hand-in start BOTH tiers' runners: this is the lane's, and [`on_hand_in_check_tier`] the correctness tier's. A refused hand-in starts nothing; the start's line is added after the hand-in's, and its
 // failure never changes the hand-in's exit. `land` is `l7r-gate land`'s arguments: any verb but `--hand-in` passes through
 // untouched.
+// A fix-up whose merge into `staging` its builder still owes (497 T48, exit `stopped_merge::OWED`) is the batch's already: it
+// starts the runner as a hand-in that ended does.
 #[must_use]
 pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, exe: &Path) -> Reply {
-    if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !serves {
+    if land.first().map(String::as_str) != Some("--hand-in") || !handed(done.code) || !serves {
         return done;
     }
     let Some(common) = clone_of::for_hand_in(cwd, &mut done, "the lane's runner", true) else {
@@ -710,6 +712,11 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
     done.stdout += &started.stdout;
     done.stderr += &started.stderr;
     done
+}
+
+// Whether a hand-in that ended with `code` put work in the lane ([`on_hand_in`]).
+fn handed(code: i32) -> bool {
+    code == 0 || code == l7r_gate_task::builder_tree::stopped_merge::OWED
 }
 
 // THE CORRECTNESS TIER'S RUNNER START AT HAND-IN (461 T133, plan D17 step 5, D20): at `staged` (`staged`, the caller's reading of

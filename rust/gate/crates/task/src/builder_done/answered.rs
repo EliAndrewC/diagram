@@ -1,5 +1,5 @@
 // A REPAIR'S END KEPT (moved out of `builder_done.rs` by feature 462 T604, which brought that file past its scale bar): a batch's
-// fix-up ([`Found::fixed`], 461 T155) and a staged setting's integrate repair ([`Found::integrated`], 464 T03) - each a `done` line
+// fix-up ([`Found::fixed_line`], 461 T155) and a staged setting's integrate repair ([`Found::integrated`], 464 T03) - each a `done` line
 // with the entry it answers and no done ref, the tree released and the tasks' starts ended.
 
 use l7r_gate_core::Reply;
@@ -12,18 +12,21 @@ impl Found {
     // line with the entry it answers (`repair_of`) and NO `handed_in` - it is the batch's next attempt, never a hand-in the lane
     // would batch - NO done ref (the tasks' refs are the batch's own changes, which this would write over), the tree released
     // and the tasks' starts in it ended.
-    #[must_use]
-    pub fn fixed(&self, sha: &str, at: &str) -> Reply {
-        self.fixed_in(sha, at, &Env::live())
+    // Its line ([`Found::fixed_line`]) and its tree's end ([`Found::fixed_end`]) are two calls, the fix-up's merge into `staging`
+    // between them (497 T48): the line stands whatever the merge comes to, and the tree is held while its builder owes one.
+    pub fn fixed_line(&self, sha: &str) {
+        self.line(sha, None, &Env::live());
     }
 
-    pub(crate) fn fixed_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
+    // The tree released after [`Found::fixed_line`], and what is said of the fix-up.
+    #[must_use]
+    pub fn fixed_end(&self, sha: &str, at: &str) -> Reply {
         let said = format!("the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own");
-        self.answered_in(sha, None, &said, env)
+        self.end(sha, &said, &Env::live())
     }
 
     // A STAGED SETTING'S INTEGRATE REPAIR KEPT (464 T03; the land crate's `hand_in/integrate.rs`, which has moved `at`, `staging`,
-    // onto `sha`): as a fix-up's ([`Found::fixed`]) - its `done` line with the entry it answers (`repair_of`) and `"base":
+    // onto `sha`): as a fix-up's ([`Found::fixed_line`]) - its `done` line with the entry it answers (`repair_of`) and `"base":
     // "staged"`, NO done ref and NO `handed_in` - since the commit already stands on `staging`, no lane batches it, a `why` `main`
     // entry has no task to key a ref under, and a `why` `revert` entry's task is the failing change's, whose done ref the change's own
     // repair builds on and this commit would write over. The tree released and the tasks' starts in it ended.
@@ -60,10 +63,16 @@ impl Found {
         self.answered_in(sha, None, &said, env)
     }
 
-    // The `done` line of a commit that answers a repair entry outside the lane's hand-ins ([`Found::fixed`],
-    // [`Found::integrated`]), the tree released and its starts ended, `said` the reply's words for it.
+    // The `done` line of a commit that answers a repair entry outside the lane's hand-ins ([`Found::integrated`],
+    // [`Found::kept_for_carry`]), the tree released and its starts ended, `said` the reply's words for it.
     fn answered_in(&self, sha: &str, base: Option<&str>, said: &str, env: &Env) -> Reply {
-        let (p, tree, a) = (&self.p, &self.tree, self.ask());
+        self.line(sha, base, env);
+        self.end(sha, said, env)
+    }
+
+    // The `done` line of the repair's commit `sha`, `base` the word of the branch it stands on.
+    fn line(&self, sha: &str, base: Option<&str>, env: &Env) {
+        let (p, tree) = (&self.p, &self.tree);
         self.timed("log", || {
             let holder = self.holder();
             let mut line = json!({"utc": env.now, "event": "done", "tree": tree, "detail": holder, "commit": sha});
@@ -75,8 +84,13 @@ impl Found {
             }
             builder_tree::log_line(p, &line);
         });
+    }
+
+    // The tree released, the tasks' starts in it ended, the commit `sha` named with `said`.
+    fn end(&self, sha: &str, said: &str, env: &Env) -> Reply {
+        let (p, tree, a) = (&self.p, &self.tree, self.ask());
         let mut freed = self.timed("release", || {
-            builder_tree::release(p, a.tasks, a.feature, env)
+            builder_tree::stopped_merge::release(p, tree, (a.tasks, a.feature), env)
         });
         self.timed("marks", || {
             l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks)

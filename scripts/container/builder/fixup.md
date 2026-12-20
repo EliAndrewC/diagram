@@ -8,6 +8,12 @@ as the lane carried it (`refs/l7r/batch/<id>`); it fixes every red the entry nam
 its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
 
+THE MERGE INTO `staging` IS YOURS (497 T48, the GM 2026-12-19): the same `make builder-done` then merges the batch with your fix into
+`staging`, while the batch is checked again. Clean, you are done. In conflict it ends on exit 4, `HANDED IN` and the files: the
+batch goes on without you, the conflict stands in your tree. Resolve each file so that both sides' work holds, `git add` it, run the
+same command again. Change nothing else there: a new fix is the batch's next fix-up's. Past the context cap, leave it: the taking of
+main makes the merge after the landing. WHY: `staging` lacked main 1,021 minutes over 48 such conflicts, each mended by a fresh builder.
+
 FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up the lane's end carried onto `staging` that
 your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what still
 stands. WHY: on 2026-12-16 lane-530's fix-up r558 made lane-529's r557 again, and taking main into `staging` stopped on all five

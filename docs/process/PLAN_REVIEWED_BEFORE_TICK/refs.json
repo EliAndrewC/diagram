@@ -303,7 +303,7 @@
     "rust/gate/crates/land/src/land/hand_in/decisions.rs",
     "rust/gate/crates/land/src/land/hand_in/decisions/tests.rs",
     "rust/gate/crates/land/src/land/hand_in/procedure.rs",
-    "rust/gate/crates/land/src/land/hand_in/tests.rs",
+    "rust/gate/crates/land/src/land/hand_in/tests/gated.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/procedure.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/staged.rs",
     "rust/gate/crates/land/src/land/hand_in/tests/ticks.rs",
@@ -576,6 +576,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land/src/land/hand_in/tests/fixup.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/land/src/land/hand_in/tests/fixup_merge.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/land/src/land/hand_in/tests/gated.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1152,15 +1160,15 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
-      "file": "rust/gate/crates/land/src/land/hand_in/tests.rs",
+      "file": "rust/gate/crates/land/src/land/hand_in/tests/gated.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
-      "file": "rust/gate/crates/land/src/land/hand_in/tests.rs",
+      "file": "rust/gate/crates/land/src/land/hand_in/tests/gated.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
-      "file": "rust/gate/crates/land/src/land/hand_in/tests.rs",
+      "file": "rust/gate/crates/land/src/land/hand_in/tests/gated.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {

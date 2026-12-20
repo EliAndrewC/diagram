@@ -26,7 +26,8 @@
 // 5. everything committed as ONE commit on the base, and the ref moved onto it by compare-and-swap, `git update-ref` given the new and
 //    the old value: exactly what the lane's `fixup::arrived` reads, one commit whose first parent is the base. A ref that moved
 //    meanwhile, or a commit git refuses, puts the work back uncommitted on the base;
-// 6. kept (`Found::fixed`): the `done` line naming the entry it answers, the tree released.
+// 6. kept (`Found::fixed_line`, `Found::fixed_end`): the `done` line naming the entry it answers, the tree released - between them,
+//    at `hand-in-base` `staged`, the batch with its fix-up merged into `staging` ([`merge`], 497 T48), which alone can hold the tree.
 //
 // A BATCH THE LANE ENDED AS SUPERSEDED (468 T39, [`ended`]) is asked before step 1: its entry is closed, and its fix-up's work is
 // committed and kept under the tasks' done refs for a carry, the tree released - never refused and left uncommitted in the tree.
@@ -37,8 +38,11 @@
 
 use std::time::SystemTime;
 
+use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
+use l7r_gate_task::builder_tree::stopped_merge::{self, Owed, OWED};
+use l7r_lane::repair_type::Repair;
 use l7r_queue::builder_queue::repairs;
 
 use super::super::unfinished::{git, git_dir};
@@ -47,6 +51,7 @@ use crate::land::Land;
 
 mod claims;
 mod later;
+mod merge;
 
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-fixup-message";
@@ -91,10 +96,14 @@ fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
 
 // The fix-up handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, `first-pass`, `commit`, `swap`,
 // `keep`, as a queue hand-in's are named).
-pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
+pub(super) fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
     let tree = f.tree();
     let (at, again) = (tree.display(), f.command());
     let id = f.repair().unwrap_or_default();
+    // 497 T48: handed in already, its merge into `staging` left to this builder - asked first, whatever became of its batch since
+    if let Some(owed) = stopped_merge::of(tree).filter(|o| o.repair == id) {
+        return merge::again(f, &owed);
+    }
     // 468 T39: a batch the lane ended as superseded closed its entry, and its fix-up's work is kept for a carry, not refused
     if let Some(batch) = ended::superseded(f.common(), &id) {
         return ended::handed(f, &id, &batch);
@@ -128,6 +137,7 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
         Ok(r) => r,
         Err(refusal) => return Ok(refusal),
     };
+    let onto_staging = base == Base::Staged;
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
     // timed by `stepped`, not `lined`: since 461 T168 the settle refuses nothing, so a refusal's arm would be a line no test reaches
     let began = SystemTime::now();
@@ -177,13 +187,35 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     if let Err(refusal) = swapped {
         return Ok(refusal);
     }
-    let began = SystemTime::now();
-    let mut kept = f.fixed(&sha, &r.at);
-    stepped(f, "keep", began, kept.code);
+    let mut kept = kept(f, &r, &sha, onto_staging)?;
+    if kept.code == OWED {
+        return Ok(kept);
+    }
     kept.stdout = format!(
         "hand-in: the batch's fix-up (repair {id}, batch {}) committed as ONE commit on the batch as carried, {short}\n{}",
         r.batch, kept.stdout
     );
+    Ok(kept)
+}
+
+// The fix-up `sha`, the batch's already, kept (the module's doc, 6): its line, its merge into `staging` where `merged`, its tree's end.
+fn kept(f: &Found, r: &Repair, sha: &str, merged: bool) -> Result<Reply, String> {
+    let owed = Owed {
+        repair: r.id.clone(),
+        batch: r.batch.clone(),
+        commit: sha.to_owned(),
+    };
+    // the mark first: a run cut short between the two is finished by the same command
+    if merged {
+        stopped_merge::mark(f.tree(), &owed)?;
+    }
+    f.fixed_line(sha);
+    if merged {
+        return merge::first(f, &owed);
+    }
+    let began = SystemTime::now();
+    let kept = f.fixed_end(sha, &r.at);
+    stepped(f, "keep", began, kept.code);
     Ok(kept)
 }
 

@@ -156,10 +156,23 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
     if let Err(refusal) = settled {
         return Ok(refusal);
     }
+    swapped(f, &r, head, &message)
+}
+
+// The staged work committed on `head` with the message at `message`, `r.main` its second parent where named, and `staging` moved to
+// it, a lost swap carried and tried again (a fix-up's merge resolved by its builder too, `fixup/merge.rs`, 497 T48).
+pub(super) fn swapped(
+    f: &Found,
+    r: &Repair,
+    head: String,
+    message: &Path,
+) -> Result<Reply, String> {
+    let (tree, again) = (f.tree(), f.command());
+    let at = tree.display();
     let mut on = (head, 0);
     loop {
         let began = SystemTime::now();
-        let sha = made(tree, &r, &on.0, &message);
+        let sha = made(tree, r, &on.0, message);
         stepped(f, "commit", began, i32::from(sha.is_err()));
         let sha = sha?;
         between();
@@ -175,7 +188,7 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
             }
             Ok(Swap::Moved) => {
                 let began = SystemTime::now();
-                let reply = kept(f, &r, &sha, on.1);
+                let reply = kept(f, r, &sha, on.1);
                 stepped(f, "keep", began, reply.as_ref().map_or(1, |k| k.code));
                 break reply;
             }
@@ -343,6 +356,8 @@ fn kept(f: &Found, r: &Repair, sha: &str, tries: usize) -> Result<Reply, String>
     let _ = std::fs::remove_file(git_dir(f.tree())?.join(MESSAGE));
     let what = if r.main.is_empty() {
         "commit".to_owned()
+    } else if r.kind == repairs::FIXUP {
+        format!("merge of the batch's fix-up {}", short(&r.main))
     } else {
         format!("merge of main {}", short(&r.main))
     };

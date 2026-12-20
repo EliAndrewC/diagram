@@ -49,7 +49,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
     }
     let p = builder_tree::pool(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
-    let trees = builder_pool::read(&p.common);
+    let trees = trees(&p, &tasks, &feature)?;
     let Some(held) = trees
         .iter()
         .find(|t| builder_tree::holds(t, &tasks, &feature))
@@ -83,7 +83,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
             held.tasks.join(",")
         )));
     }
-    let handed = super::pool_log::handed(&p, &held.tree);
+    let handed = handed_in(&p, &held.tree);
     let rest: Vec<String> = held
         .tasks
         .iter()
@@ -121,6 +121,28 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         p,
         spans: RefCell::default(),
     })
+}
+
+// The pool's trees, or the refusal of a fix-up's command run in a tree its batch's next fix-up moved on from (497 T48).
+fn trees(
+    p: &builder_tree::Pool,
+    tasks: &[String],
+    feature: &str,
+) -> Result<Vec<builder_pool::Tree>, Reply> {
+    let all = builder_pool::read(&p.common);
+    match builder_tree::stopped_merge::moved_on(&p.top, &all, (tasks, feature)) {
+        Some(no) => Err(no),
+        None => Ok(all),
+    }
+}
+
+// The tasks handed in from `tree` already, none where a fix-up's merge into `staging` is owed there (497 T48): its `done` line is
+// written, and the same command finishes the merge.
+fn handed_in(p: &builder_tree::Pool, tree: &Path) -> Vec<String> {
+    if builder_tree::stopped_merge::of(tree).is_some() {
+        return Vec::new();
+    }
+    super::pool_log::handed(p, tree)
 }
 
 // The done refs' read for [`found`], a failed one the hand-in's refusal (462 T650: never read as no done commit).

@@ -435,3 +435,36 @@ fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_fil
     assert!(held.contains("rust/other.rs") && !held.contains("rust/mine.rs"));
     assert_eq!(git(p, &["rev-parse", kept]), two.commit);
 }
+
+// 497 T48: a fix-up its own hand-in merged into `staging` is not carried there again, whichever road its batch ended by: no empty
+// commit, the words say it stands there, and a fix-up another repair reads is still kept.
+#[test]
+fn a_fix_up_staging_holds_already_is_not_carried_again() {
+    use super::Road;
+    let (dir, fix) = world("lane-end-on-staging");
+    let p: &Path = dir.path();
+    let common = p.join(".git");
+    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
+    put(p, "docs/settings/switches.json", staged);
+    let kept = "refs/l7r/fixup-ended/lane-13";
+    git(p, &["update-ref", STAGING, &fix.commit]);
+    let lines = [
+        serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
+        serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
+    ];
+    let said = super::carried(&common, &lines, "lane-13", "ask:lane-13");
+    assert_eq!(git(p, &["rev-parse", STAGING]), fix.commit, "{said}");
+    let words = "is on staging already, merged there by its hand-in";
+    assert!(said.contains(words), "{said}");
+    for (road, keeps) in [
+        (Road::Carry("ended"), false),
+        (Road::Dropped, true),
+        (Road::Outside, true),
+    ] {
+        let said = super::taken(&common, p, &fix, ("lane-13", &lines), road);
+        assert!(said.contains(words), "{said}");
+        assert_eq!(said.contains(kept), keeps, "{said}");
+        assert_eq!(git(p, &["for-each-ref", kept]).is_empty(), !keeps);
+    }
+    assert_eq!(git(p, &["rev-parse", STAGING]), fix.commit);
+}

@@ -85,7 +85,7 @@ fn line_of(proc: &Path, pid: u32) -> Vec<u32> {
 
 // The briefs of the agents the session `env.session` reads as running (its transcript under `env.config`'s projects), none where
 // no transcript is found or it cannot be read.
-fn briefs(env: &Env) -> Vec<String> {
+pub(super) fn briefs(env: &Env) -> Vec<String> {
     transcript(&env.config, &env.session)
         .and_then(|t| l7r_queue::guards::set_down_hooks::running_briefs(&t).ok())
         .unwrap_or_default()
@@ -106,7 +106,7 @@ fn transcript(config: &Path, sid: &str) -> Option<PathBuf> {
 
 // What says `tree`'s builder is at work, "" where nothing does: the processes standing in it (the asker's own line left out,
 // and none at all where the asker stands in it), and a running agent's brief naming it.
-fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
+pub(super) fn at_work(env: &Env, tree: &Path, briefs: &[String]) -> String {
     let own = line_of(&env.proc, std::process::id());
     let all = standing(&env.proc, tree);
     if all.iter().any(|(pid, _)| own.contains(pid)) {

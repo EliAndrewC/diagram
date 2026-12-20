@@ -157,3 +157,94 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1);
     assert_eq!(held(), ["T01"]);
 }
+
+// 497 T48: a batch's next fix-up, its tasks' tree still held for the last one's stopped merge into `staging`, is handed out at the
+// batch, never in that merge and never made to wait on it: another tree while that merge's builder is at work there, the first one
+// left to them under a hold of its own name.
+#[test]
+fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
+    use crate::builder_tree::stopped_merge::{mark, of, release, stands, Owed};
+    const AT: &str = "refs/l7r/batch/lane-1";
+    let (dir, root, tree, [c1, s1]) = plain_first("pool-rehand-merge");
+    git(&root, &["update-ref", AT, &c1]);
+    let take = |e: &Env| {
+        let at = format!("at={AT}");
+        crate::builder_tree::run(&words(&["take", "T01", "9001", &at]), &root, e)
+    };
+    // no merge owed: the hold handed back as it stands, as before
+    let same = take(&staged(&dir));
+    assert!(same.stderr.contains("already holds it"), "{}", same.stderr);
+    git(&tree, &["checkout", "-q", "-f", "--detach", &s1]);
+    commit(&tree, "other.txt", "the batch's\n");
+    let other = git(&tree, &["rev-parse", "HEAD"]);
+    git(&tree, &["checkout", "-q", "--detach", &s1]);
+    git(&tree, &["merge", "-q", "--no-commit", "--no-ff", &other]);
+    put(&tree, "other.txt", "half resolved\n");
+    let owed = Owed {
+        repair: "r1".to_owned(),
+        batch: "lane-1".to_owned(),
+        commit: other,
+    };
+    mark(&tree, &owed).unwrap();
+    assert_eq!(of(&tree), Some(owed));
+    // a process stands in the tree: its builder's
+    let proc = dir.path().join("proc");
+    std::fs::create_dir_all(proc.join("4242")).unwrap();
+    std::os::unix::fs::symlink(&tree, proc.join("4242/cwd")).unwrap();
+    let busy = take(&Env {
+        proc,
+        ..staged(&dir)
+    });
+    // RED FIRST: refused (exit 2), so the batch waited on the merge
+    assert_eq!(busy.code, 0, "{}", busy.stderr);
+    assert!(busy.stderr.contains("stays with"), "{}", busy.stderr);
+    let second = PathBuf::from(busy.stdout.trim());
+    assert_ne!(second, tree);
+    assert_eq!(git(&second, &["rev-parse", "HEAD"]), c1);
+    let hold = |at: &Path| {
+        let all = pool_of(&root);
+        all.iter().find(|t| t.tree == at).unwrap().tasks.join(",")
+    };
+    assert_eq!(hold(&tree), "r1-merge");
+    assert_eq!(hold(&second), "T01");
+    assert!(stands(&tree));
+    let half = std::fs::read_to_string(tree.join("other.txt")).unwrap();
+    assert_eq!(half, "half resolved\n");
+    // the line the watchdog finds the hold's repair by, once its builder is gone
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
+    let briefed = log.lines().any(|l| {
+        l.contains("\"event\":\"brief\"")
+            && l.contains("\"detail\":\"9001 r1-merge\"")
+            && l.contains("\"repair\":\"r1\"")
+    });
+    assert!(briefed, "{log}");
+    // the first builder's own command is refused, never the next fix-up's tree handed in
+    let found = |cwd: &Path| crate::builder_done::found(&words(&["T01", "9001"]), cwd, "x", "");
+    let no = found(&tree).err().unwrap().stderr;
+    assert!(no.contains("NOTHING IS OWED"), "{no}");
+    assert_eq!(found(&second).ok().unwrap().tree(), second);
+    // a hand-in of the merge under way when the hold moved frees its own tree alone
+    let p = crate::builder_tree::pool(&root).ok().unwrap();
+    let _ = release(&p, &tree, (&words(&["T01"]), "9001"), &staged(&dir));
+    assert_eq!(of(&tree), None);
+    assert!(pool_of(&root).iter().all(|t| t.tasks != ["r1-merge"]));
+    assert_eq!(hold(&second), "T01");
+    // a merge whose builder is gone: its tree put back and freed
+    let owed = Owed {
+        repair: "r2".to_owned(),
+        batch: "lane-1".to_owned(),
+        commit: c1.clone(),
+    };
+    mark(&second, &owed).unwrap();
+    let next = take(&Env {
+        proc: dir.path().join("no-proc"),
+        ..staged(&dir)
+    });
+    assert_eq!(next.code, 0, "{}", next.stderr);
+    let why = "put back and released";
+    assert!(next.stderr.contains(why), "{}", next.stderr);
+    let held = PathBuf::from(next.stdout.trim());
+    assert_eq!(git(&held, &["rev-parse", "HEAD"]), c1);
+    assert_eq!(git(&held, &["status", "--porcelain"]), "");
+    assert_eq!(of(&second), None);
+}

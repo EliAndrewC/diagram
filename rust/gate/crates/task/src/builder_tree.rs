@@ -765,6 +765,7 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (Reply, Vec<Pa
         let (lost, parked) = if gone {
             (Vec::new(), None)
         } else {
+            stopped_merge::put_back(&t.tree);
             stood = task_branch::detached(&t.tree);
             park::park(p, &t.tree, env)
         };
@@ -916,6 +917,7 @@ mod settled;
 pub mod shed;
 mod standing;
 mod start;
+pub mod stopped_merge;
 pub mod task_branch;
 mod turn;
 

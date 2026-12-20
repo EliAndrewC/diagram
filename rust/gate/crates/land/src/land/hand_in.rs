@@ -607,7 +607,7 @@ pub(super) fn run_named(
     let done = if let Some(refusal) = stays {
         Ok(refusal)
     } else if fixup::is(&f) {
-        fixup::handed(&f, first)
+        fixup::handed(&f, followed(&f, base), first)
     } else if integrate::is(&f) {
         // a staged setting's `why` `main` or `revert` repair: its own commit onto `staging`, its base the repair's (464 T03, `integrate.rs`)
         integrate::handed(&f)

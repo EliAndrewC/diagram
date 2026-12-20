@@ -618,6 +618,12 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
     assert!(again
         .stdout
         .ends_with(&format!("lane: the runner already runs (pid {pid})\n")));
+    // 497 T48: a fix-up handed in whose merge into staging its builder owes (exit 4) is the batch's already
+    let code = l7r_gate_task::builder_tree::stopped_merge::OWED;
+    let owed = l7r_gate_core::Reply { code, ..ok() };
+    let owed = on_hand_in(&hand_in, owed, true, dir.path(), &exe);
+    assert_eq!(owed.code, 4);
+    assert!(owed.stdout.contains("lane: the runner already runs"));
     assert_eq!(stop(&common, true, 5.0).code, 0);
     // outside a repository the hand-in's reply stands, with the lane's error after it
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-norepo");

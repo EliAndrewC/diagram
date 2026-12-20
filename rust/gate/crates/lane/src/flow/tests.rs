@@ -24,6 +24,7 @@ mod eject;
 mod ends;
 mod filing;
 mod fix;
+mod fixup_merge;
 mod hand_in;
 mod held_idle;
 mod landing;

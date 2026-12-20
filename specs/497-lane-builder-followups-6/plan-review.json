@@ -336,6 +336,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "0b25c1900114b99d2b64ce9e84b62795c3f38b4d6cdfcbc20a5db9d3a5ba9fdb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (<why: the finding or measurement that files it>)": {
+   "sha256": "80de25c9b9377b8ff707a6fd30563cae0c62838e071fde8c08ab9d210f1c5819",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "b29ec49389628c0778700ec69a6dfd154d5df1ccc0e866afab59396fe3f41d50",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T57 (<why: the finding or measurement that files it>)": {
+   "sha256": "6902d5ab2723c6502b3b91e5c3a6abaff436c0c9740e2c0a13eceb181410d355",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T57 Approach (checklist part A)": {
+   "sha256": "25cb5ab78aabc17cbe5fb65f75ffcc79e5cc5ab07a88992358044635804d9a4f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2380,6 +2410,177 @@
      "why": "The request, the spec and the task line ask for no red run, and the three sightings are in the task line. Whether the project's test process owes one is outside this bundle and was not checked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T48 (497 T42's measurement: 48 of 60 stopped takings of main held a fix-up; the GM 2026-12-19, 497#1)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The batch's ref moves and its done line is written first, the merge into staging after, at hand-in-base staged only; the landing waits on nothing here and the taking of main is unchanged",
+     "class": "within",
+     "why": "497#1 is the merge as soon as the fix is written, while the batch is checked again; staging takes hand-ins only at staged."
+    },
+    {
+     "id": "A2",
+     "summary": "A clean merge uses the taking of main's rules and swap, TAKE_TRIES at most; any stop but a conflict is said and left to the taking of main, exit 0",
+     "class": "within",
+     "why": "The merge is tried at once on every hand-in; only a failed run falls to the backstop the approved line keeps."
+    },
+    {
+     "id": "A3",
+     "summary": "A conflict stays in the builder's tree with exit 4 HANDED IN; the same command again commits it through integrate's swap loop, done line staged, the runner started on that exit",
+     "class": "within",
+     "why": "It is the approved thing itself: the builder who wrote the fix resolves its conflict while the batch is checked again."
+    },
+    {
+     "id": "A4",
+     "summary": "A one-line mark in the git directory lets the second run through; a tree in that merge is never handed to the batch's next fix-up, and the fix-up is refused while that merge's builder is at work there",
+     "class": "within",
+     "why": "Mechanism the resolution needs: two builders cannot work in one tree, and no requested merge is left out. Read as a refusal of that tree. The block does not say where the refused fix-up goes; if nowhere, its batch waits on the merge, against the block's own constraint 2, so the text should say."
+    },
+    {
+     "id": "A5",
+     "summary": "A resolution dropped by a release is not kept; git makes the merge again at the taking of main",
+     "class": "within",
+     "why": "Only where the builder ended before finishing; the approved backstop takes it."
+    },
+    {
+     "id": "A6",
+     "summary": "At a batch's end a fix-up staging already holds is not carried there again",
+     "class": "within",
+     "why": "Follows from merging early; the fix-up is on staging either way."
+    },
+    {
+     "id": "A7",
+     "summary": "The merge's time is the hand-in's carry step, no new step name",
+     "class": "within",
+     "why": "A label in the timing log; the request says nothing on it."
+    },
+    {
+     "id": "A8",
+     "summary": "A fix-up the batch later drops stands on staging, judged by the correctness tier",
+     "class": "within",
+     "why": "It follows from merging before the batch's recheck ends, which is what was approved."
+    },
+    {
+     "id": "L1",
+     "summary": "Left to T57: a red on a fix-up's merge is called the merge that took main",
+     "class": "within",
+     "why": "It leaves out no part of the requested merge; the wrong cause is named, filed and ordered before T56."
+    },
+    {
+     "id": "L2a",
+     "summary": "Left to T56: a CONFLICT of a lint head start the lane commits itself as the whole fix-up waits for the taking of main",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The approved resolver is the builder who wrote the fix, and here none exists, so that rule cannot be applied; the approved backstop takes the conflict, and T56 is filed for it."
+    },
+    {
+     "id": "L2b",
+     "summary": "The same lane-committed fix-up is not merged into staging at the fix when it is CLEAN either: the merge is made only in a fix-up's hand-in, which it never has",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM approved merging a repaired batch into staging as soon as its fix is written, with no exception for who wrote it. The block's ground (no builder) is about resolving a conflict; a clean merge needs no builder, so nothing makes it impossible. The block names only the conflict, so this half is an unstated narrowing. Either the lane merges its own head start at its commit by the same fixup/merge.rs, a conflict left to the taking of main, or, if that already happens, the Approach says so; if T56 is to carry the clean merge, the block must say that outright (T56's line is not in this bundle)."
+    }
+   ],
+   "tasks": [
+    "T48"
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T48 (497 T42's measurement: 48 of 60 stopped takings of main held a fix-up; the GM 2026-12-19, 497#1)",
+    "### T48 Approach (checklist part A)",
+    "### T56 (<why: the finding or measurement that files it>)",
+    "### T56 Approach (checklist part A)",
+    "### T57 (<why: the finding or measurement that files it>)",
+    "### T57 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-1",
+     "summary": "The batch's ref moves and its done line is written first; the merge into staging follows, at hand-in-base staged only, and the landing waits on nothing",
+     "class": "within",
+     "why": "Merges at the fix, as approved; staging exists only at that setting."
+    },
+    {
+     "id": "T48-2a",
+     "summary": "A clean merge uses the taking's own rules, the swap retried TAKE_TRIES times",
+     "class": "within",
+     "why": "Mechanics of the approved merge."
+    },
+    {
+     "id": "T48-2b",
+     "summary": "A stop other than a conflict (a swap lost every try, a tool failure) is said and left to the taking of main, exit 0",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The merge was attempted and did not succeed; holding the hand-in for it would stall the batch, which the approval rules out, and the retained backstop covers it. (The backstop is the session's gloss of 497#1 in the plan and task line; the proposal's own text is not in the bundle.)"
+    },
+    {
+     "id": "T48-3",
+     "summary": "A conflict stays in the builder's tree, exit 4 with HANDED IN, resolved by the same command through the integrate repair's swap loop",
+     "class": "within",
+     "why": "The builder who wrote the fix resolves it while the batch is rechecked, as the task line has it."
+    },
+    {
+     "id": "T48-4a",
+     "summary": "A merge whose builder is gone (released, or ended at its context cap) is put back and left to the taking of main; its partial resolution is not kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Nobody remains to finish it, and holding the tree would block the batch's next fix-up. (The backstop is the session's gloss of 497#1 in the plan and task line; the proposal's own text is not in the bundle.)"
+    },
+    {
+     "id": "T48-4b",
+     "summary": "Where the builder is still resolving when the next fix-up arrives, their merge is left to the taking; the next fix-up takes another tree",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Waiting would hold the batch on the merge, against the approval. The next fix-up's own hand-in merges the batch again, so only a superseded merge is dropped. (The backstop is the session's gloss of 497#1 in the plan and task line; the proposal's own text is not in the bundle.)"
+    },
+    {
+     "id": "T48-5",
+     "summary": "A fix-up staging already holds is not carried there again at the batch's end",
+     "class": "within",
+     "why": "Follows from the merge; avoids an empty commit."
+    },
+    {
+     "id": "T48-D1",
+     "summary": "A fix-up the batch later drops stands on staging, judged by the correctness tier",
+     "class": "within",
+     "why": "The direct consequence of merging at the fix rather than at the landing."
+    },
+    {
+     "id": "T48-D2",
+     "summary": "The merge's time is logged under the hand-in's carry step",
+     "class": "within",
+     "why": "Bookkeeping only."
+    },
+    {
+     "id": "L2b",
+     "summary": "The CLEAN merge of a fix-up the lane commits itself (a lint head start) is made by T56, not T48",
+     "class": "within",
+     "why": "Round 1 blocked this because no task owned it. T56's task line now carries it in words ('merge it by the same rules where it is clean') and T48 states it, ordered before T45. Nothing asked is dropped: it is split over two open tasks of this feature. Were T56 withdrawn or narrowed, the narrowing would stand again."
+    },
+    {
+     "id": "L2a",
+     "summary": "A CONFLICT of such a lane-committed fix-up is left to the taking of main",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in round 1: no builder wrote the fix, so none holds it to resolve, and the landing may not wait for one. (The backstop is the session's gloss of 497#1 in the plan and task line; the proposal's own text is not in the bundle.)"
+    },
+    {
+     "id": "T48-F1",
+     "summary": "The wrong cause named for a red on a fix-up's merge is fixed by T57, not here",
+     "class": "within",
+     "why": "Wording of a repair, not part of the merge asked for; filed, and ordered before T56."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2749,6 +2950,82 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "a8559ea75da7e95291874241a274260e7f3e65a7fe7751373e2ce603334ff175",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "The batch's ref moves and its done line is written first, the merge into staging after, at hand-in-base staged only; the landing waits on nothing here and the taking of main is unchanged",
+     "class": "within",
+     "why": "497#1 is the merge as soon as the fix is written, while the batch is checked again; staging takes hand-ins only at staged."
+    },
+    {
+     "id": "A2",
+     "summary": "A clean merge uses the taking of main's rules and swap, TAKE_TRIES at most; any stop but a conflict is said and left to the taking of main, exit 0",
+     "class": "within",
+     "why": "The merge is tried at once on every hand-in; only a failed run falls to the backstop the approved line keeps."
+    },
+    {
+     "id": "A3",
+     "summary": "A conflict stays in the builder's tree with exit 4 HANDED IN; the same command again commits it through integrate's swap loop, done line staged, the runner started on that exit",
+     "class": "within",
+     "why": "It is the approved thing itself: the builder who wrote the fix resolves its conflict while the batch is checked again."
+    },
+    {
+     "id": "A4",
+     "summary": "A one-line mark in the git directory lets the second run through; a tree in that merge is never handed to the batch's next fix-up, and the fix-up is refused while that merge's builder is at work there",
+     "class": "within",
+     "why": "Mechanism the resolution needs: two builders cannot work in one tree, and no requested merge is left out. Read as a refusal of that tree. The block does not say where the refused fix-up goes; if nowhere, its batch waits on the merge, against the block's own constraint 2, so the text should say."
+    },
+    {
+     "id": "A5",
+     "summary": "A resolution dropped by a release is not kept; git makes the merge again at the taking of main",
+     "class": "within",
+     "why": "Only where the builder ended before finishing; the approved backstop takes it."
+    },
+    {
+     "id": "A6",
+     "summary": "At a batch's end a fix-up staging already holds is not carried there again",
+     "class": "within",
+     "why": "Follows from merging early; the fix-up is on staging either way."
+    },
+    {
+     "id": "A7",
+     "summary": "The merge's time is the hand-in's carry step, no new step name",
+     "class": "within",
+     "why": "A label in the timing log; the request says nothing on it."
+    },
+    {
+     "id": "A8",
+     "summary": "A fix-up the batch later drops stands on staging, judged by the correctness tier",
+     "class": "within",
+     "why": "It follows from merging before the batch's recheck ends, which is what was approved."
+    },
+    {
+     "id": "L1",
+     "summary": "Left to T57: a red on a fix-up's merge is called the merge that took main",
+     "class": "within",
+     "why": "It leaves out no part of the requested merge; the wrong cause is named, filed and ordered before T56."
+    },
+    {
+     "id": "L2a",
+     "summary": "Left to T56: a CONFLICT of a lint head start the lane commits itself as the whole fix-up waits for the taking of main",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The approved resolver is the builder who wrote the fix, and here none exists, so that rule cannot be applied; the approved backstop takes the conflict, and T56 is filed for it."
+    },
+    {
+     "id": "L2b",
+     "summary": "The same lane-committed fix-up is not merged into staging at the fix when it is CLEAN either: the merge is made only in a fix-up's hand-in, which it never has",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM approved merging a repaired batch into staging as soon as its fix is written, with no exception for who wrote it. The block's ground (no builder) is about resolving a conflict; a clean merge needs no builder, so nothing makes it impossible. The block names only the conflict, so this half is an unstated narrowing. Either the lane merges its own head start at its commit by the same fixup/merge.rs, a conflict left to the taking of main, or, if that already happens, the Approach says so; if T56 is to carry the clean merge, the block must say that outright (T56's line is not in this bundle)."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }

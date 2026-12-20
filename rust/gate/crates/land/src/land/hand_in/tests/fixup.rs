@@ -15,11 +15,11 @@ use super::{
     SCRATCH,
 };
 
-const AT: &str = "refs/l7r/batch/9001-1";
+pub(super) const AT: &str = "refs/l7r/batch/9001-1";
 
 // [`pool`]'s world with batch 9001-1 awaiting its fix-up (repair r1), kept at [`AT`], the tree handed out there and briefed as
 // `fixup` for it; the batch's base beside them.
-fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
+pub(super) fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     let (dir, root, tree) = pool(tag);
     // the batch as carried: a commit the clone's HEAD does not hold
     let files = git(&root, &["rev-parse", "HEAD^{tree}"]);
