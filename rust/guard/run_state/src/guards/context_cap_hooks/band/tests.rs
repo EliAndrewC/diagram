@@ -14,6 +14,7 @@ fn judge(tool: &str, ti: &Value) -> Band {
         cwd: Some("/t"),
         home: "/home/b",
         handoff: &|p: &str| p == HANDOFF,
+        own: None,
     };
     super::judge(tool, ti, &at)
 }
@@ -128,8 +129,8 @@ fn every_other_kind_is_refused_naming_it() {
         ("make decide && rm -rf x", "`rm -rf x`"),
         ("make task-add TITLE=\"$(rm -rf z)\"", "`rm -rf z`"),
         ("bash -c \"make decide\"", "`bash -c \"make decide\"`"),
-        // a quoted make target is no invocation: echo is what runs
-        ("echo 'make decide'", "`echo 'make decide'`"),
+        // a quoted make target is no invocation: xargs is what runs
+        ("xargs 'make decide'", "`xargs 'make decide'`"),
         ("git commit -m x", "`git commit -m x`"),
         ("git -C /t", "`git -C /t`"),
         ("git diff --output=/t/x.rs", "`git diff --output=/t/x.rs`"),
@@ -168,4 +169,132 @@ fn every_other_kind_is_refused_naming_it() {
     ] {
         assert_eq!(judge(tool, &ti), no(what));
     }
+}
+
+// 497 T82: the programs that only read pass the band, as the 54 refusals of 2026-12-19 (494 T88) asked - `cut`, `cat`, `awk`,
+// `echo`, `sed` and `ls` first among them - their redirects judged by place as before; each word that writes or runs a program
+// (`sed -i`, sed's `w` and `e`, an awk `print > f`, a pipe or `system`, `sort -o`, `date -s`) or that this reading does not know
+// is refused, naming the command.
+#[test]
+fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
+    for cmd in [
+        "cut -d' ' -f1,3 /tmp/t82-a.log | sort -u | wc -l",
+        "cat /t/specs/497-x/tasks.md | tr -s ' ' | head -3",
+        "echo done; date +%H:%M:%S; ls -la /t/rust",
+        "sed -n '10,40p' /t/a.rs",
+        "sed -n -e '/^fn /,/^}/p' -e '$=' /t/a.rs 2>&1",
+        "sed -E 's/(a|b)+/x/g; 1d; y/abc/xyz/' /t/a.rs > /tmp/t82-out.txt",
+        "sed --quiet --expression='3,5{p;n}' --line-length 80 /t/a.rs",
+        "sed -n '/x/I,+3p; \\,y,p; s,a,b,2p' /t/a.rs",
+        "sed '/^#/ { :top; N; b top }; a after' /t/a.rs",
+        "sed -nl 70 p /t/a",
+        "awk '$2 > 100 { print $1, $2 }' /tmp/t82-a.log",
+        "awk -F, -v n=3 '{ if ($1 > n || $2 < 0) printf \"%s>\\n\", $3 }' /t/a.csv",
+        "awk -F: -vx=1 -- '{print}' /t/a",
+        "awk",
+        "sort -k2,2n -t, /t/a.csv",
+        "git diff --stat | cut -c1-80",
+    ] {
+        assert!(allowed(&bash(cmd)), "{cmd}");
+    }
+    for cmd in [
+        "sed -i 's/a/b/' /t/a.rs",
+        "sed -ni 's/a/b/' /t/a.rs",
+        "sed --in-place=.bak 1d /t/a.rs",
+        "sed -f /t/x.sed /t/a.rs",
+        "sed -n 'w /t/b.rs' /t/a.rs",
+        "sed 's/a/b/w /t/b.rs' /t/a.rs",
+        "sed 's/.*/rm x/e' /t/a",
+        "sed -e '1e rm x' /t/a",
+        "sed 's' /t/a",
+        "sed 'v' /t/a",
+        "awk '{ print > \"/t/b.rs\" }' /t/a",
+        "awk '{ print | \"sh\" }' /t/a",
+        "awk 'BEGIN { system(\"rm x\") }'",
+        "awk -i inplace '{print}' /t/a.rs",
+        "awk --file=/t/x.awk /t/a",
+        "sort -o /t/a.rs /t/a.rs",
+        "sort -uo /t/a.rs /t/b",
+        "sort --compress-program=sh /t/a",
+        "date -s 12:00",
+        "date --set=12:00",
+        "cp /t/a /t/b",
+    ] {
+        // refused naming the command, as `shown` gives it back
+        let (what, head) = (format!("{:?}", bash(cmd)), &cmd[..3]);
+        let named = what.starts_with(&format!("Refused(\"`{head}"));
+        assert!(named, "{cmd}: {what}");
+    }
+    // a read's redirect is judged by place, as every command's
+    let why = "(in the band a redirect lands only under /tmp or in the handoff)";
+    assert_eq!(
+        bash("cat /tmp/t82-a > /t/rust/a.rs"),
+        no(&format!("a redirect writing /t/rust/a.rs {why}"))
+    );
+}
+
+// 497 T82: an Edit of the builder's own plan section - its unfilled stub or its written section, in its feature's open plan.md or a
+// part it lists, in the tree its brief holds - passes; a source file, another task's section, a text standing in both, text not
+// there, another feature's plan, a part no plan lists and a brief with no marker stay refused.
+#[test]
+fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
+    use l7r_records::features::archive::plan_parts::{END, MARK};
+    let dir = l7r_base::tempdir::TempDir::new("t82-band-plan");
+    let tree = dir.path();
+    let plan = tree.join("specs/497-x/plan.md");
+    let part = tree.join("specs/497-x/plan/26-t81-to-t83.md");
+    let unlisted = tree.join("specs/497-x/plan/27-t90.md");
+    let other = tree.join("specs/498-y/plan.md");
+    let sections = "### T81 the confine\n\nshared words\n\n### T82 (<why>)\n\nstub words\nshared words\n\n### T83 next\n\nlast\n";
+    let listed = format!(
+        "# Plan\n\n{MARK}\n- `plan/26-t81-to-t83.md`\n{END}\n\n### T84 written\n\nmy words\n"
+    );
+    for (p, text) in [
+        (&plan, listed.as_str()),
+        (&part, sections),
+        (&unlisted, sections),
+        (&other, sections),
+    ] {
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+    let brief = format!(
+        "BUILDER-BRIEF 497 T82,T84 KIND=fix JOBS=1 TREE={}\nSTOP POINT (fix): x",
+        tree.display()
+    );
+    let own = super::plan::Own::of(&brief).unwrap();
+    let edit = |file: &std::path::Path, old: &str| {
+        let at = At {
+            cwd: Some("/t"),
+            home: "/home/b",
+            handoff: &|p: &str| p == HANDOFF,
+            own: Some(&own),
+        };
+        let ti = json!({"file_path": file, "old_string": old, "new_string": "x"});
+        super::judge("Edit", &ti, &at)
+    };
+    assert_eq!(
+        edit(&part, "stub words"),
+        Band::Allowed("an Edit of its own plan section".to_owned())
+    );
+    assert!(allowed(&edit(&part, "### T82 (<why>)\n\nstub")));
+    assert!(allowed(&edit(&plan, "my words")));
+    let source = tree.join("rust/a.rs");
+    for (file, old) in [
+        (&source, "stub words"),
+        (&part, "shared words"),
+        (&part, "### T83 next"),
+        (&part, "absent"),
+        (&part, ""),
+        (&plan, "# Plan"),
+        (&unlisted, "stub words"),
+        (&other, "stub words"),
+        (&tree.join("specs/497-x/gone/plan.md"), "stub words"),
+        (&tree.join("specs/497-x/tasks.md"), "stub words"),
+    ] {
+        let want = no(&format!("an Edit of {}", file.display()));
+        assert_eq!(edit(file, old), want, "{} {old:?}", file.display());
+    }
+    assert!(super::plan::Own::of("no marker\nSTOP POINT (fix): x").is_none());
+    assert_eq!(own.tasks, ["T82", "T84"]);
 }

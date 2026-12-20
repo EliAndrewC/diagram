@@ -388,7 +388,10 @@ fn own_cap(
     // THE WRAP-UP BAND (451 T417, [`band`]): from the cap to the ceiling, the stop point's own steps
     if tokens <= cap + (band::CEILING_TOKENS - CONTEXT_CAP_TOKENS) {
         let home_dir = env("HOME").unwrap_or_default();
+        // GUARD_EDIT_OK: 497 T82 - the band lets through the builder's own plan-section Edit, read from its brief's marker
+        let own = band::plan::Own::of(&brief);
         let at = band::At {
+            own: own.as_ref(),
             cwd: Some(field(input, "cwd")).filter(|c| !c.is_empty()),
             home: &home_dir,
             handoff: &|p: &str| {
@@ -710,7 +713,8 @@ fn band_refusal(tokens: u64, handoff: &Path, what: &str) -> String {
     format!(
         "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {CONTEXT_CAP_TOKENS}: in its wrap-up band, up to {ceiling}, it only finishes its stop point.\u{1b}[0m\n\n\
 Refused: {what}.\n\
-Still allowed: make {make}; git status or git diff; a Read or Grep (head, tail, grep in Bash); cd and export;\n\
+Still allowed: make {make}; git status or git diff; a Read or Grep; the reads head, tail, grep, cut, cat, echo,\n\
+ls, wc, sort, tr, date, and sed or awk that write no file; cd and export; an Edit of its own plan section;\n\
 the one plan review `make decide` or `make plan-delta` prints (spec-fidelity, its prompt opening MODE 4: PLAN REVIEW);\n\
 and the handoff's Write:\n\n       {path}\n\n\
 Code or a fix still owed goes in the handoff, for a fresh builder. Past {ceiling} only the handoff's Write is let through.\n\n\

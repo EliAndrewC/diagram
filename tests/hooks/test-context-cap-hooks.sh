@@ -190,7 +190,8 @@ for tokens in 300001 340000; do
   for cmd in "cd $C && export SPECIFY_FEATURE=451-x && make decide F=451 T=T05" 'make plan-delta F=451' 'make claims-triage' \
       'make claims-owed' 'make task-add F=451 TITLE="found: a gap; see T05"' 'make task-withdraw F=451 T=T9 WHY="a duplicate"' \
       'make plan-verdict F=451 FILE=/tmp/v.json' 'make builder-checks CRATE="rust/guard" 2>&1 | tail -20' 'git -C /t status --short' 'git diff' \
-      'timeout 170 make wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md'; do
+      'timeout 170 make wait-reply FORM=plan-review OUTPUT=/tmp/a.output REPLY=/tmp/r.md' \
+      "cut -d' ' -f1 /tmp/a.log | sort -u | wc -l" 'cat /t/a; echo done; ls /t' "sed -n '1,5p' /t/a" "awk '{print \$1}' /t/a"; do
     run builder Bash "$(bash_in "$cmd")"
     [ "$RC" -eq 0 ] && ok "at $tokens: $cmd passes" || no "at $tokens: $cmd refused" "(rc=$RC: $OUT)"
   done
@@ -200,7 +201,8 @@ for tokens in 300001 340000; do
   done
   run builder Agent "$(agent_in spec-fidelity 'MODE 4: PLAN REVIEW of 2 changed block(s) of feature 451')"
   [ "$RC" -eq 0 ] && ok "at $tokens: the plan review's dispatch passes" || no "at $tokens: the plan review refused" "(rc=$RC: $OUT)"
-  for cmd in 'make quick' 'make land F=451 T=T05' 'cargo build' 'make decide F=451 T=T05 && rm -rf x' 'echo "make decide"' 'git commit -m x'; do
+  for cmd in 'make quick' 'make land F=451 T=T05' 'cargo build' 'make decide F=451 T=T05 && rm -rf x' 'xargs "make decide"' 'git commit -m x' \
+      "sed -i 's/a/b/' $C/x.rs" "awk '{ print > \"$C/x.rs\" }' /t/a" 'sort -o /t/a.rs /t/a.rs'; do
     run builder Bash "$(bash_in "$cmd")"
     [ "$RC" -eq 2 ] && seen OUT -q "in its wrap-up band, up to 340000" && seen OUT -q 'Still allowed: make decide, plan-delta' && seen OUT -qF "$HB" \
       && ok "at $tokens: $cmd refused, naming the band, what is left and the handoff" || no "at $tokens: $cmd" "(rc=$RC: $OUT)"

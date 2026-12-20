@@ -20,6 +20,10 @@
 // exit, judged before the band. Everything else - an Edit or Write of any other file, any other dispatch, any other make target or
 // program, a resume - is refused, the refusal saying what is still allowed. `make plan-delta` is in [`MAKE`] though the task line
 // does not list it: it is the plan review's own command in every code builder's STOP POINT, and T325's was the step refused.
+// 497 T82 LETS THROUGH TOO the programs that only read (`cut`, `cat`, `echo`, `ls`, `wc`, `sort`, `tr`, `date`, and `sed` and `awk`
+// that write no file, [`reads`]), their redirects judged as above, and an Edit of the builder's own plan section ([`plan`]); a code
+// edit stays refused.
+// GUARD_EDIT_OK: 497 T82 - fixing a guard that fires on correct work: the band refused reads and the builder's plan-section Edit
 
 use serde_json::Value;
 
@@ -50,9 +54,6 @@ pub(super) const MAKE: [&str; 10] = [
     "builder-done",
 ];
 
-// The programs a band command may run but `make` and `git`: the brief's own prefix (`pushd` as `cd`) and the reads.
-const PLAIN: [&str; 6] = ["cd", "pushd", "export", "head", "tail", "grep"];
-
 // The plan review's agent and its prompt's opening.
 const REVIEW: (&str, &str) = ("spec-fidelity", "MODE 4: PLAN REVIEW");
 
@@ -62,6 +63,8 @@ pub(super) struct At<'a> {
     pub cwd: Option<&'a str>,
     pub home: &'a str,
     pub handoff: &'a dyn Fn(&str) -> bool,
+    // What the brief says the builder owns, for an Edit of its own plan section (497 T82); None where its brief holds no marker.
+    pub own: Option<&'a plan::Own>,
 }
 
 // Where a redirect may land in the band but the handoff: `/tmp`, the scratchpad's parent.
@@ -90,6 +93,9 @@ pub(super) fn judge(tool: &str, ti: &Value, at: &At) -> Band {
         }
         "Bash" => bash(field(ti, "command"), at),
         "Write" => Band::Refused(format!("a Write of {}", field(ti, "file_path"))),
+        "Edit" if at.own.is_some_and(|own| plan::own_section(ti, own)) => {
+            Band::Allowed("an Edit of its own plan section".to_owned())
+        }
         "Edit" => Band::Refused(format!("an Edit of {}", field(ti, "file_path"))),
         _ => Band::Refused(format!("a {tool} call")),
     }
@@ -112,7 +118,8 @@ fn bash(cmd: &str, at: &At) -> Band {
             // `make`, its targets judged below; none, a command of `VAR=value` words alone
             "make" | "" => true,
             "git" => git_reads(&words[at + 1..]),
-            p => PLAIN.contains(&p),
+            // a read's words judged as its command wrote them (497 T82)
+            _ => reads::reads(&shown(&head)),
         };
         if !ok {
             return Band::Refused(format!("`{}`", shown(&head)));
@@ -161,6 +168,9 @@ fn git_reads(rest: &[&str]) -> bool {
         .is_some_and(|sub| ["status", "diff"].contains(sub))
         && !rest.iter().any(|w| w.starts_with("--output"))
 }
+
+pub(super) mod plan;
+mod reads;
 
 #[cfg(test)]
 mod tests;

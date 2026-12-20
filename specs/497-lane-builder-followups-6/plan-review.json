@@ -630,6 +630,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T82 The wrap-up band lets through reads and the builder's own plan-section Edit (494 T88's third cause)": {
+   "sha256": "92983f8d7a7f737fb2c5adc005493729d13d88becc3b07865f7a149c4365a833",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "430e2d4c91a7e19dc9bef49ea33dde39c0753fcebfe052f7e6c519c63af80df2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-20",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4523,6 +4535,65 @@
      "summary": "A whole-set process-idents refusal on a new batch and the 476 rollover's dead rows (497 T71 item 4) are not addressed. The budget is one landing.",
      "class": "within",
      "why": "The ruling itself puts both outside this fix ('this ruling does not cover it'; 'is not part of this fix')."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-20",
+   "blocks": [
+    "### T82 Approach (checklist part A)",
+    "### T82 The wrap-up band lets through reads and the builder's own plan-section Edit (494 T88's third cause)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82-programs",
+     "summary": "band/reads.rs passes cut, cat, echo, ls, wc, tr (beside the cd/pushd/export/head/tail/grep the band already passes); sort but for -o/--output/--compress-program; date but for -s/--set",
+     "class": "within",
+     "why": "The task line names exactly these programs as ones that only read; refusing sort -o and date -s is refusing the forms that write a file or change state, which the line's 'programs that only read' already excludes."
+    },
+    {
+     "id": "T82-refuse-unknown",
+     "summary": "sed passes only with known read options and scripts whose every command is known to read; awk only with -F/-v and a program with no system, pipe, or '>' after a print (even a parenthesized comparison); anything the reading does not know is refused",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows the line's 'sed and awk that write no file': a few non-writing forms (an unknown GNU sed command, awk -f, print (a > b)) stay refused. The same task line also says 'code edits stay refused'. A word-level reading cannot settle whether every awk or sed program writes. If the band passed what it cannot judge, it would break that second clause, which is the band's whole purpose (451 T417). Refusing in those cases is the band as it was, not a new restriction. Every refused form measured in 494 T88's count passes: sed -n 'X,Yp', awk '{print $N}', cut -f. So the line's purpose, ending the refusals that were actually measured, is fully met. This argument rests on the line's own clauses, not on implementation cost."
+    },
+    {
+     "id": "T82-redirects",
+     "summary": "every redirect stays judged by place as before (/tmp or the handoff); a read's redirect to source is refused",
+     "class": "within",
+     "why": "The task line says 'with every redirect judged as now'."
+    },
+    {
+     "id": "T82-plan-edit",
+     "summary": "band/plan.rs passes an Edit of the brief's feature's open plan (plan.md or a part plan_parts::files lists) when every place its old_string stands is inside a section of one of the brief marker's tasks; any other Edit or Write stays refused",
+     "class": "within",
+     "why": "The task line asks for 'an Edit of the builder's own plan section' to pass while 'code edits stay refused'. Bounding it to that builder's own tasks' sections in its own feature's plan is the line's own scope. Write was never asked to pass."
+    },
+    {
+     "id": "T82-echo-case",
+     "summary": "echo 'make decide' now passes; the old pinned case moves to xargs, still refused",
+     "class": "within",
+     "why": "echo is in the task line's list of programs to pass. Moving the test case keeps the make-invocation refusal pinned."
+    },
+    {
+     "id": "T82-still-allowed",
+     "summary": "the refusal's 'Still allowed' text lists the reads and the plan-section Edit",
+     "class": "within",
+     "why": "This keeps the refusal message true to the behavior the line asks for."
+    },
+    {
+     "id": "T82-tests-exits",
+     "summary": "two band tests (each read passes, each writing form refused; own-section Edit passes, code/other edits refused); green exit by make builder-checks on the crate; done measured by make guard-log showing no band refusal of cut/cat/echo/ls/own-section Edit",
+     "class": "within",
+     "why": "The task line asks for these tests: each read passes, sed -i, an awk that writes and an Edit of a source file are refused. They enforce what was asked."
+    },
+    {
+     "id": "T82-order",
+     "summary": "after 494 T77 (wait-reply in MAKE); no task waits on it",
+     "class": "within",
+     "why": "The task line says make wait-reply is 494 T77's. This is ordering only."
     }
    ]
   }
